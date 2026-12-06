@@ -1,12 +1,15 @@
 package d2r.savemanager.parser;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Personnage décodé depuis un fichier .d2s.
  */
-public final class ParsedCharacter {
+public final class ParsedCharacter implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     public int version;
     public String name = "";

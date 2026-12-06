@@ -1,5 +1,6 @@
 import type { DescribedItem } from './api'
 import { t } from './i18n'
+import { CLASS_COLOR, CLASS_IMAGE, classIndexFromName } from './classIcons'
 
 /**
  * Icônes d'état affichées dans les listes d'objets à la place des statistiques.
@@ -12,13 +13,20 @@ export interface ItemBadge {
   key: string
   /** tracés SVG (viewBox 0 0 16 16, trait), dessinés dans l'ordre ; vide = texte seul */
   paths: string[]
+  /** image affichée à la place des tracés (icône de classe, par exemple) */
+  image?: string
+  /** teinte du badge (#rrggbb) : texte, tracés et bordure ; pour une image, sa bordure seule */
+  color?: string
+  /** couleurs de remplissage des tracés, dans l'ordre (tracé sans couleur : trait seul) */
+  fills?: string[]
   /** texte court affiché à côté de l'icône (un nombre, par exemple) */
   text?: string
   /** infobulle, et texte lu par les lecteurs d'écran */
   title: string
 }
 
-type Rule = (item: DescribedItem) => ItemBadge | null
+/** une règle donne zéro, un ou plusieurs badges */
+type Rule = (item: DescribedItem) => ItemBadge | ItemBadge[] | null
 
 /** objet éthéré */
 const ethereal: Rule = (item) =>
@@ -43,18 +51,193 @@ const sockets: Rule = (item) =>
       }
     : null
 
-/** propriété « +N aux compétences d'un arbre (classe uniquement) », en anglais ou en français */
-const SKILL_TAB = /^\+\d+ .*\(.+ (Only|uniquement)\)$/i
+/** propriété « +N aux compétences d'un arbre (Classe uniquement) », en anglais ou en français ; groupe 1 : la classe */
+const SKILL_TAB = /^\+\d+ .*\((.+) (?:Only|uniquement)\)$/i
 
-/** grand charme : son « +1 to … Skills (Classe Only) », la propriété qui fait sa valeur */
+/**
+ * Grand charme : son « +1 to … Skills », la propriété qui fait sa valeur.
+ * La classe entre parenthèses est remplacée par son icône, placée devant le texte.
+ */
 const grandCharmSkill: Rule = (item) => {
   if (item.code !== 'cm3') return null
-  const prop = item.properties.find((p) => SKILL_TAB.test(p))
-  return prop ? { key: 'skilltab', paths: [], text: prop, title: prop } : null
+  for (const prop of item.properties) {
+    const m = SKILL_TAB.exec(prop)
+    if (!m) continue
+    const cls = classIndexFromName(m[1])
+    return {
+      key: 'skilltab',
+      paths: [],
+      image: cls >= 0 ? CLASS_IMAGE[cls] : undefined,
+      color: cls >= 0 ? CLASS_COLOR[cls] : undefined,
+      // sans icône connue, on garde la classe dans le texte
+      text: cls >= 0 && CLASS_IMAGE[cls] ? prop.replace(/\s*\([^)]*\)\s*$/, '') : prop,
+      title: prop,
+    }
+  }
+  return null
 }
 
-const RULES: Rule[] = [grandCharmSkill, ethereal, sockets]
+/** résistances élémentaires : icône et teinte par élément */
+const ELEMENTS = {
+  fire: {
+    color: '#ff7a45',
+    // flamme
+    paths: ['M8 14.5 c-3 0 -4.5 -2 -4.5 -4.5 c0 -2.5 2 -3.5 2.5 -6 c1 1 1.5 2 1.5 3 c0.8 -0.6 1.3 -1.8 1.2 -3.5 c2 1.5 3.8 4 3.8 6.5 c0 2.5 -1.5 4.5 -4.5 4.5 Z'],
+  },
+  cold: {
+    color: '#7cc7ff',
+    // flocon
+    paths: ['M8 1.5 V14.5 M2.4 4.75 L13.6 11.25 M2.4 11.25 L13.6 4.75', 'M6.5 2.5 L8 4 L9.5 2.5 M6.5 13.5 L8 12 L9.5 13.5'],
+  },
+  lightning: {
+    color: '#ffd84a',
+    // éclair
+    paths: ['M9.5 1.5 L4 9 H7.5 L6.5 14.5 L12 7 H8.5 Z'],
+  },
+  poison: {
+    color: '#7fdc5c',
+    // goutte et bulle
+    paths: ['M8 2 C8 2 3.5 7 3.5 10 a4.5 4.5 0 0 0 9 0 C12.5 7 8 2 8 2 Z', 'M6.3 10.5 a1.2 1.2 0 1 0 0.01 0'],
+  },
+} as const
+type Element = keyof typeof ELEMENTS
+
+/** propriétés de résistance, en anglais et en français ; groupe « n » : la valeur */
+const RESIST_PATTERNS: [Element | 'all', RegExp][] = [
+  ['fire', /^(?:Fire Resist \+(?<n>\d+)%|Résistance au Feu\s*:\s*\+(?<n2>\d+)%)$/i],
+  ['cold', /^(?:Cold Resist \+(?<n>\d+)%|Résistance au Froid\s*:\s*\+(?<n2>\d+)%)$/i],
+  ['lightning', /^(?:Lightning Resist \+(?<n>\d+)%|Résistance à la Foudre\s*:\s*\+(?<n2>\d+)%)$/i],
+  ['poison', /^(?:Poison Resist \+(?<n>\d+)%|Résistance au Poison\s*:\s*\+(?<n2>\d+)%)$/i],
+  ['all', /^(?:All Resistances \+(?<n>\d+)|\+(?<n2>\d+) à toutes les résistances)$/i],
+]
+
+/** toutes résistances : disque en quatre quarts aux couleurs des éléments, cerclé */
+const ALL_RESIST = {
+  color: '#e8d8b0',
+  paths: [
+    'M8 8 L8 2 A6 6 0 0 1 14 8 Z',
+    'M8 8 L14 8 A6 6 0 0 1 8 14 Z',
+    'M8 8 L8 14 A6 6 0 0 1 2 8 Z',
+    'M8 8 L2 8 A6 6 0 0 1 8 2 Z',
+    'M8 2 a6 6 0 1 1 0 12 a6 6 0 1 1 0 -12 Z',
+  ],
+  fills: [ELEMENTS.fire.color, ELEMENTS.cold.color, ELEMENTS.lightning.color, ELEMENTS.poison.color],
+}
+
+/** charmes (petit cm1, grand cm2, géant cm3) */
+const CHARM_CODES = new Set(['cm1', 'cm2', 'cm3'])
+
+/** charme : une icône par résistance (feu, froid, foudre, poison, toutes), avec son pourcentage */
+const charmResists: Rule = (item) => {
+  if (!CHARM_CODES.has(item.code)) return null
+  const badges: ItemBadge[] = []
+  for (const prop of item.properties) {
+    for (const [kind, re] of RESIST_PATTERNS) {
+      const m = re.exec(prop)
+      if (!m) continue
+      const n = m.groups?.n ?? m.groups?.n2
+      const look = kind === 'all' ? ALL_RESIST : { ...ELEMENTS[kind], fills: undefined }
+      badges.push({ key: `res-${kind}`, paths: [...look.paths], fills: look.fills, color: look.color, text: `${n}%`, title: prop })
+      break
+    }
+  }
+  return badges
+}
+
+/** flasque (contour + liquide rempli de sa couleur), pour la vie et le mana */
+const flask = (color: string) => ({
+  color,
+  paths: ['M3.5 10 a4.5 4.5 0 0 0 9 0 Z', 'M6.5 2 H9.5 M7 2 V5.5 a4.5 4.5 0 1 0 2 0 V2'],
+  fills: [color],
+})
+
+/** statistiques des charmes : icône, teinte, motifs en / fr (groupe « n » : la valeur) et format du nombre */
+const CHARM_STATS: { key: string; color: string; paths: string[]; fills?: string[]; re: RegExp; text: (n: string) => string }[] = [
+  {
+    key: 'maxdmg',
+    color: '#e6dcc8',
+    // épée : lame, garde, poignée
+    paths: ['M13.5 2.5 L7 9 M13.5 2.5 H11 M13.5 2.5 V5', 'M4.5 7.5 L8.5 11.5', 'M6.5 9.5 L2.5 13.5'],
+    re: /^(?:\+(?<n>\d+) to Maximum Damage|\+(?<n2>\d+) aux dégâts max\.?)$/i,
+    text: (n) => `+${n}`,
+  },
+  {
+    key: 'life',
+    ...flask('#ff5a5a'),
+    re: /^(?:\+(?<n>\d+) to Life|\+(?<n2>\d+) aux points de vie)$/i,
+    text: (n) => `+${n}`,
+  },
+  {
+    key: 'mana',
+    ...flask('#5a8cff'),
+    re: /^(?:\+(?<n>\d+) to Mana|\+(?<n2>\d+) au Mana)$/i,
+    text: (n) => `+${n}`,
+  },
+  {
+    key: 'frw',
+    color: '#c8e6a0',
+    // botte et traits de vitesse
+    paths: ['M7.5 2.5 V9 L12 10.5 c1.2 0.4 1.8 1.2 1.8 2.5 V13.5 H7.5 Z', 'M1.5 6 H5 M1 9 H5 M2 12 H5.5'],
+    re: /^(?:\+(?<n>\d+)% Faster Run\/Walk|\+(?<n2>\d+)% à la Marche\/Course)$/i,
+    text: (n) => `${n}%`,
+  },
+  {
+    key: 'poison',
+    color: '#7ed957',
+    // lame d'où tombe une goutte de poison
+    paths: [
+      'M13.5 2.5 L7 9 M13.5 2.5 H11 M13.5 2.5 V5',
+      'M4.5 7.5 L8.5 11.5',
+      'M6.5 9.5 L2.5 13.5',
+      'M12 9.2 c0 0 -1.9 2.3 -1.9 3.5 a1.9 1.9 0 0 0 3.8 0 c0 -1.2 -1.9 -3.5 -1.9 -3.5 Z',
+    ],
+    fills: ['', '', '', '#7ed957'],
+    // dégâts totaux sur la durée ; une plage (min-max) est affichée telle quelle
+    re: /^(?:\+(?<n>\d+) poison damage over \d+ seconds|Adds (?<a>\d+)-(?<b>\d+) poison damage over \d+ seconds|\+(?<n2>\d+) pts de dégâts de Poison en \d+ s|Ajoute (?<c>\d+) à (?<d>\d+) pts de dégâts de Poison en \d+ s)$/i,
+    text: (n) => (n.includes('-') ? n : `+${n}`),
+  },
+  {
+    key: 'fhr',
+    color: '#ffb070',
+    // flèche circulaire (récupération) autour d'un éclair (le coup reçu)
+    paths: ['M13 8 a5 5 0 1 1 -1.5 -3.6', 'M11.8 1.6 V4.6 H14.8', 'M8.6 4.8 L6.8 8.2 H9.2 L7.4 11.4'],
+    re: /^(?:\+(?<n>\d+)% Faster Hit Recovery|Récupération très rapide après un coup\s*:\s*\+(?<n2>\d+)%)$/i,
+    text: (n) => `${n}%`,
+  },
+  {
+    key: 'gold',
+    color: '#e8c050',
+    // pile de pièces
+    paths: [
+      'M3 5 a5 2 0 1 0 10 0 a5 2 0 1 0 -10 0 Z',
+      'M3 5 V8 a5 2 0 0 0 10 0 V5',
+      'M3 8 V11 a5 2 0 0 0 10 0 V8',
+    ],
+    fills: ['#e8c050'],
+    re: /^(?:(?<n>\d+)% Extra Gold from Monsters|(?<n2>\d+)% d['’]or suppl\. sur les monstres)$/i,
+    text: (n) => `${n}%`,
+  },
+]
+
+/** charme : dégâts max, vie, mana, vitesse de course, poison, récupération après un coup, or, chacun avec son icône et sa valeur */
+const charmStats: Rule = (item) => {
+  if (!CHARM_CODES.has(item.code)) return null
+  const badges: ItemBadge[] = []
+  for (const stat of CHARM_STATS) {
+    for (const prop of item.properties) {
+      const m = stat.re.exec(prop)
+      if (!m) continue
+      const g = m.groups ?? {}
+      const n = g.n ?? g.n2 ?? (g.a ? `${g.a}-${g.b}` : g.c ? `${g.c}-${g.d}` : '')
+      badges.push({ key: stat.key, paths: stat.paths, fills: stat.fills, color: stat.color, text: stat.text(n), title: prop })
+      break
+    }
+  }
+  return badges
+}
+
+const RULES: Rule[] = [grandCharmSkill, charmStats, charmResists, ethereal, sockets]
 
 export function itemBadges(item: DescribedItem): ItemBadge[] {
-  return RULES.map((rule) => rule(item)).filter((b): b is ItemBadge => b !== null)
+  return RULES.flatMap((rule) => rule(item) ?? [])
 }

@@ -3,16 +3,21 @@ package d2r.savemanager.library;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.text.Normalizer;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -61,9 +66,6 @@ public class SaveLibrary {
             {"Ceinture", "Belt"}, {"Pieds", "Feet"}, {"Mains", "Gloves"},
             {"Main droite (arme secondaire)", "Right hand (swap)"}, {"Main gauche (arme secondaire)", "Left hand (swap)"}};
 
-    private record CacheEntry(long modified, long size, Object value) {
-    }
-
     private record IndexedItem(ItemRecord record, String searchText) {
     }
 
@@ -71,7 +73,7 @@ public class SaveLibrary {
                             boolean rootExists,
                             List<FolderInfo> folders, List<CharacterInfo> characters, List<StashInfo> stashes,
                             Map<String, List<ItemRecord>> itemsByOwner, Map<String, List<OccupiedCells>> hiddenByOwner,
-                            List<IndexedItem> items) {
+                            List<IndexedItem> items, List<OwnerSource> sources) {
     }
 
     private final AppSettings settings;
@@ -79,7 +81,12 @@ public class SaveLibrary {
     private final D2sParser d2sParser;
     private final D2iParser d2iParser;
     private final ItemDescriber describer;
-    private final Map<Path, CacheEntry> cache = new ConcurrentHashMap<>();
+    /** fichiers analysés, conservés sur disque entre deux lancements */
+    private final ParseCache cache;
+    /** date, taille et type des fichiers lus pendant le scan en cours : un seul accès disque par fichier */
+    private final Map<Path, BasicFileAttributes> scanStats = new HashMap<>();
+    /** tout ce que le scan en cours a lu, fichier par fichier, pour la base */
+    private List<OwnerSource> scanSources = new ArrayList<>();
     private final List<ScanListener> listeners;
     private volatile Snapshot snapshot;
     private volatile String lastTrigger;
@@ -92,6 +99,7 @@ public class SaveLibrary {
         this.d2iParser = d2iParser;
         this.describer = describer;
         this.listeners = listeners;
+        this.cache = new ParseCache(settings.dataDir().resolve("parse-cache.bin"));
     }
 
     // ------------------------------------------------------------------ instantané
@@ -131,11 +139,12 @@ public class SaveLibrary {
         Snapshot s = scan(settings.savesDir(), settings.language(), settings.itemLanguage());
         snapshot = s;
         lastTrigger = trigger;
-        LOG.info("Scan ({}) : {} personnages, {} objets en {} ms", trigger, s.characters().size(), s.items().size(),
-                s.scannedAt() - start);
+        int[] stats = cache.takeStats();
+        LOG.info("Scan ({}) : {} personnages, {} objets en {} ms ({} fichiers relus, {} repris du cache)", trigger,
+                s.characters().size(), s.items().size(), s.scannedAt() - start, stats[1], stats[0]);
         ScanResult result = new ScanResult(trigger, start, s.scannedAt() - start, s.root(), s.language(),
                 s.rootExists(), Long.toHexString(s.fingerprint()), s.characters(), s.stashes(),
-                s.items().stream().map(IndexedItem::record).toList());
+                s.items().stream().map(IndexedItem::record).toList(), s.itemLanguage(), s.sources());
         for (ScanListener listener : listeners) {
             try {
                 listener.onScan(result);
@@ -156,6 +165,68 @@ public class SaveLibrary {
         return current().scannedAt();
     }
 
+    /**
+     * Relit les sauvegardes seulement si l'une d'elles a changé depuis le dernier scan (ajout, modification,
+     * déplacement, suppression). La vérification ne lit que la liste des fichiers et la date et la taille des
+     * {@code .d2s} / {@code .d2i} : elle peut tourner toutes les deux secondes.
+     *
+     * @return vrai si un scan a eu lieu
+     */
+    public synchronized boolean refreshIfChanged(String trigger) {
+        Snapshot s = snapshot;
+        if (s == null || !isFresh(s)) {
+            refreshLocked(trigger);
+            return true;
+        }
+        long fp = quickFingerprint(s.root(), s.language(), s.itemLanguage());
+        if (fp == s.fingerprint()) {
+            return false;
+        }
+        refreshLocked(trigger);
+        return true;
+    }
+
+    /** Même empreinte que {@link #scan}, calculée sans analyser les fichiers. */
+    private static long quickFingerprint(Path root, Language lang, Language itemLang) {
+        if (!Files.isDirectory(root)) {
+            return 0;
+        }
+        List<Path> dirs = new ArrayList<>();
+        dirs.add(root);
+        try (Stream<Path> sub = Files.list(root)) {
+            sub.filter(SaveFiles::isArchiveFolder)
+                    .sorted(Comparator.comparing(p -> p.getFileName().toString().toLowerCase(Locale.ROOT)))
+                    .forEach(dirs::add);
+        } catch (IOException e) {
+            return -1;
+        }
+        long fingerprint = (root.hashCode() * 31L + lang.ordinal()) * 31L + itemLang.ordinal();
+        for (Path dir : dirs) {
+            List<Path> files;
+            try (Stream<Path> list = Files.list(dir)) {
+                files = list.sorted().toList();
+            } catch (IOException e) {
+                continue;
+            }
+            for (Path file : files) {
+                String ext = SaveFiles.extension(file).toLowerCase(Locale.ROOT);
+                if (!ext.equals("d2s") && !ext.equals("d2i")) {
+                    continue;
+                }
+                try {
+                    BasicFileAttributes attrs = Files.readAttributes(file, BasicFileAttributes.class);
+                    if (attrs.isRegularFile()) {
+                        fingerprint = fingerprint * 31 + file.hashCode() * 31L + attrs.lastModifiedTime().toMillis() * 17
+                                + attrs.size();
+                    }
+                } catch (IOException ignored) {
+                    // fichier disparu entre la liste et la lecture : il ne compte pas, comme dans scan()
+                }
+            }
+        }
+        return fingerprint;
+    }
+
     /** Empreinte du contenu : ne change que si des sauvegardes ont été ajoutées, modifiées ou déplacées. */
     public long fingerprint() {
         return current().fingerprint();
@@ -172,7 +243,8 @@ public class SaveLibrary {
         List<IndexedItem> items = new ArrayList<>();
         boolean exists = Files.isDirectory(root);
         if (!exists) {
-            return new Snapshot(start, 0, root, lang, itemLang, false, folders, characters, stashes, byOwner, hidden, items);
+            return new Snapshot(start, 0, root, lang, itemLang, false, folders, characters, stashes, byOwner, hidden, items,
+                    List.of());
         }
 
         List<Path> dirs = new ArrayList<>();
@@ -185,12 +257,16 @@ public class SaveLibrary {
             LOG.warn("Lecture impossible de {} : {}", root, e.getMessage());
         }
 
+        scanStats.clear();
+        scanSources = new ArrayList<>();
+        cache.beginScan();
         long fingerprint = (root.hashCode() * 31L + lang.ordinal()) * 31L + itemLang.ordinal();
         for (Path dir : dirs) {
             String folder = dir.equals(root) ? "" : dir.getFileName().toString();
             List<Path> files;
             try (Stream<Path> list = Files.list(dir)) {
-                files = list.filter(Files::isRegularFile).sorted().toList();
+                // noms seulement : seuls les .d2s et .d2i sont ensuite examinés sur disque
+                files = list.sorted().toList();
             } catch (IOException e) {
                 LOG.warn("Lecture impossible de {} : {}", dir, e.getMessage());
                 continue;
@@ -198,9 +274,15 @@ public class SaveLibrary {
             int count = 0;
             for (Path file : files) {
                 String ext = SaveFiles.extension(file).toLowerCase(Locale.ROOT);
-                if (ext.equals("d2s") || ext.equals("d2i")) {
-                    fingerprint = fingerprint * 31 + fileStamp(file);
+                if (!ext.equals("d2s") && !ext.equals("d2i")) {
+                    continue;
                 }
+                BasicFileAttributes attrs = stat(file);
+                if (attrs == null || !attrs.isRegularFile()) {
+                    continue;
+                }
+                fingerprint = fingerprint * 31 + file.hashCode() * 31L + attrs.lastModifiedTime().toMillis() * 17
+                        + attrs.size();
                 if (ext.equals("d2s")) {
                     count++;
                     scanCharacter(file, folder, files, lang, itemLang, characters, byOwner, hidden, items);
@@ -212,39 +294,84 @@ public class SaveLibrary {
                     ? (lang == Language.FR ? "Personnages actifs" : "Active characters") : folder,
                     folder.isEmpty(), count));
         }
-        cache.keySet().removeIf(p -> !Files.exists(p));
+        cache.endScan();
+        cache.save();
+        scanStats.clear();
         long end = System.currentTimeMillis();
         LOG.debug("Analyse de {} en {} ms : {} personnages, {} objets", root, end - start, characters.size(),
                 items.size());
-        return new Snapshot(end, fingerprint, root, lang, itemLang, true, folders, characters, stashes, byOwner, hidden, items);
+        List<OwnerSource> sources = scanSources;
+        scanSources = new ArrayList<>();
+        return new Snapshot(end, fingerprint, root, lang, itemLang, true, folders, characters, stashes, byOwner, hidden, items,
+                sources);
     }
 
-    private static long fileStamp(Path file) {
-        try {
-            return file.hashCode() * 31L + Files.getLastModifiedTime(file).toMillis() * 17 + Files.size(file);
-        } catch (IOException e) {
-            return file.hashCode();
-        }
+    /** attributs du fichier, lus une seule fois par scan ; null s'il est illisible */
+    private BasicFileAttributes stat(Path file) {
+        return scanStats.computeIfAbsent(file, f -> {
+            try {
+                return Files.readAttributes(f, BasicFileAttributes.class);
+            } catch (IOException e) {
+                return null;
+            }
+        });
+    }
+
+    private long modifiedOf(Path file) {
+        BasicFileAttributes a = stat(file);
+        return a == null ? 0 : a.lastModifiedTime().toMillis();
     }
 
     private Object cached(Path file, Function<byte[], Object> parser) {
         try {
-            long modified = Files.getLastModifiedTime(file).toMillis();
-            long size = Files.size(file);
-            CacheEntry entry = cache.get(file);
-            if (entry != null && entry.modified() == modified && entry.size() == size) {
-                return entry.value();
+            BasicFileAttributes attrs = stat(file);
+            if (attrs == null) {
+                throw new IOException("Fichier illisible : " + file);
             }
+            long modified = attrs.lastModifiedTime().toMillis();
+            long size = attrs.size();
+            Object hit = cache.get(file, modified, size);
+            if (hit != null) {
+                return hit;
+            }
+            // pourquoi relire : sauvegarde modifiée (déjà connue), nouvelle sauvegarde, ou cache vide (premier lancement)
+            boolean modifiedFile = cache.known(file);
+            boolean coldCache = !modifiedFile && cache.isColdScan();
+            long t0 = System.nanoTime();
             Object value;
             try {
                 value = parser.apply(Files.readAllBytes(file));
             } catch (RuntimeException e) {
                 value = e;
             }
-            cache.put(file, new CacheEntry(modified, size, value));
+            cache.put(file, modified, size, value);
+            logReload(file, modified, modifiedFile, coldCache, value, (System.nanoTime() - t0) / 1_000_000);
             return value;
         } catch (IOException e) {
             return e;
+        }
+    }
+
+    private static final DateTimeFormatter LOG_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+            .withZone(ZoneId.systemDefault());
+
+    /**
+     * Journal d'une sauvegarde relue : INFO pour une sauvegarde modifiée ou nouvelle, DEBUG pendant un premier
+     * lancement (cache vide), où toutes les sauvegardes sont relues.
+     */
+    private void logReload(Path file, long modified, boolean modifiedFile, boolean coldCache, Object value, long ms) {
+        Path parent = file.getParent();
+        String folder = parent == null || parent.equals(settings.savesDir()) ? "" : parent.getFileName() + "/";
+        boolean stash = SaveFiles.extension(file).equalsIgnoreCase("d2i");
+        String what = (stash ? "Coffre partagé " : "Personnage ") + folder
+                + (stash ? file.getFileName() : SaveFiles.baseName(file));
+        String why = modifiedFile ? "modifié le " + LOG_TIME.format(Instant.ofEpochMilli(modified)) : "nouveau";
+        if (value instanceof Throwable t) {
+            LOG.warn("{} relu ({}) en {} ms : illisible ({})", what, why, ms, t.getMessage());
+        } else if (coldCache) {
+            LOG.debug("{} lu en {} ms (cache vide)", what, ms);
+        } else {
+            LOG.info("{} relu ({}) en {} ms", what, why, ms);
         }
     }
 
@@ -256,46 +383,52 @@ public class SaveLibrary {
         List<String> files = folderFiles.stream()
                 .filter(p -> SaveFiles.baseName(p).equalsIgnoreCase(name))
                 .map(p -> p.getFileName().toString())
-                .filter(n -> !n.toLowerCase(Locale.ROOT).endsWith(".fltr"))
+                .filter(n -> n.contains(".") && !n.toLowerCase(Locale.ROOT).endsWith(".fltr"))
                 .toList();
-        long modified = 0;
-        try {
-            modified = Files.getLastModifiedTime(file).toMillis();
-        } catch (IOException ignored) {
-            // date inconnue
-        }
+        long modified = modifiedOf(file);
         Object parsed = cached(file, d2sParser::parse);
+        String signature = String.valueOf(files.hashCode());
         if (!(parsed instanceof ParsedCharacter c)) {
             String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
-            characters.add(new CharacterInfo(id, name, folder, !folder.isEmpty(), -1, "?", 0, false, false, false,
-                    false, 0, "", 0, modified, 0, 0, 0, files, error));
+            CharacterInfo info = new CharacterInfo(id, name, folder, !folder.isEmpty(), -1, "?", 0, false, false,
+                    false, false, 0, "", 0, modified, 0, 0, 0, files, error);
+            characters.add(info);
+            addSource("character", id, file, signature, 1, info, null, parsed, List.of(), List.of(), Set.of());
             return;
         }
         String className = c.classId >= 0 && c.classId < CLASS_KEYS.length
                 ? data.strings().get(CLASS_KEYS[c.classId], lang) : "?";
         List<ItemRecord> records = new ArrayList<>();
+        List<ParsedItem> raws = new ArrayList<>();
         int counter = 0;
         for (ParsedItem item : c.items) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
                     characterLocation(item, lang), itemLang));
+            raws.add(item);
         }
         for (ParsedItem item : c.mercItems) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
                     new String[] {"mercenary", lang == Language.FR ? "Mercenaire" : "Mercenary"}, itemLang));
+            raws.add(item);
         }
         for (ParsedItem item : c.corpseItems) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
                     new String[] {"corpse", lang == Language.FR ? "Cadavre" : "Corpse"}, itemLang));
+            raws.add(item);
         }
         for (ParsedItem item : c.golemItems) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
                     new String[] {"golem", lang == Language.FR ? "Golem de fer" : "Iron golem"}, itemLang));
+            raws.add(item);
         }
         hidden.put(id, hiddenCells(records));
+        List<ItemRecord> all = List.copyOf(records);
         addRecords(id, records, byOwner, index);
-        characters.add(new CharacterInfo(id, name, folder, !folder.isEmpty(), c.classId, className, c.level,
+        CharacterInfo info = new CharacterInfo(id, name, folder, !folder.isEmpty(), c.classId, className, c.level,
                 c.hardcore, c.dead, c.ladder, c.expansion, c.gameVersion, gameVersionLabel(c.gameVersion, lang),
-                c.version, modified, c.gold, c.stashGold, records.size(), files, c.itemError));
+                c.version, modified, c.gold, c.stashGold, records.size(), files, c.itemError);
+        characters.add(info);
+        addSource("character", id, file, signature, c.level, info, null, c, all, raws, Set.of());
     }
 
     private void scanStash(Path file, String folder, Language lang, Language itemLang, List<StashInfo> stashes,
@@ -303,19 +436,20 @@ public class SaveLibrary {
         String fileName = file.getFileName().toString();
         String id = folder + "/" + fileName;
         String name = stashName(fileName, lang);
-        long modified = 0;
-        try {
-            modified = Files.getLastModifiedTime(file).toMillis();
-        } catch (IOException ignored) {
-            // date inconnue
-        }
+        long modified = modifiedOf(file);
         Object parsed = cached(file, d2iParser::parse);
         if (!(parsed instanceof List<?> tabs)) {
             String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
-            stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error, 0, false));
+            StashInfo info = new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error, 0,
+                    false);
+            stashes.add(info);
+            addSource("stash", id, file, "", 99, null, info, parsed, List.of(), List.of(), Set.of());
             return;
         }
         List<ItemRecord> records = new ArrayList<>();
+        List<ParsedItem> raws = new ArrayList<>();
+        /** piles vides de l'onglet matériaux : enregistrées en base, mais pas listées */
+        Set<ItemRecord> empty = new HashSet<>();
         String error = null;
         int counter = 0;
         int normalTabs = 0;
@@ -324,7 +458,7 @@ public class SaveLibrary {
             D2iParser.StashTab tab = (D2iParser.StashTab) o;
             if (tab.type() == D2iParser.TAB_MATERIALS) {
                 materials = true;
-                counter = addMaterials(records, tab, id, name, folder, lang, itemLang, counter);
+                counter = addMaterials(records, raws, empty, tab, id, name, folder, lang, itemLang, counter);
                 if (tab.error() != null) {
                     error = tab.error();
                 }
@@ -339,28 +473,52 @@ public class SaveLibrary {
             for (ParsedItem item : tab.items()) {
                 records.add(record(id + "#" + counter++, item, "stash", id, name, null, folder, 99,
                         new String[] {"stash-tab-" + number, tabLabel}, itemLang));
+                raws.add(item);
             }
             if (tab.error() != null) {
                 error = tab.error();
             }
         }
+        List<ItemRecord> all = List.copyOf(records);
+        records.removeIf(empty::contains);
         addRecords(id, records, byOwner, index);
-        stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified,
-                normalTabs + (materials ? 3 : 0), records.size(), error, normalTabs, materials));
+        StashInfo info = new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified,
+                normalTabs + (materials ? 3 : 0), records.size(), error, normalTabs, materials);
+        stashes.add(info);
+        addSource("stash", id, file, "", 99, null, info, parsed, all, raws, empty);
+    }
+
+    /**
+     * Garde pour la base tout ce qui a été lu dans un fichier. {@code records} et {@code raws} vont de pair (même
+     * ordre) ; un objet masqué (potion) ou une pile vide ({@code empty}) est enregistré mais marqué non listé.
+     */
+    private void addSource(String ownerType, String id, Path file, String extraSignature, int level,
+                           CharacterInfo character, StashInfo stash, Object parsed, List<ItemRecord> records,
+                           List<ParsedItem> raws, Set<ItemRecord> empty) {
+        BasicFileAttributes a = stat(file);
+        long modified = a == null ? 0 : a.lastModifiedTime().toMillis();
+        long size = a == null ? -1 : a.size();
+        List<OwnerSource.SourceItem> items = new ArrayList<>(records.size());
+        for (int i = 0; i < records.size(); i++) {
+            ItemRecord r = records.get(i);
+            boolean listed = !HIDDEN_CATEGORIES.contains(r.item().category()) && !empty.contains(r);
+            items.add(new OwnerSource.SourceItem(r, raws.get(i), listed));
+        }
+        String signature = modified + ":" + size + (extraSignature.isEmpty() ? "" : ":" + extraSignature);
+        scanSources.add(new OwnerSource(ownerType, id, file.toString(), modified, size, signature, level, character,
+                stash, parsed instanceof Throwable t ? t.getMessage() : parsed, items));
     }
 
     /**
      * Onglet matériaux (Reign of the Warlock) : une pile par type d'objet, répartie en trois onglets
      * Runes / Gemmes / Matériaux. La quantité est la taille de pile ; une pile vide (0) n'est pas un objet possédé.
      */
-    private int addMaterials(List<ItemRecord> records, D2iParser.StashTab tab, String id, String name, String folder,
+    private int addMaterials(List<ItemRecord> records, List<ParsedItem> raws, Set<ItemRecord> empty,
+                             D2iParser.StashTab tab, String id, String name, String folder,
                              Language lang, Language itemLang, int counter) {
         boolean fr = lang == Language.FR;
         for (ParsedItem item : tab.items()) {
             int quantity = item.stackSize != null ? item.stackSize : item.quantity != null ? item.quantity : 1;
-            if (quantity <= 0) {
-                continue;
-            }
             ItemRecord r = record(id + "#" + counter++, item, "stash", id, name, null, folder, 99,
                     new String[] {"", ""}, itemLang);
             String[] location = switch (r.item().category()) {
@@ -368,8 +526,13 @@ public class SaveLibrary {
                 case "gem" -> new String[] {"stash-gems", fr ? "Gemmes" : "Gems"};
                 default -> new String[] {"stash-materials", fr ? "Matériaux" : "Materials"};
             };
-            records.add(new ItemRecord(r.id(), r.item().withQuantity(quantity), r.ownerType(), r.ownerId(),
-                    r.ownerName(), r.ownerClass(), r.folder(), r.archived(), location[0], location[1], 0, 0));
+            ItemRecord stack = new ItemRecord(r.id(), r.item().withQuantity(Math.max(0, quantity)), r.ownerType(),
+                    r.ownerId(), r.ownerName(), r.ownerClass(), r.folder(), r.archived(), location[0], location[1], 0, 0);
+            records.add(stack);
+            raws.add(item);
+            if (quantity <= 0) {
+                empty.add(stack); // pile vide : pas un objet possédé
+            }
         }
         return counter;
     }
@@ -493,7 +656,11 @@ public class SaveLibrary {
         return current().itemsByOwner().getOrDefault(ownerId, List.of());
     }
 
-    public record ItemQuery(String q, String category, String quality, String scope, String owner,
+    /**
+     * {@code code} : code(s) de la base, séparés par des virgules (ex. {@code cm3,cs2} pour les charmes géants),
+     * à l'intérieur de la catégorie choisie
+     */
+    public record ItemQuery(String q, String category, String code, String quality, String scope, String owner,
                             Boolean ethereal, Integer minSockets, String sort, int page, int size) {
     }
 
@@ -582,6 +749,11 @@ public class SaveLibrary {
         Map<String, Facet> categories = new LinkedHashMap<>();
         Map<String, Facet> qualities = new LinkedHashMap<>();
         Map<String, Facet> owners = new LinkedHashMap<>();
+        // types de base de la catégorie choisie (petit / grand / géant charme…), calculés avant le filtre par code ;
+        // les bases de même nom (charme géant cm3 et charme Sunder cs2) forment un seul type
+        Map<String, Set<String>> codesByLabel = new LinkedHashMap<>();
+        Map<String, Integer> countByLabel = new HashMap<>();
+        Set<String> wantedCodes = isBlank(query.code()) ? Set.of() : Set.of(query.code().split(","));
         List<ItemRecord> result = new ArrayList<>();
         for (IndexedItem it : base) {
             ItemRecord r = it.record();
@@ -594,7 +766,12 @@ public class SaveLibrary {
             if (catOk) {
                 increment(qualities, quality, r.item().qualityLabel());
             }
-            if (catOk && qualOk) {
+            if (catOk && qualOk && !isBlank(query.category())) {
+                codesByLabel.computeIfAbsent(r.item().baseName(), k -> new TreeSet<>()).add(r.item().code());
+                countByLabel.merge(r.item().baseName(), 1, Integer::sum);
+            }
+            boolean codeOk = wantedCodes.isEmpty() || wantedCodes.contains(r.item().code());
+            if (catOk && qualOk && codeOk) {
                 result.add(r);
                 increment(owners, r.ownerId(), r.ownerName() + (r.archived() ? " (" + r.folder() + ")" : ""));
             }
@@ -610,7 +787,11 @@ public class SaveLibrary {
                 sortedFacets(categories, GameData.CATEGORIES.keySet().stream().toList()),
                 sortedFacets(qualities, List.of("unique", "set", "runeword", "rare", "crafted", "magic", "tempered",
                         "superior", "normal", "inferior")),
-                owners.values().stream().sorted(Comparator.comparingInt(Facet::count).reversed()).toList());
+                owners.values().stream().sorted(Comparator.comparingInt(Facet::count).reversed()).toList(),
+                codesByLabel.entrySet().stream()
+                        .map(e -> new Facet(String.join(",", e.getValue()), e.getKey(), countByLabel.get(e.getKey())))
+                        .sorted(Comparator.comparing(Facet::key))
+                        .toList());
     }
 
     private static String qualityFacetKey(ItemRecord r) {

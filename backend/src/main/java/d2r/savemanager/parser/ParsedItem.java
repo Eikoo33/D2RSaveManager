@@ -1,14 +1,17 @@
 package d2r.savemanager.parser;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Objet brut tel que décodé depuis une sauvegarde.
  */
-public final class ParsedItem {
+public final class ParsedItem implements Serializable {
 
-    public record Stat(int id, int layer, int value) {
+    private static final long serialVersionUID = 1L;
+
+    public record Stat(int id, int layer, int value) implements Serializable {
     }
 
     // Drapeaux d'objet

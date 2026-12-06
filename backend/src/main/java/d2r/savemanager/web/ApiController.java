@@ -69,7 +69,8 @@ public class ApiController {
                 settings.language().name().toLowerCase(), settings.itemLanguage().name().toLowerCase(), game.isRunning(),
                 characters.size() - archived, archived, library.itemCount(), library.scannedAt(),
                 Long.toHexString(library.fingerprint()), library.lastTrigger(), settings.scanIntervalMinutes(),
-                scheduler.nextRun() == null ? 0 : scheduler.nextRun().toEpochMilli(), settings.muleRegex());
+                scheduler.nextRun() == null ? 0 : scheduler.nextRun().toEpochMilli(), settings.muleRegex(),
+                scheduler.isLive());
     }
 
     /** {@code language} : langue de l'interface ; {@code itemLanguage} : langue des objets */
@@ -191,6 +192,7 @@ public class ApiController {
     @GetMapping("/items")
     public ItemPage items(@RequestParam(required = false) String q,
                           @RequestParam(required = false) String category,
+                          @RequestParam(required = false) String code,
                           @RequestParam(required = false) String quality,
                           @RequestParam(defaultValue = "all") String scope,
                           @RequestParam(required = false) String owner,
@@ -199,7 +201,7 @@ public class ApiController {
                           @RequestParam(defaultValue = "name") String sort,
                           @RequestParam(defaultValue = "0") int page,
                           @RequestParam(defaultValue = "100") int size) {
-        return library.searchItems(new ItemQuery(q, category, quality, scope, owner, ethereal, minSockets, sort,
+        return library.searchItems(new ItemQuery(q, category, code, quality, scope, owner, ethereal, minSockets, sort,
                 page, size));
     }
 }

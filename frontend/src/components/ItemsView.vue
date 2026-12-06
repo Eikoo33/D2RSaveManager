@@ -15,6 +15,8 @@ const PAGE_SIZE = 150
 const query = reactive({
   q: '',
   category: '',
+  /** code de base dans la catégorie (cm1, cm2, cm3 pour les charmes) */
+  code: '',
   quality: '',
   scope: 'all' as 'all' | 'active' | 'archived',
   owner: '',
@@ -65,7 +67,7 @@ watch(
   },
 )
 watch(
-  () => [query.category, query.quality, query.scope, query.owner, query.ethereal, query.minSockets, query.sort],
+  () => [query.code, query.quality, query.scope, query.owner, query.ethereal, query.minSockets, query.sort],
   () => search(),
 )
 watch(() => store.revision, () => search())
@@ -75,12 +77,23 @@ onMounted(() => {
   searchInput.value?.focus()
 })
 
-function toggleFacet(kind: 'category' | 'quality', key: string) {
+function toggleFacet(kind: 'category' | 'quality' | 'code', key: string) {
   query[kind] = query[kind] === key ? '' : key
 }
 
+/** catégories qui proposent un filtre par type de base (taille des charmes) */
+const SUB_TYPE_CATEGORIES = new Set(['char'])
+// changer de catégorie efface le type de base, en une seule recherche
+watch(
+  () => query.category,
+  () => {
+    if (query.code) query.code = ''
+    else search()
+  },
+)
+
 function reset() {
-  Object.assign(query, { q: '', category: '', quality: '', scope: 'all', owner: '', ethereal: false, minSockets: '' })
+  Object.assign(query, { q: '', category: '', code: '', quality: '', scope: 'all', owner: '', ethereal: false, minSockets: '' })
 }
 
 /** un bandeau regroupe les exemplaires d'un même unique / objet de set ; un clic l'ouvre ou le ferme */
@@ -181,6 +194,18 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
             :class="{ on: query.category === f.key }"
             @click="toggleFacet('category', f.key)"
           >
+            {{ f.label }} <span class="n">{{ f.count }}</span>
+          </button>
+        </div>
+        <div v-if="SUB_TYPE_CATEGORIES.has(query.category) && result.codes?.length" class="chips sub-types">
+          <button
+            v-for="f in result.codes"
+            :key="f.key"
+            class="chip"
+            :class="{ on: query.code === f.key }"
+            @click="toggleFacet('code', f.key)"
+          >
+            <ItemTypeIcon :code="f.key.split(',')[0]" category="char" :category-label="f.label" quality="normal" small />
             {{ f.label }} <span class="n">{{ f.count }}</span>
           </button>
         </div>
@@ -381,6 +406,16 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+}
+.sub-types {
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border);
+}
+.sub-types .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .chip {
   padding: 3px 9px;

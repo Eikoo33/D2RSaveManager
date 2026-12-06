@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.4
+# D2R Save Manager — v1.5
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -53,19 +53,21 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 - Recherche plein texte avec ET, OU, exclusion et expression exacte. Les accents et les majuscules sont ignorés, et un mot recherché trouve les mots qui commencent par lui.
 - Dans la liste des résultats, les exemplaires d'un même objet unique, d'un même objet de set ou d'un même mot runique (quelle que soit sa base) forment un seul bandeau. Le type de base n'y figure que s'il est commun à tous les exemplaires. Il affiche le nombre d'exemplaires (par exemple « ×5 copies ») et les premiers propriétaires. Un clic sur le bandeau le déplie, montre chaque exemplaire avec son propriétaire et son emplacement, et sélectionne le premier. Un nouveau clic le replie.
 - Partout où des objets sont listés (onglet Items, détail d'un personnage, coffre partagé, encadrés des sets et des uniques), chaque objet est précédé de l'icône de son type, teintée selon sa qualité, et suivi de ses icônes d'état. Les runes, gemmes et matériaux ont leur vraie icône. Les autres objets ont un pictogramme original par catégorie (casque, armure, bouclier, gants, bottes, ceinture, arme, anneau, amulette, charme, joyau…), défini dans `frontend/src/itemTypeIcons.ts`. Les petits, grands et charmes géants ont chacun le leur, dont la hauteur suit leur taille dans l'inventaire (1, 2 ou 3 cases).
-- Les lignes de résultats n'affichent pas les statistiques des objets, qui restent dans l'aperçu à droite. Elles affichent des icônes d'état : spectre pour un objet éthéré, socket et nombre de sockets quand l'objet en a (le survol indique combien sont remplis). Pour un grand charme, la ligne affiche sa propriété « +1 to … Skills (Classe Only) ». Les bandeaux n'en affichent pas. Ces icônes sont définies comme une liste de règles dans `frontend/src/itemBadges.ts` : une règle de plus suffit pour en ajouter une.
+- Les lignes de résultats n'affichent pas les statistiques des objets, qui restent dans l'aperçu à droite. Elles affichent des icônes d'état : spectre pour un objet éthéré, socket et nombre de sockets quand l'objet en a (le survol indique combien sont remplis). Pour un grand charme, la ligne affiche sa propriété « +1 to … Skills ». La classe entre parenthèses est remplacée par l'icône de la classe, placée devant le texte ; le survol montre la propriété complète. Pour un charme (petit, grand ou géant), chaque résistance a son icône colorée suivie du pourcentage : flamme (feu), flocon (froid), éclair (foudre), goutte (poison), et un disque en quatre quarts aux couleurs des éléments pour « toutes les résistances ». Les charmes affichent aussi leurs dégâts max (épée, « +3 »), leur vie (flasque rouge, « +20 »), leur mana (flasque bleue, « +17 ») leur vitesse de course (botte, « 5% »), leurs dégâts de poison (lame verte d'où tombe une goutte, dégâts totaux « +175 »), leur récupération après un coup (flèche circulaire autour d'un éclair, « 12% ») et leur or trouvé (pile de pièces, « 33% »). Les bandeaux n'en affichent pas. Ces icônes sont définies comme une liste de règles dans `frontend/src/itemBadges.ts` : une règle de plus suffit pour en ajouter une.
 - Noms cliquables : partout où apparaît le nom d'un personnage (lignes et aperçu de l'onglet Items, bandeaux regroupés, encadré des sets), un clic ouvre sa fiche dans l'onglet Characters. Le bon dossier est sélectionné, sa carte est amenée à l'écran et son détail s'ouvre, y compris pour un personnage archivé. Un nom de coffre partagé ouvre de la même façon le coffre. Depuis une ligne de résultats, l'aperçu ou les encadrés des sets et des uniques, le lien (nom et emplacement, par exemple « Shared stash SC · Tab 1 ») sélectionne aussi l'objet. Le coffre s'ouvre sur le bon onglet, et la fiche d'un personnage déplie l'emplacement de l'objet.
 - Fiche ouverte : quand on clique sur un personnage ou un coffre partagé, la liste passe sur une seule colonne étroite (300 px) et la fiche occupe tout le reste de la largeur. Fermer la fiche rend la grille de cartes sur plusieurs colonnes.
-- Disposition dans la fiche d'un personnage : en haut de la fiche, sur toute sa largeur (au-dessus de la liste des objets et de l'aperçu), un bloc repliable « Layout » reproduit la disposition du jeu en trois panneaux côte à côte, aux cases de même taille. **Equipment** est une poupée d'équipement : tête, amulette, armure, deux mains, gants, anneaux, ceinture, bottes ; les emplacements vides restent visibles sous forme de cadres vides, et des boutons I / II basculent entre les deux jeux d'armes quand le personnage en a un second. **Inventory** est la grille de 10 × 4 cases et **Personal stash** le coffre personnel de 10 × 10 cases. Chaque objet occupe sa taille réelle à sa position réelle, avec l'icône de son type teintée selon sa qualité. Un clic le sélectionne et affiche sa fiche, comme dans la liste.
-- Mules : un personnage dont le nom correspond au motif des mules (réglage `muleRegex`) porte un badge **Mule** sur sa carte et dans sa fiche. Au-dessus du layout, un bandeau indique sa place libre : le nombre de cases libres sur 140, réparti entre l'inventaire (sur 40) et le coffre personnel (sur 100), puis le nombre d'objets de chaque taille courante (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) qu'on peut encore y ranger. Ce nombre tient compte de la taille réelle et de la position de chaque objet ; chaque taille est comptée seule, par un rangement depuis le coin en haut à gauche. Les potions, jamais listées, occupent quand même leurs cases : elles apparaissent hachurées dans le layout et sont comptées comme prises (champ `hiddenCells` de `GET /api/character`).
+- Disposition dans la fiche d'un personnage : un bloc repliable « Layout » reproduit la disposition du jeu en trois panneaux aux cases de même taille (ils passent à la ligne si la place manque). Pour un personnage joué, il occupe toute la largeur, au-dessus de la liste des objets et de l'aperçu. Pour une mule, le bandeau de place libre occupe toute la largeur, puis la fiche garde deux colonnes de haut en bas : à gauche le layout puis la liste, à droite la fiche de l'objet sélectionné, qui commence au niveau du layout. **Equipment** est une poupée d'équipement : tête, amulette, armure, deux mains, gants, anneaux, ceinture, bottes ; les emplacements vides restent visibles sous forme de cadres vides, et des boutons I / II basculent entre les deux jeux d'armes quand le personnage en a un second. **Inventory** est la grille de 10 × 4 cases et **Personal stash** le coffre personnel de 10 × 10 cases. Chaque objet occupe sa taille réelle à sa position réelle, avec l'icône de son type teintée selon sa qualité. Un clic le sélectionne et affiche sa fiche, comme dans la liste.
+- Disposition des coffres partagés : au-dessus de la liste, un bloc repliable « Layout » montre les onglets normaux comme dans le jeu (grilles de 10 × 10), objets à leur taille et à leur position réelles. Avec « All tabs », tous les onglets sont côte à côte, vides compris ; avec un onglet choisi, seul celui-ci s'affiche, en plus grand. Un clic sur le titre d'une grille ouvre son onglet, un clic sur un objet le sélectionne. Les onglets Runes, Gems et Materials, faits de piles, n'ont pas de grille. Le bloc ouvert ou replié est mémorisé. Quand un onglet précis est choisi, l'écran garde deux colonnes de haut en bas : à gauche la grille puis la liste, à droite la fiche de l'objet sélectionné, qui commence au niveau de la grille. Avec « All tabs », les grilles prennent toute la largeur, et les deux colonnes (liste, fiche) commencent en dessous. Changer d'onglet désélectionne l'objet.
+- Mules : un personnage dont le nom correspond au motif des mules (réglage `muleRegex`) porte un badge **Mule** sur sa carte et dans sa fiche. Son layout n'affiche pas l'équipement, seulement l'inventaire et le coffre personnel ; une case ne dépasse pas 34 px. Au-dessus du layout, un bandeau indique sa place libre : le nombre de cases libres sur 140, réparti entre l'inventaire (sur 40) et le coffre personnel (sur 100), puis le nombre d'objets de chaque taille courante (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) qu'on peut encore y ranger. Ce nombre tient compte de la taille réelle et de la position de chaque objet ; chaque taille est comptée seule, par un rangement depuis le coin en haut à gauche. Les potions, jamais listées, occupent quand même leurs cases : elles apparaissent hachurées dans le layout et sont comptées comme prises (champ `hiddenCells` de `GET /api/character`).
 - Filtres à facettes, avec le nombre d'objets pour chaque valeur : qualité, type, emplacement (tous, actifs, archivés), éthéré, nombre minimal de sockets, propriétaire.
+- Quand le type **Charms** est choisi, une ligne de sous-filtres apparaît : **Small Charm**, **Large Charm** et **Grand Charm**, avec leur icône et leur nombre. Elle limite la recherche à une taille de charme. Le Crafted Sunder Charm, de base « Grand Charm », compte avec les charmes géants.
 - Tri par nom, qualité, propriétaire ou niveau requis.
 - Navigation au clavier (↑ ↓) et aperçu de l'objet sélectionné.
 
 **Général**
 - Interface et objets en français ou en anglais, avec deux réglages indépendants. Par défaut, l'interface est en français et les objets en anglais, comme dans le jeu. Les textes des objets viennent des fichiers de langue du jeu.
 - Scan automatique des sauvegardes au démarrage puis toutes les 10 minutes (intervalle réglable, 0 = désactivé). L'interface se recharge d'elle-même quand un scan détecte un changement.
-- Chaque scan est enregistré en base de données (H2 embarquée par défaut, autre base configurable), avec un historique des scans.
+- Tout ce qui est lu dans les sauvegardes est stocké en base de données (H2 embarquée par défaut, autre base configurable) et mis à jour à chaque scan, fichier par fichier : personnages, coffres et leurs onglets, chaque objet (potions, piles vides et objets sertis compris), avec sa description et sa lecture brute (affixes, durabilité, stats par identifiant). Un historique des scans est conservé.
 - Indicateur « Game running » et bouton pour relire les sauvegardes.
 - Le dossier des sauvegardes est détecté automatiquement (Windows ou WSL) et peut être changé dans les réglages.
 - Un seul script lance le backend et le front, et les arrête tous les deux.
@@ -87,6 +89,7 @@ Prérequis : **Java 21** et **Node.js 20+**. Maven n'est pas nécessaire, grâce
 | `D2R_LANGUAGE` | Langue de l'interface par défaut (`en` ou `fr`) | `fr` |
 | `D2R_ITEM_LANGUAGE` | Langue des objets par défaut (`en` ou `fr`) | `en` |
 | `D2R_SCAN_INTERVAL` | Intervalle du scan automatique en minutes (`0` = désactivé) | `10` |
+| `D2R_LIVE_SCAN_SECONDS` | Intervalle du scan en continu pendant que le jeu tourne, en secondes (`0` = désactivé) | `2` |
 | `D2R_MULE_REGEX` | Expression régulière (insensible à la casse) qui reconnaît les mules par leur nom ; vide = pas de section Mules. Le réglage enregistré dans `settings.json` l'emporte | `^(Mule\|Toto)` |
 | `D2R_DB_URL` | URL JDBC de la base | H2 fichier `~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | Identifiants de la base | `sa` / vide |
@@ -114,7 +117,7 @@ cd frontend && npm install && npm run dev  # front sur :5173, /api relayé vers 
 | Partie | Technologies | Rôle |
 |---|---|---|
 | **Backend** | Java 21, Spring Boot 4.1, Spring Data JPA (Hibernate), Maven (wrapper 3.3) | Lecture binaire des sauvegardes, description des objets, index de recherche, archivage, scan planifié, API REST sur `127.0.0.1` |
-| **Base de données** | H2 2.4 (fichier) par défaut, toute base JDBC possible | Enregistrement des personnages, coffres et objets du dernier scan, historique des scans |
+| **Base de données** | H2 2.4 (fichier) par défaut, toute base JDBC possible | Tout ce qui est lu dans les sauvegardes (mis à jour fichier par fichier), historique des scans |
 | **Front** | Vue 3.5 (Composition API), TypeScript 5.9, Vite 8 | Interface web : personnages, glisser-déposer, recherche d'objets, réglages, traduction |
 | **Données du jeu** | Tables Excel `.txt`, chaînes `.json` de D2R | Codes des objets, statistiques, affixes, uniques, sets, mots runiques, textes en anglais et en français |
 | **Scripts** | Bash (`start.sh`), Batch (`start.cmd`) | Compilation à la demande, lancement, arrêt propre des deux processus |
@@ -154,16 +157,20 @@ D2RSaveManager/
 │       │   │   └── TextFormat            formats printf/positionnels, accords du français
 │       │   ├── library/            # logique métier
 │       │   │   ├── SaveLibrary           scan, cache, index et recherche
+│       │   │   ├── ParseCache            cache disque des sauvegardes analysées (seules les modifiées sont relues)
 │       │   │   ├── ScanScheduler         scan au démarrage et périodique (intervalle réglable à chaud)
 │       │   │   ├── ScanResult, ScanListener   résultat d'un scan et abonnés (persistance)
+│       │   │   ├── OwnerSource           tout ce qu'un scan a lu dans un fichier (pour la base)
 │       │   │   ├── ArchiveService        déplacement des personnages, gestion des dossiers
 │       │   │   ├── SaveFiles             fichiers d'un personnage, validation des noms
 │       │   │   ├── GameProcess           détection de D2R.exe (tasklist)
 │       │   │   └── Models                DTO renvoyés par l'API
 │       │   ├── persistence/        # base de données (JPA)
-│       │   │   ├── ScanStore             enregistre chaque scan, réécrit les données si elles ont changé
+│       │   │   ├── ScanStore             enregistre chaque scan, réécrit les seuls fichiers modifiés
 │       │   │   ├── ScanRun               historique des scans
-│       │   │   ├── CharacterEntity, StashEntity, ItemEntity   personnages, coffres, objets
+│       │   │   ├── SaveFileEntity        fichiers lus et leur signature
+│       │   │   ├── CharacterEntity, StashEntity, StashTabEntity   personnages, coffres, onglets
+│       │   │   ├── ItemEntity, ItemStatEntity   objets (sertis compris) et leurs stats brutes
 │       │   │   └── ScanRunRepository     requêtes Spring Data
 │       │   └── web/                # ApiController (REST), ApiExceptionHandler (erreurs { code, message })
 │       ├── main/resources/
@@ -180,6 +187,7 @@ D2RSaveManager/
         ├── dialogs.ts              # dialogues de confirmation et de saisie, déplacement avec confirmation
         ├── itemIcons.ts            # icônes des runes, gemmes et matériaux par code d'objet
         ├── itemBadges.ts           # icônes d'état des objets (éthéré, sockets…), une règle par icône
+        ├── classIcons.ts           # images, teintes et abréviations des classes, classe reconnue à son nom (en / fr)
         ├── freeSpace.ts            # place libre de l'inventaire et du coffre personnel (cases, objets rangeables)
         ├── itemTypeIcons.ts        # icône du type d'objet : image réelle ou pictogramme de catégorie
         ├── style.css               # thème sombre et couleurs des qualités d'objets
@@ -190,6 +198,7 @@ D2RSaveManager/
             ├── FolderSidebar.vue       dossiers (cibles de dépôt), création, renommage, suppression
             ├── CharacterDetail.vue     panneau de détail d'un personnage
             ├── CharacterLayout.vue     disposition équipement / inventaire / coffre personnel
+            ├── ItemGrid.vue            grille d'objets à leur taille et position réelles (inventaire, coffres)
             ├── FreeSpacePanel.vue      place libre d'une mule (cases et objets qu'on peut encore ranger)
             ├── StashDetail.vue         contenu d'un coffre partagé, par onglet
             ├── MoveMenu.vue            menu « Move to… »
@@ -223,9 +232,9 @@ D2RSaveManager/
 1. **Scan.** `SaveLibrary` parcourt le dossier racine et ses sous-dossiers directs. Il lit chaque `.d2s` avec `D2sParser` et `ItemParser`, chaque coffre partagé `.d2i` avec `D2iParser`.
 2. **Description.** `ItemDescriber` transforme chaque objet en texte, dans la langue des objets, à partir des tables du jeu. Les emplacements et les onglets sont libellés dans la langue de l'interface.
 3. **Index.** Les objets décrits sont normalisés (accents et majuscules retirés) et indexés en mémoire. Les recherches et les facettes se calculent sur cet instantané.
-4. **Déclenchement.** Un scan a lieu au démarrage (`STARTUP`), toutes les N minutes (`SCHEDULED`, 10 par défaut), sur le bouton ⟳ (`MANUAL`), et après un déplacement ou un changement de dossier ou de langue (`CHANGE`). Entre deux scans, l'API sert l'instantané en mémoire. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. L'empreinte des `.d2s` et `.d2i` (chemin, date, taille) sert de numéro de révision.
-5. **Persistance.** `ScanStore` enregistre chaque scan dans `scan_run`. Si l'empreinte, le dossier ou la langue diffèrent du dernier enregistrement, les tables `save_character`, `shared_stash` et `item` sont entièrement remplacées dans une même transaction. Sinon, rien n'est réécrit. Une erreur de base est journalisée sans bloquer l'application.
-6. **Synchronisation.** Le front interroge `/api/status` toutes les 10 secondes. Quand un scan change la révision (par exemple après une partie), les vues se rechargent.
+4. **Déclenchement.** Un scan a lieu au démarrage (`STARTUP`), toutes les N minutes (`SCHEDULED`, 10 par défaut), en continu pendant que le jeu tourne (`LIVE`, vérification toutes les 2 s, scan seulement si une sauvegarde a changé), sur le bouton ⟳ (`MANUAL`), et après un déplacement ou un changement de dossier ou de langue (`CHANGE`). Entre deux scans, l'API sert l'instantané en mémoire. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. Ce cache est enregistré sur disque (`~/.d2r-save-manager/parse-cache.bin`, à côté de `settings.json`). Au démarrage, seules les sauvegardes modifiées depuis le dernier lancement sont donc relues. Un personnage archivé ou restauré garde sa date et sa taille ; il est retrouvé par son nom sans être relu. Le cache est ignoré si le code d'analyse (paquet `parser`) a changé, ou si `ParseCache.FORMAT` est incrémenté. Pendant un scan, chaque `.d2s` / `.d2i` ne demande qu'un accès disque (date et taille), et les autres fichiers aucun : sous WSL, sur les vraies sauvegardes, le démarrage passe d'environ 2 s à 0,4 s. L'empreinte des `.d2s` et `.d2i` (chemin, date, taille) sert de numéro de révision.
+5. **Persistance.** `ScanStore` enregistre chaque scan dans `scan_run`, puis recopie en base tout ce que le scan a lu (`OwnerSource` : fiche, lecture brute, objets, potions et objets sertis compris), fichier par fichier. Seuls les fichiers nouveaux ou modifiés sont réécrits, et les fichiers disparus sont retirés. Tout est réécrit si le dossier, une langue ou la version de l'application a changé. Une erreur de base est journalisée sans bloquer l'application.
+6. **Synchronisation.** Le front interroge `/api/status` toutes les 10 secondes, et toutes les 2 secondes pendant que le jeu tourne. Quand un scan change la révision (par exemple après une partie), les vues se rechargent.
 7. **Erreurs.** Toutes les erreurs sont renvoyées au format `{ code, message }`, avec un message dans la langue choisie. Une sauvegarde partiellement illisible reste affichée, avec un avertissement.
 
 ## Base de données
@@ -234,10 +243,15 @@ Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `
 
 | Table | Contenu |
 |---|---|
-| `scan_run` | un enregistrement par scan : date, durée, déclencheur, dossier, langue, empreinte, `changed`, nombre de personnages, coffres, objets et erreurs. Seuls les 2 000 derniers scans sans changement sont conservés. |
-| `save_character` | personnages du dernier scan ayant changé quelque chose : dossier, classe, niveau, HC, ladder, version, or, fichiers, erreur |
-| `shared_stash` | coffres partagés `.d2i` |
-| `item` | objets : propriétaire, emplacement, code, nom, base, qualité, éthéré, sockets, niveau requis, propriétés (une par ligne), et description complète en JSON. Les noms et propriétés sont dans la langue active au moment du scan. |
+| `scan_run` | un enregistrement par scan : date, durée, déclencheur, dossier, langue de l'interface (`language`) et des objets (`item_language`), version de l'application (`build`), empreinte, `changed`, fichiers réécrits (`written_files`) et retirés (`removed_files`), nombre de personnages, coffres, objets et erreurs. Seuls les 2 000 derniers scans sans changement sont conservés. |
+| `save_file` | un enregistrement par fichier lu (`.d2s` ou `.d2i`) : `owner_id`, `owner_type` (`character` / `stash`), chemin, date, taille, `signature` (date, taille et, pour un personnage, liste de ses fichiers), erreur de lecture, nombre d'objets lus |
+| `save_character` | personnages : dossier, classe, niveau, HC, mort, ladder, extension, version du jeu et de la sauvegarde, or, fichiers, erreur, date de sauvegarde écrite par le jeu (`last_save_time`), `has_mercenary`, `raw_item_count` (objets lus, potions comprises) |
+| `shared_stash` | coffres partagés `.d2i` : fichier, date, onglets (`tab_count`, `normal_tabs`, `materials_tab`), objets, `raw_item_count`, erreur |
+| `stash_tab` | chaque onglet lu dans un `.d2i`, vides et chronique compris : `stash_id`, `tab_index` (rang dans le fichier), `tab_type` (0 normal, 1 matériaux, 2 chronique) et `type_name`, `tab_number` (numéro affiché, onglets normaux), or, nombre d'objets, erreur |
+| `item` | **tous** les objets lus. `listed` vaut `false` pour ceux que l'API ne liste pas : potions, piles vides de l'onglet matériaux, et objets sertis. Ces derniers ont leur propre ligne, rattachée par `parent_id` / `socket_index`, avec `location = 'socketed'`. Colonnes décrites : propriétaire, emplacement, `posx` / `posy`, code, nom, base, catégorie, qualité, palier, éthéré, sockets, niveau requis, défense, quantité, propriétés (une par ligne), et `json` (description complète). Colonnes brutes : `raw_flags`, `raw_mode`, `raw_body_location`, `raw_store_page`, `rawx` / `rawy`, `raw_compact`, `raw_quality`, `raw_file_index` (unique / pièce de set), `magic_prefix` / `magic_suffix`, `rare_name1` / `rare_name2`, `rare_prefixes` / `rare_suffixes`, `runeword_id`, `personalized_name`, `ear_name` / `ear_level`, `durability` / `max_durability`, `stack_size`, `quest_difficulty`, `filled_sockets`. Les noms et propriétés sont dans la langue des objets. |
+| `item_stat` | stats brutes de chaque objet, sertis compris : `item_id`, `owner_id`, `stat_list` (`item`, `set1`…`set5` pour les bonus de set, `runeword`), `stat_id` et `stat_name` (ItemStatCost.txt), `layer` (paramètre : compétence, classe…), `stat_value` |
+
+Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version de l'application (date et taille du jar) change. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
 
 Consulter la base : lancez avec `D2R_H2_CONSOLE=true ./start.sh`, puis ouvrez http://localhost:8080/h2-console. Elle est désactivée par défaut, car elle permet d'exécuter n'importe quelle requête depuis le navigateur. Elle demande l'URL JDBC `jdbc:h2:file:~/.d2r-save-manager/db/d2r` (avec le chemin complet si `~` n'est pas reconnu), l'utilisateur `sa` et un mot de passe vide. Comme H2 en mode fichier n'accepte qu'un processus à la fois, utilisez la console intégrée tant que l'application tourne. L'historique des scans est aussi exposé par `GET /api/scans`.
 
@@ -251,6 +265,10 @@ Tous les réglages `spring.datasource.*` et `spring.jpa.*` de Spring Boot sont u
 ## Scan automatique
 
 L'intervalle se règle dans ⚙ Settings → *Automatic scan of the saves*, de 0 à 1 440 minutes, 0 désactivant le scan automatique. Le changement s'applique immédiatement, sans redémarrage. Il est enregistré dans `settings.json`, qui l'emporte sur `D2R_SCAN_INTERVAL`. Le survol du bouton ⟳ affiche la date du dernier scan et celle du prochain.
+
+**Scan en continu pendant que le jeu tourne.** Dès que D2R.exe est détecté, l'application vérifie les sauvegardes toutes les 2 secondes (`D2R_LIVE_SCAN_SECONDS`, 0 = désactivé). La vérification ne lit que la liste des fichiers, et la date et la taille des `.d2s` / `.d2i`. Si l'une a changé, seule la sauvegarde modifiée est relue (scan `LIVE`). Pendant ce temps, le front interroge l'état toutes les 2 secondes au lieu de 10, si bien qu'une sauvegarde écrite par le jeu apparaît dans l'interface en 2 à 4 secondes. Le survol du bouton ⟳ l'indique. Quand le jeu est fermé, on revient au scan toutes les N minutes.
+
+Chaque sauvegarde relue est journalisée, avec la raison et la durée de lecture, par exemple `Personnage Ilda relu (modifié le 2026-12-06 23:04:12) en 3 ms`. Le dossier d'archive précède le nom (`MuleToto/Otsoko`), et les coffres partagés suivent le même format. Une sauvegarde illisible donne un avertissement. Au premier lancement, cache vide, ces lignes passent en DEBUG pour ne pas en écrire une par sauvegarde. Chaque scan se termine par un bilan : `Scan (LIVE) : … (1 fichiers relus, 90 repris du cache)`. Les journaux sont dans `.run/backend.log` avec `start.sh`.
 
 ## Langue
 
@@ -309,7 +327,7 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 | GET | `/api/stashes`, `/api/stash?id=` | coffres partagés |
 | GET | `/api/set?key=` | objets d'un set (`setKey` d'un objet) et leurs propriétaires |
 | GET | `/api/unique?id=` | exemplaires d'un objet unique (`uniqueId` d'un objet) et leurs propriétaires |
-| GET | `/api/items?q=&category=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | recherche d'objets paginée, avec facettes ; `entries` regroupe les exemplaires d'un même unique, objet de set ou mot runique, `total` compte les objets et `entryTotal` les lignes |
+| GET | `/api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | recherche d'objets paginée, avec facettes ; `entries` regroupe les exemplaires d'un même unique, objet de set ou mot runique, `total` compte les objets et `entryTotal` les lignes ; `code` (codes de base séparés par des virgules) restreint la catégorie à un type de base, et `codes` donne les types de base de la catégorie choisie avec leur nombre |
 
 ## Formats pris en charge et limites
 
@@ -328,6 +346,26 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 1.5
+
+- **Base de données complète.** Tout ce qui est lu dans les sauvegardes est stocké en base et mis à jour à chaque scan, fichier par fichier : seuls les fichiers nouveaux ou modifiés sont réécrits, et les fichiers disparus sont retirés.
+  - Nouvelles tables : `save_file` (fichiers lus et leur signature), `stash_tab` (onglets des coffres partagés, vides et chronique compris) et `item_stat` (stats brutes de chaque objet).
+  - `item` contient tous les objets (potions, piles vides et objets sertis compris, colonne `listed`) et leur lecture brute : affixes, durabilité, drapeaux, etc.
+  - `scan_run` indique les fichiers réécrits et retirés, la langue des objets et la version de l'application.
+- **Démarrage rapide.** Un cache disque des sauvegardes analysées (`parse-cache.bin`) évite de tout relire au lancement : seules les sauvegardes modifiées depuis la dernière fois sont relues.
+- **Scan en continu pendant une partie.** Quand `D2R.exe` tourne, les sauvegardes sont surveillées toutes les 2 s (`D2R_LIVE_SCAN_SECONDS`) et une sauvegarde écrite par le jeu est prise en compte aussitôt. Chaque personnage ou coffre relu est journalisé.
+- **Fiche d'un personnage.**
+  - Pour une mule, le bandeau de place libre occupe toute la largeur. En dessous, deux colonnes : à gauche le layout puis la liste, à droite la fiche de l'objet sélectionné, qui commence au niveau du layout.
+  - Le layout d'une mule n'affiche pas l'équipement. Les panneaux passent à la ligne si la place manque.
+- **Coffres partagés.**
+  - Bloc **Layout** avec les onglets en grilles de 10 × 10 : tous les onglets ou l'onglet choisi.
+  - Avec un onglet précis, deux colonnes, et la fiche de l'objet commence au niveau de la grille.
+  - Changer d'onglet désélectionne l'objet.
+- **Icônes des charmes.**
+  - Compétence d'un charme géant : icône de la classe à la place de la classe entre parenthèses.
+  - Nouvelles icônes avec leur valeur : résistances (feu, froid, foudre, poison, toutes), dégâts max, vie, mana, vitesse de course, dégâts de poison, récupération après un coup, or trouvé.
+- **Recherche.** Avec le type Charms, des sous-filtres Small / Large / Grand Charm (paramètre `code`, facettes `codes`).
 
 ### 1.4
 

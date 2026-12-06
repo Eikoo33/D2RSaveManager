@@ -12,8 +12,8 @@ backend/src/main/java/d2r/savemanager/
   gamedata/     TxtTable, StringTable, CodecTables, GameData (bases, affixes, uniques, sets, runewords, stats), Language
   parser/       BitReader, Huffman, D2sParser, D2iParser, ItemParser, ParsedItem
   describe/     ItemDescriber, DescribedItem, TextFormat
-  library/      SaveLibrary, ScanScheduler, ArchiveService, SaveFiles, GameProcess, Models (DTO)
-  persistence/  ScanStore, ScanRun, CharacterEntity, StashEntity, ItemEntity, ScanRunRepository
+  library/      SaveLibrary, ParseCache, ScanScheduler, ArchiveService, SaveFiles, GameProcess, Models (DTO)
+  persistence/  ScanStore, ScanRun, SaveFileEntity, CharacterEntity, StashEntity, StashTabEntity, ItemEntity, ItemStatEntity, ScanRunRepository
   web/          ApiController, ApiExceptionHandler
 backend/src/test/java/d2r/savemanager/   UnitTests, DescribeDumpTest, RealSavesTest (vraies sauvegardes, lecture seule)
 
@@ -23,9 +23,10 @@ frontend/src/
   i18n.ts           dictionnaires en/fr typés, t(), formatNumber, formatDate
   itemIcons.ts      vraies icônes (runes, gemmes, matériaux) par code d'objet
   itemTypeIcons.ts  icône d'un type d'objet : image réelle ou pictogramme SVG de catégorie
-  itemBadges.ts     icônes d'état (éthéré, sockets, compétence d'un charme géant) : liste de règles
+  itemBadges.ts     icônes d'état (éthéré, sockets, compétence d'un charme géant avec l'icône de sa classe, résistances, dégâts max, vie, mana, vitesse de course, dégâts de poison, récupération après un coup et or trouvé des charmes) : liste de règles ; une règle peut donner plusieurs badges
+  classIcons.ts     images, teintes, abréviations des classes ; classIndexFromName() reconnaît une classe à son nom (en / fr)
   freeSpace.ts      cases libres et nombre d'objets rangeables par taille (inventaire + coffre personnel)
-  components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, FreeSpacePanel,
+  components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, ItemGrid, FreeSpacePanel,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, DialogHost
 ```
@@ -36,7 +37,8 @@ frontend/src/
 2. Chaque `.d2s` est lu par `D2sParser` (objets du personnage, du mercenaire, du cadavre et du golem). Chaque `.d2i` est lu par `D2iParser`. Les objets sont décodés par `ItemParser`.
 3. `ItemDescriber` produit un `DescribedItem` dans la **langue des objets**. Les libellés d'emplacement, d'onglet et de classe sont dans la **langue de l'interface**.
 4. Le scan produit un `Snapshot` immuable : dossiers, personnages, coffres, objets par propriétaire, cases cachées par propriétaire, index normalisé (accents et majuscules retirés). L'API ne sert que cet instantané.
-5. Déclencheurs : `STARTUP`, `SCHEDULED` (toutes les N minutes, 10 par défaut, 0 = désactivé), `MANUAL` (`POST /api/rescan`), `CHANGE` (déplacement, changement de dossier ou de langue).
-6. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. L'empreinte (chemin, date et taille des fichiers) sert de `revision`.
-7. `ScanStore` ajoute une ligne à `scan_run`. Il remplace `save_character`, `shared_stash` et `item` seulement si l'empreinte (qui intègre les deux langues), le dossier ou la langue ont changé.
-8. Le front interroge `/api/status` toutes les 10 s et recharge les vues quand `revision` change.
+5. Déclencheurs : `STARTUP`, `SCHEDULED` (toutes les N minutes, 10 par défaut, 0 = désactivé), `MANUAL` (`POST /api/rescan`), `CHANGE` (déplacement, changement de dossier ou de langue), `LIVE` (jeu lancé : `ScanScheduler.liveCheck` appelle `SaveLibrary.refreshIfChanged` toutes les `d2r.scan.live-seconds` s ; `quickFingerprint` compare l'empreinte sans rien analyser, et un scan n'a lieu que si elle a changé).
+6. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent du cache `library/ParseCache`. Ce cache est enregistré sur disque (`~/.d2r-save-manager/parse-cache.bin`, à côté de `settings.json`). Au démarrage, seules les sauvegardes modifiées depuis le dernier lancement sont donc relues. Un personnage archivé ou restauré garde sa date et sa taille ; il est retrouvé par son nom sans être relu. Le cache est ignoré si le code d'analyse (paquet `parser`) a changé, ou si `ParseCache.FORMAT` est incrémenté. Pendant un scan, chaque `.d2s` / `.d2i` ne demande qu'un accès disque (date et taille), et les autres fichiers aucun : sous WSL, sur les vraies sauvegardes, le démarrage passe d'environ 2 s à 0,4 s. L'empreinte (chemin, date et taille des fichiers) sert de `revision`.
+7. `ScanStore` ajoute une ligne à `scan_run`, puis recopie en base les `OwnerSource` du scan (`ScanResult.sources` : fiche, lecture brute et tous les objets d'un fichier). Seuls les fichiers dont la signature (date, taille…) diffère de `save_file` sont réécrits ; les fichiers disparus sont retirés. Tout est réécrit si le dossier, une langue ou la version de l'application a changé (voir [database.md](database.md)).
+7b. Journal : chaque sauvegarde relue donne une ligne INFO (`Personnage <dossier/>Nom relu (modifié le … | nouveau) en N ms`, `SaveLibrary.logReload`), en DEBUG pendant un scan à cache vide ; chaque scan se termine par un bilan (fichiers relus, repris du cache).
+8. Le front interroge `/api/status` toutes les 10 s, ou toutes les 2 s si `gameRunning`, et recharge les vues quand `revision` change.

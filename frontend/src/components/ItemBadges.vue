@@ -16,11 +16,13 @@ const badges = computed(() => itemBadges(props.item))
       class="item-badge"
       :class="`badge-${b.key}`"
       :title="b.title"
+      :style="b.color && !b.image ? { color: b.color, borderColor: `${b.color}66` } : undefined"
       role="img"
       :aria-label="b.title"
     >
-      <svg v-if="b.paths.length" viewBox="0 0 16 16" aria-hidden="true">
-        <path v-for="(d, i) in b.paths" :key="i" :d="d" />
+      <img v-if="b.image" class="class-icon" :src="b.image" alt="" :style="{ borderColor: b.color }" />
+      <svg v-else-if="b.paths.length" viewBox="0 0 16 16" aria-hidden="true">
+        <path v-for="(d, i) in b.paths" :key="i" :d="d" :style="b.fills?.[i] ? { fill: b.fills[i], stroke: 'none' } : undefined" />
       </svg>
       <span v-if="b.text" class="text">{{ b.text }}</span>
     </span>
@@ -45,6 +47,14 @@ const badges = computed(() => itemBadges(props.item))
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1;
+}
+.class-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  object-fit: cover;
 }
 svg {
   width: 14px;

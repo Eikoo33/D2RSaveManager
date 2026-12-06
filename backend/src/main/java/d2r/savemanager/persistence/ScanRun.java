@@ -2,6 +2,8 @@ package d2r.savemanager.persistence;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.ColumnDefault;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,6 +36,20 @@ public class ScanRun {
     @Column(length = 5)
     private String language;
 
+    /** langue des objets (noms et propriétés enregistrés). */
+    @Column(length = 5)
+    private String itemLanguage;
+
+    /** version de l'application (date et taille de ses classes) : une nouvelle version réécrit toute la base. */
+    @Column(length = 64)
+    private String build;
+
+    /** fichiers réécrits en base par ce scan (ajoutés ou modifiés) et retirés. */
+    @ColumnDefault("0")
+    private int writtenFiles;
+    @ColumnDefault("0")
+    private int removedFiles;
+
     /** Empreinte des fichiers .d2s / .d2i (même valeur que la révision de /api/status). */
     @Column(length = 32)
     private String fingerprint;
@@ -50,15 +66,16 @@ public class ScanRun {
     }
 
     public ScanRun(Instant startedAt, long durationMs, String triggerType, String savesDir, String language,
-                   String fingerprint, boolean changed, int characterCount, int stashCount, int itemCount,
-                   int errorCount) {
+                   String itemLanguage, String build, String fingerprint, int characterCount, int stashCount,
+                   int itemCount, int errorCount) {
+        this.itemLanguage = itemLanguage;
+        this.build = build;
         this.startedAt = startedAt;
         this.durationMs = durationMs;
         this.triggerType = triggerType;
         this.savesDir = savesDir;
         this.language = language;
         this.fingerprint = fingerprint;
-        this.changed = changed;
         this.characterCount = characterCount;
         this.stashCount = stashCount;
         this.itemCount = itemCount;
@@ -73,6 +90,17 @@ public class ScanRun {
     public String getLanguage() { return language; }
     public String getFingerprint() { return fingerprint; }
     public boolean isChanged() { return changed; }
+    public String getItemLanguage() { return itemLanguage; }
+    public String getBuild() { return build; }
+    public int getWrittenFiles() { return writtenFiles; }
+    public int getRemovedFiles() { return removedFiles; }
+
+    /** résultat de l'écriture : changed si au moins un fichier a été ajouté, modifié ou retiré. */
+    public void written(int written, int removed) {
+        this.writtenFiles = written;
+        this.removedFiles = removed;
+        this.changed = written + removed > 0;
+    }
     public int getCharacterCount() { return characterCount; }
     public int getStashCount() { return stashCount; }
     public int getItemCount() { return itemCount; }

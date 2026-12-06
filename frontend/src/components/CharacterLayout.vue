@@ -4,12 +4,19 @@ import type { ItemRecord, OccupiedCells } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
+import ItemGrid from './ItemGrid.vue'
 
 /**
  * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), inventaire (10 × 4)
  * et coffre personnel (10 × 10). Un clic sur un objet le sélectionne.
  */
-const props = defineProps<{ items: ItemRecord[]; hidden?: OccupiedCells[]; selectedId?: string | null }>()
+const props = defineProps<{
+  items: ItemRecord[]
+  hidden?: OccupiedCells[]
+  selectedId?: string | null
+  /** masque la poupée d'équipement (mules : seuls l'inventaire et le coffre comptent) */
+  hideEquipment?: boolean
+}>()
 const emit = defineEmits<{ select: [item: ItemRecord] }>()
 
 interface Slot {
@@ -25,6 +32,15 @@ interface Slot {
 // poupée d'équipement sur une grille de 8 × 7 cases (la main droite est à gauche de l'écran, comme dans le jeu)
 const DOLL_COLS = 8
 const DOLL_ROWS = 7
+/** taille des cases : les panneaux passent à la ligne plutôt que de descendre sous MIN, et ne grossissent pas au-delà de MAX */
+const MIN_CELL_PX = 18
+const MAX_CELL_PX = 34
+/** largeur d'un panneau selon son nombre de colonnes : cases de même taille d'un panneau à l'autre */
+const panelStyle = (cols: number) => ({
+  flexGrow: cols,
+  minWidth: `${cols * MIN_CELL_PX}px`,
+  maxWidth: `${cols * MAX_CELL_PX}px`,
+})
 const SLOTS: Slot[] = [
   { key: 'rhand', locations: [4, 11], x: 0, y: 1, w: 2, h: 4 },
   { key: 'head', locations: [1], x: 3, y: 0, w: 2, h: 2 },
@@ -56,14 +72,13 @@ function slotItem(slot: Slot): ItemRecord | undefined {
 function gridArea(x: number, y: number, w: number, h: number) {
   return { gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }
 }
-const placed = (r: ItemRecord) => gridArea(r.x, r.y, r.item.invWidth ?? 1, r.item.invHeight ?? 1)
 
 const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
 </script>
 
 <template>
   <div class="layout-panels">
-    <section class="panel" :style="{ flexGrow: DOLL_COLS }">
+    <section v-if="!hideEquipment" class="panel" :style="panelStyle(DOLL_COLS)">
       <div class="panel-title">
         {{ t('layout.equipment') }}
         <span v-if="hasSwap" class="swap">
@@ -108,32 +123,16 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
     <section v-for="g in [
       { key: 'inventory', title: t('layout.inventory'), cols: 10, rows: 4, list: inventory },
       { key: 'stash', title: t('layout.stash'), cols: 10, rows: 10, list: stash },
-    ]" :key="g.key" class="panel" :style="{ flexGrow: g.cols }">
+    ]" :key="g.key" class="panel" :style="panelStyle(g.cols)">
       <div class="panel-title">{{ g.title }} <span class="faint">({{ g.list.length }})</span></div>
-      <div class="grid cells" :style="{ '--cols': g.cols, '--rows': g.rows }">
-        <div
-          v-for="(c, i) in hiddenIn(g.key)"
-          :key="`h${i}`"
-          class="hidden-cell"
-          :style="gridArea(c.x, c.y, c.width, c.height)"
-          :title="t('layout.hidden')"
-        />
-        <button
-          v-for="r in g.list"
-          :key="r.id"
-          type="button"
-          class="tile"
-          :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, eth: r.item.ethereal }]"
-          :style="placed(r)"
-          :title="r.item.name"
-          @click="emit('select', r)"
-        >
-          <img v-if="icon(r).kind === 'image'" :src="(icon(r) as { src: string }).src" alt="" />
-          <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-            <path v-for="(d, i) in (icon(r) as { paths: string[] }).paths" :key="i" :d="d" />
-          </svg>
-        </button>
-      </div>
+      <ItemGrid
+        :items="g.list"
+        :cols="g.cols"
+        :rows="g.rows"
+        :hidden="hiddenIn(g.key)"
+        :selected-id="selectedId"
+        @select="emit('select', $event)"
+      />
     </section>
   </div>
 </template>
@@ -142,8 +141,9 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
 /* trois panneaux côte à côte ; chacun grandit selon son nombre de colonnes */
 .layout-panels {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px 16px;
   margin-bottom: 10px;
 }
 .panel {
@@ -182,15 +182,6 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
   aspect-ratio: var(--cols) / var(--rows);
   gap: 1px;
 }
-.cells {
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background-color: rgba(8, 7, 6, 0.6);
-  background-image:
-    linear-gradient(to right, rgba(58, 47, 35, 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(58, 47, 35, 0.55) 1px, transparent 1px);
-  background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
-}
 .doll {
   gap: 3px;
 }
@@ -213,11 +204,6 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
   background: rgba(30, 25, 19, 0.85);
   cursor: pointer;
   overflow: hidden;
-}
-.hidden-cell {
-  border: 1px dashed var(--border);
-  border-radius: 3px;
-  background: repeating-linear-gradient(45deg, rgba(120, 100, 70, 0.18) 0 3px, transparent 3px 6px);
 }
 .tile:hover {
   background: rgba(60, 48, 34, 0.9);

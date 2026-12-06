@@ -10,6 +10,7 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
+import ItemGrid from './ItemGrid.vue'
 
 const props = defineProps<{
   stash: StashInfo
@@ -24,6 +25,13 @@ const selected = ref<ItemRecord | null>(null)
 const filter = ref('')
 /** '' = tous les onglets, sinon la clé d'emplacement ("stash-tab-1"…) */
 const tab = ref('')
+
+/** change d'onglet (clic de l'utilisateur) : l'objet sélectionné est désélectionné */
+function selectTab(key: string) {
+  if (tab.value === key) return
+  tab.value = key
+  selected.value = null
+}
 
 async function load() {
   loading.value = true
@@ -75,6 +83,22 @@ const stackIcon = itemIcon
 
 /** onglet Runes / Gems / Materials seul : pas d'aperçu, la liste prend toute la largeur */
 const specialOnly = computed(() => isSpecial(tab.value))
+
+/** disposition des onglets normaux (grilles de 10 × 10) : l'onglet choisi, ou tous ; rien pour Runes / Gems / Materials */
+const STASH_COLS = 10
+const STASH_ROWS = 10
+const layoutOpen = ref(localStorage.getItem('stashLayout') !== 'closed')
+function toggleLayout() {
+  layoutOpen.value = !layoutOpen.value
+  localStorage.setItem('stashLayout', layoutOpen.value ? 'open' : 'closed')
+}
+/** un seul onglet normal affiché : le layout est dans la colonne de gauche, la fiche de l'objet à droite dès le haut */
+const singleTabLayout = computed(() => layoutTabs.value.length === 1)
+const layoutTabs = computed(() =>
+  tabs.value
+    .filter((g) => !isSpecial(g.key) && (!tab.value || g.key === tab.value))
+    .map((g) => ({ ...g, items: items.value.filter((r) => r.location === g.key) })),
+)
 
 // ordre du jeu : runes r01 (El) → r33 (Zod) ; gemmes par type puis qualité (ébréchée → parfaite)
 const GEM_TYPES = ['v', 'y', 'b', 'g', 'r', 'w']
@@ -205,10 +229,10 @@ const groups = computed(() => {
 
     <div class="actions">
       <div class="chips">
-        <button class="chip" :class="{ on: tab === '' }" @click="tab = ''">
+        <button class="chip" :class="{ on: tab === '' }" @click="selectTab('')">
           {{ t('stash.allTabs') }} <span class="n">{{ items.length }}</span>
         </button>
-        <button v-for="g in tabs" :key="g.key" class="chip" :class="{ on: tab === g.key, empty: g.count === 0 }" @click="tab = g.key">
+        <button v-for="g in tabs" :key="g.key" class="chip" :class="{ on: tab === g.key, empty: g.count === 0 }" @click="selectTab(g.key)">
           {{ g.label }} <span class="n">{{ g.count }}</span>
         </button>
       </div>
@@ -219,7 +243,29 @@ const groups = computed(() => {
 
     <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
 
-    <div class="body" :class="{ full: specialOnly }">
+    <!-- deux colonnes de haut en bas : à gauche le layout puis la liste, à droite la fiche de l'objet ;
+         avec tous les onglets, le layout occupe toute la largeur au-dessus des deux colonnes -->
+    <div class="body" :class="{ full: specialOnly, 'single-tab': singleTabLayout }">
+      <div v-if="layoutTabs.length" class="layout">
+        <button type="button" class="layout-title" :class="{ folded: !layoutOpen }" :aria-expanded="layoutOpen" @click="toggleLayout">
+          <span class="chevron">▾</span>
+          {{ t('layout.title') }}
+        </button>
+        <div v-if="layoutOpen" class="layout-grids" :class="{ single: layoutTabs.length === 1 }">
+          <section v-for="g in layoutTabs" :key="g.key" class="layout-tab">
+            <button type="button" class="layout-tab-title" :title="g.label" @click="selectTab(g.key)">
+              {{ g.label }} <span class="faint">({{ g.items.length }})</span>
+            </button>
+            <ItemGrid
+              :items="g.items"
+              :cols="STASH_COLS"
+              :rows="STASH_ROWS"
+              :selected-id="selected?.id"
+              @select="selected = $event"
+            />
+          </section>
+        </div>
+      </div>
       <div class="list scroll">
         <div v-if="loading && !items.length" class="empty">{{ t('loading') }}</div>
         <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
@@ -348,12 +394,83 @@ h2 {
   color: #ffb3ab;
   margin: 0;
 }
+.layout {
+  flex: none;
+}
+.layout-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  margin: 0 0 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.layout-title .chevron {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+.layout-title.folded .chevron {
+  transform: rotate(-90deg);
+}
+/* onglets côte à côte, cases de même taille ; un seul onglet : largeur limitée */
+.layout-grids {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.layout-grids.single {
+  grid-template-columns: minmax(0, 340px);
+}
+/* tous les onglets : le layout au-dessus des deux colonnes ; un onglet : dans la colonne de gauche */
+.body > .layout {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.body.single-tab > .layout {
+  grid-column: 1;
+}
+.body > .list {
+  grid-column: 1;
+  grid-row: 2;
+}
+.body > .preview {
+  grid-column: 2;
+  grid-row: 2;
+}
+.body.single-tab > .preview {
+  grid-row: 1 / -1;
+}
+.layout-tab-title {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.layout-tab-title:hover {
+  color: var(--gold);
+}
 .body {
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 14px;
 }
 .body.full {
   grid-template-columns: minmax(0, 1fr);

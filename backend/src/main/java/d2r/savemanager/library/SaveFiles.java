@@ -52,7 +52,15 @@ public final class SaveFiles {
 
     public static boolean isArchiveFolder(Path dir) {
         String name = dir.getFileName().toString();
-        return Files.isDirectory(dir) && !name.startsWith(".");
+        if (name.startsWith(".")) {
+            return false;
+        }
+        // un fichier de sauvegarde n'est pas un dossier : on évite un accès disque (lent sous WSL) pour chacun
+        String ext = extension(dir).toLowerCase(java.util.Locale.ROOT);
+        if (CHARACTER_EXT.matcher(ext).matches() || ext.equals("d2i") || ext.equals("fltr")) {
+            return false;
+        }
+        return Files.isDirectory(dir);
     }
 
     /** Valide un nom de dossier d'archive (un seul niveau, compatible Windows). */

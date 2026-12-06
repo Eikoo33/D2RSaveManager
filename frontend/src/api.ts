@@ -23,6 +23,8 @@ export interface Status {
   nextScanAt: number
   /** expression régulière (insensible à la casse) qui reconnaît les mules par leur nom, vide = pas de mules */
   muleRegex: string
+  /** scan en continu actif (jeu lancé) : les sauvegardes écrites par le jeu sont prises en compte aussitôt */
+  liveScan?: boolean
 }
 
 export interface Settings {
@@ -178,6 +180,8 @@ export interface ItemPage {
   categories: Facet[]
   qualities: Facet[]
   owners: Facet[]
+  /** types de base de la catégorie choisie (petit / grand / géant charme…), vide sans catégorie */
+  codes?: Facet[]
 }
 
 export interface StashInfo {

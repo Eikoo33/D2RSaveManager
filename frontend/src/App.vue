@@ -12,12 +12,19 @@ const tab = ref<'characters' | 'items'>((localStorage.getItem('tab') as 'charact
 const showSettings = ref(false)
 const refreshing = ref(false)
 let poll: number | undefined
+/** rafraîchissement du statut : toutes les 2 s pendant que le jeu tourne (scan en continu), sinon toutes les 10 s */
+const POLL_LIVE_MS = 2000
+const POLL_IDLE_MS = 10000
 let lastRevision = ''
 
 const scanTitle = computed(() => {
   const s = store.status
   if (!s) return t('rescan')
-  const next = s.nextScanAt ? t('scan.next', { date: formatDate(s.nextScanAt) }) : t('scan.off')
+  const next = s.liveScan
+    ? t('scan.live')
+    : s.nextScanAt
+      ? t('scan.next', { date: formatDate(s.nextScanAt) })
+      : t('scan.off')
   return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
 })
 
@@ -57,11 +64,16 @@ async function tick() {
 
 watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
 
-onMounted(() => {
-  void tick()
-  poll = window.setInterval(tick, 10000)
-})
-onUnmounted(() => clearInterval(poll))
+async function loop() {
+  try {
+    await tick()
+  } finally {
+    poll = window.setTimeout(loop, store.status?.gameRunning ? POLL_LIVE_MS : POLL_IDLE_MS)
+  }
+}
+
+onMounted(() => void loop())
+onUnmounted(() => clearTimeout(poll))
 </script>
 
 <template>

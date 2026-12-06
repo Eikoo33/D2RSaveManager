@@ -163,28 +163,32 @@ async function restore() {
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
     </div>
 
-    <div v-if="!loading" class="layout">
-      <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" />
-      <button
-        type="button"
-        class="group-title"
-        :class="{ folded: isCollapsed('layout') }"
-        :aria-expanded="!isCollapsed('layout')"
-        @click="toggleGroup('layout')"
-      >
-        <span class="chevron">▾</span>
-        {{ t('layout.title') }}
-      </button>
-      <CharacterLayout
-        v-if="!isCollapsed('layout')"
-        :items="items"
-        :hidden="hiddenCells"
-        :selected-id="selected?.id"
-        @select="selected = $event"
-      />
-    </div>
+    <!-- place libre d'une mule : au-dessus des deux colonnes -->
+    <FreeSpacePanel v-if="mule && !loading" class="free-space" :items="items" :hidden="hiddenCells" />
 
-    <div class="body">
+    <!-- mule : deux colonnes de haut en bas (layout puis liste à gauche, fiche de l'objet à droite) ;
+         autre personnage : layout sur toute la largeur, puis liste et fiche côte à côte -->
+    <div class="body" :class="{ split: mule }">
+      <div v-if="!loading" class="layout">
+        <button
+          type="button"
+          class="group-title"
+          :class="{ folded: isCollapsed('layout') }"
+          :aria-expanded="!isCollapsed('layout')"
+          @click="toggleGroup('layout')"
+        >
+          <span class="chevron">▾</span>
+          {{ t('layout.title') }}
+        </button>
+        <CharacterLayout
+          v-if="!isCollapsed('layout')"
+          :items="items"
+          :hidden="hiddenCells"
+          :hide-equipment="mule"
+          :selected-id="selected?.id"
+          @select="selected = $event"
+        />
+      </div>
       <div class="list scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
         <div v-if="!loading && groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
@@ -276,7 +280,8 @@ h2 {
   color: #ffb3ab;
   margin: 0;
 }
-.layout {
+.layout,
+.free-space {
   flex: none;
 }
 .body {
@@ -284,7 +289,27 @@ h2 {
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 14px;
+}
+.body > .layout {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.body > .list {
+  grid-column: 1;
+  grid-row: 2;
+}
+.body > .preview {
+  grid-column: 2;
+  grid-row: 2;
+}
+/* mule : le layout reste à gauche et la fiche de l'objet commence à son niveau */
+.body.split > .layout {
+  grid-column: 1;
+}
+.body.split > .preview {
+  grid-row: 1 / -1;
 }
 .list {
   min-height: 0;

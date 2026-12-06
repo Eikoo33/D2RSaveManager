@@ -1,0 +1,117 @@
+<script setup lang="ts">
+import type { ItemRecord, OccupiedCells } from '../api'
+import { qualityClass } from '../store'
+import { t } from '../i18n'
+import { itemTypeIcon } from '../itemTypeIcons'
+
+/**
+ * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
+ * taille réelle (invWidth × invHeight) à sa position (x, y). Les cases cachées (potions non listées) sont hachurées.
+ */
+defineProps<{
+  items: ItemRecord[]
+  cols: number
+  rows: number
+  hidden?: OccupiedCells[]
+  selectedId?: string | null
+}>()
+const emit = defineEmits<{ select: [item: ItemRecord] }>()
+
+const area = (x: number, y: number, w: number, h: number) => ({
+  gridColumn: `${x + 1} / span ${w}`,
+  gridRow: `${y + 1} / span ${h}`,
+})
+const placed = (r: ItemRecord) => area(r.x, r.y, r.item.invWidth ?? 1, r.item.invHeight ?? 1)
+const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
+</script>
+
+<template>
+  <div class="grid cells" :style="{ '--cols': cols, '--rows': rows }">
+    <div
+      v-for="(c, i) in hidden ?? []"
+      :key="`h${i}`"
+      class="hidden-cell"
+      :style="area(c.x, c.y, c.width, c.height)"
+      :title="t('layout.hidden')"
+    />
+    <button
+      v-for="r in items"
+      :key="r.id"
+      type="button"
+      class="tile"
+      :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, eth: r.item.ethereal }]"
+      :style="placed(r)"
+      :title="r.item.name"
+      @click="emit('select', r)"
+    >
+      <img v-if="icon(r).kind === 'image'" :src="(icon(r) as { src: string }).src" alt="" />
+      <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+        <path v-for="(d, i) in (icon(r) as { paths: string[] }).paths" :key="i" :d="d" />
+      </svg>
+    </button>
+  </div>
+</template>
+
+<style scoped>
+/* grille de cases carrées : la hauteur suit la largeur */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  aspect-ratio: var(--cols) / var(--rows);
+  gap: 1px;
+}
+.cells {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background-color: rgba(8, 7, 6, 0.6);
+  background-image:
+    linear-gradient(to right, rgba(58, 47, 35, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(58, 47, 35, 0.55) 1px, transparent 1px);
+  background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: rgba(30, 25, 19, 0.85);
+  cursor: pointer;
+  overflow: hidden;
+}
+.hidden-cell {
+  border: 1px dashed var(--border);
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, rgba(120, 100, 70, 0.18) 0 3px, transparent 3px 6px);
+}
+.tile:hover {
+  background: rgba(60, 48, 34, 0.9);
+}
+.tile.sel {
+  outline: 2px solid var(--gold);
+  outline-offset: -1px;
+  background: rgba(80, 62, 38, 0.9);
+}
+.tile.eth {
+  opacity: 0.7;
+}
+.tile img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.tile svg {
+  width: min(80%, 26px);
+  height: min(80%, 26px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+</style>

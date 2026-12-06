@@ -147,6 +147,12 @@ public class AppSettings {
         return home;
     }
 
+    /** dossier des données de l'application (réglages, cache des sauvegardes analysées) */
+    public Path dataDir() {
+        Path parent = file.toAbsolutePath().getParent();
+        return parent == null ? Path.of(".") : parent;
+    }
+
     public Path savesDir() {
         return savesDir;
     }

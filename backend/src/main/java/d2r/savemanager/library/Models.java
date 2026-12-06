@@ -78,7 +78,7 @@ public final class Models {
      * unique, d'un même objet de set ou d'un même mot runique forment une seule ligne.
      */
     public record ItemPage(int total, int entryTotal, int page, int size, List<ItemGroup> entries,
-                           List<Facet> categories, List<Facet> qualities, List<Facet> owners) {
+                           List<Facet> categories, List<Facet> qualities, List<Facet> owners, List<Facet> codes) {
     }
 
     /** Ligne de résultats : un objet, ou tous les exemplaires d'un même unique / objet de set. */
@@ -107,6 +107,7 @@ public final class Models {
 
     public record Status(String savesDir, boolean savesDirExists, String language, String itemLanguage, boolean gameRunning,
                          int characterCount, int archivedCount, int itemCount, long scannedAt, String revision,
-                         String lastScanTrigger, int scanIntervalMinutes, long nextScanAt, String muleRegex) {
+                         String lastScanTrigger, int scanIntervalMinutes, long nextScanAt, String muleRegex,
+                         boolean liveScan) {
     }
 }

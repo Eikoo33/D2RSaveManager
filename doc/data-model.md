@@ -66,7 +66,8 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cases prises par les potions non listées
 StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab }
 FolderInfo      { name, label, active, characterCount }
-ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[] }
+ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[],
+                  codes: Facet[] }   // codes : types de base de la catégorie choisie ; key = codes joints par « , » (bases de même nom regroupées), vide sans catégorie
 ItemGroup       { key, items: ItemRecord[] }        // key : unique:<id> | set:<setItemId> | runeword:<nom normalisé> | item:<id>
 Facet           { key, label, count }
 SetInfo         { key, name, members: SetMember[] }
@@ -74,6 +75,7 @@ SetMember       { id, name, baseName, code, category, categoryLabel, owners: Set
 UniqueInfo      { id, name, baseName, owners: SetOwner[] }
 SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, archived, location, locationLabel }
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
-                  scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex }
+                  scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
+                  liveScan }   // liveScan : scan en continu actif (jeu lancé) ; lastScanTrigger : STARTUP | SCHEDULED | MANUAL | CHANGE | LIVE
 Erreur          { code, message }                    // message dans la langue de l'interface
 ```

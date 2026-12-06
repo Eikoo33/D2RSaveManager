@@ -1,5 +1,6 @@
 package d2r.savemanager.parser;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +17,7 @@ public final class D2iParser {
     public static final int TAB_MATERIALS = 1;
     private static final int TAB_CHRONICLE = 2;
 
-    public record StashTab(int index, int type, long gold, List<ParsedItem> items, String error) {
+    public record StashTab(int index, int type, long gold, List<ParsedItem> items, String error) implements Serializable {
     }
 
     private final GameData data;

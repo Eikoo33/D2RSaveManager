@@ -1,11 +1,14 @@
 package d2r.savemanager.persistence;
 
+import org.hibernate.annotations.ColumnDefault;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import d2r.savemanager.library.Models.CharacterInfo;
+import d2r.savemanager.parser.ParsedCharacter;
 
 /** Personnage tel que lu lors du dernier scan ayant modifié les données. */
 @Entity
@@ -42,13 +45,26 @@ public class CharacterEntity {
     private String files;
     @Column(length = 2000)
     private String error;
+    /** date de dernière sauvegarde écrite dans le fichier par le jeu (secondes). */
+    @ColumnDefault("0")
+    private long lastSaveTime;
+    @ColumnDefault("false")
+    private boolean hasMercenary;
+    /** objets lus : personnage, mercenaire, cadavre et golem (potions comprises). */
+    @ColumnDefault("0")
+    private int rawItemCount;
     private long scanId;
 
     protected CharacterEntity() {
     }
 
-    public static CharacterEntity of(CharacterInfo c, long scanId) {
+    public static CharacterEntity of(CharacterInfo c, Object parsed, int rawItemCount, long scanId) {
         CharacterEntity e = new CharacterEntity();
+        if (parsed instanceof ParsedCharacter p) {
+            e.lastSaveTime = p.lastSaveTime;
+            e.hasMercenary = p.hasMercenary;
+        }
+        e.rawItemCount = rawItemCount;
         e.id = c.id();
         e.name = c.name();
         e.folder = c.folder();

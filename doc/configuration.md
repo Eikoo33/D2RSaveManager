@@ -10,6 +10,7 @@ Variables d'environnement, propriétés JVM et `settings.json`. L'ordre de prior
 | `D2R_LANGUAGE` | `fr` (interface) |
 | `D2R_ITEM_LANGUAGE` | `en` (objets) |
 | `D2R_SCAN_INTERVAL` | `10` (minutes) |
+| `D2R_LIVE_SCAN_SECONDS` | `2` (scan en continu pendant que le jeu tourne, 0 = désactivé) |
 | `D2R_MULE_REGEX` | `^(Mule\|Toto)` |
 | `D2R_DB_URL` | `jdbc:h2:file:~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | `sa` / vide |
@@ -22,3 +23,5 @@ Variables d'environnement, propriétés JVM et `settings.json`. L'ordre de prior
 Propriété JVM : `-Dd2r.settings-file=<chemin>`, pour utiliser un autre `settings.json`, par exemple en test.
 
 Réglages modifiables dans l'interface (⚙ Settings), enregistrés dans `~/.d2r-save-manager/settings.json` : `savesDir`, `language`, `itemLanguage`, `scanIntervalMinutes`, `muleRegex`.
+
+Dans le même dossier que `settings.json` (donc aussi avec `-Dd2r.settings-file`), `parse-cache.bin` garde les sauvegardes déjà analysées. On peut le supprimer sans risque : tout sera relu au lancement suivant.

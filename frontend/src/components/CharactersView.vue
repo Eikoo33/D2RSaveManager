@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
 import { formatDate, lang, locale, t } from '../i18n'
+import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE } from '../classIcons'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
@@ -102,24 +103,6 @@ function openStash(s: StashInfo) {
   openedStash.value = s
 }
 
-// abréviation et teinte par classe : Amazone, Sorcière, Nécromancien, Paladin, Barbare, Druide, Assassin, Démoniste
-const CLASS_ABBR = {
-  en: ['Am', 'So', 'Ne', 'Pa', 'Ba', 'Dr', 'As', 'Wa'],
-  fr: ['Am', 'So', 'Né', 'Pa', 'Ba', 'Dr', 'As', 'Dé'],
-}
-const CLASS_COLOR = ['#c9a84a', '#6fa8ff', '#9bd17a', '#f0d77a', '#e07a4f', '#8fbf6a', '#c58ae6', '#e0574f']
-
-// images des classes, embarquées dans le build : src/assets/classes/<classe>.(svg|png|webp|jpg)
-// une classe sans image garde son abréviation
-const CLASS_FILES = ['amazon', 'sorceress', 'necromancer', 'paladin', 'barbarian', 'druid', 'assassin', 'warlock']
-const classImages = import.meta.glob<string>('../assets/classes/*.{svg,png,webp,jpg,jpeg}', {
-  eager: true,
-  import: 'default',
-})
-const CLASS_IMAGE = CLASS_FILES.map(
-  (name) =>
-    Object.entries(classImages).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === name)?.[1],
-)
 
 const norm = (s: string) =>
   s

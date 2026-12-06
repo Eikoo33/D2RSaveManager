@@ -1,5 +1,7 @@
 package d2r.savemanager.persistence;
 
+import org.hibernate.annotations.ColumnDefault;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -28,13 +30,25 @@ public class StashEntity {
     private int itemCount;
     @Column(length = 2000)
     private String error;
+    /** onglets normaux, vides compris. */
+    @ColumnDefault("0")
+    private int normalTabs;
+    /** coffre moderne avec onglet matériaux (Runes / Gems / Materials). */
+    @ColumnDefault("false")
+    private boolean materialsTab;
+    /** objets lus, piles vides comprises. */
+    @ColumnDefault("0")
+    private int rawItemCount;
     private long scanId;
 
     protected StashEntity() {
     }
 
-    public static StashEntity of(StashInfo s, long scanId) {
+    public static StashEntity of(StashInfo s, int rawItemCount, long scanId) {
         StashEntity e = new StashEntity();
+        e.normalTabs = s.normalTabs();
+        e.materialsTab = s.materialsTab();
+        e.rawItemCount = rawItemCount;
         e.id = s.id();
         e.name = s.name();
         e.folder = s.folder();
