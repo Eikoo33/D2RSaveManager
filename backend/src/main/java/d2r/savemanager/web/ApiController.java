@@ -25,6 +25,7 @@ import d2r.savemanager.library.Models.CharacterDetail;
 import d2r.savemanager.library.Models.CharacterInfo;
 import d2r.savemanager.library.Models.FolderInfo;
 import d2r.savemanager.library.Models.ItemPage;
+import d2r.savemanager.library.Models.SetInfo;
 import d2r.savemanager.library.Models.ItemRecord;
 import d2r.savemanager.library.Models.StashInfo;
 import d2r.savemanager.library.Models.Status;
@@ -67,23 +68,23 @@ public class ApiController {
                 settings.language().name().toLowerCase(), game.isRunning(),
                 characters.size() - archived, archived, library.itemCount(), library.scannedAt(),
                 Long.toHexString(library.fingerprint()), library.lastTrigger(), settings.scanIntervalMinutes(),
-                scheduler.nextRun() == null ? 0 : scheduler.nextRun().toEpochMilli());
+                scheduler.nextRun() == null ? 0 : scheduler.nextRun().toEpochMilli(), settings.muleRegex());
     }
 
-    public record SettingsBody(String savesDir, String language, Integer scanIntervalMinutes) {
+    public record SettingsBody(String savesDir, String language, Integer scanIntervalMinutes, String muleRegex) {
     }
 
     @GetMapping("/settings")
     public SettingsBody getSettings() {
         return new SettingsBody(settings.savesDir().toString(), settings.language().name().toLowerCase(),
-                settings.scanIntervalMinutes());
+                settings.scanIntervalMinutes(), settings.muleRegex());
     }
 
     @PutMapping("/settings")
     public SettingsBody updateSettings(@RequestBody SettingsBody body) {
         int previousInterval = settings.scanIntervalMinutes();
         // un changement de dossier ou de langue déclenche un nouveau scan au prochain accès
-        settings.update(body.savesDir(), body.language(), body.scanIntervalMinutes());
+        settings.update(body.savesDir(), body.language(), body.scanIntervalMinutes(), body.muleRegex());
         if (settings.scanIntervalMinutes() != previousInterval) {
             scheduler.reschedule();
         }
@@ -173,6 +174,11 @@ public class ApiController {
     }
 
     // ------------------------------------------------------------------ objets
+
+    @GetMapping("/set")
+    public SetInfo set(@RequestParam String key) {
+        return library.setInfo(key);
+    }
 
     @GetMapping("/items")
     public ItemPage items(@RequestParam(required = false) String q,

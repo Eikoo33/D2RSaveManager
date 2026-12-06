@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { api, type ItemPage, type ItemRecord } from '../api'
+import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { lang, SEARCH_EXAMPLES, t } from '../i18n'
 import ItemTooltip from './ItemTooltip.vue'
+import SetPanel from './SetPanel.vue'
+import OwnerLink from './OwnerLink.vue'
 
 const PAGE_SIZE = 150
 
@@ -19,7 +21,9 @@ const query = reactive({
 })
 
 const result = ref<ItemPage | null>(null)
-const items = ref<ItemRecord[]>([])
+const entries = ref<ItemGroup[]>([])
+/** groupes dépliés (clé de groupe) */
+const expanded = ref(new Set<string>())
 const page = ref(0)
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
@@ -36,8 +40,13 @@ async function search(reset = true) {
     if (id !== requestId) return
     result.value = res
     page.value = p
-    items.value = reset ? res.items : [...items.value, ...res.items]
-    if (reset && selected.value && !res.items.some((r) => r.id === selected.value!.id)) selected.value = null
+    entries.value = reset ? res.entries : [...entries.value, ...res.entries]
+    if (reset) {
+      expanded.value = new Set()
+      if (selected.value && !res.entries.some((g) => g.items.some((r) => r.id === selected.value!.id))) {
+        selected.value = null
+      }
+    }
   } catch (e) {
     if (id === requestId) toastError(e)
   } finally {
@@ -71,14 +80,40 @@ function reset() {
   Object.assign(query, { q: '', category: '', quality: '', scope: 'all', owner: '', ethereal: false, minSockets: '' })
 }
 
+/** un bandeau regroupe les exemplaires d'un même unique / objet de set ; un clic l'ouvre ou le ferme */
+function toggleGroup(g: ItemGroup) {
+  const next = new Set(expanded.value)
+  if (next.delete(g.key)) {
+    if (selected.value && g.items.some((r) => r.id === selected.value!.id)) selected.value = g.items[0]
+  } else {
+    next.add(g.key)
+    selected.value = g.items[0]
+  }
+  expanded.value = next
+}
+const isGroup = (g: ItemGroup) => g.items.length > 1
+const groupSelected = (g: ItemGroup) => !!selected.value && g.items.some((r) => r.id === selected.value!.id)
+/** propriétaires d'un groupe, sans doublons, pour le résumé du bandeau (les 3 premiers, puis « +N ») */
+function ownersSummary(g: ItemGroup) {
+  const seen = new Map<string, ItemRecord>()
+  for (const r of g.items) if (!seen.has(r.ownerId)) seen.set(r.ownerId, r)
+  const owners = [...seen.values()]
+  return { shown: owners.slice(0, 3), more: Math.max(0, owners.length - 3) }
+}
+/** lignes sélectionnables visibles, pour la navigation au clavier */
+const navigable = computed(() =>
+  entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
+)
+
 function onKey(e: KeyboardEvent) {
-  if (!items.value.length) return
-  const i = selected.value ? items.value.findIndex((r) => r.id === selected.value!.id) : -1
+  const list = navigable.value
+  if (!list.length) return
+  const i = selected.value ? list.findIndex((r) => r.id === selected.value!.id) : -1
   if (e.key === 'ArrowDown') {
-    selected.value = items.value[Math.min(items.value.length - 1, i + 1)]
+    selected.value = list[Math.min(list.length - 1, i + 1)]
     e.preventDefault()
   } else if (e.key === 'ArrowUp') {
-    selected.value = items.value[Math.max(0, i - 1)]
+    selected.value = list[Math.max(0, i - 1)]
     e.preventDefault()
   }
 }
@@ -181,37 +216,66 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
         </label>
       </div>
       <div class="list scroll">
-        <div v-if="!loading && items.length === 0" class="empty">{{ t('items.none') }}</div>
-        <button
-          v-for="r in items"
-          :key="r.id"
-          class="row"
-          :class="{ sel: selected?.id === r.id }"
-          @click="selected = r"
-        >
-          <div class="col-name">
-            <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
-              {{ r.item.name }}
-              <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+        <div v-if="!loading && entries.length === 0" class="empty">{{ t('items.none') }}</div>
+        <template v-for="g in entries" :key="g.key">
+          <button
+            v-if="isGroup(g)"
+            class="row group-row"
+            :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
+            :aria-expanded="expanded.has(g.key)"
+            @click="toggleGroup(g)"
+          >
+            <div class="col-name">
+              <div :class="qualityClass(g.items[0].item.quality, false)" class="item-name">
+                <span class="chevron">▾</span>{{ g.items[0].item.name }}
+              </div>
+              <div class="faint small">
+                {{ g.items[0].item.baseName !== g.items[0].item.name ? g.items[0].item.baseName + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+              </div>
             </div>
-            <div class="faint small">
-              {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
-              <span v-if="r.item.ethereal"> · {{ t('ethereal') }}</span>
-              <span v-if="r.item.sockets"> · {{ t('items.sockets', { used: r.item.socketed.length, total: r.item.sockets }) }}</span>
+            <div class="col-props small muted">{{ g.items[0].item.properties.slice(0, 3).join(' · ') }}</div>
+            <div class="col-owner">
+              <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
+              <div class="faint small owners-summary">
+              <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
+                <template v-if="i">, </template>
+                <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
+              </template>
+              <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
             </div>
-          </div>
-          <div class="col-props small muted">{{ r.item.properties.slice(0, 3).join(' · ') }}</div>
-          <div class="col-owner">
-            <div>
-              {{ r.ownerName }}
-              <span v-if="r.archived" class="badge archived">{{ r.folder }}</span>
             </div>
-            <div class="faint small">{{ r.locationLabel }}</div>
-          </div>
-        </button>
-        <div v-if="result && items.length < result.total" class="more">
+          </button>
+          <button
+            v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
+            :key="r.id"
+            class="row"
+            :class="{ sel: selected?.id === r.id, child: isGroup(g) }"
+            @click="selected = r"
+          >
+            <div class="col-name">
+              <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
+                {{ r.item.name }}
+                <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+              </div>
+              <div class="faint small">
+                {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
+                <span v-if="r.item.ethereal"> · {{ t('ethereal') }}</span>
+                <span v-if="r.item.sockets"> · {{ t('items.sockets', { used: r.item.socketed.length, total: r.item.sockets }) }}</span>
+              </div>
+            </div>
+            <div class="col-props small muted">{{ r.item.properties.slice(0, 3).join(' · ') }}</div>
+            <div class="col-owner">
+              <div>
+                <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" />
+                <span v-if="r.archived" class="badge archived">{{ r.folder }}</span>
+              </div>
+              <div class="faint small">{{ r.locationLabel }}</div>
+            </div>
+          </button>
+        </template>
+        <div v-if="result && entries.length < result.entryTotal" class="more">
           <button :disabled="loading" @click="search(false)">
-            {{ t('items.more', { n: result.total - items.length }) }}
+            {{ t('items.more', { n: result.entryTotal - entries.length }) }}
           </button>
         </div>
       </div>
@@ -222,7 +286,8 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
         <ItemTooltip :item="selected.item" />
         <div class="where">
           <div>
-            <span class="muted">{{ t('items.ownerLabel') }}</span> {{ selected.ownerName }}
+            <span class="muted">{{ t('items.ownerLabel') }}</span>
+            <OwnerLink :owner-type="selected.ownerType" :owner-id="selected.ownerId" :name="selected.ownerName" />
             <span v-if="selected.ownerClass" class="faint">({{ selected.ownerClass }})</span>
           </div>
           <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ selected.locationLabel }}</div>
@@ -230,6 +295,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
             <span class="badge archived">{{ t('items.archivedIn', { folder: selected.folder }) }}</span>
           </div>
         </div>
+        <SetPanel :item="selected.item" :item-id="selected.id" />
       </template>
       <div v-else class="empty faint" v-html="t('items.pick')" />
     </aside>
@@ -365,6 +431,36 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
 .row.sel {
   background: #2a2118;
   box-shadow: inset 3px 0 0 var(--gold);
+}
+.group-row.open {
+  background: var(--panel-2);
+}
+.row.child {
+  padding-left: 34px;
+  background: rgba(8, 7, 6, 0.35);
+}
+.row.child.sel {
+  background: #2a2118;
+}
+.chevron {
+  display: inline-block;
+  width: 14px;
+  font-size: 11px;
+  color: var(--faint);
+  transform: rotate(-90deg);
+  transition: transform 0.15s;
+}
+.group-row.open .chevron {
+  transform: none;
+}
+.badge.copies {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+}
+.owners-summary {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .item-name {
   font-family: Georgia, serif;

@@ -13,7 +13,14 @@ export const store = reactive({
   /** incrémenté après chaque modification pour que les vues se rechargent */
   revision: 0,
   toasts: [] as Toast[],
+  /** fiche à ouvrir dans l'onglet Characters (clic sur un nom de personnage ou de coffre, n'importe où) */
+  navigate: null as { kind: 'character' | 'stash'; id: string } | null,
 })
+
+/** Ouvre la fiche d'un propriétaire d'objet : personnage, ou coffre partagé. */
+export function openOwner(ownerType: string, ownerId: string) {
+  store.navigate = { kind: ownerType === 'stash' ? 'stash' : 'character', id: ownerId }
+}
 
 let toastId = 0
 

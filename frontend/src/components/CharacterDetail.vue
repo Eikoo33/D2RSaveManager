@@ -5,6 +5,7 @@ import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
 import { moveCharacters } from '../dialogs'
 import ItemTooltip from './ItemTooltip.vue'
+import SetPanel from './SetPanel.vue'
 import MoveMenu from './MoveMenu.vue'
 
 const props = defineProps<{ character: CharacterInfo; folders: FolderInfo[] }>()
@@ -33,6 +34,27 @@ watch(() => props.character, load, { immediate: true })
 
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
+
+// groupes repliés (titre et nombre d'objets seulement) : la ceinture par défaut, choix mémorisé dans le navigateur
+const COLLAPSED_KEY = 'd2r.collapsedGroups'
+function loadCollapsed(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? 'null')
+    if (Array.isArray(saved)) return saved.filter((k): k is string => typeof k === 'string')
+  } catch {
+    // valeur illisible : défaut
+  }
+  return ['belt']
+}
+const collapsed = ref(new Set(loadCollapsed()))
+function toggleGroup(key: string) {
+  const next = new Set(collapsed.value)
+  if (!next.delete(key)) next.add(key)
+  collapsed.value = next
+  localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]))
+}
+/** pendant une recherche, tous les groupes sont dépliés pour montrer les résultats */
+const isCollapsed = (key: string) => !filter.value.trim() && collapsed.value.has(key)
 
 const norm = (s: string) =>
   s
@@ -99,11 +121,18 @@ async function restore() {
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
         <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
         <div v-for="g in groups" :key="g.key" class="group">
-          <div class="group-title">
-            {{ g.label }} <span class="faint">({{ g.items.length }})</span>
-          </div>
           <button
-            v-for="r in g.items"
+            type="button"
+            class="group-title"
+            :class="{ folded: isCollapsed(g.key) }"
+            :aria-expanded="!isCollapsed(g.key)"
+            @click="toggleGroup(g.key)"
+          >
+            <span class="chevron">▾</span>
+            {{ g.label }} <span class="faint">({{ g.items.length }})</span>
+          </button>
+          <button
+            v-for="r in isCollapsed(g.key) ? [] : g.items"
             :key="r.id"
             class="item"
             :class="{ sel: selected?.id === r.id }"
@@ -119,6 +148,7 @@ async function restore() {
       </div>
       <div class="preview">
         <ItemTooltip v-if="selected" :item="selected.item" />
+        <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
         <div v-else class="empty faint">{{ t('detail.pick') }}</div>
       </div>
     </div>
@@ -187,11 +217,35 @@ h2 {
   margin-bottom: 12px;
 }
 .group-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
   margin: 4px 0 4px;
+}
+.group-title:hover:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  color: var(--text);
+}
+.chevron {
+  display: inline-block;
+  width: 10px;
+  font-size: 10px;
+  transition: transform 0.15s;
+}
+.group-title.folded .chevron {
+  transform: rotate(-90deg);
 }
 .item {
   display: flex;

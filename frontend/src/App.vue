@@ -26,6 +26,14 @@ function setTab(t: 'characters' | 'items') {
   localStorage.setItem('tab', t)
 }
 
+// clic sur un nom de personnage ou de coffre : la fiche s'ouvre dans l'onglet Characters
+watch(
+  () => store.navigate,
+  (nav) => {
+    if (nav) setTab('characters')
+  },
+)
+
 async function rescan() {
   refreshing.value = true
   try {

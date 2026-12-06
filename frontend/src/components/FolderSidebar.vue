@@ -1,6 +1,8 @@
 <script lang="ts">
-/** valeur de sélection de l'entrée « Stash » (« : » est interdit dans un nom de dossier) */
+/** valeurs de sélection des sous-entrées d'« Active characters » (« : » est interdit dans un nom de dossier) */
 export const STASH_VIEW = ':stash'
+export const PLAYED_VIEW = ':played'
+export const MULES_VIEW = ':mules'
 </script>
 
 <script setup lang="ts">
@@ -10,10 +12,33 @@ import { confirmDialog, createFolderInteractive, moveCharacters, promptDialog } 
 import { changed, toast, toastError } from '../store'
 import { t } from '../i18n'
 
-const props = defineProps<{ folders: FolderInfo[]; selected: string; stashCount: number }>()
+const props = defineProps<{
+  folders: FolderInfo[]
+  selected: string
+  stashCount: number
+  /** personnages actifs joués / mules, null si aucun motif de mules n'est défini */
+  kindCounts: { played: number; mules: number } | null
+}>()
 const emit = defineEmits<{ select: [folder: string] }>()
 
 const dropTarget = ref<string | null>(null)
+
+// sous-entrées d'« Active characters » repliables, choix mémorisé dans le navigateur
+const FOLDED_KEY = 'd2r.sidebarFolded'
+const folded = ref(localStorage.getItem(FOLDED_KEY) === '1')
+function toggleFolded() {
+  folded.value = !folded.value
+  localStorage.setItem(FOLDED_KEY, folded.value ? '1' : '0')
+}
+/** « Active characters » : un clic n'importe où sur l'entrée l'affiche et replie / déplie ses sous-entrées */
+function onEntryClick(f: FolderInfo) {
+  if (f.active) toggleFolded()
+  emit('select', f.name)
+}
+const SUB_VIEWS = [STASH_VIEW, PLAYED_VIEW, MULES_VIEW]
+/** l'entrée active est mise en évidence quand une de ses sous-entrées, repliées, est sélectionnée */
+const isActiveEntry = (f: FolderInfo) =>
+  props.selected === f.name || (f.active && folded.value && SUB_VIEWS.includes(props.selected))
 let dragDepth = 0
 
 function onDragEnter(folder: string, e: DragEvent) {
@@ -74,8 +99,9 @@ async function remove(f: FolderInfo) {
     <ul>
       <template v-for="f in folders" :key="f.name">
       <li
-        :class="{ active: selected === f.name, drop: dropTarget === f.name}"
-        @click="emit('select', f.name)"
+        :class="{ active: isActiveEntry(f), drop: dropTarget === f.name }"
+        :aria-expanded="f.active ? !folded : undefined"
+        @click="onEntryClick(f)"
         @dragenter.prevent="onDragEnter(f.name, $event)"
         @dragover.prevent
         @dragleave="onDragLeave"
@@ -86,6 +112,7 @@ async function remove(f: FolderInfo) {
           <path v-else d="M2.5 5.5 h5 l1.5 1.8 h8.5 v8.2 h-15 z" />
         </svg>
         <span class="label">{{ f.label }}</span>
+        <span v-if="f.active" class="fold" :class="{ folded }" :title="folded ? t('sidebar.expand') : t('sidebar.collapse')">▾</span>
         <span class="count">{{ f.characterCount }}</span>
         <span v-if="!f.active" class="tools" @click.stop>
           <button class="ghost small" :title="t('folder.rename')" @click="rename(f)">✎</button>
@@ -99,8 +126,31 @@ async function remove(f: FolderInfo) {
           </button>
         </span>
       </li>
+      <template v-if="f.active && kindCounts && !folded">
+        <li
+          v-for="k in [
+            { view: PLAYED_VIEW, label: t('chars.played'), count: kindCounts.played },
+            { view: MULES_VIEW, label: t('chars.mules'), count: kindCounts.mules },
+          ]"
+          :key="k.view"
+          class="sub-entry"
+          :class="{ active: selected === k.view, drop: dropTarget === k.view }"
+          @click="emit('select', k.view)"
+          @dragenter.prevent="onDragEnter(k.view, $event)"
+          @dragover.prevent
+          @dragleave="onDragLeave"
+          @drop.prevent="onDrop(f.name, $event)"
+        >
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path v-if="k.view === PLAYED_VIEW" d="M10 3.5 a3 3 0 1 1 0 6 a3 3 0 1 1 0 -6 Z M4 16.5 C4 12.5 6.5 11 10 11 C13.5 11 16 12.5 16 16.5 Z" />
+            <path v-else d="M3.5 7.5 h13 v8.5 h-13 Z M3.5 7.5 L6 4 h8 l2.5 3.5 M8 10.5 h4" />
+          </svg>
+          <span class="label">{{ k.label }}</span>
+          <span class="count">{{ k.count }}</span>
+        </li>
+      </template>
       <li
-        v-if="f.active"
+        v-if="f.active && !folded"
         class="sub-entry root"
         :class="{ active: selected === STASH_VIEW }"
         @click="emit('select', STASH_VIEW)"
@@ -168,6 +218,17 @@ li.root {
 li.drop {
   border-color: var(--gold);
   background: rgba(212, 173, 98, 0.14);
+}
+.fold {
+  display: inline-block;
+  padding: 0 4px;
+  line-height: 1;
+  font-size: 13px;
+  color: var(--faint);
+  transition: transform 0.15s;
+}
+.fold.folded {
+  transform: rotate(-90deg);
 }
 .sub-entry {
   padding-left: 22px;

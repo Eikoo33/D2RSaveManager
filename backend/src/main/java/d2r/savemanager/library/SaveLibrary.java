@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -28,8 +29,12 @@ import d2r.savemanager.library.Models.CharacterDetail;
 import d2r.savemanager.library.Models.CharacterInfo;
 import d2r.savemanager.library.Models.Facet;
 import d2r.savemanager.library.Models.FolderInfo;
+import d2r.savemanager.library.Models.ItemGroup;
 import d2r.savemanager.library.Models.ItemPage;
 import d2r.savemanager.library.Models.ItemRecord;
+import d2r.savemanager.library.Models.SetInfo;
+import d2r.savemanager.library.Models.SetMember;
+import d2r.savemanager.library.Models.SetOwner;
 import d2r.savemanager.library.Models.StashInfo;
 import d2r.savemanager.parser.D2iParser;
 import d2r.savemanager.parser.D2sParser;
@@ -361,8 +366,13 @@ public class SaveLibrary {
         return counter;
     }
 
+    /** catégories jamais listées : ni dans le détail, ni dans les coffres, ni dans la recherche, ni dans les compteurs */
+    private static final Set<String> HIDDEN_CATEGORIES = Set.of("poti");
+
+    /** Indexe les objets d'un propriétaire ; retire de la liste (modifiée en place) les catégories masquées. */
     private void addRecords(String ownerId, List<ItemRecord> records, Map<String, List<ItemRecord>> byOwner,
                             List<IndexedItem> index) {
+        records.removeIf(r -> HIDDEN_CATEGORIES.contains(r.item().category()));
         byOwner.put(ownerId, records);
         for (ItemRecord r : records) {
             index.add(new IndexedItem(r, searchText(r)));
@@ -461,6 +471,32 @@ public class SaveLibrary {
                             Boolean ethereal, Integer minSockets, String sort, int page, int size) {
     }
 
+    /** Composition d'un set et propriétaires de chacun de ses objets (actifs et archivés). */
+    public SetInfo setInfo(String setKey) {
+        Snapshot s = current();
+        Map<Integer, List<SetOwner>> owners = new HashMap<>();
+        for (IndexedItem it : s.items()) {
+            ItemRecord r = it.record();
+            if (setKey.equals(r.item().setKey()) && r.item().setItemId() != null) {
+                owners.computeIfAbsent(r.item().setItemId(), k -> new ArrayList<>()).add(new SetOwner(r.id(),
+                        r.ownerType(), r.ownerId(), r.ownerName(), r.ownerClass(), r.folder(), r.archived(),
+                        r.location(), r.locationLabel()));
+            }
+        }
+        List<SetMember> members = new ArrayList<>();
+        for (ItemDescriber.SetMemberDef m : describer.setMembers(setKey, s.language())) {
+            List<SetOwner> list = owners.getOrDefault(m.id(), List.of()).stream()
+                    // actifs d'abord, puis par nom de propriétaire
+                    .sorted(Comparator.comparing(SetOwner::archived).thenComparing(SetOwner::ownerName))
+                    .toList();
+            members.add(new SetMember(m.id(), m.name(), m.baseName(), m.code(), list));
+        }
+        if (members.isEmpty()) {
+            throw new NotFoundException(Language.tr("Unknown set: ", "Set inconnu : ") + setKey);
+        }
+        return new SetInfo(setKey, describer.setName(setKey, s.language()), members);
+    }
+
     public ItemPage searchItems(ItemQuery query) {
         Snapshot s = current();
         Language lang = s.language();
@@ -513,11 +549,12 @@ public class SaveLibrary {
         }
 
         result.sort(comparator(query.sort()));
+        List<ItemGroup> entries = group(result);
         int size = Math.max(1, Math.min(query.size() <= 0 ? 100 : query.size(), 1000));
         int page = Math.max(0, query.page());
-        int from = Math.min(result.size(), page * size);
-        int to = Math.min(result.size(), from + size);
-        return new ItemPage(result.size(), page, size, List.copyOf(result.subList(from, to)),
+        int from = Math.min(entries.size(), page * size);
+        int to = Math.min(entries.size(), from + size);
+        return new ItemPage(result.size(), entries.size(), page, size, List.copyOf(entries.subList(from, to)),
                 sortedFacets(categories, GameData.CATEGORIES.keySet().stream().toList()),
                 sortedFacets(qualities, List.of("unique", "set", "runeword", "rare", "crafted", "magic", "tempered",
                         "superior", "normal", "inferior")),
@@ -543,6 +580,38 @@ public class SaveLibrary {
             return i < 0 ? Integer.MAX_VALUE : i;
         }));
         return list;
+    }
+
+    /**
+     * Regroupe les exemplaires d'un même unique ou d'un même objet de set, à la place du premier d'entre eux dans
+     * l'ordre de tri ; dans un groupe, les personnages actifs d'abord, puis par propriétaire.
+     */
+    private static List<ItemGroup> group(List<ItemRecord> sorted) {
+        Map<String, List<ItemRecord>> byKey = new LinkedHashMap<>();
+        for (ItemRecord r : sorted) {
+            byKey.computeIfAbsent(groupKey(r), k -> new ArrayList<>()).add(r);
+        }
+        Comparator<ItemRecord> inGroup = Comparator.comparing(ItemRecord::archived)
+                .thenComparing(r -> normalize(r.ownerName()))
+                .thenComparing(ItemRecord::locationLabel);
+        List<ItemGroup> out = new ArrayList<>(byKey.size());
+        byKey.forEach((key, list) -> {
+            if (list.size() > 1) {
+                list.sort(inGroup);
+            }
+            out.add(new ItemGroup(key, List.copyOf(list)));
+        });
+        return out;
+    }
+
+    private static String groupKey(ItemRecord r) {
+        if (r.item().uniqueId() != null) {
+            return "unique:" + r.item().uniqueId();
+        }
+        if (r.item().setItemId() != null) {
+            return "set:" + r.item().setItemId();
+        }
+        return "item:" + r.id();
     }
 
     private static Comparator<ItemRecord> comparator(String sort) {

@@ -26,12 +26,17 @@ public record DescribedItem(
         int sockets,
         List<String> properties,
         List<String> setBonuses,
-        List<DescribedItem> socketed) {
+        List<DescribedItem> socketed,
+        /** set de l'objet (index de sets.txt) et son identifiant dans setitems.txt, null hors objets de set */
+        String setKey,
+        Integer setItemId,
+        /** identifiant de l'unique dans uniqueitems.txt, null hors objets uniques */
+        Integer uniqueId) {
 
     /** Copie avec une autre quantité (piles de l'onglet matériaux du coffre partagé). */
     public DescribedItem withQuantity(Integer newQuantity) {
         return new DescribedItem(name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, runeword,
                 ethereal, identified, itemLevel, levelReq, defense, durability, maxDurability, newQuantity, sockets,
-                properties, setBonuses, socketed);
+                properties, setBonuses, socketed, setKey, setItemId, uniqueId);
     }
 }

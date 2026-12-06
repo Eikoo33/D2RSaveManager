@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { itemIcon } from '../itemIcons'
 import { computed, ref, watch } from 'vue'
 import { api, type ItemRecord, type StashInfo } from '../api'
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
 import ItemTooltip from './ItemTooltip.vue'
+import SetPanel from './SetPanel.vue'
 
 const props = defineProps<{ stash: StashInfo }>()
 const emit = defineEmits<{ close: [] }>()
@@ -44,13 +46,7 @@ const isSpecial = (location: string) => SPECIAL_TABS.includes(location)
 const tabOrder = (location: string) =>
   isSpecial(location) ? 1000 + SPECIAL_TABS.indexOf(location) : Number(location.replace(/\D+/g, '')) || 0
 
-// icônes des runes, gemmes et matériaux, embarquées dans le build : src/assets/items/<code>.(png|webp|gif)
-const ITEM_ICONS = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<string>('../assets/items/*.{png,webp,gif,jpg}', { eager: true, import: 'default' }),
-  ).map(([path, url]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), url]),
-)
-const stackIcon = (code: string): string | undefined => ITEM_ICONS[code]
+const stackIcon = itemIcon
 
 /** onglet Runes / Gems / Materials seul : pas d'aperçu, la liste prend toute la largeur */
 const specialOnly = computed(() => isSpecial(tab.value))
@@ -66,7 +62,6 @@ const MATERIALS: Record<string, string[]> = {
   essences: ['tes', 'ceh', 'bet', 'fed', 'toa'],
   shards: ['xa1', 'xa2', 'xa3', 'xa4', 'xa5'],
   statues: ['ua1', 'ua2', 'ua3', 'ua4', 'ua5'],
-  potions: ['rvs', 'rvl'],
 }
 const MATERIAL_ORDER = Object.values(MATERIALS).flat()
 const GEM_TYPE_KEYS: Record<string, string> = {
@@ -243,6 +238,7 @@ const groups = computed(() => {
       </div>
       <div v-if="!specialOnly" class="preview">
         <ItemTooltip v-if="selected" :item="selected.item" />
+        <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
         <div v-else class="empty faint">{{ t('detail.pick') }}</div>
       </div>
     </div>

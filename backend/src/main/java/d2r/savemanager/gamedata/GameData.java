@@ -190,6 +190,14 @@ public final class GameData {
         return setItems.get(id);
     }
 
+    /** objets d'un set (index de sets.txt), dans l'ordre de setitems.txt */
+    public java.util.List<SetItemDef> setMembers(String setIndex) {
+        return setItems.values().stream()
+                .filter(s -> s.setKey().equals(setIndex))
+                .sorted(java.util.Comparator.comparingInt(SetItemDef::id))
+                .toList();
+    }
+
     public String setNameKey(String setIndex) {
         String key = setNames.get(setIndex);
         return key == null || key.isEmpty() ? setIndex : key;

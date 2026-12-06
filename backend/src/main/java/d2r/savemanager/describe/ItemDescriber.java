@@ -94,7 +94,10 @@ public final class ItemDescriber {
         }
 
         List<DescribedItem> socketed = new ArrayList<>();
-        for (ParsedItem child : item.socketed) {
+        // dans l'ordre des sockets (la colonne d'un objet serti est l'indice de son socket)
+        List<ParsedItem> children = new ArrayList<>(item.socketed);
+        children.sort(java.util.Comparator.comparingInt(c -> c.x));
+        for (ParsedItem child : children) {
             socketed.add(describe(child, lang, characterLevel));
         }
 
@@ -113,12 +116,35 @@ public final class ItemDescriber {
             quantity = item.stackSize;
         }
 
+        SetItemDef setDef = item.quality == ParsedItem.Q_SET ? data.setItem(item.fileIndex) : null;
         return new DescribedItem(name, baseName, item.code, category, categoryLabel(category, lang),
                 quality, qualityLabel(runeword ? "runeword" : quality, lang),
                 base == null ? null : base.tier(), runeword, item.has(ParsedItem.ETHEREAL),
                 item.has(ParsedItem.IDENTIFIED), item.level, levelReq,
                 item.defense, item.durability, item.maxDurability, quantity, item.totalSockets,
-                props, setBonuses, socketed);
+                props, setBonuses, socketed, setDef == null ? null : setDef.setKey(),
+                setDef == null ? null : setDef.id(),
+                item.quality == ParsedItem.Q_UNIQUE && data.unique(item.fileIndex) != null ? item.fileIndex : null);
+    }
+
+    /** Objet d'un set : identifiant (setitems.txt), nom, type de base et code. */
+    public record SetMemberDef(int id, String name, String baseName, String code) {
+    }
+
+    /** Nom affiché d'un set. */
+    public String setName(String setKey, Language lang) {
+        return TextFormat.plain(strings.get(data.setNameKey(setKey), lang));
+    }
+
+    /** Objets qui composent un set, dans l'ordre du jeu. */
+    public List<SetMemberDef> setMembers(String setKey, Language lang) {
+        List<SetMemberDef> out = new ArrayList<>();
+        for (SetItemDef s : data.setMembers(setKey)) {
+            ItemBase base = data.itemOrNull(s.code());
+            String baseName = base == null ? s.code() : TextFormat.plain(strings.get(base.nameKey(), lang));
+            out.add(new SetMemberDef(s.id(), TextFormat.plain(strings.get(s.nameKey(), lang)), baseName, s.code()));
+        }
+        return out;
     }
 
     private static Integer max(Integer a, int b) {

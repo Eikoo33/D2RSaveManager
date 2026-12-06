@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.2
+# D2R Save Manager — v1.3
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -27,9 +27,11 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 **Personnages**
 - Liste en cartes avec une icône de tête par classe : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
 - Filtre par classe (toutes ou une seule) et par nom, tri par nom, niveau ou date.
+- Dans « Active characters », deux sections : **Played characters** et **Mules**. Une mule est reconnue à son nom par une expression régulière insensible à la casse, `^(Mule|Toto)` par défaut, soit les noms qui commencent par « Mule » ou « Toto » (⚙ Settings → *Mule pattern*, ou `D2R_MULE_REGEX`). Un motif vide désactive la séparation.
+- Menu de gauche : sous « Active characters », les entrées **Played characters** et **Mules** (avec leur nombre) n'affichent que l'une des deux catégories, suivies de **Shared stash**. Déposer un personnage archivé sur l'une d'elles le remet dans le jeu. Un clic n'importe où sur « Active characters » affiche la liste complète et replie ou déplie ces sous-entrées (indiqué par ▾). Ce choix est mémorisé dans le navigateur.
 - Sélection multiple, avec Maj+clic pour sélectionner une plage.
-- Entrée « Stash », sous « Active characters » : tous les coffres partagés (`.d2i`), y compris ceux des dossiers d'archive, signalés par un badge. Un clic ouvre leur contenu, avec un filtre par onglet (tous les onglets sont affichés, même vides, et numérotés comme dans le jeu), une recherche et l'infobulle de chaque objet. Dans le coffre moderne (Reign of the Warlock), l'onglet matériaux est présenté en trois onglets **Runes**, **Gems** et **Materials**, avec l'icône et la quantité de chaque type d'objet et le total de chaque onglet. Les runes sont classées de El à Zod. Les gemmes sont regroupées par sous-catégorie (améthyste, topaze, saphir, émeraude, rubis, diamant, crâne), puis classées par qualité. Les matériaux sont eux aussi regroupés par sous-catégorie (clés, organes, essences et jeton, éclats de Pierre-Monde, statues des Colossaux, potions). Chaque sous-catégorie affiche son propre total. Les piles vides sont ignorées.
-- Panneau de détail : objets regroupés par emplacement (équipement, mercenaire, inventaire, ceinture, cube, coffre, cadavre, golem), infobulle complète, filtre local et fichiers associés.
+- Entrée « Shared stash », sous « Active characters » : tous les coffres partagés (`.d2i`), y compris ceux des dossiers d'archive, signalés par un badge. Un clic ouvre leur contenu, avec un filtre par onglet (tous les onglets sont affichés, même vides, et numérotés comme dans le jeu), une recherche et l'infobulle de chaque objet. Dans le coffre moderne (Reign of the Warlock), l'onglet matériaux est présenté en trois onglets **Runes**, **Gems** et **Materials**, avec l'icône et la quantité de chaque type d'objet et le total de chaque onglet. Les runes sont classées de El à Zod. Les gemmes sont regroupées par sous-catégorie (améthyste, topaze, saphir, émeraude, rubis, diamant, crâne), puis classées par qualité. Les matériaux sont eux aussi regroupés par sous-catégorie (clés, organes, essences et jeton, éclats de Pierre-Monde, statues des Colossaux). Chaque sous-catégorie affiche son propre total. Les piles vides sont ignorées.
+- Panneau de détail : objets regroupés par emplacement (équipement, mercenaire, inventaire, ceinture, cube, coffre, cadavre, golem), infobulle complète, filtre local et fichiers associés. Un clic sur le titre d'un emplacement le replie, pour n'afficher que son nom et son nombre d'objets. La ceinture est repliée par défaut, les choix sont mémorisés dans le navigateur, et tout se déplie pendant une recherche.
 
 **Archivage**
 - Les dossiers d'archive sont les sous-dossiers du dossier des sauvegardes. Le jeu ne voit pas les personnages qu'ils contiennent.
@@ -44,8 +46,12 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 
 **Objets**
 - Index de tous les objets de toutes les sauvegardes : personnages actifs et archivés, mercenaires, coffres partagés `.d2i`.
-- Description identique au jeu : nom (unique, set, rare, magique, mot runique, inférieur, supérieur), type de base, palier (normal, exceptionnel, élite), défense, durabilité, quantité, niveau requis, propriétés, bonus d'ensemble, objets enchâssés, éthéré, sockets.
+- Les potions (catégorie `poti`) ne sont jamais listées : ni dans le détail des personnages, ni dans les coffres, ni dans la recherche, ni dans les nombres d'objets.
+- Description identique au jeu : nom (unique, set, rare, magique, mot runique, inférieur, supérieur), type de base, palier (normal, exceptionnel, élite), défense, durabilité, quantité, niveau requis, propriétés, bonus d'ensemble, objets enchâssés, éthéré, sockets. Pour un mot runique, les icônes des runes s'affichent sous le nom, dans l'ordre des sockets.
+- Objets de set : sous la description de l'objet sélectionné (onglet Items, détail d'un personnage ou d'un coffre), un encadré liste tous les objets du set, avec le nombre d'objets possédés (par exemple « 5 sur 5 possédés »). Pour chaque objet, il indique les personnages ou coffres qui en ont un exemplaire et l'emplacement (équipé, inventaire, coffre, mercenaire…), y compris dans les dossiers d'archive. La composition des sets vient des tables du jeu (`sets.txt`, `setitems.txt`).
 - Recherche plein texte avec ET, OU, exclusion et expression exacte. Les accents et les majuscules sont ignorés, et un mot recherché trouve les mots qui commencent par lui.
+- Dans la liste des résultats, les exemplaires d'un même objet unique ou d'un même objet de set forment un seul bandeau. Il affiche le nombre d'exemplaires (par exemple « ×5 copies ») et les premiers propriétaires. Un clic sur le bandeau le déplie, montre chaque exemplaire avec son propriétaire et son emplacement, et sélectionne le premier. Un nouveau clic le replie.
+- Noms cliquables : partout où apparaît le nom d'un personnage (lignes et aperçu de l'onglet Items, bandeaux regroupés, encadré des sets), un clic ouvre sa fiche dans l'onglet Characters. Le bon dossier est sélectionné, sa carte est amenée à l'écran et son détail s'ouvre, y compris pour un personnage archivé. Un nom de coffre partagé ouvre de la même façon le coffre.
 - Filtres à facettes, avec le nombre d'objets pour chaque valeur : qualité, type, emplacement (tous, actifs, archivés), éthéré, nombre minimal de sockets, propriétaire.
 - Tri par nom, qualité, propriétaire ou niveau requis.
 - Navigation au clavier (↑ ↓) et aperçu de l'objet sélectionné.
@@ -74,6 +80,7 @@ Prérequis : **Java 21** et **Node.js 20+**. Maven n'est pas nécessaire, grâce
 | `D2R_SAVES_DIR` | Dossier des sauvegardes | auto-détecté |
 | `D2R_LANGUAGE` | Langue par défaut (`en` ou `fr`) | `en` |
 | `D2R_SCAN_INTERVAL` | Intervalle du scan automatique en minutes (`0` = désactivé) | `10` |
+| `D2R_MULE_REGEX` | Expression régulière (insensible à la casse) qui reconnaît les mules par leur nom ; vide = pas de section Mules. Le réglage enregistré dans `settings.json` l'emporte | `^(Mule|Toto)` |
 | `D2R_DB_URL` | URL JDBC de la base | H2 fichier `~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | Identifiants de la base | `sa` / vide |
 | `D2R_DB_DDL` | Gestion du schéma par Hibernate (`update`, `validate`, `none`…) | `update` |
@@ -159,6 +166,7 @@ D2RSaveManager/
         ├── store.ts                # état global (statut, révision, notifications)
         ├── i18n.ts                 # dictionnaires en / fr, formats de dates et de nombres
         ├── dialogs.ts              # dialogues de confirmation et de saisie, déplacement avec confirmation
+        ├── itemIcons.ts            # icônes des runes, gemmes et matériaux par code d'objet
         ├── style.css               # thème sombre et couleurs des qualités d'objets
         ├── assets/classes/         # icônes SVG des 8 classes (têtes stylisées, remplaçables)
         ├── assets/items/           # icônes des runes, gemmes et matériaux (nommées par code d'objet)
@@ -169,7 +177,9 @@ D2RSaveManager/
             ├── StashDetail.vue         contenu d'un coffre partagé, par onglet
             ├── MoveMenu.vue            menu « Move to… »
             ├── ItemsView.vue           recherche, facettes, liste et aperçu des objets
-            ├── ItemTooltip.vue         infobulle d'un objet, façon jeu
+            ├── ItemTooltip.vue         infobulle d'un objet, façon jeu (runes des mots runiques)
+            ├── SetPanel.vue            objets du set de l'objet affiché et leurs propriétaires
+            ├── OwnerLink.vue           nom de personnage ou de coffre cliquable (ouvre sa fiche)
             ├── SettingsDialog.vue      dossier des sauvegardes, langue, intervalle du scan
             └── DialogHost.vue          rendu des dialogues
 ```
@@ -266,7 +276,7 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/api/status` | état (dossier, langue, jeu lancé, compteurs, révision, dernier et prochain scan) |
-| GET / PUT | `/api/settings` | dossier des sauvegardes, langue (`en` / `fr`), `scanIntervalMinutes` |
+| GET / PUT | `/api/settings` | dossier des sauvegardes, langue (`en` / `fr`), `scanIntervalMinutes`, `muleRegex` |
 | POST | `/api/rescan` | relit les sauvegardes et enregistre le scan |
 | GET | `/api/scans` | historique des 50 derniers scans |
 | GET / POST | `/api/folders` | liste / création des dossiers d'archive |
@@ -274,7 +284,8 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 | GET | `/api/characters`, `/api/character?folder=&name=` | personnages, détail |
 | POST | `/api/characters/move` | `{characters:[{folder,name}], target, createTarget, force}` |
 | GET | `/api/stashes`, `/api/stash?id=` | coffres partagés |
-| GET | `/api/items?q=&category=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | recherche d'objets paginée, avec facettes |
+| GET | `/api/set?key=` | objets d'un set (`setKey` d'un objet) et leurs propriétaires |
+| GET | `/api/items?q=&category=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | recherche d'objets paginée, avec facettes ; `entries` regroupe les exemplaires d'un même unique ou objet de set, `total` compte les objets et `entryTotal` les lignes |
 
 ## Formats pris en charge et limites
 
@@ -293,6 +304,22 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 1.3
+
+- **Mules.** Dans « Active characters », les personnages sont répartis en deux sections, **Played characters** et **Mules**.
+  - Une mule est reconnue à son nom par une expression régulière insensible à la casse : `^(Mule|Toto)` par défaut.
+  - Le motif se règle dans ⚙ Settings → *Mule pattern* ou avec `D2R_MULE_REGEX`. Il est vérifié avant d'être enregistré, et un motif vide désactive la séparation.
+- **Menu de gauche.** Sous « Active characters » : **Played characters**, **Mules** (avec leur nombre) et **Shared stash** (anciennement « Stash »).
+  - Déposer un personnage archivé sur Played characters ou Mules le remet dans le jeu.
+  - Un clic n'importe où sur « Active characters » replie ou déplie ces sous-entrées, et ce choix est mémorisé.
+- **Objets de set.** Sous la description d'un objet de set, un encadré liste tous les objets du set, le nombre possédé et, pour chacun, les personnages ou coffres qui l'ont, avec l'emplacement. Nouvelle route `GET /api/set?key=`.
+- **Résultats regroupés.** Dans l'onglet Items, les exemplaires d'un même unique ou d'un même objet de set forment un seul bandeau (« ×N copies »), qui se déplie d'un clic. Le regroupement est fait côté serveur : `/api/items` renvoie `entries`, `total` et `entryTotal`.
+- **Noms cliquables.** Un nom de personnage, dans l'onglet Items ou l'encadré des sets, ouvre sa fiche dans Characters, archivés compris. Un nom de coffre partagé ouvre le coffre.
+- **Mots runiques.** Les icônes des runes s'affichent sous le nom, dans l'ordre des sockets. Les objets sertis sont désormais triés par socket.
+- **Détail d'un personnage.** Les emplacements se replient d'un clic sur leur titre. La ceinture est repliée par défaut, et tout se déplie pendant une recherche.
+- **Potions.** Elles ne sont plus listées nulle part : détail, coffres, recherche et nombres d'objets.
+- **Icônes des runes.** Elles sont converties en PNG à fond transparent.
 
 ### 1.2
 
@@ -340,6 +367,6 @@ Les tables de jeu (`backend/src/main/resources/gamedata`) proviennent de :
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT) : tables de décodage des anciennes versions ;
 - [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) : référence des tables Excel de D2R.
 
-Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`).
+Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converties en PNG à fond transparent), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`).
 
 Les licences sont incluses dans `gamedata/`. Diablo II: Resurrected est une marque de Blizzard Entertainment. Ce projet n'y est pas affilié.

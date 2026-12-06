@@ -2,8 +2,12 @@
 import type { DescribedItem } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
+import { itemIcon } from '../itemIcons'
 
 defineProps<{ item: DescribedItem; compact?: boolean }>()
+
+/** runes serties d'un mot runique, dans l'ordre des sockets */
+const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
 
 
 function meta(item: DescribedItem): string {
@@ -17,6 +21,12 @@ function meta(item: DescribedItem): string {
 <template>
   <div class="tooltip" :class="{ compact }">
     <div class="name" :class="qualityClass(item.quality, item.runeword)">{{ item.name }}</div>
+    <div v-if="runes(item).length" class="runes">
+      <span v-for="(s, i) in runes(item)" :key="i" class="rune" :title="s.name">
+        <img v-if="itemIcon(s.code)" :src="itemIcon(s.code)" :alt="s.name" />
+        <span v-else class="rune-text">{{ s.name }}</span>
+      </span>
+    </div>
     <div
       v-if="item.baseName !== item.name"
       class="base"
@@ -71,6 +81,22 @@ function meta(item: DescribedItem): string {
   font-family: Georgia, serif;
   font-size: 16px;
   font-weight: 600;
+}
+.runes {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 0 3px;
+}
+.rune img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  image-rendering: auto;
+}
+.rune-text {
+  font-size: 11.5px;
+  color: var(--q-crafted, var(--gold));
 }
 .base {
   font-family: Georgia, serif;

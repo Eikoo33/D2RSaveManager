@@ -18,12 +18,15 @@ export interface Status {
   scanIntervalMinutes: number
   /** date du prochain scan automatique (ms), 0 si désactivé */
   nextScanAt: number
+  /** expression régulière (insensible à la casse) qui reconnaît les mules par leur nom, vide = pas de mules */
+  muleRegex: string
 }
 
 export interface Settings {
   savesDir: string
   language: 'fr' | 'en'
   scanIntervalMinutes: number
+  muleRegex: string
 }
 
 export interface FolderInfo {
@@ -78,6 +81,37 @@ export interface DescribedItem {
   properties: string[]
   setBonuses: string[]
   socketed: DescribedItem[]
+  /** set de l'objet (index de sets.txt) et identifiant de l'objet dans le set, null hors objets de set */
+  setKey: string | null
+  setItemId: number | null
+  /** identifiant de l'unique dans uniqueitems.txt, null hors objets uniques */
+  uniqueId: number | null
+}
+
+export interface SetOwner {
+  itemId: string
+  ownerType: string
+  ownerId: string
+  ownerName: string
+  ownerClass: string | null
+  folder: string
+  archived: boolean
+  location: string
+  locationLabel: string
+}
+
+export interface SetMember {
+  id: number
+  name: string
+  baseName: string
+  code: string
+  owners: SetOwner[]
+}
+
+export interface SetInfo {
+  key: string
+  name: string
+  members: SetMember[]
 }
 
 export interface ItemRecord {
@@ -101,11 +135,20 @@ export interface Facet {
   count: number
 }
 
+/** ligne de résultats : un objet, ou tous les exemplaires d'un même unique / objet de set */
+export interface ItemGroup {
+  key: string
+  items: ItemRecord[]
+}
+
 export interface ItemPage {
+  /** nombre d'objets */
   total: number
+  /** nombre de lignes (exemplaires d'un même unique / objet de set regroupés) */
+  entryTotal: number
   page: number
   size: number
-  items: ItemRecord[]
+  entries: ItemGroup[]
   categories: Facet[]
   qualities: Facet[]
   owners: Facet[]
@@ -200,6 +243,8 @@ export const api = {
 
   stashes: () => request<StashInfo[]>('GET', '/api/stashes'),
   stash: (id: string) => request<ItemRecord[]>('GET', `/api/stash?id=${enc(id)}`),
+
+  set: (key: string) => request<SetInfo>('GET', `/api/set?key=${enc(key)}`),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)

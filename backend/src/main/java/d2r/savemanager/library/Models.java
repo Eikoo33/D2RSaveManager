@@ -64,15 +64,35 @@ public final class Models {
     public record CharacterDetail(CharacterInfo character, List<ItemRecord> items) {
     }
 
-    public record ItemPage(int total, int page, int size, List<ItemRecord> items,
+    /**
+     * Page de résultats. {@code total} compte les objets, {@code entryTotal} les lignes : les exemplaires d'un même
+     * unique ou d'un même objet de set forment une seule ligne.
+     */
+    public record ItemPage(int total, int entryTotal, int page, int size, List<ItemGroup> entries,
                            List<Facet> categories, List<Facet> qualities, List<Facet> owners) {
+    }
+
+    /** Ligne de résultats : un objet, ou tous les exemplaires d'un même unique / objet de set. */
+    public record ItemGroup(String key, List<ItemRecord> items) {
     }
 
     public record Facet(String key, String label, int count) {
     }
 
+    /** Un set, ses objets et, pour chacun, les exemplaires possédés. */
+    public record SetInfo(String key, String name, List<SetMember> members) {
+    }
+
+    public record SetMember(int id, String name, String baseName, String code, List<SetOwner> owners) {
+    }
+
+    /** Exemplaire d'un objet de set : propriétaire (personnage ou coffre) et emplacement. */
+    public record SetOwner(String itemId, String ownerType, String ownerId, String ownerName, String ownerClass,
+                           String folder, boolean archived, String location, String locationLabel) {
+    }
+
     public record Status(String savesDir, boolean savesDirExists, String language, boolean gameRunning,
                          int characterCount, int archivedCount, int itemCount, long scannedAt, String revision,
-                         String lastScanTrigger, int scanIntervalMinutes, long nextScanAt) {
+                         String lastScanTrigger, int scanIntervalMinutes, long nextScanAt, String muleRegex) {
     }
 }

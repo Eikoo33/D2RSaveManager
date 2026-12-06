@@ -6,6 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +18,7 @@ import d2r.savemanager.gamedata.Language;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Réglages de l'application : dossier des sauvegardes et langue.
+ * Réglages de l'application : dossier des sauvegardes, langue, intervalle de scan et motif des mules.
  * Persistés dans ~/.d2r-save-manager/settings.json.
  */
 @Component
@@ -31,14 +33,20 @@ public class AppSettings {
     private volatile Language language = Language.EN;
     /** intervalle du scan automatique en minutes, 0 = désactivé */
     private volatile int scanIntervalMinutes;
+    /** expression régulière (insensible à la casse) qui reconnaît une mule à son nom, vide = pas de mules */
+    private volatile String muleRegex;
 
     public static final int MAX_SCAN_INTERVAL = 24 * 60;
+    /** noms commençant par « Mule » ou « Toto » */
+    public static final String DEFAULT_MULE_REGEX = "^(Mule|Toto)";
 
     public AppSettings(@Value("${d2r.saves-dir:}") String configuredDir,
                        @Value("${d2r.language:en}") String configuredLanguage,
                        @Value("${d2r.settings-file:}") String settingsFile,
-                       @Value("${d2r.scan.interval-minutes:10}") int configuredInterval) {
+                       @Value("${d2r.scan.interval-minutes:10}") int configuredInterval,
+                       @Value("${d2r.mule-regex:^(Mule|Toto)}") String configuredMuleRegex) {
         this.scanIntervalMinutes = clampInterval(configuredInterval);
+        this.muleRegex = isValidRegex(configuredMuleRegex) ? configuredMuleRegex.trim() : DEFAULT_MULE_REGEX;
         this.file = settingsFile.isBlank()
                 ? Path.of(System.getProperty("user.home"), ".d2r-save-manager", "settings.json")
                 : Path.of(settingsFile);
@@ -72,6 +80,13 @@ public class AppSettings {
             if (map.get("scanIntervalMinutes") instanceof Number n) {
                 scanIntervalMinutes = clampInterval(n.intValue());
             }
+            if (map.get("muleRegex") instanceof String s) {
+                if (isValidRegex(s)) {
+                    muleRegex = s.trim();
+                } else {
+                    LOG.warn("Motif des mules invalide ignoré : {}", s);
+                }
+            }
         } catch (RuntimeException e) {
             LOG.warn("Réglages illisibles ({}) : {}", file, e.getMessage());
         }
@@ -84,6 +99,7 @@ public class AppSettings {
             map.put("savesDir", savesDir == null ? "" : savesDir.toString());
             map.put("language", language.name().toLowerCase());
             map.put("scanIntervalMinutes", scanIntervalMinutes);
+            map.put("muleRegex", muleRegex);
             mapper.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), map);
         } catch (IOException | RuntimeException e) {
             LOG.warn("Impossible d'enregistrer les réglages : {}", e.getMessage());
@@ -131,11 +147,32 @@ public class AppSettings {
         return scanIntervalMinutes;
     }
 
+    public String muleRegex() {
+        return muleRegex;
+    }
+
+    private static boolean isValidRegex(String regex) {
+        try {
+            Pattern.compile(regex.trim(), Pattern.CASE_INSENSITIVE);
+            return true;
+        } catch (PatternSyntaxException e) {
+            return false;
+        }
+    }
+
     private static int clampInterval(int minutes) {
         return Math.max(0, Math.min(MAX_SCAN_INTERVAL, minutes));
     }
 
-    public synchronized void update(String newDir, String newLanguage, Integer newScanInterval) {
+    public synchronized void update(String newDir, String newLanguage, Integer newScanInterval, String newMuleRegex) {
+        if (newMuleRegex != null) {
+            try {
+                Pattern.compile(newMuleRegex.trim(), Pattern.CASE_INSENSITIVE);
+            } catch (PatternSyntaxException e) {
+                throw new IllegalArgumentException(Language.tr("Invalid mule pattern: ", "Motif des mules invalide : ")
+                        + e.getDescription());
+            }
+        }
         if (newScanInterval != null) {
             if (newScanInterval < 0 || newScanInterval > MAX_SCAN_INTERVAL) {
                 throw new IllegalArgumentException(Language.tr(
@@ -143,6 +180,9 @@ public class AppSettings {
                         "L'intervalle de scan doit être compris entre 0 et " + MAX_SCAN_INTERVAL + " minutes"));
             }
             scanIntervalMinutes = newScanInterval;
+        }
+        if (newMuleRegex != null) {
+            muleRegex = newMuleRegex.trim();
         }
         if (newDir != null && !newDir.isBlank()) {
             savesDir = Path.of(newDir.trim());

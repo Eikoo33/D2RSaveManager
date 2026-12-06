@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { lang, t } from '../i18n'
@@ -8,6 +8,16 @@ const emit = defineEmits<{ close: [] }>()
 const savesDir = ref('')
 const language = ref<'fr' | 'en'>(lang.value)
 const scanInterval = ref(10)
+const muleRegex = ref('^(Mule|Toto)')
+/** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
+const muleError = computed(() => {
+  try {
+    new RegExp(muleRegex.value.trim(), 'i')
+    return ''
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e)
+  }
+})
 const saving = ref(false)
 
 onMounted(async () => {
@@ -16,18 +26,24 @@ onMounted(async () => {
     savesDir.value = s.savesDir
     language.value = s.language
     scanInterval.value = s.scanIntervalMinutes
+    muleRegex.value = s.muleRegex ?? ''
   } catch (e) {
     toastError(e)
   }
 })
 
 async function save() {
+  if (muleError.value) {
+    toastError(new Error(t('settings.muleInvalid', { error: muleError.value })))
+    return
+  }
   saving.value = true
   try {
     await api.saveSettings({
       savesDir: savesDir.value,
       language: language.value,
       scanIntervalMinutes: Number(scanInterval.value) || 0,
+      muleRegex: muleRegex.value.trim(),
     })
     await refreshStatus()
     toast(t('settings.saved'))
@@ -68,6 +84,12 @@ async function save() {
           {{ t('settings.minutes') }}
         </span>
         <small class="faint">{{ t('settings.scanHint') }}</small>
+      </label>
+      <label>
+        <span>{{ t('settings.muleRegex') }}</span>
+        <input v-model="muleRegex" type="text" spellcheck="false" placeholder="^(Mule|Toto)" :class="{ invalid: muleError }" />
+        <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
+        <small v-else class="faint">{{ t('settings.muleHint') }}</small>
       </label>
       <div class="actions">
         <button type="button" class="ghost" @click="emit('close')">{{ t('cancel') }}</button>
@@ -113,6 +135,12 @@ code {
   align-items: center;
   gap: 8px;
   color: var(--text);
+}
+.invalid {
+  border-color: var(--red);
+}
+.error-text {
+  color: var(--red);
 }
 .minutes {
   width: 90px;

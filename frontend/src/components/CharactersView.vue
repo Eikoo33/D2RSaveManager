@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { store, toastError } from '../store'
 import { formatDate, lang, locale, t } from '../i18n'
-import FolderSidebar, { STASH_VIEW } from './FolderSidebar.vue'
+import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
 import MoveMenu from './MoveMenu.vue'
@@ -14,6 +14,8 @@ const folder = ref('')
 const filter = ref('')
 /** -1 = toutes les classes */
 const classFilter = ref(-1)
+/** personnages actifs : tous, joués seulement ou mules seulement */
+const kindFilter = ref<'all' | 'played' | 'mules'>('all')
 const sort = ref<'name' | 'level' | 'date'>('name')
 const selection = ref<Set<string>>(new Set())
 const opened = ref<CharacterInfo | null>(null)
@@ -41,7 +43,7 @@ async function load() {
 }
 
 watch(() => store.revision, load, { immediate: true })
-watch(classFilter, () => (selection.value = new Set()))
+watch([classFilter, kindFilter], () => (selection.value = new Set()))
 watch(folder, () => {
   selection.value = new Set()
   opened.value = null
@@ -55,6 +57,34 @@ const sortedStashes = computed(() =>
     (a, b) => Number(a.archived) - Number(b.archived) || a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name),
   ),
 )
+
+/** ouvre la fiche demandée depuis un autre écran (nom cliquable), une fois les listes chargées */
+async function applyNavigation() {
+  const nav = store.navigate
+  if (!nav || loading.value) return
+  store.navigate = null
+  const s = nav.kind === 'stash' ? stashes.value.find((x) => x.id === nav.id) : undefined
+  const c = nav.kind === 'character' ? characters.value.find((x) => x.id === nav.id) : undefined
+  if (!s && !c) return
+  if (s) {
+    folder.value = STASH_VIEW
+  } else if (c) {
+    folder.value = c.folder
+    kindFilter.value = 'all'
+    classFilter.value = -1
+    filter.value = ''
+  }
+  // le changement de dossier ferme le panneau : on ouvre la fiche après lui
+  await nextTick()
+  if (s) openStash(s)
+  if (c) {
+    openCharacter(c)
+    await nextTick()
+    document.querySelector('.card.open')?.scrollIntoView({ block: 'nearest' })
+  }
+}
+watch(() => store.navigate, applyNavigation)
+watch(loading, applyNavigation)
 
 function openCharacter(c: CharacterInfo) {
   openedStash.value = null
@@ -119,6 +149,58 @@ const visible = computed(() => {
 })
 
 const currentFolder = computed(() => folders.value.find((f) => f.name === folder.value))
+
+/** motif des mules (réglage), null si vide ou invalide */
+const muleRe = computed(() => {
+  const src = store.status?.muleRegex?.trim()
+  if (!src) return null
+  try {
+    return new RegExp(src, 'i')
+  } catch {
+    return null
+  }
+})
+/** personnages actifs : joués puis mules ; un dossier d'archive reste une seule liste */
+const sections = computed(() => {
+  const re = muleRe.value
+  if (!re || !currentFolder.value?.active) return [{ key: 'all', title: '', items: visible.value }]
+  const played = visible.value.filter((c) => !re.test(c.name))
+  const mules = visible.value.filter((c) => re.test(c.name))
+  return [
+    { key: 'played', title: t('chars.played'), items: played },
+    { key: 'mules', title: t('chars.mules'), items: mules },
+  ]
+    // une seule catégorie affichée : son nom est déjà le titre de la page
+    .map((sec) => (kindFilter.value === 'all' ? sec : { ...sec, title: '' }))
+    .filter((sec) => sec.items.length > 0 && (kindFilter.value === 'all' || kindFilter.value === sec.key))
+})
+/** nombre de personnages actifs joués / mules, pour le menu ; null si aucun motif de mules */
+const kindCounts = computed(() => {
+  const re = muleRe.value
+  const active = folders.value.find((f) => f.active)
+  if (!re || !active) return null
+  const list = characters.value.filter((c) => c.folder === active.name)
+  const mules = list.filter((c) => re.test(c.name)).length
+  return { played: list.length - mules, mules }
+})
+/** entrée sélectionnée dans le menu : « Played characters » / « Mules » sont des vues du dossier actif */
+const sidebarSelection = computed(() => {
+  if (kindCounts.value && currentFolder.value?.active && kindFilter.value !== 'all') {
+    return kindFilter.value === 'played' ? PLAYED_VIEW : MULES_VIEW
+  }
+  return folder.value
+})
+function selectEntry(value: string) {
+  if (value === PLAYED_VIEW || value === MULES_VIEW) {
+    folder.value = folders.value.find((f) => f.active)?.name ?? ''
+    kindFilter.value = value === PLAYED_VIEW ? 'played' : 'mules'
+  } else {
+    folder.value = value
+    kindFilter.value = 'all'
+  }
+}
+/** ordre d'affichage, pour la sélection d'une plage avec Maj */
+const ordered = computed(() => sections.value.flatMap((sec) => sec.items))
 const selectedRefs = computed<CharacterRef[]>(() =>
   characters.value.filter((c) => selection.value.has(c.id)).map((c) => ({ folder: c.folder, name: c.name })),
 )
@@ -126,7 +208,7 @@ const selectedRefs = computed<CharacterRef[]>(() =>
 function toggle(c: CharacterInfo, e?: MouseEvent) {
   const s = new Set(selection.value)
   if (e?.shiftKey && lastClicked && lastClicked !== c.id) {
-    const ids = visible.value.map((x) => x.id)
+    const ids = ordered.value.map((x) => x.id)
     const [a, b] = [ids.indexOf(lastClicked), ids.indexOf(c.id)].sort((x, y) => x - y)
     ids.slice(a, b + 1).forEach((id) => s.add(id))
   } else if (s.has(c.id)) s.delete(c.id)
@@ -138,7 +220,7 @@ let lastClicked: string | null = null
 
 function selectAll() {
   selection.value =
-    selection.value.size === visible.value.length ? new Set() : new Set(visible.value.map((c) => c.id))
+    selection.value.size === ordered.value.length ? new Set() : new Set(ordered.value.map((c) => c.id))
 }
 
 function onDragStart(c: CharacterInfo, e: DragEvent) {
@@ -157,9 +239,10 @@ function onMoved() {
   <div class="layout">
     <FolderSidebar
       :folders="folders"
-      :selected="folder"
+      :selected="sidebarSelection"
       :stash-count="stashes.length"
-      @select="folder = $event"
+      :kind-counts="kindCounts"
+      @select="selectEntry"
     />
 
     <main v-if="stashView" class="main">
@@ -201,7 +284,7 @@ function onMoved() {
 
     <main v-else class="main">
       <div class="toolbar">
-        <h2>{{ currentFolder?.label ?? t('chars.title') }}</h2>
+        <h2>{{ sidebarSelection === PLAYED_VIEW ? t('chars.played') : sidebarSelection === MULES_VIEW ? t('chars.mules') : (currentFolder?.label ?? t('chars.title')) }}</h2>
         <span v-if="currentFolder && !currentFolder.active" class="badge archived" :title="t('chars.invisibleHint')">
           {{ t('chars.invisible') }}
         </span>
@@ -220,7 +303,7 @@ function onMoved() {
 
       <div class="selection-bar" :class="{ show: selection.size > 0 }">
         <button class="ghost small" @click="selectAll">
-          {{ selection.size === visible.length ? t('chars.unselectAll') : t('chars.selectAll') }}
+          {{ selection.size === ordered.length ? t('chars.unselectAll') : t('chars.selectAll') }}
         </button>
         <span>{{ t('chars.selected', { n: selection.size }) }}</span>
         <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
@@ -228,52 +311,57 @@ function onMoved() {
 
       <div class="grid-wrap scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
-        <div v-else-if="visible.length === 0" class="empty">
-          {{ filter || classFilter >= 0 ? t('chars.noMatch') : t('chars.empty') }}
+        <div v-else-if="ordered.length === 0" class="empty">
+          {{ filter || classFilter >= 0 || kindFilter !== 'all' ? t('chars.noMatch') : t('chars.empty') }}
           <div v-if="!filter && classFilter < 0 && currentFolder && !currentFolder.active" class="faint">
             {{ t('chars.dropHint') }}
           </div>
         </div>
-        <div class="grid">
-          <article
-            v-for="c in visible"
-            :key="c.id"
-            class="card"
-            :class="{ selected: selection.has(c.id), open: opened?.id === c.id }"
-            draggable="true"
-            @dragstart="onDragStart(c, $event)"
-            @click="openCharacter(c)"
-          >
-            <label class="check" @click.stop>
-              <input type="checkbox" :checked="selection.has(c.id)" @click="toggle(c, $event)" />
-            </label>
-            <img
-              v-if="CLASS_IMAGE[c.classId]"
-              class="avatar"
-              :src="CLASS_IMAGE[c.classId]"
-              :alt="c.className"
-              :title="c.className"
-              :style="{ borderColor: CLASS_COLOR[c.classId] }"
-              draggable="false"
-            />
-            <div v-else class="avatar" aria-hidden="true" :style="{ color: CLASS_COLOR[c.classId] }">
-              {{ CLASS_ABBR[lang][c.classId] ?? '?' }}
-            </div>
-            <div class="info">
-              <div class="name">{{ c.name }}</div>
-              <div class="muted">{{ c.className }} · {{ t('chars.level', { n: c.level }) }}</div>
-              <div class="tags">
-                <span v-if="c.hardcore" class="badge hc">HC</span>
-                <span v-if="c.hardcore && c.dead" class="badge dead">{{ t('dead') }}</span>
-                <span v-if="c.ladder" class="badge">Ladder</span>
-                <span v-if="c.gameVersion === 3" class="badge" title="Reign of the Warlock">RotW</span>
-                <span v-if="c.error" class="badge warn" :title="c.error">{{ t('partial') }}</span>
-                <span class="badge">{{ t('chars.items', { n: c.itemCount }) }}</span>
+        <section v-for="sec in sections" :key="sec.key" class="section">
+          <h3 v-if="sec.title" class="section-title">
+            {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
+          </h3>
+          <div class="grid">
+            <article
+              v-for="c in sec.items"
+              :key="c.id"
+              class="card"
+              :class="{ selected: selection.has(c.id), open: opened?.id === c.id }"
+              draggable="true"
+              @dragstart="onDragStart(c, $event)"
+              @click="openCharacter(c)"
+            >
+              <label class="check" @click.stop>
+                <input type="checkbox" :checked="selection.has(c.id)" @click="toggle(c, $event)" />
+              </label>
+              <img
+                v-if="CLASS_IMAGE[c.classId]"
+                class="avatar"
+                :src="CLASS_IMAGE[c.classId]"
+                :alt="c.className"
+                :title="c.className"
+                :style="{ borderColor: CLASS_COLOR[c.classId] }"
+                draggable="false"
+              />
+              <div v-else class="avatar" aria-hidden="true" :style="{ color: CLASS_COLOR[c.classId] }">
+                {{ CLASS_ABBR[lang][c.classId] ?? '?' }}
               </div>
-              <div class="date faint">{{ formatDate(c.lastModified) }}</div>
-            </div>
-          </article>
-        </div>
+              <div class="info">
+                <div class="name">{{ c.name }}</div>
+                <div class="muted">{{ c.className }} · {{ t('chars.level', { n: c.level }) }}</div>
+                <div class="tags">
+                  <span v-if="c.hardcore" class="badge hc">HC</span>
+                  <span v-if="c.hardcore && c.dead" class="badge dead">{{ t('dead') }}</span>
+                  <span v-if="c.ladder" class="badge">Ladder</span>
+                  <span v-if="c.gameVersion === 3" class="badge" title="Reign of the Warlock">RotW</span>
+                  <span v-if="c.error" class="badge warn" :title="c.error">{{ t('partial') }}</span>
+                  <span class="badge">{{ t('chars.items', { n: c.itemCount }) }}</span>
+                </div>
+                <div class="date faint">{{ formatDate(c.lastModified) }}</div>
+              </div>
+            </article>
+          </div>
+        </section>
       </div>
     </main>
 
@@ -348,6 +436,19 @@ select.on {
   flex: 1;
   min-height: 0;
   padding: 10px 18px 24px;
+}
+.section + .section {
+  margin-top: 18px;
+}
+.section-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 4px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
 }
 .grid {
   display: grid;
