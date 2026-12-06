@@ -18,7 +18,8 @@ import d2r.savemanager.gamedata.Language;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Réglages de l'application : dossier des sauvegardes, langue, intervalle de scan et motif des mules.
+ * Réglages de l'application : dossier des sauvegardes, langue de l'interface, langue des objets, intervalle de scan
+ * et motif des mules.
  * Persistés dans ~/.d2r-save-manager/settings.json.
  */
 @Component
@@ -30,7 +31,10 @@ public class AppSettings {
     private final Path file;
     private final JsonMapper mapper = JsonMapper.builder().build();
     private volatile Path savesDir;
-    private volatile Language language = Language.EN;
+    /** langue de l'interface : textes du site, emplacements, onglets, classes, messages d'erreur */
+    private volatile Language language = Language.FR;
+    /** langue des objets : noms, types, propriétés, bonus de set (texte cherché par la recherche) */
+    private volatile Language itemLanguage = Language.EN;
     /** intervalle du scan automatique en minutes, 0 = désactivé */
     private volatile int scanIntervalMinutes;
     /** expression régulière (insensible à la casse) qui reconnaît une mule à son nom, vide = pas de mules */
@@ -41,7 +45,8 @@ public class AppSettings {
     public static final String DEFAULT_MULE_REGEX = "^(Mule|Toto)";
 
     public AppSettings(@Value("${d2r.saves-dir:}") String configuredDir,
-                       @Value("${d2r.language:en}") String configuredLanguage,
+                       @Value("${d2r.language:fr}") String configuredLanguage,
+                       @Value("${d2r.item-language:en}") String configuredItemLanguage,
                        @Value("${d2r.settings-file:}") String settingsFile,
                        @Value("${d2r.scan.interval-minutes:10}") int configuredInterval,
                        @Value("${d2r.mule-regex:^(Mule|Toto)}") String configuredMuleRegex) {
@@ -51,6 +56,8 @@ public class AppSettings {
                 ? Path.of(System.getProperty("user.home"), ".d2r-save-manager", "settings.json")
                 : Path.of(settingsFile);
         this.language = Language.parse(configuredLanguage);
+        // par défaut : interface en français, objets en anglais
+        this.itemLanguage = configuredItemLanguage.isBlank() ? Language.EN : Language.parse(configuredItemLanguage);
         Language.setCurrent(language);
         if (!configuredDir.isBlank()) {
             this.savesDir = Path.of(configuredDir);
@@ -77,6 +84,10 @@ public class AppSettings {
                 language = Language.parse(s);
                 Language.setCurrent(language);
             }
+            // réglages sans langue des objets : on garde la valeur par défaut (anglais)
+            if (map.get("itemLanguage") instanceof String s && !s.isBlank()) {
+                itemLanguage = Language.parse(s);
+            }
             if (map.get("scanIntervalMinutes") instanceof Number n) {
                 scanIntervalMinutes = clampInterval(n.intValue());
             }
@@ -98,6 +109,7 @@ public class AppSettings {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("savesDir", savesDir == null ? "" : savesDir.toString());
             map.put("language", language.name().toLowerCase());
+            map.put("itemLanguage", itemLanguage.name().toLowerCase());
             map.put("scanIntervalMinutes", scanIntervalMinutes);
             map.put("muleRegex", muleRegex);
             mapper.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), map);
@@ -143,6 +155,10 @@ public class AppSettings {
         return language;
     }
 
+    public Language itemLanguage() {
+        return itemLanguage;
+    }
+
     public int scanIntervalMinutes() {
         return scanIntervalMinutes;
     }
@@ -164,7 +180,8 @@ public class AppSettings {
         return Math.max(0, Math.min(MAX_SCAN_INTERVAL, minutes));
     }
 
-    public synchronized void update(String newDir, String newLanguage, Integer newScanInterval, String newMuleRegex) {
+    public synchronized void update(String newDir, String newLanguage, String newItemLanguage, Integer newScanInterval,
+                                    String newMuleRegex) {
         if (newMuleRegex != null) {
             try {
                 Pattern.compile(newMuleRegex.trim(), Pattern.CASE_INSENSITIVE);
@@ -190,6 +207,9 @@ public class AppSettings {
         if (newLanguage != null && !newLanguage.isBlank()) {
             language = Language.parse(newLanguage);
             Language.setCurrent(language);
+        }
+        if (newItemLanguage != null && !newItemLanguage.isBlank()) {
+            itemLanguage = Language.parse(newItemLanguage);
         }
         save();
     }

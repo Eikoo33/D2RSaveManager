@@ -57,16 +57,25 @@ public final class Models {
             boolean archived,
             String location,
             String locationLabel,
+            /** colonne et ligne dans la grille (inventaire, coffre, cube) ; objet équipé : x = numéro d'emplacement */
             int x,
             int y) {
     }
 
-    public record CharacterDetail(CharacterInfo character, List<ItemRecord> items) {
+    /**
+     * Détail d'un personnage. {@code hiddenCells} : cases de l'inventaire et du coffre personnel prises par des objets
+     * jamais listés (potions), pour que le calcul de la place libre reste juste.
+     */
+    public record CharacterDetail(CharacterInfo character, List<ItemRecord> items, List<OccupiedCells> hiddenCells) {
+    }
+
+    /** rectangle de cases occupé dans une grille ({@code location} : inventory, stash, cube) */
+    public record OccupiedCells(String location, int x, int y, int width, int height) {
     }
 
     /**
      * Page de résultats. {@code total} compte les objets, {@code entryTotal} les lignes : les exemplaires d'un même
-     * unique ou d'un même objet de set forment une seule ligne.
+     * unique, d'un même objet de set ou d'un même mot runique forment une seule ligne.
      */
     public record ItemPage(int total, int entryTotal, int page, int size, List<ItemGroup> entries,
                            List<Facet> categories, List<Facet> qualities, List<Facet> owners) {
@@ -83,15 +92,20 @@ public final class Models {
     public record SetInfo(String key, String name, List<SetMember> members) {
     }
 
-    public record SetMember(int id, String name, String baseName, String code, List<SetOwner> owners) {
+    public record SetMember(int id, String name, String baseName, String code, String category,
+                            String categoryLabel, List<SetOwner> owners) {
     }
 
-    /** Exemplaire d'un objet de set : propriétaire (personnage ou coffre) et emplacement. */
+    /** Un objet unique et tous ses exemplaires possédés. */
+    public record UniqueInfo(int id, String name, String baseName, List<SetOwner> owners) {
+    }
+
+    /** Exemplaire d'un objet de set ou d'un unique : propriétaire (personnage ou coffre) et emplacement. */
     public record SetOwner(String itemId, String ownerType, String ownerId, String ownerName, String ownerClass,
                            String folder, boolean archived, String location, String locationLabel) {
     }
 
-    public record Status(String savesDir, boolean savesDirExists, String language, boolean gameRunning,
+    public record Status(String savesDir, boolean savesDirExists, String language, String itemLanguage, boolean gameRunning,
                          int characterCount, int archivedCount, int itemCount, long scannedAt, String revision,
                          String lastScanTrigger, int scanIntervalMinutes, long nextScanAt, String muleRegex) {
     }

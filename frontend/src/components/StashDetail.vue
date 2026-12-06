@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import { itemIcon } from '../itemIcons'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { api, type ItemRecord, type StashInfo } from '../api'
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
 import ItemTooltip from './ItemTooltip.vue'
+import ItemSize from './ItemSize.vue'
+import ItemTypeIcon from './ItemTypeIcon.vue'
+import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
+import UniquePanel from './UniquePanel.vue'
 
-const props = defineProps<{ stash: StashInfo }>()
+const props = defineProps<{
+  stash: StashInfo
+  /** objet à sélectionner (navigation depuis un autre écran) : son onglet est ouvert */
+  focus?: { itemId: string; seq: number } | null
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
@@ -38,6 +46,23 @@ watch(
     selected.value = null
   },
 )
+
+/** ouvre l'onglet de l'objet demandé, le sélectionne et l'amène à l'écran */
+let appliedFocus = 0
+function applyFocus() {
+  const f = props.focus
+  if (!f || f.seq === appliedFocus || loading.value) return
+  const r = items.value.find((x) => x.id === f.itemId)
+  if (!r) return
+  appliedFocus = f.seq
+  filter.value = ''
+  tab.value = r.location
+  // les piles des onglets Runes / Gems / Materials ne se sélectionnent pas
+  if (!isSpecial(r.location)) selected.value = r
+  void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
+}
+watch(() => props.focus, applyFocus)
+watch(items, applyFocus)
 
 // onglets spéciaux de l'onglet matériaux (Reign of the Warlock), après les onglets classiques
 const SPECIAL_TABS = ['stash-runes', 'stash-gems', 'stash-materials']
@@ -226,19 +251,25 @@ const groups = computed(() => {
             :class="{ sel: selected?.id === r.id }"
             @click="selected = r"
           >
-            <span :class="qualityClass(r.item.quality, r.item.runeword)">
-              {{ r.item.name }}
-              <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+            <ItemTypeIcon :item="r.item" small />
+            <span class="item-text">
+              <span :class="qualityClass(r.item.quality, r.item.runeword)">
+                {{ r.item.name }}
+                <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+              </span>
+              <span class="faint small">
+                {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+              </span>
             </span>
-            <span class="faint small">
-              {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-            </span>
+            <ItemBadges class="item-badges" :item="r.item" />
           </button>
         </div>
       </div>
       <div v-if="!specialOnly" class="preview">
         <ItemTooltip v-if="selected" :item="selected.item" />
+        <ItemSize v-if="selected" :item="selected.item" />
         <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+        <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
         <div v-else class="empty faint">{{ t('detail.pick') }}</div>
       </div>
     </div>
@@ -343,14 +374,25 @@ h2 {
 }
 .item {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
   padding: 5px 8px;
   border-radius: 6px;
+}
+.item-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+.item-badges {
+  flex: none;
+  max-width: 45%;
 }
 .item:hover {
   background: var(--panel-3);

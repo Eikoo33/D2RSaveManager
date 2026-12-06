@@ -2,11 +2,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
 import { changed, refreshStatus, toast, toastError } from '../store'
-import { lang, t } from '../i18n'
+import { itemLang, lang, t } from '../i18n'
 
 const emit = defineEmits<{ close: [] }>()
 const savesDir = ref('')
 const language = ref<'fr' | 'en'>(lang.value)
+const itemLanguage = ref<'fr' | 'en'>(itemLang.value)
 const scanInterval = ref(10)
 const muleRegex = ref('^(Mule|Toto)')
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
@@ -25,6 +26,7 @@ onMounted(async () => {
     const s = await api.settings()
     savesDir.value = s.savesDir
     language.value = s.language
+    itemLanguage.value = s.itemLanguage ?? 'en'
     scanInterval.value = s.scanIntervalMinutes
     muleRegex.value = s.muleRegex ?? ''
   } catch (e) {
@@ -42,6 +44,7 @@ async function save() {
     await api.saveSettings({
       savesDir: savesDir.value,
       language: language.value,
+      itemLanguage: itemLanguage.value,
       scanIntervalMinutes: Number(scanInterval.value) || 0,
       muleRegex: muleRegex.value.trim(),
     })
@@ -75,6 +78,14 @@ async function save() {
           <option value="en">English</option>
           <option value="fr">Français</option>
         </select>
+      </label>
+      <label>
+        <span>{{ t('settings.itemLanguage') }}</span>
+        <select v-model="itemLanguage">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+        <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
       </label>
       <label>
         <span>{{ t('settings.scanInterval') }}</span>

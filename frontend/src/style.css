@@ -175,6 +175,11 @@ input::placeholder {
   border-color: #5e4a2b;
 }
 
+.badge.mule {
+  color: #9fc7e8;
+  border-color: #2f4a61;
+}
+
 .badge.warn {
   color: #ffcc66;
   border-color: #6b5320;

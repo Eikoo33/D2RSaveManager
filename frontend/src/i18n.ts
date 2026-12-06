@@ -51,7 +51,9 @@ const en = {
   'settings.title': 'Settings',
   'settings.savesDir': 'Saves folder',
   'settings.you': 'you',
-  'settings.language': 'Language (interface and items)',
+  'settings.language': 'Interface language',
+  'settings.itemLanguage': 'Item language',
+  'settings.itemLanguageHint': 'Names, types and properties of items, and the text searched in the Items tab.',
   'settings.scanInterval': 'Automatic scan of the saves',
   'settings.scanEvery': 'every',
   'settings.minutes': 'minutes',
@@ -97,6 +99,28 @@ const en = {
   'stash.tab': 'Shared stash',
   'set.owned': '{n} of {total} owned',
   'set.none': 'Not owned',
+  'mule.badge': 'Mule',
+  'mule.free': '{n} free cells out of {total}',
+  'mule.fits': 'Room left for:',
+  'mule.fitTitle': '{n} more items of {w} × {h} cells (each size counted on its own)',
+  'layout.title': 'Layout',
+  'layout.equipment': 'Equipment',
+  'layout.hidden': 'Potion (not listed)',
+  'layout.inventory': 'Inventory',
+  'layout.stash': 'Personal stash',
+  'layout.weaponSet': 'Weapon set {n}',
+  'layout.slot.head': 'Head',
+  'layout.slot.neck': 'Amulet',
+  'layout.slot.torso': 'Body armor',
+  'layout.slot.rhand': 'Right hand',
+  'layout.slot.lhand': 'Left hand',
+  'layout.slot.gloves': 'Gloves',
+  'layout.slot.rring': 'Right ring',
+  'layout.slot.lring': 'Left ring',
+  'layout.slot.belt': 'Belt',
+  'layout.slot.boots': 'Boots',
+  'unique.copies': '{n} copies',
+  'unique.only': 'This is the only copy.',
   'link.openCharacter': 'Open the character sheet',
   'link.openStash': 'Open the shared stash',
   'sidebar.collapse': 'Collapse',
@@ -175,8 +199,10 @@ const en = {
   'sort.owner': 'Owner',
   'sort.levelReq': 'Required level',
   'items.none': 'No item matches the search.',
-  'ethereal': 'ethereal',
-  'items.sockets': '{used}/{total} sockets',
+  'badge.ethereal': 'Ethereal',
+  'items.sizeLabel': 'Inventory size:',
+  'items.sizeValue': '{w} × {h} cells',
+  'badge.sockets': '{total} sockets ({used} filled)',
   'items.more': 'Show more ({n} remaining)',
   'items.copies': '×{n} copies',
   'items.ownerLabel': 'Owner:',
@@ -247,7 +273,9 @@ const fr: Record<Key, string> = {
   'settings.title': 'Réglages',
   'settings.savesDir': 'Dossier des sauvegardes',
   'settings.you': 'vous',
-  'settings.language': 'Langue (interface et objets)',
+  'settings.language': "Langue de l'interface",
+  'settings.itemLanguage': 'Langue des objets',
+  'settings.itemLanguageHint': "Noms, types et propriétés des objets, et texte cherché dans l'onglet Items.",
   'settings.scanInterval': 'Scan automatique des sauvegardes',
   'settings.scanEvery': 'toutes les',
   'settings.minutes': 'minutes',
@@ -291,6 +319,28 @@ const fr: Record<Key, string> = {
   'stash.tab': 'Coffre partagé',
   'set.owned': '{n} sur {total} possédés',
   'set.none': 'Non possédé',
+  'mule.badge': 'Mule',
+  'mule.free': '{n} cases libres sur {total}',
+  'mule.fits': 'Place pour :',
+  'mule.fitTitle': "{n} objets de plus de {w} × {h} cases (chaque taille comptée seule)",
+  'layout.title': 'Disposition',
+  'layout.equipment': 'Équipement',
+  'layout.hidden': 'Potion (non listée)',
+  'layout.inventory': 'Inventaire',
+  'layout.stash': 'Coffre personnel',
+  'layout.weaponSet': "Jeu d'armes {n}",
+  'layout.slot.head': 'Tête',
+  'layout.slot.neck': 'Amulette',
+  'layout.slot.torso': 'Armure',
+  'layout.slot.rhand': 'Main droite',
+  'layout.slot.lhand': 'Main gauche',
+  'layout.slot.gloves': 'Gants',
+  'layout.slot.rring': 'Anneau droit',
+  'layout.slot.lring': 'Anneau gauche',
+  'layout.slot.belt': 'Ceinture',
+  'layout.slot.boots': 'Bottes',
+  'unique.copies': '{n} exemplaires',
+  'unique.only': 'Seul exemplaire possédé.',
   'link.openCharacter': 'Ouvrir la fiche du personnage',
   'link.openStash': 'Ouvrir le coffre partagé',
   'sidebar.collapse': 'Replier',
@@ -366,8 +416,10 @@ const fr: Record<Key, string> = {
   'sort.owner': 'Propriétaire',
   'sort.levelReq': 'Niveau requis',
   'items.none': 'Aucun objet ne correspond à la recherche.',
-  'ethereal': 'éthéré',
-  'items.sockets': '{used}/{total} châsses',
+  'badge.ethereal': 'Éthéré',
+  'items.sizeLabel': "Taille dans l'inventaire :",
+  'items.sizeValue': '{w} × {h} cases',
+  'badge.sockets': '{total} châsses ({used} remplies)',
   'items.more': 'Afficher plus ({n} restants)',
   'items.copies': '×{n} exemplaires',
   'items.ownerLabel': 'Propriétaire :',
@@ -392,15 +444,21 @@ const fr: Record<Key, string> = {
 
 const DICTS: Record<Lang, Record<Key, string>> = { en, fr }
 
-/** Exemples de recherche proposés dans l'onglet Objets. */
+/** Exemples de recherche proposés dans l'onglet Objets, dans la langue des objets. */
 export const SEARCH_EXAMPLES: Record<Lang, string[]> = {
   en: ['shako', 'ber|jah', '"all resistances"', 'grand charm life', 'ethereal socketed', '-normal rune'],
   fr: ['shako', 'ber|jah', '"toutes les résistances"', 'charme majeur vie', 'éthéré serti', '-normal rune'],
 }
 
-/** Langue courante : celle des réglages du backend, l'anglais par défaut. */
+/** Langue de l'interface : celle des réglages du backend, le français par défaut. */
 export const lang = computed<Lang>(() => {
   const l = store.status?.language ?? localStorage.getItem('lang')
+  return l === 'en' ? 'en' : 'fr'
+})
+
+/** Langue des objets : celle des réglages du backend, l'anglais par défaut. */
+export const itemLang = computed<Lang>(() => {
+  const l = store.status?.itemLanguage
   return l === 'fr' ? 'fr' : 'en'
 })
 

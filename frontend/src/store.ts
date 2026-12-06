@@ -14,12 +14,36 @@ export const store = reactive({
   revision: 0,
   toasts: [] as Toast[],
   /** fiche à ouvrir dans l'onglet Characters (clic sur un nom de personnage ou de coffre, n'importe où) */
-  navigate: null as { kind: 'character' | 'stash'; id: string } | null,
+  navigate: null as { kind: 'character' | 'stash'; id: string; itemId?: string } | null,
 })
 
-/** Ouvre la fiche d'un propriétaire d'objet : personnage, ou coffre partagé. */
-export function openOwner(ownerType: string, ownerId: string) {
-  store.navigate = { kind: ownerType === 'stash' ? 'stash' : 'character', id: ownerId }
+/**
+ * Ouvre la fiche d'un propriétaire d'objet : personnage, ou coffre partagé.
+ * Avec `itemId`, l'objet est sélectionné et son emplacement (onglet du coffre, groupe du personnage) affiché.
+ */
+export function openOwner(ownerType: string, ownerId: string, itemId?: string) {
+  store.navigate = { kind: ownerType === 'stash' ? 'stash' : 'character', id: ownerId, itemId }
+}
+
+/** motif des mules (réglage), null si vide ou invalide ; mis en cache tant que le réglage ne change pas */
+let muleCache: { src: string; re: RegExp | null } | null = null
+export function muleRegex(): RegExp | null {
+  const src = store.status?.muleRegex?.trim() ?? ''
+  if (muleCache?.src !== src) {
+    let re: RegExp | null = null
+    try {
+      re = src ? new RegExp(src, 'i') : null
+    } catch {
+      re = null
+    }
+    muleCache = { src, re }
+  }
+  return muleCache.re
+}
+
+/** vrai si le nom du personnage correspond au motif des mules */
+export function isMule(name: string): boolean {
+  return muleRegex()?.test(name) ?? false
 }
 
 let toastId = 0

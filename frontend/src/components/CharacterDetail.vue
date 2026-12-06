@@ -1,18 +1,33 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { api, type CharacterInfo, type FolderInfo, type ItemRecord } from '../api'
-import { qualityClass, toastError } from '../store'
+import { computed, nextTick, ref, watch } from 'vue'
+import { api, type CharacterInfo, type FolderInfo, type ItemRecord, type OccupiedCells } from '../api'
+import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
 import { moveCharacters } from '../dialogs'
 import ItemTooltip from './ItemTooltip.vue'
+import ItemSize from './ItemSize.vue'
+import CharacterLayout from './CharacterLayout.vue'
+import FreeSpacePanel from './FreeSpacePanel.vue'
+import ItemTypeIcon from './ItemTypeIcon.vue'
+import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
+import UniquePanel from './UniquePanel.vue'
 import MoveMenu from './MoveMenu.vue'
 
-const props = defineProps<{ character: CharacterInfo; folders: FolderInfo[] }>()
+const props = defineProps<{
+  character: CharacterInfo
+  folders: FolderInfo[]
+  /** objet à sélectionner (navigation depuis un autre écran) */
+  focus?: { itemId: string; seq: number } | null
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
+/** cases prises par des objets non listés (potions) */
+const hiddenCells = ref<OccupiedCells[]>([])
 const loading = ref(false)
+/** personnage dont le nom correspond au motif des mules */
+const mule = computed(() => isMule(props.character.name))
 const selected = ref<ItemRecord | null>(null)
 const filter = ref('')
 
@@ -21,6 +36,7 @@ async function load() {
   try {
     const res = await api.character(props.character.folder, props.character.name)
     items.value = res.items
+    hiddenCells.value = res.hiddenCells ?? []
     selected.value = null
   } catch (e) {
     toastError(e)
@@ -47,14 +63,44 @@ function loadCollapsed(): string[] {
   return ['belt']
 }
 const collapsed = ref(new Set(loadCollapsed()))
+/** groupes dépliés pour montrer l'objet demandé, même s'ils sont repliés par défaut (non mémorisé) */
+const forcedOpen = ref(new Set<string>())
+watch(
+  () => props.character.id,
+  () => (forcedOpen.value = new Set()),
+)
 function toggleGroup(key: string) {
+  if (forcedOpen.value.has(key)) {
+    const forced = new Set(forcedOpen.value)
+    forced.delete(key)
+    forcedOpen.value = forced
+    // groupe replié par défaut et ouvert de force : le clic le replie
+    if (collapsed.value.has(key)) return
+  }
   const next = new Set(collapsed.value)
   if (!next.delete(key)) next.add(key)
   collapsed.value = next
   localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]))
 }
 /** pendant une recherche, tous les groupes sont dépliés pour montrer les résultats */
-const isCollapsed = (key: string) => !filter.value.trim() && collapsed.value.has(key)
+const isCollapsed = (key: string) =>
+  !filter.value.trim() && collapsed.value.has(key) && !forcedOpen.value.has(key)
+
+/** sélectionne l'objet demandé, déplie son groupe et l'amène à l'écran */
+let appliedFocus = 0
+function applyFocus() {
+  const f = props.focus
+  if (!f || f.seq === appliedFocus || loading.value) return
+  const r = items.value.find((x) => x.id === f.itemId)
+  if (!r) return
+  appliedFocus = f.seq
+  filter.value = ''
+  forcedOpen.value = new Set([...forcedOpen.value, r.location])
+  selected.value = r
+  void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
+}
+watch(() => props.focus, applyFocus)
+watch(items, applyFocus)
 
 const norm = (s: string) =>
   s
@@ -94,6 +140,7 @@ async function restore() {
           <span v-if="character.gameVersionLabel"> · {{ character.gameVersionLabel }}</span>
         </div>
         <div class="badges">
+          <span v-if="mule" class="badge mule">{{ t('mule.badge') }}</span>
           <span v-if="character.hardcore" class="badge hc">Hardcore</span>
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
           <span v-if="character.ladder" class="badge">Ladder</span>
@@ -116,10 +163,31 @@ async function restore() {
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
     </div>
 
+    <div v-if="!loading" class="layout">
+      <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" />
+      <button
+        type="button"
+        class="group-title"
+        :class="{ folded: isCollapsed('layout') }"
+        :aria-expanded="!isCollapsed('layout')"
+        @click="toggleGroup('layout')"
+      >
+        <span class="chevron">▾</span>
+        {{ t('layout.title') }}
+      </button>
+      <CharacterLayout
+        v-if="!isCollapsed('layout')"
+        :items="items"
+        :hidden="hiddenCells"
+        :selected-id="selected?.id"
+        @select="selected = $event"
+      />
+    </div>
+
     <div class="body">
       <div class="list scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
-        <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
+        <div v-if="!loading && groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
         <div v-for="g in groups" :key="g.key" class="group">
           <button
             type="button"
@@ -138,17 +206,23 @@ async function restore() {
             :class="{ sel: selected?.id === r.id }"
             @click="selected = r"
           >
-            <span :class="qualityClass(r.item.quality, r.item.runeword)">{{ r.item.name }}</span>
-            <span class="faint small">
-              {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-              <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
+            <ItemTypeIcon :item="r.item" small />
+            <span class="item-text">
+              <span :class="qualityClass(r.item.quality, r.item.runeword)">{{ r.item.name }}</span>
+              <span class="faint small">
+                {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+                <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
+              </span>
             </span>
+            <ItemBadges class="item-badges" :item="r.item" />
           </button>
         </div>
       </div>
       <div class="preview">
         <ItemTooltip v-if="selected" :item="selected.item" />
+        <ItemSize v-if="selected" :item="selected.item" />
         <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+        <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
         <div v-else class="empty faint">{{ t('detail.pick') }}</div>
       </div>
     </div>
@@ -202,6 +276,9 @@ h2 {
   color: #ffb3ab;
   margin: 0;
 }
+.layout {
+  flex: none;
+}
 .body {
   flex: 1;
   min-height: 0;
@@ -249,14 +326,25 @@ h2 {
 }
 .item {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
   padding: 5px 8px;
   border-radius: 6px;
+}
+.item-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+.item-badges {
+  flex: none;
+  max-width: 45%;
 }
 .item:hover {
   background: var(--panel-3);

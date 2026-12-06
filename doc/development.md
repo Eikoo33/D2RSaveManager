@@ -1,0 +1,32 @@
+# Développement : construire, lancer, tester
+
+[← Index](../llm.md)
+
+Commandes de build et de test, et procédure de test sans risque pour les vraies sauvegardes. Les consignes de travail pour Claude Code sont dans [CLAUDE.md](../CLAUDE.md).
+
+```bash
+cd backend && ./mvnw -q -B package -DskipTests        # backend/target/d2r-save-manager.jar
+cd backend && ./mvnw test                              # UnitTests, DescribeDumpTest, RealSavesTest
+D2R_SAVES_DIR=/chemin ./mvnw test -Dtest=RealSavesTest # analyse de vraies sauvegardes (lecture seule)
+cd frontend && npm run build                           # vue-tsc --noEmit puis vite build
+```
+
+Référence de validation : 89 personnages et 3 412 objets réels, lus sans erreur.
+
+## Lancer
+
+```bash
+./start.sh                                   # backend (8080) + front (5173), compile si besoin
+cd backend && ./mvnw spring-boot:run         # backend seul
+cd frontend && npm install && npm run dev    # front seul, /api relayé vers le backend
+```
+
+## Tester sans toucher aux vraies sauvegardes
+
+Pour tester, lance une copie du jar sur une copie des sauvegardes, avec une base et des réglages temporaires :
+
+```bash
+D2R_SAVES_DIR=<copie> PORT=18191 D2R_DB_URL=jdbc:h2:file:<tmp>/d2r \
+  java -Dd2r.settings-file=<tmp>/settings.json -jar <copie-du-jar>
+BACKEND_URL=http://127.0.0.1:18191 node node_modules/vite/bin/vite.js --port 5193 --strictPort
+```

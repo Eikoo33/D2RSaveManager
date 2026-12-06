@@ -124,11 +124,14 @@ public final class ItemDescriber {
                 item.defense, item.durability, item.maxDurability, quantity, item.totalSockets,
                 props, setBonuses, socketed, setDef == null ? null : setDef.setKey(),
                 setDef == null ? null : setDef.id(),
-                item.quality == ParsedItem.Q_UNIQUE && data.unique(item.fileIndex) != null ? item.fileIndex : null);
+                item.quality == ParsedItem.Q_UNIQUE && data.unique(item.fileIndex) != null ? item.fileIndex : null,
+                base == null || base.invWidth() <= 0 ? null : base.invWidth(),
+                base == null || base.invHeight() <= 0 ? null : base.invHeight());
     }
 
-    /** Objet d'un set : identifiant (setitems.txt), nom, type de base et code. */
-    public record SetMemberDef(int id, String name, String baseName, String code) {
+    /** Objet d'un set : identifiant (setitems.txt), nom, type de base, code et catégorie (pour son icône). */
+    public record SetMemberDef(int id, String name, String baseName, String code, String category,
+                               String categoryLabel) {
     }
 
     /** Nom affiché d'un set. */
@@ -142,7 +145,9 @@ public final class ItemDescriber {
         for (SetItemDef s : data.setMembers(setKey)) {
             ItemBase base = data.itemOrNull(s.code());
             String baseName = base == null ? s.code() : TextFormat.plain(strings.get(base.nameKey(), lang));
-            out.add(new SetMemberDef(s.id(), TextFormat.plain(strings.get(s.nameKey(), lang)), baseName, s.code()));
+            String category = base == null ? "misc" : base.category();
+            out.add(new SetMemberDef(s.id(), TextFormat.plain(strings.get(s.nameKey(), lang)), baseName, s.code(),
+                    category, categoryLabel(category, lang)));
         }
         return out;
     }

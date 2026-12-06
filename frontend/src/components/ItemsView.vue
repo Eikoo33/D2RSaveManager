@@ -2,10 +2,13 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
-import { lang, SEARCH_EXAMPLES, t } from '../i18n'
+import { itemLang, SEARCH_EXAMPLES, t } from '../i18n'
 import ItemTooltip from './ItemTooltip.vue'
 import SetPanel from './SetPanel.vue'
+import UniquePanel from './UniquePanel.vue'
 import OwnerLink from './OwnerLink.vue'
+import ItemBadges from './ItemBadges.vue'
+import ItemTypeIcon from './ItemTypeIcon.vue'
 
 const PAGE_SIZE = 150
 
@@ -92,6 +95,12 @@ function toggleGroup(g: ItemGroup) {
   expanded.value = next
 }
 const isGroup = (g: ItemGroup) => g.items.length > 1
+/** type de base du bandeau, seulement s'il est commun à tous les exemplaires (un mot runique peut changer de base) */
+function bannerBase(g: ItemGroup): string {
+  const first = g.items[0].item
+  if (first.baseName === first.name) return ''
+  return g.items.every((r) => r.item.baseName === first.baseName) ? first.baseName : ''
+}
 const groupSelected = (g: ItemGroup) => !!selected.value && g.items.some((r) => r.id === selected.value!.id)
 /** propriétaires d'un groupe, sans doublons, pour le résumé du bandeau (les 3 premiers, puis « +N ») */
 function ownersSummary(g: ItemGroup) {
@@ -118,7 +127,7 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
-const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
+const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
 </script>
 
 <template>
@@ -225,15 +234,16 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
             :aria-expanded="expanded.has(g.key)"
             @click="toggleGroup(g)"
           >
+            <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
             <div class="col-name">
-              <div :class="qualityClass(g.items[0].item.quality, false)" class="item-name">
+              <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword)" class="item-name">
                 <span class="chevron">▾</span>{{ g.items[0].item.name }}
               </div>
               <div class="faint small">
-                {{ g.items[0].item.baseName !== g.items[0].item.name ? g.items[0].item.baseName + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
               </div>
             </div>
-            <div class="col-props small muted">{{ g.items[0].item.properties.slice(0, 3).join(' · ') }}</div>
+            <div class="col-props" />
             <div class="col-owner">
               <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
               <div class="faint small owners-summary">
@@ -252,6 +262,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
             :class="{ sel: selected?.id === r.id, child: isGroup(g) }"
             @click="selected = r"
           >
+            <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
             <div class="col-name">
               <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
                 {{ r.item.name }}
@@ -259,15 +270,13 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
               </div>
               <div class="faint small">
                 {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
-                <span v-if="r.item.ethereal"> · {{ t('ethereal') }}</span>
-                <span v-if="r.item.sockets"> · {{ t('items.sockets', { used: r.item.socketed.length, total: r.item.sockets }) }}</span>
               </div>
             </div>
-            <div class="col-props small muted">{{ r.item.properties.slice(0, 3).join(' · ') }}</div>
+            <div class="col-props"><ItemBadges :item="r.item" /></div>
             <div class="col-owner">
               <div>
-                <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" />
-                <span v-if="r.archived" class="badge archived">{{ r.folder }}</span>
+                <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
+                <template v-if="r.archived">{{ ' ' }}<span class="badge archived">{{ r.folder }}</span></template>
               </div>
               <div class="faint small">{{ r.locationLabel }}</div>
             </div>
@@ -286,16 +295,26 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
         <ItemTooltip :item="selected.item" />
         <div class="where">
           <div>
-            <span class="muted">{{ t('items.ownerLabel') }}</span>
-            <OwnerLink :owner-type="selected.ownerType" :owner-id="selected.ownerId" :name="selected.ownerName" />
-            <span v-if="selected.ownerClass" class="faint">({{ selected.ownerClass }})</span>
+            <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}
+            <OwnerLink
+              :owner-type="selected.ownerType"
+              :owner-id="selected.ownerId"
+              :name="selected.ownerName"
+              :item-id="selected.id"
+            />
+            <span v-if="selected.ownerClass" class="faint">{{ ' ' }}({{ selected.ownerClass }})</span>
           </div>
           <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ selected.locationLabel }}</div>
+          <div v-if="selected.item.invWidth && selected.item.invHeight">
+            <span class="muted">{{ t('items.sizeLabel') }}</span>
+            {{ t('items.sizeValue', { w: selected.item.invWidth, h: selected.item.invHeight }) }}
+          </div>
           <div v-if="selected.archived">
             <span class="badge archived">{{ t('items.archivedIn', { folder: selected.folder }) }}</span>
           </div>
         </div>
         <SetPanel :item="selected.item" :item-id="selected.id" />
+        <UniquePanel :item="selected.item" :item-id="selected.id" />
       </template>
       <div v-else class="empty faint" v-html="t('items.pick')" />
     </aside>
@@ -414,7 +433,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(180px, 1.2fr) minmax(0, 1.6fr) minmax(150px, 1fr);
+  grid-template-columns: 34px minmax(180px, 1.2fr) minmax(0, 1.6fr) minmax(150px, 1fr);
   gap: 14px;
   align-items: center;
   width: 100%;
@@ -469,6 +488,9 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
 .small {
   font-size: 12px;
 }
+.col-icon {
+  display: flex;
+}
 .col-props {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -500,7 +522,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[lang.value])
     display: none;
   }
   .row {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr);
   }
 }
 </style>

@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.3
+# D2R Save Manager — v1.4
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -47,17 +47,23 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 **Objets**
 - Index de tous les objets de toutes les sauvegardes : personnages actifs et archivés, mercenaires, coffres partagés `.d2i`.
 - Les potions (catégorie `poti`) ne sont jamais listées : ni dans le détail des personnages, ni dans les coffres, ni dans la recherche, ni dans les nombres d'objets.
-- Description identique au jeu : nom (unique, set, rare, magique, mot runique, inférieur, supérieur), type de base, palier (normal, exceptionnel, élite), défense, durabilité, quantité, niveau requis, propriétés, bonus d'ensemble, objets enchâssés, éthéré, sockets. Pour un mot runique, les icônes des runes s'affichent sous le nom, dans l'ordre des sockets.
+- Description identique au jeu : nom (unique, set, rare, magique, mot runique, inférieur, supérieur), type de base, palier (normal, exceptionnel, élite), défense, durabilité, quantité, niveau requis, propriétés, bonus d'ensemble, objets enchâssés, éthéré, sockets. Pour un mot runique, les icônes des runes s'affichent sous le nom, dans l'ordre des sockets. Sous la fiche de chaque objet (onglet Items, détail d'un personnage, coffre partagé), sa taille dans l'inventaire est indiquée en cases (par exemple « Inventory size: 2 × 4 cells »).
 - Objets de set : sous la description de l'objet sélectionné (onglet Items, détail d'un personnage ou d'un coffre), un encadré liste tous les objets du set, avec le nombre d'objets possédés (par exemple « 5 sur 5 possédés »). Pour chaque objet, il indique les personnages ou coffres qui en ont un exemplaire et l'emplacement (équipé, inventaire, coffre, mercenaire…), y compris dans les dossiers d'archive. La composition des sets vient des tables du jeu (`sets.txt`, `setitems.txt`).
+- Objets uniques : sous la description de l'objet sélectionné, un encadré liste tous les exemplaires de cet unique (par exemple « 16 copies »), avec le personnage ou coffre qui le détient et l'emplacement, y compris dans les dossiers d'archive. L'exemplaire sélectionné est mis en évidence.
 - Recherche plein texte avec ET, OU, exclusion et expression exacte. Les accents et les majuscules sont ignorés, et un mot recherché trouve les mots qui commencent par lui.
-- Dans la liste des résultats, les exemplaires d'un même objet unique ou d'un même objet de set forment un seul bandeau. Il affiche le nombre d'exemplaires (par exemple « ×5 copies ») et les premiers propriétaires. Un clic sur le bandeau le déplie, montre chaque exemplaire avec son propriétaire et son emplacement, et sélectionne le premier. Un nouveau clic le replie.
-- Noms cliquables : partout où apparaît le nom d'un personnage (lignes et aperçu de l'onglet Items, bandeaux regroupés, encadré des sets), un clic ouvre sa fiche dans l'onglet Characters. Le bon dossier est sélectionné, sa carte est amenée à l'écran et son détail s'ouvre, y compris pour un personnage archivé. Un nom de coffre partagé ouvre de la même façon le coffre.
+- Dans la liste des résultats, les exemplaires d'un même objet unique, d'un même objet de set ou d'un même mot runique (quelle que soit sa base) forment un seul bandeau. Le type de base n'y figure que s'il est commun à tous les exemplaires. Il affiche le nombre d'exemplaires (par exemple « ×5 copies ») et les premiers propriétaires. Un clic sur le bandeau le déplie, montre chaque exemplaire avec son propriétaire et son emplacement, et sélectionne le premier. Un nouveau clic le replie.
+- Partout où des objets sont listés (onglet Items, détail d'un personnage, coffre partagé, encadrés des sets et des uniques), chaque objet est précédé de l'icône de son type, teintée selon sa qualité, et suivi de ses icônes d'état. Les runes, gemmes et matériaux ont leur vraie icône. Les autres objets ont un pictogramme original par catégorie (casque, armure, bouclier, gants, bottes, ceinture, arme, anneau, amulette, charme, joyau…), défini dans `frontend/src/itemTypeIcons.ts`. Les petits, grands et charmes géants ont chacun le leur, dont la hauteur suit leur taille dans l'inventaire (1, 2 ou 3 cases).
+- Les lignes de résultats n'affichent pas les statistiques des objets, qui restent dans l'aperçu à droite. Elles affichent des icônes d'état : spectre pour un objet éthéré, socket et nombre de sockets quand l'objet en a (le survol indique combien sont remplis). Pour un grand charme, la ligne affiche sa propriété « +1 to … Skills (Classe Only) ». Les bandeaux n'en affichent pas. Ces icônes sont définies comme une liste de règles dans `frontend/src/itemBadges.ts` : une règle de plus suffit pour en ajouter une.
+- Noms cliquables : partout où apparaît le nom d'un personnage (lignes et aperçu de l'onglet Items, bandeaux regroupés, encadré des sets), un clic ouvre sa fiche dans l'onglet Characters. Le bon dossier est sélectionné, sa carte est amenée à l'écran et son détail s'ouvre, y compris pour un personnage archivé. Un nom de coffre partagé ouvre de la même façon le coffre. Depuis une ligne de résultats, l'aperçu ou les encadrés des sets et des uniques, le lien (nom et emplacement, par exemple « Shared stash SC · Tab 1 ») sélectionne aussi l'objet. Le coffre s'ouvre sur le bon onglet, et la fiche d'un personnage déplie l'emplacement de l'objet.
+- Fiche ouverte : quand on clique sur un personnage ou un coffre partagé, la liste passe sur une seule colonne étroite (300 px) et la fiche occupe tout le reste de la largeur. Fermer la fiche rend la grille de cartes sur plusieurs colonnes.
+- Disposition dans la fiche d'un personnage : en haut de la fiche, sur toute sa largeur (au-dessus de la liste des objets et de l'aperçu), un bloc repliable « Layout » reproduit la disposition du jeu en trois panneaux côte à côte, aux cases de même taille. **Equipment** est une poupée d'équipement : tête, amulette, armure, deux mains, gants, anneaux, ceinture, bottes ; les emplacements vides restent visibles sous forme de cadres vides, et des boutons I / II basculent entre les deux jeux d'armes quand le personnage en a un second. **Inventory** est la grille de 10 × 4 cases et **Personal stash** le coffre personnel de 10 × 10 cases. Chaque objet occupe sa taille réelle à sa position réelle, avec l'icône de son type teintée selon sa qualité. Un clic le sélectionne et affiche sa fiche, comme dans la liste.
+- Mules : un personnage dont le nom correspond au motif des mules (réglage `muleRegex`) porte un badge **Mule** sur sa carte et dans sa fiche. Au-dessus du layout, un bandeau indique sa place libre : le nombre de cases libres sur 140, réparti entre l'inventaire (sur 40) et le coffre personnel (sur 100), puis le nombre d'objets de chaque taille courante (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) qu'on peut encore y ranger. Ce nombre tient compte de la taille réelle et de la position de chaque objet ; chaque taille est comptée seule, par un rangement depuis le coin en haut à gauche. Les potions, jamais listées, occupent quand même leurs cases : elles apparaissent hachurées dans le layout et sont comptées comme prises (champ `hiddenCells` de `GET /api/character`).
 - Filtres à facettes, avec le nombre d'objets pour chaque valeur : qualité, type, emplacement (tous, actifs, archivés), éthéré, nombre minimal de sockets, propriétaire.
 - Tri par nom, qualité, propriétaire ou niveau requis.
 - Navigation au clavier (↑ ↓) et aperçu de l'objet sélectionné.
 
 **Général**
-- Interface en anglais (par défaut) ou en français. Les textes des objets viennent des fichiers de langue du jeu.
+- Interface et objets en français ou en anglais, avec deux réglages indépendants. Par défaut, l'interface est en français et les objets en anglais, comme dans le jeu. Les textes des objets viennent des fichiers de langue du jeu.
 - Scan automatique des sauvegardes au démarrage puis toutes les 10 minutes (intervalle réglable, 0 = désactivé). L'interface se recharge d'elle-même quand un scan détecte un changement.
 - Chaque scan est enregistré en base de données (H2 embarquée par défaut, autre base configurable), avec un historique des scans.
 - Indicateur « Game running » et bouton pour relire les sauvegardes.
@@ -78,9 +84,10 @@ Prérequis : **Java 21** et **Node.js 20+**. Maven n'est pas nécessaire, grâce
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `D2R_SAVES_DIR` | Dossier des sauvegardes | auto-détecté |
-| `D2R_LANGUAGE` | Langue par défaut (`en` ou `fr`) | `en` |
+| `D2R_LANGUAGE` | Langue de l'interface par défaut (`en` ou `fr`) | `fr` |
+| `D2R_ITEM_LANGUAGE` | Langue des objets par défaut (`en` ou `fr`) | `en` |
 | `D2R_SCAN_INTERVAL` | Intervalle du scan automatique en minutes (`0` = désactivé) | `10` |
-| `D2R_MULE_REGEX` | Expression régulière (insensible à la casse) qui reconnaît les mules par leur nom ; vide = pas de section Mules. Le réglage enregistré dans `settings.json` l'emporte | `^(Mule|Toto)` |
+| `D2R_MULE_REGEX` | Expression régulière (insensible à la casse) qui reconnaît les mules par leur nom ; vide = pas de section Mules. Le réglage enregistré dans `settings.json` l'emporte | `^(Mule\|Toto)` |
 | `D2R_DB_URL` | URL JDBC de la base | H2 fichier `~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | Identifiants de la base | `sa` / vide |
 | `D2R_DB_DDL` | Gestion du schéma par Hibernate (`update`, `validate`, `none`…) | `update` |
@@ -120,12 +127,17 @@ Le front n'a qu'une dépendance d'exécution, Vue. Le backend dépend de Spring 
 D2RSaveManager/
 ├── start.sh / start.cmd            # lancement complet (backend + front)
 ├── README.md
+├── CLAUDE.md                       # consignes pour Claude Code (commandes, règles, pièges)
+├── llm.md                          # index de la documentation technique (pour LLM)
+├── doc/                            # documentation technique, un fichier par sujet
+│   ├── overview.md, architecture.md, data-model.md, api.md
+│   └── business-rules.md, frontend.md, database.md, configuration.md, development.md
 ├── backend/                        # application Spring Boot
 │   ├── pom.xml, mvnw, mvnw.cmd, .mvn/
 │   └── src/
 │       ├── main/java/d2r/savemanager/
 │       │   ├── D2rSaveManagerApplication.java
-│       │   ├── config/             # AppSettings (dossier, langue, settings.json), GameDataConfig
+│       │   ├── config/             # AppSettings (dossier, langue de l'interface, langue des objets, settings.json), GameDataConfig
 │       │   ├── gamedata/           # chargement des tables du jeu
 │       │   │   ├── TxtTable          lecteur des tables Excel tabulées
 │       │   │   ├── StringTable       chaînes localisées (en / fr)
@@ -167,6 +179,9 @@ D2RSaveManager/
         ├── i18n.ts                 # dictionnaires en / fr, formats de dates et de nombres
         ├── dialogs.ts              # dialogues de confirmation et de saisie, déplacement avec confirmation
         ├── itemIcons.ts            # icônes des runes, gemmes et matériaux par code d'objet
+        ├── itemBadges.ts           # icônes d'état des objets (éthéré, sockets…), une règle par icône
+        ├── freeSpace.ts            # place libre de l'inventaire et du coffre personnel (cases, objets rangeables)
+        ├── itemTypeIcons.ts        # icône du type d'objet : image réelle ou pictogramme de catégorie
         ├── style.css               # thème sombre et couleurs des qualités d'objets
         ├── assets/classes/         # icônes SVG des 8 classes (têtes stylisées, remplaçables)
         ├── assets/items/           # icônes des runes, gemmes et matériaux (nommées par code d'objet)
@@ -174,13 +189,19 @@ D2RSaveManager/
             ├── CharactersView.vue      grille des personnages, sélection, glisser
             ├── FolderSidebar.vue       dossiers (cibles de dépôt), création, renommage, suppression
             ├── CharacterDetail.vue     panneau de détail d'un personnage
+            ├── CharacterLayout.vue     disposition équipement / inventaire / coffre personnel
+            ├── FreeSpacePanel.vue      place libre d'une mule (cases et objets qu'on peut encore ranger)
             ├── StashDetail.vue         contenu d'un coffre partagé, par onglet
             ├── MoveMenu.vue            menu « Move to… »
             ├── ItemsView.vue           recherche, facettes, liste et aperçu des objets
             ├── ItemTooltip.vue         infobulle d'un objet, façon jeu (runes des mots runiques)
             ├── SetPanel.vue            objets du set de l'objet affiché et leurs propriétaires
+            ├── UniquePanel.vue         exemplaires de l'objet unique affiché et leurs propriétaires
             ├── OwnerLink.vue           nom de personnage ou de coffre cliquable (ouvre sa fiche)
-            ├── SettingsDialog.vue      dossier des sauvegardes, langue, intervalle du scan
+            ├── ItemBadges.vue          icônes d'état d'un objet dans les listes
+            ├── ItemTypeIcon.vue        icône du type d'objet, dans toutes les listes d'objets
+            ├── ItemSize.vue            taille de l'objet dans l'inventaire, sous sa fiche
+            ├── SettingsDialog.vue      dossier des sauvegardes, langues (interface, objets), intervalle du scan, motif des mules
             └── DialogHost.vue          rendu des dialogues
 ```
 
@@ -200,7 +221,7 @@ D2RSaveManager/
 ```
 
 1. **Scan.** `SaveLibrary` parcourt le dossier racine et ses sous-dossiers directs. Il lit chaque `.d2s` avec `D2sParser` et `ItemParser`, chaque coffre partagé `.d2i` avec `D2iParser`.
-2. **Description.** `ItemDescriber` transforme chaque objet en texte, dans la langue courante, à partir des tables du jeu.
+2. **Description.** `ItemDescriber` transforme chaque objet en texte, dans la langue des objets, à partir des tables du jeu. Les emplacements et les onglets sont libellés dans la langue de l'interface.
 3. **Index.** Les objets décrits sont normalisés (accents et majuscules retirés) et indexés en mémoire. Les recherches et les facettes se calculent sur cet instantané.
 4. **Déclenchement.** Un scan a lieu au démarrage (`STARTUP`), toutes les N minutes (`SCHEDULED`, 10 par défaut), sur le bouton ⟳ (`MANUAL`), et après un déplacement ou un changement de dossier ou de langue (`CHANGE`). Entre deux scans, l'API sert l'instantané en mémoire. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. L'empreinte des `.d2s` et `.d2i` (chemin, date, taille) sert de numéro de révision.
 5. **Persistance.** `ScanStore` enregistre chaque scan dans `scan_run`. Si l'empreinte, le dossier ou la langue diffèrent du dernier enregistrement, les tables `save_character`, `shared_stash` et `item` sont entièrement remplacées dans une même transaction. Sinon, rien n'est réécrit. Une erreur de base est journalisée sans bloquer l'application.
@@ -233,17 +254,19 @@ L'intervalle se règle dans ⚙ Settings → *Automatic scan of the saves*, de 0
 
 ## Langue
 
-L'application est en **anglais** par défaut. Pour passer en français : ⚙ Settings → Language → Français.
+Par défaut, l'interface est en **français** et les objets en **anglais**. Deux réglages indépendants, dans ⚙ Réglages, choisissent le français ou l'anglais.
 
-Ce réglage s'applique à :
-- l'interface ;
-- les noms et propriétés des objets, tirés des fichiers du jeu ;
-- les emplacements ;
-- les messages d'erreur.
+- **Interface language** (langue de l'interface) s'applique :
+  - aux textes du site ;
+  - aux emplacements, aux onglets des coffres et aux noms de classes ;
+  - aux messages d'erreur.
+- **Item language** (langue des objets) s'applique aux noms, types, propriétés et bonus de set des objets, tirés des fichiers de langue du jeu. Elle s'applique aussi au texte sur lequel porte la recherche.
 
-Il est enregistré dans `~/.d2r-save-manager/settings.json` et l'emporte sur `D2R_LANGUAGE`.
+On peut ainsi garder les noms d'objets anglais, ceux du jeu et des sites de référence, avec une interface en français, ou tout passer dans la même langue.
 
-La recherche porte sur les textes de la langue active. On cherchera par exemple `"all resistances"` en anglais et `"toutes les résistances"` en français.
+Les deux réglages sont enregistrés dans `~/.d2r-save-manager/settings.json` (`language` et `itemLanguage`). Ils l'emportent sur `D2R_LANGUAGE` et `D2R_ITEM_LANGUAGE`. Sans langue des objets enregistrée, par exemple avec d'anciens réglages, les objets sont en anglais.
+
+La recherche porte sur les textes de la langue des objets. On cherchera par exemple `"all resistances"` en anglais et `"toutes les résistances"` en français. Les exemples proposés dans l'onglet Items suivent cette langue.
 
 ## Archivage : ce qui est déplacé
 
@@ -275,17 +298,18 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 
 | Méthode | Route | Description |
 |---|---|---|
-| GET | `/api/status` | état (dossier, langue, jeu lancé, compteurs, révision, dernier et prochain scan) |
-| GET / PUT | `/api/settings` | dossier des sauvegardes, langue (`en` / `fr`), `scanIntervalMinutes`, `muleRegex` |
+| GET | `/api/status` | état (dossier, `language`, `itemLanguage`, jeu lancé, compteurs, révision, dernier et prochain scan) |
+| GET / PUT | `/api/settings` | dossier des sauvegardes, `language` (interface) et `itemLanguage` (objets), `en` ou `fr`, `scanIntervalMinutes`, `muleRegex` |
 | POST | `/api/rescan` | relit les sauvegardes et enregistre le scan |
 | GET | `/api/scans` | historique des 50 derniers scans |
 | GET / POST | `/api/folders` | liste / création des dossiers d'archive |
 | PATCH / DELETE | `/api/folders/{nom}` | renommage / suppression (dossier vide) |
-| GET | `/api/characters`, `/api/character?folder=&name=` | personnages, détail |
+| GET | `/api/characters`, `/api/character?folder=&name=` | personnages, détail (objets ; pour les objets équipés, `x` = numéro d'emplacement ; `hiddenCells` = cases prises par les potions) |
 | POST | `/api/characters/move` | `{characters:[{folder,name}], target, createTarget, force}` |
 | GET | `/api/stashes`, `/api/stash?id=` | coffres partagés |
 | GET | `/api/set?key=` | objets d'un set (`setKey` d'un objet) et leurs propriétaires |
-| GET | `/api/items?q=&category=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | recherche d'objets paginée, avec facettes ; `entries` regroupe les exemplaires d'un même unique ou objet de set, `total` compte les objets et `entryTotal` les lignes |
+| GET | `/api/unique?id=` | exemplaires d'un objet unique (`uniqueId` d'un objet) et leurs propriétaires |
+| GET | `/api/items?q=&category=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | recherche d'objets paginée, avec facettes ; `entries` regroupe les exemplaires d'un même unique, objet de set ou mot runique, `total` compte les objets et `entryTotal` les lignes |
 
 ## Formats pris en charge et limites
 
@@ -304,6 +328,29 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 1.4
+
+- **Fiche d'un personnage.**
+  - Elle prend toute la largeur disponible ; la liste des personnages passe alors sur une seule colonne.
+  - En haut de la fiche, un bloc repliable **Layout** montre la disposition exacte du jeu : poupée d'équipement avec bascule I / II des jeux d'armes, inventaire (10 × 4) et coffre personnel (10 × 10). Chaque objet est dessiné à sa taille et à sa position réelles, et un clic le sélectionne.
+  - Les objets équipés renvoient désormais leur numéro d'emplacement dans `x`.
+- **Mules.**
+  - Badge **Mule** sur la carte et dans la fiche.
+  - Bandeau de place libre : cases libres sur 140, réparties entre l'inventaire et le coffre personnel, et nombre d'objets rangeables par taille (1×1 à 2×4).
+  - Les potions, jamais listées, comptent quand même comme cases prises et apparaissent hachurées. Nouveau champ `hiddenCells` de `GET /api/character`.
+- **Objets uniques.** Sous la description d'un unique, un encadré liste tous ses exemplaires et leurs propriétaires. Nouvelle route `GET /api/unique?id=`.
+- **Regroupement.** Les mots runiques sont regroupés comme les uniques et les objets de set. Les bandeaux n'affichent plus de statistiques.
+- **Icônes.**
+  - Icône du type d'objet partout où des objets sont listés, avec des icônes distinctes pour les petits, grands et charmes géants.
+  - Icônes d'état extensibles par règles : éthéré, nombre de sockets, compétence « +1 to … » des charmes géants.
+- **Taille dans l'inventaire.** Elle s'affiche sous la fiche de chaque objet.
+- **Liens vers les coffres.** « Shared stash · Tab N » est cliquable et ouvre le bon onglet, avec l'objet sélectionné.
+- **Langues séparées.** La langue de l'interface (`language`) et celle des objets (`itemLanguage`, qui sert aussi à la recherche) se règlent séparément. Par défaut, l'interface est en français et les objets en anglais. Nouvelle variable `D2R_ITEM_LANGUAGE`.
+- **Documentation.**
+  - `CLAUDE.md` : consignes pour Claude Code.
+  - `llm.md` : index de la documentation technique.
+  - `doc/` : un fichier par sujet (architecture, modèle de données, API, règles métier, front, base, configuration, développement).
 
 ### 1.3
 

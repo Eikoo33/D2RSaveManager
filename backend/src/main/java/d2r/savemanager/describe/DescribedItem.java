@@ -31,12 +31,15 @@ public record DescribedItem(
         String setKey,
         Integer setItemId,
         /** identifiant de l'unique dans uniqueitems.txt, null hors objets uniques */
-        Integer uniqueId) {
+        Integer uniqueId,
+        /** taille dans l'inventaire, en cases (largeur × hauteur), null si la base est inconnue */
+        Integer invWidth,
+        Integer invHeight) {
 
     /** Copie avec une autre quantité (piles de l'onglet matériaux du coffre partagé). */
     public DescribedItem withQuantity(Integer newQuantity) {
         return new DescribedItem(name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, runeword,
                 ethereal, identified, itemLevel, levelReq, defense, durability, maxDurability, newQuantity, sockets,
-                properties, setBonuses, socketed, setKey, setItemId, uniqueId);
+                properties, setBonuses, socketed, setKey, setItemId, uniqueId, invWidth, invHeight);
     }
 }

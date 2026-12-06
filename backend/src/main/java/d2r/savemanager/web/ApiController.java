@@ -26,6 +26,7 @@ import d2r.savemanager.library.Models.CharacterInfo;
 import d2r.savemanager.library.Models.FolderInfo;
 import d2r.savemanager.library.Models.ItemPage;
 import d2r.savemanager.library.Models.SetInfo;
+import d2r.savemanager.library.Models.UniqueInfo;
 import d2r.savemanager.library.Models.ItemRecord;
 import d2r.savemanager.library.Models.StashInfo;
 import d2r.savemanager.library.Models.Status;
@@ -65,26 +66,28 @@ public class ApiController {
         List<CharacterInfo> characters = library.characters();
         int archived = (int) characters.stream().filter(CharacterInfo::archived).count();
         return new Status(settings.savesDir().toString(), library.rootExists(),
-                settings.language().name().toLowerCase(), game.isRunning(),
+                settings.language().name().toLowerCase(), settings.itemLanguage().name().toLowerCase(), game.isRunning(),
                 characters.size() - archived, archived, library.itemCount(), library.scannedAt(),
                 Long.toHexString(library.fingerprint()), library.lastTrigger(), settings.scanIntervalMinutes(),
                 scheduler.nextRun() == null ? 0 : scheduler.nextRun().toEpochMilli(), settings.muleRegex());
     }
 
-    public record SettingsBody(String savesDir, String language, Integer scanIntervalMinutes, String muleRegex) {
+    /** {@code language} : langue de l'interface ; {@code itemLanguage} : langue des objets */
+    public record SettingsBody(String savesDir, String language, String itemLanguage, Integer scanIntervalMinutes,
+                               String muleRegex) {
     }
 
     @GetMapping("/settings")
     public SettingsBody getSettings() {
         return new SettingsBody(settings.savesDir().toString(), settings.language().name().toLowerCase(),
-                settings.scanIntervalMinutes(), settings.muleRegex());
+                settings.itemLanguage().name().toLowerCase(), settings.scanIntervalMinutes(), settings.muleRegex());
     }
 
     @PutMapping("/settings")
     public SettingsBody updateSettings(@RequestBody SettingsBody body) {
         int previousInterval = settings.scanIntervalMinutes();
-        // un changement de dossier ou de langue déclenche un nouveau scan au prochain accès
-        settings.update(body.savesDir(), body.language(), body.scanIntervalMinutes(), body.muleRegex());
+        // un changement de dossier ou d'une des deux langues déclenche un nouveau scan au prochain accès
+        settings.update(body.savesDir(), body.language(), body.itemLanguage(), body.scanIntervalMinutes(), body.muleRegex());
         if (settings.scanIntervalMinutes() != previousInterval) {
             scheduler.reschedule();
         }
@@ -174,6 +177,11 @@ public class ApiController {
     }
 
     // ------------------------------------------------------------------ objets
+
+    @GetMapping("/unique")
+    public UniqueInfo unique(@RequestParam int id) {
+        return library.uniqueInfo(id);
+    }
 
     @GetMapping("/set")
     public SetInfo set(@RequestParam String key) {

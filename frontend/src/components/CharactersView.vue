@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
-import { store, toastError } from '../store'
+import { isMule, muleRegex, store, toastError } from '../store'
 import { formatDate, lang, locale, t } from '../i18n'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -21,6 +21,9 @@ const selection = ref<Set<string>>(new Set())
 const opened = ref<CharacterInfo | null>(null)
 const stashes = ref<StashInfo[]>([])
 const openedStash = ref<StashInfo | null>(null)
+/** objet à sélectionner dans la fiche ouverte (navigation depuis un autre écran) ; seq relance la sélection */
+const focus = ref<{ itemId: string; seq: number } | null>(null)
+let focusSeq = 0
 const loading = ref(true)
 
 async function load() {
@@ -77,8 +80,9 @@ async function applyNavigation() {
   // le changement de dossier ferme le panneau : on ouvre la fiche après lui
   await nextTick()
   if (s) openStash(s)
+  if (c) openCharacter(c)
+  focus.value = nav.itemId ? { itemId: nav.itemId, seq: ++focusSeq } : null
   if (c) {
-    openCharacter(c)
     await nextTick()
     document.querySelector('.card.open')?.scrollIntoView({ block: 'nearest' })
   }
@@ -87,11 +91,13 @@ watch(() => store.navigate, applyNavigation)
 watch(loading, applyNavigation)
 
 function openCharacter(c: CharacterInfo) {
+  focus.value = null
   openedStash.value = null
   opened.value = c
 }
 
 function openStash(s: StashInfo) {
+  focus.value = null
   opened.value = null
   openedStash.value = s
 }
@@ -151,15 +157,7 @@ const visible = computed(() => {
 const currentFolder = computed(() => folders.value.find((f) => f.name === folder.value))
 
 /** motif des mules (réglage), null si vide ou invalide */
-const muleRe = computed(() => {
-  const src = store.status?.muleRegex?.trim()
-  if (!src) return null
-  try {
-    return new RegExp(src, 'i')
-  } catch {
-    return null
-  }
-})
+const muleRe = computed(() => muleRegex())
 /** personnages actifs : joués puis mules ; un dossier d'archive reste une seule liste */
 const sections = computed(() => {
   const re = muleRe.value
@@ -236,7 +234,7 @@ function onMoved() {
 </script>
 
 <template>
-  <div class="layout">
+  <div class="layout" :class="{ 'has-drawer': opened || openedStash }">
     <FolderSidebar
       :folders="folders"
       :selected="sidebarSelection"
@@ -350,6 +348,7 @@ function onMoved() {
                 <div class="name">{{ c.name }}</div>
                 <div class="muted">{{ c.className }} · {{ t('chars.level', { n: c.level }) }}</div>
                 <div class="tags">
+                  <span v-if="isMule(c.name)" class="badge mule">{{ t('mule.badge') }}</span>
                   <span v-if="c.hardcore" class="badge hc">HC</span>
                   <span v-if="c.hardcore && c.dead" class="badge dead">{{ t('dead') }}</span>
                   <span v-if="c.ladder" class="badge">Ladder</span>
@@ -367,8 +366,8 @@ function onMoved() {
 
     <Transition name="slide">
       <aside v-if="opened || openedStash" class="drawer">
-        <CharacterDetail v-if="opened" :character="opened" :folders="folders" @close="opened = null" />
-        <StashDetail v-else-if="openedStash" :stash="openedStash" @close="openedStash = null" />
+        <CharacterDetail v-if="opened" :character="opened" :folders="folders" :focus="focus" @close="opened = null" />
+        <StashDetail v-else-if="openedStash" :stash="openedStash" :focus="focus" @close="openedStash = null" />
       </aside>
     </Transition>
   </div>
@@ -380,6 +379,16 @@ function onMoved() {
   grid-template-columns: 240px minmax(0, 1fr) auto;
   height: 100%;
   min-height: 0;
+}
+/* fiche ouverte : la liste passe sur une seule colonne étroite, la fiche prend le reste */
+.layout.has-drawer {
+  grid-template-columns: 240px 300px minmax(0, 1fr);
+}
+.layout.has-drawer .drawer {
+  width: auto;
+}
+.layout.has-drawer .grid {
+  grid-template-columns: minmax(0, 1fr);
 }
 .main {
   display: flex;
@@ -542,6 +551,7 @@ img.avatar {
 }
 .drawer {
   width: min(720px, 55vw);
+  min-width: 0;
   border-left: 1px solid var(--border);
   background: rgba(20, 17, 13, 0.97);
   min-height: 0;

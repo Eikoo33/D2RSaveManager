@@ -1,0 +1,79 @@
+# Modèle de données
+
+[← Index](../llm.md)
+
+DTO JSON renvoyés par l'API : tous des `record` Java de `backend/src/main/java/d2r/savemanager/library/Models.java`, sauf `DescribedItem` (`describe/DescribedItem.java`). Les types TypeScript correspondants sont dans `frontend/src/api.ts`.
+
+Tous les DTO sont des `record` de `library/Models.java`, sauf `DescribedItem`.
+
+## DescribedItem (`describe/DescribedItem.java`)
+```ts
+{
+  name, baseName, code, category, categoryLabel,   // category : code de type du jeu (ex. "helm", "ring", "rune", "cm3", "poti")
+  quality, qualityLabel,                            // quality : normal | inferior | superior | magic | rare | set | unique | crafted | runeword…
+  tier,                                             // normal | exceptional | elite
+  runeword: boolean, ethereal: boolean, identified: boolean,
+  itemLevel: number, levelReq?: number, defense?: number,
+  durability?: number, maxDurability?: number, quantity?: number,
+  sockets: number,
+  properties: string[],        // lignes telles qu'affichées en jeu
+  setBonuses: string[],
+  socketed: DescribedItem[],   // objets enchâssés, triés dans l'ordre des sockets
+  setKey?: string, setItemId?: number,   // objet de set
+  uniqueId?: number,                     // objet unique (uniqueitems.txt)
+  invWidth?: number, invHeight?: number  // taille dans l'inventaire, en cases
+}
+```
+
+## ItemRecord
+```ts
+{ id,                         // "<ownerId>#<n>", stable pour un même scan
+  item: DescribedItem,
+  ownerType: "character" | "stash", ownerId, ownerName, ownerClass?,
+  folder, archived,           // folder "" = actif (vu par le jeu)
+  location, locationLabel,
+  x, y }
+```
+Valeurs de `location` :
+- **personnage** : `equipped`, `inventory`, `belt`, `cube`, `stash` (coffre personnel), `cursor`, `mercenary`, `corpse`, `golem` ;
+- **coffre partagé** : `stash-tab-<n>`, `stash-runes`, `stash-gems`, `stash-materials`.
+
+Sens de `x` / `y` :
+- `equipped` : `x` = numéro d'emplacement (voir le tableau ci-dessous), `y` = 0 ;
+- grilles : colonne et ligne depuis 0 ; inventaire 10×4, coffre personnel 10×10, cube 3×4.
+
+| Emplacement | Numéro (`x`) |
+|---|---|
+| Tête | 1 |
+| Cou | 2 |
+| Torse | 3 |
+| Main droite (arme) | 4 |
+| Main gauche (bouclier) | 5 |
+| Anneau droit | 6 |
+| Anneau gauche | 7 |
+| Ceinture | 8 |
+| Pieds | 9 |
+| Gants | 10 |
+| Main droite, second jeu d'armes | 11 |
+| Main gauche, second jeu d'armes | 12 |
+
+## Autres DTO
+```ts
+CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
+                  expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
+                  itemCount, files: string[], error? }
+CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[] }
+OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cases prises par les potions non listées
+StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab }
+FolderInfo      { name, label, active, characterCount }
+ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[] }
+ItemGroup       { key, items: ItemRecord[] }        // key : unique:<id> | set:<setItemId> | runeword:<nom normalisé> | item:<id>
+Facet           { key, label, count }
+SetInfo         { key, name, members: SetMember[] }
+SetMember       { id, name, baseName, code, category, categoryLabel, owners: SetOwner[] }
+UniqueInfo      { id, name, baseName, owners: SetOwner[] }
+SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, archived, location, locationLabel }
+Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
+                  scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex }
+Erreur          { code, message }                    // message dans la langue de l'interface
+```

@@ -4,6 +4,7 @@ import { api, type DescribedItem, type SetInfo } from '../api'
 import { store, toastError } from '../store'
 import { t } from '../i18n'
 import OwnerLink from './OwnerLink.vue'
+import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /** Objets du set de l'objet affiché, et qui les possède (personnages et coffres, actifs et archivés). */
 const props = defineProps<{ item: DescribedItem; itemId?: string }>()
@@ -56,13 +57,26 @@ const owned = computed(() => info.value?.members.filter((m) => m.owners.length >
       <ul class="members">
         <li v-for="m in info.members" :key="m.id" class="member" :class="{ current: m.id === item.setItemId }">
           <div class="m-head">
+            <ItemTypeIcon
+              small
+              :code="m.code"
+              :category="m.category"
+              :category-label="m.categoryLabel"
+              quality="set"
+            />
             <span class="q-set m-name">{{ m.name }}</span>
             <span class="faint small">{{ m.baseName }}</span>
           </div>
           <ul v-if="m.owners.length" class="owners">
             <li v-for="o in m.owners" :key="o.itemId" :class="{ self: o.itemId === itemId }">
-              <OwnerLink class="owner" :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
-              <span class="faint"> · {{ o.locationLabel }}</span>
+              <OwnerLink
+                class="owner"
+                :owner-type="o.ownerType"
+                :owner-id="o.ownerId"
+                :name="o.ownerName"
+                :item-id="o.itemId"
+                :detail="o.locationLabel"
+              />
               <span v-if="o.archived" class="badge archived">{{ o.folder }}</span>
             </li>
           </ul>
@@ -117,7 +131,7 @@ ul {
 .m-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
 }
 .m-name {

@@ -26,6 +26,7 @@ import d2r.savemanager.describe.ItemDescriber;
 import d2r.savemanager.gamedata.GameData;
 import d2r.savemanager.gamedata.Language;
 import d2r.savemanager.library.Models.CharacterDetail;
+import d2r.savemanager.library.Models.OccupiedCells;
 import d2r.savemanager.library.Models.CharacterInfo;
 import d2r.savemanager.library.Models.Facet;
 import d2r.savemanager.library.Models.FolderInfo;
@@ -35,6 +36,7 @@ import d2r.savemanager.library.Models.ItemRecord;
 import d2r.savemanager.library.Models.SetInfo;
 import d2r.savemanager.library.Models.SetMember;
 import d2r.savemanager.library.Models.SetOwner;
+import d2r.savemanager.library.Models.UniqueInfo;
 import d2r.savemanager.library.Models.StashInfo;
 import d2r.savemanager.parser.D2iParser;
 import d2r.savemanager.parser.D2sParser;
@@ -65,9 +67,11 @@ public class SaveLibrary {
     private record IndexedItem(ItemRecord record, String searchText) {
     }
 
-    private record Snapshot(long scannedAt, long fingerprint, Path root, Language language, boolean rootExists,
+    private record Snapshot(long scannedAt, long fingerprint, Path root, Language language, Language itemLanguage,
+                            boolean rootExists,
                             List<FolderInfo> folders, List<CharacterInfo> characters, List<StashInfo> stashes,
-                            Map<String, List<ItemRecord>> itemsByOwner, List<IndexedItem> items) {
+                            Map<String, List<ItemRecord>> itemsByOwner, Map<String, List<OccupiedCells>> hiddenByOwner,
+                            List<IndexedItem> items) {
     }
 
     private final AppSettings settings;
@@ -108,7 +112,8 @@ public class SaveLibrary {
     }
 
     private boolean isFresh(Snapshot s) {
-        return s != null && s.root().equals(settings.savesDir()) && s.language() == settings.language();
+        return s != null && s.root().equals(settings.savesDir()) && s.language() == settings.language()
+                && s.itemLanguage() == settings.itemLanguage();
     }
 
     /** Force une relecture au prochain accès. */
@@ -123,7 +128,7 @@ public class SaveLibrary {
 
     private Snapshot refreshLocked(String trigger) {
         long start = System.currentTimeMillis();
-        Snapshot s = scan(settings.savesDir(), settings.language());
+        Snapshot s = scan(settings.savesDir(), settings.language(), settings.itemLanguage());
         snapshot = s;
         lastTrigger = trigger;
         LOG.info("Scan ({}) : {} personnages, {} objets en {} ms", trigger, s.characters().size(), s.items().size(),
@@ -156,16 +161,18 @@ public class SaveLibrary {
         return current().fingerprint();
     }
 
-    private Snapshot scan(Path root, Language lang) {
+    /** {@code lang} : langue de l'interface (emplacements, onglets, classes) ; {@code itemLang} : texte des objets */
+    private Snapshot scan(Path root, Language lang, Language itemLang) {
         long start = System.currentTimeMillis();
         List<FolderInfo> folders = new ArrayList<>();
         List<CharacterInfo> characters = new ArrayList<>();
         List<StashInfo> stashes = new ArrayList<>();
         Map<String, List<ItemRecord>> byOwner = new LinkedHashMap<>();
+        Map<String, List<OccupiedCells>> hidden = new LinkedHashMap<>();
         List<IndexedItem> items = new ArrayList<>();
         boolean exists = Files.isDirectory(root);
         if (!exists) {
-            return new Snapshot(start, 0, root, lang, false, folders, characters, stashes, byOwner, items);
+            return new Snapshot(start, 0, root, lang, itemLang, false, folders, characters, stashes, byOwner, hidden, items);
         }
 
         List<Path> dirs = new ArrayList<>();
@@ -178,7 +185,7 @@ public class SaveLibrary {
             LOG.warn("Lecture impossible de {} : {}", root, e.getMessage());
         }
 
-        long fingerprint = root.hashCode() * 31L + lang.ordinal();
+        long fingerprint = (root.hashCode() * 31L + lang.ordinal()) * 31L + itemLang.ordinal();
         for (Path dir : dirs) {
             String folder = dir.equals(root) ? "" : dir.getFileName().toString();
             List<Path> files;
@@ -196,9 +203,9 @@ public class SaveLibrary {
                 }
                 if (ext.equals("d2s")) {
                     count++;
-                    scanCharacter(file, folder, files, lang, characters, byOwner, items);
+                    scanCharacter(file, folder, files, lang, itemLang, characters, byOwner, hidden, items);
                 } else if (ext.equals("d2i")) {
-                    scanStash(file, folder, lang, stashes, byOwner, items);
+                    scanStash(file, folder, lang, itemLang, stashes, byOwner, items);
                 }
             }
             folders.add(new FolderInfo(folder, folder.isEmpty()
@@ -209,7 +216,7 @@ public class SaveLibrary {
         long end = System.currentTimeMillis();
         LOG.debug("Analyse de {} en {} ms : {} personnages, {} objets", root, end - start, characters.size(),
                 items.size());
-        return new Snapshot(end, fingerprint, root, lang, true, folders, characters, stashes, byOwner, items);
+        return new Snapshot(end, fingerprint, root, lang, itemLang, true, folders, characters, stashes, byOwner, hidden, items);
     }
 
     private static long fileStamp(Path file) {
@@ -241,9 +248,9 @@ public class SaveLibrary {
         }
     }
 
-    private void scanCharacter(Path file, String folder, List<Path> folderFiles, Language lang,
+    private void scanCharacter(Path file, String folder, List<Path> folderFiles, Language lang, Language itemLang,
                                List<CharacterInfo> characters, Map<String, List<ItemRecord>> byOwner,
-                               List<IndexedItem> index) {
+                               Map<String, List<OccupiedCells>> hidden, List<IndexedItem> index) {
         String name = SaveFiles.baseName(file);
         String id = folder + "/" + name;
         List<String> files = folderFiles.stream()
@@ -270,27 +277,28 @@ public class SaveLibrary {
         int counter = 0;
         for (ParsedItem item : c.items) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
-                    characterLocation(item, lang), lang));
+                    characterLocation(item, lang), itemLang));
         }
         for (ParsedItem item : c.mercItems) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
-                    new String[] {"mercenary", lang == Language.FR ? "Mercenaire" : "Mercenary"}, lang));
+                    new String[] {"mercenary", lang == Language.FR ? "Mercenaire" : "Mercenary"}, itemLang));
         }
         for (ParsedItem item : c.corpseItems) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
-                    new String[] {"corpse", lang == Language.FR ? "Cadavre" : "Corpse"}, lang));
+                    new String[] {"corpse", lang == Language.FR ? "Cadavre" : "Corpse"}, itemLang));
         }
         for (ParsedItem item : c.golemItems) {
             records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
-                    new String[] {"golem", lang == Language.FR ? "Golem de fer" : "Iron golem"}, lang));
+                    new String[] {"golem", lang == Language.FR ? "Golem de fer" : "Iron golem"}, itemLang));
         }
+        hidden.put(id, hiddenCells(records));
         addRecords(id, records, byOwner, index);
         characters.add(new CharacterInfo(id, name, folder, !folder.isEmpty(), c.classId, className, c.level,
                 c.hardcore, c.dead, c.ladder, c.expansion, c.gameVersion, gameVersionLabel(c.gameVersion, lang),
                 c.version, modified, c.gold, c.stashGold, records.size(), files, c.itemError));
     }
 
-    private void scanStash(Path file, String folder, Language lang, List<StashInfo> stashes,
+    private void scanStash(Path file, String folder, Language lang, Language itemLang, List<StashInfo> stashes,
                            Map<String, List<ItemRecord>> byOwner, List<IndexedItem> index) {
         String fileName = file.getFileName().toString();
         String id = folder + "/" + fileName;
@@ -316,7 +324,7 @@ public class SaveLibrary {
             D2iParser.StashTab tab = (D2iParser.StashTab) o;
             if (tab.type() == D2iParser.TAB_MATERIALS) {
                 materials = true;
-                counter = addMaterials(records, tab, id, name, folder, lang, counter);
+                counter = addMaterials(records, tab, id, name, folder, lang, itemLang, counter);
                 if (tab.error() != null) {
                     error = tab.error();
                 }
@@ -330,7 +338,7 @@ public class SaveLibrary {
             String tabLabel = (lang == Language.FR ? "Onglet " : "Tab ") + number;
             for (ParsedItem item : tab.items()) {
                 records.add(record(id + "#" + counter++, item, "stash", id, name, null, folder, 99,
-                        new String[] {"stash-tab-" + number, tabLabel}, lang));
+                        new String[] {"stash-tab-" + number, tabLabel}, itemLang));
             }
             if (tab.error() != null) {
                 error = tab.error();
@@ -346,7 +354,7 @@ public class SaveLibrary {
      * Runes / Gemmes / Matériaux. La quantité est la taille de pile ; une pile vide (0) n'est pas un objet possédé.
      */
     private int addMaterials(List<ItemRecord> records, D2iParser.StashTab tab, String id, String name, String folder,
-                             Language lang, int counter) {
+                             Language lang, Language itemLang, int counter) {
         boolean fr = lang == Language.FR;
         for (ParsedItem item : tab.items()) {
             int quantity = item.stackSize != null ? item.stackSize : item.quantity != null ? item.quantity : 1;
@@ -354,7 +362,7 @@ public class SaveLibrary {
                 continue;
             }
             ItemRecord r = record(id + "#" + counter++, item, "stash", id, name, null, folder, 99,
-                    new String[] {"", ""}, lang);
+                    new String[] {"", ""}, itemLang);
             String[] location = switch (r.item().category()) {
                 case "rune" -> new String[] {"stash-runes", "Runes"};
                 case "gem" -> new String[] {"stash-gems", fr ? "Gemmes" : "Gems"};
@@ -369,6 +377,21 @@ public class SaveLibrary {
     /** catégories jamais listées : ni dans le détail, ni dans les coffres, ni dans la recherche, ni dans les compteurs */
     private static final Set<String> HIDDEN_CATEGORIES = Set.of("poti");
 
+    /** cases des grilles (inventaire, coffre, cube) prises par des objets masqués (potions) */
+    private static List<OccupiedCells> hiddenCells(List<ItemRecord> records) {
+        List<OccupiedCells> cells = new ArrayList<>();
+        for (ItemRecord r : records) {
+            String loc = r.location();
+            if (HIDDEN_CATEGORIES.contains(r.item().category())
+                    && ("inventory".equals(loc) || "stash".equals(loc) || "cube".equals(loc))) {
+                Integer w = r.item().invWidth();
+                Integer h = r.item().invHeight();
+                cells.add(new OccupiedCells(loc, r.x(), r.y(), w == null ? 1 : w, h == null ? 1 : h));
+            }
+        }
+        return cells;
+    }
+
     /** Indexe les objets d'un propriétaire ; retire de la liste (modifiée en place) les catégories masquées. */
     private void addRecords(String ownerId, List<ItemRecord> records, Map<String, List<ItemRecord>> byOwner,
                             List<IndexedItem> index) {
@@ -380,10 +403,12 @@ public class SaveLibrary {
     }
 
     private ItemRecord record(String id, ParsedItem item, String ownerType, String ownerId, String ownerName,
-                              String ownerClass, String folder, int level, String[] location, Language lang) {
-        DescribedItem d = describer.describe(item, lang, Math.max(1, level));
+                              String ownerClass, String folder, int level, String[] location, Language itemLang) {
+        DescribedItem d = describer.describe(item, itemLang, Math.max(1, level));
+        // objet équipé : x porte le numéro d'emplacement (1 = tête … 12 = main gauche de l'arme secondaire)
+        boolean equipped = item.mode == 1;
         return new ItemRecord(id, d, ownerType, ownerId, ownerName, ownerClass, folder, !folder.isEmpty(),
-                location[0], location[1], item.x, item.y);
+                location[0], location[1], equipped ? item.bodyLocation : item.x, equipped ? 0 : item.y);
     }
 
     private static String[] characterLocation(ParsedItem item, Language lang) {
@@ -460,7 +485,8 @@ public class SaveLibrary {
                 .filter(c -> c.id().equalsIgnoreCase(id))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException(Language.tr("Character not found: ", "Personnage introuvable : ") + name));
-        return new CharacterDetail(info, s.itemsByOwner().getOrDefault(info.id(), List.of()));
+        return new CharacterDetail(info, s.itemsByOwner().getOrDefault(info.id(), List.of()),
+                s.hiddenByOwner().getOrDefault(info.id(), List.of()));
     }
 
     public List<ItemRecord> ownerItems(String ownerId) {
@@ -469,6 +495,32 @@ public class SaveLibrary {
 
     public record ItemQuery(String q, String category, String quality, String scope, String owner,
                             Boolean ethereal, Integer minSockets, String sort, int page, int size) {
+    }
+
+    /** Exemplaires d'un objet unique (uniqueitems.txt) et leurs propriétaires, actifs et archivés. */
+    public UniqueInfo uniqueInfo(int uniqueId) {
+        Snapshot s = current();
+        List<ItemRecord> copies = new ArrayList<>();
+        for (IndexedItem it : s.items()) {
+            if (Integer.valueOf(uniqueId).equals(it.record().item().uniqueId())) {
+                copies.add(it.record());
+            }
+        }
+        if (copies.isEmpty()) {
+            throw new NotFoundException(Language.tr("Unique item not found: ", "Objet unique introuvable : ")
+                    + uniqueId);
+        }
+        DescribedItem first = copies.get(0).item();
+        return new UniqueInfo(uniqueId, first.name(), first.baseName(), owners(copies));
+    }
+
+    /** Propriétaires d'exemplaires : personnages actifs d'abord, puis par nom de propriétaire. */
+    private static List<SetOwner> owners(List<ItemRecord> copies) {
+        return copies.stream()
+                .map(r -> new SetOwner(r.id(), r.ownerType(), r.ownerId(), r.ownerName(), r.ownerClass(), r.folder(),
+                        r.archived(), r.location(), r.locationLabel()))
+                .sorted(Comparator.comparing(SetOwner::archived).thenComparing(o -> normalize(o.ownerName())))
+                .toList();
     }
 
     /** Composition d'un set et propriétaires de chacun de ses objets (actifs et archivés). */
@@ -484,22 +536,22 @@ public class SaveLibrary {
             }
         }
         List<SetMember> members = new ArrayList<>();
-        for (ItemDescriber.SetMemberDef m : describer.setMembers(setKey, s.language())) {
+        for (ItemDescriber.SetMemberDef m : describer.setMembers(setKey, s.itemLanguage())) {
             List<SetOwner> list = owners.getOrDefault(m.id(), List.of()).stream()
                     // actifs d'abord, puis par nom de propriétaire
                     .sorted(Comparator.comparing(SetOwner::archived).thenComparing(SetOwner::ownerName))
                     .toList();
-            members.add(new SetMember(m.id(), m.name(), m.baseName(), m.code(), list));
+            members.add(new SetMember(m.id(), m.name(), m.baseName(), m.code(), m.category(), m.categoryLabel(),
+                    list));
         }
         if (members.isEmpty()) {
             throw new NotFoundException(Language.tr("Unknown set: ", "Set inconnu : ") + setKey);
         }
-        return new SetInfo(setKey, describer.setName(setKey, s.language()), members);
+        return new SetInfo(setKey, describer.setName(setKey, s.itemLanguage()), members);
     }
 
     public ItemPage searchItems(ItemQuery query) {
         Snapshot s = current();
-        Language lang = s.language();
         List<List<String>> tokens = parseQuery(query.q());
 
         List<IndexedItem> base = new ArrayList<>();
@@ -583,7 +635,7 @@ public class SaveLibrary {
     }
 
     /**
-     * Regroupe les exemplaires d'un même unique ou d'un même objet de set, à la place du premier d'entre eux dans
+     * Regroupe les exemplaires d'un même unique, d'un même objet de set ou d'un même mot runique, à la place du premier d'entre eux dans
      * l'ordre de tri ; dans un groupe, les personnages actifs d'abord, puis par propriétaire.
      */
     private static List<ItemGroup> group(List<ItemRecord> sorted) {
@@ -610,6 +662,10 @@ public class SaveLibrary {
         }
         if (r.item().setItemId() != null) {
             return "set:" + r.item().setItemId();
+        }
+        if (r.item().runeword()) {
+            // un mot runique se reconnaît à son nom, quelle que soit la base
+            return "runeword:" + normalize(r.item().name());
         }
         return "item:" + r.id();
     }

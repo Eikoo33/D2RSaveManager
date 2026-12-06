@@ -4,7 +4,10 @@ import { t } from './i18n'
 export interface Status {
   savesDir: string
   savesDirExists: boolean
+  /** langue de l'interface */
   language: 'fr' | 'en'
+  /** langue des objets (noms, propriétés…) */
+  itemLanguage: 'fr' | 'en'
   gameRunning: boolean
   characterCount: number
   archivedCount: number
@@ -25,6 +28,7 @@ export interface Status {
 export interface Settings {
   savesDir: string
   language: 'fr' | 'en'
+  itemLanguage: 'fr' | 'en'
   scanIntervalMinutes: number
   muleRegex: string
 }
@@ -86,6 +90,9 @@ export interface DescribedItem {
   setItemId: number | null
   /** identifiant de l'unique dans uniqueitems.txt, null hors objets uniques */
   uniqueId: number | null
+  /** taille dans l'inventaire, en cases, null si inconnue */
+  invWidth: number | null
+  invHeight: number | null
 }
 
 export interface SetOwner {
@@ -105,6 +112,16 @@ export interface SetMember {
   name: string
   baseName: string
   code: string
+  category: string
+  categoryLabel: string
+  owners: SetOwner[]
+}
+
+export interface UniqueInfo {
+  id: number
+  name: string
+  baseName: string
+  /** tous les exemplaires possédés : personnages actifs d'abord */
   owners: SetOwner[]
 }
 
@@ -112,6 +129,15 @@ export interface SetInfo {
   key: string
   name: string
   members: SetMember[]
+}
+
+/** cases d'une grille prises par un objet jamais listé (potion) */
+export interface OccupiedCells {
+  location: string
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 export interface ItemRecord {
@@ -234,7 +260,7 @@ export const api = {
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
   character: (folder: string, name: string) =>
-    request<{ character: CharacterInfo; items: ItemRecord[] }>(
+    request<{ character: CharacterInfo; items: ItemRecord[]; hiddenCells?: OccupiedCells[] }>(
       'GET',
       `/api/character?folder=${enc(folder)}&name=${enc(name)}`,
     ),
@@ -245,6 +271,8 @@ export const api = {
   stash: (id: string) => request<ItemRecord[]>('GET', `/api/stash?id=${enc(id)}`),
 
   set: (key: string) => request<SetInfo>('GET', `/api/set?key=${enc(key)}`),
+
+  unique: (id: number) => request<UniqueInfo>('GET', `/api/unique?id=${id}`),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)
