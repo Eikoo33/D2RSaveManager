@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { api, type CharacterInfo, type CharacterRef, type FolderInfo } from '../api'
+import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { store, toastError } from '../store'
 import { formatDate, lang, locale, t } from '../i18n'
-import FolderSidebar from './FolderSidebar.vue'
+import FolderSidebar, { STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
+import StashDetail from './StashDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 
 const folders = ref<FolderInfo[]>([])
@@ -16,14 +17,18 @@ const classFilter = ref(-1)
 const sort = ref<'name' | 'level' | 'date'>('name')
 const selection = ref<Set<string>>(new Set())
 const opened = ref<CharacterInfo | null>(null)
+const stashes = ref<StashInfo[]>([])
+const openedStash = ref<StashInfo | null>(null)
 const loading = ref(true)
 
 async function load() {
   try {
-    const [f, c] = await Promise.all([api.folders(), api.characters()])
+    const [f, c, st] = await Promise.all([api.folders(), api.characters(), api.stashes()])
     folders.value = f
     characters.value = c
-    if (!f.some((x) => x.name === folder.value)) folder.value = ''
+    stashes.value = st
+    if (openedStash.value) openedStash.value = st.find((x) => x.id === openedStash.value!.id) ?? null
+    if (folder.value !== STASH_VIEW && !f.some((x) => x.name === folder.value)) folder.value = ''
     // conserve la sélection et le panneau ouvert s'ils existent encore
     const ids = new Set(c.map((x) => x.id))
     selection.value = new Set([...selection.value].filter((id) => ids.has(id)))
@@ -40,7 +45,26 @@ watch(classFilter, () => (selection.value = new Set()))
 watch(folder, () => {
   selection.value = new Set()
   opened.value = null
+  openedStash.value = null
 })
+
+// vue « Stash » : tous les coffres partagés (.d2i), ceux des personnages actifs en premier
+const stashView = computed(() => folder.value === STASH_VIEW)
+const sortedStashes = computed(() =>
+  [...stashes.value].sort(
+    (a, b) => Number(a.archived) - Number(b.archived) || a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name),
+  ),
+)
+
+function openCharacter(c: CharacterInfo) {
+  openedStash.value = null
+  opened.value = c
+}
+
+function openStash(s: StashInfo) {
+  opened.value = null
+  openedStash.value = s
+}
 
 // abréviation et teinte par classe : Amazone, Sorcière, Nécromancien, Paladin, Barbare, Druide, Assassin, Démoniste
 const CLASS_ABBR = {
@@ -131,9 +155,51 @@ function onMoved() {
 
 <template>
   <div class="layout">
-    <FolderSidebar :folders="folders" :selected="folder" @select="folder = $event" />
+    <FolderSidebar
+      :folders="folders"
+      :selected="folder"
+      :stash-count="stashes.length"
+      @select="folder = $event"
+    />
 
-    <main class="main">
+    <main v-if="stashView" class="main">
+      <div class="toolbar">
+        <h2>{{ t('stash.section') }}</h2>
+      </div>
+      <div class="grid-wrap scroll">
+        <div v-if="loading" class="empty">{{ t('loading') }}</div>
+        <div v-else-if="sortedStashes.length === 0" class="empty">{{ t('stash.none') }}</div>
+        <div class="grid">
+          <article
+            v-for="s in sortedStashes"
+            :key="s.id"
+            class="card stash"
+            :class="{ open: openedStash?.id === s.id }"
+            @click="openStash(s)"
+          >
+            <div class="avatar chest" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <path d="M5 14 C5 8 9 6 16 6 C23 6 27 8 27 14 Z" fill="#7a4e2a" stroke="#d4ad62" stroke-width="1.2" />
+                <rect x="5" y="14" width="22" height="12" rx="1.5" fill="#5e3a1e" stroke="#d4ad62" stroke-width="1.2" />
+                <path d="M5 14 H27 M10 6.8 V26 M22 6.8 V26" stroke="#d4ad62" stroke-width="1.2" />
+                <rect x="14" y="12" width="4" height="5" rx="1" fill="#f0d77a" />
+              </svg>
+            </div>
+            <div class="info">
+              <div class="name">{{ s.name }}</div>
+              <div class="muted">{{ t('stash.summary', { tabs: s.tabCount, items: s.itemCount }) }}</div>
+              <div class="tags">
+                <span v-if="s.archived" class="badge archived">{{ s.folder }}</span>
+                <span v-if="s.error" class="badge warn" :title="s.error">{{ t('partial') }}</span>
+              </div>
+              <div class="date faint">{{ formatDate(s.lastModified) }}</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <main v-else class="main">
       <div class="toolbar">
         <h2>{{ currentFolder?.label ?? t('chars.title') }}</h2>
         <span v-if="currentFolder && !currentFolder.active" class="badge archived" :title="t('chars.invisibleHint')">
@@ -176,7 +242,7 @@ function onMoved() {
             :class="{ selected: selection.has(c.id), open: opened?.id === c.id }"
             draggable="true"
             @dragstart="onDragStart(c, $event)"
-            @click="opened = c"
+            @click="openCharacter(c)"
           >
             <label class="check" @click.stop>
               <input type="checkbox" :checked="selection.has(c.id)" @click="toggle(c, $event)" />
@@ -212,8 +278,9 @@ function onMoved() {
     </main>
 
     <Transition name="slide">
-      <aside v-if="opened" class="drawer">
-        <CharacterDetail :character="opened" :folders="folders" @close="opened = null" />
+      <aside v-if="opened || openedStash" class="drawer">
+        <CharacterDetail v-if="opened" :character="opened" :folders="folders" @close="opened = null" />
+        <StashDetail v-else-if="openedStash" :stash="openedStash" @close="openedStash = null" />
       </aside>
     </Transition>
   </div>
@@ -269,6 +336,13 @@ select.on {
   max-height: 60px;
   padding: 8px 12px;
   border-color: var(--gold-dim);
+}
+.card.stash {
+  border-style: dashed;
+}
+.chest svg {
+  width: 30px;
+  height: 30px;
 }
 .grid-wrap {
   flex: 1;

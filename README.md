@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.1
+# D2R Save Manager — v1.2
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -28,6 +28,7 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 - Liste en cartes avec une icône de tête par classe : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
 - Filtre par classe (toutes ou une seule) et par nom, tri par nom, niveau ou date.
 - Sélection multiple, avec Maj+clic pour sélectionner une plage.
+- Entrée « Stash », sous « Active characters » : tous les coffres partagés (`.d2i`), y compris ceux des dossiers d'archive, signalés par un badge. Un clic ouvre leur contenu, avec un filtre par onglet (tous les onglets sont affichés, même vides, et numérotés comme dans le jeu), une recherche et l'infobulle de chaque objet. Dans le coffre moderne (Reign of the Warlock), l'onglet matériaux est présenté en trois onglets **Runes**, **Gems** et **Materials**, avec l'icône et la quantité de chaque type d'objet et le total de chaque onglet. Les runes sont classées de El à Zod. Les gemmes sont regroupées par sous-catégorie (améthyste, topaze, saphir, émeraude, rubis, diamant, crâne), puis classées par qualité. Les matériaux sont eux aussi regroupés par sous-catégorie (clés, organes, essences et jeton, éclats de Pierre-Monde, statues des Colossaux, potions). Chaque sous-catégorie affiche son propre total. Les piles vides sont ignorées.
 - Panneau de détail : objets regroupés par emplacement (équipement, mercenaire, inventaire, ceinture, cube, coffre, cadavre, golem), infobulle complète, filtre local et fichiers associés.
 
 **Archivage**
@@ -160,10 +161,12 @@ D2RSaveManager/
         ├── dialogs.ts              # dialogues de confirmation et de saisie, déplacement avec confirmation
         ├── style.css               # thème sombre et couleurs des qualités d'objets
         ├── assets/classes/         # icônes SVG des 8 classes (têtes stylisées, remplaçables)
+        ├── assets/items/           # icônes des runes, gemmes et matériaux (nommées par code d'objet)
         └── components/
             ├── CharactersView.vue      grille des personnages, sélection, glisser
             ├── FolderSidebar.vue       dossiers (cibles de dépôt), création, renommage, suppression
             ├── CharacterDetail.vue     panneau de détail d'un personnage
+            ├── StashDetail.vue         contenu d'un coffre partagé, par onglet
             ├── MoveMenu.vue            menu « Move to… »
             ├── ItemsView.vue           recherche, facettes, liste et aperçu des objets
             ├── ItemTooltip.vue         infobulle d'un objet, façon jeu
@@ -291,6 +294,20 @@ La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 obje
 
 ## Historique des versions
 
+### 1.2
+
+- **Coffres partagés dans « Characters ».** Une entrée « Stash », sous « Active characters », liste tous les coffres partagés (`.d2i`), actifs et archivés.
+  - Un clic ouvre le contenu du coffre dans le panneau de détail : une pastille par onglet avec son nombre d'objets, une recherche et l'infobulle de chaque objet.
+  - Tous les onglets sont affichés, même vides, et les onglets normaux sont numérotés comme dans le jeu (la chronique et l'onglet matériaux ne décalent plus la numérotation).
+- **Onglets Runes, Gems et Materials.** L'onglet matériaux du coffre moderne (Reign of the Warlock) est lu (une pile par type d'objet) et présenté en trois onglets, avec l'icône, la quantité de chaque type et les totaux.
+  - Runes classées de El à Zod.
+  - Gemmes regroupées par sous-catégorie (améthyste, topaze, saphir, émeraude, rubis, diamant, crâne), puis classées par qualité.
+  - Matériaux regroupés par sous-catégorie : clés, organes, essences et jeton, éclats de Pierre-Monde, statues des Colossaux, potions.
+  - Ces lignes ne sont pas cliquables. Les piles vides sont ignorées.
+- **Icônes d'objets.** 91 icônes de runes, gemmes et matériaux sont intégrées au projet (`frontend/src/assets/items/`, sources dans son `README.md`).
+- **API.** `/api/stashes` indique pour chaque coffre le nombre d'onglets normaux (`normalTabs`) et la présence de l'onglet matériaux (`materialsTab`). `tabCount` compte désormais les onglets affichés.
+- **Démarrage.** `start.sh` lance une copie du jar (`.run/`) : recompiler pendant que l'application tourne ne provoque plus d'erreur à l'arrêt.
+
 ### 1.1
 
 - **Base de données.** Chaque scan est enregistré via Spring Data JPA, dans une base H2 embarquée par défaut (`~/.d2r-save-manager/db/d2r.mv.db`).
@@ -322,5 +339,7 @@ Les tables de jeu (`backend/src/main/resources/gamedata`) proviennent de :
 - [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT) : tables Excel et chaînes de RotW ;
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT) : tables de décodage des anciennes versions ;
 - [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) : référence des tables Excel de D2R.
+
+Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`).
 
 Les licences sont incluses dans `gamedata/`. Diablo II: Resurrected est une marque de Blizzard Entertainment. Ce projet n'y est pas affilié.

@@ -11,6 +11,9 @@ import d2r.savemanager.gamedata.GameData;
 public final class D2iParser {
 
     private static final int HEADER_SIZE = 64;
+    public static final int TAB_NORMAL = 0;
+    /** onglet matériaux de Reign of the Warlock : runes, gemmes et matériaux empilés */
+    public static final int TAB_MATERIALS = 1;
     private static final int TAB_CHRONICLE = 2;
 
     public record StashTab(int index, int type, long gold, List<ParsedItem> items, String error) {

@@ -35,7 +35,9 @@ trap stop EXIT INT TERM
 stop
 
 echo "▸ Démarrage du backend sur http://127.0.0.1:$PORT"
-PORT="$PORT" java -jar "$JAR" > "$RUN/backend.log" 2>&1 &
+# on lance une copie du jar : une recompilation pendant que l'application tourne ne la perturbe pas
+cp "$JAR" "$RUN/d2r-save-manager.jar"
+PORT="$PORT" java -jar "$RUN/d2r-save-manager.jar" > "$RUN/backend.log" 2>&1 &
 echo $! > "$RUN/backend.pid"
 for _ in $(seq 60); do
   curl -sf "http://127.0.0.1:$PORT/api/status" >/dev/null 2>&1 && break

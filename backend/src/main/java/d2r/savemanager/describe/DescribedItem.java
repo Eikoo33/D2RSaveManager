@@ -27,4 +27,11 @@ public record DescribedItem(
         List<String> properties,
         List<String> setBonuses,
         List<DescribedItem> socketed) {
+
+    /** Copie avec une autre quantité (piles de l'onglet matériaux du coffre partagé). */
+    public DescribedItem withQuantity(Integer newQuantity) {
+        return new DescribedItem(name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, runeword,
+                ethereal, identified, itemLevel, levelReq, defense, durability, maxDurability, newQuantity, sockets,
+                properties, setBonuses, socketed);
+    }
 }

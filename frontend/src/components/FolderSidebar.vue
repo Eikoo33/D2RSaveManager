@@ -1,3 +1,8 @@
+<script lang="ts">
+/** valeur de sélection de l'entrée « Stash » (« : » est interdit dans un nom de dossier) */
+export const STASH_VIEW = ':stash'
+</script>
+
 <script setup lang="ts">
 import { ref } from 'vue'
 import { api, type CharacterRef, type FolderInfo } from '../api'
@@ -5,7 +10,7 @@ import { confirmDialog, createFolderInteractive, moveCharacters, promptDialog } 
 import { changed, toast, toastError } from '../store'
 import { t } from '../i18n'
 
-const props = defineProps<{ folders: FolderInfo[]; selected: string }>()
+const props = defineProps<{ folders: FolderInfo[]; selected: string; stashCount: number }>()
 const emit = defineEmits<{ select: [folder: string] }>()
 
 const dropTarget = ref<string | null>(null)
@@ -67,10 +72,9 @@ async function remove(f: FolderInfo) {
   <aside class="sidebar">
     <div class="section-title">{{ t('sidebar.title') }}</div>
     <ul>
+      <template v-for="f in folders" :key="f.name">
       <li
-        v-for="f in folders"
-        :key="f.name"
-        :class="{ active: selected === f.name, drop: dropTarget === f.name, root: f.active }"
+        :class="{ active: selected === f.name, drop: dropTarget === f.name}"
         @click="emit('select', f.name)"
         @dragenter.prevent="onDragEnter(f.name, $event)"
         @dragover.prevent
@@ -95,6 +99,19 @@ async function remove(f: FolderInfo) {
           </button>
         </span>
       </li>
+      <li
+        v-if="f.active"
+        class="sub-entry root"
+        :class="{ active: selected === STASH_VIEW }"
+        @click="emit('select', STASH_VIEW)"
+      >
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 9 C3 5.5 6 4.5 10 4.5 C14 4.5 17 5.5 17 9 Z M3 9 h14 v6.5 h-14 Z M9 8 h2 v3 h-2 Z" />
+        </svg>
+        <span class="label">{{ t('stash.tab') }}</span>
+        <span class="count">{{ stashCount }}</span>
+      </li>
+      </template>
     </ul>
     <button class="new" @click="createFolder">{{ t('sidebar.new') }}</button>
     <p class="hint faint" v-html="t('sidebar.hint')" />
@@ -151,6 +168,9 @@ li.root {
 li.drop {
   border-color: var(--gold);
   background: rgba(212, 173, 98, 0.14);
+}
+.sub-entry {
+  padding-left: 22px;
 }
 .icon {
   width: 18px;

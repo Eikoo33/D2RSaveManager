@@ -121,6 +121,10 @@ export interface StashInfo {
   tabCount: number
   itemCount: number
   error: string | null
+  /** onglets normaux, vides compris */
+  normalTabs: number
+  /** coffre moderne : onglets Runes, Gems et Materials */
+  materialsTab: boolean
 }
 
 export interface CharacterRef {

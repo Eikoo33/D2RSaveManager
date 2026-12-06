@@ -40,7 +40,10 @@ public final class Models {
     }
 
     public record StashInfo(String id, String name, String folder, boolean archived, String file,
-                            long lastModified, int tabCount, int itemCount, String error) {
+                            long lastModified, int tabCount, int itemCount, String error, int normalTabs,
+                            boolean materialsTab) {
+        // tabCount : onglets affichés (normaux + Runes/Gems/Materials) ; normalTabs : onglets normaux, vides compris ;
+        // materialsTab : coffre moderne avec onglet matériaux (Runes/Gems/Materials affichés même vides)
     }
 
     public record ItemRecord(

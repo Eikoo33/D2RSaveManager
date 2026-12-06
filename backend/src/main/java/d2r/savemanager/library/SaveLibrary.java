@@ -299,26 +299,66 @@ public class SaveLibrary {
         Object parsed = cached(file, d2iParser::parse);
         if (!(parsed instanceof List<?> tabs)) {
             String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
-            stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error));
+            stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error, 0, false));
             return;
         }
         List<ItemRecord> records = new ArrayList<>();
         String error = null;
         int counter = 0;
+        int normalTabs = 0;
+        boolean materials = false;
         for (Object o : tabs) {
             D2iParser.StashTab tab = (D2iParser.StashTab) o;
-            String tabLabel = (lang == Language.FR ? "Onglet " : "Tab ") + (tab.index() + 1);
+            if (tab.type() == D2iParser.TAB_MATERIALS) {
+                materials = true;
+                counter = addMaterials(records, tab, id, name, folder, lang, counter);
+                if (tab.error() != null) {
+                    error = tab.error();
+                }
+                continue;
+            }
+            if (tab.type() != D2iParser.TAB_NORMAL) {
+                continue; // chronique : pas d'objets
+            }
+            // numérotation des seuls onglets normaux, comme dans le jeu
+            int number = ++normalTabs;
+            String tabLabel = (lang == Language.FR ? "Onglet " : "Tab ") + number;
             for (ParsedItem item : tab.items()) {
                 records.add(record(id + "#" + counter++, item, "stash", id, name, null, folder, 99,
-                        new String[] {"stash-tab-" + (tab.index() + 1), tabLabel}, lang));
+                        new String[] {"stash-tab-" + number, tabLabel}, lang));
             }
             if (tab.error() != null) {
                 error = tab.error();
             }
         }
         addRecords(id, records, byOwner, index);
-        stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, tabs.size(),
-                records.size(), error));
+        stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified,
+                normalTabs + (materials ? 3 : 0), records.size(), error, normalTabs, materials));
+    }
+
+    /**
+     * Onglet matériaux (Reign of the Warlock) : une pile par type d'objet, répartie en trois onglets
+     * Runes / Gemmes / Matériaux. La quantité est la taille de pile ; une pile vide (0) n'est pas un objet possédé.
+     */
+    private int addMaterials(List<ItemRecord> records, D2iParser.StashTab tab, String id, String name, String folder,
+                             Language lang, int counter) {
+        boolean fr = lang == Language.FR;
+        for (ParsedItem item : tab.items()) {
+            int quantity = item.stackSize != null ? item.stackSize : item.quantity != null ? item.quantity : 1;
+            if (quantity <= 0) {
+                continue;
+            }
+            ItemRecord r = record(id + "#" + counter++, item, "stash", id, name, null, folder, 99,
+                    new String[] {"", ""}, lang);
+            String[] location = switch (r.item().category()) {
+                case "rune" -> new String[] {"stash-runes", "Runes"};
+                case "gem" -> new String[] {"stash-gems", fr ? "Gemmes" : "Gems"};
+                default -> new String[] {"stash-materials", fr ? "Matériaux" : "Materials"};
+            };
+            records.add(new ItemRecord(r.id(), r.item().withQuantity(quantity), r.ownerType(), r.ownerId(),
+                    r.ownerName(), r.ownerClass(), r.folder(), r.archived(), location[0], location[1], 0, 0));
+        }
+        return counter;
     }
 
     private void addRecords(String ownerId, List<ItemRecord> records, Map<String, List<ItemRecord>> byOwner,

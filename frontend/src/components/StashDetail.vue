@@ -1,0 +1,423 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { api, type ItemRecord, type StashInfo } from '../api'
+import { qualityClass, toastError } from '../store'
+import { formatDate, formatNumber, t } from '../i18n'
+import ItemTooltip from './ItemTooltip.vue'
+
+const props = defineProps<{ stash: StashInfo }>()
+const emit = defineEmits<{ close: [] }>()
+
+const items = ref<ItemRecord[]>([])
+const loading = ref(false)
+const selected = ref<ItemRecord | null>(null)
+const filter = ref('')
+/** '' = tous les onglets, sinon la clé d'emplacement ("stash-tab-1"…) */
+const tab = ref('')
+
+async function load() {
+  loading.value = true
+  try {
+    items.value = await api.stash(props.stash.id)
+    if (selected.value && !items.value.some((r) => r.id === selected.value!.id)) selected.value = null
+  } catch (e) {
+    toastError(e)
+  } finally {
+    loading.value = false
+  }
+}
+
+// le parent remplace l'objet coffre à chaque rechargement
+watch(() => props.stash, load, { immediate: true })
+watch(
+  () => props.stash.id,
+  () => {
+    tab.value = ''
+    selected.value = null
+  },
+)
+
+// onglets spéciaux de l'onglet matériaux (Reign of the Warlock), après les onglets classiques
+const SPECIAL_TABS = ['stash-runes', 'stash-gems', 'stash-materials']
+const SPECIAL_KEYS = ['stash.runes', 'stash.gems', 'stash.materials'] as const
+const isSpecial = (location: string) => SPECIAL_TABS.includes(location)
+const tabOrder = (location: string) =>
+  isSpecial(location) ? 1000 + SPECIAL_TABS.indexOf(location) : Number(location.replace(/\D+/g, '')) || 0
+
+// icônes des runes, gemmes et matériaux, embarquées dans le build : src/assets/items/<code>.(png|webp|gif)
+const ITEM_ICONS = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('../assets/items/*.{png,webp,gif,jpg}', { eager: true, import: 'default' }),
+  ).map(([path, url]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), url]),
+)
+const stackIcon = (code: string): string | undefined => ITEM_ICONS[code]
+
+/** onglet Runes / Gems / Materials seul : pas d'aperçu, la liste prend toute la largeur */
+const specialOnly = computed(() => isSpecial(tab.value))
+
+// ordre du jeu : runes r01 (El) → r33 (Zod) ; gemmes par type puis qualité (ébréchée → parfaite)
+const GEM_TYPES = ['v', 'y', 'b', 'g', 'r', 'w']
+const GEM_GRADES = ['c', 'f', 's', 'l', 'p']
+const SKULLS = ['skc', 'skf', 'sku', 'skl', 'skz']
+// matériaux, dans l'ordre d'affichage, par sous-catégorie
+const MATERIALS: Record<string, string[]> = {
+  keys: ['pk1', 'pk2', 'pk3'],
+  organs: ['mbr', 'dhn', 'bey'],
+  essences: ['tes', 'ceh', 'bet', 'fed', 'toa'],
+  shards: ['xa1', 'xa2', 'xa3', 'xa4', 'xa5'],
+  statues: ['ua1', 'ua2', 'ua3', 'ua4', 'ua5'],
+  potions: ['rvs', 'rvl'],
+}
+const MATERIAL_ORDER = Object.values(MATERIALS).flat()
+const GEM_TYPE_KEYS: Record<string, string> = {
+  v: 'amethyst',
+  y: 'topaz',
+  b: 'sapphire',
+  g: 'emerald',
+  r: 'ruby',
+  w: 'diamond',
+}
+/** ordre des sous-catégories : gemmes par type, puis familles de matériaux */
+const SUBGROUP_ORDER = [...Object.values(GEM_TYPE_KEYS), 'skull', ...Object.keys(MATERIALS), 'other']
+
+function stackOrder(code: string): number {
+  if (/^r\d\d$/.test(code)) return Number(code.slice(1))
+  if (SKULLS.includes(code)) return 700 + SKULLS.indexOf(code)
+  if (code === 'gzv') return 100 + 3 // améthyste sans défaut
+  if (/^g[cfslp][vybgrw]$/.test(code)) return 100 * (GEM_TYPES.indexOf(code[2]) + 1) + GEM_GRADES.indexOf(code[1])
+  const m = MATERIAL_ORDER.indexOf(code)
+  return m >= 0 ? 1000 + m : 10000
+}
+
+/** sous-catégorie d'une pile (null pour les runes, affichées sans sous-catégorie) */
+function subgroupOf(code: string): string | null {
+  if (/^r\d\d$/.test(code)) return null
+  if (SKULLS.includes(code)) return 'skull'
+  if (code === 'gzv') return 'amethyst'
+  const gem = /^g[cfslp]([vybgrw])$/.exec(code)
+  if (gem) return GEM_TYPE_KEYS[gem[1]]
+  return Object.keys(MATERIALS).find((k) => MATERIALS[k].includes(code)) ?? 'other'
+}
+
+type Stack = ItemRecord
+interface Subgroup {
+  key: string
+  label: string
+  total: number
+  items: Stack[]
+}
+
+function subgroups(list: Stack[]): Subgroup[] {
+  const map = new Map<string, Stack[]>()
+  for (const r of list) {
+    const key = subgroupOf(r.item.code) ?? ''
+    map.set(key, [...(map.get(key) ?? []), r])
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => SUBGROUP_ORDER.indexOf(a) - SUBGROUP_ORDER.indexOf(b))
+    .map(([key, items]) => ({
+      key,
+      label: key ? t(`stash.sub.${key}` as Parameters<typeof t>[0]) : '',
+      total: items.reduce((sum, r) => sum + (r.item.quantity ?? 1), 0),
+      items,
+    }))
+}
+
+/** onglets dans l'ordre, avec leur nombre d'objets ; les onglets normaux vides sont gardés pour suivre la numérotation du jeu */
+const tabs = computed(() => {
+  const map = new Map<string, { key: string; label: string; count: number }>()
+  for (let n = 1; n <= (props.stash.normalTabs ?? 0); n++) {
+    map.set(`stash-tab-${n}`, { key: `stash-tab-${n}`, label: t('stash.tabN', { n }), count: 0 })
+  }
+  if (props.stash.materialsTab) {
+    SPECIAL_TABS.forEach((key, i) => map.set(key, { key, label: t(SPECIAL_KEYS[i]), count: 0 }))
+  }
+  for (const r of items.value) {
+    const e = map.get(r.location) ?? { key: r.location, label: r.locationLabel, count: 0 }
+    e.label = r.locationLabel
+    e.count++
+    map.set(r.location, e)
+  }
+  return [...map.values()].sort((a, b) => tabOrder(a.key) - tabOrder(b.key))
+})
+
+const norm = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase()
+
+const groups = computed(() => {
+  const terms = norm(filter.value.trim()).split(/\s+/).filter(Boolean)
+  return tabs.value
+    .filter((g) => !tab.value || g.key === tab.value)
+    .map((g) => {
+      const list = items.value.filter((r) => {
+        if (r.location !== g.key) return false
+        if (!terms.length) return true
+        const text = norm([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
+        return terms.every((term) => text.includes(term))
+      })
+      const special = isSpecial(g.key)
+      if (special) {
+        list.sort((a, b) => stackOrder(a.item.code) - stackOrder(b.item.code) || a.item.name.localeCompare(b.item.name))
+      }
+      const total = list.reduce((sum, r) => sum + (r.item.quantity ?? 1), 0)
+      return { ...g, special, total, items: list, subgroups: special ? subgroups(list) : [] }
+    })
+    .filter((g) => g.items.length > 0)
+})
+</script>
+
+<template>
+  <section class="detail">
+    <header>
+      <div class="title">
+        <h2>{{ stash.name }}</h2>
+        <div class="sub muted">{{ t('stash.summary', { tabs: stash.tabCount, items: stash.itemCount }) }}</div>
+        <div class="badges">
+          <span v-if="stash.archived" class="badge archived">{{ t('detail.archived', { folder: stash.folder }) }}</span>
+          <span class="badge">{{ stash.file }}</span>
+        </div>
+      </div>
+      <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
+    </header>
+
+    <div class="actions">
+      <div class="chips">
+        <button class="chip" :class="{ on: tab === '' }" @click="tab = ''">
+          {{ t('stash.allTabs') }} <span class="n">{{ items.length }}</span>
+        </button>
+        <button v-for="g in tabs" :key="g.key" class="chip" :class="{ on: tab === g.key, empty: g.count === 0 }" @click="tab = g.key">
+          {{ g.label }} <span class="n">{{ g.count }}</span>
+        </button>
+      </div>
+      <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
+    </div>
+
+    <p v-if="stash.error" class="error">{{ t('detail.partial', { error: stash.error }) }}</p>
+
+    <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
+
+    <div class="body" :class="{ full: specialOnly }">
+      <div class="list scroll">
+        <div v-if="loading && !items.length" class="empty">{{ t('loading') }}</div>
+        <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
+        <div v-for="g in groups" :key="g.key" class="group">
+          <div class="group-title">
+            {{ g.label }}
+            <span class="faint">
+              ({{ g.special ? t('stash.stackSummary', { types: g.items.length, total: formatNumber(g.total) }) : g.items.length }})
+            </span>
+          </div>
+          <template v-if="g.special">
+            <div v-for="sg in g.subgroups" :key="sg.key" class="subgroup">
+              <div v-if="sg.label" class="subgroup-title">
+                {{ sg.label }} <span class="faint">({{ formatNumber(sg.total) }})</span>
+              </div>
+              <div class="stacks">
+                <div v-for="r in sg.items" :key="r.id" class="stack" :title="r.item.name">
+                  <img v-if="stackIcon(r.item.code)" class="stack-icon" :src="stackIcon(r.item.code)" alt="" />
+                  <span :class="qualityClass(r.item.quality, r.item.runeword)" class="stack-name">{{ r.item.name }}</span>
+                  <span class="qty">×{{ formatNumber(r.item.quantity ?? 1) }}</span>
+                </div>
+              </div>
+            </div>
+          </template>
+          <button
+            v-for="r in g.special ? [] : g.items"
+            :key="r.id"
+            class="item"
+            :class="{ sel: selected?.id === r.id }"
+            @click="selected = r"
+          >
+            <span :class="qualityClass(r.item.quality, r.item.runeword)">
+              {{ r.item.name }}
+              <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+            </span>
+            <span class="faint small">
+              {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+            </span>
+          </button>
+        </div>
+      </div>
+      <div v-if="!specialOnly" class="preview">
+        <ItemTooltip v-if="selected" :item="selected.item" />
+        <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  padding: 16px 18px;
+}
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.title {
+  flex: 1;
+}
+h2 {
+  font-size: 22px;
+  color: var(--gold);
+}
+.sub {
+  margin-top: 2px;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chip {
+  padding: 3px 9px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border-color: var(--border);
+}
+.chip.on {
+  border-color: var(--gold);
+  background: #3a2b1c;
+  color: var(--gold);
+}
+.chip.empty:not(.on) {
+  opacity: 0.55;
+}
+.chip .n {
+  color: var(--faint);
+  font-size: 11px;
+  margin-left: 2px;
+}
+.filter {
+  flex: 1;
+  min-width: 160px;
+}
+.files {
+  font-size: 12px;
+}
+.error {
+  color: #ffb3ab;
+  margin: 0;
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.body.full {
+  grid-template-columns: minmax(0, 1fr);
+}
+.list {
+  min-height: 0;
+  padding-right: 4px;
+}
+.group {
+  margin-bottom: 12px;
+}
+.group-title {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 4px 0 4px;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.item:hover {
+  background: var(--panel-3);
+}
+.item.sel {
+  border-color: var(--gold-dim);
+  background: #2a2118;
+}
+.small {
+  font-size: 12px;
+}
+.subgroup {
+  margin-bottom: 10px;
+}
+.subgroup-title {
+  font-family: Georgia, serif;
+  font-size: 13.5px;
+  color: var(--gold);
+  margin: 2px 0 5px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+}
+.stacks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 4px;
+}
+.stack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.stack-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.stack-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qty {
+  flex: none;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.preview {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100%;
+  overflow: auto;
+}
+</style>
