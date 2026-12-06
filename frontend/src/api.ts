@@ -1,0 +1,200 @@
+import { t } from './i18n'
+// Client de l'API du backend Java (relayée par Vite sur /api).
+
+export interface Status {
+  savesDir: string
+  savesDirExists: boolean
+  language: 'fr' | 'en'
+  gameRunning: boolean
+  characterCount: number
+  archivedCount: number
+  itemCount: number
+  scannedAt: number
+  /** change uniquement quand les fichiers de sauvegarde changent */
+  revision: string
+}
+
+export interface Settings {
+  savesDir: string
+  language: 'fr' | 'en'
+}
+
+export interface FolderInfo {
+  name: string
+  label: string
+  active: boolean
+  characterCount: number
+}
+
+export interface CharacterInfo {
+  id: string
+  name: string
+  folder: string
+  archived: boolean
+  classId: number
+  className: string
+  level: number
+  hardcore: boolean
+  dead: boolean
+  ladder: boolean
+  expansion: boolean
+  gameVersion: number
+  gameVersionLabel: string
+  saveVersion: number
+  lastModified: number
+  gold: number
+  stashGold: number
+  itemCount: number
+  files: string[]
+  error: string | null
+}
+
+export interface DescribedItem {
+  name: string
+  baseName: string
+  code: string
+  category: string
+  categoryLabel: string
+  quality: string
+  qualityLabel: string
+  tier: 'normal' | 'exceptional' | 'elite' | null
+  runeword: boolean
+  ethereal: boolean
+  identified: boolean
+  itemLevel: number
+  levelReq: number | null
+  defense: number | null
+  durability: number | null
+  maxDurability: number | null
+  quantity: number | null
+  sockets: number
+  properties: string[]
+  setBonuses: string[]
+  socketed: DescribedItem[]
+}
+
+export interface ItemRecord {
+  id: string
+  item: DescribedItem
+  ownerType: 'character' | 'stash'
+  ownerId: string
+  ownerName: string
+  ownerClass: string | null
+  folder: string
+  archived: boolean
+  location: string
+  locationLabel: string
+  x: number
+  y: number
+}
+
+export interface Facet {
+  key: string
+  label: string
+  count: number
+}
+
+export interface ItemPage {
+  total: number
+  page: number
+  size: number
+  items: ItemRecord[]
+  categories: Facet[]
+  qualities: Facet[]
+  owners: Facet[]
+}
+
+export interface StashInfo {
+  id: string
+  name: string
+  folder: string
+  archived: boolean
+  file: string
+  lastModified: number
+  tabCount: number
+  itemCount: number
+  error: string | null
+}
+
+export interface CharacterRef {
+  folder: string
+  name: string
+}
+
+export interface MoveResult {
+  name: string
+  from: string
+  to: string
+  files: string[]
+}
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, 'OFFLINE', t('offline'))
+  }
+  if (!res.ok) {
+    let code = 'ERROR'
+    let message = `Erreur ${res.status}`
+    try {
+      const data = await res.json()
+      code = data.code ?? code
+      message = data.message ?? message
+    } catch {
+      // réponse non JSON
+    }
+    throw new ApiError(res.status, code, message)
+  }
+  return (await res.json()) as T
+}
+
+const enc = encodeURIComponent
+
+export const api = {
+  status: () => request<Status>('GET', '/api/status'),
+  rescan: () => request<Status>('POST', '/api/rescan'),
+  settings: () => request<Settings>('GET', '/api/settings'),
+  saveSettings: (s: Partial<Settings>) => request<Settings>('PUT', '/api/settings', s),
+
+  folders: () => request<FolderInfo[]>('GET', '/api/folders'),
+  createFolder: (name: string) => request<FolderInfo[]>('POST', '/api/folders', { name }),
+  renameFolder: (name: string, newName: string, force = false) =>
+    request<FolderInfo[]>('PATCH', `/api/folders/${enc(name)}`, { newName, force }),
+  deleteFolder: (name: string) => request<FolderInfo[]>('DELETE', `/api/folders/${enc(name)}`),
+
+  characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
+  character: (folder: string, name: string) =>
+    request<{ character: CharacterInfo; items: ItemRecord[] }>(
+      'GET',
+      `/api/character?folder=${enc(folder)}&name=${enc(name)}`,
+    ),
+  move: (characters: CharacterRef[], target: string, opts: { createTarget?: boolean; force?: boolean } = {}) =>
+    request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
+
+  stashes: () => request<StashInfo[]>('GET', '/api/stashes'),
+  stash: (id: string) => request<ItemRecord[]>('GET', `/api/stash?id=${enc(id)}`),
+
+  items: (params: Record<string, string | number | boolean | undefined | null>) => {
+    const qs = Object.entries(params)
+      .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)
+      .map(([k, v]) => `${enc(k)}=${enc(String(v))}`)
+      .join('&')
+    return request<ItemPage>('GET', `/api/items?${qs}`)
+  },
+}

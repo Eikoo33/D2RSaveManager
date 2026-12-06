@@ -1,0 +1,130 @@
+package d2r.savemanager.config;
+
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import d2r.savemanager.gamedata.Language;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Réglages de l'application : dossier des sauvegardes et langue.
+ * Persistés dans ~/.d2r-save-manager/settings.json.
+ */
+@Component
+public class AppSettings {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AppSettings.class);
+    private static final String GAME_FOLDER = "Diablo II Resurrected";
+
+    private final Path file;
+    private final JsonMapper mapper = JsonMapper.builder().build();
+    private volatile Path savesDir;
+    private volatile Language language = Language.EN;
+
+    public AppSettings(@Value("${d2r.saves-dir:}") String configuredDir,
+                       @Value("${d2r.language:en}") String configuredLanguage,
+                       @Value("${d2r.settings-file:}") String settingsFile) {
+        this.file = settingsFile.isBlank()
+                ? Path.of(System.getProperty("user.home"), ".d2r-save-manager", "settings.json")
+                : Path.of(settingsFile);
+        this.language = Language.parse(configuredLanguage);
+        Language.setCurrent(language);
+        if (!configuredDir.isBlank()) {
+            this.savesDir = Path.of(configuredDir);
+        }
+        load(configuredDir.isBlank());
+        if (this.savesDir == null) {
+            this.savesDir = detectSavesDir();
+        }
+        LOG.info("Dossier des sauvegardes : {}", savesDir);
+    }
+
+    private void load(boolean useSavedDir) {
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        try {
+            Map<?, ?> map = mapper.readValue(file.toFile(), Map.class);
+            Object dir = map.get("savesDir");
+            if (useSavedDir && dir instanceof String s && !s.isBlank()) {
+                savesDir = Path.of(s);
+            }
+            Object lang = map.get("language");
+            if (lang instanceof String s) {
+                language = Language.parse(s);
+                Language.setCurrent(language);
+            }
+        } catch (RuntimeException e) {
+            LOG.warn("Réglages illisibles ({}) : {}", file, e.getMessage());
+        }
+    }
+
+    private void save() {
+        try {
+            Files.createDirectories(file.getParent());
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("savesDir", savesDir == null ? "" : savesDir.toString());
+            map.put("language", language.name().toLowerCase());
+            mapper.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), map);
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("Impossible d'enregistrer les réglages : {}", e.getMessage());
+        }
+    }
+
+    /** Cherche le dossier de sauvegarde du jeu (Windows natif ou WSL). */
+    static Path detectSavesDir() {
+        String userProfile = System.getenv("USERPROFILE");
+        if (userProfile != null) {
+            Path p = Path.of(userProfile, "Saved Games", GAME_FOLDER);
+            if (Files.isDirectory(p)) {
+                return p;
+            }
+        }
+        Path home = Path.of(System.getProperty("user.home"), "Saved Games", GAME_FOLDER);
+        if (Files.isDirectory(home)) {
+            return home;
+        }
+        Path wslUsers = Path.of("/mnt/c/Users");
+        if (Files.isDirectory(wslUsers)) {
+            try (DirectoryStream<Path> users = Files.newDirectoryStream(wslUsers)) {
+                for (Path user : users) {
+                    Path p = user.resolve("Saved Games").resolve(GAME_FOLDER);
+                    if (Files.isDirectory(p)) {
+                        return p;
+                    }
+                }
+            } catch (IOException | RuntimeException ignored) {
+                // pas de dossier détecté
+            }
+        }
+        return home;
+    }
+
+    public Path savesDir() {
+        return savesDir;
+    }
+
+    public Language language() {
+        return language;
+    }
+
+    public synchronized void update(String newDir, String newLanguage) {
+        if (newDir != null && !newDir.isBlank()) {
+            savesDir = Path.of(newDir.trim());
+        }
+        if (newLanguage != null && !newLanguage.isBlank()) {
+            language = Language.parse(newLanguage);
+            Language.setCurrent(language);
+        }
+        save();
+    }
+}

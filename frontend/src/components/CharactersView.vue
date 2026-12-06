@@ -1,0 +1,339 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { api, type CharacterInfo, type CharacterRef, type FolderInfo } from '../api'
+import { store, toastError } from '../store'
+import { formatDate, lang, locale, t } from '../i18n'
+import FolderSidebar from './FolderSidebar.vue'
+import CharacterDetail from './CharacterDetail.vue'
+import MoveMenu from './MoveMenu.vue'
+
+const folders = ref<FolderInfo[]>([])
+const characters = ref<CharacterInfo[]>([])
+const folder = ref('')
+const filter = ref('')
+const sort = ref<'name' | 'level' | 'class' | 'date'>('name')
+const selection = ref<Set<string>>(new Set())
+const opened = ref<CharacterInfo | null>(null)
+const loading = ref(true)
+
+async function load() {
+  try {
+    const [f, c] = await Promise.all([api.folders(), api.characters()])
+    folders.value = f
+    characters.value = c
+    if (!f.some((x) => x.name === folder.value)) folder.value = ''
+    // conserve la sélection et le panneau ouvert s'ils existent encore
+    const ids = new Set(c.map((x) => x.id))
+    selection.value = new Set([...selection.value].filter((id) => ids.has(id)))
+    if (opened.value) opened.value = c.find((x) => x.id === opened.value!.id) ?? null
+  } catch (e) {
+    toastError(e)
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(() => store.revision, load, { immediate: true })
+watch(folder, () => {
+  selection.value = new Set()
+  opened.value = null
+})
+
+// abréviation et teinte par classe : Amazone, Sorcière, Nécromancien, Paladin, Barbare, Druide, Assassin, Démoniste
+const CLASS_ABBR = {
+  en: ['Am', 'So', 'Ne', 'Pa', 'Ba', 'Dr', 'As', 'Wa'],
+  fr: ['Am', 'So', 'Né', 'Pa', 'Ba', 'Dr', 'As', 'Dé'],
+}
+const CLASS_COLOR = ['#c9a84a', '#6fa8ff', '#9bd17a', '#f0d77a', '#e07a4f', '#8fbf6a', '#c58ae6', '#e0574f']
+
+const norm = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase()
+
+const visible = computed(() => {
+  const f = norm(filter.value.trim())
+  const list = characters.value.filter(
+    (c) => c.folder === folder.value && (!f || norm(`${c.name} ${c.className}`).includes(f)),
+  )
+  const cmp: Record<string, (a: CharacterInfo, b: CharacterInfo) => number> = {
+    name: (a, b) => a.name.localeCompare(b.name, locale.value),
+    level: (a, b) => b.level - a.level || a.name.localeCompare(b.name, locale.value),
+    class: (a, b) => a.className.localeCompare(b.className, locale.value) || b.level - a.level,
+    date: (a, b) => b.lastModified - a.lastModified,
+  }
+  return list.sort(cmp[sort.value])
+})
+
+const currentFolder = computed(() => folders.value.find((f) => f.name === folder.value))
+const selectedRefs = computed<CharacterRef[]>(() =>
+  characters.value.filter((c) => selection.value.has(c.id)).map((c) => ({ folder: c.folder, name: c.name })),
+)
+
+function toggle(c: CharacterInfo, e?: MouseEvent) {
+  const s = new Set(selection.value)
+  if (e?.shiftKey && lastClicked && lastClicked !== c.id) {
+    const ids = visible.value.map((x) => x.id)
+    const [a, b] = [ids.indexOf(lastClicked), ids.indexOf(c.id)].sort((x, y) => x - y)
+    ids.slice(a, b + 1).forEach((id) => s.add(id))
+  } else if (s.has(c.id)) s.delete(c.id)
+  else s.add(c.id)
+  lastClicked = c.id
+  selection.value = s
+}
+let lastClicked: string | null = null
+
+function selectAll() {
+  selection.value =
+    selection.value.size === visible.value.length ? new Set() : new Set(visible.value.map((c) => c.id))
+}
+
+function onDragStart(c: CharacterInfo, e: DragEvent) {
+  const refs = selection.value.has(c.id) ? selectedRefs.value : [{ folder: c.folder, name: c.name }]
+  e.dataTransfer?.setData('application/x-d2r-characters', JSON.stringify(refs))
+  e.dataTransfer?.setData('text/plain', refs.map((r) => r.name).join(', '))
+  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+}
+
+function onMoved() {
+  selection.value = new Set()
+}
+</script>
+
+<template>
+  <div class="layout">
+    <FolderSidebar :folders="folders" :selected="folder" @select="folder = $event" />
+
+    <main class="main">
+      <div class="toolbar">
+        <h2>{{ currentFolder?.label ?? t('chars.title') }}</h2>
+        <span v-if="currentFolder && !currentFolder.active" class="badge archived" :title="t('chars.invisibleHint')">
+          {{ t('chars.invisible') }}
+        </span>
+        <div class="spacer" />
+        <input v-model="filter" type="search" :placeholder="t('chars.filter')" />
+        <select v-model="sort" :title="t('chars.sort')">
+          <option value="name">{{ t('sort.name') }}</option>
+          <option value="level">{{ t('sort.level') }}</option>
+          <option value="class">{{ t('sort.class') }}</option>
+          <option value="date">{{ t('sort.date') }}</option>
+        </select>
+      </div>
+
+      <div class="selection-bar" :class="{ show: selection.size > 0 }">
+        <button class="ghost small" @click="selectAll">
+          {{ selection.size === visible.length ? t('chars.unselectAll') : t('chars.selectAll') }}
+        </button>
+        <span>{{ t('chars.selected', { n: selection.size }) }}</span>
+        <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
+      </div>
+
+      <div class="grid-wrap scroll">
+        <div v-if="loading" class="empty">{{ t('loading') }}</div>
+        <div v-else-if="visible.length === 0" class="empty">
+          {{ filter ? t('chars.noMatch') : t('chars.empty') }}
+          <div v-if="!filter && currentFolder && !currentFolder.active" class="faint">
+            {{ t('chars.dropHint') }}
+          </div>
+        </div>
+        <div class="grid">
+          <article
+            v-for="c in visible"
+            :key="c.id"
+            class="card"
+            :class="{ selected: selection.has(c.id), open: opened?.id === c.id }"
+            draggable="true"
+            @dragstart="onDragStart(c, $event)"
+            @click="opened = c"
+          >
+            <label class="check" @click.stop>
+              <input type="checkbox" :checked="selection.has(c.id)" @click="toggle(c, $event)" />
+            </label>
+            <div class="avatar" aria-hidden="true" :style="{ color: CLASS_COLOR[c.classId] }">
+              {{ CLASS_ABBR[lang][c.classId] ?? '?' }}
+            </div>
+            <div class="info">
+              <div class="name">{{ c.name }}</div>
+              <div class="muted">{{ c.className }} · {{ t('chars.level', { n: c.level }) }}</div>
+              <div class="tags">
+                <span v-if="c.hardcore" class="badge hc">HC</span>
+                <span v-if="c.hardcore && c.dead" class="badge dead">{{ t('dead') }}</span>
+                <span v-if="c.ladder" class="badge">Ladder</span>
+                <span v-if="c.gameVersion === 3" class="badge" title="Reign of the Warlock">RotW</span>
+                <span v-if="c.error" class="badge warn" :title="c.error">{{ t('partial') }}</span>
+                <span class="badge">{{ t('chars.items', { n: c.itemCount }) }}</span>
+              </div>
+              <div class="date faint">{{ formatDate(c.lastModified) }}</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <Transition name="slide">
+      <aside v-if="opened" class="drawer">
+        <CharacterDetail :character="opened" :folders="folders" @close="opened = null" />
+      </aside>
+    </Transition>
+  </div>
+</template>
+
+<style scoped>
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 8px;
+  flex-wrap: wrap;
+}
+.toolbar h2 {
+  font-size: 20px;
+}
+.spacer {
+  flex: 1;
+}
+.selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 18px;
+  padding: 0 12px;
+  max-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #2a2118;
+  border: 1px solid transparent;
+  transition:
+    max-height 0.18s,
+    padding 0.18s,
+    border-color 0.18s;
+}
+.selection-bar.show {
+  max-height: 60px;
+  padding: 8px 12px;
+  border-color: var(--gold-dim);
+}
+.grid-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 18px 24px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+.card {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.12s,
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.card.selected {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #2c2218, #1d1712);
+}
+.card.open {
+  box-shadow: 0 0 0 1px var(--gold-dim) inset;
+}
+.check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0.35;
+  transition: opacity 0.12s;
+}
+.card:hover .check,
+.card.selected .check {
+  opacity: 1;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  border-radius: 8px;
+  background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
+  border: 1px solid var(--border-strong);
+}
+.info {
+  min-width: 0;
+  flex: 1;
+}
+.name {
+  font-family: Georgia, serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--gold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 18px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.date {
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+.drawer {
+  width: min(720px, 55vw);
+  border-left: 1px solid var(--border);
+  background: rgba(20, 17, 13, 0.97);
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.slide-enter-active,
+.slide-leave-active {
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
+}
+.slide-enter-from,
+.slide-leave-to {
+  transform: translateX(30px);
+  opacity: 0;
+}
+</style>

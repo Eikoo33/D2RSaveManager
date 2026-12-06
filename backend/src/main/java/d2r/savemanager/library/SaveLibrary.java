@@ -1,0 +1,620 @@
+package d2r.savemanager.library;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import d2r.savemanager.config.AppSettings;
+import d2r.savemanager.describe.DescribedItem;
+import d2r.savemanager.describe.ItemDescriber;
+import d2r.savemanager.gamedata.GameData;
+import d2r.savemanager.gamedata.Language;
+import d2r.savemanager.library.Models.CharacterDetail;
+import d2r.savemanager.library.Models.CharacterInfo;
+import d2r.savemanager.library.Models.Facet;
+import d2r.savemanager.library.Models.FolderInfo;
+import d2r.savemanager.library.Models.ItemPage;
+import d2r.savemanager.library.Models.ItemRecord;
+import d2r.savemanager.library.Models.StashInfo;
+import d2r.savemanager.parser.D2iParser;
+import d2r.savemanager.parser.D2sParser;
+import d2r.savemanager.parser.ParsedCharacter;
+import d2r.savemanager.parser.ParsedItem;
+
+/**
+ * Inventaire des sauvegardes : personnages actifs (racine), archives (sous-dossiers),
+ * coffres partagés et index de tous les objets. Les fichiers ne sont relus que s'ils ont changé.
+ */
+@Service
+public class SaveLibrary {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SaveLibrary.class);
+    private static final long MAX_AGE_MS = 4000;
+
+    private static final String[] CLASS_KEYS = {
+            "Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin", "Warlock"};
+
+    private static final String[][] BODY_LOCATIONS = {
+            {"", ""}, {"Tête", "Head"}, {"Cou", "Neck"}, {"Torse", "Torso"}, {"Main droite", "Right hand"},
+            {"Main gauche", "Left hand"}, {"Anneau droit", "Right ring"}, {"Anneau gauche", "Left ring"},
+            {"Ceinture", "Belt"}, {"Pieds", "Feet"}, {"Mains", "Gloves"},
+            {"Main droite (arme secondaire)", "Right hand (swap)"}, {"Main gauche (arme secondaire)", "Left hand (swap)"}};
+
+    private record CacheEntry(long modified, long size, Object value) {
+    }
+
+    private record IndexedItem(ItemRecord record, String searchText) {
+    }
+
+    private record Snapshot(long scannedAt, long fingerprint, Path root, Language language, boolean rootExists,
+                            List<FolderInfo> folders, List<CharacterInfo> characters, List<StashInfo> stashes,
+                            Map<String, List<ItemRecord>> itemsByOwner, List<IndexedItem> items) {
+    }
+
+    private final AppSettings settings;
+    private final GameData data;
+    private final D2sParser d2sParser;
+    private final D2iParser d2iParser;
+    private final ItemDescriber describer;
+    private final Map<Path, CacheEntry> cache = new ConcurrentHashMap<>();
+    private volatile Snapshot snapshot;
+
+    public SaveLibrary(AppSettings settings, GameData data, D2sParser d2sParser, D2iParser d2iParser,
+                       ItemDescriber describer) {
+        this.settings = settings;
+        this.data = data;
+        this.d2sParser = d2sParser;
+        this.d2iParser = d2iParser;
+        this.describer = describer;
+    }
+
+    // ------------------------------------------------------------------ instantané
+
+    private Snapshot current() {
+        Snapshot s = snapshot;
+        long now = System.currentTimeMillis();
+        if (s != null && now - s.scannedAt() < MAX_AGE_MS && s.root().equals(settings.savesDir())
+                && s.language() == settings.language()) {
+            return s;
+        }
+        synchronized (this) {
+            s = snapshot;
+            if (s != null && System.currentTimeMillis() - s.scannedAt() < MAX_AGE_MS
+                    && s.root().equals(settings.savesDir()) && s.language() == settings.language()) {
+                return s;
+            }
+            s = scan(settings.savesDir(), settings.language());
+            snapshot = s;
+            return s;
+        }
+    }
+
+    /** Force une relecture au prochain accès. */
+    public void invalidate() {
+        snapshot = null;
+    }
+
+    public long scannedAt() {
+        return current().scannedAt();
+    }
+
+    /** Empreinte du contenu : ne change que si des sauvegardes ont été ajoutées, modifiées ou déplacées. */
+    public long fingerprint() {
+        return current().fingerprint();
+    }
+
+    private Snapshot scan(Path root, Language lang) {
+        long start = System.currentTimeMillis();
+        List<FolderInfo> folders = new ArrayList<>();
+        List<CharacterInfo> characters = new ArrayList<>();
+        List<StashInfo> stashes = new ArrayList<>();
+        Map<String, List<ItemRecord>> byOwner = new LinkedHashMap<>();
+        List<IndexedItem> items = new ArrayList<>();
+        boolean exists = Files.isDirectory(root);
+        if (!exists) {
+            return new Snapshot(start, 0, root, lang, false, folders, characters, stashes, byOwner, items);
+        }
+
+        List<Path> dirs = new ArrayList<>();
+        dirs.add(root);
+        try (Stream<Path> sub = Files.list(root)) {
+            sub.filter(SaveFiles::isArchiveFolder)
+                    .sorted(Comparator.comparing(p -> p.getFileName().toString().toLowerCase(Locale.ROOT)))
+                    .forEach(dirs::add);
+        } catch (IOException e) {
+            LOG.warn("Lecture impossible de {} : {}", root, e.getMessage());
+        }
+
+        long fingerprint = root.hashCode() * 31L + lang.ordinal();
+        for (Path dir : dirs) {
+            String folder = dir.equals(root) ? "" : dir.getFileName().toString();
+            List<Path> files;
+            try (Stream<Path> list = Files.list(dir)) {
+                files = list.filter(Files::isRegularFile).sorted().toList();
+            } catch (IOException e) {
+                LOG.warn("Lecture impossible de {} : {}", dir, e.getMessage());
+                continue;
+            }
+            int count = 0;
+            for (Path file : files) {
+                String ext = SaveFiles.extension(file).toLowerCase(Locale.ROOT);
+                if (ext.equals("d2s") || ext.equals("d2i")) {
+                    fingerprint = fingerprint * 31 + fileStamp(file);
+                }
+                if (ext.equals("d2s")) {
+                    count++;
+                    scanCharacter(file, folder, files, lang, characters, byOwner, items);
+                } else if (ext.equals("d2i")) {
+                    scanStash(file, folder, lang, stashes, byOwner, items);
+                }
+            }
+            folders.add(new FolderInfo(folder, folder.isEmpty()
+                    ? (lang == Language.FR ? "Personnages actifs" : "Active characters") : folder,
+                    folder.isEmpty(), count));
+        }
+        cache.keySet().removeIf(p -> !Files.exists(p));
+        long end = System.currentTimeMillis();
+        LOG.debug("Analyse de {} en {} ms : {} personnages, {} objets", root, end - start, characters.size(),
+                items.size());
+        return new Snapshot(end, fingerprint, root, lang, true, folders, characters, stashes, byOwner, items);
+    }
+
+    private static long fileStamp(Path file) {
+        try {
+            return file.hashCode() * 31L + Files.getLastModifiedTime(file).toMillis() * 17 + Files.size(file);
+        } catch (IOException e) {
+            return file.hashCode();
+        }
+    }
+
+    private Object cached(Path file, Function<byte[], Object> parser) {
+        try {
+            long modified = Files.getLastModifiedTime(file).toMillis();
+            long size = Files.size(file);
+            CacheEntry entry = cache.get(file);
+            if (entry != null && entry.modified() == modified && entry.size() == size) {
+                return entry.value();
+            }
+            Object value;
+            try {
+                value = parser.apply(Files.readAllBytes(file));
+            } catch (RuntimeException e) {
+                value = e;
+            }
+            cache.put(file, new CacheEntry(modified, size, value));
+            return value;
+        } catch (IOException e) {
+            return e;
+        }
+    }
+
+    private void scanCharacter(Path file, String folder, List<Path> folderFiles, Language lang,
+                               List<CharacterInfo> characters, Map<String, List<ItemRecord>> byOwner,
+                               List<IndexedItem> index) {
+        String name = SaveFiles.baseName(file);
+        String id = folder + "/" + name;
+        List<String> files = folderFiles.stream()
+                .filter(p -> SaveFiles.baseName(p).equalsIgnoreCase(name))
+                .map(p -> p.getFileName().toString())
+                .filter(n -> !n.toLowerCase(Locale.ROOT).endsWith(".fltr"))
+                .toList();
+        long modified = 0;
+        try {
+            modified = Files.getLastModifiedTime(file).toMillis();
+        } catch (IOException ignored) {
+            // date inconnue
+        }
+        Object parsed = cached(file, d2sParser::parse);
+        if (!(parsed instanceof ParsedCharacter c)) {
+            String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
+            characters.add(new CharacterInfo(id, name, folder, !folder.isEmpty(), -1, "?", 0, false, false, false,
+                    false, 0, "", 0, modified, 0, 0, 0, files, error));
+            return;
+        }
+        String className = c.classId >= 0 && c.classId < CLASS_KEYS.length
+                ? data.strings().get(CLASS_KEYS[c.classId], lang) : "?";
+        List<ItemRecord> records = new ArrayList<>();
+        int counter = 0;
+        for (ParsedItem item : c.items) {
+            records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
+                    characterLocation(item, lang), lang));
+        }
+        for (ParsedItem item : c.mercItems) {
+            records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
+                    new String[] {"mercenary", lang == Language.FR ? "Mercenaire" : "Mercenary"}, lang));
+        }
+        for (ParsedItem item : c.corpseItems) {
+            records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
+                    new String[] {"corpse", lang == Language.FR ? "Cadavre" : "Corpse"}, lang));
+        }
+        for (ParsedItem item : c.golemItems) {
+            records.add(record(id + "#" + counter++, item, "character", id, name, className, folder, c.level,
+                    new String[] {"golem", lang == Language.FR ? "Golem de fer" : "Iron golem"}, lang));
+        }
+        addRecords(id, records, byOwner, index);
+        characters.add(new CharacterInfo(id, name, folder, !folder.isEmpty(), c.classId, className, c.level,
+                c.hardcore, c.dead, c.ladder, c.expansion, c.gameVersion, gameVersionLabel(c.gameVersion, lang),
+                c.version, modified, c.gold, c.stashGold, records.size(), files, c.itemError));
+    }
+
+    private void scanStash(Path file, String folder, Language lang, List<StashInfo> stashes,
+                           Map<String, List<ItemRecord>> byOwner, List<IndexedItem> index) {
+        String fileName = file.getFileName().toString();
+        String id = folder + "/" + fileName;
+        String name = stashName(fileName, lang);
+        long modified = 0;
+        try {
+            modified = Files.getLastModifiedTime(file).toMillis();
+        } catch (IOException ignored) {
+            // date inconnue
+        }
+        Object parsed = cached(file, d2iParser::parse);
+        if (!(parsed instanceof List<?> tabs)) {
+            String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
+            stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error));
+            return;
+        }
+        List<ItemRecord> records = new ArrayList<>();
+        String error = null;
+        int counter = 0;
+        for (Object o : tabs) {
+            D2iParser.StashTab tab = (D2iParser.StashTab) o;
+            String tabLabel = (lang == Language.FR ? "Onglet " : "Tab ") + (tab.index() + 1);
+            for (ParsedItem item : tab.items()) {
+                records.add(record(id + "#" + counter++, item, "stash", id, name, null, folder, 99,
+                        new String[] {"stash-tab-" + (tab.index() + 1), tabLabel}, lang));
+            }
+            if (tab.error() != null) {
+                error = tab.error();
+            }
+        }
+        addRecords(id, records, byOwner, index);
+        stashes.add(new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, tabs.size(),
+                records.size(), error));
+    }
+
+    private void addRecords(String ownerId, List<ItemRecord> records, Map<String, List<ItemRecord>> byOwner,
+                            List<IndexedItem> index) {
+        byOwner.put(ownerId, records);
+        for (ItemRecord r : records) {
+            index.add(new IndexedItem(r, searchText(r)));
+        }
+    }
+
+    private ItemRecord record(String id, ParsedItem item, String ownerType, String ownerId, String ownerName,
+                              String ownerClass, String folder, int level, String[] location, Language lang) {
+        DescribedItem d = describer.describe(item, lang, Math.max(1, level));
+        return new ItemRecord(id, d, ownerType, ownerId, ownerName, ownerClass, folder, !folder.isEmpty(),
+                location[0], location[1], item.x, item.y);
+    }
+
+    private static String[] characterLocation(ParsedItem item, Language lang) {
+        boolean fr = lang == Language.FR;
+        switch (item.mode) {
+            case 1 -> {
+                int loc = item.bodyLocation;
+                String label = loc > 0 && loc < BODY_LOCATIONS.length ? BODY_LOCATIONS[loc][fr ? 0 : 1] : "?";
+                return new String[] {"equipped", (fr ? "Équipé — " : "Equipped — ") + label};
+            }
+            case 2 -> {
+                return new String[] {"belt", fr ? "Ceinture (potions)" : "Belt"};
+            }
+            case 4 -> {
+                return new String[] {"cursor", fr ? "Curseur" : "Cursor"};
+            }
+            default -> {
+                return switch (item.storePage) {
+                    case 0 -> new String[] {"inventory", fr ? "Inventaire" : "Inventory"};
+                    case 3 -> new String[] {"cube", fr ? "Cube horadrique" : "Horadric Cube"};
+                    case 4 -> new String[] {"stash", fr ? "Coffre personnel" : "Personal stash"};
+                    default -> new String[] {"other", fr ? "Autre" : "Other"};
+                };
+            }
+        }
+    }
+
+    private static String gameVersionLabel(int version, Language lang) {
+        return switch (version) {
+            case 1 -> lang == Language.FR ? "Classique" : "Classic";
+            case 2 -> "Lord of Destruction";
+            case 3 -> "Reign of the Warlock";
+            default -> "";
+        };
+    }
+
+    private static String stashName(String fileName, Language lang) {
+        String lower = fileName.toLowerCase(Locale.ROOT);
+        boolean fr = lang == Language.FR;
+        String mode = lower.contains("hardcore") ? "HC" : "SC";
+        String base = (fr ? "Coffre partagé " : "Shared stash ") + mode;
+        if (!lower.startsWith("modern")) {
+            base += fr ? " (ancien format)" : " (legacy)";
+        }
+        return base;
+    }
+
+    // ------------------------------------------------------------------ requêtes
+
+    public boolean rootExists() {
+        return current().rootExists();
+    }
+
+    public List<FolderInfo> folders() {
+        return current().folders();
+    }
+
+    public List<CharacterInfo> characters() {
+        return current().characters();
+    }
+
+    public List<StashInfo> stashes() {
+        return current().stashes();
+    }
+
+    public int itemCount() {
+        return current().items().size();
+    }
+
+    public CharacterDetail character(String folder, String name) {
+        Snapshot s = current();
+        String id = (folder == null ? "" : folder) + "/" + name;
+        CharacterInfo info = s.characters().stream()
+                .filter(c -> c.id().equalsIgnoreCase(id))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException(Language.tr("Character not found: ", "Personnage introuvable : ") + name));
+        return new CharacterDetail(info, s.itemsByOwner().getOrDefault(info.id(), List.of()));
+    }
+
+    public List<ItemRecord> ownerItems(String ownerId) {
+        return current().itemsByOwner().getOrDefault(ownerId, List.of());
+    }
+
+    public record ItemQuery(String q, String category, String quality, String scope, String owner,
+                            Boolean ethereal, Integer minSockets, String sort, int page, int size) {
+    }
+
+    public ItemPage searchItems(ItemQuery query) {
+        Snapshot s = current();
+        Language lang = s.language();
+        List<List<String>> tokens = parseQuery(query.q());
+
+        List<IndexedItem> base = new ArrayList<>();
+        for (IndexedItem it : s.items()) {
+            ItemRecord r = it.record();
+            if ("active".equals(query.scope()) && r.archived()) {
+                continue;
+            }
+            if ("archived".equals(query.scope()) && !r.archived()) {
+                continue;
+            }
+            if (query.owner() != null && !query.owner().isBlank() && !r.ownerId().equals(query.owner())) {
+                continue;
+            }
+            if (Boolean.TRUE.equals(query.ethereal()) && !r.item().ethereal()) {
+                continue;
+            }
+            if (query.minSockets() != null && r.item().sockets() < query.minSockets()) {
+                continue;
+            }
+            if (!matches(it.searchText(), tokens)) {
+                continue;
+            }
+            base.add(it);
+        }
+
+        // facettes calculées avant les filtres catégorie / qualité
+        Map<String, Facet> categories = new LinkedHashMap<>();
+        Map<String, Facet> qualities = new LinkedHashMap<>();
+        Map<String, Facet> owners = new LinkedHashMap<>();
+        List<ItemRecord> result = new ArrayList<>();
+        for (IndexedItem it : base) {
+            ItemRecord r = it.record();
+            String quality = qualityFacetKey(r);
+            boolean catOk = isBlank(query.category()) || query.category().equals(r.item().category());
+            boolean qualOk = isBlank(query.quality()) || query.quality().equals(quality);
+            if (qualOk) {
+                increment(categories, r.item().category(), r.item().categoryLabel());
+            }
+            if (catOk) {
+                increment(qualities, quality, r.item().qualityLabel());
+            }
+            if (catOk && qualOk) {
+                result.add(r);
+                increment(owners, r.ownerId(), r.ownerName() + (r.archived() ? " (" + r.folder() + ")" : ""));
+            }
+        }
+
+        result.sort(comparator(query.sort()));
+        int size = Math.max(1, Math.min(query.size() <= 0 ? 100 : query.size(), 1000));
+        int page = Math.max(0, query.page());
+        int from = Math.min(result.size(), page * size);
+        int to = Math.min(result.size(), from + size);
+        return new ItemPage(result.size(), page, size, List.copyOf(result.subList(from, to)),
+                sortedFacets(categories, GameData.CATEGORIES.keySet().stream().toList()),
+                sortedFacets(qualities, List.of("unique", "set", "runeword", "rare", "crafted", "magic", "tempered",
+                        "superior", "normal", "inferior")),
+                owners.values().stream().sorted(Comparator.comparingInt(Facet::count).reversed()).toList());
+    }
+
+    private static String qualityFacetKey(ItemRecord r) {
+        return r.item().runeword() ? "runeword" : r.item().quality();
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    private static void increment(Map<String, Facet> map, String key, String label) {
+        map.merge(key, new Facet(key, label, 1), (a, b) -> new Facet(a.key(), a.label(), a.count() + 1));
+    }
+
+    private static List<Facet> sortedFacets(Map<String, Facet> map, List<String> order) {
+        List<Facet> list = new ArrayList<>(map.values());
+        list.sort(Comparator.comparingInt(f -> {
+            int i = order.indexOf(f.key());
+            return i < 0 ? Integer.MAX_VALUE : i;
+        }));
+        return list;
+    }
+
+    private static Comparator<ItemRecord> comparator(String sort) {
+        Comparator<ItemRecord> byName = Comparator.comparing(r -> normalize(r.item().name()));
+        if ("owner".equals(sort)) {
+            return Comparator.<ItemRecord, String>comparing(r -> normalize(r.ownerName())).thenComparing(byName);
+        }
+        if ("quality".equals(sort)) {
+            List<String> order = List.of("unique", "set", "runeword", "rare", "crafted", "magic", "tempered",
+                    "superior", "normal", "inferior");
+            return Comparator.<ItemRecord>comparingInt(r -> {
+                int i = order.indexOf(qualityFacetKey(r));
+                return i < 0 ? 99 : i;
+            }).thenComparing(byName);
+        }
+        if ("level".equals(sort)) {
+            return Comparator.<ItemRecord>comparingInt(r -> r.item().levelReq() == null ? 0 : r.item().levelReq())
+                    .reversed().thenComparing(byName);
+        }
+        return byName;
+    }
+
+    // ------------------------------------------------------------------ recherche texte
+
+    /** Texte normalisé (minuscules, sans accents) pour la recherche. */
+    static String normalize(String s) {
+        if (s == null) {
+            return "";
+        }
+        String n = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        return n.toLowerCase(Locale.ROOT).replace('’', '\'').replace(' ', ' ');
+    }
+
+    /** Texte réduit à des mots séparés par une espace (ponctuation retirée), entouré d'espaces. */
+    static String words(String s) {
+        return " " + normalize(s).replaceAll("[^\\p{L}\\p{N}]+", " ").trim() + " ";
+    }
+
+    private static String searchText(ItemRecord r) {
+        StringBuilder sb = new StringBuilder();
+        appendItem(sb, r.item());
+        sb.append('\n').append(r.ownerName()).append('\n').append(r.locationLabel());
+        if (r.ownerClass() != null) {
+            sb.append('\n').append(r.ownerClass());
+        }
+        if (r.archived()) {
+            sb.append('\n').append(r.folder());
+        }
+        return words(sb.toString());
+    }
+
+    private static void appendItem(StringBuilder sb, DescribedItem d) {
+        sb.append(d.name()).append('\n').append(d.baseName()).append('\n').append(d.code()).append('\n')
+                .append(d.categoryLabel()).append('\n').append(d.qualityLabel()).append('\n');
+        if (d.ethereal()) {
+            sb.append("ethere ethereal\n");
+        }
+        if (d.sockets() > 0) {
+            sb.append("serti socketed ").append(d.sockets()).append(" sockets\n");
+        }
+        d.properties().forEach(p -> sb.append(p).append('\n'));
+        d.setBonuses().forEach(p -> sb.append(p).append('\n'));
+        d.socketed().forEach(child -> appendItem(sb, child));
+    }
+
+    /**
+     * Requête : mots séparés par des espaces (tous requis), "expressions exactes" entre guillemets,
+     * alternatives avec |, exclusion avec -mot. Chaque mot est cherché en début de mot.
+     */
+    static List<List<String>> parseQuery(String q) {
+        List<List<String>> result = new ArrayList<>();
+        if (q == null || q.isBlank()) {
+            return result;
+        }
+        String norm = normalize(q);
+        List<String> terms = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        boolean quoted = false;
+        for (char ch : norm.toCharArray()) {
+            if (ch == '"') {
+                quoted = !quoted;
+                if (!quoted && !cur.isEmpty()) {
+                    terms.add(cur.toString());
+                    cur.setLength(0);
+                }
+            } else if (Character.isWhitespace(ch) && !quoted) {
+                if (!cur.isEmpty()) {
+                    terms.add(cur.toString());
+                    cur.setLength(0);
+                }
+            } else {
+                cur.append(ch);
+            }
+        }
+        if (!cur.isEmpty()) {
+            terms.add(cur.toString());
+        }
+        for (String t : terms) {
+            List<String> alternatives = new ArrayList<>();
+            for (String alt : t.split("\\|")) {
+                String a = alt.trim();
+                boolean negative = a.startsWith("-") && a.length() > 1;
+                // recherche en début de mot : " ber" trouve « Ber » mais pas « béryl »
+                String w = words(negative ? a.substring(1) : a).stripTrailing();
+                if (!w.isBlank()) {
+                    alternatives.add(negative ? "-" + w : w);
+                }
+            }
+            if (!alternatives.isEmpty()) {
+                result.add(alternatives);
+            }
+        }
+        return result;
+    }
+
+    static boolean matchesForTest(String text, List<List<String>> tokens) {
+        return matches(text, tokens);
+    }
+
+    private static boolean matches(String text, List<List<String>> tokens) {
+        for (List<String> alternatives : tokens) {
+            boolean any = false;
+            for (String alt : alternatives) {
+                if (alt.startsWith("-") && alt.length() > 1) {
+                    if (!text.contains(alt.substring(1))) {
+                        any = true;
+                        break;
+                    }
+                } else if (text.contains(alt)) {
+                    any = true;
+                    break;
+                }
+            }
+            if (!any) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public Map<String, Integer> archiveCounts() {
+        Map<String, Integer> counts = new HashMap<>();
+        for (CharacterInfo c : characters()) {
+            counts.merge(c.folder(), 1, Integer::sum);
+        }
+        return counts;
+    }
+}

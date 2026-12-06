@@ -1,0 +1,206 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { api } from './api'
+import { changed, refreshStatus, store, toast, toastError } from './store'
+import { formatNumber, lang, t } from './i18n'
+import CharactersView from './components/CharactersView.vue'
+import ItemsView from './components/ItemsView.vue'
+import SettingsDialog from './components/SettingsDialog.vue'
+import DialogHost from './components/DialogHost.vue'
+
+const tab = ref<'characters' | 'items'>((localStorage.getItem('tab') as 'characters' | 'items') ?? 'characters')
+const showSettings = ref(false)
+const refreshing = ref(false)
+let poll: number | undefined
+let lastRevision = ''
+
+function setTab(t: 'characters' | 'items') {
+  tab.value = t
+  localStorage.setItem('tab', t)
+}
+
+async function rescan() {
+  refreshing.value = true
+  try {
+    await api.rescan()
+    changed()
+    toast(t('rescan.done'), 'info', 2000)
+  } catch (e) {
+    toastError(e)
+  } finally {
+    refreshing.value = false
+  }
+}
+
+async function tick() {
+  await refreshStatus()
+  // le jeu (ou un autre outil) a modifié les sauvegardes : on recharge les vues
+  const s = store.status
+  if (s && lastRevision && s.revision !== lastRevision) store.revision++
+  if (s) lastRevision = s.revision
+}
+
+watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
+
+onMounted(() => {
+  void tick()
+  poll = window.setInterval(tick, 10000)
+})
+onUnmounted(() => clearInterval(poll))
+</script>
+
+<template>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <path d="M16 3 L27 8.5 V17 C27 23.5 21.5 27.5 16 29.5 C10.5 27.5 5 23.5 5 17 V8.5 Z" fill="none" stroke="#d4ad62" stroke-width="2" />
+          <path d="M16 10 V22 M11 15 H21" stroke="#d9534a" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+        <h1>D2R Save Manager</h1>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" :class="{ on: tab === 'characters' }" @click="setTab('characters')">{{ t('tab.characters') }}</button>
+        <button role="tab" :class="{ on: tab === 'items' }" @click="setTab('items')">{{ t('tab.items') }}</button>
+      </nav>
+      <div class="spacer" />
+      <div v-if="store.status" class="stats muted">
+        {{
+          t('stats', {
+            active: store.status.characterCount,
+            archived: store.status.archivedCount,
+            items: formatNumber(store.status.itemCount),
+          })
+        }}
+      </div>
+      <span v-if="store.status?.gameRunning" class="badge warn" :title="t('game.runningHint')">
+        {{ t('game.running') }}
+      </span>
+      <button class="ghost" :disabled="refreshing" :title="t('rescan')" @click="rescan">⟳</button>
+      <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
+    </header>
+
+    <div v-if="store.offline" class="banner error" v-html="t('banner.offline')" />
+    <div v-else-if="store.status && !store.status.savesDirExists" class="banner warn">
+      {{ t('banner.noSaves') }} <code>{{ store.status.savesDir }}</code>
+      <button class="small" @click="showSettings = true">{{ t('change') }}</button>
+    </div>
+
+    <div class="content">
+      <KeepAlive>
+        <CharactersView v-if="tab === 'characters'" />
+        <ItemsView v-else />
+      </KeepAlive>
+    </div>
+
+    <SettingsDialog v-if="showSettings" @close="showSettings = false" />
+    <DialogHost />
+
+    <div class="toasts" aria-live="polite">
+      <TransitionGroup name="toast">
+        <div v-for="t in store.toasts" :key="t.id" class="toast" :class="t.kind">{{ t.text }}</div>
+      </TransitionGroup>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #1c1612, #14110d);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand h1 {
+  font-size: 19px;
+  color: var(--gold);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+}
+.tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 14px;
+  color: var(--muted);
+}
+.tabs button.on {
+  color: var(--gold);
+  border-color: var(--border-strong);
+  background: var(--panel-3);
+}
+.spacer {
+  flex: 1;
+}
+.stats {
+  font-size: 12.5px;
+}
+.content {
+  flex: 1;
+  min-height: 0;
+}
+.banner {
+  padding: 8px 18px;
+  font-size: 13px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.banner.error {
+  background: #3a1714;
+  color: #ffb3ab;
+}
+.banner.warn {
+  background: #33280f;
+  color: #ffd98a;
+}
+.toasts {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+  max-width: 440px;
+}
+.toast {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #22301f;
+  border: 1px solid #3f6b37;
+  box-shadow: var(--shadow);
+}
+.toast.error {
+  background: #3a1714;
+  border-color: #7a2e28;
+  color: #ffd5d0;
+}
+.toast.info {
+  background: var(--panel-3);
+  border-color: var(--border-strong);
+}
+.toast-enter-active,
+.toast-leave-active {
+  transition: all 0.2s;
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+</style>

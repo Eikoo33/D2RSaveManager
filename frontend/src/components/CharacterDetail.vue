@@ -1,0 +1,224 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { api, type CharacterInfo, type FolderInfo, type ItemRecord } from '../api'
+import { qualityClass, toastError } from '../store'
+import { formatDate, formatNumber, t } from '../i18n'
+import { moveCharacters } from '../dialogs'
+import ItemTooltip from './ItemTooltip.vue'
+import MoveMenu from './MoveMenu.vue'
+
+const props = defineProps<{ character: CharacterInfo; folders: FolderInfo[] }>()
+const emit = defineEmits<{ close: [] }>()
+
+const items = ref<ItemRecord[]>([])
+const loading = ref(false)
+const selected = ref<ItemRecord | null>(null)
+const filter = ref('')
+
+async function load() {
+  loading.value = true
+  try {
+    const res = await api.character(props.character.folder, props.character.name)
+    items.value = res.items
+    selected.value = null
+  } catch (e) {
+    toastError(e)
+  } finally {
+    loading.value = false
+  }
+}
+
+// le parent remplace l'objet personnage à chaque rechargement (ou ferme le panneau s'il a été déplacé)
+watch(() => props.character, load, { immediate: true })
+
+const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
+const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
+
+const norm = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase()
+
+const groups = computed(() => {
+  const f = norm(filter.value.trim())
+  const map = new Map<string, ItemRecord[]>()
+  for (const r of items.value) {
+    if (f) {
+      const text = norm([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
+      if (!f.split(/\s+/).every((t) => text.includes(t))) continue
+    }
+    const list = map.get(r.location) ?? []
+    list.push(r)
+    map.set(r.location, list)
+  }
+  return ORDER.filter((k) => map.has(k)).map((k) => ({ key: k, label: groupLabel(k), items: map.get(k)! }))
+})
+
+const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
+
+async function restore() {
+  if (await moveCharacters(refs.value, '')) emit('close')
+}
+</script>
+
+<template>
+  <section class="detail">
+    <header>
+      <div class="title">
+        <h2>{{ character.name }}</h2>
+        <div class="sub muted">
+          {{ t('detail.levelLine', { cls: character.className, n: character.level }) }}
+          <span v-if="character.gameVersionLabel"> · {{ character.gameVersionLabel }}</span>
+        </div>
+        <div class="badges">
+          <span v-if="character.hardcore" class="badge hc">Hardcore</span>
+          <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
+          <span v-if="character.ladder" class="badge">Ladder</span>
+          <span v-if="character.archived" class="badge archived">{{ t('detail.archived', { folder: character.folder }) }}</span>
+          <span class="badge">{{ t('detail.gold', { gold: formatNumber(character.gold), stash: formatNumber(character.stashGold) }) }}</span>
+        </div>
+      </div>
+      <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
+    </header>
+
+    <div class="actions">
+      <button v-if="character.archived" class="primary" @click="restore">{{ t('detail.restore') }}</button>
+      <MoveMenu :refs="refs" :folders="folders" :label="character.archived ? t('move.to') : t('move.archiveTo')" @moved="emit('close')" />
+      <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
+    </div>
+
+    <p v-if="character.error" class="error">{{ t('detail.partial', { error: character.error }) }}</p>
+
+    <div class="files faint">
+      {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
+    </div>
+
+    <div class="body">
+      <div class="list scroll">
+        <div v-if="loading" class="empty">{{ t('loading') }}</div>
+        <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
+        <div v-for="g in groups" :key="g.key" class="group">
+          <div class="group-title">
+            {{ g.label }} <span class="faint">({{ g.items.length }})</span>
+          </div>
+          <button
+            v-for="r in g.items"
+            :key="r.id"
+            class="item"
+            :class="{ sel: selected?.id === r.id }"
+            @click="selected = r"
+          >
+            <span :class="qualityClass(r.item.quality, r.item.runeword)">{{ r.item.name }}</span>
+            <span class="faint small">
+              {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+              <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="preview">
+        <ItemTooltip v-if="selected" :item="selected.item" />
+        <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  padding: 16px 18px;
+}
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.title {
+  flex: 1;
+}
+h2 {
+  font-size: 22px;
+  color: var(--gold);
+}
+.sub {
+  margin-top: 2px;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter {
+  flex: 1;
+  min-width: 160px;
+}
+.files {
+  font-size: 12px;
+}
+.error {
+  color: #ffb3ab;
+  margin: 0;
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.list {
+  min-height: 0;
+  padding-right: 4px;
+}
+.group {
+  margin-bottom: 12px;
+}
+.group-title {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 4px 0 4px;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.item:hover {
+  background: var(--panel-3);
+}
+.item.sel {
+  border-color: var(--gold-dim);
+  background: #2a2118;
+}
+.small {
+  font-size: 12px;
+}
+.preview {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100%;
+  overflow: auto;
+}
+</style>
