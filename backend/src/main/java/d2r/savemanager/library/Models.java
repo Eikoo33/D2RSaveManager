@@ -69,6 +69,7 @@ public final class Models {
     }
 
     public record Status(String savesDir, boolean savesDirExists, String language, boolean gameRunning,
-                         int characterCount, int archivedCount, int itemCount, long scannedAt, String revision) {
+                         int characterCount, int archivedCount, int itemCount, long scannedAt, String revision,
+                         String lastScanTrigger, int scanIntervalMinutes, long nextScanAt) {
     }
 }

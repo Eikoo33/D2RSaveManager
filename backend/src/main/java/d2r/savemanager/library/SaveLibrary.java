@@ -44,7 +44,6 @@ import d2r.savemanager.parser.ParsedItem;
 public class SaveLibrary {
 
     private static final Logger LOG = LoggerFactory.getLogger(SaveLibrary.class);
-    private static final long MAX_AGE_MS = 4000;
 
     private static final String[] CLASS_KEYS = {
             "Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin", "Warlock"};
@@ -72,41 +71,75 @@ public class SaveLibrary {
     private final D2iParser d2iParser;
     private final ItemDescriber describer;
     private final Map<Path, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final List<ScanListener> listeners;
     private volatile Snapshot snapshot;
+    private volatile String lastTrigger;
 
     public SaveLibrary(AppSettings settings, GameData data, D2sParser d2sParser, D2iParser d2iParser,
-                       ItemDescriber describer) {
+                       ItemDescriber describer, List<ScanListener> listeners) {
         this.settings = settings;
         this.data = data;
         this.d2sParser = d2sParser;
         this.d2iParser = d2iParser;
         this.describer = describer;
+        this.listeners = listeners;
     }
 
     // ------------------------------------------------------------------ instantané
 
+    /**
+     * Instantané courant. Il n'est recalculé qu'à la demande : scan planifié, bouton « relire », ou après une
+     * modification (déplacement, réglages) qui l'a invalidé.
+     */
     private Snapshot current() {
         Snapshot s = snapshot;
-        long now = System.currentTimeMillis();
-        if (s != null && now - s.scannedAt() < MAX_AGE_MS && s.root().equals(settings.savesDir())
-                && s.language() == settings.language()) {
+        if (isFresh(s)) {
             return s;
         }
         synchronized (this) {
             s = snapshot;
-            if (s != null && System.currentTimeMillis() - s.scannedAt() < MAX_AGE_MS
-                    && s.root().equals(settings.savesDir()) && s.language() == settings.language()) {
-                return s;
-            }
-            s = scan(settings.savesDir(), settings.language());
-            snapshot = s;
-            return s;
+            return isFresh(s) ? s : refreshLocked(lastTrigger == null ? ScanResult.STARTUP : ScanResult.CHANGE);
         }
+    }
+
+    private boolean isFresh(Snapshot s) {
+        return s != null && s.root().equals(settings.savesDir()) && s.language() == settings.language();
     }
 
     /** Force une relecture au prochain accès. */
     public void invalidate() {
         snapshot = null;
+    }
+
+    /** Relit immédiatement les sauvegardes et transmet le résultat aux écouteurs (base de données…). */
+    public synchronized void refresh(String trigger) {
+        refreshLocked(trigger);
+    }
+
+    private Snapshot refreshLocked(String trigger) {
+        long start = System.currentTimeMillis();
+        Snapshot s = scan(settings.savesDir(), settings.language());
+        snapshot = s;
+        lastTrigger = trigger;
+        LOG.info("Scan ({}) : {} personnages, {} objets en {} ms", trigger, s.characters().size(), s.items().size(),
+                s.scannedAt() - start);
+        ScanResult result = new ScanResult(trigger, start, s.scannedAt() - start, s.root(), s.language(),
+                s.rootExists(), Long.toHexString(s.fingerprint()), s.characters(), s.stashes(),
+                s.items().stream().map(IndexedItem::record).toList());
+        for (ScanListener listener : listeners) {
+            try {
+                listener.onScan(result);
+            } catch (RuntimeException e) {
+                LOG.error("Enregistrement du scan impossible ({}) : {}", listener.getClass().getSimpleName(),
+                        e.getMessage(), e);
+            }
+        }
+        return s;
+    }
+
+    /** Déclencheur du dernier scan (STARTUP, SCHEDULED, MANUAL, CHANGE). */
+    public String lastTrigger() {
+        return lastTrigger;
     }
 
     public long scannedAt() {

@@ -12,11 +12,18 @@ export interface Status {
   scannedAt: number
   /** change uniquement quand les fichiers de sauvegarde changent */
   revision: string
+  /** STARTUP, SCHEDULED, MANUAL ou CHANGE */
+  lastScanTrigger: string | null
+  /** minutes entre deux scans automatiques, 0 = désactivé */
+  scanIntervalMinutes: number
+  /** date du prochain scan automatique (ms), 0 si désactivé */
+  nextScanAt: number
 }
 
 export interface Settings {
   savesDir: string
   language: 'fr' | 'en'
+  scanIntervalMinutes: number
 }
 
 export interface FolderInfo {

@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.0
+# D2R Save Manager — v1.1
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -11,19 +11,22 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 - [Composition du projet](#composition-du-projet)
 - [Structure du dépôt](#structure-du-dépôt)
 - [Architecture et fonctionnement](#architecture-et-fonctionnement)
+- [Base de données](#base-de-données)
+- [Scan automatique](#scan-automatique)
 - [Langue](#langue)
 - [Archivage : ce qui est déplacé](#archivage--ce-qui-est-déplacé)
 - [Syntaxe de recherche des objets](#syntaxe-de-recherche-des-objets)
 - [API REST](#api-rest)
 - [Formats pris en charge et limites](#formats-pris-en-charge-et-limites)
 - [Tests](#tests)
+- [Historique des versions](#historique-des-versions)
 - [Sources et licences](#sources-et-licences)
 
 ## Fonctionnalités
 
 **Personnages**
-- Liste en cartes : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
-- Filtre par nom ou classe, tri par nom, niveau, classe ou date.
+- Liste en cartes avec une icône de tête par classe : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
+- Filtre par classe (toutes ou une seule) et par nom, tri par nom, niveau ou date.
 - Sélection multiple, avec Maj+clic pour sélectionner une plage.
 - Panneau de détail : objets regroupés par emplacement (équipement, mercenaire, inventaire, ceinture, cube, coffre, cadavre, golem), infobulle complète, filtre local et fichiers associés.
 
@@ -48,7 +51,8 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 
 **Général**
 - Interface en anglais (par défaut) ou en français. Les textes des objets viennent des fichiers de langue du jeu.
-- Rafraîchissement automatique : l'interface recharge les données quand les sauvegardes changent sur le disque, par exemple après une partie.
+- Scan automatique des sauvegardes au démarrage puis toutes les 10 minutes (intervalle réglable, 0 = désactivé). L'interface se recharge d'elle-même quand un scan détecte un changement.
+- Chaque scan est enregistré en base de données (H2 embarquée par défaut, autre base configurable), avec un historique des scans.
 - Indicateur « Game running » et bouton pour relire les sauvegardes.
 - Le dossier des sauvegardes est détecté automatiquement (Windows ou WSL) et peut être changé dans les réglages.
 - Un seul script lance le backend et le front, et les arrête tous les deux.
@@ -68,6 +72,11 @@ Prérequis : **Java 21** et **Node.js 20+**. Maven n'est pas nécessaire, grâce
 |---|---|---|
 | `D2R_SAVES_DIR` | Dossier des sauvegardes | auto-détecté |
 | `D2R_LANGUAGE` | Langue par défaut (`en` ou `fr`) | `en` |
+| `D2R_SCAN_INTERVAL` | Intervalle du scan automatique en minutes (`0` = désactivé) | `10` |
+| `D2R_DB_URL` | URL JDBC de la base | H2 fichier `~/.d2r-save-manager/db/d2r` |
+| `D2R_DB_USER` / `D2R_DB_PASSWORD` | Identifiants de la base | `sa` / vide |
+| `D2R_DB_DDL` | Gestion du schéma par Hibernate (`update`, `validate`, `none`…) | `update` |
+| `D2R_H2_CONSOLE` | Active la console web H2 | `false` |
 | `PORT` | Port du backend | 8080 |
 | `FRONT_PORT` | Port du front | 5173 |
 | `REBUILD=1` | Force la recompilation du backend | – |
@@ -89,12 +98,13 @@ cd frontend && npm install && npm run dev  # front sur :5173, /api relayé vers 
 
 | Partie | Technologies | Rôle |
 |---|---|---|
-| **Backend** | Java 21, Spring Boot 4.1, Maven (wrapper 3.3) | Lecture binaire des sauvegardes, description des objets, index de recherche, archivage, API REST sur `127.0.0.1` |
+| **Backend** | Java 21, Spring Boot 4.1, Spring Data JPA (Hibernate), Maven (wrapper 3.3) | Lecture binaire des sauvegardes, description des objets, index de recherche, archivage, scan planifié, API REST sur `127.0.0.1` |
+| **Base de données** | H2 2.4 (fichier) par défaut, toute base JDBC possible | Enregistrement des personnages, coffres et objets du dernier scan, historique des scans |
 | **Front** | Vue 3.5 (Composition API), TypeScript 5.9, Vite 8 | Interface web : personnages, glisser-déposer, recherche d'objets, réglages, traduction |
 | **Données du jeu** | Tables Excel `.txt`, chaînes `.json` de D2R | Codes des objets, statistiques, affixes, uniques, sets, mots runiques, textes en anglais et en français |
 | **Scripts** | Bash (`start.sh`), Batch (`start.cmd`) | Compilation à la demande, lancement, arrêt propre des deux processus |
 
-Le front n'a qu'une dépendance d'exécution, Vue. Le backend ne dépend que de Spring Boot Web MVC (avec Jackson). Il n'utilise pas de base de données : tout l'index est gardé en mémoire.
+Le front n'a qu'une dépendance d'exécution, Vue. Le backend dépend de Spring Boot Web MVC (avec Jackson), de Spring Data JPA et du pilote H2. La recherche s'appuie sur un index en mémoire, et chaque scan est recopié en base.
 
 ## Structure du dépôt
 
@@ -124,10 +134,17 @@ D2RSaveManager/
 │       │   │   └── TextFormat            formats printf/positionnels, accords du français
 │       │   ├── library/            # logique métier
 │       │   │   ├── SaveLibrary           scan, cache, index et recherche
+│       │   │   ├── ScanScheduler         scan au démarrage et périodique (intervalle réglable à chaud)
+│       │   │   ├── ScanResult, ScanListener   résultat d'un scan et abonnés (persistance)
 │       │   │   ├── ArchiveService        déplacement des personnages, gestion des dossiers
 │       │   │   ├── SaveFiles             fichiers d'un personnage, validation des noms
 │       │   │   ├── GameProcess           détection de D2R.exe (tasklist)
 │       │   │   └── Models                DTO renvoyés par l'API
+│       │   ├── persistence/        # base de données (JPA)
+│       │   │   ├── ScanStore             enregistre chaque scan, réécrit les données si elles ont changé
+│       │   │   ├── ScanRun               historique des scans
+│       │   │   ├── CharacterEntity, StashEntity, ItemEntity   personnages, coffres, objets
+│       │   │   └── ScanRunRepository     requêtes Spring Data
 │       │   └── web/                # ApiController (REST), ApiExceptionHandler (erreurs { code, message })
 │       ├── main/resources/
 │       │   ├── application.properties
@@ -142,6 +159,7 @@ D2RSaveManager/
         ├── i18n.ts                 # dictionnaires en / fr, formats de dates et de nombres
         ├── dialogs.ts              # dialogues de confirmation et de saisie, déplacement avec confirmation
         ├── style.css               # thème sombre et couleurs des qualités d'objets
+        ├── assets/classes/         # icônes SVG des 8 classes (têtes stylisées, remplaçables)
         └── components/
             ├── CharactersView.vue      grille des personnages, sélection, glisser
             ├── FolderSidebar.vue       dossiers (cibles de dépôt), création, renommage, suppression
@@ -149,7 +167,7 @@ D2RSaveManager/
             ├── MoveMenu.vue            menu « Move to… »
             ├── ItemsView.vue           recherche, facettes, liste et aperçu des objets
             ├── ItemTooltip.vue         infobulle d'un objet, façon jeu
-            ├── SettingsDialog.vue      dossier des sauvegardes et langue
+            ├── SettingsDialog.vue      dossier des sauvegardes, langue, intervalle du scan
             └── DialogHost.vue          rendu des dialogues
 ```
 
@@ -158,20 +176,47 @@ D2RSaveManager/
 ```
  Navigateur (Vue, :5173) ──/api──▶ Vite (proxy) ──▶ Spring Boot (127.0.0.1:8080)
                                                      │
-                     ┌───────────────────────────────┼──────────────────────────┐
-                     ▼                               ▼                          ▼
-               SaveLibrary                     ArchiveService              AppSettings
-     scan ▶ parse ▶ describe ▶ index       vérifie ▶ déplace ▶ invalide   dossier + langue
-                     │                               │
-                     └────────── dossier des sauvegardes (.d2s, .d2i, sous-dossiers) ──┘
+        ┌────────────────────┬───────────────────┼──────────────────────────┐
+        ▼                    ▼                   ▼                          ▼
+  ScanScheduler ──▶    SaveLibrary          ArchiveService              AppSettings
+  (démarrage,   scan ▶ parse ▶ describe   vérifie ▶ déplace ▶ invalide  dossier, langue,
+   toutes les N min)     ▶ index               │                        intervalle
+                       │        │              │
+                       │        └──▶ ScanStore ──▶ base H2 / JDBC (JPA)
+                       └────────── dossier des sauvegardes (.d2s, .d2i, sous-dossiers) ──┘
 ```
 
 1. **Scan.** `SaveLibrary` parcourt le dossier racine et ses sous-dossiers directs. Il lit chaque `.d2s` avec `D2sParser` et `ItemParser`, chaque coffre partagé `.d2i` avec `D2iParser`.
 2. **Description.** `ItemDescriber` transforme chaque objet en texte, dans la langue courante, à partir des tables du jeu.
 3. **Index.** Les objets décrits sont normalisés (accents et majuscules retirés) et indexés en mémoire. Les recherches et les facettes se calculent sur cet instantané.
-4. **Cache.** L'instantané est réutilisé pendant quelques secondes, puis le dossier est reparcouru. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. Un déplacement, un changement de dossier ou de langue, ou le bouton ⟳ forcent un nouvel instantané. L'empreinte des `.d2s` et `.d2i` (chemin, date, taille) sert de numéro de révision.
-5. **Synchronisation.** Le front interroge `/api/status` toutes les 10 secondes. Quand la révision change (par exemple après une partie), les vues se rechargent.
-6. **Erreurs.** Toutes les erreurs sont renvoyées au format `{ code, message }`, avec un message dans la langue choisie. Une sauvegarde partiellement illisible reste affichée, avec un avertissement.
+4. **Déclenchement.** Un scan a lieu au démarrage (`STARTUP`), toutes les N minutes (`SCHEDULED`, 10 par défaut), sur le bouton ⟳ (`MANUAL`), et après un déplacement ou un changement de dossier ou de langue (`CHANGE`). Entre deux scans, l'API sert l'instantané en mémoire. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. L'empreinte des `.d2s` et `.d2i` (chemin, date, taille) sert de numéro de révision.
+5. **Persistance.** `ScanStore` enregistre chaque scan dans `scan_run`. Si l'empreinte, le dossier ou la langue diffèrent du dernier enregistrement, les tables `save_character`, `shared_stash` et `item` sont entièrement remplacées dans une même transaction. Sinon, rien n'est réécrit. Une erreur de base est journalisée sans bloquer l'application.
+6. **Synchronisation.** Le front interroge `/api/status` toutes les 10 secondes. Quand un scan change la révision (par exemple après une partie), les vues se rechargent.
+7. **Erreurs.** Toutes les erreurs sont renvoyées au format `{ code, message }`, avec un message dans la langue choisie. Une sauvegarde partiellement illisible reste affichée, avec un avertissement.
+
+## Base de données
+
+Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `~/.d2r-save-manager/db/d2r.mv.db`. Le schéma est créé et mis à jour automatiquement par Hibernate.
+
+| Table | Contenu |
+|---|---|
+| `scan_run` | un enregistrement par scan : date, durée, déclencheur, dossier, langue, empreinte, `changed`, nombre de personnages, coffres, objets et erreurs. Seuls les 2 000 derniers scans sans changement sont conservés. |
+| `save_character` | personnages du dernier scan ayant changé quelque chose : dossier, classe, niveau, HC, ladder, version, or, fichiers, erreur |
+| `shared_stash` | coffres partagés `.d2i` |
+| `item` | objets : propriétaire, emplacement, code, nom, base, qualité, éthéré, sockets, niveau requis, propriétés (une par ligne), et description complète en JSON. Les noms et propriétés sont dans la langue active au moment du scan. |
+
+Consulter la base : lancez avec `D2R_H2_CONSOLE=true ./start.sh`, puis ouvrez http://localhost:8080/h2-console. Elle est désactivée par défaut, car elle permet d'exécuter n'importe quelle requête depuis le navigateur. Elle demande l'URL JDBC `jdbc:h2:file:~/.d2r-save-manager/db/d2r` (avec le chemin complet si `~` n'est pas reconnu), l'utilisateur `sa` et un mot de passe vide. Comme H2 en mode fichier n'accepte qu'un processus à la fois, utilisez la console intégrée tant que l'application tourne. L'historique des scans est aussi exposé par `GET /api/scans`.
+
+Utiliser une autre base, par exemple PostgreSQL :
+
+1. ajoutez son pilote JDBC dans `backend/pom.xml`, par exemple `org.postgresql:postgresql` en scope `runtime` ;
+2. lancez avec `D2R_DB_URL=jdbc:postgresql://localhost:5432/d2r`, `D2R_DB_USER=…` et `D2R_DB_PASSWORD=…`.
+
+Tous les réglages `spring.datasource.*` et `spring.jpa.*` de Spring Boot sont utilisables (fichier `application.properties`, variables d'environnement, `--spring.datasource.url=…`).
+
+## Scan automatique
+
+L'intervalle se règle dans ⚙ Settings → *Automatic scan of the saves*, de 0 à 1 440 minutes, 0 désactivant le scan automatique. Le changement s'applique immédiatement, sans redémarrage. Il est enregistré dans `settings.json`, qui l'emporte sur `D2R_SCAN_INTERVAL`. Le survol du bouton ⟳ affiche la date du dernier scan et celle du prochain.
 
 ## Langue
 
@@ -217,9 +262,10 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 
 | Méthode | Route | Description |
 |---|---|---|
-| GET | `/api/status` | état (dossier, langue, jeu lancé, compteurs, révision) |
-| GET / PUT | `/api/settings` | dossier des sauvegardes, langue (`en` / `fr`) |
-| POST | `/api/rescan` | relit les sauvegardes |
+| GET | `/api/status` | état (dossier, langue, jeu lancé, compteurs, révision, dernier et prochain scan) |
+| GET / PUT | `/api/settings` | dossier des sauvegardes, langue (`en` / `fr`), `scanIntervalMinutes` |
+| POST | `/api/rescan` | relit les sauvegardes et enregistre le scan |
+| GET | `/api/scans` | historique des 50 derniers scans |
 | GET / POST | `/api/folders` | liste / création des dossiers d'archive |
 | PATCH / DELETE | `/api/folders/{nom}` | renommage / suppression (dossier vide) |
 | GET | `/api/characters`, `/api/character?folder=&name=` | personnages, détail |
@@ -242,6 +288,32 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 ```
 
 La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
+
+## Historique des versions
+
+### 1.1
+
+- **Base de données.** Chaque scan est enregistré via Spring Data JPA, dans une base H2 embarquée par défaut (`~/.d2r-save-manager/db/d2r.mv.db`).
+  - Tables : `scan_run`, `save_character`, `shared_stash` et `item`.
+  - Les données ne sont réécrites que si les sauvegardes, le dossier ou la langue ont changé, et ce remplacement se fait dans une seule transaction.
+  - Toute base JDBC peut remplacer H2 (`D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`).
+  - Une console H2 est disponible en option (`D2R_H2_CONSOLE=true`).
+- **Scan planifié.** Les sauvegardes sont scannées au démarrage, puis toutes les 10 minutes.
+  - L'intervalle se règle dans ⚙ Settings, de 0 à 1 440 minutes (0 = désactivé), et s'applique sans redémarrage. Il peut aussi être fixé par `D2R_SCAN_INTERVAL`.
+  - Le scan ne se relance plus à chaque requête. Il a lieu au démarrage, à l'intervalle choisi, sur ⟳, et après un déplacement ou un changement de réglage.
+  - Nouvelle route `GET /api/scans` (historique des scans). `/api/status` indique désormais le dernier et le prochain scan, affichés au survol de ⟳.
+- **Filtre par classe.** Un sélecteur « toutes les classes » ou « une seule classe » affiche le nombre de personnages de chaque classe. Le tri par classe est supprimé et le filtre texte ne porte plus que sur le nom.
+- **Icônes de classe.** Huit têtes stylisées en SVG, dessinées pour le projet, sont intégrées au build (`frontend/src/assets/classes/`). Chacune est remplaçable par un fichier du même nom.
+
+### 1.0
+
+Première version :
+- liste et détail des personnages ;
+- archivage par glisser-déposer, avec ses sécurités ;
+- index et recherche plein texte de tous les objets ;
+- lecture des `.d2s` v97 à v105 et des `.d2i` ;
+- interface en anglais (par défaut) ou en français ;
+- lancement en une commande.
 
 ## Sources et licences
 

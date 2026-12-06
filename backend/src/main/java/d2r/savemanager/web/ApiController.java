@@ -30,6 +30,10 @@ import d2r.savemanager.library.Models.StashInfo;
 import d2r.savemanager.library.Models.Status;
 import d2r.savemanager.library.SaveLibrary;
 import d2r.savemanager.library.SaveLibrary.ItemQuery;
+import d2r.savemanager.library.ScanResult;
+import d2r.savemanager.library.ScanScheduler;
+import d2r.savemanager.persistence.ScanRun;
+import d2r.savemanager.persistence.ScanStore;
 import d2r.savemanager.gamedata.Language;
 
 @RestController
@@ -40,12 +44,17 @@ public class ApiController {
     private final SaveLibrary library;
     private final ArchiveService archives;
     private final GameProcess game;
+    private final ScanScheduler scheduler;
+    private final ScanStore store;
 
-    public ApiController(AppSettings settings, SaveLibrary library, ArchiveService archives, GameProcess game) {
+    public ApiController(AppSettings settings, SaveLibrary library, ArchiveService archives, GameProcess game,
+                         ScanScheduler scheduler, ScanStore store) {
         this.settings = settings;
         this.library = library;
         this.archives = archives;
         this.game = game;
+        this.scheduler = scheduler;
+        this.store = store;
     }
 
     // ------------------------------------------------------------------ état et réglages
@@ -57,27 +66,39 @@ public class ApiController {
         return new Status(settings.savesDir().toString(), library.rootExists(),
                 settings.language().name().toLowerCase(), game.isRunning(),
                 characters.size() - archived, archived, library.itemCount(), library.scannedAt(),
-                Long.toHexString(library.fingerprint()));
+                Long.toHexString(library.fingerprint()), library.lastTrigger(), settings.scanIntervalMinutes(),
+                scheduler.nextRun() == null ? 0 : scheduler.nextRun().toEpochMilli());
     }
 
-    public record SettingsBody(String savesDir, String language) {
+    public record SettingsBody(String savesDir, String language, Integer scanIntervalMinutes) {
     }
 
     @GetMapping("/settings")
     public SettingsBody getSettings() {
-        return new SettingsBody(settings.savesDir().toString(), settings.language().name().toLowerCase());
+        return new SettingsBody(settings.savesDir().toString(), settings.language().name().toLowerCase(),
+                settings.scanIntervalMinutes());
     }
 
     @PutMapping("/settings")
     public SettingsBody updateSettings(@RequestBody SettingsBody body) {
-        settings.update(body.savesDir(), body.language());
-        library.invalidate();
+        int previousInterval = settings.scanIntervalMinutes();
+        // un changement de dossier ou de langue déclenche un nouveau scan au prochain accès
+        settings.update(body.savesDir(), body.language(), body.scanIntervalMinutes());
+        if (settings.scanIntervalMinutes() != previousInterval) {
+            scheduler.reschedule();
+        }
         return getSettings();
+    }
+
+    /** Historique des derniers scans (50 au plus), du plus récent au plus ancien. */
+    @GetMapping("/scans")
+    public List<ScanRun> scans() {
+        return store.history();
     }
 
     @PostMapping("/rescan")
     public Status rescan() {
-        library.invalidate();
+        library.refresh(ScanResult.MANUAL);
         return status();
     }
 

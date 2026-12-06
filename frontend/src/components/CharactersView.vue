@@ -11,7 +11,9 @@ const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
 const folder = ref('')
 const filter = ref('')
-const sort = ref<'name' | 'level' | 'class' | 'date'>('name')
+/** -1 = toutes les classes */
+const classFilter = ref(-1)
+const sort = ref<'name' | 'level' | 'date'>('name')
 const selection = ref<Set<string>>(new Set())
 const opened = ref<CharacterInfo | null>(null)
 const loading = ref(true)
@@ -34,6 +36,7 @@ async function load() {
 }
 
 watch(() => store.revision, load, { immediate: true })
+watch(classFilter, () => (selection.value = new Set()))
 watch(folder, () => {
   selection.value = new Set()
   opened.value = null
@@ -46,21 +49,46 @@ const CLASS_ABBR = {
 }
 const CLASS_COLOR = ['#c9a84a', '#6fa8ff', '#9bd17a', '#f0d77a', '#e07a4f', '#8fbf6a', '#c58ae6', '#e0574f']
 
+// images des classes, embarquées dans le build : src/assets/classes/<classe>.(svg|png|webp|jpg)
+// une classe sans image garde son abréviation
+const CLASS_FILES = ['amazon', 'sorceress', 'necromancer', 'paladin', 'barbarian', 'druid', 'assassin', 'warlock']
+const classImages = import.meta.glob<string>('../assets/classes/*.{svg,png,webp,jpg,jpeg}', {
+  eager: true,
+  import: 'default',
+})
+const CLASS_IMAGE = CLASS_FILES.map(
+  (name) =>
+    Object.entries(classImages).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === name)?.[1],
+)
+
 const norm = (s: string) =>
   s
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
     .toLowerCase()
 
+// classes présentes dans les sauvegardes, avec leur nombre de personnages dans le dossier courant
+const classes = computed(() => {
+  const map = new Map<number, { id: number; name: string; count: number }>()
+  for (const c of characters.value) {
+    const e = map.get(c.classId) ?? { id: c.classId, name: c.className, count: 0 }
+    if (c.folder === folder.value) e.count++
+    map.set(c.classId, e)
+  }
+  return [...map.values()].sort((a, b) => a.id - b.id)
+})
+
 const visible = computed(() => {
   const f = norm(filter.value.trim())
   const list = characters.value.filter(
-    (c) => c.folder === folder.value && (!f || norm(`${c.name} ${c.className}`).includes(f)),
+    (c) =>
+      c.folder === folder.value &&
+      (classFilter.value < 0 || c.classId === classFilter.value) &&
+      (!f || norm(c.name).includes(f)),
   )
   const cmp: Record<string, (a: CharacterInfo, b: CharacterInfo) => number> = {
     name: (a, b) => a.name.localeCompare(b.name, locale.value),
     level: (a, b) => b.level - a.level || a.name.localeCompare(b.name, locale.value),
-    class: (a, b) => a.className.localeCompare(b.className, locale.value) || b.level - a.level,
     date: (a, b) => b.lastModified - a.lastModified,
   }
   return list.sort(cmp[sort.value])
@@ -113,10 +141,13 @@ function onMoved() {
         </span>
         <div class="spacer" />
         <input v-model="filter" type="search" :placeholder="t('chars.filter')" />
+        <select v-model="classFilter" :title="t('chars.classFilter')" :class="{ on: classFilter >= 0 }">
+          <option :value="-1">{{ t('chars.allClasses') }}</option>
+          <option v-for="k in classes" :key="k.id" :value="k.id">{{ k.name }} ({{ k.count }})</option>
+        </select>
         <select v-model="sort" :title="t('chars.sort')">
           <option value="name">{{ t('sort.name') }}</option>
           <option value="level">{{ t('sort.level') }}</option>
-          <option value="class">{{ t('sort.class') }}</option>
           <option value="date">{{ t('sort.date') }}</option>
         </select>
       </div>
@@ -132,8 +163,8 @@ function onMoved() {
       <div class="grid-wrap scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
         <div v-else-if="visible.length === 0" class="empty">
-          {{ filter ? t('chars.noMatch') : t('chars.empty') }}
-          <div v-if="!filter && currentFolder && !currentFolder.active" class="faint">
+          {{ filter || classFilter >= 0 ? t('chars.noMatch') : t('chars.empty') }}
+          <div v-if="!filter && classFilter < 0 && currentFolder && !currentFolder.active" class="faint">
             {{ t('chars.dropHint') }}
           </div>
         </div>
@@ -150,7 +181,16 @@ function onMoved() {
             <label class="check" @click.stop>
               <input type="checkbox" :checked="selection.has(c.id)" @click="toggle(c, $event)" />
             </label>
-            <div class="avatar" aria-hidden="true" :style="{ color: CLASS_COLOR[c.classId] }">
+            <img
+              v-if="CLASS_IMAGE[c.classId]"
+              class="avatar"
+              :src="CLASS_IMAGE[c.classId]"
+              :alt="c.className"
+              :title="c.className"
+              :style="{ borderColor: CLASS_COLOR[c.classId] }"
+              draggable="false"
+            />
+            <div v-else class="avatar" aria-hidden="true" :style="{ color: CLASS_COLOR[c.classId] }">
               {{ CLASS_ABBR[lang][c.classId] ?? '?' }}
             </div>
             <div class="info">
@@ -204,6 +244,10 @@ function onMoved() {
 }
 .spacer {
   flex: 1;
+}
+select.on {
+  border-color: var(--gold);
+  color: var(--gold);
 }
 .selection-bar {
   display: flex;
@@ -292,6 +336,10 @@ function onMoved() {
   border-radius: 8px;
   background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
   border: 1px solid var(--border-strong);
+}
+img.avatar {
+  object-fit: cover;
+  background: #000;
 }
 .info {
   min-width: 0;

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './api'
 import { changed, refreshStatus, store, toast, toastError } from './store'
-import { formatNumber, lang, t } from './i18n'
+import { formatDate, formatNumber, lang, t } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
@@ -13,6 +13,13 @@ const showSettings = ref(false)
 const refreshing = ref(false)
 let poll: number | undefined
 let lastRevision = ''
+
+const scanTitle = computed(() => {
+  const s = store.status
+  if (!s) return t('rescan')
+  const next = s.nextScanAt ? t('scan.next', { date: formatDate(s.nextScanAt) }) : t('scan.off')
+  return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
+})
 
 function setTab(t: 'characters' | 'items') {
   tab.value = t
@@ -76,7 +83,7 @@ onUnmounted(() => clearInterval(poll))
       <span v-if="store.status?.gameRunning" class="badge warn" :title="t('game.runningHint')">
         {{ t('game.running') }}
       </span>
-      <button class="ghost" :disabled="refreshing" :title="t('rescan')" @click="rescan">⟳</button>
+      <button class="ghost" :disabled="refreshing" :title="scanTitle" @click="rescan">⟳</button>
       <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
     </header>
 

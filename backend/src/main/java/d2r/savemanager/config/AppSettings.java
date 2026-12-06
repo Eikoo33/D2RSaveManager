@@ -29,10 +29,16 @@ public class AppSettings {
     private final JsonMapper mapper = JsonMapper.builder().build();
     private volatile Path savesDir;
     private volatile Language language = Language.EN;
+    /** intervalle du scan automatique en minutes, 0 = désactivé */
+    private volatile int scanIntervalMinutes;
+
+    public static final int MAX_SCAN_INTERVAL = 24 * 60;
 
     public AppSettings(@Value("${d2r.saves-dir:}") String configuredDir,
                        @Value("${d2r.language:en}") String configuredLanguage,
-                       @Value("${d2r.settings-file:}") String settingsFile) {
+                       @Value("${d2r.settings-file:}") String settingsFile,
+                       @Value("${d2r.scan.interval-minutes:10}") int configuredInterval) {
+        this.scanIntervalMinutes = clampInterval(configuredInterval);
         this.file = settingsFile.isBlank()
                 ? Path.of(System.getProperty("user.home"), ".d2r-save-manager", "settings.json")
                 : Path.of(settingsFile);
@@ -63,6 +69,9 @@ public class AppSettings {
                 language = Language.parse(s);
                 Language.setCurrent(language);
             }
+            if (map.get("scanIntervalMinutes") instanceof Number n) {
+                scanIntervalMinutes = clampInterval(n.intValue());
+            }
         } catch (RuntimeException e) {
             LOG.warn("Réglages illisibles ({}) : {}", file, e.getMessage());
         }
@@ -74,6 +83,7 @@ public class AppSettings {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("savesDir", savesDir == null ? "" : savesDir.toString());
             map.put("language", language.name().toLowerCase());
+            map.put("scanIntervalMinutes", scanIntervalMinutes);
             mapper.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), map);
         } catch (IOException | RuntimeException e) {
             LOG.warn("Impossible d'enregistrer les réglages : {}", e.getMessage());
@@ -117,7 +127,23 @@ public class AppSettings {
         return language;
     }
 
-    public synchronized void update(String newDir, String newLanguage) {
+    public int scanIntervalMinutes() {
+        return scanIntervalMinutes;
+    }
+
+    private static int clampInterval(int minutes) {
+        return Math.max(0, Math.min(MAX_SCAN_INTERVAL, minutes));
+    }
+
+    public synchronized void update(String newDir, String newLanguage, Integer newScanInterval) {
+        if (newScanInterval != null) {
+            if (newScanInterval < 0 || newScanInterval > MAX_SCAN_INTERVAL) {
+                throw new IllegalArgumentException(Language.tr(
+                        "Scan interval must be between 0 and " + MAX_SCAN_INTERVAL + " minutes",
+                        "L'intervalle de scan doit être compris entre 0 et " + MAX_SCAN_INTERVAL + " minutes"));
+            }
+            scanIntervalMinutes = newScanInterval;
+        }
         if (newDir != null && !newDir.isBlank()) {
             savesDir = Path.of(newDir.trim());
         }
