@@ -163,7 +163,8 @@ async function restore() {
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
           <span v-if="character.ladder" class="badge">Ladder</span>
           <span v-if="character.archived" class="badge archived">{{ t('detail.archived', { folder: character.folder }) }}</span>
-          <span class="badge">{{ t('detail.gold', { gold: formatNumber(character.gold), stash: formatNumber(character.stashGold) }) }}</span>
+          <span class="badge">{{ t('detail.goldCharacter', { gold: formatNumber(character.gold) }) }}</span>
+          <span class="badge">{{ t('detail.goldStash', { gold: formatNumber(character.stashGold) }) }}</span>
         </div>
       </div>
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>

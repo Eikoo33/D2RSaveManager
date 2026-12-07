@@ -442,7 +442,7 @@ public class SaveLibrary {
         if (!(parsed instanceof List<?> tabs)) {
             String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
             StashInfo info = new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error, 0,
-                    false);
+                    false, 0);
             stashes.add(info);
             addSource("stash", id, file, "", 99, null, info, parsed, List.of(), List.of(), Set.of());
             return;
@@ -455,8 +455,10 @@ public class SaveLibrary {
         int counter = 0;
         int normalTabs = 0;
         boolean materials = false;
+        long gold = 0;
         for (Object o : tabs) {
             D2iParser.StashTab tab = (D2iParser.StashTab) o;
+            gold += tab.gold();
             if (tab.type() == D2iParser.TAB_MATERIALS) {
                 materials = true;
                 counter = addMaterials(records, raws, empty, tab, id, name, folder, lang, itemLang, counter);
@@ -484,7 +486,7 @@ public class SaveLibrary {
         records.removeIf(empty::contains);
         addRecords(id, records, byOwner, index);
         StashInfo info = new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified,
-                normalTabs + (materials ? 3 : 0), records.size(), error, normalTabs, materials);
+                normalTabs + (materials ? 3 : 0), records.size(), error, normalTabs, materials, gold);
         stashes.add(info);
         addSource("stash", id, file, "", 99, null, info, parsed, all, raws, empty);
     }

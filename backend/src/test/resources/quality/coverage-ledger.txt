@@ -3,28 +3,20 @@
 # n'entre ici qu'avec une vraie justification, qu'un relecteur peut contester.
 
 d2r.savemanager.library.Models.ItemGroup | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.SaveLibrary.IndexedItem | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.SaveLibrary.Snapshot | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.Facet | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.SetOwner | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.ItemPage | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.OwnerSource.SourceItem | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.Status | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.ParseCache | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.UniqueInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.ScanResult | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.OwnerSource | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.GameProcess | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.Models.StashInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.SetMember | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.SaveLibrary | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.Models.FolderInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.CharacterInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.ScanScheduler | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.SetInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.SaveLibrary.ItemQuery | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.OccupiedCells | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.library.Models.ItemRecord | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.library.Models.CharacterDetail | DETTE : à couvrir avec un dossier de sauvegardes temporaire
 d2r.savemanager.persistence.ItemEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
 d2r.savemanager.persistence.ItemStatEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
@@ -42,10 +34,7 @@ d2r.savemanager.gamedata.StringTable | DETTE : données du jeu, cas limites non 
 d2r.savemanager.gamedata.GameData | DETTE : données du jeu, cas limites non testés
 d2r.savemanager.gamedata.TxtTable | DETTE : données du jeu, cas limites non testés
 d2r.savemanager.gamedata.GameData.Lazy | DETTE : données du jeu, cas limites non testés
-d2r.savemanager.describe.DescribedItem | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
 d2r.savemanager.describe.ItemDescriber.SetMemberDef | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
-d2r.savemanager.describe.ItemDescriber.Line | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
-d2r.savemanager.describe.ItemDescriber.StatKey | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
 d2r.savemanager.describe.TextFormat | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
 d2r.savemanager.describe.ItemDescriber | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
 d2r.savemanager.config.GameDataConfig | DETTE : réglages, cas limites non testés

@@ -222,6 +222,7 @@ const groups = computed(() => {
         <div class="badges">
           <span v-if="stash.archived" class="badge archived">{{ t('detail.archived', { folder: stash.folder }) }}</span>
           <span class="badge">{{ stash.file }}</span>
+          <span class="badge">{{ t('stash.gold', { gold: formatNumber(stash.gold) }) }}</span>
         </div>
       </div>
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>

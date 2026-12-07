@@ -312,6 +312,8 @@ export interface StashInfo {
   normalTabs: number
   /** coffre moderne : onglets Runes, Gems et Materials */
   materialsTab: boolean
+  /** or total des onglets du coffre partagé */
+  gold: number
 }
 
 export interface CharacterRef {

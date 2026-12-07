@@ -251,6 +251,7 @@ const en = {
   'stash.sub.statues': 'Colossal Ancient statues',
   'stash.sub.other': 'Other',
   'stash.summary': '{tabs} tabs · {items} items',
+  'stash.gold': 'Gold in stash: {gold}',
   'stash.allTabs': 'All tabs',
   'stash.modified': 'Modified {date}',
 
@@ -264,7 +265,8 @@ const en = {
   // détail personnage
   'detail.levelLine': '{cls} level {n}',
   'detail.archived': 'Archived: {folder}',
-  'detail.gold': 'Gold: {gold} / stash {stash}',
+  'detail.goldCharacter': 'Gold on character: {gold}',
+  'detail.goldStash': 'Gold in personal stash: {gold}',
   'close': 'Close',
   'detail.restore': 'Restore to the game',
   'detail.filter': 'Filter items…',
@@ -581,6 +583,7 @@ const fr: Record<Key, string> = {
   'stash.sub.statues': 'Statues des Colossaux',
   'stash.sub.other': 'Autres',
   'stash.summary': '{tabs} onglets · {items} objets',
+  'stash.gold': 'Or dans le coffre : {gold}',
   'stash.allTabs': 'Tous les onglets',
   'stash.modified': 'Modifié le {date}',
 
@@ -592,7 +595,8 @@ const fr: Record<Key, string> = {
 
   'detail.levelLine': '{cls} niveau {n}',
   'detail.archived': 'Archivé : {folder}',
-  'detail.gold': 'Or : {gold} / coffre {stash}',
+  'detail.goldCharacter': 'Or sur le personnage : {gold}',
+  'detail.goldStash': 'Or dans le coffre personnel : {gold}',
   'close': 'Fermer',
   'detail.restore': 'Restaurer dans le jeu',
   'detail.filter': 'Filtrer les objets…',
