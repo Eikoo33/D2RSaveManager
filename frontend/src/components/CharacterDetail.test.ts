@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type CharacterInfo, type Status } from '../api'
+import { api, type CharacterInfo, type ItemRecord, type Status } from '../api'
 import { store } from '../store'
 import CharacterDetail from './CharacterDetail.vue'
 
@@ -81,5 +81,109 @@ describe("ligne des pastilles d'or", () => {
     const rows = w.findAll('header .badges')
     expect(rows).toHaveLength(1)
     expect(rows[0].classes()).toContain('gold')
+  })
+})
+
+/** objet minimal : les composants d'affichage sont remplacés par des bouchons */
+const record = (id: string, location: string) =>
+  ({ id, location, locationLabel: location, item: { name: id, baseName: id, properties: [] } }) as unknown as ItemRecord
+
+describe('navigation au clavier dans la liste des objets', () => {
+  const STUBS = ['ItemTypeIcon', 'ItemBadges', 'ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel', 'CharacterLayout']
+  let scrolled: Element[]
+
+  beforeEach(() => {
+    localStorage.clear()
+    scrolled = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this)
+    }
+    // ceinture repliée par défaut : ses objets ne font pas partie de la navigation
+    vi.spyOn(api, 'character').mockResolvedValue({
+      items: [
+        record('casque', 'equipped'),
+        record('potion', 'belt'),
+        record('épée', 'inventory'),
+        record('anneau', 'inventory'),
+      ],
+      hiddenCells: [],
+    } as never)
+  })
+
+  async function sheet() {
+    const w = mount(CharacterDetail, { props: { character: CHARACTER, folders: [] }, global: { stubs: STUBS } })
+    await flushPromises()
+    return w
+  }
+  const press = async (w: Awaited<ReturnType<typeof sheet>>, key: string, target = w.find('.list')) => {
+    await target.trigger('keydown', { key })
+    await flushPromises()
+  }
+  const selectedName = (w: Awaited<ReturnType<typeof sheet>>) => w.find('.item.sel .item-text > span').text()
+
+  it('↓ sélectionne le premier objet, puis le suivant en sautant le groupe replié', async () => {
+    const w = await sheet()
+    await press(w, 'ArrowDown')
+    expect(selectedName(w)).toBe('casque')
+    expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'casque' })
+    await press(w, 'ArrowDown')
+    expect(selectedName(w)).toBe('épée')
+  })
+
+  it('↑ revient en arrière, borné au premier objet', async () => {
+    const w = await sheet()
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowUp')
+    expect(selectedName(w)).toBe('casque')
+    await press(w, 'ArrowUp')
+    expect(selectedName(w)).toBe('casque')
+  })
+
+  it('↓ est borné au dernier objet', async () => {
+    const w = await sheet()
+    for (let i = 0; i < 5; i++) await press(w, 'ArrowDown')
+    expect(selectedName(w)).toBe('anneau')
+  })
+
+  it('↑ sans sélection prend le premier objet', async () => {
+    const w = await sheet()
+    await press(w, 'ArrowUp')
+    expect(selectedName(w)).toBe('casque')
+  })
+
+  it("empêche le défilement natif et ramène la ligne sélectionnée à l'écran", async () => {
+    const w = await sheet()
+    const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+    w.find('.list').element.dispatchEvent(ev)
+    await flushPromises()
+    expect(ev.defaultPrevented).toBe(true)
+    expect(scrolled).toEqual([w.find('.item.sel').element])
+  })
+
+  it('écoute les flèches sur toute la fiche (depuis le filtre aussi)', async () => {
+    const w = await sheet()
+    await press(w, 'ArrowDown', w.find('input.filter'))
+    expect(selectedName(w)).toBe('casque')
+  })
+
+  it('laisse les flèches à la liste « Déplacer vers… »', async () => {
+    const w = await sheet()
+    const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+    w.find('select').element.dispatchEvent(ev)
+    await flushPromises()
+    expect(ev.defaultPrevented).toBe(false)
+    expect(w.find('.item.sel').exists()).toBe(false)
+  })
+
+  it('ignore les autres touches et une liste vide', async () => {
+    const w = await sheet()
+    await press(w, 'Enter')
+    expect(w.find('.item.sel').exists()).toBe(false)
+    vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [] } as never)
+    const empty = await sheet()
+    await press(empty, 'ArrowDown')
+    expect(empty.find('.item.sel').exists()).toBe(false)
+    expect(scrolled).toEqual([])
   })
 })

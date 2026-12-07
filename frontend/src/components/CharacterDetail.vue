@@ -129,6 +129,25 @@ const groups = computed(() => {
   return ORDER.filter((k) => map.has(k)).map((k) => ({ key: k, label: groupLabel(k), items: map.get(k)! }))
 })
 
+/** objets des groupes dépliés, dans l'ordre affiché, pour la navigation au clavier */
+const navigable = computed(() => groups.value.flatMap((g) => (isCollapsed(g.key) ? [] : g.items)))
+const listEl = ref<HTMLElement | null>(null)
+
+/**
+ * flèches haut / bas : sélectionne l'objet précédent ou suivant et fait défiler la liste pour qu'il reste visible
+ * (sans animation : la répétition de touche doit suivre). La liste « Déplacer vers… » garde ses flèches.
+ */
+function onKey(e: KeyboardEvent) {
+  const list = navigable.value
+  if (!list.length || (e.target as HTMLElement).tagName === 'SELECT') return
+  const i = selected.value ? list.findIndex((r) => r.id === selected.value!.id) : -1
+  if (e.key === 'ArrowDown') selected.value = list[Math.min(list.length - 1, i + 1)]
+  else if (e.key === 'ArrowUp') selected.value = list[Math.max(0, i - 1)]
+  else return
+  e.preventDefault()
+  void nextTick(() => listEl.value!.querySelector('.item.sel')!.scrollIntoView({ block: 'nearest' }))
+}
+
 const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 
 async function restore() {
@@ -137,7 +156,7 @@ async function restore() {
 </script>
 
 <template>
-  <section class="detail">
+  <section class="detail" @keydown="onKey">
     <header>
       <img
         v-if="CLASS_IMAGE[character.classId]"
@@ -217,7 +236,7 @@ async function restore() {
           @select="selected = $event"
         />
       </div>
-      <div class="list scroll">
+      <div ref="listEl" class="list scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
         <div v-if="!loading && groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
         <div v-for="g in groups" :key="g.key" class="group">
