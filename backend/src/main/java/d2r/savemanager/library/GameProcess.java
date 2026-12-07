@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -19,7 +20,11 @@ import org.springframework.stereotype.Component;
 public class GameProcess {
 
     private static final long CACHE_MS = 3000;
-    private static final Path WSL_TASKLIST = Path.of("/mnt/c/Windows/System32/tasklist.exe");
+
+    /** système d'exploitation, {@code tasklist.exe} de Windows vu depuis WSL et délai de la commande : remplaçables en test */
+    String osName = System.getProperty("os.name", "");
+    Path wslTasklist = Path.of("/mnt/c/Windows/System32/tasklist.exe");
+    Duration timeout = Duration.ofSeconds(5);
 
     private volatile long checkedAt;
     private volatile boolean running;
@@ -34,13 +39,13 @@ public class GameProcess {
         return running;
     }
 
-    private static boolean detect() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+    private boolean detect() {
+        String os = osName.toLowerCase(Locale.ROOT);
         List<String> command;
         if (os.contains("win")) {
             command = List.of("tasklist", "/FI", "IMAGENAME eq D2R.exe", "/NH");
-        } else if (Files.isRegularFile(WSL_TASKLIST)) {
-            command = List.of(WSL_TASKLIST.toString(), "/FI", "IMAGENAME eq D2R.exe", "/NH");
+        } else if (Files.isRegularFile(wslTasklist)) {
+            command = List.of(wslTasklist.toString(), "/FI", "IMAGENAME eq D2R.exe", "/NH");
         } else {
             return false;
         }
@@ -50,7 +55,7 @@ public class GameProcess {
             try (InputStream in = p.getInputStream()) {
                 out = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
-            if (!p.waitFor(5, TimeUnit.SECONDS)) {
+            if (!p.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
                 p.destroyForcibly();
                 return false;
             }

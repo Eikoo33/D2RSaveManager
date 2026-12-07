@@ -34,7 +34,8 @@ public class ScanScheduler {
     private int liveSeconds;
     /** vrai pendant que le scan en continu est actif (jeu lancé) */
     private volatile boolean live;
-    private final ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+    /** package-private : les tests y posent leur horloge */
+    final ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
     private ScheduledFuture<?> task;
     private volatile Instant nextRun;
 
@@ -68,11 +69,11 @@ public class ScanScheduler {
             return;
         }
         Duration every = Duration.ofSeconds(liveSeconds);
-        liveTask = scheduler.scheduleWithFixedDelay(this::liveCheck, Instant.now().plus(every), every);
+        liveTask = scheduler.scheduleWithFixedDelay(this::liveCheck, scheduler.getClock().instant().plus(every), every);
     }
 
     /** Scan en continu : seulement si le jeu tourne, et seulement si une sauvegarde a changé. */
-    private void liveCheck() {
+    void liveCheck() {
         try {
             boolean running = game.isRunning();
             if (running != live) {
@@ -106,10 +107,10 @@ public class ScanScheduler {
             return;
         }
         Duration interval = Duration.ofMinutes(minutes);
-        nextRun = Instant.now().plus(interval);
+        nextRun = scheduler.getClock().instant().plus(interval);
         task = scheduler.scheduleWithFixedDelay(() -> {
             run(ScanResult.SCHEDULED);
-            nextRun = Instant.now().plus(interval);
+            nextRun = scheduler.getClock().instant().plus(interval);
         }, nextRun, interval);
         LOG.info("Scan automatique toutes les {} min", minutes);
     }

@@ -7,12 +7,15 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.zip.CRC32;
 
 import org.slf4j.Logger;
@@ -41,7 +44,8 @@ final class ParseCache {
     }
 
     private final Path file;
-    private final long codeStamp = codeStamp();
+    private final long codeStamp = codeStamp(
+            name -> ParseCache.class.getResourceAsStream("/d2r/savemanager/parser/" + name + ".class"));
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     private volatile boolean loaded;
     private volatile boolean dirty;
@@ -175,16 +179,18 @@ final class ParseCache {
     private static final String[] PARSER_CLASSES = {"D2sParser", "D2iParser", "D2iParser$StashTab", "ItemParser",
             "ParsedItem", "ParsedItem$Stat", "ParsedCharacter", "BitReader", "Huffman"};
 
-    /** Empreinte des classes d'analyse : un changement du code invalide le cache. */
-    private static long codeStamp() {
+    /**
+     * Empreinte des classes d'analyse : un changement du code invalide le cache. {@code classFile} ouvre le fichier
+     * {@code .class} d'une classe du paquet {@code parser}, par son nom ; package-private pour les tests.
+     */
+    static long codeStamp(Function<String, InputStream> classFile) {
         CRC32 crc = new CRC32();
         for (String name : PARSER_CLASSES) {
-            try (InputStream in = ParseCache.class.getResourceAsStream("/d2r/savemanager/parser/" + name + ".class")) {
-                if (in != null) {
-                    crc.update(in.readAllBytes());
-                }
-            } catch (IOException ignored) {
-                // classe introuvable : elle ne compte pas dans l'empreinte
+            // une classe renommée sans mettre à jour PARSER_CLASSES fait échouer le démarrage (et les tests)
+            try (InputStream in = Objects.requireNonNull(classFile.apply(name), "Classe d'analyse introuvable : " + name)) {
+                crc.update(in.readAllBytes());
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
         }
         return crc.getValue() * 31 + FORMAT;

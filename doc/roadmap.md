@@ -20,7 +20,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 
 ## Qualité et technique
 
-- [ ] Finir la dette de couverture (état courant : [testing.md](testing.md)) : backend (`SaveLibrary`, `ParseCache`, `ScanScheduler`, `GameProcess`, `Models.OccupiedCells`, `ItemDescriber`, `TextFormat`, `gamedata`, `GameDataConfig`, `D2rSaveManagerApplication`).
+- [ ] Finir la dette de couverture (état courant : [testing.md](testing.md)) : backend (`SaveLibrary`, `Models.OccupiedCells`, `ItemDescriber`, `TextFormat`, `gamedata`, `GameDataConfig`, `D2rSaveManagerApplication`).
 - [ ] Étendre les mutations PIT à `persistence/`, `SaveLibrary` et `ItemDescriber` une fois couverts ; ajouter Stryker (mutations) au front.
 - [ ] Test de démarrage Spring (beans, Hibernate) pour détecter les ruptures lors des montées de version de Java / Spring / Hibernate (écart à la règle « pas de Spring dans les tests » : à décider).
 - [ ] Tester `start.cmd` sous Windows natif (jamais testé d'après le README).

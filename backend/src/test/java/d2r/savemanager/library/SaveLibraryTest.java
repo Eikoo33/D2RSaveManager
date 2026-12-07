@@ -1,7 +1,9 @@
 package d2r.savemanager.library;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
@@ -10,8 +12,12 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,12 +44,15 @@ class SaveLibraryTest {
     Path tmp;
 
     private Path saves;
+    private AppSettings settings;
     private SaveLibrary library;
+    /** déclencheurs des scans reçus par l'écouteur de {@link #listened} */
+    private final List<String> scans = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     @BeforeEach
     void setUp() throws IOException {
         saves = Files.createDirectories(tmp.resolve("saves"));
-        AppSettings settings = new AppSettings(saves.toString(), "en", "en", tmp.resolve("settings.json").toString(),
+        settings = new AppSettings(saves.toString(), "en", "en", tmp.resolve("settings.json").toString(),
                 10, "^(Mule|Toto)", 2, false, "", true, 30, "22:00", false, "");
         library = new SaveLibrary(settings, DATA, new D2sParser(DATA), new D2iParser(DATA), new ItemDescriber(DATA),
                 List.of());
@@ -52,6 +61,19 @@ class SaveLibraryTest {
     @AfterEach
     void tearDown() {
         Language.setCurrent(Language.EN);
+    }
+
+    /** bibliothèque dont les scans sont notés dans {@link #scans}, précédés des écouteurs donnés */
+    private SaveLibrary listened(ScanListener... before) {
+        List<ScanListener> listeners = new ArrayList<>(List.of(before));
+        listeners.add(result -> scans.add(result.trigger()));
+        return new SaveLibrary(settings, DATA, new D2sParser(DATA), new D2iParser(DATA), new ItemDescriber(DATA),
+                listeners);
+    }
+
+    private static boolean posix(Path dir) {
+        return dir.getFileSystem().supportedFileAttributeViews().contains("posix")
+                && !"root".equals(System.getProperty("user.name"));
     }
 
     /** octets d'une sauvegarde de référence (src/test/resources/saves/) */
@@ -208,5 +230,226 @@ class SaveLibraryTest {
             start += Short.toUnsignedInt(b.getShort(start + 16));
         }
         return start;
+    }
+
+    // --- cycle de scan : instantané, relecture à la demande, écouteurs ---
+
+    @Test
+    void premierAccesScanneAuDemarrage() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        SaveLibrary lib = listened();
+
+        assertEquals(1, lib.characters().size());
+        lib.stashes();
+
+        assertEquals(List.of(ScanResult.STARTUP), scans);
+        assertEquals(ScanResult.STARTUP, lib.lastTrigger());
+    }
+
+    @Test
+    void accesApresInvalidationRelitAvecLeDeclencheurChange() {
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+
+        lib.invalidate();
+        lib.folders();
+
+        assertEquals(List.of(ScanResult.MANUAL, ScanResult.CHANGE), scans);
+        assertEquals(ScanResult.CHANGE, lib.lastTrigger());
+    }
+
+    @Test
+    void changerUneLangueRendLInstantanePerime() {
+        SaveLibrary lib = listened();
+        lib.folders();
+
+        settings.update(null, "fr", null, null, null, null);
+        assertEquals("Personnages actifs", lib.folders().get(0).label());
+        settings.update(null, null, "fr", null, null, null);
+        lib.folders();
+
+        assertEquals(List.of(ScanResult.STARTUP, ScanResult.CHANGE, ScanResult.CHANGE), scans);
+    }
+
+    @Test
+    void changerDeDossierRendLInstantanePerime() throws IOException {
+        SaveLibrary lib = listened();
+        lib.folders();
+        Path other = Files.createDirectories(tmp.resolve("autres"));
+        Files.write(other.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+
+        settings.update(other.toString(), null, null, null, null, null);
+
+        assertEquals("Lydia", lib.characters().get(0).name());
+        assertEquals(2, scans.size());
+    }
+
+    @Test
+    void unAccesBloqueReprendLInstantaneCalculePendantLAttente() throws Exception {
+        SaveLibrary lib = listened();
+        Thread reader;
+        synchronized (lib) {
+            // le lecteur trouve l'instantané périmé et attend le verrou, tenu ici pendant un scan manuel
+            reader = new Thread(lib::folders);
+            reader.start();
+            long deadline = System.nanoTime() + 5_000_000_000L;
+            while (reader.getState() != Thread.State.BLOCKED) {
+                if (System.nanoTime() > deadline) {
+                    throw new AssertionError("le lecteur n'attend pas le verrou");
+                }
+                Thread.onSpinWait();
+            }
+            lib.refresh(ScanResult.MANUAL);
+        }
+        reader.join(5_000);
+
+        assertEquals(List.of(ScanResult.MANUAL), scans);
+    }
+
+    @Test
+    void unEcouteurEnErreurNeBloqueNiLeScanNiLesAutres() {
+        SaveLibrary lib = listened(result -> {
+            throw new IllegalStateException("base indisponible");
+        });
+
+        lib.refresh(ScanResult.MANUAL);
+
+        assertEquals(List.of(ScanResult.MANUAL), scans);
+        assertEquals(ScanResult.MANUAL, lib.lastTrigger());
+    }
+
+    @Test
+    void scanneAtEtEmpreinteDuDernierScan() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        long before = System.currentTimeMillis();
+
+        long scannedAt = library.scannedAt();
+        long fingerprint = library.fingerprint();
+
+        assertTrue(scannedAt >= before);
+        assertTrue(fingerprint != 0);
+        assertEquals(fingerprint, library.fingerprint());
+    }
+
+    // --- relecture si une sauvegarde a changé ---
+
+    @Test
+    void relectureSiChangeScanneSansInstantane() {
+        SaveLibrary lib = listened();
+
+        assertTrue(lib.refreshIfChanged(ScanResult.LIVE));
+        assertEquals(List.of(ScanResult.LIVE), scans);
+    }
+
+    @Test
+    void relectureSiChangeRienSansChangement() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        Files.write(saves.resolve(STASH), reference(STASH));
+        Path archive = Files.createDirectories(saves.resolve("Mules"));
+        Files.write(archive.resolve("TotoI.d2s"), reference("TotoI.d2s"));
+        // ni sauvegardes ni dossiers d'archive : sans effet sur l'empreinte
+        Files.writeString(saves.resolve("Lydia.key"), "x");
+        Files.writeString(saves.resolve("notes"), "x");
+        Files.createDirectories(saves.resolve(".git"));
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+
+        assertFalse(lib.refreshIfChanged(ScanResult.LIVE));
+        assertEquals(List.of(ScanResult.MANUAL), scans);
+    }
+
+    @Test
+    void relectureSiChangeApresModificationAjoutOuSuppression() throws IOException {
+        Path lydia = saves.resolve("Lydia.d2s");
+        Files.write(lydia, reference("Lydia.d2s"));
+        Path archive = Files.createDirectories(saves.resolve("Mules"));
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+
+        Files.setLastModifiedTime(lydia, FileTime.fromMillis(Files.getLastModifiedTime(lydia).toMillis() - 60_000));
+        assertTrue(lib.refreshIfChanged(ScanResult.LIVE));
+        Files.write(archive.resolve("TotoI.d2s"), reference("TotoI.d2s"));
+        assertTrue(lib.refreshIfChanged(ScanResult.LIVE));
+        assertEquals(2, lib.characters().size());
+        Files.delete(lydia);
+        assertTrue(lib.refreshIfChanged(ScanResult.LIVE));
+        assertFalse(lib.refreshIfChanged(ScanResult.LIVE));
+
+        assertEquals(List.of(ScanResult.MANUAL, ScanResult.LIVE, ScanResult.LIVE, ScanResult.LIVE), scans);
+        assertEquals(List.of("TotoI"), lib.characters().stream().map(c -> c.name()).toList());
+    }
+
+    @Test
+    void relectureSiChangeApresChangementDeLangue() {
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+
+        settings.update(null, "fr", null, null, null, null);
+
+        assertTrue(lib.refreshIfChanged(ScanResult.LIVE));
+        assertEquals(List.of(ScanResult.MANUAL, ScanResult.LIVE), scans);
+    }
+
+    @Test
+    void relectureSiChangeIgnoreUnDossierOuUnLienCasseNommesCommeUneSauvegarde() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+
+        Files.createDirectories(saves.resolve("Dossier.d2s"));
+        Files.createSymbolicLink(saves.resolve("Fantome.d2s"), tmp.resolve("absent.d2s"));
+
+        assertFalse(lib.refreshIfChanged(ScanResult.LIVE));
+        lib.refresh(ScanResult.MANUAL);
+        assertEquals(List.of("Lydia"), lib.characters().stream().map(c -> c.name()).toList());
+    }
+
+    @Test
+    void relectureSiChangeRienSiLeDossierNExistePas() {
+        settings.update(tmp.resolve("absent").toString(), null, null, null, null, null);
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+
+        assertFalse(lib.rootExists());
+        assertFalse(lib.refreshIfChanged(ScanResult.LIVE));
+        assertEquals(List.of(), lib.folders());
+    }
+
+    @Test
+    void dossierIllisibleRelitSansPersonnage() throws IOException {
+        assumeTrue(posix(saves));
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+        Set<PosixFilePermission> before = Files.getPosixFilePermissions(saves);
+        Files.setPosixFilePermissions(saves, PosixFilePermissions.fromString("-wx------"));
+        try {
+            assertTrue(lib.refreshIfChanged(ScanResult.LIVE));
+            assertEquals(List.of(), lib.characters());
+            assertEquals(List.of(), lib.folders());
+        } finally {
+            Files.setPosixFilePermissions(saves, before);
+        }
+    }
+
+    @Test
+    void dossierDArchiveIllisibleIgnore() throws IOException {
+        assumeTrue(posix(saves));
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        Path archive = Files.createDirectories(saves.resolve("Mules"));
+        Files.write(archive.resolve("TotoI.d2s"), reference("TotoI.d2s"));
+        SaveLibrary lib = listened();
+        lib.refresh(ScanResult.MANUAL);
+        Set<PosixFilePermission> before = Files.getPosixFilePermissions(archive);
+        Files.setPosixFilePermissions(archive, PosixFilePermissions.fromString("-wx------"));
+        try {
+            // TotoI n'est plus lisible : l'empreinte change
+            assertTrue(lib.refreshIfChanged(ScanResult.LIVE));
+            assertEquals(List.of("Lydia"), lib.characters().stream().map(c -> c.name()).toList());
+            assertEquals(List.of(""), lib.folders().stream().map(f -> f.name()).toList());
+            assertFalse(lib.refreshIfChanged(ScanResult.LIVE));
+        } finally {
+            Files.setPosixFilePermissions(archive, before);
+        }
     }
 }
