@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -442,7 +443,7 @@ public class SaveLibrary {
         if (!(parsed instanceof List<?> tabs)) {
             String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
             StashInfo info = new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error, 0,
-                    false, 0);
+                    false, 0, 0, 0, 0, 0, 0, 0);
             stashes.add(info);
             addSource("stash", id, file, "", 99, null, info, parsed, List.of(), List.of(), Set.of());
             return;
@@ -486,9 +487,32 @@ public class SaveLibrary {
         records.removeIf(empty::contains);
         addRecords(id, records, byOwner, index);
         StashInfo info = new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified,
-                normalTabs + (materials ? 3 : 0), records.size(), error, normalTabs, materials, gold);
+                normalTabs + (materials ? 3 : 0), records.size(), error, normalTabs, materials, gold,
+                count(records, r -> "rune".equals(r.item().category())),
+                count(records, r -> "gem".equals(r.item().category())),
+                count(records, r -> "stash-materials".equals(r.location())),
+                count(records, r -> "unique".equals(r.item().quality())),
+                count(records, r -> "set".equals(r.item().quality())),
+                count(records, r -> r.item().runeword()));
         stashes.add(info);
         addSource("stash", id, file, "", 99, null, info, parsed, all, raws, empty);
+    }
+
+    /** emplacements des piles de l'onglet matériaux, dont la quantité est la taille de pile */
+    private static final Set<String> MATERIALS_LOCATIONS = Set.of("stash-runes", "stash-gems", "stash-materials");
+
+    /**
+     * Nombre d'objets retenus par {@code filter} : une pile de l'onglet matériaux compte sa quantité, un objet d'un
+     * onglet normal compte un. Les piles vides ont déjà été retirées de {@code records}.
+     */
+    private static int count(List<ItemRecord> records, Predicate<ItemRecord> filter) {
+        int count = 0;
+        for (ItemRecord r : records) {
+            if (filter.test(r)) {
+                count += MATERIALS_LOCATIONS.contains(r.location()) ? r.item().quantity() : 1;
+            }
+        }
+        return count;
     }
 
     /**

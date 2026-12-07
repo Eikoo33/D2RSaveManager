@@ -19,7 +19,7 @@ Routes servies par `web/ApiController` sous `/api`, sur `127.0.0.1:8080`. Les er
 | GET | `/characters` | `CharacterInfo[]` |
 | GET | `/character?folder=&name=` | `CharacterDetail` |
 | POST | `/characters/move` | `{ characters: [{folder, name}], target, createTarget?, force? }`, refusé si D2R.exe tourne, sauf avec `force` |
-| GET | `/stashes`, `/stash?id=` | `StashInfo[]` (`gold` : or total des onglets du coffre), `ItemRecord[]` |
+| GET | `/stashes`, `/stash?id=` | `StashInfo[]` (`gold` : or total des onglets du coffre ; `runes`, `gems`, `materials` : quantités, piles de l'onglet matériaux comprises ; `uniques`, `sets`, `runewords` : nombres d'objets ; voir `data-model.md`), `ItemRecord[]` |
 | GET | `/set?key=` | `SetInfo` |
 | GET | `/unique?id=` | `UniqueInfo` |
 | GET | `/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | `ItemPage` ; `code` : codes de base séparés par des virgules (ex. `cm3,cs2`), à l'intérieur de `category` |

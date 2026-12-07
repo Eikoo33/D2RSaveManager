@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
-import { formatDate, lang, locale, t } from '../i18n'
+import { formatDate, formatNumber, lang, locale, t } from '../i18n'
 import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -277,6 +277,24 @@ function onDragStart(c: CharacterInfo, e: DragEvent) {
   if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
 }
 
+/** Pastilles d'une carte de coffre partagé (quantités, couleur de qualité), affichées si non nulles. */
+const STASH_COUNTS = [
+  ['runes', ''],
+  ['gems', ''],
+  ['materials', ''],
+  ['uniques', 'q-unique'],
+  ['sets', 'q-set'],
+  ['runewords', 'q-runeword'],
+] as const
+
+function stashBadges(s: StashInfo) {
+  const badges: { key: string; cls: string; text: string }[] = STASH_COUNTS.filter(([key]) => s[key] > 0).map(
+    ([key, cls]) => ({ key, cls, text: t(`stash.card.${key}`, { n: formatNumber(s[key]) }) }),
+  )
+  if (s.gold > 0) badges.push({ key: 'gold', cls: '', text: t('stash.card.gold', { gold: formatNumber(s.gold) }) })
+  return badges
+}
+
 function onMoved() {
   selection.value = new Set()
 }
@@ -321,6 +339,7 @@ function onMoved() {
               <div class="tags">
                 <span v-if="s.archived" class="badge archived">{{ s.folder }}</span>
                 <span v-if="s.error" class="badge warn" :title="s.error">{{ t('partial') }}</span>
+                <span v-for="b in stashBadges(s)" :key="b.key" class="badge" :class="b.cls">{{ b.text }}</span>
               </div>
               <div class="date faint">{{ formatDate(s.lastModified) }}</div>
             </div>

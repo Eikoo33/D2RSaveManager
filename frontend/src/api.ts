@@ -314,6 +314,18 @@ export interface StashInfo {
   materialsTab: boolean
   /** or total des onglets du coffre partagé */
   gold: number
+  /** nombre de runes (piles comptées par quantité) */
+  runes: number
+  /** nombre de gemmes (piles comptées par quantité) */
+  gems: number
+  /** nombre de matériaux : clés, organes, essences… (piles comptées par quantité) */
+  materials: number
+  /** nombre d'objets uniques */
+  uniques: number
+  /** nombre d'objets de set */
+  sets: number
+  /** nombre de mots runiques */
+  runewords: number
 }
 
 export interface CharacterRef {

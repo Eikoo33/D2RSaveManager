@@ -43,9 +43,12 @@ public final class Models {
 
     public record StashInfo(String id, String name, String folder, boolean archived, String file,
                             long lastModified, int tabCount, int itemCount, String error, int normalTabs,
-                            boolean materialsTab, long gold) {
+                            boolean materialsTab, long gold, int runes, int gems, int materials, int uniques,
+                            int sets, int runewords) {
         // tabCount : onglets affichés (normaux + Runes/Gems/Materials) ; normalTabs : onglets normaux, vides compris ;
         // materialsTab : coffre moderne avec onglet matériaux (Runes/Gems/Materials affichés même vides)
+        // runes, gems, materials : quantités (pile de l'onglet matériaux = sa taille, objet d'un onglet normal = 1) ;
+        // uniques, sets, runewords : nombres d'objets, tous onglets
     }
 
     public record ItemRecord(

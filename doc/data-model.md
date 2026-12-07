@@ -66,7 +66,13 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[] }
 OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cases prises par les potions non listées
 StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab,
-                  gold }   // gold : somme de l'or de tous les onglets du .d2i (matériaux compris) ; 0 si fichier illisible
+                  gold, runes, gems, materials, uniques, sets, runewords }
+                  // gold : somme de l'or de tous les onglets du .d2i (matériaux compris)
+                  // runes (r01–r33), gems (catégorie gem : gemmes et crânes), materials (autres piles de l'onglet
+                  // Matériaux : clés, essences, éclats…) : une pile de l'onglet matériaux compte sa quantité, un objet
+                  // d'un onglet normal compte 1, une pile vide ne compte pas (materials : onglet matériaux seul)
+                  // uniques, sets, runewords : nombre d'objets uniques, de set et de mots runiques, tous onglets
+                  // tous ces compteurs valent 0 si le fichier est illisible
 FolderInfo      { name, label, active, characterCount }
 ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[],
                   codes: Facet[] }   // codes : types de base de la catégorie choisie ; key = codes joints par « , » (bases de même nom regroupées), vide sans catégorie

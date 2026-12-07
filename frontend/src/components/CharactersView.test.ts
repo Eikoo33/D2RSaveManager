@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type CharacterInfo, type FolderInfo, type Status } from '../api'
+import { api, type CharacterInfo, type FolderInfo, type StashInfo, type Status } from '../api'
 import { store } from '../store'
 import CharactersView from './CharactersView.vue'
 import FolderSidebar, { STASH_VIEW } from './FolderSidebar.vue'
@@ -140,5 +140,62 @@ describe('vue des coffres partagés', () => {
     w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
     await flushPromises()
     expect(w.get('.layout').classes()).toContain('stash-view')
+  })
+})
+
+describe('cartes des coffres partagés', () => {
+  function stash(over: Partial<StashInfo> = {}): StashInfo {
+    return {
+      id: '/SharedStashSoftCoreV2.d2i',
+      name: 'Softcore',
+      folder: '',
+      archived: false,
+      file: 'SharedStashSoftCoreV2.d2i',
+      lastModified: 0,
+      tabCount: 8,
+      itemCount: 187,
+      error: null,
+      normalTabs: 5,
+      materialsTab: true,
+      gold: 0,
+      runes: 0,
+      gems: 0,
+      materials: 0,
+      uniques: 0,
+      sets: 0,
+      runewords: 0,
+      ...over,
+    }
+  }
+  async function stashCard(s: StashInfo) {
+    vi.spyOn(api, 'stashes').mockResolvedValue([s])
+    const w = await view()
+    w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
+    await flushPromises()
+    return w.get('article.card.stash')
+  }
+
+  it('affiche quantités et or en pastilles, uniques, sets et mots runiques en couleur de qualité', async () => {
+    const card = await stashCard(
+      stash({ runes: 1234, gems: 5, materials: 7, uniques: 12, sets: 3, runewords: 2, gold: 2500000 }),
+    )
+    const badges = card.findAll('.tags .badge')
+    expect(badges.map((b) => b.text())).toEqual([
+      'Runes: 1,234',
+      'Gems: 5',
+      'Materials: 7',
+      'Uniques: 12',
+      'Sets: 3',
+      'Runewords: 2',
+      'Gold: 2,500,000',
+    ])
+    expect(badges[3].classes()).toContain('q-unique')
+    expect(badges[4].classes()).toContain('q-set')
+    expect(badges[5].classes()).toContain('q-runeword')
+  })
+
+  it('n\'affiche aucune pastille pour une quantité nulle', async () => {
+    const card = await stashCard(stash())
+    expect(card.findAll('.tags .badge')).toHaveLength(0)
   })
 })

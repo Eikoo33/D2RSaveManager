@@ -17,6 +17,12 @@ const STASH: StashInfo = {
   normalTabs: 3,
   materialsTab: false,
   gold: 2500000,
+  runes: 0,
+  gems: 0,
+  materials: 0,
+  uniques: 0,
+  sets: 0,
+  runewords: 0,
 }
 
 beforeEach(() => {
