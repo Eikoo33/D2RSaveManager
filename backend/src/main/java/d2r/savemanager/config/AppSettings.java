@@ -64,8 +64,17 @@ public class AppSettings {
      * @param gameIntervalMinutes pendant que le jeu tourne : une copie au lancement, toutes les N minutes et à la
      *                            fermeture ; 0 = aucune
      * @param dailyTime           heure de la copie quotidienne (HH:mm, heure locale), vide = aucune
+     * @param git                 après chaque copie, si la copie est activée et que le dossier des sauvegardes est
+     *                            dans un dépôt git : commit de ses modifications, puis push s'il a une branche distante
+     * @param gitMessage          modèle du message de commit : {date}, {time}, {trigger} sont remplacés
      */
-    public record Backup(boolean enabled, String dir, boolean onStartup, int gameIntervalMinutes, String dailyTime) {
+    public record Backup(boolean enabled, String dir, boolean onStartup, int gameIntervalMinutes, String dailyTime,
+                         boolean git, String gitMessage) {
+
+        /** git actif : il suit la case de la copie automatique */
+        public boolean gitActive() {
+            return enabled && git;
+        }
 
         public boolean active() {
             return enabled && dir != null && !dir.isBlank();
@@ -92,11 +101,14 @@ public class AppSettings {
                        @Value("${d2r.backup.dir:}") String backupDir,
                        @Value("${d2r.backup.on-startup:true}") boolean backupOnStartup,
                        @Value("${d2r.backup.game-interval-minutes:30}") int backupGameInterval,
-                       @Value("${d2r.backup.daily-time:22:00}") String backupDailyTime) {
+                       @Value("${d2r.backup.daily-time:22:00}") String backupDailyTime,
+                       @Value("${d2r.backup.git:false}") boolean backupGit,
+                       @Value("${d2r.backup.git-message:}") String backupGitMessage) {
         this.scanIntervalMinutes = clampInterval(configuredInterval);
         this.liveScanSeconds = Math.max(0, Math.min(MAX_LIVE_SECONDS, configuredLive));
         this.backup = new Backup(backupEnabled, backupDir.trim(), backupOnStartup, clampInterval(backupGameInterval),
-                isValidDailyTime(backupDailyTime) ? backupDailyTime.trim() : "22:00");
+                isValidDailyTime(backupDailyTime) ? backupDailyTime.trim() : "22:00", backupGit,
+                isValidGitMessage(backupGitMessage) ? backupGitMessage.trim() : DEFAULT_GIT_MESSAGE);
         this.muleRegex = isValidRegex(configuredMuleRegex) ? configuredMuleRegex.trim() : DEFAULT_MULE_REGEX;
         this.file = settingsFile.isBlank()
                 ? Path.of(System.getProperty("user.home"), ".d2r-save-manager", "settings.json")
@@ -148,7 +160,10 @@ public class AppSettings {
                     : b.gameIntervalMinutes();
             String daily = map.get("backupDailyTime") instanceof String v && isValidDailyTime(v) ? v.trim()
                     : b.dailyTime();
-            backup = new Backup(enabled, backupDir, onStartup, interval, daily);
+            boolean git = map.get("backupGit") instanceof Boolean v ? v : b.git();
+            String gitMessage = map.get("backupGitMessage") instanceof String v && isValidGitMessage(v) ? v.trim()
+                    : b.gitMessage();
+            backup = new Backup(enabled, backupDir, onStartup, interval, daily, git, gitMessage);
             if (map.get("muleRegex") instanceof String s) {
                 if (isValidRegex(s)) {
                     muleRegex = s.trim();
@@ -177,6 +192,8 @@ public class AppSettings {
             map.put("backupOnStartup", b.onStartup());
             map.put("backupGameIntervalMinutes", b.gameIntervalMinutes());
             map.put("backupDailyTime", b.dailyTime());
+            map.put("backupGit", b.git());
+            map.put("backupGitMessage", b.gitMessage());
             mapper.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), map);
         } catch (IOException | RuntimeException e) {
             LOG.warn("Impossible d'enregistrer les réglages : {}", e.getMessage());
@@ -336,7 +353,7 @@ public class AppSettings {
      * dossier des sauvegardes : le scan prendrait les copies pour des dossiers d'archive.
      */
     public synchronized void updateBackup(Boolean enabled, String dir, Boolean onStartup, Integer gameInterval,
-                                          String dailyTime) {
+                                          String dailyTime, Boolean git, String gitMessage) {
         Backup b = backup;
         String newDir = dir == null ? b.dir() : dir.trim();
         if (gameInterval != null && (gameInterval < 0 || gameInterval > MAX_SCAN_INTERVAL)) {
@@ -347,6 +364,11 @@ public class AppSettings {
         if (dailyTime != null && !isValidDailyTime(dailyTime)) {
             throw new IllegalArgumentException(Language.tr("Invalid daily backup time (HH:mm): " + dailyTime,
                     "Heure de la copie quotidienne invalide (HH:mm) : " + dailyTime));
+        }
+        if (gitMessage != null && !gitMessage.isBlank() && !isValidGitMessage(gitMessage)) {
+            throw new IllegalArgumentException(Language.tr(
+                    "The commit message must fit on one line of at most " + MAX_GIT_MESSAGE + " characters",
+                    "Le message de commit doit tenir sur une ligne de " + MAX_GIT_MESSAGE + " caractères au plus"));
         }
         boolean newEnabled = enabled == null ? b.enabled() : enabled;
         if (newEnabled && newDir.isEmpty()) {
@@ -367,7 +389,19 @@ public class AppSettings {
         }
         backup = new Backup(newEnabled, newDir, onStartup == null ? b.onStartup() : onStartup,
                 gameInterval == null ? b.gameIntervalMinutes() : gameInterval,
-                dailyTime == null ? b.dailyTime() : normalizeTime(dailyTime));
+                dailyTime == null ? b.dailyTime() : normalizeTime(dailyTime), git == null ? b.git() : git,
+                // message vide : retour au message par défaut
+                gitMessage == null ? b.gitMessage() : gitMessage.isBlank() ? DEFAULT_GIT_MESSAGE : gitMessage.trim());
         save();
+    }
+
+    /** message de commit par défaut (modèle) : « Sauvegarde D2R du 07/12/2026 à 22:00:00 (Quotidienne) » */
+    public static final String DEFAULT_GIT_MESSAGE = "Sauvegarde D2R du {date} à {time} ({trigger})";
+    public static final int MAX_GIT_MESSAGE = 200;
+
+    /** une ligne non vide de 200 caractères au plus */
+    public static boolean isValidGitMessage(String message) {
+        return message != null && !message.isBlank() && message.trim().length() <= MAX_GIT_MESSAGE
+                && message.indexOf('\n') < 0 && message.indexOf('\r') < 0;
     }
 }

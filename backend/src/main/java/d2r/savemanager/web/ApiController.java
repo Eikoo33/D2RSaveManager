@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import d2r.savemanager.backup.BackupRun;
 import d2r.savemanager.backup.BackupScheduler;
 import d2r.savemanager.backup.BackupService;
+import d2r.savemanager.backup.GitSync;
 import d2r.savemanager.config.AppSettings;
 import d2r.savemanager.config.AppSettings.Backup;
 import d2r.savemanager.library.ArchiveService;
@@ -55,10 +56,12 @@ public class ApiController {
     private final ScanStore store;
     private final BackupService backups;
     private final BackupScheduler backupScheduler;
+    private final GitSync gitSync;
 
     public ApiController(AppSettings settings, SaveLibrary library, ArchiveService archives, GameProcess game,
                          ScanScheduler scheduler, ScanStore store, BackupService backups,
-                         BackupScheduler backupScheduler) {
+                         BackupScheduler backupScheduler, GitSync gitSync) {
+        this.gitSync = gitSync;
         this.backups = backups;
         this.backupScheduler = backupScheduler;
         this.settings = settings;
@@ -113,10 +116,13 @@ public class ApiController {
 
     // ------------------------------------------------------------------ copie des sauvegardes
 
-    /** Réglages et état de la copie des sauvegardes ; {@code lastRun} : dernière copie, ou null. */
+    /**
+     * Réglages et état de la copie des sauvegardes ; {@code lastRun} : dernière copie, ou null ; {@code gitRepo} :
+     * dépôt git qui contient le dossier des sauvegardes (détecté même si l'option {@code git} est désactivée).
+     */
     public record BackupOverview(boolean enabled, String dir, boolean onStartup, int gameIntervalMinutes,
-                                 String dailyTime, boolean running, boolean gameRunning, long nextDailyAt,
-                                 long nextGameAt, BackupRun lastRun) {
+                                 String dailyTime, boolean git, String gitMessage, boolean running, boolean gameRunning, long nextDailyAt,
+                                 long nextGameAt, BackupRun lastRun, GitSync.Repo gitRepo) {
     }
 
     /** Page d'un historique : {@code items} du plus récent au plus ancien, {@code total} sur toutes les pages. */
@@ -133,15 +139,17 @@ public class ApiController {
     }
 
     public record BackupBody(Boolean enabled, String dir, Boolean onStartup, Integer gameIntervalMinutes,
-                             String dailyTime) {
+                             String dailyTime, Boolean git, String gitMessage) {
     }
 
     @GetMapping("/backup")
     public BackupOverview backup() {
         Backup b = settings.backup();
-        return new BackupOverview(b.enabled(), b.dir(), b.onStartup(), b.gameIntervalMinutes(), b.dailyTime(),
+        return new BackupOverview(b.enabled(), b.dir(), b.onStartup(), b.gameIntervalMinutes(), b.dailyTime(), b.git(),
+                b.gitMessage(),
                 backups.isRunning(), game.isRunning(), epochMilli(backupScheduler.nextDailyAt()),
-                epochMilli(backupScheduler.nextGameAt()), backups.last());
+                epochMilli(backupScheduler.nextGameAt()), backups.last(),
+                gitSync.detectCached(settings.savesDir().toAbsolutePath().normalize()));
     }
 
     /** Historique des copies, page par page (20 par défaut, 100 au plus). */
@@ -153,7 +161,8 @@ public class ApiController {
 
     @PutMapping("/backup")
     public BackupOverview updateBackup(@RequestBody BackupBody body) {
-        settings.updateBackup(body.enabled(), body.dir(), body.onStartup(), body.gameIntervalMinutes(), body.dailyTime());
+        settings.updateBackup(body.enabled(), body.dir(), body.onStartup(), body.gameIntervalMinutes(), body.dailyTime(),
+                body.git(), body.gitMessage());
         backupScheduler.rescheduleDaily();
         return backup();
     }

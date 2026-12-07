@@ -60,6 +60,18 @@ public class BackupRun {
     @Column(length = 1000)
     private String error;
 
+    /** commit / push git après la copie : NOTHING, COMMITTED, PUSHED, ERROR, ou null (option désactivée) */
+    @Column(length = 20)
+    private String gitStatus;
+
+    /** commit créé par cette copie (hash court), ou null */
+    @Column(length = 40)
+    private String gitCommit;
+
+    /** erreur git, ou remarque (pas de branche distante) */
+    @Column(length = 1000)
+    private String gitMessage;
+
     protected BackupRun() {
     }
 
@@ -82,6 +94,12 @@ public class BackupRun {
         this.error = error == null || error.length() <= 1000 ? error : error.substring(0, 1000);
     }
 
+    void git(GitSync.Result r) {
+        this.gitStatus = r.status();
+        this.gitCommit = r.commit();
+        this.gitMessage = r.message() == null || r.message().length() <= 1000 ? r.message() : r.message().substring(0, 1000);
+    }
+
     public Long getId() { return id; }
     public Instant getStartedAt() { return startedAt; }
     public long getDurationMs() { return durationMs; }
@@ -95,4 +113,7 @@ public class BackupRun {
     public int getFailedFiles() { return failedFiles; }
     public String getCopiedNames() { return copiedNames; }
     public String getError() { return error; }
+    public String getGitStatus() { return gitStatus; }
+    public String getGitCommit() { return gitCommit; }
+    public String getGitMessage() { return gitMessage; }
 }

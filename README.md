@@ -1,4 +1,4 @@
-# D2R Save Manager — v0.12
+# D2R Save Manager — v0.13
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -102,7 +102,7 @@ start.cmd             # Windows
 
 Ouvrez ensuite http://localhost:5173. Au premier lancement, le script compile le backend et installe les dépendances du front. Aux lancements suivants, il ne recompile que si le code a changé. Ctrl+C arrête le backend et le front.
 
-Prérequis : **Java 21** et **Node.js 20+**. Maven n'est pas nécessaire, grâce au wrapper `backend/mvnw`. `start.sh` utilise en priorité les outils installés dans `~/.local/opt` (JDK, Maven, Node), puis ceux du PATH.
+Prérequis : **Java 27** et **Node.js 20+**. Maven n'est pas nécessaire, grâce au wrapper `backend/mvnw`. `start.sh` utilise en priorité les outils installés dans `~/.local/opt` (JDK, Maven, Node), puis ceux du PATH.
 
 | Variable | Rôle | Défaut |
 |---|---|---|
@@ -116,6 +116,8 @@ Prérequis : **Java 21** et **Node.js 20+**. Maven n'est pas nécessaire, grâce
 | `D2R_BACKUP_ON_STARTUP` | Copie au démarrage du backend | `true` |
 | `D2R_BACKUP_GAME_INTERVAL` | Pendant le jeu : copie au lancement, toutes les N minutes et à la fermeture (`0` = aucune) | `30` |
 | `D2R_BACKUP_DAILY_TIME` | Heure de la copie quotidienne (`HH:mm`, heure locale ; vide = aucune) | `22:00` |
+| `D2R_BACKUP_GIT` | Après chaque copie automatique activée, commit et push du dossier des sauvegardes s'il est dans un dépôt git | `false` |
+| `D2R_BACKUP_GIT_MESSAGE` | Modèle du message de commit (`{date}`, `{time}`, `{trigger}` remplacés) | `Sauvegarde D2R du {date} à {time} ({trigger})` |
 | `D2R_MULE_REGEX` | Expression régulière (insensible à la casse) qui reconnaît les mules par leur nom ; vide = pas de section Mules. Le réglage enregistré dans `settings.json` l'emporte | `^(Mule\|Toto)` |
 | `D2R_DB_URL` | URL JDBC de la base | H2 fichier `~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | Identifiants de la base | `sa` / vide |
@@ -142,12 +144,12 @@ cd frontend && npm install && npm run dev  # front sur :5173, /api relayé vers 
 
 | Partie | Technologies | Rôle |
 |---|---|---|
-| **Backend** | Java 21, Spring Boot 4.1, Spring Data JPA (Hibernate), Maven (wrapper 3.3) | Lecture binaire des sauvegardes, description des objets, index de recherche, archivage, scan planifié, API REST sur `127.0.0.1` |
+| **Backend** | Java 27, Spring Boot 4.1, Spring Data JPA (Hibernate), Maven (wrapper 3.3) | Lecture binaire des sauvegardes, description des objets, index de recherche, archivage, scan planifié, API REST sur `127.0.0.1` |
 | **Base de données** | H2 2.4 (fichier) par défaut, toute base JDBC possible | Tout ce qui est lu dans les sauvegardes (mis à jour fichier par fichier), historique des scans |
 | **Front** | Vue 3.5 (Composition API), TypeScript 5.9, Vite 8 | Interface web : personnages, glisser-déposer, recherche d'objets, réglages, traduction |
 | **Données du jeu** | Tables Excel `.txt`, chaînes `.json` de D2R | Codes des objets, statistiques, affixes, uniques, sets, mots runiques, textes en anglais et en français |
 | **Scripts** | Bash (`start.sh`), Batch (`start.cmd`) | Compilation à la demande, lancement, arrêt propre des deux processus |
-| **Setup Windows** | Inno Setup 6, WinSW 2.12, Java 21 réduit par jlink | `installer/windows/` : setup.exe qui installe l'application comme service Windows |
+| **Setup Windows** | Inno Setup 6, WinSW 2.12, Java 27 réduit par jlink | `installer/windows/` : setup.exe qui installe l'application comme service Windows |
 | **Installation Linux** | Podman (sans root, Quadlet), systemd, Bash | `installer/linux/` : image du conteneur et installeur qui la lance comme service systemd de l'utilisateur |
 
 Le front n'a qu'une dépendance d'exécution, Vue. Le backend dépend de Spring Boot Web MVC (avec Jackson), de Spring Data JPA et des pilotes JDBC H2, PostgreSQL, MariaDB (aussi pour MySQL) et SQL Server. La recherche s'appuie sur un index en mémoire, et chaque scan est recopié en base.
@@ -176,6 +178,7 @@ D2RSaveManager/
 │       │   ├── backup/             # copie des sauvegardes dans <dossier>/AAAAMMJJ
 │       │   │   ├── BackupService         copie des fichiers nouveaux ou modifiés, historique
 │       │   │   ├── BackupScheduler       démarrage, pendant le jeu, chaque jour à heure fixe
+│       │   │   ├── GitSync               commit / push du dossier des sauvegardes s'il est dans un dépôt git
 │       │   │   └── BackupRun, BackupRunRepository   historique des copies (table backup_run)
 │       │   ├── gamedata/           # chargement des tables du jeu
 │       │   │   ├── TxtTable          lecteur des tables Excel tabulées
@@ -296,7 +299,7 @@ Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `
 | `item` | **tous** les objets lus. `listed` vaut `false` pour ceux que l'API ne liste pas : potions, piles vides de l'onglet matériaux, et objets sertis. Ces derniers ont leur propre ligne, rattachée par `parent_id` / `socket_index`, avec `location = 'socketed'`. Colonnes décrites : propriétaire, emplacement, `posx` / `posy`, code, nom, base, catégorie, qualité, palier, éthéré, sockets, niveau requis, défense, quantité, propriétés (une par ligne), et `json` (description complète). Colonnes brutes : `raw_flags`, `raw_mode`, `raw_body_location`, `raw_store_page`, `rawx` / `rawy`, `raw_compact`, `raw_quality`, `raw_file_index` (unique / pièce de set), `magic_prefix` / `magic_suffix`, `rare_name1` / `rare_name2`, `rare_prefixes` / `rare_suffixes`, `runeword_id`, `personalized_name`, `ear_name` / `ear_level`, `durability` / `max_durability`, `stack_size`, `quest_difficulty`, `filled_sockets`. Les noms et propriétés sont dans la langue des objets. |
 | `item_stat` | stats brutes de chaque objet, sertis compris : `item_id`, `owner_id`, `stat_list` (`item`, `set1`…`set5` pour les bonus de set, `runeword`), `stat_id` et `stat_name` (ItemStatCost.txt), `layer` (paramètre : compétence, classe…), `stat_value` |
 
-Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version des données change : `ScanStore.FORMAT` et la version de l'application (celle du pom, lue dans `META-INF/maven/…/pom.properties` du jar, `dev` sinon), par exemple `1-0.12.0`. Une simple recompilation ou un redémarrage ne réécrit donc que les fichiers modifiés. Si ce qui est écrit en base change sans nouvelle version, incrémente `FORMAT`. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
+Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version des données change : `ScanStore.FORMAT` et la version de l'application (celle du pom, lue dans `META-INF/maven/…/pom.properties` du jar, `dev` sinon), par exemple `1-0.13.0`. Une simple recompilation ou un redémarrage ne réécrit donc que les fichiers modifiés. Si ce qui est écrit en base change sans nouvelle version, incrémente `FORMAT`. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
 
 Consulter la base : lancez avec `D2R_H2_CONSOLE=true ./start.sh`, puis ouvrez http://localhost:5173/h2-console/ (le front relaie la console vers le backend) ou http://localhost:8080/h2-console/. Sous WSL, seule l'adresse du front fonctionne depuis un navigateur Windows : le relais WSL écoute en IPv6 alors que le backend n'écoute que sur `127.0.0.1`. Elle est désactivée par défaut, car elle permet d'exécuter n'importe quelle requête depuis le navigateur. Elle demande l'URL JDBC `jdbc:h2:file:~/.d2r-save-manager/db/d2r` (avec le chemin complet si `~` n'est pas reconnu), l'utilisateur `sa` et un mot de passe vide. Comme H2 en mode fichier n'accepte qu'un processus à la fois, utilisez la console intégrée tant que l'application tourne. L'historique des scans est aussi exposé par `GET /api/scans`.
 
@@ -320,9 +323,12 @@ Réglages (enregistrés dans `settings.json`, appliqués sans redémarrage) :
 - **activation** et **dossier des copies** : un chemin absolu, en dehors du dossier des sauvegardes (sinon le scan prendrait les copies pour des dossiers d'archive). Sous WSL, un chemin Windows comme `F:\Sauvegardes` est accepté : il désigne `/mnt/f/Sauvegardes` ;
 - **au démarrage de l'application** ;
 - **pendant le jeu** : une copie au lancement de D2R.exe, puis toutes les N minutes (30 par défaut, 0 = aucune), et une à sa fermeture ;
-- **chaque jour à** une heure fixe (22:00 par défaut, heure locale), que le jeu soit lancé ou non.
+- **chaque jour à** une heure fixe (22:00 par défaut, heure locale), que le jeu soit lancé ou non ;
+- **git** : après chaque copie, si la copie automatique est activée (la case du haut) et que le dossier des sauvegardes est dans un dépôt git, ses modifications sont commitées, puis poussées si la branche suit une branche distante. Décochée, la copie automatique désactive aussi git, même pour **Copier maintenant**. L'onglet affiche le dépôt détecté, sa branche et sa branche distante ; la case n'est cochable que si un dépôt est trouvé. Le **message du commit** est modifiable : `{date}` (07/12/2026), `{time}` (22:00:00) et `{trigger}` (le déclencheur : Démarrage, Quotidienne, Manuelle…) y sont remplacés, avec un aperçu sous le champ. Par défaut : « Sauvegarde D2R du {date} à {time} ({trigger}) » ; un champ vide revient à ce message (bouton **Message par défaut**). Une seule ligne, 200 caractères au plus.
 
-Le bouton **Copier maintenant** lance une copie immédiate. L'historique liste les copies, 20 par page (50 ou 100 au choix), avec pages précédente / suivante : date, déclencheur, dossier daté (« nouveau dossier » s'il vient d'être créé), fichiers copiés et leur taille, fichiers à jour, échecs, durée. Une ligne se déplie pour montrer les fichiers copiés. Chaque fichier est copié dans un fichier temporaire, puis renommé : une copie interrompue ne laisse pas de fichier tronqué.
+**Git, en détail.** Seul le dossier des sauvegardes est commité, même s'il n'est qu'une partie du dépôt : `git add --all -- .` puis `git commit -- .` depuis ce dossier ; un fichier indexé ailleurs dans le dépôt n'est pas emporté. Rien n'est commité s'il n'y a pas de changement. Le push n'a lieu que s'il y a des commits à envoyer, y compris ceux d'un push précédent qui a échoué : il est donc retenté à la copie suivante. C'est la commande `git` de la machine qui est utilisée, avec sa configuration (`user.name`, `user.email`), ses identifiants et ses clés SSH ; aucune question n'est posée (`GIT_TERMINAL_PROMPT=0`, pas de terminal), et une commande est arrêtée après 60 s (180 s pour le push). Le commit / push a lieu même si la copie a échoué (dossier des copies inaccessible), mais jamais quand la copie automatique est désactivée. Une deuxième ligne du message de commit indique « D2R Save Manager (<déclencheur>) ». Le service Windows tourne sous le compte système, qui n'a pas vos clés SSH ni votre configuration git ; le conteneur Linux n'a pas git : l'option sert surtout en lancement depuis les sources (`start.sh`, `start.cmd`).
+
+Le bouton **Copier maintenant** lance une copie immédiate. L'historique liste les copies, 20 par page (50 ou 100 au choix), avec pages précédente / suivante : date, déclencheur, dossier daté (« nouveau dossier » s'il vient d'être créé), fichiers copiés et leur taille, fichiers à jour, échecs, durée. Avec l'option git, un badge donne le résultat : « rien à commiter », « commit 6cf7cd7 », « 6cf7cd7 poussé », « commit 6cf7cd7, push en échec » ou « erreur ». Une ligne se déplie pour montrer les fichiers copiés et le message de git. Chaque fichier est copié dans un fichier temporaire, puis renommé : une copie interrompue ne laisse pas de fichier tronqué.
 
 Le service Windows tourne sous le compte système : un lecteur réseau monté par l'utilisateur ne lui est pas accessible. Dans le conteneur Linux (Podman), le dossier des copies est `/backups`, monté sur le dossier choisi à l'installation.
 
@@ -376,7 +382,7 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 | GET / PUT | `/api/settings` | dossier des sauvegardes, `language` (interface) et `itemLanguage` (objets), `en` ou `fr`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex` |
 | POST | `/api/rescan` | relit les sauvegardes et enregistre le scan |
 | GET | `/api/scans?page=&size=` | historique des scans, page par page (20 par défaut, 100 au plus) |
-| GET / PUT | `/api/backup` | réglages de la copie des sauvegardes (`enabled`, `dir`, `onStartup`, `gameIntervalMinutes`, `dailyTime`), état (prochaines copies, dernière copie) |
+| GET / PUT | `/api/backup` | réglages de la copie des sauvegardes (`enabled`, `dir`, `onStartup`, `gameIntervalMinutes`, `dailyTime`, `git`, `gitMessage`), état (prochaines copies, dernière copie, dépôt git détecté `gitRepo`) |
 | GET | `/api/backup/runs?page=&size=` | historique des copies, page par page (20 par défaut, 100 au plus) |
 | POST | `/api/backup/run` | copie immédiate dans le dossier daté du jour |
 | GET / POST | `/api/folders` | liste / création des dossiers d'archive |
@@ -405,6 +411,19 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 0.13
+
+- **Java 27.**
+  - Le backend se compile et tourne en Java 27 (Temurin 27.0.1.1), avec Spring Boot 4.1.3 et Hibernate 7.4 inchangés. `start.sh` et `installer/windows/build.sh` prennent le JDK de la version du pom (`java.version`) dans `~/.local/opt`.
+  - Setup Windows : les JDK Temurin n'ont plus de `jmods` depuis Java 24 ; le Java réduit est produit par le `jlink.exe` du JDK Windows, lancé par WSL.
+  - Image Podman : `maven:3-eclipse-temurin-27` et `eclipse-temurin:27-jre`. Cette image n'ayant plus ni `wget` ni `curl`, le `HEALTHCHECK` interroge l'application par `/dev/tcp` de bash.
+- **Git des sauvegardes.**
+  - Nouvelle option de l'onglet **Sauvegardes** : après chaque copie, si le dossier des sauvegardes du jeu est dans un dépôt git, commit de ses modifications (seul ce dossier, même s'il n'est qu'une partie du dépôt), puis push si la branche suit une branche distante ; un push qui a échoué est retenté à la copie suivante.
+  - L'option suit la case « Copier les sauvegardes automatiquement » : décochée, pas de git, même pour **Copier maintenant**.
+  - L'onglet affiche le dépôt détecté (racine, branche, branche distante). Message du commit modifiable, avec `{date}`, `{time}`, `{trigger}` et un aperçu ; par défaut « Sauvegarde D2R du {date} à {time} ({trigger}) ».
+  - Historique : badge du résultat (rien à commiter, commit, poussé, push en échec, erreur) et message de git. Nouvelles colonnes `git_status`, `git_commit`, `git_message` dans `backup_run`, réglages `backupGit` / `backupGitMessage` (`D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`).
+  - Utilise la commande `git` de la machine (configuration, clés SSH), sans terminal ; pas de git dans le conteneur Linux, et le service Windows tourne sous le compte système (sans vos identifiants).
 
 ### 0.12
 

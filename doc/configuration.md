@@ -17,6 +17,8 @@ Variables d'environnement, propriétés JVM et `settings.json`. L'ordre de prior
 | `D2R_BACKUP_ON_STARTUP` | `true` |
 | `D2R_BACKUP_GAME_INTERVAL` | `30` (minutes, pendant le jeu ; 0 = aucune copie liée au jeu) |
 | `D2R_BACKUP_DAILY_TIME` | `22:00` (heure locale ; vide = aucune) |
+| `D2R_BACKUP_GIT` | `false` (commit et push du dossier des sauvegardes après chaque copie, s'il est dans un dépôt git ; seulement si la copie automatique est activée) |
+| `D2R_BACKUP_GIT_MESSAGE` | `Sauvegarde D2R du {date} à {time} ({trigger})` (modèle du message de commit ; vide = défaut) |
 | `TZ` | fuseau de la machine ; dans le conteneur Linux, `install.sh` le renseigne (sinon UTC), car l'heure de la copie quotidienne est l'heure locale de la JVM |
 | `D2R_DB_URL` | `jdbc:h2:file:~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | `sa` / vide |
@@ -33,7 +35,7 @@ Propriété JVM : `-Dd2r.settings-file=<chemin>`, pour utiliser un autre `settin
 Réglages modifiables dans l'interface, enregistrés dans `~/.d2r-save-manager/settings.json` :
 - ⚙ Settings : `savesDir`, `language`, `itemLanguage`, `muleRegex` ;
 - onglet **Scans** : `scanIntervalMinutes`, `liveScanSeconds` ;
-- onglet **Sauvegardes** : `backupEnabled`, `backupDir`, `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime`.
+- onglet **Sauvegardes** : `backupEnabled`, `backupDir`, `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime`, `backupGit`, `backupGitMessage`.
 
 Les variables d'environnement ne donnent que les valeurs par défaut : une clé présente dans `settings.json` l'emporte. Le fichier est écrit par Jackson, une clé par ligne, caractères non ASCII échappés (`\u00E9`) : les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne gèrent pas (voir [windows-service.md](windows-service.md) et [linux-podman.md](linux-podman.md)).
 

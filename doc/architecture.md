@@ -9,7 +9,7 @@ Organisation du code, responsabilités de chaque paquet et cycle de scan.
 ```
 backend/src/main/java/d2r/savemanager/
   config/       AppSettings (dossier, language, itemLanguage, scanInterval, liveScanSeconds, muleRegex, Backup ; ~/.d2r-save-manager/settings.json), GameDataConfig
-  backup/       BackupService (copie vers <dossier>/AAAAMMJJ), BackupScheduler (démarrage, jeu, quotidienne), BackupRun, BackupRunRepository
+  backup/       BackupService (copie vers <dossier>/AAAAMMJJ), BackupScheduler (démarrage, jeu, quotidienne), GitSync (commit / push), BackupRun, BackupRunRepository
   gamedata/     TxtTable, StringTable, CodecTables, GameData (bases, affixes, uniques, sets, runewords, stats), Language
   parser/       BitReader, Huffman, D2sParser, D2iParser, ItemParser, ParsedItem
   describe/     ItemDescriber, DescribedItem, TextFormat
@@ -38,7 +38,7 @@ frontend/src/
 installer/
   windows/build.sh            construit le setup Windows (jar, front, Java Windows par jlink, WinSW, ISCC)
   windows/D2RSaveManager.iss  script Inno Setup : pages de paramètres, service, settings.json (voir windows-service.md)
-  linux/Containerfile         image Podman (front, jar, Java 21) ; contexte : la racine du dépôt (.containerignore)
+  linux/Containerfile         image Podman (front, jar, Java 27) ; contexte : la racine du dépôt (.containerignore)
   linux/install.sh            installeur Linux (questions ou options) : unité Quadlet (service systemd de l'utilisateur),
                               volumes /saves, /data, /db, /backups ; uninstall.sh, build.sh (voir linux-podman.md)
 ```
@@ -59,4 +59,5 @@ installer/
 
 1. `BackupScheduler` (fil `backup-1`) : au démarrage (`ApplicationReadyEvent`) une copie `STARTUP` si `backupOnStartup` ; toutes les 15 s, `gameCheck` interroge `GameProcess` (seulement si l'intervalle de jeu est > 0) et lance `GAME_START`, `GAME` ou `GAME_STOP` ; la copie quotidienne est une `CronTrigger` reprogrammée par `rescheduleDaily()` à chaque `PUT /api/backup`.
 2. `BackupService.run(trigger)` (`synchronized`) parcourt le dossier des sauvegardes (`Files.walkFileTree`, dossiers cachés ignorés), compare taille et date de chaque fichier à sa copie dans `<backupDir>/AAAAMMJJ`, copie ce qui manque ou a changé (`.d2rtmp` puis renommage, `COPY_ATTRIBUTES`) et enregistre un `BackupRun` (500 conservés).
-3. Les réglages sont dans `AppSettings.Backup` (record immuable, remplacé en bloc par `updateBackup`).
+3. Avec l'option `git`, `BackupService.run` appelle ensuite `GitSync.commitAndPush(dossier des sauvegardes, déclencheur)` et range le résultat dans le `BackupRun`. `GitSync` lance la commande `git -C <dossier> …` (`ProcessBuilder`, sortie lue dans un autre fil, délai puis `destroyForcibly`). `GitSync.detectCached` (30 s) donne le dépôt affiché dans l'onglet (`GET /api/backup`, interrogé toutes les 5 s).
+4. Les réglages sont dans `AppSettings.Backup` (record immuable, remplacé en bloc par `updateBackup`).

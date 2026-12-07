@@ -82,6 +82,12 @@ export interface BackupRun {
   /** chemins relatifs copiés, un par ligne (tronqué) */
   copiedNames: string | null
   error: string | null
+  /** commit / push git après la copie : NOTHING, COMMITTED, PUSHED, ERROR ; null = option désactivée */
+  gitStatus: 'NOTHING' | 'COMMITTED' | 'PUSHED' | 'ERROR' | null
+  /** hash court du commit créé, ou null */
+  gitCommit: string | null
+  /** erreur git, ou remarque (pas de branche distante) */
+  gitMessage: string | null
 }
 
 export interface BackupSettings {
@@ -93,6 +99,22 @@ export interface BackupSettings {
   gameIntervalMinutes: number
   /** HH:mm, vide = pas de copie quotidienne */
   dailyTime: string
+  /** après chaque copie : commit (et push) du dossier des sauvegardes s'il est dans un dépôt git */
+  git: boolean
+  /** modèle du message de commit : {date}, {time}, {trigger} remplacés ; vide = message par défaut */
+  gitMessage: string
+}
+
+/** dépôt git qui contient le dossier des sauvegardes */
+export interface GitRepo {
+  /** faux si la commande git est introuvable */
+  gitFound: boolean
+  /** racine du dépôt, ou null si le dossier n'est pas dans un dépôt */
+  repo: string | null
+  branch: string | null
+  /** branche distante suivie (origin/main), null = pas de push */
+  upstream: string | null
+  error: string | null
 }
 
 export interface BackupOverview extends BackupSettings {
@@ -104,6 +126,8 @@ export interface BackupOverview extends BackupSettings {
   nextGameAt: number
   /** dernière copie, ou null */
   lastRun: BackupRun | null
+  /** détecté même si l'option git est désactivée */
+  gitRepo: GitRepo
 }
 
 /** page d'un historique (du plus récent au plus ancien) */

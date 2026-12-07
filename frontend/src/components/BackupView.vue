@@ -17,6 +17,18 @@ const onStartup = ref(true)
 const gameInterval = ref(30)
 const dailyOn = ref(true)
 const dailyTime = ref('22:00')
+const git = ref(false)
+/** modèle du message de commit, comme le backend (GitSync.message) */
+const DEFAULT_GIT_MESSAGE = 'Sauvegarde D2R du {date} à {time} ({trigger})'
+const gitMessage = ref(DEFAULT_GIT_MESSAGE)
+const gitMessageExample = computed(() => {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return (gitMessage.value.trim() || DEFAULT_GIT_MESSAGE)
+    .replaceAll('{date}', `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`)
+    .replaceAll('{time}', `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`)
+    .replaceAll('{trigger}', t('backup.trigger.MANUAL'))
+})
 /** heure et minute de la copie quotidienne, en 24 h (le champ « time » natif suit la langue du navigateur : AM/PM) */
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'))
@@ -58,6 +70,26 @@ function fillBackupForm(o: BackupOverview) {
   gameInterval.value = o.gameIntervalMinutes
   dailyOn.value = !!o.dailyTime
   if (o.dailyTime) dailyTime.value = o.dailyTime.padStart(5, '0')
+  git.value = o.git
+  gitMessage.value = o.gitMessage || DEFAULT_GIT_MESSAGE
+}
+
+/** dépôt git du dossier des sauvegardes, en une ligne */
+const gitRepoLine = computed(() => {
+  const r = overview.value?.gitRepo
+  if (!r) return ''
+  if (!r.gitFound) return t('backup.gitNotFound')
+  if (!r.repo) return r.error ?? t('backup.gitNoRepo')
+  const line = t('backup.gitRepo', { repo: r.repo, branch: r.branch ?? t('backup.gitDetached') })
+  return `${line} · ${r.upstream ? t('backup.gitUpstream', { upstream: r.upstream }) : t('backup.gitNoUpstream')}`
+})
+const gitUsable = computed(() => !!overview.value?.gitRepo?.repo)
+
+function gitLabel(r: BackupRun): string {
+  if (!r.gitStatus) return ''
+  if (r.gitStatus === 'PUSHED' && !r.gitCommit) return t('backup.gitStatus.PUSHED_ONLY')
+  if (r.gitStatus === 'ERROR' && r.gitCommit) return t('backup.gitStatus.PUSH_FAILED', { commit: r.gitCommit })
+  return t(`backup.gitStatus.${r.gitStatus}` as Key, { commit: r.gitCommit ?? '' })
 }
 
 // historique paginé : 20 lignes par défaut, taille mémorisée
@@ -145,6 +177,8 @@ async function saveBackup() {
       onStartup: onStartup.value,
       gameIntervalMinutes: Number(gameInterval.value) || 0,
       dailyTime: dailyOn.value ? dailyTime.value : '',
+      git: git.value,
+      gitMessage: gitMessage.value.trim(),
     })
     overview.value = o
     fillBackupForm(o)
@@ -166,6 +200,7 @@ async function runBackup() {
     const last = o.lastRun
     if (last?.error) toastError(new Error(last.error))
     else if (last) toast(t('backup.done', { copied: last.copiedFiles, dir: last.targetDir }))
+    if (last?.gitStatus === 'ERROR') toastError(new Error(last.gitMessage ?? t('backup.gitStatus.ERROR')))
   } catch (e) {
     toastError(e)
   } finally {
@@ -250,6 +285,40 @@ function copiedList(names: string | null): string[] {
             </div>
           </fieldset>
 
+          <!-- git suit la case de la copie automatique : grisé tant qu'elle n'est pas cochée -->
+          <fieldset class="when" :disabled="!enabled">
+            <legend class="label">{{ t('backup.git') }}</legend>
+            <label class="check">
+              <input v-model="git" type="checkbox" :disabled="!gitUsable && !git" />
+              <span>{{ t('backup.gitEnabled') }}</span>
+            </label>
+            <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
+            <small class="git-repo" :class="gitUsable ? 'ok' : 'faint'">{{ gitRepoLine }}</small>
+            <label class="field" :class="{ off: !git }">
+              <span class="label">{{ t('backup.gitMessage') }}</span>
+              <span class="msg-line">
+                <input
+                  v-model="gitMessage"
+                  type="text"
+                  maxlength="200"
+                  spellcheck="false"
+                  :disabled="!git"
+                  :placeholder="DEFAULT_GIT_MESSAGE"
+                />
+                <button
+                  type="button"
+                  class="ghost small"
+                  :disabled="!git || gitMessage === DEFAULT_GIT_MESSAGE"
+                  @click="gitMessage = DEFAULT_GIT_MESSAGE"
+                >
+                  {{ t('backup.gitMessageReset') }}
+                </button>
+              </span>
+              <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
+            </label>
+            <small class="faint">{{ t('backup.gitHint') }}</small>
+          </fieldset>
+
           <div class="actions">
             <button type="button" :disabled="runningBackup || !overview?.dir || overview?.running" @click="runBackup">
               {{ runningBackup ? t('backup.running') : t('backup.runNow') }}
@@ -271,7 +340,7 @@ function copiedList(names: string | null): string[] {
             class="run"
             :class="{ error: r.error, idle: !r.error && !r.copiedFiles }"
           >
-            <details :class="{ plain: !r.copiedNames }">
+            <details :class="{ plain: !r.copiedNames && !r.gitMessage }">
               <summary>
                 <span class="when-col">{{ formatDate(instantMs(r.startedAt)) }}</span>
                 <span class="badge trig" :class="r.triggerType.toLowerCase()">{{ triggerLabel(r.triggerType) }}</span>
@@ -307,19 +376,30 @@ function copiedList(names: string | null): string[] {
                       · {{ t('backup.failed', { n: r.failedFiles }) }}
                     </span>
                   </template>
+                  {{ ' '
+                  }}<span
+                    v-if="r.gitStatus"
+                    class="badge git"
+                    :class="r.gitStatus.toLowerCase()"
+                    :title="r.gitMessage ?? ''"
+                    >{{ gitLabel(r) }}</span
+                  >
                 </span>
                 <span class="dur faint">{{ formatDuration(r.durationMs) }}</span>
               </summary>
-              <div v-if="r.copiedNames" class="files">
-                <div class="files-title faint">
+              <div v-if="r.copiedNames || r.gitMessage" class="files">
+                <div v-if="r.copiedNames" class="files-title faint">
                   {{ t('backup.files') }} — <code>{{ r.targetDir }}</code>
                 </div>
-                <ul>
+                <ul v-if="r.copiedNames">
                   <li v-for="f in copiedList(r.copiedNames)" :key="f">
                     <code>{{ f }}</code>
                   </li>
                 </ul>
                 <div v-if="r.error" class="err">{{ r.error }}</div>
+                <div v-if="r.gitMessage" :class="r.gitStatus === 'ERROR' ? 'err' : 'faint'" class="git-msg">
+                  {{ r.gitMessage }}
+                </div>
               </div>
             </details>
           </li>
@@ -577,6 +657,38 @@ details.plain summary .when-col,
 }
 .files-title {
   margin-bottom: 4px;
+}
+.badge.git {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.badge.git.pushed,
+.badge.git.committed {
+  color: #9fd49a;
+  border-color: #35603a;
+}
+.badge.git.error {
+  color: #ff9d94;
+  border-color: #6b2f2a;
+}
+.field.off {
+  opacity: 0.6;
+}
+.msg-line {
+  display: flex;
+  gap: 8px;
+}
+.msg-line input {
+  flex: 1;
+}
+.git-repo {
+  word-break: break-all;
+}
+.git-msg {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  font-family: var(--mono, monospace);
+  font-size: 11.5px;
 }
 .files ul {
   margin: 0;

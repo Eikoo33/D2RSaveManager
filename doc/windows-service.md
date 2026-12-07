@@ -8,7 +8,7 @@ Le setup `D2RSaveManager-setup-<version>.exe` installe l'application sur Windows
 
 | Emplacement | Contenu |
 |---|---|
-| `{app}` (défaut `C:\Program Files\D2R Save Manager`) | `runtime\` (Java 21 réduit par jlink), `app\d2r-save-manager.jar`, `web\` (front compilé), `D2RSaveManagerService.exe` (WinSW 2.12) et sa configuration `D2RSaveManagerService.xml` |
+| `{app}` (défaut `C:\Program Files\D2R Save Manager`) | `runtime\` (Java 27 réduit par jlink), `app\d2r-save-manager.jar`, `web\` (front compilé), `D2RSaveManagerService.exe` (WinSW 2.12) et sa configuration `D2RSaveManagerService.xml` |
 | `C:\ProgramData\D2RSaveManager` | `settings.json`, `parse-cache.bin`, `db\` (base H2 par défaut), `logs\` (journaux du service, 10 Mo × 5) |
 | menu Démarrer | raccourci `D2R Save Manager.url` vers `http://127.0.0.1:<port>/`, et « Désinstaller D2R Save Manager » (`{uninstallexe}`) |
 
@@ -29,7 +29,7 @@ URL JDBC construites : `jdbc:h2:file:<chemin>`, `jdbc:postgresql://hôte:port/ba
 Règles :
 - **Compte système.** Le dossier des sauvegardes ne peut pas être détecté : le profil du service n'est pas celui du joueur. Le setup l'écrit donc dans `settings.json`.
 - **Réécriture de `settings.json`.** Le setup réécrit à chaque installation les clés qu'il pose (`savesDir`, `language`, `itemLanguage`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex`) : une valeur modifiée dans l'interface est remplacée par celle du setup. Les autres clés du fichier existant, comme les réglages de copie des sauvegardes (`backup…`), sont reprises telles quelles (`WriteSettings`, `IsSetupKey`). La relecture se fait ligne à ligne : elle compte sur le format écrit par l'application, une clé par ligne et en ASCII (accents échappés), car `LoadStringsFromFile` lit un fichier sans BOM en ANSI.
-- **Copie des sauvegardes.** Le setup ne la configure pas : elle se règle dans l'onglet « Sauvegardes ». Le service tourne sous le compte système, qui ne voit pas les lecteurs réseau montés par l'utilisateur : choisissez un dossier local (ou un chemin UNC accessible au compte machine).
+- **Copie des sauvegardes.** Le setup ne la configure pas : elle se règle dans l'onglet « Sauvegardes ». Le service tourne sous le compte système, qui ne voit pas les lecteurs réseau montés par l'utilisateur : choisissez un dossier local (ou un chemin UNC accessible au compte machine). L'option git de cet onglet utilise le `git` du PATH système, sous le compte système : il n'a ni votre `user.name` / `user.email`, ni vos clés SSH ou identifiants, et git peut refuser un dépôt qui appartient à un autre utilisateur (`safe.directory`). L'erreur s'affiche dans l'historique.
 - **Valeurs préremplies.** Elles viennent de l'installation précédente (`SetPreviousData`, dans la clé de désinstallation du registre), sauf le mot de passe de la base, jamais mémorisé.
 - **Mot de passe de la base.** Il est en clair dans `D2RSaveManagerService.xml`. Les droits de ce fichier sont réduits au système et aux administrateurs (`icacls`).
 - **Mise à jour.** L'installeur arrête le service avant de remplacer les fichiers. Ensuite, il crée le service (`install`) ou met sa configuration à jour (`refresh`), le démarre, puis attend jusqu'à 2 minutes que `/api/status` réponde.
@@ -38,7 +38,7 @@ Règles :
 ## Installation silencieuse
 
 ```
-D2RSaveManager-setup-0.12.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
+D2RSaveManager-setup-0.13.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
 ```
 
 Paramètres, tous facultatifs : `/SAVESDIR=`, `/PORT=`, `/LANGUAGE=en|fr`, `/ITEMLANGUAGE=en|fr`, `/SCANINTERVAL=`, `/LIVESCAN=`, `/MULEREGEX=`, `/DBTYPE=h2|postgresql|mariadb|sqlserver`, `/H2PATH=`, `/DBHOST=`, `/DBPORT=`, `/DBNAME=`, `/DBUSER=`, `/DBPASSWORD=`, `/H2CONSOLE=0|1`. Ils sont lus à la main (`CmdParam`), car la constante `{param:…}` d'Inno ne tolère pas `|` ni `}` dans la valeur. Les paramètres standard d'Inno Setup s'appliquent aussi (`/DIR=`, `/LOG=`…).
@@ -52,11 +52,11 @@ SKIP_BUILD=1 installer/windows/build.sh    # sans recompiler le jar ni le front
 
 Prérequis :
 - **Inno Setup 6.** `ISCC.exe` est cherché dans `C:\Users\*\AppData\Local\Programs\Inno Setup 6`, puis dans `Program Files`, ou donné par la variable `ISCC`.
-- **Outils locaux.** Le JDK 21, Maven et Node de `~/.local/opt`, comme pour `start.sh`.
+- **Outils locaux.** Le JDK de la version du pom (`java.version`, `jdk-27.*`), Maven et Node de `~/.local/opt`, comme pour `start.sh`.
 
 Étapes :
 1. **Compilation.** `mvn package` et `npm run build`.
-2. **Java Windows.** `jlink` (celui du JDK Linux) assemble le runtime à partir des `jmods` d'un JDK Windows Temurin **de la même version exacte** que le JDK local. Ce JDK est téléchargé une fois dans `installer/.cache/jdk-win-<version>/`. La liste des modules est dans la variable `MODULES` du script.
+2. **Java Windows.** Depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods`, et le jlink Linux ne peut plus produire un runtime Windows. Le script télécharge donc une fois le JDK Windows Temurin complet, **de la même version exacte** que le JDK local, dans `installer/.cache/jdk-win-<version>/`. Il lance ensuite son `jlink.exe` par WSL : celui-ci part de l'image d'exécution de son propre JDK (pas de `--module-path`), avec des chemins Windows (`wslpath -w`). Les `.exe` extraits sont rendus exécutables (`chmod +x`), sinon WSL refuse de les lancer. La liste des modules est dans la variable `MODULES` du script.
 3. **WinSW.** `WinSW-x64.exe` v2.12.0 est téléchargé dans `installer/.cache/`, puis copié sous le nom `D2RSaveManagerService.exe`.
 4. **Préparation.** Les fichiers à installer sont rassemblés dans `installer/build/stage/`.
 5. **Compilation du setup.** `ISCC.exe` reçoit `AppVersion` (la version du `pom.xml`), `StageDir` et `OutputDir`. Les chemins sont convertis par `wslpath -w`.

@@ -3,8 +3,9 @@
 #
 # À lancer sous WSL (ou Linux avec accès à un Inno Setup Windows) :
 #   1. compile le backend (jar) et le front (dist) ;
-#   2. fabrique un Java 21 Windows réduit avec jlink, à partir des modules d'un JDK Windows de même version
-#      que le JDK local (jlink sait produire une image pour une autre plateforme) ;
+#   2. fabrique un Java Windows réduit avec le jlink.exe d'un JDK Windows de même version que le JDK local, lancé
+#      par WSL : depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de jmods, et jlink ne sait plus produire
+#      d'image pour une autre plateforme ; celui de Windows part de sa propre image d'exécution ;
 #   3. prépare installer/build/stage : runtime/, app/, web/, D2RSaveManagerService.exe (WinSW) ;
 #   4. compile installer/windows/D2RSaveManager.iss avec ISCC.exe (Inno Setup 6).
 # Les téléchargements (JDK Windows, WinSW) sont gardés dans installer/.cache.
@@ -22,13 +23,15 @@ java.prefs,java.rmi,java.scripting,java.security.jgss,java.security.sasl,java.sq
 jdk.crypto.ec,jdk.crypto.cryptoki,jdk.localedata,jdk.management,jdk.naming.dns,jdk.net,jdk.security.auth,\
 jdk.unsupported,jdk.zipfs"
 
-# outils installés localement dans ~/.local/opt, sinon ceux du PATH (comme start.sh)
+# outils installés localement dans ~/.local/opt, sinon ceux du PATH (comme start.sh) ; JDK : version du pom
 OPT="$HOME/.local/opt"
-for d in "$OPT"/jdk-21*; do [ -x "$d/bin/java" ] && export JAVA_HOME="$d" && PATH="$d/bin:$PATH"; done
+JAVA_FEATURE="$(sed -n 's/.*<java.version>\(.*\)<\/java.version>.*/\1/p' "$ROOT/backend/pom.xml")"
+for d in "$OPT"/jdk-"$JAVA_FEATURE".*; do [ -x "$d/bin/java" ] && export JAVA_HOME="$d" && PATH="$d/bin:$PATH"; done
 for d in "$OPT"/apache-maven-*; do [ -x "$d/bin/mvn" ] && PATH="$d/bin:$PATH"; done
 for d in "$OPT"/node-v*; do [ -x "$d/bin/node" ] && PATH="$d/bin:$PATH"; done
 export PATH
-command -v jlink >/dev/null || { echo "jlink introuvable (JDK 21 requis)"; exit 1; }
+command -v java >/dev/null || { echo "Java introuvable (JDK $JAVA_FEATURE requis)"; exit 1; }
+java -version 2>&1 | grep -q "version \"$JAVA_FEATURE[.\"]" || { echo "Le JDK local n'est pas un JDK $JAVA_FEATURE (pom.xml)"; exit 1; }
 command -v wslpath >/dev/null || { echo "wslpath introuvable : ce script se lance sous WSL"; exit 1; }
 
 ISCC="${ISCC:-}"
@@ -53,31 +56,29 @@ fi
 
 # ---------------------------------------------------------------- 2. Java Windows
 mkdir -p "$CACHE"
-# version exacte du JDK local (ex. 21.0.13.1+2) : les modules Windows doivent être de la même version que jlink
+# version exacte du JDK local (ex. 27.0.1.1+4) : le Java Windows est de la même version que celui des tests
 JDK_VERSION="$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.runtime.version = \([^-]*\).*/\1/p')"
-JMODS="$(ls -d "$CACHE"/jdk-win-"$JDK_VERSION"/*/jmods 2>/dev/null | head -1 || true)"
-if [ -z "$JMODS" ]; then
+WINJLINK="$(ls "$CACHE"/jdk-win-"$JDK_VERSION"/*/bin/jlink.exe 2>/dev/null | head -1 || true)"
+if [ -z "$WINJLINK" ]; then
   echo "▸ Téléchargement du JDK $JDK_VERSION pour Windows…"
   ZIP="$CACHE/jdk-win-$JDK_VERSION.zip"
   curl -fSL -o "$ZIP" "https://api.adoptium.net/v3/binary/version/jdk-${JDK_VERSION/+/%2B}/windows/x64/jdk/hotspot/normal/eclipse"
-  python3 -I - "$ZIP" "$CACHE/jdk-win-$JDK_VERSION" <<'EOF'
-import sys, zipfile
-z = zipfile.ZipFile(sys.argv[1])
-for n in z.namelist():
-    if '/jmods/' in n or n.endswith('/release'):
-        z.extract(n, sys.argv[2])
-EOF
+  rm -rf "$CACHE/jdk-win-$JDK_VERSION"
+  python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$ZIP" "$CACHE/jdk-win-$JDK_VERSION"
   rm -f "$ZIP"
-  JMODS="$(ls -d "$CACHE"/jdk-win-"$JDK_VERSION"/*/jmods | head -1)"
+  WINJLINK="$(ls "$CACHE"/jdk-win-"$JDK_VERSION"/*/bin/jlink.exe | head -1)"
 fi
+# zipfile ne garde pas les droits : WSL ne lance un .exe que s'il est exécutable
+chmod +x "$(dirname "$WINJLINK")"/*.exe
 [ -f "$CACHE/WinSW-x64.exe" ] || { echo "▸ Téléchargement de WinSW…"; curl -fSL -o "$CACHE/WinSW-x64.exe" "$WINSW_URL"; }
 
 # ---------------------------------------------------------------- 3. fichiers à installer
 echo "▸ Préparation des fichiers…"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/app" "$DIST"
-jlink --module-path "$JMODS" --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages \
-  --compress zip-6 --output "$STAGE/runtime"
+# jlink.exe de Windows, à partir de l'image d'exécution de son JDK (pas de --module-path) ; chemins Windows
+"$WINJLINK" --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages \
+  --compress zip-6 --output "$(wslpath -w "$STAGE/runtime")"
 cp "$ROOT/backend/target/d2r-save-manager.jar" "$STAGE/app/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
 cp "$CACHE/WinSW-x64.exe" "$STAGE/D2RSaveManagerService.exe"

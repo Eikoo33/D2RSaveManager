@@ -26,7 +26,8 @@ import d2r.savemanager.gamedata.Language;
  * Copie le dossier des sauvegardes (sous-dossiers d'archive compris, dossiers cachés comme {@code .git} exclus) dans {@code <dossier cible>/AAAAMMJJ}, à la date
  * du jour. Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés (taille ou date différente) sont copiés :
  * plusieurs copies dans la journée mettent à jour le même dossier. Rien n'est jamais supprimé, ni dans les sauvegardes
- * ni dans les copies. Chaque copie est historisée dans {@code backup_run}.
+ * ni dans les copies. Chaque copie est historisée dans {@code backup_run}. Avec l'option git (et la copie automatique
+ * activée), le dossier des sauvegardes est ensuite commité et poussé s'il est dans un dépôt git (voir {@link GitSync}).
  */
 @Service
 public class BackupService {
@@ -41,12 +42,14 @@ public class BackupService {
 
     private final AppSettings settings;
     private final BackupRunRepository runs;
+    private final GitSync git;
     private volatile boolean running;
     private volatile Instant lastRunAt;
 
-    public BackupService(AppSettings settings, BackupRunRepository runs) {
+    public BackupService(AppSettings settings, BackupRunRepository runs, GitSync git) {
         this.settings = settings;
         this.runs = runs;
+        this.git = git;
     }
 
     /** Vrai pendant une copie. */
@@ -103,6 +106,18 @@ public class BackupService {
                 error = copy.firstError;
             } catch (IOException | RuntimeException e) {
                 error = e.getMessage() == null ? e.toString() : e.getMessage();
+            }
+            // commit / push : seulement si la copie automatique est activée (case de l'onglet) ; faits même si le
+            // dossier des copies est inaccessible
+            AppSettings.Backup b = settings.backup();
+            if (b.gitActive() && Files.isDirectory(source)) {
+                GitSync.Result g = git.commitAndPush(source, trigger, b.gitMessage());
+                run.git(g);
+                if (GitSync.ERROR.equals(g.status())) {
+                    LOG.warn("Git ({}) : {}", trigger, g.message());
+                } else {
+                    LOG.info("Git ({}) : {}{}", trigger, g.status(), g.commit() == null ? "" : " " + g.commit());
+                }
             }
             run.finish((System.nanoTime() - t0) / 1_000_000, created, copy.copied, copy.unchanged, copy.bytes,
                     copy.failed, copy.names.isEmpty() ? null : copy.names.toString(), error);

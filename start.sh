@@ -7,11 +7,13 @@ RUN="$ROOT/.run"; mkdir -p "$RUN"
 
 # Outils installés localement dans ~/.local/opt, sinon ceux du PATH
 OPT="$HOME/.local/opt"
-for d in "$OPT"/jdk-21*; do [ -x "$d/bin/java" ] && export JAVA_HOME="$d" && PATH="$d/bin:$PATH"; done
+# JDK de la version du pom (java.version)
+JAVA_FEATURE="$(sed -n 's/.*<java.version>\(.*\)<\/java.version>.*/\1/p' "$ROOT/backend/pom.xml")"
+for d in "$OPT"/jdk-"$JAVA_FEATURE".*; do [ -x "$d/bin/java" ] && export JAVA_HOME="$d" && PATH="$d/bin:$PATH"; done
 for d in "$OPT"/apache-maven-*; do [ -x "$d/bin/mvn" ] && PATH="$d/bin:$PATH"; done
 for d in "$OPT"/node-v*; do [ -x "$d/bin/node" ] && PATH="$d/bin:$PATH"; done
 export PATH
-command -v java >/dev/null || { echo "Java 21 introuvable"; exit 1; }
+command -v java >/dev/null || { echo "Java $JAVA_FEATURE introuvable"; exit 1; }
 command -v npm  >/dev/null || { echo "Node.js introuvable"; exit 1; }
 
 PORT="${PORT:-8080}"; FRONT_PORT="${FRONT_PORT:-5173}"

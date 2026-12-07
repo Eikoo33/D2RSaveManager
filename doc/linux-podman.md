@@ -10,7 +10,7 @@ Jusqu'à la 0.11, l'installation passait par Docker et `docker compose` ; `insta
 
 | Fichier | Rôle |
 |---|---|
-| `Containerfile` | image en trois étapes : front (`node:22`), jar (`maven:3.9-eclipse-temurin-21`), exécution (`eclipse-temurin:21-jre`). Noms d'images complets (`docker.io/library/…`) : Podman ne résout pas les noms courts sans terminal. Contexte : la racine du dépôt (`.containerignore` n'y laisse que `backend/` et `frontend/`) |
+| `Containerfile` | image en trois étapes : front (`node:22`), jar (`maven:3-eclipse-temurin-27`, il n'y a pas de tag `3.9-…` pour Java 27), exécution (`eclipse-temurin:27-jre`). Noms d'images complets (`docker.io/library/…`) : Podman ne résout pas les noms courts sans terminal. Contexte : la racine du dépôt (`.containerignore` n'y laisse que `backend/` et `frontend/`) |
 | `install.sh` | installeur interactif, ou sans question (`--yes` et options `--clé=valeur`) ; écrit l'unité Quadlet et démarre le service |
 | `uninstall.sh` | copié dans le dossier d'installation ; `--purge` supprime aussi l'image et les données, sans question |
 | `build.sh` | construit l'image (`podman build --format docker`), puis l'archive `installer/dist/d2r-save-manager-linux-<version>.tar.gz` (image `podman save` compressée, scripts, `VERSION`, `LISEZMOI.txt`) |
@@ -22,7 +22,7 @@ Jusqu'à la 0.11, l'installation passait par Docker et `docker compose` ; `insta
 - **Écoute.** `SERVER_ADDRESS=0.0.0.0` : dans le conteneur, l'application écoute sur toutes les interfaces. C'est la publication du port (`PublishPort`), sur `127.0.0.1` par défaut, qui limite l'accès à la machine hôte.
 - **Volumes.** `/saves` reçoit les sauvegardes (`D2R_SAVES_DIR=/saves`), `/data` les réglages, le cache et les journaux (`HOME=/data`, `-Dd2r.settings-file=/data/settings.json`), `/db` le dossier de la base H2, et `/backups` les copies datées des sauvegardes (`D2R_BACKUP_DIR=/backups`).
 - **Fuseau horaire.** `TZ` (dans `app.env`) donne l'heure locale de la JVM, donc l'heure de la copie quotidienne et la date du dossier `AAAAMMJJ`. Sans lui, le conteneur est en UTC.
-- **`HEALTHCHECK`.** Il interroge `/api/status` (avec `wget`, sinon `curl`) ; `podman healthcheck run d2r-save-manager` le lance à la main.
+- **`HEALTHCHECK`.** Il interroge `/api/status` par `/dev/tcp` de bash et attend un code 200 : l'image `eclipse-temurin:27-jre` n'a ni `wget` ni `curl` ; `podman healthcheck run d2r-save-manager` le lance à la main.
 
 ## Service (unité Quadlet)
 
@@ -45,7 +45,7 @@ Commandes utiles : `systemctl --user status|restart|stop d2r-save-manager`, `jou
 ## Installation
 
 ```bash
-tar xzf d2r-save-manager-linux-0.12.0.tar.gz && cd d2r-save-manager-0.12.0
+tar xzf d2r-save-manager-linux-0.13.0.tar.gz && cd d2r-save-manager-0.13.0
 ./install.sh                     # questions
 ./install.sh --yes --saves-dir="$HOME/saves" --port=8090 --db-type=postgresql --db-password=…
 installer/linux/install.sh       # depuis le dépôt : l'image est construite par podman build
@@ -84,7 +84,7 @@ Règles :
 - **`app.env`.** `podman --env-file` prend chaque valeur telle quelle jusqu'à la fin de la ligne : pas d'apostrophes, et tous les caractères sont permis (y compris `'`, `"`, `$`, `#` dans un mot de passe), sauf le retour à la ligne.
 - **Chemins.** Ils vont dans l'unité Quadlet, que systemd interprète : `%`, `$`, `\`, `"`, `'` et `:` (séparateur des volumes) y sont refusés.
 - **Réécriture de `settings.json`.** Les clés posées par l'installeur sont réécrites à chaque installation. Les autres (horaires des copies : `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime`…) sont reprises du fichier existant, ligne à ligne (`sed`, une clé par ligne).
-- **Copies.** Le dossier des copies est créé par `install.sh`, il appartient donc à l'utilisateur. Dans l'interface, il faut garder `/backups` : un autre chemin serait dans le conteneur, perdu à sa recréation. `uninstall.sh` ne supprime jamais les copies et rappelle leur emplacement.
+- **Copies.** Le dossier des copies est créé par `install.sh`, il appartient donc à l'utilisateur. Dans l'interface, il faut garder `/backups` : un autre chemin serait dans le conteneur, perdu à sa recréation. `uninstall.sh` ne supprime jamais les copies et rappelle leur emplacement. L'image n'a pas `git` : l'option git de l'onglet indique « commande git introuvable ».
 - **Démarrage.** `systemctl --user daemon-reload`, vérification que le service a été généré (sinon l'erreur de Quadlet est affichée), `systemctl --user restart`, puis attente, jusqu'à 2 minutes, que `/api/status` réponde.
 - **Désinstallation.** Arrêt du service, suppression du conteneur et de l'unité Quadlet, `daemon-reload`. Sur confirmation, l'image est supprimée, ainsi que les données. Seuls les fichiers créés par l'application sont supprimés (`settings.json`, `parse-cache.bin`, fichiers `.mv.db` / `.trace.db` / `.lock.db` de la base), puis les dossiers devenus vides.
 

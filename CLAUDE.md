@@ -5,7 +5,7 @@ Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour le
 ## Projet
 
 D2R Save Manager est un gestionnaire local de sauvegardes de Diablo II: Resurrected.
-- **Backend** : Java 21 et Spring Boot 4.1 (Jackson 3, JPA, H2). Il lit les `.d2s` et les `.d2i` en binaire, décrit les objets comme le jeu, les indexe en mémoire, archive les personnages et expose une API REST sur `127.0.0.1:8080`.
+- **Backend** : Java 27 et Spring Boot 4.1 (Jackson 3, JPA, H2). Il lit les `.d2s` et les `.d2i` en binaire, décrit les objets comme le jeu, les indexe en mémoire, archive les personnages et expose une API REST sur `127.0.0.1:8080`.
 - **Front** : Vue 3.5, TypeScript et Vite 8, sur le port 5173. Le proxy `/api` relaie vers le backend.
 - **Langues** : le code, les commentaires, le README et l'interface (i18n en / fr) sont en **français**. Réponds à l'utilisateur en français.
 
@@ -20,7 +20,7 @@ installer/windows/build.sh                   # setup Windows : installer/dist/D2
 installer/linux/build.sh                     # archive Linux (Podman requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
 ```
 
-`start.sh` prend en priorité les outils installés dans `~/.local/opt` (jdk-21*, apache-maven-*, node-v*). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
+`start.sh` prend en priorité les outils installés dans `~/.local/opt` (`jdk-<java.version du pom>.*`, apache-maven-*, node-v*). Le JDK 21 y est encore, mais le projet se compile en Java 27 (`jdk-27.0.1.1+4`). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
 
 ## Règles impératives
 
@@ -81,10 +81,12 @@ installer/linux/build.sh                     # archive Linux (Podman requis) : i
 - **`settings.json`** : écrit par Jackson, une clé par ligne, non ASCII échappé (`ESCAPE_NON_ASCII`). Les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne posent pas (réglages de copie) : ne change pas ce format, et ajoute une clé posée par un installeur à sa liste (`IsSetupKey` du `.iss`, `MANAGED` d'`install.sh`).
 - **Réécriture complète de la base** : seulement si le dossier, une langue ou `FORMAT-version` change (`ScanStore.buildStamp`). Ne la fonde pas sur la date ou le contenu des classes : VS Code recompile aussi dans `target/classes`, et ses classes diffèrent de celles de Maven. Si ce qui est écrit en base change, incrémente `ScanStore.FORMAT`.
 - **Chemins saisis** : passe par `AppSettings.localPath()`, pas `Path.of()` : sous WSL, `F:\…` n'est pas absolu pour Java et doit devenir `/mnt/f/…`.
+- **Git des sauvegardes** (`GitSync`) : la copie de test `saves-copy` contient le `.git` des vraies sauvegardes, dont l'`origin` est le vrai dépôt GitHub de l'utilisateur. **Ne lance jamais de commit / push sur une copie qui a encore ce remote** : clone-la depuis un dépôt nu local (`git clone --bare <copie> <tmp>/remote.git && git clone <tmp>/remote.git <tmp>/saves`) et vérifie `git remote -v`. `GitSyncTest` crée son propre dépôt et son dépôt nu.
 - **Copie des sauvegardes** (`backup/`) : le dossier des copies ne doit jamais être dans le dossier des sauvegardes (le scan y verrait des dossiers d'archive) ; la copie ne supprime rien ; les dossiers cachés (le vrai dossier des sauvegardes contient un `.git`) sont ignorés.
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
 - **Setup Windows** (`installer/windows/`, voir `doc/windows-service.md`) :
-  - le JDK Windows de `installer/.cache` doit avoir **la même version exacte** que le JDK local, sinon jlink refuse ; `build.sh` le télécharge selon `java.runtime.version` ;
+  - depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods` : le jlink Linux ne sait plus produire le runtime Windows. `build.sh` lance donc le `jlink.exe` du JDK Windows (complet, dans `installer/.cache/jdk-win-<version>/`, de la version exacte du JDK local), par WSL, avec des chemins `wslpath -w` ;
+  - en changeant de version de Java : `java.version` du pom, JDK de `~/.local/opt`, images `maven:3-eclipse-temurin-<n>` (pas de tag `3.9-…` pour les versions récentes) et `eclipse-temurin:<n>-jre` du `Containerfile`, et vérifie que Spring / Hibernate démarrent (les tests ne lancent pas Spring) ;
   - un module Java manquant ne se voit qu'à l'exécution : après avoir ajouté une dépendance, teste le runtime (`installer/build/stage/runtime/bin/java.exe`) ;
   - dans le `.iss`, un commentaire `{ … }` s'arrête à la première accolade fermante ; utilise `//` ;
   - ne lance pas le setup sur la machine de l'utilisateur sans son accord : il crée un vrai service, sur le port 8080 par défaut ;
@@ -96,4 +98,6 @@ installer/linux/build.sh                     # archive Linux (Podman requis) : i
   - n'écris jamais un script contenant un heredoc dans un heredoc de même délimiteur : le premier `EOF` ferme le heredoc externe et bash exécute la suite ; passe par un fichier écrit avec Write ;
   - dans le conteneur, l'application écoute sur `0.0.0.0` (`SERVER_ADDRESS`) : seule la publication du port (`127.0.0.1` par défaut) protège l'API ;
   - `uninstall.sh` ne supprime que les fichiers créés par l'application, jamais un dossier entier choisi par l'utilisateur.
-- **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless.
+- **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless. Pièges :
+  - Vite refuse un second serveur sur le projet si l'utilisateur a le sien (`Found another Vite dev process`) : ne le contourne pas, fais servir le front compilé par le backend de test (`SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:<copie de dist>/`, la page `zz-shot.html` comprise) ;
+  - Edge (Windows) n'atteint pas un backend WSL lié à `127.0.0.1` : lance-le avec `SERVER_ADDRESS=::1` ; supprime l'ancienne capture avant d'en prendre une, sinon un échec d'Edge passe inaperçu.

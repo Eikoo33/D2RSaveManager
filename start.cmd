@@ -1,6 +1,6 @@
 @echo off
 rem Lance le backend Java (port 8080) et le front web (port 5173) sous Windows.
-rem Prérequis : Java 21 et Node.js 20+ dans le PATH.
+rem Prérequis : Java 27 et Node.js 20+ dans le PATH.
 setlocal
 set ROOT=%~dp0
 if not exist "%ROOT%backend\target\d2r-save-manager.jar" (

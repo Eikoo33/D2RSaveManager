@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import d2r.savemanager.backup.BackupRun;
 import d2r.savemanager.backup.BackupRunRepository;
 import d2r.savemanager.backup.BackupService;
+import d2r.savemanager.backup.GitSync;
 import d2r.savemanager.config.AppSettings;
 
 /** Copie des sauvegardes : dossier daté, copie des seuls fichiers nouveaux ou modifiés, rien de supprimé. */
@@ -30,7 +31,7 @@ class BackupServiceTest {
 
     private AppSettings settings(Path saves) {
         return new AppSettings(saves.toString(), "fr", "en", tmp.resolve("settings.json").toString(), 10,
-                "^(Mule|Toto)", 2, false, "", true, 30, "22:00");
+                "^(Mule|Toto)", 2, false, "", true, 30, "22:00", false, "");
     }
 
     @Test
@@ -43,12 +44,12 @@ class BackupServiceTest {
         Files.writeString(saves.resolve(".git/HEAD"), "ref");
         Path backups = tmp.resolve("backups");
         AppSettings settings = settings(saves);
-        settings.updateBackup(true, backups.toString(), null, null, null);
+        settings.updateBackup(true, backups.toString(), null, null, null, null, null);
         // dépôt factice : save renvoie l'entité, le reste ne fait rien
         BackupRunRepository repo = (BackupRunRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[] {BackupRunRepository.class},
                 (proxy, method, args) -> method.getName().equals("save") ? args[0] : null);
-        BackupService service = new BackupService(settings, repo);
+        BackupService service = new BackupService(settings, repo, new GitSync());
 
         Path day = backups.resolve(LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE));
         BackupRun first = service.run(BackupRun.MANUAL);
@@ -92,12 +93,19 @@ class BackupServiceTest {
         Path saves = Files.createDirectories(tmp.resolve("saves"));
         AppSettings settings = settings(saves);
         assertThrows(IllegalArgumentException.class,
-                () -> settings.updateBackup(true, saves.resolve("copies").toString(), null, null, null));
-        assertThrows(IllegalArgumentException.class, () -> settings.updateBackup(true, "", null, null, null));
+                () -> settings.updateBackup(true, saves.resolve("copies").toString(), null, null, null, null, null));
+        assertThrows(IllegalArgumentException.class, () -> settings.updateBackup(true, "", null, null, null, null, null));
         assertThrows(IllegalArgumentException.class,
-                () -> settings.updateBackup(null, null, null, null, "25:00"));
-        settings.updateBackup(false, "", null, 0, "");
+                () -> settings.updateBackup(null, null, null, null, "25:00", null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> settings.updateBackup(null, null, null, null, null, null, "deux\nlignes"));
+        settings.updateBackup(false, "", null, 0, "", true, "  Copie du {date}  ");
         assertFalse(settings.backup().active());
         assertNull(settings.backup().daily());
+        assertEquals("Copie du {date}", settings.backup().gitMessage());
+        // git suit la case de la copie automatique
+        assertFalse(settings.backup().gitActive());
+        settings.updateBackup(null, null, null, null, null, null, "");
+        assertEquals(AppSettings.DEFAULT_GIT_MESSAGE, settings.backup().gitMessage());
     }
 }

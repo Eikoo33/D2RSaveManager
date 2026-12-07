@@ -85,14 +85,26 @@ ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, langua
                   fullRewrite,                 // toute la base réécrite (dossier, langue ou version changés)
                   details }                    // une ligne par fichier : STATUT\tidentifiant[\tmessage] ; STATUT : NEW | MODIFIED |
                                                // REWRITTEN | REMOVED | ERROR (erreurs d'abord) ; tronqué à ~3 900 caractères (« … »)
-BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime, running, gameRunning,
+BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
+                  git,                       // commit / push après chaque copie (seulement si enabled)
+                  gitMessage,                // modèle du message de commit : {date}, {time}, {trigger}
+                  running, gameRunning,
                   nextDailyAt, nextGameAt,   // ms, 0 = aucune
-                  lastRun }                  // dernière copie (BackupRun) ou null
+                  lastRun,                   // dernière copie (BackupRun) ou null
+                  gitRepo }                  // GitRepo du dossier des sauvegardes (détection gardée 30 s)
+GitRepo         { gitFound,                  // faux : commande git introuvable
+                  repo,                      // racine du dépôt, null si le dossier n'est pas dans un dépôt
+                  branch,                    // null : HEAD détachée ou dépôt vide
+                  upstream,                  // branche distante suivie (origin/main), null = pas de push
+                  error }
 RunPage<T>      { items: T[], total, page, size }   // historiques paginés (/api/scans, /api/backup/runs), plus récent d'abord
 BackupRun       { id, startedAt (ISO), durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
                   unchangedFiles, copiedBytes, failedFiles,
                   copiedNames,               // chemins relatifs copiés, un par ligne (tronqué à ~4 000 caractères, « … » final), null si aucun
-                  error }                    // erreur bloquante, ou premier échec sur un fichier
+                  error,                     // erreur bloquante, ou premier échec sur un fichier
+                  gitStatus,                 // NOTHING | COMMITTED | PUSHED | ERROR ; null = option git désactivée
+                  gitCommit,                 // hash court du commit créé par cette copie, ou null
+                  gitMessage }               // erreur git (sortie de la commande), ou « pas de branche distante »
                   // triggerType : STARTUP | GAME_START | GAME | GAME_STOP | DAILY | MANUAL ; targetDir : <dir>/AAAAMMJJ
 Erreur          { code, message }                    // message dans la langue de l'interface
 ```
