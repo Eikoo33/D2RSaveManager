@@ -50,7 +50,7 @@ async function loadSpaces(list: CharacterInfo[]) {
     const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
     const next = new Map(spaceCounts.value)
     missing.forEach((c, i) => {
-      const fs = freeSpace(details[i].items, details[i].hiddenCells ?? [])
+      const fs = freeSpace(details[i].items, details[i].hiddenCells)
       next.set(c.id, Object.fromEntries(fs.fits.map((f) => [sizeKey(f.w, f.h), f.n])))
     })
     spaceCounts.value = next
@@ -67,7 +67,7 @@ const shapeStyle = computed(() => {
 })
 const shapeCells = computed(() => {
   const [w, h] = spaceSize.value.split('x').map(Number)
-  return w * h || 0
+  return w * h
 })
 /** nombre d'emplacements de la taille choisie sur une mule ; undefined tant que sa fiche n'est pas lue */
 const spaceFor = (c: CharacterInfo) => spaceCounts.value.get(c.id)?.[spaceSize.value]
@@ -114,7 +114,6 @@ async function applyNavigation() {
   store.navigate = null
   const s = nav.kind === 'stash' ? stashes.value.find((x) => x.id === nav.id) : undefined
   const c = nav.kind === 'character' ? characters.value.find((x) => x.id === nav.id) : undefined
-  if (!s && !c) return
   if (s) {
     folder.value = STASH_VIEW
   } else if (c) {
@@ -122,7 +121,7 @@ async function applyNavigation() {
     kindFilter.value = 'all'
     classFilter.value = -1
     filter.value = ''
-  }
+  } else return
   // le changement de dossier ferme le panneau : on ouvre la fiche après lui
   await nextTick()
   if (s) openStash(s)
@@ -182,7 +181,7 @@ const visible = computed(() => {
     date: (a, b) => b.lastModified - a.lastModified,
   }
   // recherche de place : les mules les plus libres d'abord
-  if (spaceSize.value) return list.sort((a, b) => (spaceFor(b) ?? 0) - (spaceFor(a) ?? 0) || cmp.name(a, b))
+  if (spaceSize.value) return list.sort((a, b) => spaceFor(b)! - spaceFor(a)! || cmp.name(a, b))
   return list.sort(cmp[sort.value])
 })
 /** mules du dossier courant (filtres de nom et de classe compris), dont il faut lire la place libre */
@@ -233,7 +232,7 @@ const sidebarSelection = computed(() => {
 })
 function selectEntry(value: string) {
   if (value === PLAYED_VIEW || value === MULES_VIEW) {
-    folder.value = folders.value.find((f) => f.active)?.name ?? ''
+    folder.value = folders.value.find((f) => f.active)!.name
     kindFilter.value = value === PLAYED_VIEW ? 'played' : 'mules'
   } else {
     folder.value = value
@@ -246,9 +245,9 @@ const selectedRefs = computed<CharacterRef[]>(() =>
   characters.value.filter((c) => selection.value.has(c.id)).map((c) => ({ folder: c.folder, name: c.name })),
 )
 
-function toggle(c: CharacterInfo, e?: MouseEvent) {
+function toggle(c: CharacterInfo, e: MouseEvent) {
   const s = new Set(selection.value)
-  if (e?.shiftKey && lastClicked && lastClicked !== c.id) {
+  if (e.shiftKey && lastClicked && lastClicked !== c.id) {
     const ids = ordered.value.map((x) => x.id)
     const [a, b] = [ids.indexOf(lastClicked), ids.indexOf(c.id)].sort((x, y) => x - y)
     ids.slice(a, b + 1).forEach((id) => s.add(id))
@@ -272,9 +271,10 @@ const allSelected = computed(() => ordered.value.every((c) => selection.value.ha
 
 function onDragStart(c: CharacterInfo, e: DragEvent) {
   const refs = selection.value.has(c.id) ? selectedRefs.value : [{ folder: c.folder, name: c.name }]
-  e.dataTransfer?.setData('application/x-d2r-characters', JSON.stringify(refs))
-  e.dataTransfer?.setData('text/plain', refs.map((r) => r.name).join(', '))
-  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+  const dt = e.dataTransfer!
+  dt.setData('application/x-d2r-characters', JSON.stringify(refs))
+  dt.setData('text/plain', refs.map((r) => r.name).join(', '))
+  dt.effectAllowed = 'move'
 }
 
 /** Pastilles d'une carte de coffre partagé (quantités, couleur de qualité), affichées si non nulles. */
@@ -437,7 +437,7 @@ function onMoved() {
                 <div class="tags">
                   <span v-if="isMule(c.name)" class="badge mule">{{ t('mule.badge') }}</span>
                   <span
-                    v-if="spaceSize && spaceFor(c) != null"
+                    v-if="spaceSize"
                     class="badge space"
                     :title="t('chars.spaceCount', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') })"
                   >
@@ -465,7 +465,7 @@ function onMoved() {
     <Transition name="slide">
       <aside v-if="opened || openedStash" class="drawer">
         <CharacterDetail v-if="opened" :character="opened" :folders="folders" :focus="focus" @close="opened = null" />
-        <StashDetail v-else-if="openedStash" :stash="openedStash" :focus="focus" @close="openedStash = null" />
+        <StashDetail v-else :stash="openedStash!" :focus="focus" @close="openedStash = null" />
       </aside>
     </Transition>
   </div>

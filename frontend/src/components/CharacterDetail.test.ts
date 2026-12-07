@@ -375,14 +375,11 @@ describe('fiche du personnage', () => {
       expect(w.get('.list .item .item-text > span').classes()).toContain('q-unique')
     })
 
-    it('transmet au layout les cases cachées, ou aucune si la réponse n’en a pas', async () => {
+    it('transmet au layout les cases cachées', async () => {
       const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
       vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS, hiddenCells: hidden } as never)
-      let w = await sheet()
+      const w = await sheet()
       expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual(hidden)
-      vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS } as never)
-      w = await sheet()
-      expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual([])
     })
 
     it("affiche l'erreur de lecture", async () => {

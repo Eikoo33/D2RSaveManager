@@ -40,7 +40,7 @@ async function load() {
   try {
     const res = await api.character(props.character.folder, props.character.name)
     items.value = res.items
-    hiddenCells.value = res.hiddenCells ?? []
+    hiddenCells.value = res.hiddenCells
     selected.value = null
   } catch (e) {
     toastError(e)

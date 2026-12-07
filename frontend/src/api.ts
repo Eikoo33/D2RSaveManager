@@ -398,7 +398,7 @@ export const api = {
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
   character: (folder: string, name: string) =>
-    request<{ character: CharacterInfo; items: ItemRecord[]; hiddenCells?: OccupiedCells[] }>(
+    request<{ character: CharacterInfo; items: ItemRecord[]; hiddenCells: OccupiedCells[] }>(
       'GET',
       `/api/character?folder=${enc(folder)}&name=${enc(name)}`,
     ),

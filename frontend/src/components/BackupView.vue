@@ -39,7 +39,7 @@ const dailyHour = computed({
   set: (h: string) => (dailyTime.value = `${h}:${dailyMinute.value}`),
 })
 const dailyMinute = computed({
-  get: () => dailyTime.value.split(':')[1] ?? '00',
+  get: () => dailyTime.value.split(':')[1],
   set: (m: string) => (dailyTime.value = `${dailyHour.value}:${m}`),
 })
 const savingBackup = ref(false)
@@ -73,7 +73,7 @@ function fillBackupForm(o: BackupOverview) {
   dailyOn.value = !!o.dailyTime
   if (o.dailyTime) dailyTime.value = o.dailyTime.padStart(5, '0')
   git.value = o.git
-  gitMessage.value = o.gitMessage || DEFAULT_GIT_MESSAGE
+  gitMessage.value = o.gitMessage
   gitSshKey.value = o.gitSshKey
 }
 
@@ -95,7 +95,6 @@ const gitRepoClass = computed(() => {
 })
 
 function gitLabel(r: BackupRun): string {
-  if (!r.gitStatus) return ''
   if (r.gitStatus === 'PUSHED' && !r.gitCommit) return t('backup.gitStatus.PUSHED_ONLY')
   if (r.gitStatus === 'ERROR' && r.gitCommit) return t('backup.gitStatus.PUSH_FAILED', { commit: r.gitCommit })
   return t(`backup.gitStatus.${r.gitStatus}` as Key, { commit: r.gitCommit ?? '' })
@@ -174,10 +173,6 @@ onUnmounted(stopPolling)
 
 // ------------------------------------------------------------------ actions
 async function saveBackup() {
-  if (dailyOn.value && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(dailyTime.value)) {
-    toastError(new Error(t('backup.invalidTime')))
-    return
-  }
   savingBackup.value = true
   try {
     const o = await api.saveBackup({
@@ -207,10 +202,12 @@ async function runBackup() {
     overview.value = o
     page.value = 0
     await loadRuns()
-    const last = o.lastRun
-    if (last?.error) toastError(new Error(last.error))
-    else if (last) toast(t('backup.done', { copied: last.copiedFiles, dir: last.targetDir }))
-    if (last?.gitStatus === 'ERROR') toastError(new Error(last.gitMessage ?? t('backup.gitStatus.ERROR')))
+    // une copie manuelle est toujours enregistrée : lastRun est celle qui vient d'avoir lieu
+    const last = o.lastRun as BackupRun
+    if (last.error) toastError(new Error(last.error))
+    else toast(t('backup.done', { copied: last.copiedFiles, dir: last.targetDir }))
+    // une erreur git porte toujours son message (GitSync.commitAndPush)
+    if (last.gitStatus === 'ERROR') toastError(new Error(last.gitMessage as string))
   } catch (e) {
     toastError(e)
   } finally {
@@ -220,18 +217,16 @@ async function runBackup() {
 
 // ------------------------------------------------------------------ libellés
 function triggerLabel(trigger: string): string {
-  const key = `backup.trigger.${trigger}` as Key
-  const label = t(key)
-  return label === key ? trigger : label
+  return t(`backup.trigger.${trigger}` as Key)
 }
 
 /** dernier dossier du chemin (AAAAMMJJ) */
 function lastSegment(path: string): string {
-  return path.split(/[\\/]/).filter(Boolean).pop() ?? path
+  return path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
 }
 
-function copiedList(names: string | null): string[] {
-  return names ? names.split('\n') : []
+function copiedList(names: string): string[] {
+  return names.split('\n')
 }
 </script>
 
@@ -393,7 +388,7 @@ function copiedList(names: string | null): string[] {
                     >
                     <span v-else class="muted">{{ t('backup.nothing', { n: formatNumber(r.unchangedFiles) }) }}</span>
                     {{ ' '
-                    }}<span v-if="r.failedFiles" class="error-text" :title="r.error ?? ''">
+                    }}<span v-if="r.failedFiles" class="error-text" :title="r.error as string">
                       · {{ t('backup.failed', { n: r.failedFiles }) }}
                     </span>
                   </template>
@@ -652,15 +647,13 @@ details.plain summary .when-col,
   color: var(--gold);
   border-color: var(--gold-dim);
 }
-.badge.trig.daily,
-.badge.trig.scheduled {
+.badge.trig.daily {
   color: #9fc7e8;
   border-color: #2f4a61;
 }
 .badge.trig.game_start,
 .badge.trig.game,
-.badge.trig.game_stop,
-.badge.trig.live {
+.badge.trig.game_stop {
   color: #ffcc66;
   border-color: #6b5320;
 }

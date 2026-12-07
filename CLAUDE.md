@@ -52,6 +52,8 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
     - `configuration.md` pour une variable ou un réglage ;
     - `architecture.md` pour une classe, un fichier ou le cycle de scan ;
     - `development.md` pour la construction ou les tests ;
+    - `testing.md` à chaque tâche qui crée, modifie ou supprime des tests, une fois la tâche terminée et validée par le runner (jamais d'état « en cours ») : tableau « État courant » (tests, fichiers / classes sortis des registres, simplifications), ordre de résorption, conventions de test ;
+    - `roadmap.md` : coche une piste livrée, ajoute celles que l'utilisateur retient ;
   - `llm.md` quand un fichier de `doc/` est ajouté, renommé ou change de sujet ;
   - `CLAUDE.md` quand une convention, un piège ou une commande change.
 
