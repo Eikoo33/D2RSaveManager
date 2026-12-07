@@ -67,6 +67,8 @@ public final class ParsedItem implements Serializable {
     public int totalSockets;
     public int filledSockets;
     public int questDifficulty = -1;
+    /** variante d'image (charmes, anneaux, amulettes, joyaux…), de 0 à 7 ; -1 si l'objet n'en a pas */
+    public int graphic = -1;
     public final List<Stat> stats = new ArrayList<>();
     public final List<List<Stat>> setBonusStats = new ArrayList<>();
     public final List<Stat> runewordStats = new ArrayList<>();

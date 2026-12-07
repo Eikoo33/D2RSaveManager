@@ -21,9 +21,10 @@ frontend/src/
   api.ts            types TypeScript des DTO + client REST
   store.ts          état global : status, revision, toasts, navigate/openOwner, muleRegex()/isMule()
   i18n.ts           dictionnaires en/fr typés, t(), formatNumber, formatDate
-  itemIcons.ts      vraies icônes (runes, gemmes, matériaux) par code d'objet
-  itemTypeIcons.ts  icône d'un type d'objet : image réelle ou pictogramme SVG de catégorie
-  itemBadges.ts     icônes d'état (éthéré, sockets, compétence d'un charme géant avec l'icône de sa classe, résistances, dégâts max, vie, mana, vitesse de course, dégâts de poison, récupération après un coup et or trouvé des charmes) : liste de règles ; une règle peut donner plusieurs badges
+  itemIcons.ts      images réelles par code d'objet : runes, gemmes, matériaux (assets/items), charmes selon leur variante
+                    d'image ou leur unique (assets/charms + index.json), objets de base (assets/bases + index.json)
+  itemTypeIcons.ts  icône d'un type d'objet : image réelle (itemIcons.ts) ou pictogramme SVG de catégorie
+  itemBadges.ts     icônes d'état (éthéré, sockets, compétence d'un charme géant avec l'icône de sa classe, résistances, dégâts max, vie, mana, vitesse de course, dégâts de poison, récupération après un coup, or trouvé et chances d'objets magiques des charmes) : liste de règles ; une règle peut donner plusieurs badges
   classIcons.ts     images, teintes, abréviations des classes ; classIndexFromName() reconnaît une classe à son nom (en / fr)
   freeSpace.ts      cases libres et nombre d'objets rangeables par taille (inventaire + coffre personnel)
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel,

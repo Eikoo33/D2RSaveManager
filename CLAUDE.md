@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, indexé par [llm.md](llm.md). Mets à jour le document concerné quand tu changes l'API, le modèle, les règles ou la configuration.
+Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
 
 ## Projet
 
@@ -30,8 +30,22 @@ cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'
   ```
   Lance une **copie** du jar, pour qu'une recompilation ne perturbe pas le processus.
 - **Ne tue que les processus que tu as lancés.** Note leurs PID ; l'utilisateur peut avoir l'application ouverte sur 8080/5173.
-- **Mets à jour README.md à la fin de chaque tâche** : fonctionnalités, structure, API, selon ce que touche le changement.
-- **Ne commite et ne pousse que sur demande.** Le push passe par SSH : `git push git@github.com:Eikoo33/D2RSaveManager.git main <tag>`, car l'HTTPS n'a pas d'identifiants. Les versions sont taguées `1.0`, `1.1`, `1.2`, `1.3`… et le titre du README porte la version.
+- **Mets à jour la documentation à la fin de chaque tâche, sans attendre qu'on te le demande**, dès que le changement la rend incomplète ou fausse. Relis les passages concernés et corrige-les dans la même tâche :
+  - `README.md` : fonctionnalités visibles, structure des fichiers, API, configuration ; l'historique des versions au moment d'une release ;
+  - `doc/` : le fichier du sujet touché, selon l'index [llm.md](llm.md) :
+    - `api.md` pour une route ou un paramètre ;
+    - `data-model.md` pour un DTO ou un champ ;
+    - `database.md` pour une table ou une colonne ;
+    - `business-rules.md` pour une règle métier ;
+    - `frontend.md` pour une vue, un composant ou l'i18n ;
+    - `configuration.md` pour une variable ou un réglage ;
+    - `architecture.md` pour une classe, un fichier ou le cycle de scan ;
+    - `development.md` pour la construction ou les tests ;
+  - `llm.md` quand un fichier de `doc/` est ajouté, renommé ou change de sujet ;
+  - `CLAUDE.md` quand une convention, un piège ou une commande change.
+
+  Si rien n'est à mettre à jour, vérifie-le quand même. Dans le compte rendu, indique les documents modifiés.
+- **Ne commite et ne pousse que sur demande.** Le push passe par SSH : `git push git@github.com:Eikoo33/D2RSaveManager.git main <tag>`, car l'HTTPS n'a pas d'identifiants. Les versions sont taguées `0.1`, `0.2`, `0.3`… (les anciens tags `1.x` ont été renommés en `0.x`, `1.0` supprimé) et le titre du README porte la version.
 
 ## Architecture (repères)
 
@@ -51,7 +65,7 @@ cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'
 - **i18n** : chaque clé doit exister en `en` **et** en `fr` (dictionnaires typés, sinon vue-tsc échoue). Utilise `t('clé', { param })`.
 - **Deux langues** :
   - `language` (interface) : textes du site (`t()`, `lang`), emplacements, onglets, classes, erreurs (`Language.current`) ;
-  - `itemLanguage` (objets) : tout ce que produit `ItemDescriber` et le texte cherché (`itemLang` côté front).
+  - `itemLanguage` (objets) : tout ce que produit `ItemDescriber`, le texte cherché (`itemLang` côté front) et les libellés de la fiche d'un objet (`ItemTooltip` : `tItem()` au lieu de `t()`).
   Dans `SaveLibrary.scan`, `lang` libelle et `itemLang` décrit ; ne les mélange pas.
 - **Positions des objets** (`ItemRecord.x/y`) :
   - pour un objet équipé (`location: 'equipped'`), `x` est le numéro d'emplacement : 1 tête, 2 cou, 3 torse, 4 main droite, 5 main gauche, 6 et 7 anneaux, 8 ceinture, 9 pieds, 10 gants, 11 et 12 armes secondaires ;
@@ -61,6 +75,6 @@ cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'
 - **Clés de regroupement des résultats** : `unique:<id>`, `set:<id>`, `runeword:<nom>`, `item:<id>`.
 - **Icônes** :
   - icônes d'état : une règle de plus dans `itemBadges.ts` ;
-  - icônes de type : `itemTypeIcons.ts` (vraies images pour les runes, gemmes et matériaux, sinon pictogramme par catégorie).
+  - icônes de type : `itemTypeIcons.ts` (vraies images : `assets/items/<code>.png` pour les runes, gemmes et matériaux, `assets/bases/` + `index.json` pour les armes, armures et objets divers, `assets/charms/` pour les charmes (variante `DescribedItem.graphic`, image propre des uniques par `uniqueId` dans `index.json`) ; sinon pictogramme par catégorie).
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
 - **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless.

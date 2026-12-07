@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.6
+# D2R Save Manager — v0.7
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -52,13 +52,13 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 - Objets uniques : sous la description de l'objet sélectionné, un encadré liste tous les exemplaires de cet unique (par exemple « 16 copies »), avec le personnage ou coffre qui le détient et l'emplacement, y compris dans les dossiers d'archive. L'exemplaire sélectionné est mis en évidence.
 - Recherche plein texte avec ET, OU, exclusion et expression exacte. Les accents et les majuscules sont ignorés, et un mot recherché trouve les mots qui commencent par lui.
 - Dans la liste des résultats, les exemplaires d'un même objet unique, d'un même objet de set ou d'un même mot runique (quelle que soit sa base) forment un seul bandeau. Le type de base n'y figure que s'il est commun à tous les exemplaires. Il affiche le nombre d'exemplaires (par exemple « ×5 copies ») et les premiers propriétaires. Un clic sur le bandeau le déplie, montre chaque exemplaire avec son propriétaire et son emplacement, et sélectionne le premier. Un nouveau clic le replie.
-- Partout où des objets sont listés (onglet Items, détail d'un personnage, coffre partagé, encadrés des sets et des uniques), chaque objet est précédé de l'icône de son type, teintée selon sa qualité, et suivi de ses icônes d'état. Les runes, gemmes et matériaux ont leur vraie icône. Les autres objets ont un pictogramme original par catégorie (casque, armure, bouclier, gants, bottes, ceinture, arme, anneau, amulette, charme, joyau…), défini dans `frontend/src/itemTypeIcons.ts`. Les petits, grands et charmes géants ont chacun le leur, dont la hauteur suit leur taille dans l'inventaire (1, 2 ou 3 cases).
-- Les lignes de résultats n'affichent pas les statistiques des objets, qui restent dans l'aperçu à droite. Elles affichent des icônes d'état : spectre pour un objet éthéré, socket et nombre de sockets quand l'objet en a (le survol indique combien sont remplis). Pour un grand charme, la ligne affiche sa propriété « +1 to … Skills ». La classe entre parenthèses est remplacée par l'icône de la classe, placée devant le texte ; le survol montre la propriété complète. Pour un charme (petit, grand ou géant), chaque résistance a son icône colorée suivie du pourcentage : flamme (feu), flocon (froid), éclair (foudre), goutte (poison), et un disque en quatre quarts aux couleurs des éléments pour « toutes les résistances ». Les charmes affichent aussi leurs dégâts max (épée, « +3 »), leur vie (flasque rouge, « +20 »), leur mana (flasque bleue, « +17 ») leur vitesse de course (botte, « 5% »), leurs dégâts de poison (lame verte d'où tombe une goutte, dégâts totaux « +175 »), leur récupération après un coup (flèche circulaire autour d'un éclair, « 12% ») et leur or trouvé (pile de pièces, « 33% »). Les bandeaux n'en affichent pas. Ces icônes sont définies comme une liste de règles dans `frontend/src/itemBadges.ts` : une règle de plus suffit pour en ajouter une.
+- Partout où des objets sont listés (onglet Items, détail d'un personnage, coffre partagé, encadrés des sets et des uniques), chaque objet est précédé de l'icône de son type, teintée selon sa qualité, et suivi de ses icônes d'état. Les objets ont leur vraie image du jeu, dans les listes comme dans les layouts : runes, gemmes et matériaux, armes, armures, boucliers, casques, gants, bottes, ceintures, objets de classe, potions, tomes, parchemins, clés et objets de quête (558 codes d'objets, 215 images). Dans les listes, l'icône d'un objet haut (épée, bâton, armure…) suit sa hauteur dans l'inventaire (16 px par case, 13 px en version compacte), et la ligne grandit avec elle. La fiche d'un objet affiche aussi son image au-dessus de son nom, à l'échelle de sa taille dans l'inventaire (28 px par case), ou son pictogramme teinté selon sa qualité s'il n'a pas d'image. Les charmes ont aussi leur vraie image : chaque exemplaire prend l'une des trois variantes de sa taille (petit, grand, géant), celle que le jeu lui a attribuée (variante d'image lue dans la sauvegarde, ordre vérifié sur une capture du jeu pour les petits et les charmes géants), et les charmes uniques (Annihilus, Hellfire Torch, Gheed's Fortune, Sunder Charms, y compris leurs versions Latent et Renewed) ont leur image propre. Les anneaux, amulettes et joyaux, dont l'image varie aussi d'un exemplaire à l'autre, gardent un pictogramme original, défini dans `frontend/src/itemTypeIcons.ts`.
+- Les lignes de résultats n'affichent pas les statistiques des objets, qui restent dans l'aperçu à droite. Elles affichent des icônes d'état : spectre pour un objet éthéré, socket et nombre de sockets quand l'objet en a (le survol indique combien sont remplis). Pour un grand charme, la ligne affiche sa propriété « +1 to … Skills ». La classe entre parenthèses est remplacée par l'icône de la classe, placée devant le texte ; le survol montre la propriété complète. Pour un charme (petit, grand ou géant), chaque résistance a son icône colorée suivie du pourcentage : flamme (feu), flocon (froid), éclair (foudre), goutte (poison), et un disque en quatre quarts aux couleurs des éléments pour « toutes les résistances ». Les charmes affichent aussi leurs dégâts max (épée, « +3 »), leur vie (flasque rouge, « +20 »), leur mana (flasque bleue, « +17 ») leur vitesse de course (botte, « 5% »), leurs dégâts de poison (lame verte d'où tombe une goutte, dégâts totaux « +175 »), leur récupération après un coup (flèche circulaire autour d'un éclair, « 12% ») leur or trouvé (pile de pièces, « 33% ») et leurs chances d'objets magiques (étoile bleue scintillante, « 7% »). Les bandeaux n'en affichent pas. Ces icônes sont définies comme une liste de règles dans `frontend/src/itemBadges.ts` : une règle de plus suffit pour en ajouter une.
 - Noms cliquables : partout où apparaît le nom d'un personnage (lignes et aperçu de l'onglet Items, bandeaux regroupés, encadré des sets), un clic ouvre sa fiche dans l'onglet Characters. Le bon dossier est sélectionné, sa carte est amenée à l'écran et son détail s'ouvre, y compris pour un personnage archivé. Un nom de coffre partagé ouvre de la même façon le coffre. Depuis une ligne de résultats, l'aperçu ou les encadrés des sets et des uniques, le lien (nom et emplacement, par exemple « Shared stash SC · Tab 1 ») sélectionne aussi l'objet. Le coffre s'ouvre sur le bon onglet, et la fiche d'un personnage déplie l'emplacement de l'objet.
 - Fiche ouverte : quand on clique sur un personnage ou un coffre partagé, la liste passe sur une seule colonne étroite (300 px) et la fiche occupe tout le reste de la largeur. Fermer la fiche rend la grille de cartes sur plusieurs colonnes.
 - Disposition dans la fiche d'un personnage : un bloc repliable « Layout » reproduit la disposition du jeu en trois panneaux aux cases de même taille (ils passent à la ligne si la place manque). Pour un personnage joué, il occupe toute la largeur, au-dessus de la liste des objets et de l'aperçu. Pour une mule, le bandeau de place libre occupe toute la largeur, puis la fiche garde deux colonnes de haut en bas : à gauche le layout puis la liste, à droite la fiche de l'objet sélectionné, qui commence au niveau du layout. **Equipment** est une poupée d'équipement : tête, amulette, armure, deux mains, gants, anneaux, ceinture, bottes ; les emplacements vides restent visibles sous forme de cadres vides, et des boutons I / II basculent entre les deux jeux d'armes quand le personnage en a un second. **Mercenary** est la poupée du mercenaire (arme, tête, torse, main gauche), affichée pour un personnage qui a un mercenaire, sauf pour une mule. Ses objets forment aussi le groupe « Mercenary » de la liste. **Inventory** est la grille de 10 × 4 cases et **Personal stash** le coffre personnel de 10 × 10 cases. Chaque objet occupe sa taille réelle à sa position réelle, avec l'icône de son type teintée selon sa qualité. Un clic le sélectionne et affiche sa fiche, comme dans la liste.
 - Disposition des coffres partagés : au-dessus de la liste, un bloc repliable « Layout » montre les onglets normaux comme dans le jeu (grilles de 10 × 10), objets à leur taille et à leur position réelles. Avec « All tabs », tous les onglets sont côte à côte, vides compris ; avec un onglet choisi, seul celui-ci s'affiche, en plus grand. Un clic sur le titre d'une grille ouvre son onglet, un clic sur un objet le sélectionne. Les onglets Runes, Gems et Materials, faits de piles, n'ont pas de grille. Le bloc ouvert ou replié est mémorisé. Quand un onglet précis est choisi, l'écran garde deux colonnes de haut en bas : à gauche la grille puis la liste, à droite la fiche de l'objet sélectionné, qui commence au niveau de la grille. Avec « All tabs », les grilles prennent toute la largeur, et les deux colonnes (liste, fiche) commencent en dessous. Changer d'onglet désélectionne l'objet.
-- Mules : un personnage dont le nom correspond au motif des mules (réglage `muleRegex`) porte un badge **Mule** sur sa carte et dans sa fiche. Son layout n'affiche pas l'équipement, seulement l'inventaire et le coffre personnel ; une case ne dépasse pas 34 px. Au-dessus du layout, un bandeau indique sa place libre : le nombre de cases libres sur 140, réparti entre l'inventaire (sur 40) et le coffre personnel (sur 100), puis le nombre d'objets de chaque taille courante (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) qu'on peut encore y ranger. Ce nombre tient compte de la taille réelle et de la position de chaque objet ; chaque taille est comptée seule, par un rangement depuis le coin en haut à gauche. Les potions, jamais listées, occupent quand même leurs cases : elles apparaissent hachurées dans le layout et sont comptées comme prises (champ `hiddenCells` de `GET /api/character`).
+- Mules : un personnage dont le nom correspond au motif des mules (réglage `muleRegex`) porte un badge **Mule** sur sa carte et dans sa fiche. Son layout n'affiche pas l'équipement, seulement l'inventaire et le coffre personnel ; une case ne dépasse pas 34 px. Au-dessus du layout, un bandeau indique sa place libre : le nombre de cases libres sur 140, réparti entre l'inventaire (sur 40) et le coffre personnel (sur 100), puis le nombre d'objets de chaque taille courante (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) qu'on peut encore y ranger. Ce nombre tient compte de la taille réelle et de la position de chaque objet ; chaque taille est comptée seule, par un rangement depuis le coin en haut à gauche. Au survol d'une taille dans le bandeau, les emplacements comptés apparaissent en vert foncé, contour en pointillés (pour ne pas les confondre avec les objets de set), dans l'inventaire et le coffre personnel du layout. Les potions, jamais listées, occupent quand même leurs cases : elles apparaissent hachurées dans le layout et sont comptées comme prises (champ `hiddenCells` de `GET /api/character`).
 - Filtres à facettes, avec le nombre d'objets pour chaque valeur : qualité, type, emplacement (tous, actifs, archivés), éthéré, nombre minimal de sockets, propriétaire.
 - Quand le type **Charms** est choisi, une ligne de sous-filtres apparaît : **Small Charm**, **Large Charm** et **Grand Charm**, avec leur icône et leur nombre. Elle limite la recherche à une taille de charme. Le Crafted Sunder Charm, de base « Grand Charm », compte avec les charmes géants.
 - Tri par nom, qualité, propriétaire ou niveau requis.
@@ -185,7 +185,7 @@ D2RSaveManager/
         ├── store.ts                # état global (statut, révision, notifications)
         ├── i18n.ts                 # dictionnaires en / fr, formats de dates et de nombres
         ├── dialogs.ts              # dialogues de confirmation et de saisie, déplacement avec confirmation
-        ├── itemIcons.ts            # icônes des runes, gemmes et matériaux par code d'objet
+        ├── itemIcons.ts            # images réelles : runes, gemmes, matériaux, charmes, objets de base
         ├── itemBadges.ts           # icônes d'état des objets (éthéré, sockets…), une règle par icône
         ├── classIcons.ts           # images, teintes et abréviations des classes, classe reconnue à son nom (en / fr)
         ├── freeSpace.ts            # place libre de l'inventaire et du coffre personnel (cases, objets rangeables)
@@ -193,6 +193,8 @@ D2RSaveManager/
         ├── style.css               # thème sombre et couleurs des qualités d'objets
         ├── assets/classes/         # icônes SVG des 8 classes (têtes stylisées, remplaçables)
         ├── assets/items/           # icônes des runes, gemmes et matériaux (nommées par code d'objet)
+        ├── assets/bases/           # images des objets de base et divers ; index.json : code d'objet → image
+        ├── assets/charms/          # images des charmes (3 variantes par taille) ; index.json : unique → image
         └── components/
             ├── CharactersView.vue      grille des personnages, sélection, glisser
             ├── FolderSidebar.vue       dossiers (cibles de dépôt), création, renommage, suppression
@@ -231,7 +233,7 @@ D2RSaveManager/
 ```
 
 1. **Scan.** `SaveLibrary` parcourt le dossier racine et ses sous-dossiers directs. Il lit chaque `.d2s` avec `D2sParser` et `ItemParser`, chaque coffre partagé `.d2i` avec `D2iParser`.
-2. **Description.** `ItemDescriber` transforme chaque objet en texte, dans la langue des objets, à partir des tables du jeu. Les emplacements et les onglets sont libellés dans la langue de l'interface.
+2. **Description.** `ItemDescriber` transforme chaque objet en texte, dans la langue des objets, à partir des tables du jeu. Les emplacements et les onglets sont libellés dans la langue de l'interface. Côté front, les libellés de la fiche d'un objet (palier, défense, durabilité, serti, bonus d'ensemble…) suivent aussi la langue des objets (`tItem()`).
 3. **Index.** Les objets décrits sont normalisés (accents et majuscules retirés) et indexés en mémoire. Les recherches et les facettes se calculent sur cet instantané.
 4. **Déclenchement.** Un scan a lieu au démarrage (`STARTUP`), toutes les N minutes (`SCHEDULED`, 10 par défaut), en continu pendant que le jeu tourne (`LIVE`, vérification toutes les 2 s, scan seulement si une sauvegarde a changé), sur le bouton ⟳ (`MANUAL`), et après un déplacement ou un changement de dossier ou de langue (`CHANGE`). Entre deux scans, l'API sert l'instantané en mémoire. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. Ce cache est enregistré sur disque (`~/.d2r-save-manager/parse-cache.bin`, à côté de `settings.json`). Au démarrage, seules les sauvegardes modifiées depuis le dernier lancement sont donc relues. Un personnage archivé ou restauré garde sa date et sa taille ; il est retrouvé par son nom sans être relu. Le cache est ignoré si le code d'analyse (paquet `parser`) a changé, ou si `ParseCache.FORMAT` est incrémenté. Pendant un scan, chaque `.d2s` / `.d2i` ne demande qu'un accès disque (date et taille), et les autres fichiers aucun : sous WSL, sur les vraies sauvegardes, le démarrage passe d'environ 2 s à 0,4 s. L'empreinte des `.d2s` et `.d2i` (chemin, date, taille) sert de numéro de révision.
 5. **Persistance.** `ScanStore` enregistre chaque scan dans `scan_run`, puis recopie en base tout ce que le scan a lu (`OwnerSource` : fiche, lecture brute, objets, potions et objets sertis compris), fichier par fichier. Seuls les fichiers nouveaux ou modifiés sont réécrits, et les fichiers disparus sont retirés. Tout est réécrit si le dossier, une langue ou la version de l'application a changé. Une erreur de base est journalisée sans bloquer l'application.
@@ -344,11 +346,29 @@ cd backend && ./mvnw test
 D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse toutes les sauvegardes réelles
 ```
 
-La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
+La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
 
-### 1.6
+### 0.7
+
+- **Vraies images des objets.**
+  - Armes, armures, boucliers, casques, gants, bottes, ceintures, objets de classe, potions, tomes, parchemins, clés et objets de quête ont leur image du jeu, dans les listes comme dans les layouts : 558 codes d'objets, 215 images, dans `frontend/src/assets/bases/`. Source : diablo2.io.
+  - Les images sont des fichiers à part, mis en cache, et non intégrées au JS.
+- **Images des charmes.**
+  - Chaque charme prend l'une des trois images de sa taille, celle que le jeu lui a attribuée. Cette variante d'image est lue dans la sauvegarde. L'ordre est vérifié sur une capture du jeu pour les petits et les charmes géants.
+  - Les charmes uniques ont leur image propre, y compris les versions Latent et Renewed des Sunder Charms.
+  - Nouveau champ `graphic` dans la description d'un objet, et nouvelle colonne `raw_graphic` dans la table `item`.
+- **Listes d'objets.** L'icône d'un objet haut suit sa hauteur dans l'inventaire (16 px par case), et la ligne grandit avec elle.
+- **Fiche d'un objet.**
+  - L'image de l'objet s'affiche au-dessus de son nom, à l'échelle de sa taille dans l'inventaire.
+  - Les libellés de la fiche (« Socketed », « Required Level »…) suivent la langue des objets, et non celle de l'interface.
+- **Charmes.** Nouvelle icône pour les chances d'objets magiques : une étoile bleue suivie du pourcentage.
+- **Place libre des mules.** Au survol ou au focus d'une taille dans le bandeau de place libre, les emplacements où elle tient sont surlignés dans l'inventaire et le coffre personnel du layout, en vert foncé avec un contour en pointillés.
+- **Versions.** Les tags passent de `1.1`–`1.6` à `0.1`–`0.6`. Le tag `1.0` est supprimé.
+- **Documentation.** CLAUDE.md impose de mettre à jour la documentation à la fin de chaque tâche.
+
+### 0.6
 
 - **Mercenaire.** Dans le layout d'un personnage joué, une poupée **Mercenary** montre l'équipement du mercenaire (arme, tête, torse, main gauche), cliquable comme le reste. Elle s'affiche dès que le personnage a un mercenaire, même sans équipement, jamais pour une mule. Nouveau champ `hasMercenary` dans la fiche d'un personnage. La poupée d'équipement est devenue un composant réutilisable (`EquipmentDoll`).
 - **Mules.**
@@ -357,7 +377,7 @@ La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 obje
   - Dans le bandeau de place libre, chaque taille d'objet (1×1 à 2×4) est dessinée case par case.
 - **Console H2.** Elle est aussi accessible par le front (http://localhost:5173/h2-console/), ce qui la rend joignable depuis un navigateur Windows quand l'application tourne sous WSL.
 
-### 1.5
+### 0.5
 
 - **Base de données complète.** Tout ce qui est lu dans les sauvegardes est stocké en base et mis à jour à chaque scan, fichier par fichier : seuls les fichiers nouveaux ou modifiés sont réécrits, et les fichiers disparus sont retirés.
   - Nouvelles tables : `save_file` (fichiers lus et leur signature), `stash_tab` (onglets des coffres partagés, vides et chronique compris) et `item_stat` (stats brutes de chaque objet).
@@ -377,7 +397,7 @@ La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 obje
   - Nouvelles icônes avec leur valeur : résistances (feu, froid, foudre, poison, toutes), dégâts max, vie, mana, vitesse de course, dégâts de poison, récupération après un coup, or trouvé.
 - **Recherche.** Avec le type Charms, des sous-filtres Small / Large / Grand Charm (paramètre `code`, facettes `codes`).
 
-### 1.4
+### 0.4
 
 - **Fiche d'un personnage.**
   - Elle prend toute la largeur disponible ; la liste des personnages passe alors sur une seule colonne.
@@ -400,7 +420,7 @@ La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 obje
   - `llm.md` : index de la documentation technique.
   - `doc/` : un fichier par sujet (architecture, modèle de données, API, règles métier, front, base, configuration, développement).
 
-### 1.3
+### 0.3
 
 - **Mules.** Dans « Active characters », les personnages sont répartis en deux sections, **Played characters** et **Mules**.
   - Une mule est reconnue à son nom par une expression régulière insensible à la casse : `^(Mule|Toto)` par défaut.
@@ -416,7 +436,7 @@ La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 obje
 - **Potions.** Elles ne sont plus listées nulle part : détail, coffres, recherche et nombres d'objets.
 - **Icônes des runes.** Elles sont converties en PNG à fond transparent.
 
-### 1.2
+### 0.2
 
 - **Coffres partagés dans « Characters ».** Une entrée « Stash », sous « Active characters », liste tous les coffres partagés (`.d2i`), actifs et archivés.
   - Un clic ouvre le contenu du coffre dans le panneau de détail : une pastille par onglet avec son nombre d'objets, une recherche et l'infobulle de chaque objet.
@@ -430,7 +450,7 @@ La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 obje
 - **API.** `/api/stashes` indique pour chaque coffre le nombre d'onglets normaux (`normalTabs`) et la présence de l'onglet matériaux (`materialsTab`). `tabCount` compte désormais les onglets affichés.
 - **Démarrage.** `start.sh` lance une copie du jar (`.run/`) : recompiler pendant que l'application tourne ne provoque plus d'erreur à l'arrêt.
 
-### 1.1
+### 0.1
 
 - **Base de données.** Chaque scan est enregistré via Spring Data JPA, dans une base H2 embarquée par défaut (`~/.d2r-save-manager/db/d2r.mv.db`).
   - Tables : `scan_run`, `save_character`, `shared_stash` et `item`.
@@ -444,7 +464,7 @@ La version 1.0 a été validée sur un jeu réel de 89 personnages et 3 412 obje
 - **Filtre par classe.** Un sélecteur « toutes les classes » ou « une seule classe » affiche le nombre de personnages de chaque classe. Le tri par classe est supprimé et le filtre texte ne porte plus que sur le nom.
 - **Icônes de classe.** Huit têtes stylisées en SVG, dessinées pour le projet, sont intégrées au build (`frontend/src/assets/classes/`). Chacune est remplaçable par un fichier du même nom.
 
-### 1.0
+### Première version (non taguée)
 
 Première version :
 - liste et détail des personnages ;
@@ -462,6 +482,6 @@ Les tables de jeu (`backend/src/main/resources/gamedata`) proviennent de :
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT) : tables de décodage des anciennes versions ;
 - [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) : référence des tables Excel de D2R.
 
-Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converties en PNG à fond transparent), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`).
+Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converties en PNG à fond transparent), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`). Les images des armes, armures et objets divers viennent de [diablo2.io](https://diablo2.io/base/) (voir `frontend/src/assets/bases/README.md`), ainsi que celles des charmes (voir `frontend/src/assets/charms/README.md`).
 
 Les licences sont incluses dans `gamedata/`. Diablo II: Resurrected est une marque de Blizzard Entertainment. Ce projet n'y est pas affilié.

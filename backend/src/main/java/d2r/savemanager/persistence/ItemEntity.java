@@ -143,6 +143,9 @@ public class ItemEntity {
     private int questDifficulty;
     @ColumnDefault("0")
     private int filledSockets;
+    /** variante d'image (charmes, anneaux, amulettes, joyaux), -1 si l'objet n'en a pas. */
+    @ColumnDefault("-1")
+    private int rawGraphic;
 
     /** propriétés, une par ligne. */
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
@@ -215,6 +218,7 @@ public class ItemEntity {
         e.stackSize = raw.stackSize;
         e.questDifficulty = raw.questDifficulty;
         e.filledSockets = raw.filledSockets;
+        e.rawGraphic = raw.graphic;
         e.properties = String.join("\n", d.properties());
         e.json = json;
         e.scanId = scanId;

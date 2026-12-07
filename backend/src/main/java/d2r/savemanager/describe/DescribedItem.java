@@ -34,12 +34,14 @@ public record DescribedItem(
         Integer uniqueId,
         /** taille dans l'inventaire, en cases (largeur × hauteur), null si la base est inconnue */
         Integer invWidth,
-        Integer invHeight) {
+        Integer invHeight,
+        /** variante d'image de l'objet (charmes, anneaux, amulettes, joyaux), null si l'objet n'en a pas */
+        Integer graphic) {
 
     /** Copie avec une autre quantité (piles de l'onglet matériaux du coffre partagé). */
     public DescribedItem withQuantity(Integer newQuantity) {
         return new DescribedItem(name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, runeword,
                 ethereal, identified, itemLevel, levelReq, defense, durability, maxDurability, newQuantity, sockets,
-                properties, setBonuses, socketed, setKey, setItemId, uniqueId, invWidth, invHeight);
+                properties, setBonuses, socketed, setKey, setItemId, uniqueId, invWidth, invHeight, graphic);
     }
 }

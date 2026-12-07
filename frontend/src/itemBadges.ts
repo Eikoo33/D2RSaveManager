@@ -217,9 +217,21 @@ const CHARM_STATS: { key: string; color: string; paths: string[]; fills?: string
     re: /^(?:(?<n>\d+)% Extra Gold from Monsters|(?<n2>\d+)% d['’]or suppl\. sur les monstres)$/i,
     text: (n) => `${n}%`,
   },
+  {
+    key: 'mf',
+    color: '#8c8cff',
+    // étoile scintillante (objets magiques) et petite étincelle
+    paths: [
+      'M7 1.5 L8.4 5.6 L12.5 7 L8.4 8.4 L7 12.5 L5.6 8.4 L1.5 7 L5.6 5.6 Z',
+      'M12.5 10.5 V14.5 M10.5 12.5 H14.5',
+    ],
+    fills: ['#8c8cff'],
+    re: /^(?:(?<n>\d+)% Better Chance of Getting Magic Items|(?<n2>\d+)% de chances suppl\. d['’]obtenir des objets magiques)$/i,
+    text: (n) => `${n}%`,
+  },
 ]
 
-/** charme : dégâts max, vie, mana, vitesse de course, poison, récupération après un coup, or, chacun avec son icône et sa valeur */
+/** charme : dégâts max, vie, mana, vitesse de course, poison, récupération après un coup, or, objets magiques, chacun avec son icône et sa valeur */
 const charmStats: Rule = (item) => {
   if (!CHARM_CODES.has(item.code)) return null
   const badges: ItemBadge[] = []

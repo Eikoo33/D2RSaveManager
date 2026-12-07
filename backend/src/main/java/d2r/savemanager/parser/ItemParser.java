@@ -113,7 +113,7 @@ public final class ItemParser {
         item.level = Math.max(1, r.readInt(7));
         item.quality = r.readInt(4);
         if (r.readBool()) {
-            r.readBits(3); // graphisme variable
+            item.graphic = r.readInt(3); // variante d'image
         }
         if (r.readBool()) {
             r.readBits(11); // affixe automatique

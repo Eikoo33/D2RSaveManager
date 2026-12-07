@@ -97,6 +97,8 @@ export interface DescribedItem {
   /** taille dans l'inventaire, en cases, null si inconnue */
   invWidth: number | null
   invHeight: number | null
+  /** variante d'image (charmes, anneaux, amulettes, joyaux), null si l'objet n'en a pas */
+  graphic: number | null
 }
 
 export interface SetOwner {

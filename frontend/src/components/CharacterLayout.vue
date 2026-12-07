@@ -4,6 +4,7 @@ import type { ItemRecord, OccupiedCells } from '../api'
 import { t } from '../i18n'
 import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
+import type { Spot } from '../freeSpace'
 
 /**
  * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), équipement du mercenaire,
@@ -17,6 +18,8 @@ const props = defineProps<{
   hideEquipment?: boolean
   /** affiche la poupée du mercenaire, même vide (le personnage a un mercenaire) */
   hasMercenary?: boolean
+  /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
+  highlight?: Spot[]
 }>()
 const emit = defineEmits<{ select: [item: ItemRecord] }>()
 
@@ -63,6 +66,7 @@ const merc = computed(() => props.items.filter((r) => r.location === 'mercenary'
 const inventory = computed(() => props.items.filter((r) => r.location === 'inventory'))
 const stash = computed(() => props.items.filter((r) => r.location === 'stash'))
 const hiddenIn = (loc: string) => (props.hidden ?? []).filter((c) => c.location === loc)
+const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
 const hasSwap = computed(() => equipped.value.some((r) => r.x === 11 || r.x === 12))
 
 const showMerc = computed(() => !props.hideEquipment && (props.hasMercenary || merc.value.length > 0))
@@ -127,6 +131,7 @@ const mercDoll = computed(() =>
         :cols="g.cols"
         :rows="g.rows"
         :hidden="hiddenIn(g.key)"
+        :highlight="highlightIn(g.key)"
         :selected-id="selectedId"
         @select="emit('select', $event)"
       />

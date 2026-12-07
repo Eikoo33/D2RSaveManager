@@ -1,10 +1,26 @@
 <script setup lang="ts">
 import type { DescribedItem } from '../api'
 import { qualityClass } from '../store'
-import { t } from '../i18n'
+import { tItem } from '../i18n'
 import { itemIcon } from '../itemIcons'
+import { itemTypeIcon } from '../itemTypeIcons'
 
-defineProps<{ item: DescribedItem; compact?: boolean }>()
+const props = defineProps<{ item: DescribedItem; compact?: boolean }>()
+
+/** taille d'une case de l'inventaire pour l'image de l'objet, au-dessus du nom */
+const CELL_PX = 28
+const CELL_PX_COMPACT = 20
+
+/** image réelle (à l'échelle de sa taille dans l'inventaire) ou pictogramme de sa catégorie */
+function picture(item: DescribedItem) {
+  const icon = itemTypeIcon(item.code, item.category, item)
+  const cell = props.compact ? CELL_PX_COMPACT : CELL_PX
+  const style =
+    icon.kind === 'image'
+      ? { width: `${(item.invWidth ?? 1) * cell}px`, height: `${(item.invHeight ?? 1) * cell}px` }
+      : { width: `${cell * 1.5}px`, height: `${cell * 1.5}px` }
+  return { icon, style }
+}
 
 /** runes serties d'un mot runique, dans l'ordre des sockets */
 const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
@@ -12,7 +28,7 @@ const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
 
 function meta(item: DescribedItem): string {
   const parts = [item.qualityLabel, item.categoryLabel]
-  if (item.tier) parts.push(t(`tier.${item.tier}`))
+  if (item.tier) parts.push(tItem(`tier.${item.tier}`))
   if (item.itemLevel > 1) parts.push(`iLvl ${item.itemLevel}`)
   return parts.join(' · ')
 }
@@ -20,6 +36,12 @@ function meta(item: DescribedItem): string {
 
 <template>
   <div class="tooltip" :class="{ compact }">
+    <div class="picture" :class="qualityClass(item.quality, item.runeword)" :style="picture(item).style" aria-hidden="true">
+      <img v-if="picture(item).icon.kind === 'image'" :src="(picture(item).icon as { src: string }).src" alt="" />
+      <svg v-else viewBox="0 0 24 24">
+        <path v-for="(d, i) in (picture(item).icon as { paths: string[] }).paths" :key="i" :d="d" />
+      </svg>
+    </div>
     <div class="name" :class="qualityClass(item.quality, item.runeword)">{{ item.name }}</div>
     <div v-if="runes(item).length" class="runes">
       <span v-for="(s, i) in runes(item)" :key="i" class="rune" :title="s.name">
@@ -35,26 +57,26 @@ function meta(item: DescribedItem): string {
       {{ item.baseName }}
     </div>
     <div class="meta">{{ meta(item) }}</div>
-    <div v-if="item.defense !== null" class="line">{{ t('tip.defense', { n: item.defense }) }}</div>
-    <div v-if="item.maxDurability" class="line">{{ t('tip.durability', { n: item.durability, max: item.maxDurability }) }}</div>
-    <div v-if="item.quantity !== null" class="line">{{ t('tip.quantity', { n: item.quantity }) }}</div>
-    <div v-if="item.levelReq" class="line">{{ t('tip.levelReq', { n: item.levelReq }) }}</div>
-    <div v-if="!item.identified" class="line warn">{{ t('tip.unidentified') }}</div>
+    <div v-if="item.defense !== null" class="line">{{ tItem('tip.defense', { n: item.defense }) }}</div>
+    <div v-if="item.maxDurability" class="line">{{ tItem('tip.durability', { n: item.durability, max: item.maxDurability }) }}</div>
+    <div v-if="item.quantity !== null" class="line">{{ tItem('tip.quantity', { n: item.quantity }) }}</div>
+    <div v-if="item.levelReq" class="line">{{ tItem('tip.levelReq', { n: item.levelReq }) }}</div>
+    <div v-if="!item.identified" class="line warn">{{ tItem('tip.unidentified') }}</div>
 
     <div v-if="item.properties.length" class="props">
       <div v-for="(p, i) in item.properties" :key="i">{{ p }}</div>
     </div>
     <div v-if="item.ethereal || item.sockets" class="props">
-      <div v-if="item.ethereal && item.sockets">{{ t('tip.ethSocketed', { n: item.sockets }) }}</div>
-      <div v-else-if="item.ethereal">{{ t('tip.ethereal') }}</div>
-      <div v-else>{{ t('tip.socketed', { n: item.sockets }) }}</div>
+      <div v-if="item.ethereal && item.sockets">{{ tItem('tip.ethSocketed', { n: item.sockets }) }}</div>
+      <div v-else-if="item.ethereal">{{ tItem('tip.ethereal') }}</div>
+      <div v-else>{{ tItem('tip.socketed', { n: item.sockets }) }}</div>
     </div>
     <div v-if="item.setBonuses.length" class="set">
-      <div class="set-title">{{ t('tip.setBonuses') }}</div>
+      <div class="set-title">{{ tItem('tip.setBonuses') }}</div>
       <div v-for="(p, i) in item.setBonuses" :key="i">{{ p }}</div>
     </div>
     <div v-if="item.socketed.length" class="sockets">
-      <div class="set-title">{{ t('tip.socketedItems') }}</div>
+      <div class="set-title">{{ tItem('tip.socketedItems') }}</div>
       <div v-for="(s, i) in item.socketed" :key="i" class="socket">
         <span :class="qualityClass(s.quality, s.runeword)">{{ s.name }}</span>
         <span v-if="s.properties.length" class="faint"> — {{ s.properties.join(', ') }}</span>
@@ -76,6 +98,26 @@ function meta(item: DescribedItem): string {
 .tooltip.compact {
   box-shadow: none;
   padding: 10px 12px;
+}
+.picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 8px;
+}
+.picture img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.picture svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .name {
   font-family: Georgia, serif;

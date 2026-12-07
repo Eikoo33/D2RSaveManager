@@ -14,6 +14,8 @@ defineProps<{
   rows: number
   hidden?: OccupiedCells[]
   selectedId?: string | null
+  /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
+  highlight?: { x: number; y: number; w: number; h: number }[]
 }>()
 const emit = defineEmits<{ select: [item: ItemRecord] }>()
 
@@ -22,7 +24,7 @@ const area = (x: number, y: number, w: number, h: number) => ({
   gridRow: `${y + 1} / span ${h}`,
 })
 const placed = (r: ItemRecord) => area(r.x, r.y, r.item.invWidth ?? 1, r.item.invHeight ?? 1)
-const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
+const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.item)
 </script>
 
 <template>
@@ -34,6 +36,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
       :style="area(c.x, c.y, c.width, c.height)"
       :title="t('layout.hidden')"
     />
+    <div v-for="(s, i) in highlight ?? []" :key="`s${i}`" class="spot" :style="area(s.x, s.y, s.w, s.h)" />
     <button
       v-for="r in items"
       :key="r.id"
@@ -83,6 +86,13 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
   background: rgba(30, 25, 19, 0.85);
   cursor: pointer;
   overflow: hidden;
+}
+/* vert foncé, distinct du vert vif des objets de set */
+.spot {
+  border: 1px dashed #2f7a3a;
+  border-radius: 3px;
+  background: rgba(24, 92, 38, 0.45);
+  pointer-events: none;
 }
 .hidden-cell {
   border: 1px dashed var(--border);

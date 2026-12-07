@@ -126,7 +126,8 @@ public final class ItemDescriber {
                 setDef == null ? null : setDef.id(),
                 item.quality == ParsedItem.Q_UNIQUE && data.unique(item.fileIndex) != null ? item.fileIndex : null,
                 base == null || base.invWidth() <= 0 ? null : base.invWidth(),
-                base == null || base.invHeight() <= 0 ? null : base.invHeight());
+                base == null || base.invHeight() <= 0 ? null : base.invHeight(),
+                item.graphic >= 0 ? item.graphic : null);
     }
 
     /** Objet d'un set : identifiant (setitems.txt), nom, type de base, code et catégorie (pour son icône). */

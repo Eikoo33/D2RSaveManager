@@ -8,6 +8,7 @@ import ItemTooltip from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
+import type { Spot } from '../freeSpace'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
@@ -29,6 +30,8 @@ const loading = ref(false)
 /** personnage dont le nom correspond au motif des mules */
 const mule = computed(() => isMule(props.character.name))
 const selected = ref<ItemRecord | null>(null)
+/** emplacements libres survolés dans le bandeau de place libre, montrés en vert dans le layout */
+const highlight = ref<Spot[]>([])
 const filter = ref('')
 
 async function load() {
@@ -166,7 +169,13 @@ async function restore() {
     </div>
 
     <!-- place libre d'une mule : au-dessus des deux colonnes -->
-    <FreeSpacePanel v-if="mule && !loading" class="free-space" :items="items" :hidden="hiddenCells" />
+    <FreeSpacePanel
+      v-if="mule && !loading"
+      class="free-space"
+      :items="items"
+      :hidden="hiddenCells"
+      @highlight="highlight = $event"
+    />
 
     <!-- mule : deux colonnes de haut en bas (layout puis liste à gauche, fiche de l'objet à droite) ;
          autre personnage : layout sur toute la largeur, puis liste et fiche côte à côte -->
@@ -188,6 +197,7 @@ async function restore() {
           :hidden="hiddenCells"
           :hide-equipment="mule"
           :has-mercenary="character.hasMercenary"
+          :highlight="highlight"
           :selected-id="selected?.id"
           @select="selected = $event"
         />

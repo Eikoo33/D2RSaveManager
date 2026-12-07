@@ -35,7 +35,7 @@ function slotItem(slot: DollSlot): ItemRecord | undefined {
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
-const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
+const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.item)
 </script>
 
 <template>

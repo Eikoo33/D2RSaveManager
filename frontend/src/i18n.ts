@@ -466,10 +466,20 @@ export const itemLang = computed<Lang>(() => {
 
 export const locale = computed(() => (lang.value === 'fr' ? 'fr-FR' : 'en-US'))
 
-export function t(key: Key, params?: Record<string, string | number | null>): string {
-  let s = DICTS[lang.value][key] ?? en[key] ?? key
+function translate(l: Lang, key: Key, params?: Record<string, string | number | null>): string {
+  let s = DICTS[l][key] ?? en[key] ?? key
   if (params) for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v ?? ''))
   return s
+}
+
+/** texte de l'interface, dans la langue de l'interface */
+export function t(key: Key, params?: Record<string, string | number | null>): string {
+  return translate(lang.value, key, params)
+}
+
+/** texte qui décrit un objet (fiche : palier, durabilité, serti…), dans la langue des objets */
+export function tItem(key: Key, params?: Record<string, string | number | null>): string {
+  return translate(itemLang.value, key, params)
 }
 
 export function formatNumber(n: number): string {

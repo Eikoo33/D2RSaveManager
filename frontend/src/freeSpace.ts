@@ -13,12 +13,21 @@ export interface GridSpace {
   total: number
 }
 
+/** emplacement libre pour un objet : grille, colonne, ligne, taille en cases */
+export interface Spot {
+  location: 'inventory' | 'stash'
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 export interface FreeSpace {
   grids: GridSpace[]
   free: number
   total: number
-  /** nombre d'objets de chaque taille qu'on peut encore ranger (chaque taille comptée seule) */
-  fits: { w: number; h: number; n: number }[]
+  /** nombre d'objets de chaque taille qu'on peut encore ranger (chaque taille comptée seule), et où les poser */
+  fits: { w: number; h: number; n: number; spots: Spot[] }[]
 }
 
 export const GRIDS = [
@@ -46,21 +55,21 @@ function occupancy(rects: { x: number; y: number; w: number; h: number }[], cols
   return g
 }
 
-/** nombre d'objets w × h qu'on peut encore poser (rangement glouton depuis le coin en haut à gauche) */
-function countFits(occ: boolean[][], w: number, h: number): number {
+/** emplacements des objets w × h qu'on peut encore poser (rangement glouton depuis le coin en haut à gauche) */
+function placeFits(occ: boolean[][], w: number, h: number): { x: number; y: number }[] {
   const g = occ.map((row) => row.slice())
   const rows = g.length
   const cols = g[0]?.length ?? 0
-  let n = 0
+  const spots: { x: number; y: number }[] = []
   for (let y = 0; y + h <= rows; y++)
     for (let x = 0; x + w <= cols; x++) {
       let ok = true
       for (let dy = 0; dy < h && ok; dy++) for (let dx = 0; dx < w && ok; dx++) if (g[y + dy][x + dx]) ok = false
       if (!ok) continue
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) g[y + dy][x + dx] = true
-      n++
+      spots.push({ x, y })
     }
-  return n
+  return spots
 }
 
 /** `hidden` : cases prises par des objets non listés (potions), comptées comme occupées */
@@ -81,6 +90,9 @@ export function freeSpace(items: ItemRecord[], hidden: OccupiedCells[] = []): Fr
     grids,
     free: grids.reduce((s, g) => s + g.free, 0),
     total: grids.reduce((s, g) => s + g.total, 0),
-    fits: ITEM_SIZES.map(([w, h]) => ({ w, h, n: occs.reduce((s, { occ }) => s + countFits(occ, w, h), 0) })),
+    fits: ITEM_SIZES.map(([w, h]) => {
+      const spots = occs.flatMap(({ d, occ }) => placeFits(occ, w, h).map((p) => ({ location: d.key, ...p, w, h })))
+      return { w, h, n: spots.length, spots }
+    }),
   }
 }

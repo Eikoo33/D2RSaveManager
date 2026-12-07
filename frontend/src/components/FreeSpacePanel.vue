@@ -2,10 +2,14 @@
 import { computed } from 'vue'
 import type { ItemRecord, OccupiedCells } from '../api'
 import { t, formatNumber } from '../i18n'
-import { freeSpace } from '../freeSpace'
+import { freeSpace, type Spot } from '../freeSpace'
 
-/** place libre d'une mule : cases libres de l'inventaire et du coffre personnel, et objets qu'on peut encore y ranger */
+/**
+ * Place libre d'une mule : cases libres de l'inventaire et du coffre personnel, et objets qu'on peut encore y ranger.
+ * Au survol d'une taille, ses emplacements libres sont envoyés au layout (`highlight`), qui les montre en vert.
+ */
 const props = defineProps<{ items: ItemRecord[]; hidden?: OccupiedCells[] }>()
+const emit = defineEmits<{ highlight: [spots: Spot[]] }>()
 const space = computed(() => freeSpace(props.items, props.hidden))
 </script>
 
@@ -27,6 +31,11 @@ const space = computed(() => freeSpace(props.items, props.hidden))
         class="fit"
         :class="{ none: f.n === 0 }"
         :title="t('mule.fitTitle', { n: f.n, w: f.w, h: f.h })"
+        :tabindex="f.n ? 0 : undefined"
+        @mouseenter="emit('highlight', f.spots)"
+        @mouseleave="emit('highlight', [])"
+        @focus="emit('highlight', f.spots)"
+        @blur="emit('highlight', [])"
       >
         <!-- forme de l'objet, case par case -->
         <span class="shape" :style="{ '--w': f.w, '--h': f.h }" aria-hidden="true">
@@ -65,6 +74,14 @@ const space = computed(() => freeSpace(props.items, props.hidden))
   align-items: center;
   gap: 4px;
   color: var(--muted);
+}
+.fit:not(.none) {
+  cursor: default;
+}
+.fit:not(.none):hover,
+.fit:not(.none):focus-visible {
+  color: #3f9a4c;
+  outline: none;
 }
 .fit strong {
   color: var(--text);

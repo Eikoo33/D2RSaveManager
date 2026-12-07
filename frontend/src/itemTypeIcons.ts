@@ -1,8 +1,9 @@
-import { itemIcon } from './itemIcons'
+import { itemImage, type ImageHints } from './itemIcons'
 
 /**
- * Icône du type d'objet pour les listes : l'image réelle si le projet en a une (runes, gemmes, matériaux,
- * assets/items/<code>.png), sinon un pictogramme SVG original par catégorie.
+ * Icône du type d'objet pour les listes et les layouts : l'image réelle si le projet en a une (runes, gemmes,
+ * matériaux dans assets/items ; armes, armures et objets divers dans assets/bases), sinon un pictogramme SVG
+ * original par catégorie (anneaux, amulettes, charmes, joyaux…).
  *
  * Pour ajouter une catégorie : un tracé (viewBox 0 0 24 24, trait) dans CATEGORY_PATHS ;
  * pour un objet précis (par code) : dans CODE_PATHS.
@@ -57,8 +58,9 @@ const CODE_PATHS: Record<string, string[]> = {
 
 export type ItemTypeIcon = { kind: 'image'; src: string } | { kind: 'svg'; paths: string[] }
 
-export function itemTypeIcon(code: string, category: string): ItemTypeIcon {
-  const src = itemIcon(code)
+/** `hints` : variante d'image et unique de l'objet (charmes), quand on a l'objet décrit */
+export function itemTypeIcon(code: string, category: string, hints?: ImageHints): ItemTypeIcon {
+  const src = itemImage(code, hints)
   if (src) return { kind: 'image', src }
   return { kind: 'svg', paths: CODE_PATHS[code] ?? CATEGORY_PATHS[category] ?? CATEGORY_PATHS.misc }
 }
