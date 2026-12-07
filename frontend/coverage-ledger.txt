@@ -2,10 +2,6 @@
 # scripts/coverage-gate.mjs (npm run test:coverage). Format : fichier | justification. « DETTE » = inventaire du
 # 2026-12-07, à résorber ; un nouveau fichier n'entre ici qu'avec une vraie justification.
 
-src/App.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
-src/main.ts | DETTE : point d'entrée (montage de l'application), à couvrir par un test de montage d'App.vue
 src/components/BackupView.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
-src/components/CharacterDetail.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
 src/components/CharactersView.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
 src/components/ItemsView.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
-src/components/StashDetail.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)

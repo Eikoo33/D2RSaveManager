@@ -230,8 +230,10 @@ class BackupServiceTest {
     }
 
     @Test
-    void runWithoutTargetFolderIsRefused() throws Exception {
-        Path saves = Files.createDirectories(tmp.resolve("saves"));
+    void runWithoutTargetFolderIsRefused() {
+        // dossier des sauvegardes absent : si le refus manquait (mutant), la copie s'arrêterait sur « introuvable »
+        // au lieu de créer AAAAMMJJ dans le dossier courant (un dossier cible vide est lu comme le dossier courant)
+        Path saves = tmp.resolve("absent");
         AppSettings settings = settings(saves);
         BackupService service = new BackupService(settings, repo(), new GitSync("", settings));
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,

@@ -49,10 +49,12 @@ public class ScanStore implements ScanListener {
      * version de l'application : la base sera entièrement réécrite au prochain scan
      */
     private static final int FORMAT = 1;
-    private static final String BUILD = buildStamp();
+    private static final String BUILD = buildStamp(
+            ScanStore.class.getResourceAsStream("/META-INF/maven/d2r/d2r-save-manager/pom.properties"));
 
+    /** injecté par Spring ; package-private pour que les tests le fournissent sans Spring */
     @PersistenceContext
-    private EntityManager em;
+    EntityManager em;
 
     private final ScanRunRepository runs;
     private final ItemDescriber describer;
@@ -240,15 +242,16 @@ public class ScanStore implements ScanListener {
         }
     }
 
-        /**
+    /**
      * Version des données en base : {@code FORMAT} et version de l'application (celle du pom, lue dans le jar). Une
      * réécriture complète n'a lieu qu'à une nouvelle version ou un nouveau {@code FORMAT}, jamais à une simple
      * recompilation (les classes compilées par Maven et par l'éditeur diffèrent, leur date aussi).
+     *
+     * @param pomProperties {@code pom.properties} du jar (null hors du jar : version « dev »)
      */
-    private static String buildStamp() {
+    static String buildStamp(InputStream pomProperties) {
         String version = "dev";
-        try (InputStream in = ScanStore.class.getResourceAsStream(
-                "/META-INF/maven/d2r/d2r-save-manager/pom.properties")) {
+        try (InputStream in = pomProperties) {
             if (in != null) {
                 Properties props = new Properties();
                 props.load(in);

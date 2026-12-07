@@ -226,7 +226,7 @@ public class ItemEntity {
     }
 
     private static String join(int[] values) {
-        return values == null ? null : Arrays.stream(values).mapToObj(String::valueOf).collect(Collectors.joining(","));
+        return Arrays.stream(values).mapToObj(String::valueOf).collect(Collectors.joining(","));
     }
 
     public String getId() { return id; }

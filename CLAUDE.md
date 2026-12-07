@@ -96,6 +96,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Tests** :
   - backend : JUnit 5 sans Spring ni Mockito (faux écrits à la main), fichiers dans un `@TempDir`, données dans `src/test/resources/testdata/`. Remets `Language.current` à `EN` dans un `@AfterEach` (le constructeur d'`AppSettings` le change). `RealSavesTest` et `DescribeDumpTest` sont exclus par défaut (`-Dtest=RealSavesTest` pour les lancer) ;
   - sauvegardes de référence dans `backend/src/test/resources/saves/` (copies de vraies sauvegardes, versionnées avec l'accord de l'utilisateur) : ne les modifie pas, altère une copie en mémoire ;
+  - PIT exécute le code muté dans le dossier courant (`backend/`) : un test ne doit laisser aucun mutant écrire hors de son `@TempDir` (ex. un dossier cible vide devient le dossier courant ; pour tester un refus, rends l'étape suivante impossible, comme un dossier des sauvegardes absent) ;
   - `-Dtest=…` s'utilise avec `mvn test`, pas `verify` : il filtrerait aussi l'exécution `quality-gates` ;
   - front : Vitest (`happy-dom`), fichiers `src/**/<module>.test.ts`, API simulée par `vi.spyOn(api, …)`. Les fichiers de test sont aussi vérifiés par `vue-tsc`. Sous Vitest, une URL absolue d'un template (`<img src="/favicon.svg">`) devient un import, intégré en `data:` : compare-la à `import x from '/favicon.svg'`, pas à la chaîne.
 - **Texte d'erreur** : classe globale `.error-text` (`var(--error)`, dans `style.css`), pas de rouge local ; `--red` sert aux bordures et au rouge du jeu.

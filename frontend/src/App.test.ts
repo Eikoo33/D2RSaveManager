@@ -1,25 +1,327 @@
-import { mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError } from './api'
+import { api, ApiError, type Status } from './api'
+import { store } from './store'
+import { formatDate } from './i18n'
 import App from './App.vue'
+import CharactersView from './components/CharactersView.vue'
+import ItemsView from './components/ItemsView.vue'
+import BackupView from './components/BackupView.vue'
+import ScansView from './components/ScansView.vue'
+import SettingsDialog from './components/SettingsDialog.vue'
 // même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
 import favicon from '/favicon.svg'
 
-describe('App', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    vi.spyOn(api, 'status').mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
-  })
-  afterEach(() => {
-    vi.restoreAllMocks()
-    vi.useRealTimers()
-  })
+const VIEWS = { characters: CharactersView, items: ItemsView, backup: BackupView, scans: ScansView }
 
-  it("affiche dans l'en-tête l'icône de l'application, la même que celle de l'onglet", () => {
-    const w = mount(App, { shallow: true })
+function status(over: Partial<Status> = {}): Status {
+  return {
+    savesDir: '/saves',
+    savesDirExists: true,
+    language: 'en',
+    itemLanguage: 'en',
+    gameRunning: false,
+    characterCount: 12,
+    archivedCount: 3,
+    itemCount: 4567,
+    scannedAt: Date.UTC(2026, 11, 8, 10, 30),
+    revision: 'r1',
+    lastScanTrigger: 'STARTUP',
+    scanIntervalMinutes: 0,
+    nextScanAt: 0,
+    muleRegex: '',
+    ...over,
+  }
+}
+
+/** application montée, vues filles remplacées par des bouchons, premier statut lu */
+async function open() {
+  const w = mount(App, {
+    global: {
+      stubs: {
+        CharactersView: true,
+        ItemsView: true,
+        BackupView: true,
+        ScansView: true,
+        SettingsDialog: true,
+        DialogHost: true,
+      },
+    },
+  })
+  await flushPromises()
+  return w
+}
+type Wrapper = Awaited<ReturnType<typeof open>>
+
+/** vue affichée dans le contenu */
+const shownView = (w: Wrapper) =>
+  (Object.keys(VIEWS) as (keyof typeof VIEWS)[]).filter((k) => w.findComponent(VIEWS[k]).exists())
+
+const tabButton = (w: Wrapper, label: string) => w.findAll('[role="tab"]').find((b) => b.text() === label)!
+const rescanButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === '⟳')!
+const settingsButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === '⚙')!
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  localStorage.clear()
+  // langue de l'interface tant que le statut n'est pas lu
+  localStorage.setItem('lang', 'en')
+  store.status = null
+  store.offline = false
+  store.revision = 0
+  store.toasts.splice(0)
+  store.navigate = null
+  vi.spyOn(api, 'status').mockResolvedValue(status())
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('en-tête', () => {
+  it("affiche l'icône de l'application, la même que celle de l'onglet", async () => {
+    const w = await open()
     const logo = w.find('.brand img.logo')
     expect(logo.attributes('src')).toBe(favicon)
     expect(w.find('.brand svg').exists()).toBe(false)
+    expect(w.get('.brand h1').text()).toBe('D2R Save Manager')
+  })
+
+  it('affiche les compteurs du statut, dans la langue de l’interface', async () => {
+    const w = await open()
+    expect(w.get('.stats').text()).toBe('12 active · 3 archived · 4,567 items')
+    expect(w.findAll('[role="tab"]').map((b) => b.text())).toEqual(['Characters', 'Items', 'Backups', 'Scans'])
+  })
+
+  it('les affiche en français et règle la langue du document', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
+    const w = await open()
+    expect(w.get('.stats').text()).toBe('12 actifs · 3 archivés · 4 567 objets')
+    expect(document.documentElement.lang).toBe('fr')
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'en' }))
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(document.documentElement.lang).toBe('en')
+    expect(w.get('.stats').text()).toBe('12 active · 3 archived · 4,567 items')
+  })
+
+  it("n'affiche ni compteurs ni badge tant que le statut n'est pas connu", async () => {
+    vi.mocked(api.status).mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    expect(w.find('.stats').exists()).toBe(false)
+    expect(w.find('.badge').exists()).toBe(false)
+    expect(rescanButton(w).attributes('title')).toBe('Reload saves')
+  })
+
+  it('signale que le jeu est lancé', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ gameRunning: true }))
+    const w = await open()
+    const badge = w.get('.badge.warn')
+    expect(badge.text()).toBe('● Game running')
+    expect(badge.attributes('title')).toBe('Close the game before moving characters')
+  })
+
+  it('ne le signale pas quand le jeu est fermé', async () => {
+    const w = await open()
+    expect(w.find('.badge').exists()).toBe(false)
+  })
+})
+
+describe('bulle du bouton de relecture', () => {
+  const last = () => `Last scan: ${formatDate(Date.UTC(2026, 11, 8, 10, 30))}`
+
+  it('indique le dernier scan et le scan automatique désactivé', async () => {
+    const w = await open()
+    expect(rescanButton(w).attributes('title')).toBe(`Reload saves\n${last()}\nautomatic scan disabled`)
+  })
+
+  it('indique la date du prochain scan automatique', async () => {
+    const next = Date.UTC(2026, 11, 8, 10, 35)
+    vi.mocked(api.status).mockResolvedValue(status({ nextScanAt: next, scanIntervalMinutes: 5 }))
+    const w = await open()
+    expect(rescanButton(w).attributes('title')).toBe(
+      `Reload saves\n${last()}\nnext automatic scan: ${formatDate(next)}`,
+    )
+  })
+
+  it('indique le scan en continu pendant que le jeu tourne', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ liveScan: true, nextScanAt: Date.UTC(2026, 11, 8, 10, 35) }))
+    const w = await open()
+    expect(rescanButton(w).attributes('title')).toBe(
+      `Reload saves\n${last()}\ncontinuous scan: the game is running, saved files are picked up immediately`,
+    )
+  })
+})
+
+describe('onglets', () => {
+  it("ouvre l'onglet Characters par défaut", async () => {
+    const w = await open()
+    expect(shownView(w)).toEqual(['characters'])
+    expect(tabButton(w, 'Characters').classes()).toContain('on')
+    expect(tabButton(w, 'Items').classes()).not.toContain('on')
+  })
+
+  it('change de vue au clic et retient l’onglet choisi', async () => {
+    const w = await open()
+    for (const [label, view] of [
+      ['Items', 'items'],
+      ['Backups', 'backup'],
+      ['Scans', 'scans'],
+      ['Characters', 'characters'],
+    ] as const) {
+      await tabButton(w, label).trigger('click')
+      expect(shownView(w)).toEqual([view])
+      expect(tabButton(w, label).classes()).toContain('on')
+      expect(w.findAll('[role="tab"].on')).toHaveLength(1)
+      expect(localStorage.getItem('tab')).toBe(view)
+    }
+  })
+
+  it('rouvre le dernier onglet retenu', async () => {
+    localStorage.setItem('tab', 'backup')
+    const w = await open()
+    expect(shownView(w)).toEqual(['backup'])
+    expect(tabButton(w, 'Backups').classes()).toContain('on')
+  })
+
+  it('ignore un onglet retenu inconnu', async () => {
+    localStorage.setItem('tab', 'bidon')
+    const w = await open()
+    expect(shownView(w)).toEqual(['characters'])
+  })
+
+  it("revient à l'onglet Characters pour ouvrir une fiche demandée ailleurs", async () => {
+    const w = await open()
+    await tabButton(w, 'Items').trigger('click')
+    store.navigate = { kind: 'stash', id: 's1' }
+    await flushPromises()
+    expect(shownView(w)).toEqual(['characters'])
+    expect(localStorage.getItem('tab')).toBe('characters')
+  })
+
+  it("reste sur l'onglet courant quand la demande de navigation est effacée", async () => {
+    store.navigate = { kind: 'character', id: 'c1' }
+    const w = await open()
+    await tabButton(w, 'Scans').trigger('click')
+    store.navigate = null
+    await flushPromises()
+    expect(shownView(w)).toEqual(['scans'])
+  })
+})
+
+describe('relecture des sauvegardes', () => {
+  it('relit les sauvegardes, recharge les vues et le confirme', async () => {
+    let done!: (s: Status) => void
+    const rescan = vi.spyOn(api, 'rescan').mockReturnValue(new Promise((r) => (done = r)))
+    const w = await open()
+    const calls = vi.mocked(api.status).mock.calls.length
+    await rescanButton(w).trigger('click')
+    expect(rescan).toHaveBeenCalledOnce()
+    expect(rescanButton(w).attributes('disabled')).toBeDefined()
+    done(status())
+    await flushPromises()
+    expect(rescanButton(w).attributes('disabled')).toBeUndefined()
+    expect(store.revision).toBe(1)
+    expect(vi.mocked(api.status).mock.calls.length).toBe(calls + 1)
+    expect(w.get('.toast.info').text()).toBe('Saves reloaded')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(w.find('.toast').exists()).toBe(false)
+  })
+
+  it("affiche l'erreur et réactive le bouton si la relecture échoue", async () => {
+    vi.spyOn(api, 'rescan').mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'Le jeu est lancé'))
+    const w = await open()
+    await rescanButton(w).trigger('click')
+    await flushPromises()
+    expect(w.get('.toast.error').text()).toBe('Le jeu est lancé')
+    expect(rescanButton(w).attributes('disabled')).toBeUndefined()
+    expect(store.revision).toBe(0)
+  })
+})
+
+describe('suivi du statut', () => {
+  it('relit le statut toutes les 10 s quand le jeu est fermé', async () => {
+    await open()
+    expect(api.status).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(9999)
+    expect(api.status).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api.status).toHaveBeenCalledTimes(2)
+  })
+
+  it('toutes les 2 s pendant que le jeu tourne', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ gameRunning: true }))
+    await open()
+    await vi.advanceTimersByTimeAsync(1999)
+    expect(api.status).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api.status).toHaveBeenCalledTimes(2)
+  })
+
+  it('continue de le relire quand le backend ne répond pas', async () => {
+    vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+    await open()
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(api.status).toHaveBeenCalledTimes(2)
+  })
+
+  it('recharge les vues quand les sauvegardes ont changé, pas à la première lecture', async () => {
+    vi.mocked(api.status)
+      .mockResolvedValueOnce(status({ revision: 'a' }))
+      .mockResolvedValueOnce(status({ revision: 'a' }))
+      .mockResolvedValueOnce(status({ revision: 'b' }))
+    await open()
+    expect(store.revision).toBe(0)
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(store.revision).toBe(0)
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(store.revision).toBe(1)
+  })
+
+  it("arrête de relire le statut une fois l'application fermée", async () => {
+    const w = await open()
     w.unmount()
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(api.status).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('bandeaux et réglages', () => {
+  it("signale que le backend ne répond pas", async () => {
+    vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+    const w = await open()
+    const banner = w.get('.banner.error')
+    expect(banner.text()).toBe('The Java backend is not responding. Start it (./start.sh) and reload the page.')
+    expect(banner.get('code').text()).toBe('./start.sh')
+    expect(w.find('.banner.warn').exists()).toBe(false)
+  })
+
+  it("signale un dossier de sauvegardes introuvable et propose d'en changer", async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ savesDirExists: false, savesDir: '/introuvable' }))
+    const w = await open()
+    const banner = w.get('.banner.warn')
+    expect(banner.text()).toContain('Saves folder not found:')
+    expect(banner.get('button.small').text()).toBe('Change')
+    expect(banner.get('code').text()).toBe('/introuvable')
+    expect(w.findComponent(SettingsDialog).exists()).toBe(false)
+    await banner.get('button.small').trigger('click')
+    expect(w.findComponent(SettingsDialog).exists()).toBe(true)
+  })
+
+  it("n'affiche aucun bandeau quand tout va bien", async () => {
+    const w = await open()
+    expect(w.find('.banner').exists()).toBe(false)
+  })
+
+  it('ouvre les réglages par le bouton ⚙ et les ferme à leur demande', async () => {
+    const w = await open()
+    expect(settingsButton(w).attributes('title')).toBe('Settings')
+    expect(w.findComponent(SettingsDialog).exists()).toBe(false)
+    await settingsButton(w).trigger('click')
+    const dialog = w.findComponent(SettingsDialog)
+    expect(dialog.exists()).toBe(true)
+    dialog.vm.$emit('close')
+    await flushPromises()
+    expect(w.findComponent(SettingsDialog).exists()).toBe(false)
   })
 })

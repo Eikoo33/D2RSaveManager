@@ -77,7 +77,7 @@ const SPECIAL_TABS = ['stash-runes', 'stash-gems', 'stash-materials']
 const SPECIAL_KEYS = ['stash.runes', 'stash.gems', 'stash.materials'] as const
 const isSpecial = (location: string) => SPECIAL_TABS.includes(location)
 const tabOrder = (location: string) =>
-  isSpecial(location) ? 1000 + SPECIAL_TABS.indexOf(location) : Number(location.replace(/\D+/g, '')) || 0
+  isSpecial(location) ? 1000 + SPECIAL_TABS.indexOf(location) : Number(location.replace(/\D+/g, ''))
 
 const stackIcon = itemIcon
 
@@ -162,7 +162,7 @@ function subgroups(list: Stack[]): Subgroup[] {
     .map(([key, items]) => ({
       key,
       label: key ? t(`stash.sub.${key}` as Parameters<typeof t>[0]) : '',
-      total: items.reduce((sum, r) => sum + (r.item.quantity ?? 1), 0),
+      total: items.reduce((sum, r) => sum + r.item.quantity!, 0),
       items,
     }))
 }
@@ -170,17 +170,16 @@ function subgroups(list: Stack[]): Subgroup[] {
 /** onglets dans l'ordre, avec leur nombre d'objets ; les onglets normaux vides sont gardés pour suivre la numérotation du jeu */
 const tabs = computed(() => {
   const map = new Map<string, { key: string; label: string; count: number }>()
-  for (let n = 1; n <= (props.stash.normalTabs ?? 0); n++) {
+  for (let n = 1; n <= props.stash.normalTabs; n++) {
     map.set(`stash-tab-${n}`, { key: `stash-tab-${n}`, label: t('stash.tabN', { n }), count: 0 })
   }
   if (props.stash.materialsTab) {
     SPECIAL_TABS.forEach((key, i) => map.set(key, { key, label: t(SPECIAL_KEYS[i]), count: 0 }))
   }
   for (const r of items.value) {
-    const e = map.get(r.location) ?? { key: r.location, label: r.locationLabel, count: 0 }
+    const e = map.get(r.location)!
     e.label = r.locationLabel
     e.count++
-    map.set(r.location, e)
   }
   return [...map.values()].sort((a, b) => tabOrder(a.key) - tabOrder(b.key))
 })
@@ -286,7 +285,7 @@ const groups = computed(() => {
                 <div v-for="r in sg.items" :key="r.id" class="stack" :title="r.item.name">
                   <img v-if="stackIcon(r.item.code)" class="stack-icon" :src="stackIcon(r.item.code)" alt="" />
                   <span :class="qualityClass(r.item.quality, r.item.runeword)" class="stack-name">{{ r.item.name }}</span>
-                  <span class="qty">×{{ formatNumber(r.item.quantity ?? 1) }}</span>
+                  <span class="qty">×{{ formatNumber(r.item.quantity!) }}</span>
                 </div>
               </div>
             </div>

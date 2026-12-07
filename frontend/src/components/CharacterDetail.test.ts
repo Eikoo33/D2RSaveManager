@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type CharacterInfo, type ItemRecord, type Status } from '../api'
+import { api, ApiError, type CharacterInfo, type ItemRecord, type Status } from '../api'
 import { store } from '../store'
+import { CLASS_IMAGE } from '../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
 
 const CHARACTER = {
@@ -185,5 +186,414 @@ describe('navigation au clavier dans la liste des objets', () => {
     await press(empty, 'ArrowDown')
     expect(empty.find('.item.sel').exists()).toBe(false)
     expect(scrolled).toEqual([])
+  })
+})
+
+const STUBS = [
+  'ItemTypeIcon',
+  'ItemBadges',
+  'ItemTooltip',
+  'ItemSize',
+  'SetPanel',
+  'UniquePanel',
+  'CharacterLayout',
+  'FreeSpacePanel',
+]
+
+/** objet avec un nom, une base, des propriétés et une catégorie */
+const full = (id: string, location: string, over: Partial<ItemRecord['item']> = {}, locationLabel = location) =>
+  ({
+    id,
+    location,
+    locationLabel,
+    item: { name: id, baseName: id, properties: [], quality: 'normal', runeword: false, categoryLabel: 'Cat', ...over },
+  }) as unknown as ItemRecord
+
+const ITEMS = [
+  full('Shako', 'equipped', { baseName: 'Shako', quality: 'unique' }, 'Equipment — Head'),
+  full('potion', 'belt'),
+  full('Épée', 'inventory', { baseName: 'Long Sword', properties: ['+50% Enhanced Damage'] }),
+  full('Anneau', 'inventory', { properties: ['+1 to All Skills'] }),
+  full('Jah', 'cube'),
+]
+
+describe('fiche du personnage', () => {
+  let scrolled: Element[]
+
+  beforeEach(() => {
+    localStorage.clear()
+    store.toasts.splice(0)
+    scrolled = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this)
+    }
+    vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS, hiddenCells: [] } as never)
+  })
+
+  async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}) {
+    const w = mount(CharacterDetail, {
+      props: { character, folders: [], ...extra },
+      global: { stubs: STUBS },
+      ...(extra.attach ? { attachTo: extra.attach as HTMLElement } : {}),
+    })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof sheet>>
+  /** texte affiché, espaces regroupés, sans le chevron des titres de groupe */
+  const text = (s: string) => s.replace(/^▾\s*/, '').replace(/\s+/g, ' ')
+  const groupTitles = (w: W) => w.findAll('.list .group-title').map((b) => text(b.text()))
+  const listed = (w: W) => w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())
+  const groupButton = (w: W, label: string) => w.findAll('.list .group-title').find((b) => text(b.text()).startsWith(label))!
+  const tooltipItem = (w: W) => w.findComponent({ name: 'ItemTooltip' })
+
+  describe('en-tête', () => {
+    it('affiche le portrait de la classe, le niveau et la version du jeu', async () => {
+      const w = await sheet()
+      const img = w.get('header img.portrait')
+      expect(img.attributes('alt')).toBe('Sorceress')
+      expect(img.attributes('title')).toBe('Sorceress')
+      expect(w.get('header h2').text()).toBe('Azula')
+      expect(text(w.get('header .sub').text())).toBe('Sorceress level 80 · LoD')
+    })
+
+    it("n'ajoute pas de version du jeu quand elle est inconnue", async () => {
+      const w = await sheet({ ...CHARACTER, gameVersionLabel: '' })
+      expect(w.get('header .sub').text()).toBe('Sorceress level 80')
+    })
+
+    it("montre l'abréviation de la classe quand elle n'a pas d'image", async () => {
+      const image = CLASS_IMAGE[7]
+      CLASS_IMAGE[7] = undefined
+      try {
+        store.status = { language: 'fr', muleRegex: '' } as Status
+        const w = await sheet({ ...CHARACTER, classId: 7, className: 'Démoniste' })
+        expect(w.find('header img').exists()).toBe(false)
+        expect(w.get('header .portrait.abbr').text()).toBe('Dé')
+      } finally {
+        CLASS_IMAGE[7] = image
+      }
+    })
+
+    it("montre « ? » pour une classe inconnue", async () => {
+      const w = await sheet({ ...CHARACTER, classId: 42, className: '?' })
+      expect(w.get('header .portrait.abbr').text()).toBe('?')
+    })
+
+    it('signale un personnage hardcore, mort ou non, et ladder', async () => {
+      let w = await sheet({ ...CHARACTER, hardcore: true, ladder: true })
+      expect(badges(w)).toEqual(['Hardcore', 'Ladder', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      w = await sheet({ ...CHARACTER, hardcore: true, dead: true })
+      expect(badges(w).slice(0, 2)).toEqual(['Hardcore', 'Dead'])
+    })
+
+    it("ne signale pas la mort d'un personnage softcore", async () => {
+      const w = await sheet({ ...CHARACTER, dead: true })
+      expect(badges(w)).not.toContain('Dead')
+    })
+
+    it('se ferme par le bouton ✕', async () => {
+      const w = await sheet()
+      const close = w.get('header button.close')
+      expect(close.attributes('title')).toBe('Close')
+      await close.trigger('click')
+      expect(w.emitted('close')).toHaveLength(1)
+    })
+
+    it('liste les fichiers du personnage', async () => {
+      const w = await sheet({ ...CHARACTER, files: ['Azula.d2s', 'Azula.key'] })
+      expect(w.get('.files').text()).toBe('Files: Azula.d2s, Azula.key · modified')
+    })
+
+    it('signale une lecture partielle', async () => {
+      let w = await sheet()
+      expect(w.find('.partial').exists()).toBe(false)
+      w = await sheet({ ...CHARACTER, error: 'fin de fichier' })
+      expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
+    })
+  })
+
+  describe('archivage et restauration', () => {
+    const ARCHIVED = { ...CHARACTER, archived: true, folder: 'old' }
+
+    it("propose d'archiver un personnage actif, sans bouton de restauration", async () => {
+      const w = await sheet()
+      expect(w.find('.actions button.primary').exists()).toBe(false)
+      expect(w.get('.actions select option').text()).toBe('Archive to…')
+    })
+
+    it('ferme la fiche une fois le personnage déplacé par la liste', async () => {
+      const w = await sheet()
+      w.findComponent({ name: 'MoveMenu' }).vm.$emit('moved')
+      expect(w.emitted('close')).toHaveLength(1)
+    })
+
+    it('restaure un personnage archivé dans le jeu puis ferme la fiche', async () => {
+      const move = vi.spyOn(api, 'move').mockResolvedValue({ moved: [{ name: 'Azula' }] } as never)
+      vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+      const w = await sheet(ARCHIVED)
+      expect(w.get('.actions select option').text()).toBe('Move to…')
+      const button = w.get('.actions button.primary')
+      expect(button.text()).toBe('Restore to the game')
+      await button.trigger('click')
+      await flushPromises()
+      expect(move).toHaveBeenCalledWith([{ folder: 'old', name: 'Azula' }], '', { createTarget: false, force: false })
+      expect(w.emitted('close')).toHaveLength(1)
+    })
+
+    it("garde la fiche ouverte si la restauration échoue", async () => {
+      vi.spyOn(api, 'move').mockRejectedValue(new ApiError(500, 'IO', 'disque plein'))
+      const w = await sheet(ARCHIVED)
+      await w.get('.actions button.primary').trigger('click')
+      await flushPromises()
+      expect(w.emitted('close')).toBeUndefined()
+      expect(store.toasts.map((t) => t.text)).toEqual(['disque plein'])
+    })
+  })
+
+  describe('chargement des objets', () => {
+    it('affiche « Loading… » pendant la lecture', async () => {
+      vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
+      const w = await sheet()
+      expect(w.get('.list .empty').text()).toBe('Loading…')
+      expect(w.find('.layout').exists()).toBe(false)
+    })
+
+    it('lit les objets du personnage, rangés par groupe dans l’ordre du jeu', async () => {
+      const w = await sheet({ ...CHARACTER, folder: 'old' })
+      expect(api.character).toHaveBeenCalledWith('old', 'Azula')
+      expect(groupTitles(w)).toEqual(['Equipment (1)', 'Inventory (2)', 'Belt (1)', 'Horadric Cube (1)'])
+      // ceinture repliée par défaut
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
+      expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
+    })
+
+    it("décrit chaque ligne : base si elle diffère du nom, sinon catégorie, et l'emplacement de l'équipement", async () => {
+      const w = await sheet()
+      const subs = w.findAll('.list .item .item-text .faint').map((s) => text(s.text()))
+      expect(subs).toEqual(['Cat · Head', 'Long Sword', 'Cat', 'Cat'])
+      expect(w.get('.list .item .item-text > span').classes()).toContain('q-unique')
+    })
+
+    it('transmet au layout les cases cachées, ou aucune si la réponse n’en a pas', async () => {
+      const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
+      vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS, hiddenCells: hidden } as never)
+      let w = await sheet()
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual(hidden)
+      vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS } as never)
+      w = await sheet()
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual([])
+    })
+
+    it("affiche l'erreur de lecture", async () => {
+      vi.spyOn(api, 'character').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'introuvable'))
+      const w = await sheet()
+      expect(store.toasts.map((t) => t.text)).toEqual(['introuvable'])
+      expect(w.get('.list .empty').text()).toBe('No items')
+    })
+
+    it('relit les objets et efface la sélection quand le personnage est rechargé', async () => {
+      const w = await sheet()
+      await w.findAll('.list .item')[1].trigger('click')
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Épée' })
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(api.character).toHaveBeenCalledTimes(2)
+      expect(tooltipItem(w).exists()).toBe(false)
+    })
+  })
+
+  describe('sélection', () => {
+    it("montre la fiche de l'objet cliqué dans la liste", async () => {
+      const w = await sheet()
+      await w.findAll('.list .item')[2].trigger('click')
+      expect(w.get('.list .item.sel').text()).toContain('Anneau')
+      for (const name of ['ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel'])
+        expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Anneau' })
+      expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('Anneau')
+      expect(w.find('.preview .empty').exists()).toBe(false)
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('selectedId')).toBe('Anneau')
+    })
+
+    it('ou dans le layout', async () => {
+      const w = await sheet()
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('select', ITEMS[4])
+      await flushPromises()
+      expect(w.get('.list .item.sel').text()).toContain('Jah')
+    })
+  })
+
+  describe('filtre', () => {
+    const filter = async (w: W, text: string) => {
+      await w.get('input.filter').setValue(text)
+    }
+
+    it('cherche dans le nom, la base et les propriétés, sans accents ni casse, tous les mots', async () => {
+      const w = await sheet()
+      expect(w.get('input.filter').attributes('placeholder')).toBe('Filter items…')
+      await filter(w, 'epee')
+      expect(listed(w)).toEqual(['Épée'])
+      await filter(w, '  LONG  enhanced ')
+      expect(listed(w)).toEqual(['Épée'])
+      await filter(w, 'skills')
+      expect(listed(w)).toEqual(['Anneau'])
+      await filter(w, 'long skills')
+      expect(listed(w)).toEqual([])
+      expect(w.get('.list .empty').text()).toBe('No items')
+    })
+
+    it('déplie tous les groupes pendant une recherche', async () => {
+      const w = await sheet()
+      await filter(w, 'potion')
+      expect(groupTitles(w)).toEqual(['Belt (1)'])
+      expect(listed(w)).toEqual(['potion'])
+      await filter(w, ' ')
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
+    })
+  })
+
+  describe('groupes repliés', () => {
+    it('replie et déplie un groupe au clic, et retient le choix', async () => {
+      const w = await sheet()
+      const inventory = groupButton(w, 'Inventory')
+      expect(inventory.attributes('aria-expanded')).toBe('true')
+      await inventory.trigger('click')
+      expect(groupButton(w, 'Inventory').classes()).toContain('folded')
+      expect(groupButton(w, 'Inventory').attributes('aria-expanded')).toBe('false')
+      expect(listed(w)).toEqual(['Shako', 'Jah'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'inventory'])
+      await groupButton(w, 'Belt').trigger('click')
+      expect(listed(w)).toEqual(['Shako', 'potion', 'Jah'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['inventory'])
+    })
+
+    it('replie et déplie le layout', async () => {
+      const w = await sheet()
+      const layout = () => w.get('.layout .group-title')
+      expect(layout().text()).toContain('Layout')
+      await layout().trigger('click')
+      expect(layout().attributes('aria-expanded')).toBe('false')
+      expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+      await layout().trigger('click')
+      expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(true)
+    })
+
+    it('reprend les groupes retenus, en ignorant les valeurs qui ne sont pas des noms', async () => {
+      localStorage.setItem('d2r.collapsedGroups', JSON.stringify(['inventory', 3]))
+      const w = await sheet()
+      expect(listed(w)).toEqual(['Shako', 'potion', 'Jah'])
+    })
+
+    it('garde le défaut si la valeur retenue est illisible', async () => {
+      localStorage.setItem('d2r.collapsedGroups', '{')
+      let w = await sheet()
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
+      localStorage.setItem('d2r.collapsedGroups', '"inventory"')
+      w = await sheet()
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
+    })
+
+    it("replie aussi l'équipement d'une mule, et retient ses groupes à part", async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const w = await sheet({ ...CHARACTER, name: 'MuleA' })
+      expect(listed(w)).toEqual(['Épée', 'Anneau', 'Jah'])
+      await groupButton(w, 'Horadric Cube').trigger('click')
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual(['belt', 'equipped', 'cube'])
+      expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
+    })
+
+    it('change de groupes retenus quand le personnage devient une mule', async () => {
+      const w = await sheet()
+      expect(listed(w)).toContain('Shako')
+      store.status = { language: 'en', muleRegex: '^Azu' } as Status
+      await flushPromises()
+      expect(listed(w)).not.toContain('Shako')
+    })
+  })
+
+  describe('place libre d’une mule', () => {
+    it("n'est montrée que pour une mule", async () => {
+      const w = await sheet()
+      expect(w.findComponent({ name: 'FreeSpacePanel' }).exists()).toBe(false)
+    })
+
+    it('surligne dans le layout les emplacements survolés', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const w = await sheet({ ...CHARACTER, name: 'MuleA' })
+      const panel = w.findComponent({ name: 'FreeSpacePanel' })
+      expect(panel.props('items')).toEqual(ITEMS)
+      const spots = [{ location: 'stash', x: 1, y: 2, width: 2, height: 3 }]
+      panel.vm.$emit('highlight', spots)
+      await flushPromises()
+      const layout = w.findComponent({ name: 'CharacterLayout' })
+      expect(layout.props('highlight')).toEqual(spots)
+      expect(layout.props('hideEquipment')).toBe(true)
+    })
+  })
+
+  describe('objet demandé par un autre écran', () => {
+    it('sélectionne l’objet, déplie son groupe, efface le filtre et l’amène à l’écran', async () => {
+      const drawer = document.createElement('div')
+      drawer.className = 'drawer'
+      document.body.appendChild(drawer)
+      const w = await sheet(CHARACTER, { attach: drawer })
+      await w.get('input.filter').setValue('Jah')
+      await w.setProps({ focus: { itemId: 'potion', seq: 1 } })
+      await flushPromises()
+      expect((w.get('input.filter').element as HTMLInputElement).value).toBe('')
+      expect(w.get('.list .item.sel').text()).toContain('potion')
+      expect(scrolled).toEqual([w.get('.list .item.sel').element])
+      w.unmount()
+      drawer.remove()
+    })
+
+    it("attend la lecture des objets d'un autre personnage pour le sélectionner", async () => {
+      let resolve!: (v: unknown) => void
+      const w = await sheet()
+      vi.spyOn(api, 'character').mockReturnValue(new Promise((r) => (resolve = r)) as never)
+      await w.setProps({ character: { ...CHARACTER, id: '/Autre', name: 'Autre' }, focus: { itemId: 'Jah', seq: 1 } })
+      expect(w.find('.item.sel').exists()).toBe(false)
+      resolve({ items: [...ITEMS], hiddenCells: [] })
+      await flushPromises()
+      expect(w.get('.list .item.sel').text()).toContain('Jah')
+    })
+
+    it('ignore un objet absent et une demande déjà traitée', async () => {
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'absent', seq: 1 } })
+      expect(w.find('.item.sel').exists()).toBe(false)
+      await w.setProps({ focus: { itemId: 'Jah', seq: 2 } })
+      await w.findAll('.list .item')[0].trigger('click')
+      await w.setProps({ focus: { itemId: 'Jah', seq: 2 } })
+      expect(w.get('.list .item.sel').text()).toContain('Shako')
+      await w.setProps({ focus: null })
+      expect(w.get('.list .item.sel').text()).toContain('Shako')
+    })
+
+    it('un clic replie le groupe ouvert pour l’objet s’il est replié par défaut, sans retenir ce choix', async () => {
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'potion', seq: 1 } })
+      expect(listed(w)).toContain('potion')
+      await groupButton(w, 'Belt').trigger('click')
+      expect(listed(w)).not.toContain('potion')
+      expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
+    })
+
+    it('un clic replie le groupe ouvert pour l’objet s’il était déplié, et le retient', async () => {
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'Jah', seq: 1 } })
+      await groupButton(w, 'Horadric Cube').trigger('click')
+      expect(listed(w)).not.toContain('Jah')
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'cube'])
+    })
+
+    it("oublie les groupes ouverts de force en changeant de personnage", async () => {
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'potion', seq: 1 } })
+      expect(listed(w)).toContain('potion')
+      await w.setProps({ character: { ...CHARACTER, id: '/Autre', name: 'Autre' } })
+      await flushPromises()
+      expect(listed(w)).not.toContain('potion')
+    })
   })
 })

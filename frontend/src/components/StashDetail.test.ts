@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type StashInfo, type Status } from '../api'
+import { api, ApiError, type ItemRecord, type StashInfo, type Status } from '../api'
 import { store } from '../store'
 import StashDetail from './StashDetail.vue'
 
@@ -47,5 +47,397 @@ describe("pastille d'or du coffre partagé", () => {
   it('en français', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     expect(badges(await detail())).toContain('Or dans le coffre : 2 500 000')
+  })
+})
+
+const STUBS = ['ItemTypeIcon', 'ItemBadges', 'ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel', 'ItemGrid']
+
+const LABELS: Record<string, string> = {
+  'stash-tab-1': 'Tab 1',
+  'stash-runes': 'Runes',
+  'stash-gems': 'Gems',
+  'stash-materials': 'Materials',
+}
+
+/** objet du coffre : un nom, un code, une quantité (pile) */
+const rec = (id: string, location: string, item: Partial<ItemRecord['item']> = {}) =>
+  ({
+    id,
+    location,
+    locationLabel: LABELS[location],
+    item: {
+      name: id,
+      baseName: id,
+      code: 'xxx',
+      properties: [],
+      quality: 'normal',
+      runeword: false,
+      categoryLabel: 'Misc',
+      quantity: null,
+      ...item,
+    },
+  }) as unknown as ItemRecord
+
+const ITEMS = [
+  rec('Shako', 'stash-tab-1', { quality: 'unique', categoryLabel: 'Helm' }),
+  rec('Épée', 'stash-tab-1', { baseName: 'Long Sword', properties: ['+50% Enhanced Damage'] }),
+  rec('Clé', 'stash-tab-1', { quantity: 5 }),
+  rec('Lem Rune', 'stash-runes', { code: 'r10', quantity: 2 }),
+  rec('El Rune', 'stash-runes', { code: 'r01', quantity: 3 }),
+  rec('Perfect Amethyst', 'stash-gems', { code: 'gpv', quantity: 1 }),
+  rec('Perfect Skull', 'stash-gems', { code: 'skz', quantity: 2 }),
+  rec('Chipped Topaz', 'stash-gems', { code: 'gcy', quantity: 1 }),
+  rec('Flawless Amethyst', 'stash-gems', { code: 'gzv', quantity: 4 }),
+  rec('Zeta', 'stash-materials', { code: 'zzz', quantity: 1 }),
+  rec('Key of Hate', 'stash-materials', { code: 'pk2', quantity: 1 }),
+  rec('Alpha', 'stash-materials', { code: 'zza', quantity: 1 }),
+  rec("Mephisto's Brain", 'stash-materials', { code: 'mbr', quantity: 1 }),
+  rec('Key of Terror', 'stash-materials', { code: 'pk1', quantity: 3 }),
+]
+
+const MODERN: StashInfo = { ...STASH, normalTabs: 2, materialsTab: true, tabCount: 5, itemCount: 14 }
+
+describe('fiche du coffre partagé', () => {
+  let scrolled: Element[]
+
+  beforeEach(() => {
+    localStorage.clear()
+    store.toasts.splice(0)
+    scrolled = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this)
+    }
+    vi.spyOn(api, 'stash').mockResolvedValue(ITEMS)
+  })
+
+  async function sheet(stash: StashInfo = MODERN, attachTo?: HTMLElement) {
+    const w = mount(StashDetail, { props: { stash }, global: { stubs: STUBS }, attachTo })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof sheet>>
+  /** texte affiché, espaces regroupés, sans chevron */
+  const text = (s: string) => s.replace(/^▾\s*/, '').replace(/\s+/g, ' ').trim()
+  const chips = (w: W) => w.findAll('.chips .chip').map((c) => text(c.text()))
+  const chip = (w: W, label: string) => w.findAll('.chips .chip').find((c) => text(c.text()).startsWith(label + ' '))!
+  const groupTitles = (w: W) => w.findAll('.list .group-title').map((g) => text(g.text()))
+  const listed = (w: W) => w.findAll('.list .item .item-text > span:first-child').map((s) => text(s.text()))
+  const layoutTitles = (w: W) => w.findAll('.layout-tab-title').map((b) => text(b.text()))
+  const tooltip = (w: W) => w.findComponent({ name: 'ItemTooltip' })
+
+  describe('en-tête', () => {
+    it('affiche le nom, le résumé, le fichier et la date de modification', async () => {
+      const w = await sheet()
+      expect(w.get('header h2').text()).toBe('Softcore')
+      expect(w.get('header .sub').text()).toBe('5 tabs · 14 items')
+      expect(badges(w)).toEqual(['SharedStashSoftCoreV2.d2i', 'Gold in stash: 2,500,000'])
+      expect(text(w.get('.files').text())).toBe('Modified')
+      expect(w.find('.partial').exists()).toBe(false)
+    })
+
+    it("signale un coffre archivé et une lecture partielle", async () => {
+      const w = await sheet({ ...MODERN, archived: true, folder: 'old', error: 'fin de fichier' })
+      expect(badges(w)[0]).toBe('Archived: old')
+      expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
+    })
+
+    it('se ferme par le bouton ✕', async () => {
+      const w = await sheet()
+      const close = w.get('header button.close')
+      expect(close.attributes('title')).toBe('Close')
+      await close.trigger('click')
+      expect(w.emitted('close')).toHaveLength(1)
+    })
+  })
+
+  describe('chargement', () => {
+    it('lit les objets du coffre', async () => {
+      await sheet()
+      expect(api.stash).toHaveBeenCalledWith('/SharedStashSoftCoreV2.d2i')
+    })
+
+    it('affiche « Loading… » pendant la première lecture', async () => {
+      vi.spyOn(api, 'stash').mockReturnValue(new Promise(() => {}))
+      const w = await sheet()
+      expect(w.get('.list .empty').text()).toBe('Loading…')
+    })
+
+    it('affiche « No items » pour un coffre vide', async () => {
+      vi.spyOn(api, 'stash').mockResolvedValue([])
+      const w = await sheet()
+      expect(w.get('.list .empty').text()).toBe('No items')
+    })
+
+    it("affiche l'erreur de lecture", async () => {
+      vi.spyOn(api, 'stash').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'introuvable'))
+      await sheet()
+      expect(store.toasts.map((t) => t.text)).toEqual(['introuvable'])
+    })
+
+    it("garde la liste pendant une relecture, et l'objet sélectionné s'il est toujours là", async () => {
+      const w = await sheet()
+      await w.findAll('.list .item')[1].trigger('click')
+      let resolve!: (v: ItemRecord[]) => void
+      vi.spyOn(api, 'stash').mockReturnValue(new Promise((r) => (resolve = r)))
+      await w.setProps({ stash: { ...MODERN } })
+      expect(w.find('.list .empty').exists()).toBe(false)
+      resolve([...ITEMS])
+      await flushPromises()
+      expect(tooltip(w).props('item')).toMatchObject({ name: 'Épée' })
+    })
+
+    it("désélectionne l'objet qui n'est plus dans le coffre", async () => {
+      const w = await sheet()
+      await w.findAll('.list .item')[1].trigger('click')
+      vi.spyOn(api, 'stash').mockResolvedValue(ITEMS.filter((r) => r.id !== 'Épée'))
+      await w.setProps({ stash: { ...MODERN } })
+      await flushPromises()
+      expect(tooltip(w).exists()).toBe(false)
+    })
+
+    it('revient à tous les onglets, sans sélection, en changeant de coffre', async () => {
+      const w = await sheet()
+      await chip(w, 'Tab 1').trigger('click')
+      await w.findAll('.list .item')[0].trigger('click')
+      await w.setProps({ stash: { ...MODERN, id: '/Autre.d2i' } })
+      await flushPromises()
+      expect(chip(w, 'All tabs').classes()).toContain('on')
+      expect(tooltip(w).exists()).toBe(false)
+    })
+  })
+
+  describe('onglets', () => {
+    it('liste tous les onglets dans l’ordre du jeu, vides compris, avec leur nombre d’objets', async () => {
+      const w = await sheet()
+      expect(chips(w)).toEqual(['All tabs 14', 'Tab 1 3', 'Tab 2 0', 'Runes 2', 'Gems 4', 'Materials 5'])
+      expect(chip(w, 'All tabs').classes()).toContain('on')
+      expect(chip(w, 'Tab 2').classes()).toContain('empty')
+      expect(chip(w, 'Tab 1').classes()).not.toContain('empty')
+    })
+
+    it("n'a pas d'onglets Runes / Gems / Materials dans un ancien coffre", async () => {
+      vi.spyOn(api, 'stash').mockResolvedValue(ITEMS.slice(0, 3))
+      const w = await sheet({ ...STASH, normalTabs: 1 })
+      expect(chips(w)).toEqual(['All tabs 3', 'Tab 1 3'])
+    })
+
+    it("n'affiche que l'onglet choisi, et désélectionne l'objet en changeant d'onglet", async () => {
+      const w = await sheet()
+      await w.findAll('.list .item')[0].trigger('click')
+      await chip(w, 'Tab 1').trigger('click')
+      expect(chip(w, 'Tab 1').classes()).toContain('on')
+      expect(groupTitles(w)).toEqual(['Tab 1 (3)'])
+      expect(tooltip(w).exists()).toBe(false)
+      await w.findAll('.list .item')[0].trigger('click')
+      await chip(w, 'Tab 1').trigger('click')
+      expect(tooltip(w).props('item')).toMatchObject({ name: 'Shako' })
+      await chip(w, 'All tabs').trigger('click')
+      expect(groupTitles(w)).toHaveLength(4)
+    })
+  })
+
+  describe('liste', () => {
+    it("décrit chaque objet : nom, quantité d'une pile, base si elle diffère du nom, sinon catégorie", async () => {
+      const w = await sheet()
+      expect(groupTitles(w)[0]).toBe('Tab 1 (3)')
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Clé ×5'])
+      expect(w.findAll('.list .item .item-text .small').map((s) => text(s.text()))).toEqual([
+        'Helm',
+        'Long Sword',
+        'Misc',
+      ])
+      expect(w.get('.list .item .item-text > span').classes()).toContain('q-unique')
+    })
+
+    it("n'indique pas la quantité d'une pile d'un seul objet", async () => {
+      vi.spyOn(api, 'stash').mockResolvedValue([rec('Clé', 'stash-tab-1', { quantity: 1 })])
+      const w = await sheet()
+      expect(listed(w)).toEqual(['Clé'])
+    })
+
+    it("montre la fiche de l'objet cliqué dans la liste ou la grille", async () => {
+      const w = await sheet()
+      expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
+      await w.findAll('.list .item')[1].trigger('click')
+      expect(w.get('.list .item.sel').text()).toContain('Épée')
+      for (const name of ['ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel'])
+        expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Épée' })
+      expect(w.findComponent({ name: 'UniquePanel' }).props('itemId')).toBe('Épée')
+      expect(w.find('.preview .empty').exists()).toBe(false)
+      w.findComponent({ name: 'ItemGrid' }).vm.$emit('select', ITEMS[0])
+      await flushPromises()
+      expect(w.get('.list .item.sel').text()).toContain('Shako')
+      expect(w.findComponent({ name: 'ItemGrid' }).props('selectedId')).toBe('Shako')
+    })
+  })
+
+  describe('piles des onglets Runes / Gems / Materials', () => {
+    const stacks = (w: W, group: number) =>
+      w.findAll('.list .group')[group].findAll('.subgroup').map((sg) => ({
+        title: sg.find('.subgroup-title').exists() ? text(sg.get('.subgroup-title').text()) : null,
+        stacks: sg.findAll('.stack').map((s) => `${s.get('.stack-name').text()} ${s.get('.qty').text()}`),
+      }))
+
+    it('résume chaque onglet en types et en quantité totale', async () => {
+      const w = await sheet()
+      expect(groupTitles(w).slice(1)).toEqual([
+        'Runes (2 types · 5 in total)',
+        'Gems (4 types · 8 in total)',
+        'Materials (5 types · 7 in total)',
+      ])
+    })
+
+    it("range les runes dans l'ordre du jeu, sans sous-catégorie", async () => {
+      const w = await sheet()
+      expect(stacks(w, 1)).toEqual([{ title: null, stacks: ['El Rune ×3', 'Lem Rune ×2'] }])
+      const stack = w.findAll('.list .group')[1].get('.stack')
+      expect(stack.attributes('title')).toBe('El Rune')
+      expect(stack.find('img.stack-icon').attributes('src')).toBeTruthy()
+    })
+
+    it('range les gemmes par type puis par qualité, les crânes à part', async () => {
+      const w = await sheet()
+      expect(stacks(w, 2)).toEqual([
+        { title: 'Amethyst (5)', stacks: ['Flawless Amethyst ×4', 'Perfect Amethyst ×1'] },
+        { title: 'Topaz (1)', stacks: ['Chipped Topaz ×1'] },
+        { title: 'Skull (2)', stacks: ['Perfect Skull ×2'] },
+      ])
+    })
+
+    it('range les matériaux par famille, les inconnus à la fin par nom et sans image', async () => {
+      const w = await sheet()
+      expect(stacks(w, 3)).toEqual([
+        { title: 'Keys (4)', stacks: ['Key of Terror ×3', 'Key of Hate ×1'] },
+        { title: 'Organs (1)', stacks: ["Mephisto's Brain ×1"] },
+        { title: 'Other (2)', stacks: ['Alpha ×1', 'Zeta ×1'] },
+      ])
+      const unknown = w.findAll('.list .group')[3].findAll('.stack').at(-1)!
+      expect(unknown.find('img').exists()).toBe(false)
+    })
+
+    it('ne se sélectionnent pas : un onglet de piles seul prend toute la largeur, sans layout ni fiche', async () => {
+      const w = await sheet()
+      await chip(w, 'Gems').trigger('click')
+      expect(w.get('.body').classes()).toContain('full')
+      expect(w.find('.layout').exists()).toBe(false)
+      expect(w.find('.preview').exists()).toBe(false)
+      expect(w.find('.list .item').exists()).toBe(false)
+      expect(groupTitles(w)).toEqual(['Gems (4 types · 8 in total)'])
+    })
+  })
+
+  describe('layout', () => {
+    it("montre la grille de chaque onglet normal, vides compris, avec tous les onglets", async () => {
+      const w = await sheet()
+      expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
+      expect(w.get('.layout-tab-title').attributes('title')).toBe('Tab 1')
+      expect(w.get('.layout-grids').classes()).not.toContain('single')
+      expect(w.get('.body').classes()).not.toContain('single-tab')
+      const grids = w.findAllComponents({ name: 'ItemGrid' })
+      expect(grids.map((g) => (g.props('items') as ItemRecord[]).map((r) => r.id))).toEqual([
+        ['Shako', 'Épée', 'Clé'],
+        [],
+      ])
+      expect(grids[0].props('cols')).toBe(10)
+      expect(grids[0].props('rows')).toBe(10)
+    })
+
+    it("ne montre que la grille de l'onglet choisi, en colonne de gauche", async () => {
+      const w = await sheet()
+      await w.findAll('.layout-tab-title')[1].trigger('click')
+      expect(chip(w, 'Tab 2').classes()).toContain('on')
+      expect(layoutTitles(w)).toEqual(['Tab 2 (0)'])
+      expect(w.get('.layout-grids').classes()).toContain('single')
+      expect(w.get('.body').classes()).toContain('single-tab')
+      expect(w.get('.list .empty').text()).toBe('No items')
+    })
+
+    it('se replie et se déplie, et retient le choix', async () => {
+      const w = await sheet()
+      const title = () => w.get('.layout-title')
+      expect(text(title().text())).toBe('Layout')
+      await title().trigger('click')
+      expect(title().classes()).toContain('folded')
+      expect(title().attributes('aria-expanded')).toBe('false')
+      expect(w.find('.layout-grids').exists()).toBe(false)
+      expect(localStorage.getItem('stashLayout')).toBe('closed')
+      await title().trigger('click')
+      expect(w.find('.layout-grids').exists()).toBe(true)
+      expect(localStorage.getItem('stashLayout')).toBe('open')
+    })
+
+    it('reste replié si le choix retenu le demande', async () => {
+      localStorage.setItem('stashLayout', 'closed')
+      const w = await sheet()
+      expect(w.find('.layout-grids').exists()).toBe(false)
+    })
+  })
+
+  describe('filtre', () => {
+    it('cherche dans le nom, la base et les propriétés, sans accents ni casse, tous les mots', async () => {
+      const w = await sheet()
+      const input = w.get('input.filter')
+      expect(input.attributes('placeholder')).toBe('Filter items…')
+      await input.setValue('epee')
+      expect(listed(w)).toEqual(['Épée'])
+      expect(groupTitles(w)).toEqual(['Tab 1 (1)'])
+      await input.setValue('  LONG  enhanced ')
+      expect(listed(w)).toEqual(['Épée'])
+      await input.setValue('rune el')
+      expect(groupTitles(w)).toEqual(['Runes (1 types · 3 in total)'])
+      await input.setValue('long rune')
+      expect(w.get('.list .empty').text()).toBe('No items')
+    })
+  })
+
+  describe('objet demandé par un autre écran', () => {
+    it("ouvre son onglet, le sélectionne, efface le filtre et l'amène à l'écran", async () => {
+      const drawer = document.createElement('div')
+      drawer.className = 'drawer'
+      document.body.appendChild(drawer)
+      const w = await sheet(MODERN, drawer)
+      await w.get('input.filter').setValue('Shako')
+      await w.setProps({ focus: { itemId: 'Clé', seq: 1 } })
+      await flushPromises()
+      expect((w.get('input.filter').element as HTMLInputElement).value).toBe('')
+      expect(chip(w, 'Tab 1').classes()).toContain('on')
+      expect(w.get('.list .item.sel').text()).toContain('Clé')
+      expect(scrolled).toEqual([w.get('.list .item.sel').element])
+      w.unmount()
+      drawer.remove()
+    })
+
+    it("ouvre l'onglet d'une pile sans la sélectionner", async () => {
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'El Rune', seq: 1 } })
+      await flushPromises()
+      expect(chip(w, 'Runes').classes()).toContain('on')
+      expect(groupTitles(w)).toEqual(['Runes (2 types · 5 in total)'])
+      expect(scrolled).toEqual([])
+    })
+
+    it("attend la lecture d'un autre coffre pour le sélectionner", async () => {
+      const w = await sheet()
+      let resolve!: (v: ItemRecord[]) => void
+      vi.spyOn(api, 'stash').mockReturnValue(new Promise((r) => (resolve = r)))
+      await w.setProps({ stash: { ...MODERN, id: '/Autre.d2i' }, focus: { itemId: 'Épée', seq: 1 } })
+      expect(w.find('.item.sel').exists()).toBe(false)
+      resolve([...ITEMS])
+      await flushPromises()
+      expect(w.get('.list .item.sel').text()).toContain('Épée')
+    })
+
+    it('ignore un objet absent et une demande déjà traitée', async () => {
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'absent', seq: 1 } })
+      expect(w.find('.item.sel').exists()).toBe(false)
+      expect(chip(w, 'All tabs').classes()).toContain('on')
+      await w.setProps({ focus: { itemId: 'Épée', seq: 2 } })
+      await w.findAll('.list .item')[0].trigger('click')
+      await w.setProps({ focus: { itemId: 'Épée', seq: 2 } })
+      expect(w.get('.list .item.sel').text()).toContain('Shako')
+      await w.setProps({ focus: null })
+      expect(w.get('.list .item.sel').text()).toContain('Shako')
+    })
   })
 })
