@@ -1,4 +1,4 @@
-# D2R Save Manager — v0.8
+# D2R Save Manager — v0.9
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -27,6 +27,7 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 **Personnages**
 - Liste en cartes avec une icône de tête par classe : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
 - Filtre par classe (toutes ou une seule) et par nom, tri par nom, niveau ou date.
+- Recherche de place sur les mules : le sélecteur **Place pour** (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4), affiché quand la liste contient des mules, montre la forme de chaque taille case par case, dans la liste comme dans le champ. Il ne garde que les mules où un objet de cette taille tient encore (inventaire et coffre personnel). Les plus libres viennent en premier. Chaque carte affiche un badge vert avec la forme de l'objet dessinée case par case et le texte « 12 places libres » : c'est le nombre d'emplacements calculé comme dans le bandeau de place libre de la mule. Ce calcul relit la fiche de chaque mule du dossier, qui est gardée jusqu'au scan suivant.
 - Dans « Active characters », deux sections : **Played characters** et **Mules**. Une mule est reconnue à son nom par une expression régulière insensible à la casse, `^(Mule|Toto)` par défaut, soit les noms qui commencent par « Mule » ou « Toto » (⚙ Settings → *Mule pattern*, ou `D2R_MULE_REGEX`). Un motif vide désactive la séparation.
 - Menu de gauche : sous « Active characters », les entrées **Played characters** et **Mules** (avec leur nombre) n'affichent que l'une des deux catégories, suivies de **Shared stash**. Déposer un personnage archivé sur l'une d'elles le remet dans le jeu. Un clic n'importe où sur « Active characters » affiche la liste complète et replie ou déplie ces sous-entrées (indiqué par ▾). Ce choix est mémorisé dans le navigateur.
 - Sélection multiple, avec Maj+clic pour sélectionner une plage.
@@ -205,6 +206,7 @@ D2RSaveManager/
             ├── ItemGrid.vue            grille d'objets à leur taille et position réelles (inventaire, coffres)
             ├── EquipmentDoll.vue       poupée d'équipement (personnage, mercenaire)
             ├── FreeSpacePanel.vue      place libre d'une mule (cases et objets qu'on peut encore ranger)
+            ├── SizeSelect.vue          choix d'une taille d'objet, avec sa forme, pour la recherche de place sur les mules
             ├── StashDetail.vue         contenu d'un coffre partagé, par onglet
             ├── MoveMenu.vue            menu « Move to… »
             ├── ItemsView.vue           recherche, facettes, liste et aperçu des objets
@@ -351,6 +353,14 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 0.9
+
+- **Recherche de place sur les mules.**
+  - Dans la liste des personnages, le sélecteur **Place pour** propose les tailles 1×1 à 2×4, chacune avec sa forme dessinée case par case.
+  - Il ne garde que les mules où un objet de cette taille tient encore, de la plus libre à la moins libre.
+  - Chaque carte affiche un badge vert, avec la forme et le nombre d'emplacements (« 11 places libres »), calculé comme dans le bandeau de place libre de la mule.
+  - Le sélecteur est un composant fait maison (`SizeSelect`), pilotable au clavier.
 
 ### 0.8
 

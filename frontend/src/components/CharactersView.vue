@@ -8,6 +8,8 @@ import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSide
 import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
 import MoveMenu from './MoveMenu.vue'
+import { freeSpace } from '../freeSpace'
+import SizeSelect from './SizeSelect.vue'
 
 const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
@@ -26,6 +28,49 @@ const openedStash = ref<StashInfo | null>(null)
 const focus = ref<{ itemId: string; seq: number } | null>(null)
 let focusSeq = 0
 const loading = ref(true)
+
+/**
+ * Recherche de place sur les mules : taille d'objet choisie (« 2x2 »), '' = aucune. Le nombre d'emplacements de chaque
+ * mule est calculé comme dans son bandeau de place libre (freeSpace.ts), à partir de sa fiche ; les fiches lues sont
+ * gardées jusqu'au prochain scan.
+ */
+const spaceSize = ref('')
+const spaceCounts = ref(new Map<string, Record<string, number>>())
+const spaceLoading = ref(false)
+const sizeKey = (w: number, h: number) => `${w}x${h}`
+watch(
+  () => store.revision,
+  () => (spaceCounts.value = new Map()),
+)
+async function loadSpaces(list: CharacterInfo[]) {
+  const missing = list.filter((c) => isMule(c.name) && !spaceCounts.value.has(c.id))
+  if (!spaceSize.value || missing.length === 0) return
+  spaceLoading.value = true
+  try {
+    const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
+    const next = new Map(spaceCounts.value)
+    missing.forEach((c, i) => {
+      const fs = freeSpace(details[i].items, details[i].hiddenCells ?? [])
+      next.set(c.id, Object.fromEntries(fs.fits.map((f) => [sizeKey(f.w, f.h), f.n])))
+    })
+    spaceCounts.value = next
+  } catch (e) {
+    toastError(e)
+  } finally {
+    spaceLoading.value = false
+  }
+}
+/** forme de la taille choisie, pour le badge des cartes */
+const shapeStyle = computed(() => {
+  const [w, h] = spaceSize.value.split('x').map(Number)
+  return { '--w': w, '--h': h }
+})
+const shapeCells = computed(() => {
+  const [w, h] = spaceSize.value.split('x').map(Number)
+  return w * h || 0
+})
+/** nombre d'emplacements de la taille choisie sur une mule ; undefined tant que sa fiche n'est pas lue */
+const spaceFor = (c: CharacterInfo) => spaceCounts.value.get(c.id)?.[spaceSize.value]
 
 async function load() {
   try {
@@ -127,14 +172,29 @@ const visible = computed(() => {
     (c) =>
       c.folder === folder.value &&
       (classFilter.value < 0 || c.classId === classFilter.value) &&
-      (!f || norm(c.name).includes(f)),
+      (!f || norm(c.name).includes(f)) &&
+      // recherche de place : seulement les mules où la taille choisie tient encore
+      (!spaceSize.value || (isMule(c.name) && (spaceFor(c) ?? 0) > 0)),
   )
   const cmp: Record<string, (a: CharacterInfo, b: CharacterInfo) => number> = {
     name: (a, b) => a.name.localeCompare(b.name, locale.value),
     level: (a, b) => b.level - a.level || a.name.localeCompare(b.name, locale.value),
     date: (a, b) => b.lastModified - a.lastModified,
   }
+  // recherche de place : les mules les plus libres d'abord
+  if (spaceSize.value) return list.sort((a, b) => (spaceFor(b) ?? 0) - (spaceFor(a) ?? 0) || cmp.name(a, b))
   return list.sort(cmp[sort.value])
+})
+/** mules du dossier courant (filtres de nom et de classe compris), dont il faut lire la place libre */
+const folderMules = computed(() =>
+  characters.value.filter(
+    (c) => c.folder === folder.value && isMule(c.name) && (classFilter.value < 0 || c.classId === classFilter.value),
+  ),
+)
+watch([spaceSize, folderMules], () => loadSpaces(folderMules.value))
+// la vue « Personnages joués » n'a pas de mules : la recherche de place s'arrête
+watch(kindFilter, (k) => {
+  if (k === 'played') spaceSize.value = ''
 })
 
 const currentFolder = computed(() => folders.value.find((f) => f.name === folder.value))
@@ -275,7 +335,8 @@ function onMoved() {
           <option :value="-1">{{ t('chars.allClasses') }}</option>
           <option v-for="k in classes" :key="k.id" :value="k.id">{{ k.name }} ({{ k.count }})</option>
         </select>
-        <select v-model="sort" :title="t('chars.sort')">
+        <SizeSelect v-if="folderMules.length > 0 && kindFilter !== 'played'" v-model="spaceSize" />
+        <select v-model="sort" :title="t('chars.sort')" :disabled="!!spaceSize">
           <option value="name">{{ t('sort.name') }}</option>
           <option value="level">{{ t('sort.level') }}</option>
           <option value="date">{{ t('sort.date') }}</option>
@@ -291,9 +352,15 @@ function onMoved() {
       </div>
 
       <div class="grid-wrap scroll">
-        <div v-if="loading" class="empty">{{ t('loading') }}</div>
+        <div v-if="loading || (spaceSize && spaceLoading)" class="empty">{{ t('loading') }}</div>
         <div v-else-if="ordered.length === 0" class="empty">
-          {{ filter || classFilter >= 0 || kindFilter !== 'all' ? t('chars.noMatch') : t('chars.empty') }}
+          {{
+            spaceSize
+              ? t('chars.spaceNone', { size: spaceSize.replace('x', '×') })
+              : filter || classFilter >= 0 || kindFilter !== 'all'
+                ? t('chars.noMatch')
+                : t('chars.empty')
+          }}
           <div v-if="!filter && classFilter < 0 && currentFolder && !currentFolder.active" class="faint">
             {{ t('chars.dropHint') }}
           </div>
@@ -332,6 +399,17 @@ function onMoved() {
                 <div class="muted">{{ c.className }} · {{ t('chars.level', { n: c.level }) }}</div>
                 <div class="tags">
                   <span v-if="isMule(c.name)" class="badge mule">{{ t('mule.badge') }}</span>
+                  <span
+                    v-if="spaceSize && spaceFor(c) != null"
+                    class="badge space"
+                    :title="t('chars.spaceCount', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') })"
+                  >
+                    <!-- forme de l'objet, case par case, puis le nombre d'emplacements en clair -->
+                    <span class="shape" :style="shapeStyle" aria-hidden="true">
+                      <span v-for="i in shapeCells" :key="i" class="cell" />
+                    </span>
+                    {{ t(spaceFor(c) === 1 ? 'chars.spaceBadgeOne' : 'chars.spaceBadge', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') }) }}
+                  </span>
                   <span v-if="c.hardcore" class="badge hc">HC</span>
                   <span v-if="c.hardcore && c.dead" class="badge dead">{{ t('dead') }}</span>
                   <span v-if="c.ladder" class="badge">Ladder</span>
@@ -521,6 +599,31 @@ img.avatar {
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-right: 18px;
+}
+.badge.space {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #a6e0a6;
+  border-color: #2f7a3a;
+  background: rgba(24, 92, 38, 0.35);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* forme de l'objet, case par case (comme dans le bandeau de place libre d'une mule) */
+.badge.space .shape {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--w), 4px);
+  grid-template-rows: repeat(var(--h), 4px);
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.badge.space .cell {
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.5;
 }
 .tags {
   display: flex;
