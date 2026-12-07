@@ -46,7 +46,7 @@ function cancel() {
           @keydown.esc="cancel"
         />
         <div class="actions">
-          <button type="button" class="ghost" @click="cancel">{{ t('cancel') }}</button>
+          <button type="button" @click="cancel">{{ t('cancel') }}</button>
           <button ref="okButton" type="submit" :class="dialog.current.danger ? 'danger' : 'primary'">
             {{ dialog.current.okLabel }}
           </button>

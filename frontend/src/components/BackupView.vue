@@ -313,7 +313,7 @@ function copiedList(names: string | null): string[] {
                 />
                 <button
                   type="button"
-                  class="ghost small"
+                  class="small"
                   :disabled="!git || gitMessage === DEFAULT_GIT_MESSAGE"
                   @click="gitMessage = DEFAULT_GIT_MESSAGE"
                 >
@@ -683,6 +683,9 @@ details.plain summary .when-col,
 }
 .msg-line input {
   flex: 1;
+}
+.msg-line button {
+  white-space: nowrap;
 }
 .git-repo {
   word-break: break-all;

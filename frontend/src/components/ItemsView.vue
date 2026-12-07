@@ -156,7 +156,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
         />
         <div class="help faint" v-html="t('items.help')" />
         <div class="examples">
-          <button v-for="ex in EXAMPLES" :key="ex" class="ghost small" @click="query.q = ex">{{ ex }}</button>
+          <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="query.q = ex">{{ ex }}</button>
         </div>
       </div>
 
@@ -229,7 +229,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
           </select>
         </label>
       </div>
-      <button class="ghost" @click="reset">{{ t('items.reset') }}</button>
+      <button @click="reset">{{ t('items.reset') }}</button>
     </aside>
 
     <main class="results">
@@ -373,7 +373,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
 .examples {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 4px;
   margin-top: 6px;
 }
 .block-title {

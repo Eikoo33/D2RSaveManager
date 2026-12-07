@@ -31,7 +31,7 @@ describe('boîte de dialogue', () => {
     expect(host.find('input').exists()).toBe(false)
     const buttons = host.findAll('button')
     expect(buttons.map((b) => [b.text(), b.classes()])).toEqual([
-      ['Cancel', ['ghost']],
+      ['Cancel', []],
       ['Supprimer', ['primary']],
     ])
     expect(document.activeElement).toBe(buttons[1].element)

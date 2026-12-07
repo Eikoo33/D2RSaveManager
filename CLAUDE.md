@@ -98,6 +98,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
   - `-Dtest=…` s'utilise avec `mvn test`, pas `verify` : il filtrerait aussi l'exécution `quality-gates` ;
   - front : Vitest (`happy-dom`), fichiers `src/**/<module>.test.ts`, API simulée par `vi.spyOn(api, …)`. Les fichiers de test sont aussi vérifiés par `vue-tsc`.
 - **Texte d'erreur** : classe globale `.error-text` (`var(--error)`, dans `style.css`), pas de rouge local ; `--red` sert aux bordures et au rouge du jeu.
+- **Boutons** : un bouton à texte est encadré (style `button` de `style.css`, `small` si compact) ; `ghost` est réservé aux boutons à icône seule (✎, 🗑, ✕, ⟳, ⚙, armes I/II).
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
 - **Setup Windows** (`installer/windows/`, voir `doc/windows-service.md`) :
   - depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods` : le jlink Linux ne sait plus produire le runtime Windows. `build.sh` lance donc le `jlink.exe` du JDK Windows (complet, dans `installer/.cache/jdk-win-<version>/`, de la version exacte du JDK local), par WSL, avec des chemins `wslpath -w` ;

@@ -93,7 +93,7 @@ async function save() {
         <small v-else class="faint">{{ t('settings.muleHint') }}</small>
       </label>
       <div class="actions">
-        <button type="button" class="ghost" @click="emit('close')">{{ t('cancel') }}</button>
+        <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
         <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
       </div>
     </form>

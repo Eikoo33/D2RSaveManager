@@ -49,6 +49,8 @@ describe('réglages', () => {
     ])
     expect(w.text()).toContain('Scan settings are in the “Scans” tab, backup settings in the “Backups” tab.')
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
+    // bouton à texte : encadré, pas « ghost »
+    expect(w.get('.actions button').classes()).not.toContain('ghost')
   })
 
   it('les affiche en français', async () => {
@@ -137,7 +139,7 @@ describe('réglages', () => {
     const w = await open()
     await w.get('form').trigger('mousedown')
     expect(w.emitted('close')).toBeUndefined()
-    await w.get('button.ghost').trigger('click')
+    await w.get('.actions button[type="button"]').trigger('click')
     await w.get('input[type="text"]').trigger('keydown', { key: 'Escape' })
     await w.get('.backdrop').trigger('mousedown')
     expect(w.emitted('close')).toHaveLength(3)

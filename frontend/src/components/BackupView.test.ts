@@ -69,3 +69,18 @@ describe('ligne du dépôt git', () => {
     expect(classes).not.toContain('error-text')
   })
 })
+
+describe('message de commit', () => {
+  it('« Default message » est un bouton encadré (pas « ghost ») qui remet le message par défaut', async () => {
+    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'mon message' })
+    const w = mount(BackupView)
+    await flushPromises()
+    const button = w.get('.msg-line button')
+    expect(button.text()).toBe('Default message')
+    expect(button.classes()).toEqual(['small'])
+    const input = w.get<HTMLInputElement>('.msg-line input')
+    expect(input.element.value).toBe('mon message')
+    await button.trigger('click')
+    expect(input.element.value).toBe(input.attributes('placeholder'))
+  })
+})
