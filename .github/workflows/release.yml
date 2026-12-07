@@ -76,7 +76,7 @@ jobs:
           git log -1 --format='%H %s'
       - name: installer/linux/build.sh
         run: installer/linux/build.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: installer/dist/d2r-save-manager-linux-${{ needs.version.outputs.version }}.tar.gz
@@ -121,7 +121,7 @@ jobs:
           echo "ISCC=/c/Program Files (x86)/Inno Setup 6/ISCC.exe" >> "$GITHUB_ENV"
       - name: installer/windows/build.sh
         run: installer/windows/build.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: installer/dist/D2RSaveManager-setup-${{ needs.version.outputs.version }}.exe
@@ -134,7 +134,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
