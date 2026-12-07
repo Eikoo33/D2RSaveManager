@@ -17,7 +17,7 @@ cd backend && mvn -q -B package -DskipTests  # jar : backend/target/d2r-save-man
 cd backend && mvn -q -B test                 # tests ; RealSavesTest lit D2R_SAVES_DIR en lecture seule
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'est la vérification de types)
 installer/windows/build.sh                   # setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 requis)
-installer/linux/build.sh                     # archive Linux (Docker requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
+installer/linux/build.sh                     # archive Linux (Podman requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
 ```
 
 `start.sh` prend en priorité les outils installés dans `~/.local/opt` (jdk-21*, apache-maven-*, node-v*). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
@@ -89,8 +89,11 @@ installer/linux/build.sh                     # archive Linux (Docker requis) : i
   - dans le `.iss`, un commentaire `{ … }` s'arrête à la première accolade fermante ; utilise `//` ;
   - ne lance pas le setup sur la machine de l'utilisateur sans son accord : il crée un vrai service, sur le port 8080 par défaut ;
   - depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilise `/mnt/c/Windows/System32/curl.exe`.
-- **Installation Linux** (`installer/linux/`, voir `doc/linux-docker.md`) :
-  - Docker n'est pas installé dans cet environnement : teste `install.sh` / `uninstall.sh` avec une fausse commande `docker` en tête du `PATH`, et `HOME` temporaire ;
+- **Installation Linux** (`installer/linux/`, voir `doc/linux-podman.md`) : Podman sans root, service systemd de l'utilisateur par une unité Quadlet ;
+  - Podman 4.9 est installé ici (`podman build --format docker`, sinon `HEALTHCHECK` est ignoré ; images de base en nom complet `docker.io/library/…`) ;
+  - ne crée pas de vrai service (`systemctl --user`, `loginctl enable-linger`) sur la machine de l'utilisateur : teste `install.sh` / `uninstall.sh` avec une fausse commande `systemctl` en tête du `PATH` (qui lance la ligne `ExecStart` de `quadlet -dryrun`), `XDG_CONFIG_HOME` temporaire, `D2R_NO_LINGER=1`, dossiers temporaires et un port autre que 8080 ;
+  - dans l'unité Quadlet, les chemins vont sans guillemets (Quadlet les garderait dans la valeur) ; `app.env` est lu tel quel par `podman --env-file` (pas d'apostrophes) ;
+  - n'écris jamais un script contenant un heredoc dans un heredoc de même délimiteur : le premier `EOF` ferme le heredoc externe et bash exécute la suite ; passe par un fichier écrit avec Write ;
   - dans le conteneur, l'application écoute sur `0.0.0.0` (`SERVER_ADDRESS`) : seule la publication du port (`127.0.0.1` par défaut) protège l'API ;
   - `uninstall.sh` ne supprime que les fichiers créés par l'application, jamais un dossier entier choisi par l'utilisateur.
 - **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless.

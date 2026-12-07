@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installe D2R Save Manager sous Docker (Linux) et le lance comme service : docker compose, restart: unless-stopped.
+# Installe D2R Save Manager sous Podman (Linux, sans root) et le lance comme service systemd de l'utilisateur :
+# unité Quadlet ~/.config/containers/systemd/d2r-save-manager.container (Restart=always, démarrage avec la machine).
 #
 #   ./install.sh                       questions interactives (valeurs proposées : installation précédente ou défaut)
 #   ./install.sh --yes [--clé=valeur]  sans question
@@ -7,10 +8,12 @@
 # Options : --dir= --saves-dir= --port= --bind= --language=en|fr --item-language=en|fr --scan-interval= --live-scan=
 #           --mule-regex= --backup-dir= --backup=0|1 --timezone= --db-type=h2|postgresql|mariadb|sqlserver --h2-path=
 #           --db-host= --db-port= --db-name= --db-user= --db-password= --h2-console=0|1
-# L'image vient de image.tar.gz (archive d'installation) ou, depuis le dépôt, est construite par docker build.
+# L'image vient de image.tar.gz (archive d'installation) ou, depuis le dépôt, est construite par podman build.
 set -euo pipefail
 PKG="$(cd "$(dirname "$0")" && pwd)"
 IMAGE=d2r-save-manager
+SERVICE=d2r-save-manager
+QUADLET_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
 ROOT=""
 
 # ---------------------------------------------------------------- options
@@ -28,9 +31,16 @@ done
 die() { echo "✗ $*" >&2; exit 1; }
 info() { echo "▸ $*"; }
 
-command -v docker >/dev/null || die "Docker est introuvable. Installez Docker Engine (https://docs.docker.com/engine/install/)."
-docker compose version >/dev/null 2>&1 || die "Le plugin « docker compose » est introuvable."
-docker info >/dev/null 2>&1 || die "Docker ne répond pas, ou vous n'avez pas le droit de l'utiliser (sudo usermod -aG docker \$USER, puis reconnectez-vous)."
+command -v podman >/dev/null || die "Podman est introuvable. Installez-le (paquet « podman » de votre distribution)."
+# Quadlet (unités .container lues par systemd) : Podman 4.4 ou plus récent
+PODMAN_VERSION="$(podman version --format '{{.Client.Version}}' 2>/dev/null || true)"
+[ -n "$PODMAN_VERSION" ] || die "Podman ne répond pas (podman info pour le détail)."
+IFS=. read -r PV_MAJOR PV_MINOR _ <<<"$PODMAN_VERSION"
+{ [ "$PV_MAJOR" -gt 4 ] || { [ "$PV_MAJOR" -eq 4 ] && [ "${PV_MINOR:-0}" -ge 4 ]; }; } \
+  || die "Podman $PODMAN_VERSION est trop ancien : la version 4.4 ou plus récente est nécessaire (Quadlet)."
+[ "$(id -u)" != 0 ] || die "Lancez l'installation avec votre utilisateur, pas root : le service est celui de l'utilisateur."
+systemctl --user show-environment >/dev/null 2>&1 \
+  || die "Le systemd de l'utilisateur ne répond pas (systemctl --user). Il faut une session systemd (sous WSL : systemd=true dans /etc/wsl.conf)."
 
 # ---------------------------------------------------------------- version et image
 if [ -f "$PKG/VERSION" ]; then
@@ -92,7 +102,7 @@ ask_secret() {
 }
 in_range() { [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge "$2" ] && [ "$1" -le "$3" ]; }
 
-echo "D2R Save Manager $VERSION — installation Docker"
+echo "D2R Save Manager $VERSION — installation Podman"
 echo
 echo "Application"
 ask DIR "Dossier d'installation (compose, configuration)" "$DIR"
@@ -105,7 +115,7 @@ ask ITEM_LANGUAGE "Langue des objets" "$(initial item-language en)"
 echo "Scans et mules"
 ask SCAN "Intervalle entre deux scans, en minutes (0 = désactivé, 1440 au plus)" "$(initial scan-interval 10)"
 # le conteneur ne voit pas les processus de l'hôte : le jeu n'est jamais détecté, d'où 0 par défaut
-ask LIVE "Scan en continu pendant le jeu, en secondes (sans effet sous Docker : 0)" "$(initial live-scan 0)"
+ask LIVE "Scan en continu pendant le jeu, en secondes (sans effet dans le conteneur : 0)" "$(initial live-scan 0)"
 ask MULES "Motif des mules (expression régulière, insensible à la casse)" "$(initial mule-regex '^(Mule|Toto)')"
 echo "Copie des sauvegardes (dossiers datés AAAAMMJJ ; réglages des horaires dans l'onglet « Sauvegardes »)"
 ask BACKUP_DIR "Dossier des copies sur cette machine" "$(initial backup-dir "$DIR/backups")"
@@ -122,7 +132,7 @@ case "$DB_TYPE" in
     DB_HOST="" DB_PORT="" DB_NAME="" DB_USER="sa" DB_PASSWORD="" ;;
   postgresql|mariadb|sqlserver)
     case "$DB_TYPE" in postgresql) dp=5432 ;; mariadb) dp=3306 ;; *) dp=1433 ;; esac
-    ask DB_HOST "Serveur (host.docker.internal = la machine hôte)" "$(initial db-host host.docker.internal)"
+    ask DB_HOST "Serveur (host.containers.internal = la machine hôte)" "$(initial db-host host.containers.internal)"
     ask DB_PORT "Port" "$(initial db-port $dp)"
     ask DB_NAME "Nom de la base" "$(initial db-name d2r)"
     ask DB_USER "Utilisateur" "$(initial db-user d2r)"
@@ -145,9 +155,14 @@ if [ "$DB_TYPE" != h2 ]; then
   [ -n "$DB_HOST" ] && [ -n "$DB_NAME" ] && [ -n "$DB_USER" ] && in_range "$DB_PORT" 1 65535 \
     || die "Indiquez le serveur, le port, le nom de la base et l'utilisateur."
 fi
-# app.env : valeurs entre apostrophes (prises telles quelles par docker compose)
-for v in "$MULES" "$DB_PASSWORD" "$DB_USER" "$DB_NAME" "$DB_HOST" "$SAVES" "$DIR" "$H2_PATH" "$BACKUP_DIR"; do
-  [[ "$v" != *"'"* ]] || die "Les valeurs ne peuvent pas contenir d'apostrophe (')."
+# app.env (podman --env-file) prend chaque valeur telle quelle, jusqu'à la fin de la ligne
+for v in "$MULES" "$DB_PASSWORD" "$DB_USER" "$DB_NAME" "$DB_HOST"; do
+  [[ "$v" != *$'\n'* ]] || die "Les valeurs ne peuvent pas contenir de retour à la ligne."
+done
+# unité Quadlet : systemd interprète %, $, \ et les guillemets ; « : » sépare les deux côtés d'un volume
+BAD_PATH=$'[%$\\\"\':\n]'
+for v in "$SAVES" "$DIR" "$H2_PATH" "$BACKUP_DIR"; do
+  [[ ! "$v" =~ $BAD_PATH ]] || die "Chemin refusé (% \$ \\ \" ' et : interdits) : $v"
 done
 if [ ! -d "$SAVES" ]; then
   if [ "$YES" = 1 ] || [ ! -t 0 ]; then echo "  ! Le dossier des sauvegardes n'existe pas : $SAVES"
@@ -156,22 +171,30 @@ fi
 case "$H2_PATH" in /*) ;; *) die "Le chemin de la base H2 doit être absolu." ;; esac
 
 # ---------------------------------------------------------------- image
-if docker image inspect "$IMAGE:$VERSION" >/dev/null 2>&1 && [ ! -f "$PKG/image.tar.gz" ]; then
+# podman range les images construites ou chargées sous localhost/
+if podman image exists "localhost/$IMAGE:$VERSION" && [ ! -f "$PKG/image.tar.gz" ]; then
   info "Image $IMAGE:$VERSION déjà présente"
 elif [ -f "$PKG/image.tar.gz" ]; then
   info "Chargement de l'image…"
-  gunzip -c "$PKG/image.tar.gz" | docker load >/dev/null
+  gunzip -c "$PKG/image.tar.gz" | podman load >/dev/null
 else
   [ -n "$ROOT" ] || die "image.tar.gz manquant dans l'archive d'installation."
   info "Construction de l'image depuis les sources (quelques minutes la première fois)…"
-  docker build -f "$PKG/Dockerfile" -t "$IMAGE:$VERSION" "$ROOT"
+  # format docker : le format OCI ignore HEALTHCHECK
+  podman build --format docker -f "$PKG/Containerfile" -t "$IMAGE:$VERSION" "$ROOT"
+fi
+
+# ancienne installation Docker (0.11 et avant) : conteneur arrêté, fichiers Docker retirés, données et réglages gardés
+if [ -f "$DIR/docker-compose.yml" ]; then
+  info "Ancienne installation Docker trouvée dans $DIR : elle est remplacée (données gardées)"
+  if command -v docker >/dev/null; then (cd "$DIR" && docker compose down >/dev/null 2>&1) || true; fi
+  rm -f "$DIR/docker-compose.yml" "$DIR/.env"
 fi
 
 # ---------------------------------------------------------------- fichiers
 info "Écriture de la configuration dans $DIR"
 H2_DIR="$(dirname "$H2_PATH")"
-mkdir -p "$DIR" "$DATA" "$H2_DIR" "$BACKUP_DIR"
-cp "$PKG/docker-compose.yml" "$DIR/docker-compose.yml"
+mkdir -p "$DIR" "$DATA" "$H2_DIR" "$BACKUP_DIR" "$QUADLET_DIR"
 cp "$PKG/uninstall.sh" "$DIR/uninstall.sh"
 chmod +x "$DIR/uninstall.sh"
 
@@ -183,25 +206,49 @@ case "$DB_TYPE" in
 esac
 CONSOLE=false; [ "$H2_CONSOLE" = 1 ] && CONSOLE=true
 
-# .env : interpolation de docker-compose.yml
-cat > "$DIR/.env" <<EOF
-D2R_VERSION=$VERSION
-D2R_UID=$(id -u)
-D2R_GID=$(id -g)
-D2R_BIND=$BIND
-D2R_PORT=$PORT
-D2R_SAVES_DIR='$SAVES'
-D2R_DATA_DIR='$DATA'
-D2R_H2_DIR='$H2_DIR'
-D2R_BACKUP_DIR='$BACKUP_DIR'
+# unité Quadlet : systemd en génère le service d2r-save-manager.service (systemctl --user)
+UNIT="$QUADLET_DIR/$SERVICE.container"
+LOCAL_ONLY="l'application n'est joignable que depuis cette machine (l'API déplace des fichiers)"
+[ "$BIND" = 127.0.0.1 ] || LOCAL_ONLY="adresse d'écoute choisie à l'installation"
+cat > "$UNIT" <<EOF
+# D2R Save Manager $VERSION : écrit par install.sh ($DIR), réécrit à chaque installation.
+# systemctl --user status|restart|stop $SERVICE ; journal : journalctl --user -u $SERVICE
+[Unit]
+Description=D2R Save Manager
+
+[Container]
+Image=localhost/$IMAGE:$VERSION
+ContainerName=$SERVICE
+# même utilisateur dans le conteneur que sur la machine : les fichiers déplacés dans les sauvegardes lui appartiennent
+UserNS=keep-id
+# pas de réétiquetage SELinux des dossiers montés (ce sont les vôtres, sauvegardes du jeu comprises)
+SecurityLabelDisable=true
+# $BIND : $LOCAL_ONLY
+PublishPort=$BIND:$PORT:8080
+Volume=$SAVES:/saves
+Volume=$DATA:/data
+Volume=$H2_DIR:/db
+# copies datées des sauvegardes (onglet « Sauvegardes » : dossier /backups)
+Volume=$BACKUP_DIR:/backups
+EnvironmentFile=$DIR/app.env
+
+[Service]
+# « service » : redémarre après un plantage
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
 EOF
-# app.env : variables de l'application (mot de passe compris) : lisible par vous seul
+
+# app.env : variables de l'application (mot de passe compris), lisible par vous seul ; podman prend chaque valeur
+# telle quelle, sans apostrophes
 ( umask 077; cat > "$DIR/app.env" <<EOF
 D2R_LIVE_SCAN_SECONDS=$LIVE
-TZ='$TZ_NAME'
-D2R_DB_URL='$URL'
-D2R_DB_USER='$DB_USER'
-D2R_DB_PASSWORD='$DB_PASSWORD'
+TZ=$TZ_NAME
+D2R_DB_URL=$URL
+D2R_DB_USER=$DB_USER
+D2R_DB_PASSWORD=$DB_PASSWORD
 D2R_H2_CONSOLE=$CONSOLE
 EOF
 )
@@ -244,20 +291,33 @@ conf() { printf '%s=%s\n' "$1" "$(printf '%s' "$2" | sed 's/\\/\\\\/g')"; }
 } > "$DIR/install.conf"
 
 # ---------------------------------------------------------------- démarrage
-info "Démarrage du conteneur…"
-(cd "$DIR" && docker compose up -d --force-recreate >/dev/null)
+info "Démarrage du service $SERVICE…"
+systemctl --user daemon-reload
+if ! systemctl --user cat "$SERVICE.service" >/dev/null 2>&1; then
+  /usr/libexec/podman/quadlet -dryrun -user 2>&1 | grep -i "$SERVICE" >&2 || true
+  die "systemd n'a pas généré le service depuis $UNIT (Quadlet)."
+fi
+systemctl --user restart "$SERVICE.service"
+# sans « linger », les services de l'utilisateur ne démarrent qu'à sa connexion et s'arrêtent à sa déconnexion
+if [ "${D2R_NO_LINGER:-0}" != 1 ] && [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null)" != yes ]; then
+  if loginctl enable-linger "$(id -un)" 2>/dev/null; then
+    info "Démarrage avec la machine activé (loginctl enable-linger)"
+  else
+    echo "  ! Le service ne démarrera qu'à votre connexion. Pour le lancer avec la machine : sudo loginctl enable-linger $(id -un)"
+  fi
+fi
 URL_APP="http://$([ "$BIND" = 0.0.0.0 ] && echo 127.0.0.1 || echo "$BIND"):$PORT/"
 if ! command -v curl >/dev/null; then
-  echo "  ➜ Conteneur lancé : $URL_APP (curl absent : démarrage non vérifié)"
+  echo "  ➜ Service lancé : $URL_APP (curl absent : démarrage non vérifié)"
   exit 0
 fi
 for _ in $(seq 120); do
   if curl -fsS -o /dev/null "${URL_APP}api/status" 2>/dev/null; then
     echo
     echo "  ➜ D2R Save Manager est démarré : $URL_APP"
-    echo "    Journaux : docker logs -f d2r-save-manager — désinstallation : $DIR/uninstall.sh"
+    echo "    Journaux : journalctl --user -u $SERVICE -f ; désinstallation : $DIR/uninstall.sh"
     exit 0
   fi
   sleep 1
 done
-die "L'application n'a pas répondu en 2 minutes. Journaux : docker logs d2r-save-manager"
+die "L'application n'a pas répondu en 2 minutes. Journaux : journalctl --user -u $SERVICE"

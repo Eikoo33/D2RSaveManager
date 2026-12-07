@@ -38,9 +38,9 @@ frontend/src/
 installer/
   windows/build.sh            construit le setup Windows (jar, front, Java Windows par jlink, WinSW, ISCC)
   windows/D2RSaveManager.iss  script Inno Setup : pages de paramètres, service, settings.json (voir windows-service.md)
-  linux/Dockerfile            image Docker (front, jar, Java 21) ; contexte : la racine du dépôt (.dockerignore)
-  linux/docker-compose.yml    service Docker (restart: unless-stopped), volumes /saves, /data, /db
-  linux/install.sh            installeur Linux (questions ou options), uninstall.sh, build.sh (voir linux-docker.md)
+  linux/Containerfile         image Podman (front, jar, Java 21) ; contexte : la racine du dépôt (.containerignore)
+  linux/install.sh            installeur Linux (questions ou options) : unité Quadlet (service systemd de l'utilisateur),
+                              volumes /saves, /data, /db, /backups ; uninstall.sh, build.sh (voir linux-podman.md)
 ```
 
 ## Cycle de scan

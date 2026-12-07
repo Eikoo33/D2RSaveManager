@@ -216,7 +216,7 @@ function copiedList(names: string | null): string[] {
             <input v-model="dir" type="text" spellcheck="false" placeholder="D:\D2R Backups" />
             <small class="faint">
               {{ t('backup.dirHint') }} <code>{{ example }}</code>.
-              {{ t('backup.dirDocker') }}
+              {{ t('backup.dirContainer') }}
             </small>
           </label>
 

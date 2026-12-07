@@ -35,6 +35,17 @@ function slotItem(slot: DollSlot): ItemRecord | undefined {
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
+/** écart entre deux cases, en px (le même que celui de la grille) */
+const GAP = 3
+/**
+ * Taille de l'objet dans son emplacement : sa taille d'inventaire (une arme 1 × 3 dans un emplacement de mains 2 × 4),
+ * jamais plus grande que l'emplacement ; la tuile est centrée. Taille inconnue : tout l'emplacement.
+ */
+function tileSize(slot: DollSlot, r: ItemRecord) {
+  const size = (n: number | null, max: number) =>
+    n == null || n >= max ? '100%' : `calc((100% - ${(max - 1) * GAP}px) / ${max} * ${n} + ${(n - 1) * GAP}px)`
+  return { width: size(r.item.invWidth, slot.w), height: size(r.item.invHeight, slot.h) }
+}
 const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.item)
 </script>
 
@@ -53,6 +64,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         class="tile"
         :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, eth: slotItem(slot)!.item.ethereal }]"
         :title="slotItem(slot)!.item.name"
+        :style="tileSize(slot, slotItem(slot)!)"
         @click="emit('select', slotItem(slot)!)"
       >
         <img v-if="icon(slotItem(slot)!).kind === 'image'" :src="(icon(slotItem(slot)!) as { src: string }).src" alt="" />
@@ -75,6 +87,9 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
 }
 .slot {
   display: flex;
+  /* objet plus petit que l'emplacement : centré */
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: rgba(8, 7, 6, 0.6);

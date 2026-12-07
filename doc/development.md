@@ -10,7 +10,7 @@ cd backend && ./mvnw test                              # UnitTests, BackupServic
 D2R_SAVES_DIR=/chemin ./mvnw test -Dtest=RealSavesTest # analyse de vraies sauvegardes (lecture seule)
 cd frontend && npm run build                           # vue-tsc --noEmit puis vite build
 installer/windows/build.sh                             # setup Windows (voir windows-service.md)
-installer/linux/build.sh                               # archive Linux Docker (voir linux-docker.md)
+installer/linux/build.sh                               # archive Linux Podman (voir linux-podman.md)
 ```
 
 Référence de validation : 89 personnages et 3 412 objets réels, lus sans erreur.
