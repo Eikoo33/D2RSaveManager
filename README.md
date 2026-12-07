@@ -1,4 +1,4 @@
-# D2R Save Manager — v0.9
+# D2R Save Manager — v0.10
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -75,6 +75,23 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 
 ## Démarrage
 
+### Installation Windows (service)
+
+Le setup `D2RSaveManager-setup-<version>.exe` installe l'application comme **service Windows**, sans rien d'autre à installer : Java est embarqué, et le front est servi par le backend. Il demande :
+- le dossier d'installation ;
+- le dossier des sauvegardes et le port ;
+- les langues (interface et objets) ;
+- l'intervalle de scan, le scan en continu pendant le jeu et le motif des mules ;
+- la base de données : H2 embarquée (chemin du fichier, console H2) ou PostgreSQL, MySQL / MariaDB, SQL Server (serveur, port, base, utilisateur, mot de passe).
+
+L'application s'ouvre ensuite sur http://127.0.0.1:8080/ (raccourci dans le menu Démarrer). Ses données (réglages, cache, base H2, journaux) sont dans `C:\ProgramData\D2RSaveManager`. Le service tourne sous le compte système et redémarre tout seul après un plantage. Une réinstallation reprend les valeurs précédentes, sauf le mot de passe de la base, et réécrit les réglages. La désinstallation se lance depuis le menu Démarrer (« Désinstaller D2R Save Manager ») ou depuis « Applications installées » de Windows. Elle arrête et supprime le service, puis demande s'il faut garder les données. Détails, installation silencieuse et construction du setup (`installer/windows/build.sh`, sous WSL avec Inno Setup 6) : [doc/windows-service.md](doc/windows-service.md).
+
+### Installation Linux (Docker)
+
+L'archive `d2r-save-manager-linux-<version>.tar.gz` contient l'image Docker, le `docker-compose.yml` et l'installeur. `./install.sh` pose les mêmes questions que le setup Windows : dossier d'installation, dossier des sauvegardes (Steam / Proton détecté), port, langues, scans, mules, et base de données (H2 ou PostgreSQL, MySQL / MariaDB, SQL Server). Il démarre ensuite le conteneur, qui redémarre tout seul, y compris au démarrage de la machine. `./install.sh --yes --clé=valeur…` installe sans question. Le conteneur tourne avec votre utilisateur, et le port n'est publié que sur `127.0.0.1`. Pour désinstaller, lancez `uninstall.sh` dans le dossier d'installation (`~/.local/share/d2r-save-manager` par défaut) : il demande s'il faut garder l'image et les données. Prérequis : Docker et `docker compose`. Détails et construction de l'archive (`installer/linux/build.sh`) : [doc/linux-docker.md](doc/linux-docker.md).
+
+### Lancement depuis les sources
+
 ```bash
 ./start.sh            # Linux / WSL
 start.cmd             # Windows
@@ -122,20 +139,26 @@ cd frontend && npm install && npm run dev  # front sur :5173, /api relayé vers 
 | **Front** | Vue 3.5 (Composition API), TypeScript 5.9, Vite 8 | Interface web : personnages, glisser-déposer, recherche d'objets, réglages, traduction |
 | **Données du jeu** | Tables Excel `.txt`, chaînes `.json` de D2R | Codes des objets, statistiques, affixes, uniques, sets, mots runiques, textes en anglais et en français |
 | **Scripts** | Bash (`start.sh`), Batch (`start.cmd`) | Compilation à la demande, lancement, arrêt propre des deux processus |
+| **Setup Windows** | Inno Setup 6, WinSW 2.12, Java 21 réduit par jlink | `installer/windows/` : setup.exe qui installe l'application comme service Windows |
+| **Installation Linux** | Docker, docker compose, Bash | `installer/linux/` : image Docker et installeur qui la lance comme service |
 
-Le front n'a qu'une dépendance d'exécution, Vue. Le backend dépend de Spring Boot Web MVC (avec Jackson), de Spring Data JPA et du pilote H2. La recherche s'appuie sur un index en mémoire, et chaque scan est recopié en base.
+Le front n'a qu'une dépendance d'exécution, Vue. Le backend dépend de Spring Boot Web MVC (avec Jackson), de Spring Data JPA et des pilotes JDBC H2, PostgreSQL, MariaDB (aussi pour MySQL) et SQL Server. La recherche s'appuie sur un index en mémoire, et chaque scan est recopié en base.
 
 ## Structure du dépôt
 
 ```
 D2RSaveManager/
 ├── start.sh / start.cmd            # lancement complet (backend + front)
+├── installer/
+│   ├── windows/                    # setup Windows (service) : build.sh, D2RSaveManager.iss
+│   └── linux/                      # installation Docker : Dockerfile, docker-compose.yml, install.sh, uninstall.sh, build.sh
+├── .dockerignore                   # contexte de l'image Docker : backend/ et frontend/ seulement
 ├── README.md
 ├── CLAUDE.md                       # consignes pour Claude Code (commandes, règles, pièges)
 ├── llm.md                          # index de la documentation technique (pour LLM)
 ├── doc/                            # documentation technique, un fichier par sujet
 │   ├── overview.md, architecture.md, data-model.md, api.md
-│   └── business-rules.md, frontend.md, database.md, configuration.md, development.md
+│   └── business-rules.md, frontend.md, database.md, configuration.md, development.md, windows-service.md, linux-docker.md
 ├── backend/                        # application Spring Boot
 │   ├── pom.xml, mvnw, mvnw.cmd, .mvn/
 │   └── src/
@@ -262,10 +285,7 @@ Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `
 
 Consulter la base : lancez avec `D2R_H2_CONSOLE=true ./start.sh`, puis ouvrez http://localhost:5173/h2-console/ (le front relaie la console vers le backend) ou http://localhost:8080/h2-console/. Sous WSL, seule l'adresse du front fonctionne depuis un navigateur Windows : le relais WSL écoute en IPv6 alors que le backend n'écoute que sur `127.0.0.1`. Elle est désactivée par défaut, car elle permet d'exécuter n'importe quelle requête depuis le navigateur. Elle demande l'URL JDBC `jdbc:h2:file:~/.d2r-save-manager/db/d2r` (avec le chemin complet si `~` n'est pas reconnu), l'utilisateur `sa` et un mot de passe vide. Comme H2 en mode fichier n'accepte qu'un processus à la fois, utilisez la console intégrée tant que l'application tourne. L'historique des scans est aussi exposé par `GET /api/scans`.
 
-Utiliser une autre base, par exemple PostgreSQL :
-
-1. ajoutez son pilote JDBC dans `backend/pom.xml`, par exemple `org.postgresql:postgresql` en scope `runtime` ;
-2. lancez avec `D2R_DB_URL=jdbc:postgresql://localhost:5432/d2r`, `D2R_DB_USER=…` et `D2R_DB_PASSWORD=…`.
+Utiliser une autre base : les pilotes PostgreSQL, MariaDB (aussi pour MySQL) et SQL Server sont inclus. Lancez par exemple avec `D2R_DB_URL=jdbc:postgresql://localhost:5432/d2r`, `D2R_DB_USER=…` et `D2R_DB_PASSWORD=…` (le setup Windows construit cette URL). Pour une autre base, ajoutez son pilote JDBC dans `backend/pom.xml`, en scope `runtime`. Ces bases n'ont pas été testées.
 
 Tous les réglages `spring.datasource.*` et `spring.jpa.*` de Spring Boot sont utilisables (fichier `application.properties`, variables d'environnement, `--spring.datasource.url=…`).
 
@@ -353,6 +373,20 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 0.10
+
+- **Setup Windows (service).**
+  - `D2RSaveManager-setup-<version>.exe` installe l'application comme service Windows, sous le compte système, en démarrage automatique et avec redémarrage après un plantage. Java est embarqué (réduit par jlink), et le front est servi par le backend sur un seul port.
+  - Le setup demande le dossier d'installation, le dossier des sauvegardes et le port, les langues, les scans et le motif des mules, et la base de données (H2 avec son chemin et la console, ou PostgreSQL, MySQL / MariaDB, SQL Server).
+  - Il accepte une installation silencieuse avec paramètres et reprend les valeurs d'une installation précédente. Il ajoute un raccourci vers l'application et un raccourci de désinstallation dans le menu Démarrer.
+  - La désinstallation supprime le service et demande s'il faut garder les données.
+  - Il est construit sous WSL par `installer/windows/build.sh` (Inno Setup 6, WinSW).
+- **Installation Linux (Docker).**
+  - Une image Docker et un `docker-compose.yml` font tourner l'application comme un service (`restart: unless-stopped`), avec l'utilisateur qui installe ; le port n'est publié que sur `127.0.0.1`.
+  - `install.sh` pose les mêmes questions que le setup Windows (sauvegardes Steam / Proton détectées) ou s'utilise sans question. `uninstall.sh` désinstalle.
+  - L'archive d'installation est construite par `installer/linux/build.sh`.
+- **Bases de données.** Les pilotes PostgreSQL, MariaDB (aussi pour MySQL) et SQL Server sont inclus dans le jar.
 
 ### 0.9
 

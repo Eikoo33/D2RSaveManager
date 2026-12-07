@@ -33,6 +33,15 @@ frontend/src/
                     ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, DialogHost
 ```
 
+```
+installer/
+  windows/build.sh            construit le setup Windows (jar, front, Java Windows par jlink, WinSW, ISCC)
+  windows/D2RSaveManager.iss  script Inno Setup : pages de paramètres, service, settings.json (voir windows-service.md)
+  linux/Dockerfile            image Docker (front, jar, Java 21) ; contexte : la racine du dépôt (.dockerignore)
+  linux/docker-compose.yml    service Docker (restart: unless-stopped), volumes /saves, /data, /db
+  linux/install.sh            installeur Linux (questions ou options), uninstall.sh, build.sh (voir linux-docker.md)
+```
+
 ## Cycle de scan
 
 1. `SaveLibrary` parcourt le dossier des sauvegardes et ses sous-dossiers directs (les dossiers d'archive), en ignorant les dossiers cachés.

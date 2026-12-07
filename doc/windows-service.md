@@ -1,0 +1,67 @@
+# Setup Windows et service
+
+[← Index](../llm.md)
+
+Le setup `D2RSaveManager-setup-<version>.exe` installe l'application sur Windows et la fait tourner comme service, sans Java ni Node à installer. Il est construit sous WSL par `installer/windows/build.sh`, à partir du script Inno Setup `installer/windows/D2RSaveManager.iss`. Pour Linux, voir [linux-docker.md](linux-docker.md).
+
+## Ce qui est installé
+
+| Emplacement | Contenu |
+|---|---|
+| `{app}` (défaut `C:\Program Files\D2R Save Manager`) | `runtime\` (Java 21 réduit par jlink), `app\d2r-save-manager.jar`, `web\` (front compilé), `D2RSaveManagerService.exe` (WinSW 2.12) et sa configuration `D2RSaveManagerService.xml` |
+| `C:\ProgramData\D2RSaveManager` | `settings.json`, `parse-cache.bin`, `db\` (base H2 par défaut), `logs\` (journaux du service, 10 Mo × 5) |
+| menu Démarrer | raccourci `D2R Save Manager.url` vers `http://127.0.0.1:<port>/`, et « Désinstaller D2R Save Manager » (`{uninstallexe}`) |
+
+Le service `D2RSaveManager` tourne sous le compte système (LocalSystem), en démarrage automatique différé, et redémarre après un plantage. Le backend sert lui-même le front compilé (`SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:{app}/web/`). Il n'y a donc qu'un port, et il n'écoute que sur `127.0.0.1`.
+
+## Pages de paramètres
+
+| Page | Paramètres | Destination |
+|---|---|---|
+| Dossier d'installation | `{app}` | page standard d'Inno Setup |
+| Application | dossier des sauvegardes (défaut `%USERPROFILE%\Saved Games\Diablo II Resurrected`), port (8080) | `settings.json` (`savesDir`), variable `PORT` |
+| Langues | interface, objets (en / fr) | `settings.json` |
+| Scans et mules | intervalle (0–1440 min), scan en continu (s), motif des mules | `settings.json`, variable `D2R_LIVE_SCAN_SECONDS` |
+| Base de données | H2 embarquée (chemin du fichier, console H2) ou PostgreSQL, MySQL / MariaDB, SQL Server (serveur, port, base, utilisateur, mot de passe) | variables `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`, `D2R_H2_CONSOLE` |
+
+URL JDBC construites : `jdbc:h2:file:<chemin>`, `jdbc:postgresql://hôte:port/base`, `jdbc:mariadb://hôte:port/base` (MySQL aussi), `jdbc:sqlserver://hôte:port;databaseName=base;encrypt=true;trustServerCertificate=true`. Les trois pilotes sont inclus dans le jar. Les autres bases que H2 n'ont pas été testées.
+
+Règles :
+- **Compte système.** Le dossier des sauvegardes ne peut pas être détecté : le profil du service n'est pas celui du joueur. Le setup l'écrit donc dans `settings.json`.
+- **Réécriture de `settings.json`.** Le setup réécrit `settings.json` à chaque installation : un réglage modifié dans ⚙ Settings est remplacé par la valeur du setup.
+- **Valeurs préremplies.** Elles viennent de l'installation précédente (`SetPreviousData`, dans la clé de désinstallation du registre), sauf le mot de passe de la base, jamais mémorisé.
+- **Mot de passe de la base.** Il est en clair dans `D2RSaveManagerService.xml`. Les droits de ce fichier sont réduits au système et aux administrateurs (`icacls`).
+- **Mise à jour.** L'installeur arrête le service avant de remplacer les fichiers. Ensuite, il crée le service (`install`) ou met sa configuration à jour (`refresh`), le démarre, puis attend jusqu'à 2 minutes que `/api/status` réponde.
+- **Désinstallation.** Elle se lance par le raccourci du menu Démarrer ou par « Applications installées » de Windows. Le service est arrêté puis supprimé, ainsi que les fichiers de `{app}` et les raccourcis. Le setup demande s'il faut aussi supprimer `C:\ProgramData\D2RSaveManager` (non par défaut).
+
+## Installation silencieuse
+
+```
+D2RSaveManager-setup-0.10.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
+```
+
+Paramètres, tous facultatifs : `/SAVESDIR=`, `/PORT=`, `/LANGUAGE=en|fr`, `/ITEMLANGUAGE=en|fr`, `/SCANINTERVAL=`, `/LIVESCAN=`, `/MULEREGEX=`, `/DBTYPE=h2|postgresql|mariadb|sqlserver`, `/H2PATH=`, `/DBHOST=`, `/DBPORT=`, `/DBNAME=`, `/DBUSER=`, `/DBPASSWORD=`, `/H2CONSOLE=0|1`. Ils sont lus à la main (`CmdParam`), car la constante `{param:…}` d'Inno ne tolère pas `|` ni `}` dans la valeur. Les paramètres standard d'Inno Setup s'appliquent aussi (`/DIR=`, `/LOG=`…).
+
+## Construire le setup
+
+```bash
+installer/windows/build.sh                 # installer/dist/D2RSaveManager-setup-<version>.exe
+SKIP_BUILD=1 installer/windows/build.sh    # sans recompiler le jar ni le front
+```
+
+Prérequis :
+- **Inno Setup 6.** `ISCC.exe` est cherché dans `C:\Users\*\AppData\Local\Programs\Inno Setup 6`, puis dans `Program Files`, ou donné par la variable `ISCC`.
+- **Outils locaux.** Le JDK 21, Maven et Node de `~/.local/opt`, comme pour `start.sh`.
+
+Étapes :
+1. **Compilation.** `mvn package` et `npm run build`.
+2. **Java Windows.** `jlink` (celui du JDK Linux) assemble le runtime à partir des `jmods` d'un JDK Windows Temurin **de la même version exacte** que le JDK local. Ce JDK est téléchargé une fois dans `installer/.cache/jdk-win-<version>/`. La liste des modules est dans la variable `MODULES` du script.
+3. **WinSW.** `WinSW-x64.exe` v2.12.0 est téléchargé dans `installer/.cache/`, puis copié sous le nom `D2RSaveManagerService.exe`.
+4. **Préparation.** Les fichiers à installer sont rassemblés dans `installer/build/stage/`.
+5. **Compilation du setup.** `ISCC.exe` reçoit `AppVersion` (la version du `pom.xml`), `StageDir` et `OutputDir`. Les chemins sont convertis par `wslpath -w`.
+
+`installer/.cache/`, `installer/build/` et `installer/dist/` sont ignorés par git.
+
+## Tester sans installer
+
+On peut lancer le runtime Windows préparé depuis WSL, sur une copie des sauvegardes et un autre port. Il faut le faire depuis un dossier Windows, par exemple `%TEMP%`. Les variables d'environnement passent par `WSLENV`. Depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilisez `/mnt/c/Windows/System32/curl.exe`.

@@ -16,6 +16,8 @@ D2R Save Manager est un gestionnaire local de sauvegardes de Diablo II: Resurrec
 cd backend && mvn -q -B package -DskipTests  # jar : backend/target/d2r-save-manager.jar (ou ./mvnw)
 cd backend && mvn -q -B test                 # tests ; RealSavesTest lit D2R_SAVES_DIR en lecture seule
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'est la vérification de types)
+installer/windows/build.sh                   # setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 requis)
+installer/linux/build.sh                     # archive Linux (Docker requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
 ```
 
 `start.sh` prend en priorité les outils installés dans `~/.local/opt` (jdk-21*, apache-maven-*, node-v*). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
@@ -77,4 +79,14 @@ cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'
   - icônes d'état : une règle de plus dans `itemBadges.ts` ;
   - icônes de type : `itemTypeIcons.ts` (vraies images : `assets/items/<code>.png` pour les runes, gemmes et matériaux, `assets/bases/` + `index.json` pour les armes, armures et objets divers, `assets/charms/` et `assets/jewelry/` pour les charmes, anneaux, amulettes et joyaux (variante `DescribedItem.graphic`, liste `VARIANTS` de `itemIcons.ts`, image propre des uniques par `uniqueId` dans `index.json`), `assets/uniques/` pour l'image propre des uniques et pièces de set (`uniqueId` / `setItemId`, uniquement ceux dont `invfile` est renseigné dans le jeu) ; sinon pictogramme par catégorie).
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
+- **Setup Windows** (`installer/windows/`, voir `doc/windows-service.md`) :
+  - le JDK Windows de `installer/.cache` doit avoir **la même version exacte** que le JDK local, sinon jlink refuse ; `build.sh` le télécharge selon `java.runtime.version` ;
+  - un module Java manquant ne se voit qu'à l'exécution : après avoir ajouté une dépendance, teste le runtime (`installer/build/stage/runtime/bin/java.exe`) ;
+  - dans le `.iss`, un commentaire `{ … }` s'arrête à la première accolade fermante ; utilise `//` ;
+  - ne lance pas le setup sur la machine de l'utilisateur sans son accord : il crée un vrai service, sur le port 8080 par défaut ;
+  - depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilise `/mnt/c/Windows/System32/curl.exe`.
+- **Installation Linux** (`installer/linux/`, voir `doc/linux-docker.md`) :
+  - Docker n'est pas installé dans cet environnement : teste `install.sh` / `uninstall.sh` avec une fausse commande `docker` en tête du `PATH`, et `HOME` temporaire ;
+  - dans le conteneur, l'application écoute sur `0.0.0.0` (`SERVER_ADDRESS`) : seule la publication du port (`127.0.0.1` par défaut) protège l'API ;
+  - `uninstall.sh` ne supprime que les fichiers créés par l'application, jamais un dossier entier choisi par l'utilisateur.
 - **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless.

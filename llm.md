@@ -15,6 +15,8 @@ Ce fichier est l'index de la documentation technique, à lire en premier par un 
 - [Base de données](doc/database.md) : tables, écriture des scans, console H2, autre base JDBC.
 - [Configuration](doc/configuration.md) : variables d'environnement, propriété JVM, `settings.json`.
 - [Développement](doc/development.md) : construire, lancer, tester sans toucher aux vraies sauvegardes.
+- [Installation Linux (Docker)](doc/linux-docker.md) : image, docker compose, `install.sh` / `uninstall.sh`, options, archive d'installation.
+- [Setup Windows et service](doc/windows-service.md) : setup Inno Setup, service WinSW, Java embarqué (jlink), paramètres du setup, installation silencieuse, construction.
 
 ## Autres documents
 

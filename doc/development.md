@@ -9,6 +9,8 @@ cd backend && ./mvnw -q -B package -DskipTests        # backend/target/d2r-save-
 cd backend && ./mvnw test                              # UnitTests, DescribeDumpTest, RealSavesTest
 D2R_SAVES_DIR=/chemin ./mvnw test -Dtest=RealSavesTest # analyse de vraies sauvegardes (lecture seule)
 cd frontend && npm run build                           # vue-tsc --noEmit puis vite build
+installer/windows/build.sh                             # setup Windows (voir windows-service.md)
+installer/linux/build.sh                               # archive Linux Docker (voir linux-docker.md)
 ```
 
 Référence de validation : 89 personnages et 3 412 objets réels, lus sans erreur.

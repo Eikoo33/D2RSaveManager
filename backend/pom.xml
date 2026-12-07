@@ -13,7 +13,7 @@
 
     <groupId>d2r</groupId>
     <artifactId>d2r-save-manager</artifactId>
-    <version>0.9.0</version>
+    <version>0.10.0</version>
     <name>D2R Save Manager</name>
     <description>Gestion des sauvegardes Diablo II: Resurrected</description>
 
@@ -34,6 +34,22 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- autres bases possibles (D2R_DB_URL) : PostgreSQL, MySQL / MariaDB, SQL Server -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
             <scope>runtime</scope>
         </dependency>
         <!-- console web H2 (http://localhost:8080/h2-console) -->
