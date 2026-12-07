@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { itemLang, SEARCH_EXAMPLES, t } from '../i18n'
@@ -33,6 +33,7 @@ const page = ref(0)
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
 const searchInput = ref<HTMLInputElement | null>(null)
+const listEl = ref<HTMLElement | null>(null)
 let requestId = 0
 let timer: number | undefined
 
@@ -127,17 +128,22 @@ const navigable = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
 )
 
+/**
+ * sélectionne une ligne au clavier et fait défiler la liste pour qu'elle reste visible
+ * (sans animation : la répétition de touche doit suivre)
+ */
+function selectByKey(r: ItemRecord, e: KeyboardEvent) {
+  selected.value = r
+  e.preventDefault()
+  void nextTick(() => listEl.value!.querySelector('.row.sel')!.scrollIntoView({ block: 'nearest' }))
+}
+
 function onKey(e: KeyboardEvent) {
   const list = navigable.value
   if (!list.length) return
   const i = selected.value ? list.findIndex((r) => r.id === selected.value!.id) : -1
-  if (e.key === 'ArrowDown') {
-    selected.value = list[Math.min(list.length - 1, i + 1)]
-    e.preventDefault()
-  } else if (e.key === 'ArrowUp') {
-    selected.value = list[Math.max(0, i - 1)]
-    e.preventDefault()
-  }
+  if (e.key === 'ArrowDown') selectByKey(list[Math.min(list.length - 1, i + 1)], e)
+  else if (e.key === 'ArrowUp') selectByKey(list[Math.max(0, i - 1)], e)
 }
 
 const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
@@ -249,7 +255,7 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
           </select>
         </label>
       </div>
-      <div class="list scroll">
+      <div ref="listEl" class="list scroll">
         <div v-if="!loading && entries.length === 0" class="empty">{{ t('items.none') }}</div>
         <template v-for="g in entries" :key="g.key">
           <button
