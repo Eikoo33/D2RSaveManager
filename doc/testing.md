@@ -8,7 +8,7 @@ Comment on teste, ce qui bloque une modification, et qui fait quoi. Les commande
 
 1. **TDD strict** : tout développement suit rouge → vert → refactorisation, par petits incréments. On écrit d'abord un test qui échoue, puis le code minimal qui le fait passer, puis on nettoie. Du code qu'aucun test ne fait exister n'a pas de raison d'être : une branche défensive inatteignable se supprime, elle ne se couvre pas.
 2. **100 % de couverture est un plancher** : lignes **et** branches, classe par classe (backend) et fichier par fichier (front). La couverture dit seulement que chaque ligne a tourné, pas qu'un test aurait remarqué un changement.
-3. **Les mutations posent la seconde question** : sur le code qui écrit sur le disque de l'utilisateur et sur la lecture binaire des sauvegardes, PIT modifie le code (condition inversée, appel supprimé, valeur de retour changée) et vérifie qu'un test échoue. Exemple réel de ce dépôt, à l'inventaire initial : supprimer l'appel `library.invalidate()` d'`ArchiveService.move` ne fait échouer aucun test, alors que la classe est couverte à 82 %. Après un archivage, l'application continuerait d'afficher le personnage à son ancienne place.
+3. **Les mutations posent la seconde question** : sur le code qui écrit sur le disque de l'utilisateur et sur la lecture binaire des sauvegardes, PIT modifie le code (condition inversée, appel supprimé, valeur de retour changée) et vérifie qu'un test échoue. Exemple réel de ce dépôt, à l'inventaire initial : supprimer l'appel `library.invalidate()` d'`ArchiveService.move` ne faisait échouer aucun test, alors que la classe était couverte à 82 %. Après un archivage, l'application aurait continué d'afficher le personnage à son ancienne place. (Ce mutant est tué depuis.)
 4. **Des ensembles exacts, pas de seuil** : aucune barrière n'a de pourcentage à baisser. Chacune compare un rapport à un registre versionné, ligne à ligne, dans les deux sens. Un nouvel écart fait échouer ; une ligne de registre devenue inutile aussi, pour qu'elle soit retirée. Un « le score a un peu baissé » ne peut donc pas passer inaperçu, et le registre ne peut que rétrécir.
 5. **Déterminisme** : les barrières ne dépendent ni des vraies sauvegardes ni du réseau. Les tests sur vraies sauvegardes (`RealSavesTest`, `DescribeDumpTest`) se lancent à part et ne comptent pas dans la couverture.
 
@@ -74,11 +74,11 @@ Les justifications qui commencent par **`DETTE`** forment l'inventaire du 2026-1
 
 | Date | Front | Backend |
 | --- | --- | --- |
-| 2026-12-07 | 36,1 % des lignes, 10 fichiers au registre (`App.vue`, `main.ts` et les 8 grandes vues) : tous les modules TypeScript et 15 composants sont complets | paquet `parser` à 100 % (10 classes retirées du registre), tous ses mutants tués ; les 3 mutants équivalents ont disparu en simplifiant le code (`BitReader.readBits`, `ItemParser.readStatList` et `readComplete`) |
+| 2026-12-07 | 66,4 % des lignes, 7 fichiers au registre (`App.vue`, `main.ts`, `BackupView`, `CharacterDetail`, `CharactersView`, `ItemsView`, `StashDetail`) : tous les modules TypeScript et 18 composants sont complets (dont `CharacterLayout`, `FolderSidebar`, `ScansView`) | paquet `parser` à 100 % (10 classes retirées du registre), tous ses mutants tués ; les 3 mutants équivalents ont disparu en simplifiant le code (`BitReader.readBits`, `ItemParser.readStatList` et `readComplete`). `ArchiveService`, `SaveFiles` et `AppSettings` à 100 %, tous leurs mutants tués (34 lignes retirées de `pit-survivors.txt`, 4 classes de `coverage-ledger.txt`) ; il reste les mutants de `backup/` |
 
 ### Ordre de résorption proposé
 
-1. Mutants survivants d'`ArchiveService`, `BackupService`, `GitSync` et `SaveFiles`, là où une erreur perd ou désynchronise des données.
+1. Mutants survivants de `BackupService`, `BackupScheduler`, `BackupRun` et `GitSync`, là où une erreur perd ou désynchronise des données (`ArchiveService`, `SaveFiles` et `AppSettings` sont faits).
 2. `persistence/` (`ScanStore` et entités) sur H2 en mémoire, puis `ApiController` avec de faux services.
 3. `ItemDescriber` et `SaveLibrary`, avec les sauvegardes de référence de `src/test/resources/saves/` et des objets construits en test.
 4. Front : modules TypeScript (`itemBadges`, `i18n`, `api`, `dialogs`, icônes), puis composants, du plus petit au plus gros.
@@ -94,7 +94,7 @@ Les justifications qui commencent par **`DETTE`** forment l'inventaire du 2026-1
 | Vérification visuelle | page temporaire `zz-shot.html` et Edge headless (voir CLAUDE.md) | rendu d'un changement d'interface, ponctuel |
 
 Conventions des tests backend :
-- JUnit 5 sans Spring ni Mockito. Mockito affiche un avertissement d'auto-attachement d'agent sur les JDK récents ; on écrit donc de petits faux à la main : sous-classe de `GameProcess`, `SaveLibrary` construite avec des dépendances `null` quand seul `invalidate()` sert, `Proxy` pour un dépôt.
+- JUnit 5 sans Spring ni Mockito. Mockito affiche un avertissement d'auto-attachement d'agent sur les JDK récents ; on écrit donc de petits faux à la main : sous-classe de `GameProcess`, `SaveLibrary` construite avec des dépendances `null` quand seul `invalidate()` sert, `Proxy` pour un dépôt. Quand une erreur d'entrée-sortie ne peut pas être provoquée sur un vrai disque, la classe isole l'appel système dans une méthode package-private qu'un test redéfinit (`ArchiveService.moveFile`).
 - `Language.current` est global : remets-le à `EN` dans un `@AfterEach` (le constructeur d'`AppSettings` le change).
 - Les données de test vont dans `src/test/resources/testdata/`.
 - Sauvegardes de référence : `src/test/resources/saves/`. Ce sont des copies de vraies sauvegardes de l'utilisateur, versionnées avec son accord :

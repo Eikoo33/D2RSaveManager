@@ -108,37 +108,3 @@ d2r.savemanager.backup.GitSync#git | VoidMethodCallMutator | removed call to jav
 d2r.savemanager.backup.GitSync#git | VoidMethodCallMutator | removed call to java/lang/Thread::interrupt | DETTE : code jamais exécuté par les tests
 d2r.savemanager.backup.GitSync#git | VoidMethodCallMutator | removed call to java/util/stream/Stream::forEach | DETTE : code jamais exécuté par les tests
 d2r.savemanager.backup.GitSync$Repo#hasRepo | BooleanTrueReturnValsMutator | replaced boolean return with true for d2r/savemanager/backup/GitSync$Repo::hasRepo | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#<init> | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
-d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : code jamais exécuté par les tests
-d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : code jamais exécuté par les tests
-d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : code jamais exécuté par les tests
-d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#isValidGitMessage | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#isValidGitMessage | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#load | VoidMethodCallMutator | removed call to d2r/savemanager/gamedata/Language::setCurrent | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#update | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#update | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#update | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.config.AppSettings#updateBackup | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#createFolder | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#deleteFolder | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#label | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/library/ArchiveService::label | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#label | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#label | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#lambda$checkNoActiveHomonym$0 | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#lambda$move$0 | BooleanTrueReturnValsMutator | replaced boolean return with true for d2r/savemanager/library/ArchiveService::lambda$move$0 | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#lambda$move$1 | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/library/ArchiveService::lambda$move$1 | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#move | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#move | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#moveAll | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
-d2r.savemanager.library.ArchiveService#moveAll | MathMutator | Replaced integer subtraction with addition | DETTE : code jamais exécuté par les tests
-d2r.savemanager.library.ArchiveService#moveAll | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
-d2r.savemanager.library.ArchiveService#renameFolder | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.ArchiveService#renameFolder | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.SaveFiles#baseName | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.SaveFiles#extension | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
-d2r.savemanager.library.SaveFiles#validateFolderName | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation

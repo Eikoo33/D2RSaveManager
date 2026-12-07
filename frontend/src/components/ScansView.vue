@@ -210,7 +210,7 @@ function triggerLabel(trigger: string): string {
                     })
                   }}</span>
                   <span v-else class="faint">{{ t('scans.unchanged') }}</span>
-                  <span v-if="s.errorCount" class="err"> · {{ t('scans.errors', { n: s.errorCount }) }}</span>
+                  <span v-if="s.errorCount" class="error-text"> · {{ t('scans.errors', { n: s.errorCount }) }}</span>
                 </span>
                 <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
               </summary>
@@ -224,7 +224,7 @@ function triggerLabel(trigger: string): string {
                   <li v-for="(d, i) in detailLines(s.details)" :key="i" :class="d.status.toLowerCase()">
                     <span v-if="d.status" class="status">{{ statusLabel(d.status) }}</span>
                     <code>{{ d.owner }}</code>
-                    <span v-if="d.message" class="err"> — {{ d.message }}</span>
+                    <span v-if="d.message" class="error-text"> — {{ d.message }}</span>
                   </li>
                 </ul>
                 <div v-else class="faint">{{ t('scans.noFileChange') }}</div>
@@ -377,9 +377,6 @@ function triggerLabel(trigger: string): string {
   color: #ffcc66;
   border-color: #6b5320;
 }
-.err {
-  color: #ff9d94;
-}
 .list-empty {
   padding: 10px 0;
 }
@@ -447,6 +444,6 @@ li.removed .status {
   color: #e5c88f;
 }
 li.error .status {
-  color: #ff9d94;
+  color: var(--error);
 }
 </style>

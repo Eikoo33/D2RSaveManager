@@ -1,4 +1,4 @@
-# D2R Save Manager — v0.14
+# D2R Save Manager — v0.15
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -31,7 +31,7 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 - Recherche de place sur les mules : le sélecteur **Place pour** (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4), affiché quand la liste contient des mules, montre la forme de chaque taille case par case, dans la liste comme dans le champ. Il ne garde que les mules où un objet de cette taille tient encore (inventaire et coffre personnel). Les plus libres viennent en premier. Chaque carte affiche un badge vert avec la forme de l'objet dessinée case par case et le texte « 12 places libres » : c'est le nombre d'emplacements calculé comme dans le bandeau de place libre de la mule. Ce calcul relit la fiche de chaque mule du dossier, qui est gardée jusqu'au scan suivant.
 - Dans « Active characters », deux sections : **Played characters** et **Mules**. Une mule est reconnue à son nom par une expression régulière insensible à la casse, `^(Mule|Toto)` par défaut, soit les noms qui commencent par « Mule » ou « Toto » (⚙ Settings → *Mule pattern*, ou `D2R_MULE_REGEX`). Un motif vide désactive la séparation.
 - Menu de gauche : sous « Active characters », les entrées **Played characters** et **Mules** (avec leur nombre) n'affichent que l'une des deux catégories, suivies de **Shared stash**. Déposer un personnage archivé sur l'une d'elles le remet dans le jeu. Un clic n'importe où sur « Active characters » affiche la liste complète et replie ou déplie ces sous-entrées (indiqué par ▾). Ce choix est mémorisé dans le navigateur.
-- Sélection multiple, avec Maj+clic pour sélectionner une plage.
+- Sélection multiple, avec Maj+clic pour sélectionner une plage. Les boutons **Select all** (toutes les cartes affichées, filtres respectés) et **Unselect all** de la barre d'outils sont toujours visibles.
 - Entrée « Shared stash », sous « Active characters » : tous les coffres partagés (`.d2i`), y compris ceux des dossiers d'archive, signalés par un badge. Un clic ouvre leur contenu, avec un filtre par onglet (tous les onglets sont affichés, même vides, et numérotés comme dans le jeu), une recherche et l'infobulle de chaque objet. Dans le coffre moderne (Reign of the Warlock), l'onglet matériaux est présenté en trois onglets **Runes**, **Gems** et **Materials**, avec l'icône et la quantité de chaque type d'objet et le total de chaque onglet. Les runes sont classées de El à Zod. Les gemmes sont regroupées par sous-catégorie (améthyste, topaze, saphir, émeraude, rubis, diamant, crâne), puis classées par qualité. Les matériaux sont eux aussi regroupés par sous-catégorie (clés, organes, essences et jeton, éclats de Pierre-Monde, statues des Colossaux). Chaque sous-catégorie affiche son propre total. Les piles vides sont ignorées.
 - Panneau de détail : objets regroupés par emplacement (équipement, mercenaire, inventaire, ceinture, cube, coffre, cadavre, golem), infobulle complète, filtre local et fichiers associés. Un clic sur le titre d'un emplacement le replie, pour n'afficher que son nom et son nombre d'objets. La ceinture est repliée par défaut, ainsi que l'équipement pour une mule. Les choix sont mémorisés dans le navigateur, à part pour les mules et pour les autres personnages, et tout se déplie pendant une recherche.
 
@@ -159,6 +159,7 @@ Le front n'a qu'une dépendance d'exécution, Vue. Le backend dépend de Spring 
 ```
 D2RSaveManager/
 ├── start.sh / start.cmd            # lancement complet (backend + front)
+├── .github/workflows/              # CI (ci.yml) et release GitHub au push d'un tag (release.yml)
 ├── installer/
 │   ├── windows/                    # setup Windows (service) : build.sh, D2RSaveManager.iss
 │   └── linux/                      # installation Podman : Containerfile, install.sh, uninstall.sh, build.sh
@@ -299,7 +300,7 @@ Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `
 | `item` | **tous** les objets lus. `listed` vaut `false` pour ceux que l'API ne liste pas : potions, piles vides de l'onglet matériaux, et objets sertis. Ces derniers ont leur propre ligne, rattachée par `parent_id` / `socket_index`, avec `location = 'socketed'`. Colonnes décrites : propriétaire, emplacement, `posx` / `posy`, code, nom, base, catégorie, qualité, palier, éthéré, sockets, niveau requis, défense, quantité, propriétés (une par ligne), et `json` (description complète). Colonnes brutes : `raw_flags`, `raw_mode`, `raw_body_location`, `raw_store_page`, `rawx` / `rawy`, `raw_compact`, `raw_quality`, `raw_file_index` (unique / pièce de set), `magic_prefix` / `magic_suffix`, `rare_name1` / `rare_name2`, `rare_prefixes` / `rare_suffixes`, `runeword_id`, `personalized_name`, `ear_name` / `ear_level`, `durability` / `max_durability`, `stack_size`, `quest_difficulty`, `filled_sockets`. Les noms et propriétés sont dans la langue des objets. |
 | `item_stat` | stats brutes de chaque objet, sertis compris : `item_id`, `owner_id`, `stat_list` (`item`, `set1`…`set5` pour les bonus de set, `runeword`), `stat_id` et `stat_name` (ItemStatCost.txt), `layer` (paramètre : compétence, classe…), `stat_value` |
 
-Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version des données change : `ScanStore.FORMAT` et la version de l'application (celle du pom, lue dans `META-INF/maven/…/pom.properties` du jar, `dev` sinon), par exemple `1-0.14.0`. Une simple recompilation ou un redémarrage ne réécrit donc que les fichiers modifiés. Si ce qui est écrit en base change sans nouvelle version, incrémente `FORMAT`. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
+Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version des données change : `ScanStore.FORMAT` et la version de l'application (celle du pom, lue dans `META-INF/maven/…/pom.properties` du jar, `dev` sinon), par exemple `1-0.15.0`. Une simple recompilation ou un redémarrage ne réécrit donc que les fichiers modifiés. Si ce qui est écrit en base change sans nouvelle version, incrémente `FORMAT`. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
 
 Consulter la base : lancez avec `D2R_H2_CONSOLE=true ./start.sh`, puis ouvrez http://localhost:5173/h2-console/ (le front relaie la console vers le backend) ou http://localhost:8080/h2-console/. Sous WSL, seule l'adresse du front fonctionne depuis un navigateur Windows : le relais WSL écoute en IPv6 alors que le backend n'écoute que sur `127.0.0.1`. Elle est désactivée par défaut, car elle permet d'exécuter n'importe quelle requête depuis le navigateur. Elle demande l'URL JDBC `jdbc:h2:file:~/.d2r-save-manager/db/d2r` (avec le chemin complet si `~` n'est pas reconnu), l'utilisateur `sa` et un mot de passe vide. Comme H2 en mode fichier n'accepte qu'un processus à la fois, utilisez la console intégrée tant que l'application tourne. L'historique des scans est aussi exposé par `GET /api/scans`.
 
@@ -420,9 +421,23 @@ cd backend && ./mvnw verify               # tests, couverture, mutations et barr
 cd frontend && npm run test:coverage      # tests Vitest, couverture et barrière
 ```
 
+Sur GitHub, la CI (`.github/workflows/ci.yml`) lance ces deux barrières et la compilation du front à chaque push sur `main` et à chaque pull request. Le push d'un tag de version (`0.15`…) déclenche `release.yml` : CI complète, puis construction du setup Windows et de l'archive Linux, publiés dans une release GitHub ([doc/development.md](doc/development.md#ci-et-release-github-actions)).
+
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 0.15
+
+- **Interface.**
+  - Fiche d'un personnage : deux colonnes dès le haut, la disposition à gauche (à la largeur de son contenu) et l'aperçu de l'objet à droite (360 px), bien séparés.
+  - Onglet Objets : le cadre d'aperçu prend la hauteur de la description de l'objet.
+  - Liste des personnages : boutons **Tout sélectionner** et **Tout désélectionner** toujours visibles dans la barre d'outils (les filtres sont respectés).
+  - Coffres partagés : cartes empilées, de même largeur, avec le nom en entier.
+  - Les messages d'erreur sont en rouge, d'une seule couleur (`--error`, classe `.error-text`), dont « Commande git introuvable… » de l'onglet Sauvegardes.
+  - L'objet sélectionné dans les grilles et la poupée d'équipement est entouré de rouge au lieu de jaune.
+- **CI et release GitHub** (`.github/workflows/`) : `mvn verify`, `npm run test:coverage` et `npm run build` à chaque push sur `main` et à chaque pull request. Le push d'un tag de version relance la CI, construit le setup Windows et l'archive Linux et les publie dans une release GitHub. `installer/windows/build.sh` fonctionne aussi sous Git Bash (Windows natif).
+- **Tests.** Backend : 188 tests ; `ArchiveService`, `SaveFiles` et `AppSettings` couverts à 100 % et tous leurs mutants tués (34 lignes de dette en moins). Front : 298 tests ; `CharacterLayout`, `FolderSidebar` et `ScansView` couverts à 100 %, 7 fichiers restent au registre.
 
 ### 0.14
 

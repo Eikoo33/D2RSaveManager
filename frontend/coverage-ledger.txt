@@ -6,9 +6,6 @@ src/App.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics
 src/main.ts | DETTE : point d'entrée (montage de l'application), à couvrir par un test de montage d'App.vue
 src/components/BackupView.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
 src/components/CharacterDetail.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
-src/components/CharacterLayout.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
 src/components/CharactersView.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
-src/components/FolderSidebar.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
 src/components/ItemsView.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
-src/components/ScansView.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)
 src/components/StashDetail.vue | DETTE : composant, à couvrir avec @vue/test-utils (montage, clics, émissions)

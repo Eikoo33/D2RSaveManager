@@ -239,7 +239,7 @@ const groups = computed(() => {
       <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
     </div>
 
-    <p v-if="stash.error" class="error">{{ t('detail.partial', { error: stash.error }) }}</p>
+    <p v-if="stash.error" class="partial error-text">{{ t('detail.partial', { error: stash.error }) }}</p>
 
     <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
 
@@ -390,8 +390,7 @@ h2 {
 .files {
   font-size: 12px;
 }
-.error {
-  color: #ffb3ab;
+.partial {
   margin: 0;
 }
 .layout {

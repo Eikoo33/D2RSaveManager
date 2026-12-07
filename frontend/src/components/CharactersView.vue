@@ -259,10 +259,16 @@ function toggle(c: CharacterInfo, e?: MouseEvent) {
 }
 let lastClicked: string | null = null
 
+/** sélectionne toutes les cartes affichées (filtres respectés) */
 function selectAll() {
-  selection.value =
-    selection.value.size === ordered.value.length ? new Set() : new Set(ordered.value.map((c) => c.id))
+  selection.value = new Set(ordered.value.map((c) => c.id))
 }
+
+function unselectAll() {
+  selection.value = new Set()
+}
+/** toutes les cartes affichées sont déjà sélectionnées (ou il n'y en a aucune) */
+const allSelected = computed(() => ordered.value.every((c) => selection.value.has(c.id)))
 
 function onDragStart(c: CharacterInfo, e: DragEvent) {
   const refs = selection.value.has(c.id) ? selectedRefs.value : [{ folder: c.folder, name: c.name }]
@@ -277,7 +283,7 @@ function onMoved() {
 </script>
 
 <template>
-  <div class="layout" :class="{ 'has-drawer': opened || openedStash }">
+  <div class="layout" :class="{ 'has-drawer': opened || openedStash, 'stash-view': stashView }">
     <FolderSidebar
       :folders="folders"
       :selected="sidebarSelection"
@@ -341,12 +347,13 @@ function onMoved() {
           <option value="level">{{ t('sort.level') }}</option>
           <option value="date">{{ t('sort.date') }}</option>
         </select>
+        <button class="ghost small" :disabled="allSelected" @click="selectAll">{{ t('chars.selectAll') }}</button>
+        <button class="ghost small" :disabled="selection.size === 0" @click="unselectAll">
+          {{ t('chars.unselectAll') }}
+        </button>
       </div>
 
       <div class="selection-bar" :class="{ show: selection.size > 0 }">
-        <button class="ghost small" @click="selectAll">
-          {{ selection.size === ordered.length ? t('chars.unselectAll') : t('chars.selectAll') }}
-        </button>
         <span>{{ t('chars.selected', { n: selection.size }) }}</span>
         <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
       </div>
@@ -445,6 +452,9 @@ function onMoved() {
 .layout.has-drawer {
   grid-template-columns: 240px 300px minmax(0, 1fr);
 }
+.layout.has-drawer.stash-view {
+  grid-template-columns: 240px max-content minmax(0, 1fr);
+}
 .layout.has-drawer .drawer {
   width: auto;
 }
@@ -495,8 +505,21 @@ select.on {
   padding: 8px 12px;
   border-color: var(--gold-dim);
 }
+/* Coffres : une carte par ligne, toutes de la largeur de la plus large (au moins 230px),
+   le nom du coffre en entier sur une seule ligne (pas d'ellipse). */
+.stash-view .grid,
+.layout.has-drawer.stash-view .grid {
+  grid-template-columns: max-content;
+  justify-content: start;
+}
 .card.stash {
   border-style: dashed;
+  width: 100%;
+  min-width: 230px;
+}
+.card.stash .name {
+  overflow: visible;
+  text-overflow: clip;
 }
 .chest svg {
   width: 30px;

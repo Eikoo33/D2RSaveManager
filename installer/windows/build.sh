@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Construit le setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (voir doc/windows-service.md)
 #
-# À lancer sous WSL (ou Linux avec accès à un Inno Setup Windows) :
+# À lancer sous WSL, ou sous Git Bash sur Windows (CI GitHub, .github/workflows/release.yml) :
 #   1. compile le backend (jar) et le front (dist) ;
 #   2. fabrique un Java Windows réduit avec le jlink.exe d'un JDK Windows de même version que le JDK local, lancé
 #      par WSL : depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de jmods, et jlink ne sait plus produire
-#      d'image pour une autre plateforme ; celui de Windows part de sa propre image d'exécution ;
+#      d'image pour une autre plateforme ; celui de Windows part de sa propre image d'exécution. Sous Git Bash,
+#      le JDK local est déjà un JDK Windows : son jlink.exe sert directement ;
 #   3. prépare installer/build/stage : runtime/, app/, web/, D2RSaveManagerService.exe (WinSW) ;
 #   4. compile installer/windows/D2RSaveManager.iss avec ISCC.exe (Inno Setup 6).
 # Les téléchargements (JDK Windows, WinSW) sont gardés dans installer/.cache.
@@ -32,11 +33,23 @@ for d in "$OPT"/node-v*; do [ -x "$d/bin/node" ] && PATH="$d/bin:$PATH"; done
 export PATH
 command -v java >/dev/null || { echo "Java introuvable (JDK $JAVA_FEATURE requis)"; exit 1; }
 java -version 2>&1 | grep -q "version \"$JAVA_FEATURE[.\"]" || { echo "Le JDK local n'est pas un JDK $JAVA_FEATURE (pom.xml)"; exit 1; }
-command -v wslpath >/dev/null || { echo "wslpath introuvable : ce script se lance sous WSL"; exit 1; }
+# chemins Windows : wslpath sous WSL, cygpath sous Git Bash (Windows natif : le JDK local est un JDK Windows)
+if command -v wslpath >/dev/null; then
+  winpath() { wslpath -w "$1"; }
+  NATIVE=0
+elif command -v cygpath >/dev/null; then
+  winpath() { cygpath -w "$1"; }
+  NATIVE=1
+  # Git Bash convertit les arguments « /X » en chemins : ISCC /Q, /D… doivent passer tels quels
+  export MSYS_NO_PATHCONV=1
+else
+  echo "Ni wslpath ni cygpath : ce script se lance sous WSL ou sous Git Bash (Windows)"; exit 1
+fi
 
 ISCC="${ISCC:-}"
 if [ -z "$ISCC" ]; then
-  for f in /mnt/c/Users/*/AppData/Local/Programs/"Inno Setup 6"/ISCC.exe "/mnt/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/mnt/c/Program Files/Inno Setup 6/ISCC.exe"; do
+  for f in /mnt/c/Users/*/AppData/Local/Programs/"Inno Setup 6"/ISCC.exe "/mnt/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/mnt/c/Program Files/Inno Setup 6/ISCC.exe" \
+    "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/c/Program Files/Inno Setup 6/ISCC.exe"; do
     [ -f "$f" ] && ISCC="$f" && break
   done
 fi
@@ -58,7 +71,11 @@ fi
 mkdir -p "$CACHE"
 # version exacte du JDK local (ex. 27.0.1.1+4) : le Java Windows est de la même version que celui des tests
 JDK_VERSION="$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.runtime.version = \([^-]*\).*/\1/p')"
-WINJLINK="$(ls "$CACHE"/jdk-win-"$JDK_VERSION"/*/bin/jlink.exe 2>/dev/null | head -1 || true)"
+if [ "$NATIVE" = 1 ]; then
+  WINJLINK="$(cygpath -u "$JAVA_HOME")/bin/jlink.exe"
+else
+  WINJLINK="$(ls "$CACHE"/jdk-win-"$JDK_VERSION"/*/bin/jlink.exe 2>/dev/null | head -1 || true)"
+fi
 if [ -z "$WINJLINK" ]; then
   echo "▸ Téléchargement du JDK $JDK_VERSION pour Windows…"
   ZIP="$CACHE/jdk-win-$JDK_VERSION.zip"
@@ -78,14 +95,14 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/app" "$DIST"
 # jlink.exe de Windows, à partir de l'image d'exécution de son JDK (pas de --module-path) ; chemins Windows
 "$WINJLINK" --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages \
-  --compress zip-6 --output "$(wslpath -w "$STAGE/runtime")"
+  --compress zip-6 --output "$(winpath "$STAGE/runtime")"
 cp "$ROOT/backend/target/d2r-save-manager.jar" "$STAGE/app/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
 cp "$CACHE/WinSW-x64.exe" "$STAGE/D2RSaveManagerService.exe"
 
 # ---------------------------------------------------------------- 4. setup
 echo "▸ Compilation du setup…"
-"$ISCC" /Q "/DAppVersion=$VERSION" "/DStageDir=$(wslpath -w "$STAGE")" "/DOutputDir=$(wslpath -w "$DIST")" \
-  "$(wslpath -w "$INST/windows/D2RSaveManager.iss")"
+"$ISCC" /Q "/DAppVersion=$VERSION" "/DStageDir=$(winpath "$STAGE")" "/DOutputDir=$(winpath "$DIST")" \
+  "$(winpath "$INST/windows/D2RSaveManager.iss")"
 echo
 echo "  ➜ $DIST/D2RSaveManager-setup-$VERSION.exe"

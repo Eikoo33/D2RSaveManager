@@ -1,0 +1,124 @@
+# Release : au push d'un tag de version (0.15, 0.16…), vérifie que le tag correspond à la version du pom, relance
+# la CI complète, construit le setup Windows et l'archive Linux, puis publie une release GitHub avec les deux.
+#   git tag 0.15 && git push git@github.com:Eikoo33/D2RSaveManager.git main 0.15
+# Le tag X.Y correspond à la version X.Y.0 du pom (backend/pom.xml), et le nom des fichiers porte celle du pom.
+name: Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+', '[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag existant à (re)publier, ex. 0.15
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  version:
+    name: Tag et version du pom
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - id: v
+        name: Comparer le tag à la version du pom
+        run: |
+          VERSION="$(sed -n '/<artifactId>d2r-save-manager<\/artifactId>/{n;s/.*<version>\(.*\)<\/version>.*/\1/p;q}' backend/pom.xml)"
+          echo "Tag $TAG, pom $VERSION"
+          if [ "$VERSION" != "$TAG" ] && [ "$VERSION" != "$TAG.0" ]; then
+            echo "::error::Le tag $TAG ne correspond pas à la version $VERSION de backend/pom.xml"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  ci:
+    name: CI
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  linux:
+    name: Archive Linux (Podman)
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: installer/linux/build.sh
+        run: installer/linux/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: installer/dist/d2r-save-manager-linux-${{ needs.version.outputs.version }}.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: Setup Windows (Inno Setup)
+    needs: [version, ci]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '27'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Inno Setup 6
+        run: |
+          for f in "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/c/Program Files/Inno Setup 6/ISCC.exe"; do
+            [ -f "$f" ] && { echo "ISCC=$f" >> "$GITHUB_ENV"; exit 0; }
+          done
+          choco install innosetup --no-progress -y
+          echo "ISCC=/c/Program Files (x86)/Inno Setup 6/ISCC.exe" >> "$GITHUB_ENV"
+      - name: installer/windows/build.sh
+        run: installer/windows/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: installer/dist/D2RSaveManager-setup-${{ needs.version.outputs.version }}.exe
+          if-no-files-found: error
+
+  publish:
+    name: Release GitHub
+    needs: [version, linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: gh release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" \
+              --title "D2R Save Manager $TAG" --generate-notes --verify-tag
+          fi

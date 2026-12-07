@@ -11,6 +11,8 @@
   --gold: #d4ad62;
   --gold-dim: #8f7340;
   --red: #d9534a;
+  /* texte des messages d'erreur : contraste ≥ 5,7:1 sur les panneaux et le fond rouge des bannières */
+  --error: #ff6b5e;
   --green: #5cb85c;
   --blue: #6a8fd8;
 
@@ -233,4 +235,9 @@ kbd {
   border-bottom-width: 2px;
   border-radius: 4px;
   background: var(--panel-2);
+}
+
+/* message d'erreur (texte) : même rouge partout */
+.error-text {
+  color: var(--error);
 }

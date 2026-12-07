@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -27,9 +29,22 @@ class AppSettingsTest {
     @TempDir
     Path tmp;
 
+    private final String realHome = System.getProperty("user.home");
+
     @AfterEach
-    void resetLanguage() {
+    void restore() {
         Language.setCurrent(Language.EN);
+        System.setProperty("user.home", realHome);
+    }
+
+    /**
+     * dossier personnel temporaire contenant « Saved Games/Diablo II Resurrected » : hors de Windows (pas de
+     * USERPROFILE), c'est le dossier détecté quand aucun n'est configuré
+     */
+    private Path fakeHomeWithSaves() throws IOException {
+        Path home = tmp.resolve("home");
+        System.setProperty("user.home", home.toString());
+        return Files.createDirectories(home.resolve("Saved Games").resolve("Diablo II Resurrected"));
     }
 
     private Path file() {
@@ -58,6 +73,8 @@ class AppSettingsTest {
         assertEquals(LocalTime.of(22, 0), b.daily());
         assertEquals(AppSettings.DEFAULT_GIT_MESSAGE, b.gitMessage());
         assertFalse(b.gitActive());
+        assertFalse(b.git());
+        assertTrue(b.onStartup());
         // rien n'est écrit tant que rien ne change
         assertFalse(Files.exists(file()));
     }
@@ -188,6 +205,9 @@ class AppSettingsTest {
         assertFalse(AppSettings.isValidGitMessage(""));
         assertFalse(AppSettings.isValidGitMessage(null));
         assertFalse(AppSettings.isValidGitMessage("a\rb"));
+        // un retour à la ligne en tête aussi
+        assertFalse(AppSettings.isValidGitMessage("\nSauvegarde"));
+        assertFalse(AppSettings.isValidGitMessage("\rSauvegarde"));
         assertFalse(AppSettings.isValidGitMessage("x".repeat(AppSettings.MAX_GIT_MESSAGE + 1)));
         assertTrue(AppSettings.isValidGitMessage("  " + "x".repeat(AppSettings.MAX_GIT_MESSAGE) + "  "));
     }
@@ -214,5 +234,196 @@ class AppSettingsTest {
         // désactivée, la copie accepte un dossier vide
         s.updateBackup(false, "", null, null, null, null, null);
         assertFalse(s.backup().active());
+    }
+
+    @Test
+    void configuredValuesAreKept() {
+        AppSettings s = new AppSettings(tmp.toString(), "fr", "fr", file().toString(), 10, "^Stock", 2, false, "",
+                true, 30, null, false, " Copie {date} ");
+        assertEquals(Language.FR, s.itemLanguage());
+        assertEquals("Copie {date}", s.backup().gitMessage());
+        // heure absente : copie quotidienne à 22:00
+        assertEquals("22:00", s.backup().dailyTime());
+    }
+
+    @Test
+    void theLanguageReadFromTheFileBecomesCurrent() throws IOException {
+        Files.writeString(file(), "{ \"language\" : \"en\" }");
+        settings(tmp.toString());
+        assertEquals(Language.EN, Language.current());
+    }
+
+    @Test
+    void valuesOfTheWrongTypeInTheFileAreIgnored() throws IOException {
+        Path detected = fakeHomeWithSaves();
+        Files.writeString(file(), """
+                {
+                  "savesDir" : 5,
+                  "language" : 3,
+                  "itemLanguage" : "fr",
+                  "scanIntervalMinutes" : "15",
+                  "liveScanSeconds" : "5",
+                  "backupEnabled" : "true",
+                  "backupDir" : 1,
+                  "backupOnStartup" : "false",
+                  "backupGameIntervalMinutes" : "45",
+                  "backupDailyTime" : 7,
+                  "backupGit" : "true",
+                  "backupGitMessage" : 8,
+                  "muleRegex" : 9
+                }
+                """);
+        AppSettings s = settings("");
+        assertEquals(detected, s.savesDir());
+        assertEquals(Language.FR, s.language());
+        assertEquals(Language.FR, s.itemLanguage());
+        assertEquals(10, s.scanIntervalMinutes());
+        assertEquals(2, s.liveScanSeconds());
+        assertEquals("^(Mule|Toto)", s.muleRegex());
+        assertEquals(new AppSettings.Backup(false, "", true, 30, "22:00", false, AppSettings.DEFAULT_GIT_MESSAGE),
+                s.backup());
+    }
+
+    @Test
+    void blankValuesInTheFileAreIgnored() throws IOException {
+        Path detected = fakeHomeWithSaves();
+        Files.writeString(file(), "{ \"savesDir\" : \" \", \"itemLanguage\" : \"\" }");
+        AppSettings s = new AppSettings("", "fr", "fr", file().toString(), 10, "^(Mule|Toto)", 2, false, "", true, 30,
+                "22:00", false, "");
+        assertEquals(detected, s.savesDir());
+        assertEquals(Language.FR, s.itemLanguage());
+    }
+
+    @Test
+    void withoutSettingsFileTheyLiveInTheHomeFolder() throws IOException {
+        Path home = tmp.resolve("home");
+        System.setProperty("user.home", home.toString());
+        Path dataDir = Files.createDirectories(home.resolve(".d2r-save-manager"));
+        Files.writeString(dataDir.resolve("settings.json"), "{ \"scanIntervalMinutes\" : 5 }");
+        AppSettings s = new AppSettings(tmp.toString(), "fr", "en", "", 10, "^(Mule|Toto)", 2, false, "", true, 30,
+                "22:00", false, "");
+        assertEquals(dataDir, s.dataDir());
+        assertEquals(5, s.scanIntervalMinutes());
+    }
+
+    @Test
+    void settingsFileAtTheRootHaveTheCurrentFolderAsDataFolder() {
+        AppSettings s = new AppSettings(tmp.toString(), "fr", "en", "/", 10, "^(Mule|Toto)", 2, false, "", true, 30,
+                "22:00", false, "");
+        assertEquals(Path.of("."), s.dataDir());
+    }
+
+    @Test
+    void aSettingsFileThatCannotBeWrittenKeepsTheChangesInMemory() throws IOException {
+        Files.writeString(tmp.resolve("fichier"), "pas un dossier");
+        Path impossible = tmp.resolve("fichier").resolve("settings.json");
+        AppSettings s = new AppSettings(tmp.toString(), "fr", "en", impossible.toString(), 10, "^(Mule|Toto)", 2,
+                false, "", true, 30, "22:00", false, "");
+        s.update(null, null, null, 20, null, null);
+        assertEquals(20, s.scanIntervalMinutes());
+        assertEquals("pas un dossier", Files.readString(tmp.resolve("fichier")));
+    }
+
+    @Test
+    void updateAcceptsTheLimits() {
+        AppSettings s = settings(tmp.toString());
+        s.update(null, null, null, AppSettings.MAX_SCAN_INTERVAL, null, AppSettings.MAX_LIVE_SECONDS);
+        assertEquals(AppSettings.MAX_SCAN_INTERVAL, s.scanIntervalMinutes());
+        assertEquals(AppSettings.MAX_LIVE_SECONDS, s.liveScanSeconds());
+        s.update(null, null, null, 0, null, 0);
+        assertEquals(0, s.scanIntervalMinutes());
+        assertEquals(0, s.liveScanSeconds());
+        assertThrows(IllegalArgumentException.class, () -> s.update(null, null, null, null, null, -1));
+        assertEquals(0, s.liveScanSeconds());
+    }
+
+    @Test
+    void updateBackupAcceptsTheLimitsAndChecksTheCommitMessage() {
+        AppSettings s = settings(tmp.resolve("saves").toString());
+        s.updateBackup(null, null, null, AppSettings.MAX_SCAN_INTERVAL, null, null, "Copie");
+        assertEquals(AppSettings.MAX_SCAN_INTERVAL, s.backup().gameIntervalMinutes());
+        assertEquals("Copie", s.backup().gitMessage());
+        s.updateBackup(null, null, null, 0, null, null, null);
+        assertEquals(0, s.backup().gameIntervalMinutes());
+        assertThrows(IllegalArgumentException.class,
+                () -> s.updateBackup(null, null, null, AppSettings.MAX_SCAN_INTERVAL + 1, null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> s.updateBackup(null, null, null, null, null, null, "deux\nlignes"));
+        assertEquals("Copie", s.backup().gitMessage());
+        // message vide : retour au message par défaut
+        s.updateBackup(null, null, null, null, null, null, " ");
+        assertEquals(AppSettings.DEFAULT_GIT_MESSAGE, s.backup().gitMessage());
+    }
+
+    @Test
+    void backupStates() {
+        assertFalse(new AppSettings.Backup(false, "/copies", true, 0, "", true, "m").gitActive());
+        assertFalse(new AppSettings.Backup(true, null, true, 0, "", false, "m").active());
+        assertFalse(new AppSettings.Backup(true, " ", true, 0, "", false, "m").active());
+        assertNull(new AppSettings.Backup(true, "/copies", true, 0, null, false, "m").daily());
+        assertNull(new AppSettings.Backup(true, "/copies", true, 0, "25:00", false, "m").daily());
+    }
+
+    @Test
+    void windowsPathsStayAsTheyAreOnWindows() {
+        assertEquals(Path.of("F:\\OneDrive"), AppSettings.localPath("F:\\OneDrive", true));
+    }
+
+    // ------------------------------------------------------------------ détection du dossier des sauvegardes
+
+    private static final String GAME = "Diablo II Resurrected";
+
+    private Path savesUnder(Path dir) throws IOException {
+        return Files.createDirectories(dir.resolve("Saved Games").resolve(GAME));
+    }
+
+    @Test
+    void detectsTheWindowsProfileFirst() throws IOException {
+        Path profile = savesUnder(tmp.resolve("profil"));
+        savesUnder(tmp.resolve("home"));
+        assertEquals(profile, AppSettings.detectSavesDir(tmp.resolve("profil").toString(),
+                tmp.resolve("home").toString(), tmp.resolve("users")));
+    }
+
+    @Test
+    void detectsTheHomeFolderWhenTheProfileHasNoSaves() throws IOException {
+        Files.createDirectories(tmp.resolve("profil"));
+        Path home = savesUnder(tmp.resolve("home"));
+        assertEquals(home, AppSettings.detectSavesDir(tmp.resolve("profil").toString(), tmp.resolve("home").toString(),
+                tmp.resolve("users")));
+        assertEquals(home, AppSettings.detectSavesDir(null, tmp.resolve("home").toString(), tmp.resolve("users")));
+    }
+
+    @Test
+    void detectsTheFirstWindowsUserWithSavesUnderWsl() throws IOException {
+        Path users = Files.createDirectories(tmp.resolve("users"));
+        Files.createDirectories(users.resolve("Public"));
+        Path alex = savesUnder(users.resolve("alex"));
+        assertEquals(alex, AppSettings.detectSavesDir(null, tmp.resolve("home").toString(), users));
+    }
+
+    @Test
+    void fallsBackToTheHomeFolderWhenNothingIsFound() throws IOException {
+        Path expected = tmp.resolve("home").resolve("Saved Games").resolve(GAME);
+        // pas de dossier des utilisateurs Windows
+        assertEquals(expected, AppSettings.detectSavesDir(null, tmp.resolve("home").toString(), tmp.resolve("users")));
+        // des utilisateurs sans sauvegardes
+        Files.createDirectories(tmp.resolve("users").resolve("Public"));
+        assertEquals(expected, AppSettings.detectSavesDir(null, tmp.resolve("home").toString(), tmp.resolve("users")));
+    }
+
+    @Test
+    void anUnreadableUsersFolderFallsBackToTheHomeFolder() throws IOException {
+        Path users = Files.createDirectories(tmp.resolve("users"));
+        assumeTrue(users.getFileSystem().supportedFileAttributeViews().contains("posix"));
+        assumeFalse("root".equals(System.getProperty("user.name")));
+        savesUnder(users.resolve("alex"));
+        Files.setPosixFilePermissions(users, PosixFilePermissions.fromString("-wx------"));
+        try {
+            assertEquals(tmp.resolve("home").resolve("Saved Games").resolve(GAME),
+                    AppSettings.detectSavesDir(null, tmp.resolve("home").toString(), users));
+        } finally {
+            Files.setPosixFilePermissions(users, PosixFilePermissions.fromString("rwx------"));
+        }
     }
 }

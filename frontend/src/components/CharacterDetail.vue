@@ -175,7 +175,7 @@ async function restore() {
       <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
     </div>
 
-    <p v-if="character.error" class="error">{{ t('detail.partial', { error: character.error }) }}</p>
+    <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
 
     <div class="files faint">
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
@@ -190,9 +190,8 @@ async function restore() {
       @highlight="highlight = $event"
     />
 
-    <!-- mule : deux colonnes de haut en bas (layout puis liste à gauche, fiche de l'objet à droite) ;
-         autre personnage : layout sur toute la largeur, puis liste et fiche côte à côte -->
-    <div class="body" :class="{ split: mule }">
+    <!-- deux colonnes de haut en bas : layout puis liste à gauche, fiche de l'objet à droite -->
+    <div class="body">
       <div v-if="!loading" class="layout">
         <button
           type="button"
@@ -321,8 +320,7 @@ h2 {
 .files {
   font-size: 12px;
 }
-.error {
-  color: #ffb3ab;
+.partial {
   margin: 0;
 }
 .layout,
@@ -330,31 +328,38 @@ h2 {
   flex: none;
 }
 .body {
+  --preview-width: 360px;
+  --column-gap: 32px;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* à gauche, la largeur du layout (au moins 600 px si la place le permet, et jamais plus que la place) ;
+     la fiche de l'objet juste à côté, de largeur bornée comme l'aperçu de l'onglet Objets */
+  grid-template-columns:
+    minmax(min(600px, 100% - var(--preview-width) - var(--column-gap)), max-content)
+    var(--preview-width);
   grid-template-rows: auto minmax(0, 1fr);
-  column-gap: 14px;
+  justify-content: start;
+  column-gap: var(--column-gap);
 }
 .body > .layout {
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 1;
 }
 .body > .list {
   grid-column: 1;
   grid-row: 2;
 }
+/* la fiche de l'objet commence au niveau du layout */
 .body > .preview {
   grid-column: 2;
-  grid-row: 2;
-}
-/* mule : le layout reste à gauche et la fiche de l'objet commence à son niveau */
-.body.split > .layout {
-  grid-column: 1;
-}
-.body.split > .preview {
   grid-row: 1 / -1;
+}
+/* largeur idéale du layout : chaque panneau à sa largeur maximale (cases de 34 px). Les panneaux ont
+   flex-basis: 0, donc cette largeur ne compte que pour max-content ; sans elle, max-content serait
+   la largeur minimale des panneaux (cases de 18 px) */
+.layout :deep(.panel) {
+  width: 100vw;
 }
 .list {
   min-height: 0;
@@ -432,5 +437,11 @@ h2 {
   align-self: start;
   max-height: 100%;
   overflow: auto;
+}
+@media (max-width: 1200px) {
+  .body {
+    --preview-width: 300px;
+    --column-gap: 20px;
+  }
 }
 </style>

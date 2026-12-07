@@ -1,13 +1,14 @@
 package d2r.savemanager.config;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -122,7 +123,8 @@ public class AppSettings {
         }
         load(configuredDir.isBlank());
         if (this.savesDir == null) {
-            this.savesDir = detectSavesDir();
+            this.savesDir = detectSavesDir(System.getenv("USERPROFILE"), System.getProperty("user.home"),
+                    Path.of("/mnt/c/Users"));
         }
         LOG.info("Dossier des sauvegardes : {}", savesDir);
     }
@@ -180,7 +182,7 @@ public class AppSettings {
         try {
             Files.createDirectories(file.getParent());
             Map<String, Object> map = new LinkedHashMap<>();
-            map.put("savesDir", savesDir == null ? "" : savesDir.toString());
+            map.put("savesDir", savesDir.toString());
             map.put("language", language.name().toLowerCase());
             map.put("itemLanguage", itemLanguage.name().toLowerCase());
             map.put("scanIntervalMinutes", scanIntervalMinutes);
@@ -200,33 +202,44 @@ public class AppSettings {
         }
     }
 
-    /** Cherche le dossier de sauvegarde du jeu (Windows natif ou WSL). */
-    static Path detectSavesDir() {
-        String userProfile = System.getenv("USERPROFILE");
+    /**
+     * Cherche le dossier de sauvegarde du jeu (Windows natif ou WSL) : profil Windows, dossier personnel, puis
+     * utilisateurs Windows vus de WSL ; à défaut, celui du dossier personnel.
+     *
+     * @param userProfile variable USERPROFILE (null hors de Windows)
+     * @param userHome    dossier personnel
+     * @param wslUsers    dossier des utilisateurs Windows sous WSL
+     */
+    static Path detectSavesDir(String userProfile, String userHome, Path wslUsers) {
         if (userProfile != null) {
             Path p = Path.of(userProfile, "Saved Games", GAME_FOLDER);
             if (Files.isDirectory(p)) {
                 return p;
             }
         }
-        Path home = Path.of(System.getProperty("user.home"), "Saved Games", GAME_FOLDER);
+        Path home = Path.of(userHome, "Saved Games", GAME_FOLDER);
         if (Files.isDirectory(home)) {
             return home;
         }
-        Path wslUsers = Path.of("/mnt/c/Users");
-        if (Files.isDirectory(wslUsers)) {
-            try (DirectoryStream<Path> users = Files.newDirectoryStream(wslUsers)) {
-                for (Path user : users) {
-                    Path p = user.resolve("Saved Games").resolve(GAME_FOLDER);
-                    if (Files.isDirectory(p)) {
-                        return p;
-                    }
-                }
-            } catch (IOException | RuntimeException ignored) {
-                // pas de dossier détecté
+        for (Path user : windowsUsers(wslUsers)) {
+            Path p = user.resolve("Saved Games").resolve(GAME_FOLDER);
+            if (Files.isDirectory(p)) {
+                return p;
             }
         }
         return home;
+    }
+
+    /** dossiers des utilisateurs Windows vus de WSL, aucun si le dossier est absent ou illisible */
+    private static List<Path> windowsUsers(Path wslUsers) {
+        if (!Files.isDirectory(wslUsers)) {
+            return List.of();
+        }
+        try (Stream<Path> users = Files.list(wslUsers)) {
+            return users.toList();
+        } catch (IOException | RuntimeException e) {
+            return List.of();
+        }
     }
 
     private static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase().contains("win");
@@ -237,8 +250,12 @@ public class AppSettings {
      * {@code /mnt/f/dossier}, où WSL monte les lecteurs : sinon il ne serait pas absolu pour Java.
      */
     public static Path localPath(String path) {
+        return localPath(path, WINDOWS);
+    }
+
+    static Path localPath(String path, boolean windows) {
         String p = path.trim();
-        if (!WINDOWS) {
+        if (!windows) {
             var m = WINDOWS_DRIVE.matcher(p);
             if (m.matches()) {
                 String rest = m.group(2) == null ? "" : m.group(2).replace('\\', '/');

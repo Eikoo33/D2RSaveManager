@@ -134,9 +134,6 @@ code {
 .invalid {
   border-color: var(--red);
 }
-.error-text {
-  color: var(--red);
-}
 .actions {
   display: flex;
   justify-content: flex-end;

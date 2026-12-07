@@ -14,6 +14,7 @@ import java.nio.file.attribute.FileTime;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,12 +23,19 @@ import d2r.savemanager.backup.BackupRunRepository;
 import d2r.savemanager.backup.BackupService;
 import d2r.savemanager.backup.GitSync;
 import d2r.savemanager.config.AppSettings;
+import d2r.savemanager.gamedata.Language;
 
 /** Copie des sauvegardes : dossier daté, copie des seuls fichiers nouveaux ou modifiés, rien de supprimé. */
 class BackupServiceTest {
 
     @TempDir
     Path tmp;
+
+    /** le constructeur d'AppSettings passe la langue courante en français */
+    @AfterEach
+    void resetLanguage() {
+        Language.setCurrent(Language.EN);
+    }
 
     private AppSettings settings(Path saves) {
         return new AppSettings(saves.toString(), "fr", "en", tmp.resolve("settings.json").toString(), 10,

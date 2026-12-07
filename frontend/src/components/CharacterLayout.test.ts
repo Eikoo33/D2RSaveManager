@@ -1,0 +1,180 @@
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { DescribedItem, ItemRecord, OccupiedCells, Status } from '../api'
+import type { Spot } from '../freeSpace'
+import { store } from '../store'
+import CharacterLayout from './CharacterLayout.vue'
+
+/** objet `id` à l'emplacement `location`, en (x, y) */
+function rec(id: string, location: string, x: number, y = 0): ItemRecord {
+  const item = {
+    name: `Objet ${id}`,
+    code: 'hax',
+    category: 'weap',
+    quality: 'magic',
+    runeword: false,
+    ethereal: false,
+    invWidth: 1,
+    invHeight: 1,
+  } as DescribedItem
+  return { id, x, y, location, item } as ItemRecord
+}
+
+type Props = {
+  items: ItemRecord[]
+  hidden?: OccupiedCells[]
+  selectedId?: string | null
+  hideEquipment?: boolean
+  hasMercenary?: boolean
+  highlight?: Spot[]
+}
+const layout = (props: Props) => mount(CharacterLayout, { props })
+
+const titles = (w: ReturnType<typeof layout>) => w.findAll('.panel-title').map((p) => p.text())
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+})
+
+describe('disposition des objets du personnage', () => {
+  it("montre l'équipement, l'inventaire et le coffre, chacun avec ses objets et sa largeur", () => {
+    const w = layout({
+      items: [
+        rec('e', 'equipped', 1),
+        rec('i1', 'inventory', 2, 1),
+        rec('i2', 'inventory', 0, 0),
+        rec('s', 'stash', 9, 9),
+      ],
+    })
+    expect(titles(w)).toEqual(['Equipment', 'Inventory (2)', 'Personal stash (1)'])
+    const panels = w.findAll('section.panel')
+    expect(panels.map((p) => p.attributes('style'))).toEqual([
+      'flex-grow: 8; min-width: 144px; max-width: 272px;',
+      'flex-grow: 10; min-width: 180px; max-width: 340px;',
+      'flex-grow: 10; min-width: 180px; max-width: 340px;',
+    ])
+    expect(panels[0].get('.grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
+    expect(panels[0].findAll('.slot').map((s) => s.attributes('style'))).toEqual([
+      'grid-column: 1 / span 2; grid-row: 2 / span 4;',
+      'grid-column: 4 / span 2; grid-row: 1 / span 2;',
+      'grid-column: 6 / span 1; grid-row: 2 / span 1;',
+      'grid-column: 4 / span 2; grid-row: 3 / span 3;',
+      'grid-column: 7 / span 2; grid-row: 2 / span 4;',
+      'grid-column: 1 / span 2; grid-row: 6 / span 2;',
+      'grid-column: 3 / span 1; grid-row: 6 / span 1;',
+      'grid-column: 4 / span 2; grid-row: 6 / span 1;',
+      'grid-column: 6 / span 1; grid-row: 6 / span 1;',
+      'grid-column: 7 / span 2; grid-row: 6 / span 2;',
+    ])
+    expect(panels[0].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet e'])
+    expect(panels[1].get('.grid.cells').attributes('style')).toBe('--cols: 10; --rows: 4;')
+    expect(panels[1].findAll('.tile').map((b) => [b.attributes('title'), b.attributes('style')])).toEqual([
+      ['Objet i1', 'grid-column: 3 / span 1; grid-row: 2 / span 1;'],
+      ['Objet i2', 'grid-column: 1 / span 1; grid-row: 1 / span 1;'],
+    ])
+    expect(panels[2].get('.grid.cells').attributes('style')).toBe('--cols: 10; --rows: 10;')
+    expect(panels[2].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet s'])
+    expect(w.find('.swap').exists()).toBe(false)
+    expect(w.find('.hidden-cell').exists()).toBe(false)
+    expect(w.find('.spot').exists()).toBe(false)
+  })
+
+  it('nomme les panneaux en français', () => {
+    store.status = { language: 'fr' } as Status
+    const w = layout({ items: [rec('m', 'mercenary', 1)] })
+    expect(titles(w)).toEqual(['Équipement', 'Mercenaire (1)', 'Inventaire (0)', 'Coffre personnel (0)'])
+  })
+
+  it("masque les poupées d'une mule, même avec un mercenaire", () => {
+    const w = layout({ items: [rec('m', 'mercenary', 1)], hideEquipment: true, hasMercenary: true })
+    expect(titles(w)).toEqual(['Inventory (0)', 'Personal stash (0)'])
+    expect(w.find('.doll').exists()).toBe(false)
+  })
+
+  it('montre la poupée vide du mercenaire quand le personnage en a un', () => {
+    const w = layout({ items: [], hasMercenary: true })
+    expect(titles(w)).toEqual(['Equipment', 'Mercenary (0)', 'Inventory (0)', 'Personal stash (0)'])
+    const merc = w.findAll('section.panel')[1]
+    expect(merc.attributes('style')).toBe('flex-grow: 6; min-width: 108px; max-width: 204px;')
+    expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 6; --rows: 5;')
+    expect(merc.findAll('.slot').map((s) => s.attributes('title'))).toEqual([
+      'Right hand',
+      'Head',
+      'Body armor',
+      'Left hand',
+    ])
+  })
+
+  it("passe à la poupée complète quand un objet du mercenaire est hors de ses quatre emplacements", () => {
+    const w = layout({ items: [rec('a', 'mercenary', 4), rec('b', 'mercenary', 2)] })
+    const merc = w.findAll('section.panel')[1]
+    expect(merc.attributes('style')).toBe('flex-grow: 8; min-width: 144px; max-width: 272px;')
+    expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
+    expect(merc.findAll('.slot')).toHaveLength(10)
+    expect(merc.findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet a', 'Objet b'])
+  })
+
+  it("affiche les jeux d'armes I et II quand une arme secondaire existe, et bascule au clic", async () => {
+    const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)] })
+    const buttons = w.findAll('.swap button')
+    expect(buttons.map((b) => [b.text(), b.attributes('title'), b.classes('on')])).toEqual([
+      ['I', 'Weapon set I', true],
+      ['II', 'Weapon set II', false],
+    ])
+    const doll = () => w.findAll('section.panel')[0]
+    expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet main'])
+    await buttons[1].trigger('click')
+    expect(w.findAll('.swap button').map((b) => b.classes('on'))).toEqual([false, true])
+    expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet swap'])
+    await buttons[0].trigger('click')
+    expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet main'])
+  })
+
+  it("propose aussi les jeux d'armes pour un bouclier secondaire, en français", () => {
+    store.status = { language: 'fr' } as Status
+    const w = layout({ items: [rec('bouclier', 'equipped', 12)] })
+    expect(w.findAll('.swap button').map((b) => b.attributes('title'))).toEqual(["Jeu d'armes I", "Jeu d'armes II"])
+  })
+
+  it('hachure les potions et surligne les emplacements libres de chaque grille', () => {
+    const w = layout({
+      items: [],
+      hidden: [
+        { location: 'inventory', x: 1, y: 2, width: 1, height: 1 },
+        { location: 'stash', x: 3, y: 4, width: 1, height: 1 },
+        { location: 'belt', x: 0, y: 0, width: 1, height: 1 },
+      ],
+      highlight: [
+        { location: 'stash', x: 0, y: 0, w: 2, h: 3 },
+        { location: 'inventory', x: 5, y: 1, w: 1, h: 2 },
+      ],
+    })
+    const [inv, stash] = w.findAll('section.panel').slice(1)
+    expect(inv.findAll('.hidden-cell').map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 2 / span 1; grid-row: 3 / span 1;',
+    ])
+    expect(stash.findAll('.hidden-cell').map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 4 / span 1; grid-row: 5 / span 1;',
+    ])
+    expect(inv.findAll('.spot').map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 6 / span 1; grid-row: 2 / span 2;',
+    ])
+    expect(stash.findAll('.spot').map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 1 / span 2; grid-row: 1 / span 3;',
+    ])
+  })
+
+  it("marque l'objet sélectionné et émet l'objet cliqué, quel que soit son panneau", async () => {
+    const items = [rec('e', 'equipped', 1), rec('m', 'mercenary', 1), rec('i', 'inventory', 0), rec('s', 'stash', 0)]
+    const w = layout({ items, selectedId: 'm' })
+    const tiles = w.findAll('.tile')
+    expect(tiles.map((b) => [b.attributes('title'), b.classes('sel')])).toEqual([
+      ['Objet e', false],
+      ['Objet m', true],
+      ['Objet i', false],
+      ['Objet s', false],
+    ])
+    for (const b of tiles) await b.trigger('click')
+    expect(w.emitted('select')).toEqual([[items[0]], [items[1]], [items[2]], [items[3]]])
+  })
+})

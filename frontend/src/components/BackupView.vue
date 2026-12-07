@@ -84,6 +84,12 @@ const gitRepoLine = computed(() => {
   return `${line} · ${r.upstream ? t('backup.gitUpstream', { upstream: r.upstream }) : t('backup.gitNoUpstream')}`
 })
 const gitUsable = computed(() => !!overview.value?.gitRepo?.repo)
+/** vert si le dépôt est utilisable, rouge si git est introuvable ou en erreur, gris sinon (hors dépôt) */
+const gitRepoClass = computed(() => {
+  const r = overview.value?.gitRepo
+  if (gitUsable.value) return 'ok'
+  return r && (!r.gitFound || r.error) ? 'error-text' : 'faint'
+})
 
 function gitLabel(r: BackupRun): string {
   if (!r.gitStatus) return ''
@@ -293,7 +299,7 @@ function copiedList(names: string | null): string[] {
               <span>{{ t('backup.gitEnabled') }}</span>
             </label>
             <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
-            <small class="git-repo" :class="gitUsable ? 'ok' : 'faint'">{{ gitRepoLine }}</small>
+            <small class="git-repo" :class="gitRepoClass">{{ gitRepoLine }}</small>
             <label class="field" :class="{ off: !git }">
               <span class="label">{{ t('backup.gitMessage') }}</span>
               <span class="msg-line">
@@ -350,7 +356,7 @@ function copiedList(names: string | null): string[] {
                 </span>
                 <span class="result">
                   <template v-if="r.error && !r.copiedFiles && !r.unchangedFiles">
-                    <span class="err">{{ r.error }}</span>
+                    <span class="error-text">{{ r.error }}</span>
                   </template>
                   <template v-else>
                     <span v-if="r.copiedFiles" class="ok">
@@ -372,7 +378,7 @@ function copiedList(names: string | null): string[] {
                     >
                     <span v-else class="muted">{{ t('backup.nothing', { n: formatNumber(r.unchangedFiles) }) }}</span>
                     {{ ' '
-                    }}<span v-if="r.failedFiles" class="err" :title="r.error ?? ''">
+                    }}<span v-if="r.failedFiles" class="error-text" :title="r.error ?? ''">
                       · {{ t('backup.failed', { n: r.failedFiles }) }}
                     </span>
                   </template>
@@ -396,8 +402,8 @@ function copiedList(names: string | null): string[] {
                     <code>{{ f }}</code>
                   </li>
                 </ul>
-                <div v-if="r.error" class="err">{{ r.error }}</div>
-                <div v-if="r.gitMessage" :class="r.gitStatus === 'ERROR' ? 'err' : 'faint'" class="git-msg">
+                <div v-if="r.error" class="error-text">{{ r.error }}</div>
+                <div v-if="r.gitMessage" :class="r.gitStatus === 'ERROR' ? 'error-text' : 'faint'" class="git-msg">
                   {{ r.gitMessage }}
                 </div>
               </div>
@@ -624,9 +630,6 @@ details.plain summary .when-col,
 .ok {
   color: #9fd49a;
 }
-.err {
-  color: #ff9d94;
-}
 .badge.trig {
   justify-self: start;
 }
@@ -668,7 +671,7 @@ details.plain summary .when-col,
   border-color: #35603a;
 }
 .badge.git.error {
-  color: #ff9d94;
+  color: var(--error);
   border-color: #6b2f2a;
 }
 .field.off {

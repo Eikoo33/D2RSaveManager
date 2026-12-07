@@ -136,19 +136,24 @@ public class ArchiveService {
         }
     }
 
+    /** Déplace un fichier ou un dossier ; les tests y simulent un disque qui refuse. */
+    void moveFile(Path from, Path to) throws IOException {
+        Files.move(from, to);
+    }
+
     /** Déplace tous les fichiers ; en cas d'échec, remet en place ceux déjà déplacés. */
-    private static void moveAll(List<Path> files, Path targetDir) {
+    private void moveAll(List<Path> files, Path targetDir) {
         List<Path[]> done = new ArrayList<>();
         try {
             for (Path f : files) {
                 Path dest = targetDir.resolve(f.getFileName());
-                Files.move(f, dest);
+                moveFile(f, dest);
                 done.add(new Path[] {f, dest});
             }
         } catch (IOException e) {
             for (int i = done.size() - 1; i >= 0; i--) {
                 try {
-                    Files.move(done.get(i)[1], done.get(i)[0]);
+                    moveFile(done.get(i)[1], done.get(i)[0]);
                 } catch (IOException rollback) {
                     LOG.error("Annulation impossible pour {} : {}", done.get(i)[1], rollback.getMessage());
                 }
@@ -196,10 +201,10 @@ public class ArchiveService {
         try {
             if (caseOnly) {
                 Path tmp = root.resolve(".rename-" + System.nanoTime());
-                Files.move(dir, tmp);
-                Files.move(tmp, target);
+                moveFile(dir, tmp);
+                moveFile(tmp, target);
             } else {
-                Files.move(dir, target);
+                moveFile(dir, target);
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);

@@ -103,9 +103,9 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   background: rgba(60, 48, 34, 0.9);
 }
 .tile.sel {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--red);
   outline-offset: -1px;
-  background: rgba(80, 62, 38, 0.9);
+  background: rgba(90, 30, 26, 0.9);
 }
 .tile.eth {
   opacity: 0.7;

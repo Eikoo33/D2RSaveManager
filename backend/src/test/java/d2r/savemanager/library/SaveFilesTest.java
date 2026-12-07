@@ -26,6 +26,9 @@ class SaveFilesTest {
         assertEquals("Mules", SaveFiles.baseName(Path.of("/s/Mules")));
         assertEquals("", SaveFiles.extension(Path.of("/s/Mules")));
         assertEquals("a.b", SaveFiles.baseName(Path.of("a.b.c")));
+        // un nom qui commence par un point n'a que l'extension
+        assertEquals("", SaveFiles.baseName(Path.of("/s/.git")));
+        assertEquals("git", SaveFiles.extension(Path.of("/s/.git")));
     }
 
     @Test
@@ -49,6 +52,11 @@ class SaveFilesTest {
         assertFalse(SaveFiles.isArchiveFolder(tmp.resolve(".git")));
         assertFalse(SaveFiles.isArchiveFolder(tmp.resolve("Azula.d2s")));
         assertFalse(SaveFiles.isArchiveFolder(tmp.resolve("Absent")));
+        // un coffre partagé ou un filtre n'est pas un dossier d'archive, même sous forme de dossier
+        Files.createDirectories(tmp.resolve("Coffre.d2i"));
+        Files.createDirectories(tmp.resolve("Filtre.FLTR"));
+        assertFalse(SaveFiles.isArchiveFolder(tmp.resolve("Coffre.d2i")));
+        assertFalse(SaveFiles.isArchiveFolder(tmp.resolve("Filtre.FLTR")));
     }
 
     @Test
@@ -61,6 +69,8 @@ class SaveFilesTest {
         assertThrows(IllegalArgumentException.class, () -> SaveFiles.validateFolderName(null));
         // un nom qui commence comme un nom réservé reste permis
         assertEquals("CONSOLE", SaveFiles.validateFolderName("CONSOLE"));
+        // 80 caractères : la limite est permise
+        assertEquals("x".repeat(80), SaveFiles.validateFolderName("x".repeat(80)));
     }
 
     @Test

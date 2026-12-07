@@ -1,0 +1,64 @@
+# Intégration continue : compile et vérifie le backend et le front à chaque push sur main et à chaque pull request.
+# Les barrières sont celles de doc/testing.md : `mvn -B clean verify` (tests, JaCoCo, PIT, registres quality/)
+# et `npm run test:coverage` (Vitest + registre coverage-ledger.txt), puis `npm run build` (vue-tsc + Vite).
+# Aussi appelé par release.yml avant de construire les installeurs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend (mvn verify)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '27'
+          cache: maven
+      - name: mvn -B clean verify
+        working-directory: backend
+        run: mvn -B clean verify
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/surefire-reports-quality/
+            backend/target/site/jacoco/
+            backend/target/pit-reports/
+          if-no-files-found: ignore
+
+  frontend:
+    name: Front (tests, couverture, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: npm ci
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: npm run test:coverage
+        working-directory: frontend
+        run: npm run test:coverage
+      - name: npm run build
+        working-directory: frontend
+        run: npm run build

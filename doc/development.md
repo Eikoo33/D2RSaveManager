@@ -29,6 +29,17 @@ cd frontend && npm run test:coverage            # + couverture et barrière (cov
 
 Rapports : `backend/target/site/jacoco/index.html`, `backend/target/pit-reports/index.html`, `frontend/coverage/index.html`.
 
+## CI et release (GitHub Actions)
+
+- `.github/workflows/ci.yml` : à chaque push sur `main` et à chaque pull request, deux jobs Ubuntu. Le backend lance `mvn -B clean verify` (Temurin 27) ; en cas d'échec, les rapports surefire, JaCoCo et PIT sont joints au run (`backend-reports`). Le front lance `npm ci`, `npm run test:coverage` puis `npm run build` (Node 22).
+- `.github/workflows/release.yml` : au push d'un tag de version (`0.15`, ou `0.15.1`), ou à la main (*Run workflow*, avec un tag existant) :
+  1. vérifie que le tag correspond à la version de `backend/pom.xml` (tag `X.Y` pour `X.Y.0`), sinon échec ;
+  2. relance la CI complète (`ci.yml` appelé en `workflow_call`) ;
+  3. construit l'archive Linux (`installer/linux/build.sh`, Podman du runner Ubuntu) et le setup Windows (`installer/windows/build.sh` sous Git Bash sur `windows-latest` ; Inno Setup installé par Chocolatey s'il manque) ;
+  4. crée la release GitHub du tag (titre « D2R Save Manager <tag> », notes générées) avec `D2RSaveManager-setup-<version>.exe` et `d2r-save-manager-linux-<version>.tar.gz`, ou remplace ces fichiers si la release existe déjà.
+
+Le workflow lancé à la main vérifie la CI sur `main`, mais construit les installeurs à partir du tag.
+
 ## Lancer
 
 ```bash

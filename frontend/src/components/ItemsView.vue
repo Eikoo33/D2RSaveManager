@@ -537,8 +537,13 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
   padding: 16px;
   text-align: center;
 }
+/* Le panneau prend la hauteur de son contenu, sans dépasser la fenêtre (il défile alors) */
 .preview {
-  border-left: 1px solid var(--border);
+  align-self: start;
+  margin: 12px;
+  max-height: calc(100% - 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 16px;
 }
 .where {

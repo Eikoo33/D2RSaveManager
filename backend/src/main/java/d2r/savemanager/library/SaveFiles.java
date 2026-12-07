@@ -72,8 +72,8 @@ public final class SaveFiles {
         if (n.isEmpty()) {
             throw new IllegalArgumentException(Language.tr("Empty folder name", "Nom de dossier vide"));
         }
-        if (n.length() > 80 || INVALID_FOLDER.matcher(n).find() || n.startsWith(".") || n.endsWith(".")
-                || n.equals("..")) {
+        // un nom qui commence par un point couvre aussi « .. »
+        if (n.length() > 80 || INVALID_FOLDER.matcher(n).find() || n.startsWith(".") || n.endsWith(".")) {
             throw new IllegalArgumentException(Language.tr("Invalid folder name: “" + name + "”",
                     "Nom de dossier invalide : « " + name + " »"));
         }
