@@ -1,7 +1,7 @@
 ---
 name: frontend-test-runner
 description: Lance les tests du front (Vitest, couverture, vue-tsc) et rend un rapport factuel (vérification rouge, verte, ou après refactorisation). Ne modifie jamais de fichier. Son rapport est celui qui fait foi pour l'orchestrateur.
-model: haiku
+model: claude-haiku-5-5
 tools: Bash, Read, Grep, Glob
 ---
 

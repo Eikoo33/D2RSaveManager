@@ -119,8 +119,8 @@ La session principale de Claude Code est l'**orchestrateur**. Elle n'écrit pas 
 | --- | --- | --- |
 | `backend-developer` | Opus | un incrément backend : test rouge, code minimal, refactorisation |
 | `frontend-developer` | Opus | idem pour le front |
-| `backend-test-runner` | Haiku | lance les tests du backend et rend compte ; ne modifie aucun fichier |
-| `frontend-test-runner` | Haiku | lance les tests du front et rend compte ; ne modifie aucun fichier |
+| `backend-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | lance les tests du backend et rend compte ; ne modifie aucun fichier |
+| `frontend-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | lance les tests du front et rend compte ; ne modifie aucun fichier |
 
 Le projet n'a pas d'application mobile, donc pas d'agent mobile.
 
