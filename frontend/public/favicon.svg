@@ -1,1 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1a1410"/><path d="M16 4 L26 9 V17 C26 23 21 27 16 29 C11 27 6 23 6 17 V9 Z" fill="none" stroke="#c7a25a" stroke-width="2.2"/><path d="M16 10 V22 M11 15 H21" stroke="#e0473a" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="62%" r="70%">
+      <stop offset="0" stop-color="#3a1408"/>
+      <stop offset="0.55" stop-color="#1a0d08"/>
+      <stop offset="1" stop-color="#080505"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3d58a"/>
+      <stop offset="0.5" stop-color="#c89a45"/>
+      <stop offset="1" stop-color="#7a5521"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a3420"/>
+      <stop offset="1" stop-color="#2a160d"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffcf4a"/>
+      <stop offset="0.35" stop-color="#ff6a1a"/>
+      <stop offset="0.75" stop-color="#c0160c"/>
+      <stop offset="1" stop-color="#5a0505" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffd0c0"/>
+      <stop offset="0.25" stop-color="#ff3b2a"/>
+      <stop offset="0.7" stop-color="#9c0a08"/>
+      <stop offset="1" stop-color="#3d0202"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff3b1a" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ff3b1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- pierre sombre -->
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#bg)"/>
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="none" stroke="url(#gold)" stroke-width="10"/>
+  <rect x="26" y="26" width="460" height="460" rx="80" fill="none" stroke="#7a5521" stroke-width="2" opacity="0.6"/>
+
+  <!-- flammes de l'enfer derrière le coffre -->
+  <path d="M120 330 C110 260 160 240 150 180 C190 220 200 170 230 120 C240 180 270 170 262 100
+           C310 160 300 200 330 190 C330 160 350 150 360 130 C380 190 410 230 392 330 Z"
+        fill="url(#flame)" opacity="0.95"/>
+
+  <!-- flèche circulaire de sauvegarde -->
+  <g fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round">
+    <path d="M118 210 A150 150 0 0 1 380 168"/>
+    <path d="M394 302 A150 150 0 0 1 132 344"/>
+  </g>
+  <path d="M408 132 L404 200 L344 176 Z" fill="url(#gold)"/>
+  <path d="M104 380 L108 312 L168 336 Z" fill="url(#gold)"/>
+
+  <!-- coffre -->
+  <g>
+    <path d="M150 262 C150 214 362 214 362 262 Z" fill="url(#wood)" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="150" y="262" width="212" height="118" rx="8" fill="url(#wood)" stroke="url(#gold)" stroke-width="8"/>
+    <!-- ferrures -->
+    <rect x="180" y="226" width="18" height="154" fill="url(#gold)"/>
+    <rect x="314" y="226" width="18" height="154" fill="url(#gold)"/>
+    <rect x="150" y="256" width="212" height="12" fill="url(#gold)"/>
+    <!-- serrure -->
+    <path d="M226 262 H286 V318 L256 340 L226 318 Z" fill="#1a0d08" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- gemme rouge incandescente -->
+  <circle cx="256" cy="292" r="54" fill="url(#glow)"/>
+  <path d="M256 266 L276 284 L268 312 L244 312 L236 284 Z" fill="url(#gem)" stroke="#ffb08a" stroke-width="2"/>
+  <path d="M256 266 L262 286 L250 286 Z" fill="#fff" opacity="0.55"/>
+</svg>

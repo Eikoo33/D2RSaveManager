@@ -85,10 +85,7 @@ onUnmounted(() => clearTimeout(poll))
   <div class="app">
     <header class="top">
       <div class="brand">
-        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-          <path d="M16 3 L27 8.5 V17 C27 23.5 21.5 27.5 16 29.5 C10.5 27.5 5 23.5 5 17 V8.5 Z" fill="none" stroke="#d4ad62" stroke-width="2" />
-          <path d="M16 10 V22 M11 15 H21" stroke="#d9534a" stroke-width="2.4" stroke-linecap="round" />
-        </svg>
+        <img class="logo" src="/favicon.svg" alt="" aria-hidden="true" />
         <h1>D2R Save Manager</h1>
       </div>
       <nav class="tabs" role="tablist">
@@ -158,6 +155,11 @@ onUnmounted(() => clearTimeout(poll))
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.brand .logo {
+  width: 32px;
+  height: 32px;
+  display: block;
 }
 .brand h1 {
   font-size: 19px;
