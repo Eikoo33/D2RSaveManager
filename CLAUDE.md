@@ -59,7 +59,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 
   Si rien n'est à mettre à jour, vérifie-le quand même. Dans le compte rendu, indique les documents modifiés.
 - **Messages de commit** : en-tête de type suivi de « : » (`feat:`, `fix:`, `update:`, `add:`, `docs:`, `ci:`, `test:`, `refactor:`, `release:`) puis la description ; dans le corps, une puce par élément du commit (interface, corrections, CI / installeurs, tests, documents modifiés).
-- **Ne commite et ne pousse que sur demande.** Le push passe par SSH : `git push git@github.com:Eikoo33/D2RSaveManager.git main <tag>`, car l'HTTPS n'a pas d'identifiants. Les versions sont taguées `0.1`, `0.2`, `0.3`… (les anciens tags `1.x` ont été renommés en `0.x`, `1.0` supprimé) et le titre du README porte la version.
+- **Ne commite et ne pousse que sur demande.** Un commit commence toujours par le contrôle de `README.md`, `doc/`, `llm.md` et `CLAUDE.md`, avec leur mise à jour si besoin. Il ne contient ensuite que les tâches terminées (vert final confirmé par le runner) ; le travail en cours en reste exclu. Le push passe par SSH : `git push git@github.com:Eikoo33/D2RSaveManager.git main <tag>`, car l'HTTPS n'a pas d'identifiants. Les versions sont taguées `0.1`, `0.2`, `0.3`… (les anciens tags `1.x` ont été renommés en `0.x`, `1.0` supprimé) et le titre du README porte la version.
 
 ## Architecture (repères)
 
