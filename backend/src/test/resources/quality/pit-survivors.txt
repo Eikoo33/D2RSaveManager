@@ -1,0 +1,144 @@
+# Mutants PIT survivants ou non couverts (code qui écrit sur le disque). Ensemble exact (multi-ensemble),
+# vérifié par PitSurvivorLedgerTest. Format : Classe#méthode | mutateur | description | justification.
+# « DETTE » = inventaire du 2026-12-07, à résorber en écrivant le test qui tue le mutant. Un nouveau
+# survivant n'entre ici qu'avec une justification qu'un relecteur peut contester (ex. mutant équivalent).
+
+d2r.savemanager.backup.BackupRun#finish | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#finish | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getCopiedBytes | PrimitiveReturnsMutator | replaced long return with 0 for d2r/savemanager/backup/BackupRun::getCopiedBytes | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getDurationMs | PrimitiveReturnsMutator | replaced long return with 0 for d2r/savemanager/backup/BackupRun::getDurationMs | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getFailedFiles | PrimitiveReturnsMutator | replaced int return with 0 for d2r/savemanager/backup/BackupRun::getFailedFiles | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getGitCommit | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/backup/BackupRun::getGitCommit | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getGitMessage | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/backup/BackupRun::getGitMessage | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getGitStatus | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/backup/BackupRun::getGitStatus | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getId | EmptyObjectReturnValsMutator | replaced Long return value with 0L for d2r/savemanager/backup/BackupRun::getId | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupRun#getSourceDir | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/backup/BackupRun::getSourceDir | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getStartedAt | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupRun::getStartedAt | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupRun#getTargetDir | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/backup/BackupRun::getTargetDir | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#getTriggerType | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/backup/BackupRun::getTriggerType | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#git | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#git | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupRun#git | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#<init> | VoidMethodCallMutator | removed call to org/springframework/scheduling/concurrent/ThreadPoolTaskScheduler::initialize | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#<init> | VoidMethodCallMutator | removed call to org/springframework/scheduling/concurrent/ThreadPoolTaskScheduler::setPoolSize | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#<init> | VoidMethodCallMutator | removed call to org/springframework/scheduling/concurrent/ThreadPoolTaskScheduler::setThreadNamePrefix | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#computeNextDaily | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::run | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::run | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#gameCheck | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::run | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#lambda$rescheduleDaily$0 | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::computeNextDaily | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#lambda$rescheduleDaily$0 | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::run | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#lambda$start$0 | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::run | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#nextDailyAt | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupScheduler::nextDailyAt | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#nextGameAt | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#nextGameAt | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#nextGameAt | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#nextGameAt | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#nextGameAt | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#nextGameAt | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupScheduler::nextGameAt | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#rescheduleDaily | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#rescheduleDaily | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#rescheduleDaily | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#rescheduleDaily | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::computeNextDaily | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#run | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#start | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#start | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#start | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupScheduler::rescheduleDaily | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#start | VoidMethodCallMutator | removed call to org/springframework/scheduling/concurrent/ThreadPoolTaskScheduler::execute | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupScheduler#stop | VoidMethodCallMutator | removed call to org/springframework/scheduling/concurrent/ThreadPoolTaskScheduler::shutdown | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#history | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupService::history | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#isRunning | BooleanFalseReturnValsMutator | replaced boolean return with false for d2r/savemanager/backup/BackupService::isRunning | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#isRunning | BooleanTrueReturnValsMutator | replaced boolean return with true for d2r/savemanager/backup/BackupService::isRunning | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#last | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupService::last | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#lastRunAt | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupService::lastRunAt | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#run | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#run | MathMutator | Replaced long division with multiplication | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService#run | MathMutator | Replaced long subtraction with addition | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#run | MathMutator | Replaced long subtraction with addition | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService#run | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#run | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#run | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#run | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService#run | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService#run | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService#run | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupRun::git | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService$Copy#fail | MathMutator | Replaced integer addition with subtraction | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService$Copy#fail | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService$Copy#fail | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService$Copy#visitFile | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService$Copy#visitFile | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService$Copy#visitFile | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService$Copy#visitFile | MathMutator | Replaced long addition with subtraction | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.BackupService$Copy#visitFile | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupService$Copy::visitFile | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService$Copy#visitFile | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupService$Copy::fail | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService$Copy#visitFileFailed | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/BackupService$Copy::visitFileFailed | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.BackupService$Copy#visitFileFailed | VoidMethodCallMutator | removed call to d2r/savemanager/backup/BackupService$Copy::fail | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#commitAndPush | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.GitSync#commitAndPush | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.GitSync#commitAndPush | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::commitAndPush | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#commitAndPush | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::commitAndPush | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#commitAndPush | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::commitAndPush | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#commitAndPush | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::commitAndPush | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#commitAndPush | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::commitAndPush | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#commitAndPush | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::commitAndPush | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detect | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::detect | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detect | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::detect | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detect | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::detect | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detectCached | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detectCached | MathMutator | Replaced long subtraction with addition | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detectCached | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detectCached | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detectCached | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detectCached | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::detectCached | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#detectCached | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::detectCached | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#fail | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#fail | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::fail | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#git | NullReturnValsMutator | replaced return value with null for d2r/savemanager/backup/GitSync::git | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#git | VoidMethodCallMutator | removed call to java/io/OutputStream::close | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.backup.GitSync#git | VoidMethodCallMutator | removed call to java/lang/Thread::interrupt | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync#git | VoidMethodCallMutator | removed call to java/util/stream/Stream::forEach | DETTE : code jamais exécuté par les tests
+d2r.savemanager.backup.GitSync$Repo#hasRepo | BooleanTrueReturnValsMutator | replaced boolean return with true for d2r/savemanager/backup/GitSync$Repo::hasRepo | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#<init> | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#detectSavesDir | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : code jamais exécuté par les tests
+d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : code jamais exécuté par les tests
+d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : code jamais exécuté par les tests
+d2r.savemanager.config.AppSettings#detectSavesDir | NullReturnValsMutator | replaced return value with null for d2r/savemanager/config/AppSettings::detectSavesDir | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#isValidGitMessage | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#isValidGitMessage | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#load | VoidMethodCallMutator | removed call to d2r/savemanager/gamedata/Language::setCurrent | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#update | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#update | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#update | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.config.AppSettings#updateBackup | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#createFolder | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#deleteFolder | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#label | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/library/ArchiveService::label | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#label | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#label | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#lambda$checkNoActiveHomonym$0 | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#lambda$move$0 | BooleanTrueReturnValsMutator | replaced boolean return with true for d2r/savemanager/library/ArchiveService::lambda$move$0 | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#lambda$move$1 | EmptyObjectReturnValsMutator | replaced return value with "" for d2r/savemanager/library/ArchiveService::lambda$move$1 | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#move | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#move | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#moveAll | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : code jamais exécuté par les tests
+d2r.savemanager.library.ArchiveService#moveAll | MathMutator | Replaced integer subtraction with addition | DETTE : code jamais exécuté par les tests
+d2r.savemanager.library.ArchiveService#moveAll | NegateConditionalsMutator | negated conditional | DETTE : code jamais exécuté par les tests
+d2r.savemanager.library.ArchiveService#renameFolder | NegateConditionalsMutator | negated conditional | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.ArchiveService#renameFolder | VoidMethodCallMutator | removed call to d2r/savemanager/library/SaveLibrary::invalidate | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.SaveFiles#baseName | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.SaveFiles#extension | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation
+d2r.savemanager.library.SaveFiles#validateFolderName | ConditionalsBoundaryMutator | changed conditional boundary | DETTE : exécuté mais aucun test ne remarque la mutation

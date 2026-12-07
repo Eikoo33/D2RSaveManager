@@ -1,0 +1,9 @@
+Stat	*ID	Save Bits	Save Add	Save Param Bits
+strength	0	8	32	
+item_maxdamage_percent	17	9	0	
+item_mindamage_percent	18	9	5	
+armorclass	31	11	10	
+durability	72	9	3	
+maxdurability	73	8	2	
+item_numsockets	194	4	0	
+questitemdifficulty	356	2	1	

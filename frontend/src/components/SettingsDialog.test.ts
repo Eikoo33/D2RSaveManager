@@ -1,0 +1,146 @@
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, type Settings, type Status } from '../api'
+import { store } from '../store'
+import SettingsDialog from './SettingsDialog.vue'
+
+const SETTINGS: Settings = {
+  savesDir: '/mnt/c/Users/moi/Saved Games/Diablo II Resurrected',
+  language: 'fr',
+  itemLanguage: 'en',
+  scanIntervalMinutes: 5,
+  muleRegex: '^Mule',
+  liveScanSeconds: 0,
+}
+
+/** dialogue ouvert, réglages lus */
+async function open() {
+  const w = mount(SettingsDialog, { attachTo: document.body })
+  await flushPromises()
+  return w
+}
+
+const value = (w: Awaited<ReturnType<typeof open>>, selector: string) =>
+  (w.get(selector).element as HTMLInputElement | HTMLSelectElement).value
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  store.status = { language: 'en', itemLanguage: 'fr' } as Status
+  store.toasts.splice(0)
+  store.revision = 0
+  vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
+  vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr', itemLanguage: 'en' } as Status)
+})
+
+describe('réglages', () => {
+  it("affiche les libellés et l'aide dans la langue de l'interface", async () => {
+    const w = await open()
+    expect(w.get('h3').text()).toBe('Settings')
+    expect(w.findAll('label > span').map((s) => s.text())).toEqual([
+      'Saves folder',
+      'Interface language',
+      'Item language',
+      'Mule pattern',
+    ])
+    expect(w.findAll('code').map((c) => c.text())).toEqual([
+      'C:\\Users\\<you>\\Saved Games\\Diablo II Resurrected',
+      '/mnt/c/Users/<you>/Saved Games/Diablo II Resurrected',
+    ])
+    expect(w.text()).toContain('Scan settings are in the “Scans” tab, backup settings in the “Backups” tab.')
+    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
+  })
+
+  it('les affiche en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    expect(w.get('h3').text()).toBe('Réglages')
+    expect(w.findAll('code')[0].text()).toBe('C:\\Users\\<vous>\\Saved Games\\Diablo II Resurrected')
+    expect(w.text()).toContain('Motif des mules')
+  })
+
+  it('remplit le formulaire avec les réglages du backend', async () => {
+    const w = await open()
+    expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
+    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en'])
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Mule')
+    expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it("part de la langue courante et du motif par défaut tant que les réglages n'ont pas été lus", () => {
+    vi.spyOn(api, 'settings').mockReturnValue(new Promise(() => {}))
+    const w = mount(SettingsDialog)
+    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['en', 'fr'])
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^(Mule|Toto)')
+  })
+
+  it("affiche l'erreur si les réglages ne peuvent pas être lus", async () => {
+    vi.spyOn(api, 'settings').mockRejectedValue(new Error('Backend injoignable'))
+    await open()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Backend injoignable']])
+  })
+
+  it("signale un motif de mules invalide et refuse de l'enregistrer", async () => {
+    const save = vi.spyOn(api, 'saveSettings')
+    const w = await open()
+    const input = w.get('input[placeholder="^(Mule|Toto)"]')
+    await input.setValue('^(Mule')
+    expect(input.classes()).toContain('invalid')
+    const error = w.get('.error-text').text()
+    expect(error).toMatch(/^Invalid mule pattern: .*Unterminated group/)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(save).not.toHaveBeenCalled()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', error]])
+    expect(w.emitted('close')).toBeUndefined()
+  })
+
+  it("explique le motif tant qu'il est valide", async () => {
+    const w = await open()
+    expect(w.get('input[placeholder="^(Mule|Toto)"]').classes()).not.toContain('invalid')
+    expect(w.text()).toContain('Regular expression, case-insensitive, matched against the character name')
+  })
+
+  it('enregistre les réglages saisis, motif sans espaces autour, puis recharge et ferme', async () => {
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
+    const w = await open()
+    await w.get('input[type="text"]').setValue('F:\\Saves')
+    const [language, itemLanguage] = w.findAll('select')
+    await language.setValue('en')
+    await itemLanguage.setValue('fr')
+    await w.get('input[placeholder="^(Mule|Toto)"]').setValue('  ^Toto  ')
+    await w.get('form').trigger('submit')
+    expect(w.get('button.primary').attributes('disabled')).toBeDefined()
+    await flushPromises()
+    expect(save).toHaveBeenCalledWith({ savesDir: 'F:\\Saves', language: 'en', itemLanguage: 'fr', muleRegex: '^Toto' })
+    expect(api.status).toHaveBeenCalled()
+    // le message suit la langue que le backend vient de confirmer
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Réglages enregistrés']])
+    expect(store.revision).toBe(1)
+    expect(w.emitted('close')).toHaveLength(1)
+    expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
+  })
+
+  it("affiche l'erreur de l'enregistrement et reste ouvert", async () => {
+    vi.spyOn(api, 'saveSettings').mockRejectedValue(new Error('Dossier introuvable'))
+    const w = await open()
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Dossier introuvable']])
+    expect(store.revision).toBe(0)
+    expect(w.emitted('close')).toBeUndefined()
+    expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
+  })
+
+  it('se ferme sans enregistrer par Annuler, Échap ou un clic sur le fond, pas par un clic dans la boîte', async () => {
+    const save = vi.spyOn(api, 'saveSettings')
+    const w = await open()
+    await w.get('form').trigger('mousedown')
+    expect(w.emitted('close')).toBeUndefined()
+    await w.get('button.ghost').trigger('click')
+    await w.get('input[type="text"]').trigger('keydown', { key: 'Escape' })
+    await w.get('.backdrop').trigger('mousedown')
+    expect(w.emitted('close')).toHaveLength(3)
+    expect(save).not.toHaveBeenCalled()
+  })
+})

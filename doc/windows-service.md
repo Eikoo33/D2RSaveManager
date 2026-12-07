@@ -38,7 +38,7 @@ Règles :
 ## Installation silencieuse
 
 ```
-D2RSaveManager-setup-0.13.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
+D2RSaveManager-setup-0.14.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
 ```
 
 Paramètres, tous facultatifs : `/SAVESDIR=`, `/PORT=`, `/LANGUAGE=en|fr`, `/ITEMLANGUAGE=en|fr`, `/SCANINTERVAL=`, `/LIVESCAN=`, `/MULEREGEX=`, `/DBTYPE=h2|postgresql|mariadb|sqlserver`, `/H2PATH=`, `/DBHOST=`, `/DBPORT=`, `/DBNAME=`, `/DBUSER=`, `/DBPASSWORD=`, `/H2CONSOLE=0|1`. Ils sont lus à la main (`CmdParam`), car la constante `{param:…}` d'Inno ne tolère pas `|` ni `}` dans la valeur. Les paramètres standard d'Inno Setup s'appliquent aussi (`/DIR=`, `/LOG=`…).

@@ -40,13 +40,11 @@ public final class BitReader {
 
     /** Lit jusqu'à 32 bits non signés. */
     public long readBits(int count) {
-        if (count == 0) {
-            return 0;
-        }
         if (count < 0 || count > 32) {
             throw new SaveFormatException("Nombre de bits invalide : " + count);
         }
-        if (pos + count > ((long) data.length << 3)) {
+        // bitsRemaining() vaut 0 au-delà de la fin : lire 0 bit y reste possible et renvoie 0
+        if (count > bitsRemaining()) {
             throw new SaveFormatException("Fin de fichier inattendue (bit " + pos + ")");
         }
         long result = 0;

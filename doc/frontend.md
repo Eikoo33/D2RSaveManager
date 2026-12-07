@@ -2,7 +2,7 @@
 
 [← Index](../llm.md)
 
-Comportements de l'application web (`frontend/src/`). Composants, état global et conventions.
+Comportements de l'application web (`frontend/src/`). Composants, état global et conventions. Les tests du front (Vitest, `src/**/*.test.ts`, barrière de couverture) sont décrits dans [testing.md](testing.md).
 
 - **Onglet Characters** :
   - le menu de gauche liste Active characters (avec les vues Played characters / Mules), Shared stash et les dossiers d'archive. Il se replie, et on y dépose des personnages par glisser-déposer ;
@@ -20,4 +20,4 @@ Comportements de l'application web (`frontend/src/`). Composants, état global e
 - **Onglet Scans** (`ScansView`) : intervalle du scan (min) et scan en continu (s), boutons **Scanner maintenant** et **Enregistrer** (`PUT /api/settings`, champs partiels) ; dernier et prochain scan ; historique de `GET /api/scans` (déclencheur, contenu lu, fichiers réécrits / retirés ou « inchangé », erreurs, durée). Chaque scan se déplie : sauvegardes relues sur disque / reprises du cache, « base entièrement réécrite », dossier lu, puis une ligne par fichier (ajouté, modifié, réécrit, retiré, illisible avec son erreur), d'après `ScanRun.details`.
 - Dans ces deux onglets, l'historique est paginé côté serveur (`HistoryPager` : « 21–40 sur 57 », « « ‹ page 2 / 3 › » », 20 / 50 / 100 par page, taille mémorisée dans `localStorage` : `d2r.backupPageSize`, `d2r.scanPageSize`) ; une nouvelle copie ou un scan manuel ramène à la première page. Les formulaires sont remplis une fois, au chargement ; ensuite seuls l'état et la page courante de l'historique sont rafraîchis, toutes les 5 s tant que l'onglet est affiché (`onActivated` / `onDeactivated`, les onglets sont dans le `KeepAlive`). L'intervalle du scan n'est plus dans ⚙ Settings (`SettingsDialog` renvoie vers l'onglet Scans).
 - **Navigation** : tout nom de propriétaire est un `OwnerLink`. `openOwner(type, id, itemId?)` ouvre la fiche, sélectionne l'objet et déplie son groupe ou son onglet.
-- **i18n** : `t(key, params)` dans la langue de l'interface, `tItem(key, params)` dans la langue des objets (libellés de la fiche d'un objet, `ItemTooltip`) ; chaque clé doit exister en `en` et en `fr`.
+- **i18n** : `t(key, params)` dans la langue de l'interface, `tItem(key, params)` dans la langue des objets (libellés de la fiche d'un objet, `ItemTooltip`) ; chaque clé doit exister en `en` et en `fr`. Pas de règle de pluriel dans `t()` : le singulier a sa propre clé, suffixée `One` (`chars.spaceBadgeOne`, `badge.socketCountOne`, `badge.socketsFilledOne`), choisie par l'appelant quand le nombre vaut 1 ; l'infobulle des châsses (`badge.sockets`, « {total} ({used}) ») assemble ainsi le nombre de châsses et le nombre de châsses remplies, accordés chacun.

@@ -162,12 +162,11 @@ public final class ItemParser {
         }
 
         readStatList(r, item.stats);
-        for (int i = 0; i < 5; i++) {
-            if ((setMask & (1 << i)) != 0) {
-                List<ParsedItem.Stat> bonus = new ArrayList<>();
-                readStatList(r, bonus);
-                item.setBonusStats.add(bonus);
-            }
+        // une liste de bonus par bit à 1 du masque, du bit de poids faible au bit de poids fort
+        for (int m = setMask; m != 0; m &= m - 1) {
+            List<ParsedItem.Stat> bonus = new ArrayList<>();
+            readStatList(r, bonus);
+            item.setBonusStats.add(bonus);
         }
         if (item.has(ParsedItem.RUNEWORD)) {
             readStatList(r, item.runewordStats);
@@ -227,7 +226,8 @@ public final class ItemParser {
                 return;
             }
             StatDef def = data.stat(id);
-            int layer = def.saveParamBits() > 0 ? r.readInt(def.saveParamBits()) : 0;
+            // sans paramètre, readInt(0) renvoie 0 sans avancer (contrat testé dans BitReaderTest)
+            int layer = r.readInt(def.saveParamBits());
             // valeur affichée (sans le décalage interne ValShift)
             int value = (int) r.readBits(def.saveBits()) - def.saveAdd();
             out.add(new ParsedItem.Stat(id, layer, value));
@@ -264,13 +264,14 @@ public final class ItemParser {
         }
     }
 
-    private static int readFormatVersion(BitReader r, int v) {
+    /** Version de format de l'objet : lue pour avancer, sa valeur ne sert pas. */
+    private static void readFormatVersion(BitReader r, int v) {
         if (v > 96) {
-            boolean high = r.readBool();
-            int value = r.readInt(2);
-            return high ? value + 99 : value;
+            r.readBits(1);
+            r.readBits(2);
+        } else {
+            r.readBits(10);
         }
-        return r.readInt(10);
     }
 
     private static String readCode(BitReader r, int v) {

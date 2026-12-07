@@ -1,0 +1,179 @@
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { DescribedItem, Status } from '../api'
+import { itemTypeIcon } from '../itemTypeIcons'
+import { store } from '../store'
+import ItemTooltip from './ItemTooltip.vue'
+
+function item(over: Partial<DescribedItem> = {}): DescribedItem {
+  return {
+    name: 'Bloodletter',
+    baseName: 'Gladius',
+    code: 'hax',
+    category: 'weap',
+    categoryLabel: 'Sword',
+    quality: 'unique',
+    qualityLabel: 'Unique',
+    tier: null,
+    runeword: false,
+    ethereal: false,
+    identified: true,
+    itemLevel: 1,
+    levelReq: null,
+    defense: null,
+    durability: null,
+    maxDurability: null,
+    quantity: null,
+    sockets: 0,
+    properties: [],
+    setBonuses: [],
+    socketed: [],
+    setKey: null,
+    setItemId: null,
+    uniqueId: null,
+    invWidth: 1,
+    invHeight: 3,
+    graphic: null,
+    ...over,
+  }
+}
+
+const rune = (code: string, name: string) => item({ code, name, baseName: name, quality: 'normal', category: 'rune' })
+
+const tip = (it: DescribedItem, compact = false) => mount(ItemTooltip, { props: { item: it, compact } })
+
+/** textes des lignes ordinaires de la fiche */
+const lines = (w: ReturnType<typeof tip>) => w.findAll('.line').map((l) => [l.text(), l.classes()])
+
+beforeEach(() => {
+  // l'interface en français, les objets en anglais : la fiche suit la langue des objets
+  store.status = { language: 'fr', itemLanguage: 'en' } as Status
+})
+
+describe("fiche d'un objet", () => {
+  it("montre l'image réelle à l'échelle de sa taille d'inventaire, 28 px par case, ou 20 px en mode compact", () => {
+    const w = tip(item())
+    const picture = w.get('.picture')
+    expect(picture.classes()).toEqual(['picture', 'q-unique'])
+    expect(picture.attributes('style')).toBe('width: 28px; height: 84px;')
+    expect(picture.attributes('aria-hidden')).toBe('true')
+    expect(picture.get('img').attributes('src')).toMatch(/\/bases\/handaxe\.png$/)
+    expect(w.get('.tooltip').classes()).toEqual(['tooltip'])
+    const compact = tip(item({ invWidth: 2, invHeight: null }), true)
+    expect(compact.get('.tooltip').classes()).toEqual(['tooltip', 'compact'])
+    expect(compact.get('.picture').attributes('style')).toBe('width: 40px; height: 20px;')
+    expect(tip(item({ invWidth: null })).get('.picture').attributes('style')).toBe('width: 28px; height: 84px;')
+  })
+
+  it("dessine le pictogramme de la catégorie sur une case et demie quand l'objet n'a pas d'image", () => {
+    const ring = item({ code: 'zzz', category: 'ring' })
+    const icon = itemTypeIcon('zzz', 'ring')
+    const w = tip(ring)
+    expect(w.get('.picture').attributes('style')).toBe('width: 42px; height: 42px;')
+    expect(w.find('.picture img').exists()).toBe(false)
+    expect(w.findAll('.picture svg path').map((p) => p.attributes('d'))).toEqual(icon.kind === 'svg' ? icon.paths : [])
+    expect(tip(ring, true).get('.picture').attributes('style')).toBe('width: 30px; height: 30px;')
+  })
+
+  it('affiche le nom dans la couleur de la qualité, la base dans la même couleur, et la qualité et le type', () => {
+    const w = tip(item())
+    expect(w.get('.name').text()).toBe('Bloodletter')
+    expect(w.get('.name').classes()).toEqual(['name', 'q-unique'])
+    expect(w.get('.base').text()).toBe('Gladius')
+    expect(w.get('.base').classes()).toEqual(['base', 'q-unique'])
+    expect(w.get('.meta').text()).toBe('Unique · Sword')
+  })
+
+  it("ajoute le rang de la base et le niveau de l'objet, dans la langue des objets", () => {
+    expect(tip(item({ tier: 'exceptional', itemLevel: 85 })).get('.meta').text()).toBe(
+      'Unique · Sword · Exceptional · iLvl 85',
+    )
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(tip(item({ tier: 'elite' })).get('.meta').text()).toBe('Unique · Sword · Élite')
+  })
+
+  it("n'affiche pas la base quand elle porte le nom de l'objet", () => {
+    expect(tip(item({ name: 'Gladius', quality: 'normal' })).find('.base').exists()).toBe(false)
+  })
+
+  it("grise la base d'un objet normal", () => {
+    const w = tip(item({ name: 'Superior Gladius', quality: 'normal' }))
+    expect(w.get('.base').classes()).toEqual(['base', 'q-inferior'])
+  })
+
+  it("montre les runes d'un mot runique dans l'ordre, en image, ou par leur nom sans image", () => {
+    const w = tip(
+      item({
+        name: 'Spirit',
+        quality: 'normal',
+        runeword: true,
+        sockets: 2,
+        socketed: [rune('r07', 'Tal Rune'), rune('zzz', 'Rune inconnue')],
+      }),
+    )
+    expect(w.get('.name').classes()).toEqual(['name', 'q-runeword'])
+    expect(w.get('.base').classes()).toEqual(['base', 'q-inferior'])
+    const runes = w.findAll('.runes .rune')
+    expect(runes.map((r) => r.attributes('title'))).toEqual(['Tal Rune', 'Rune inconnue'])
+    expect(runes[0].get('img').attributes('src')).toMatch(/\/items\/r07\.png$/)
+    expect(runes[0].get('img').attributes('alt')).toBe('Tal Rune')
+    expect(runes[0].find('.rune-text').exists()).toBe(false)
+    expect(runes[1].find('img').exists()).toBe(false)
+    expect(runes[1].get('.rune-text').text()).toBe('Rune inconnue')
+  })
+
+  it("ne montre pas de runes pour un objet serti qui n'est pas un mot runique", () => {
+    expect(tip(item({ sockets: 1, socketed: [rune('r07', 'Tal Rune')] })).find('.runes').exists()).toBe(false)
+  })
+
+  it('liste défense, durabilité, quantité, niveau requis et objet non identifié', () => {
+    const w = tip(item({ defense: 0, durability: 12, maxDurability: 30, quantity: 0, levelReq: 15, identified: false }))
+    expect(lines(w)).toEqual([
+      ['Defense: 0', ['line']],
+      ['Durability: 12 of 30', ['line']],
+      ['Quantity: 0', ['line']],
+      ['Required Level: 15', ['line']],
+      ['Unidentified', ['line', 'warn']],
+    ])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(lines(tip(item({ defense: 120 })))).toEqual([['Défense : 120', ['line']]])
+  })
+
+  it("n'affiche aucune de ces lignes quand elles ne s'appliquent pas", () => {
+    expect(lines(tip(item({ maxDurability: 0, levelReq: 0 })))).toEqual([])
+  })
+
+  it('liste les propriétés, puis les bonus de set', () => {
+    const w = tip(item({ properties: ['+20% Enhanced Damage', '+10 to Life'], setBonuses: ['+50 to Mana (2 Items)'] }))
+    expect(w.findAll('.props > div').map((d) => d.text())).toEqual(['+20% Enhanced Damage', '+10 to Life'])
+    expect(w.get('.set .set-title').text()).toBe('Set bonuses')
+    expect(w.findAll('.set > div:not(.set-title)').map((d) => d.text())).toEqual(['+50 to Mana (2 Items)'])
+    expect(tip(item()).find('.props').exists()).toBe(false)
+    expect(tip(item()).find('.set').exists()).toBe(false)
+  })
+
+  it('indique un objet éthéré, serti, ou les deux', () => {
+    const state = (over: Partial<DescribedItem>) => tip(item(over)).get('.props').text()
+    expect(state({ ethereal: true, sockets: 4 })).toBe('Ethereal (Cannot be Repaired), Socketed (4)')
+    expect(state({ ethereal: true })).toBe('Ethereal (Cannot be Repaired)')
+    expect(state({ sockets: 3 })).toBe('Socketed (3)')
+  })
+
+  it('détaille les objets sertis, avec leur qualité et leurs propriétés quand ils en ont', () => {
+    const jewel = item({
+      name: 'Rainbow Facet',
+      quality: 'unique',
+      properties: ['+5% to Fire Skill Damage', '-5% Enemy Fire Resistance'],
+    })
+    const w = tip(item({ sockets: 2, socketed: [jewel, rune('r07', 'Tal Rune')] }))
+    expect(w.get('.sockets .set-title').text()).toBe('Socketed')
+    const sockets = w.findAll('.socket')
+    expect(sockets.map((s) => s.text())).toEqual([
+      'Rainbow Facet — +5% to Fire Skill Damage, -5% Enemy Fire Resistance',
+      'Tal Rune',
+    ])
+    expect(sockets.map((s) => s.get('span').classes())).toEqual([['q-unique'], ['q-normal']])
+    expect(sockets[1].find('.faint').exists()).toBe(false)
+    expect(tip(item()).find('.sockets').exists()).toBe(false)
+  })
+})

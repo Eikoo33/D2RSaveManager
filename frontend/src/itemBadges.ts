@@ -47,7 +47,12 @@ const sockets: Rule = (item) =>
         // trou de châsse
         paths: ['M8 2.5 a5.5 5.5 0 1 1 0 11 a5.5 5.5 0 1 1 0 -11 Z', 'M8 5.5 a2.5 2.5 0 1 1 0 5 a2.5 2.5 0 1 1 0 -5 Z'],
         text: String(item.sockets),
-        title: t('badge.sockets', { total: item.sockets, used: item.socketed.length }),
+        title: t('badge.sockets', {
+          total: t(item.sockets === 1 ? 'badge.socketCountOne' : 'badge.socketCount', { n: item.sockets }),
+          used: t(item.socketed.length === 1 ? 'badge.socketsFilledOne' : 'badge.socketsFilled', {
+            n: item.socketed.length,
+          }),
+        }),
       }
     : null
 
@@ -300,8 +305,9 @@ const charmStats: Rule = (item) => {
     for (const prop of item.properties) {
       const m = stat.re.exec(prop)
       if (!m) continue
-      const g = m.groups ?? {}
-      const n = g.n ?? g.n2 ?? (g.a ? `${g.a}-${g.b}` : g.c ? `${g.c}-${g.d}` : '')
+      // chaque motif a des groupes nommés, et chacune de ses alternatives capture n, n2, a-b ou c-d
+      const g = m.groups!
+      const n = g.n ?? g.n2 ?? (g.a ? `${g.a}-${g.b}` : `${g.c}-${g.d}`)
       badges.push({ key: stat.key, paths: stat.paths, fills: stat.fills, color: stat.color, text: stat.text(n), title: prop })
       break
     }

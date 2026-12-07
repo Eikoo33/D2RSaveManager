@@ -15,6 +15,7 @@ Ce fichier est l'index de la documentation technique, à lire en premier par un 
 - [Base de données](doc/database.md) : tables, écriture des scans, console H2, autre base JDBC.
 - [Configuration](doc/configuration.md) : variables d'environnement, propriété JVM, `settings.json`.
 - [Développement](doc/development.md) : construire, lancer, tester sans toucher aux vraies sauvegardes.
+- [Stratégie de test](doc/testing.md) : TDD, barrières de couverture (JaCoCo, Vitest) et de mutations (PIT, dont les parseurs), registres de dette, agents orchestrés (développeurs Opus, runners Haiku).
 - [Installation Linux (Podman)](doc/linux-podman.md) : image, service Quadlet (systemd de l'utilisateur), `install.sh` / `uninstall.sh`, options, migration depuis Docker, archive d'installation.
 - [Setup Windows et service](doc/windows-service.md) : setup Inno Setup, service WinSW, Java embarqué (jlink), paramètres du setup, installation silencieuse, construction.
 

@@ -16,7 +16,8 @@ backend/src/main/java/d2r/savemanager/
   library/      SaveLibrary, ParseCache, ScanScheduler, ArchiveService, SaveFiles, GameProcess, Models (DTO)
   persistence/  ScanStore, ScanRun, SaveFileEntity, CharacterEntity, StashEntity, StashTabEntity, ItemEntity, ItemStatEntity, ScanRunRepository
   web/          ApiController, ApiExceptionHandler
-backend/src/test/java/d2r/savemanager/   UnitTests, DescribeDumpTest, RealSavesTest (vraies sauvegardes, lecture seule)
+backend/src/test/java/d2r/savemanager/   tests JUnit par paquet (parser, gamedata, library, config, web), barrières quality/ (voir testing.md)
+backend/src/test/resources/quality/      registres des barrières (coverage-ledger.txt, pit-survivors.txt)
 
 frontend/src/
   api.ts            types TypeScript des DTO + client REST
@@ -31,7 +32,9 @@ frontend/src/
   freeSpace.ts      cases libres et nombre d'objets rangeables par taille (inventaire + coffre personnel)
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
-                    ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost
+                    ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost  *.test.ts         tests Vitest à côté du module testé (freeSpace.test.ts, store.test.ts…)
+frontend/vitest.config.ts        Vitest (happy-dom, couverture V8 de tout src/)
+frontend/scripts/coverage-gate.mjs  barrière de couverture, registre frontend/coverage-ledger.txt (voir testing.md)
 ```
 
 ```

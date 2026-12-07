@@ -1,0 +1,5 @@
+﻿Name	Code	Level		Spawnable	Code
+Ber Rune	r30	63		1	double
+
+Shako	uap 			true
+Court	x	abc

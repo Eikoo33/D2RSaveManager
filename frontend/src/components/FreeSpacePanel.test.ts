@@ -1,0 +1,75 @@
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { DescribedItem, ItemRecord, OccupiedCells, Status } from '../api'
+import { store } from '../store'
+import FreeSpacePanel from './FreeSpacePanel.vue'
+
+/** objet de l'inventaire de w × h cases posé en (x, y) */
+const record = (x: number, y: number, w: number, h: number) =>
+  ({ location: 'inventory', x, y, item: { invWidth: w, invHeight: h } as DescribedItem }) as ItemRecord
+
+/** inventaire : seule la première colonne est libre (4 cases) ; coffre personnel plein (potions) */
+const ITEMS = [record(1, 0, 9, 4)]
+const HIDDEN: OccupiedCells[] = [{ location: 'stash', x: 0, y: 0, width: 10, height: 10 }]
+
+const panel = () => mount(FreeSpacePanel, { props: { items: ITEMS, hidden: HIDDEN } })
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+})
+
+describe("place libre d'une mule", () => {
+  it("compte les cases libres de l'inventaire et du coffre personnel", () => {
+    const first = panel().findAll('.line')[0]
+    expect(first.get('strong').text()).toBe('4 free cells out of 140')
+    expect(first.get('.muted').text()).toBe('Inventory 4 / 40 · Personal stash 0 / 100')
+  })
+
+  it('le dit en français', () => {
+    store.status = { language: 'fr' } as Status
+    const w = panel()
+    expect(w.findAll('.line')[0].text()).toBe('4 cases libres sur 140Inventaire 4 / 40 · Coffre personnel 0 / 100')
+    expect(w.get('.fits .faint').text()).toBe('Place pour :')
+    expect(w.get('.fit').attributes('title')).toBe('4 objets de plus de 1 × 1 cases (chaque taille comptée seule)')
+  })
+
+  it("montre pour chaque taille sa forme case par case et le nombre d'objets qui tiennent encore", () => {
+    const w = panel()
+    expect(w.get('.fits .faint').text()).toBe('Room left for:')
+    const fits = w.findAll('.fit')
+    expect(fits.map((f) => [f.text(), f.classes('none'), f.attributes('tabindex')])).toEqual([
+      ['1×1 4', false, '0'],
+      ['1×2 2', false, '0'],
+      ['1×3 1', false, '0'],
+      ['2×1 0', true, undefined],
+      ['2×2 0', true, undefined],
+      ['2×3 0', true, undefined],
+      ['2×4 0', true, undefined],
+    ])
+    expect(fits[2].attributes('title')).toBe('1 more items of 1 × 3 cells (each size counted on its own)')
+    const shape = fits[5].get('.shape')
+    expect(shape.attributes('style')).toBe('--w: 2; --h: 3;')
+    expect(shape.attributes('aria-hidden')).toBe('true')
+    expect(shape.findAll('.cell')).toHaveLength(6)
+  })
+
+  it("envoie les emplacements d'une taille au survol ou au focus, et les retire en la quittant", async () => {
+    const w = panel()
+    const fit = w.findAll('.fit')[1]
+    const spots = [
+      { location: 'inventory', x: 0, y: 0, w: 1, h: 2 },
+      { location: 'inventory', x: 0, y: 2, w: 1, h: 2 },
+    ]
+    await fit.trigger('mouseenter')
+    await fit.trigger('mouseleave')
+    await fit.trigger('focus')
+    await fit.trigger('blur')
+    expect(w.emitted('highlight')).toEqual([[spots], [[]], [spots], [[]]])
+  })
+
+  it('compte tout comme libre pour une mule vide, sans cases cachées', () => {
+    const w = mount(FreeSpacePanel, { props: { items: [] } })
+    expect(w.get('strong').text()).toBe('140 free cells out of 140')
+    expect(w.findAll('.fit.none')).toHaveLength(0)
+  })
+})

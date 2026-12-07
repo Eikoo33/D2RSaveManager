@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { itemTypeIcon } from './itemTypeIcons'
+
+describe("icône du type d'objet", () => {
+  it("prend l'image réelle quand le projet en a une", () => {
+    const icon = itemTypeIcon('hax', 'weap')
+    expect(icon.kind).toBe('image')
+    expect(icon.kind === 'image' && icon.src.endsWith('/bases/handaxe.png')).toBe(true)
+  })
+
+  it("tient compte de la variante et de l'unique de l'objet", () => {
+    const icon = itemTypeIcon('cm3', 'char', { uniqueId: 400 })
+    expect(icon.kind === 'image' && icon.src.endsWith('/charms/hellfiretorch.png')).toBe(true)
+  })
+
+  it("dessine le pictogramme de la catégorie d'un objet sans image", () => {
+    expect(itemTypeIcon('zzz', 'ring')).toEqual({
+      kind: 'svg',
+      paths: ['M12 9 a5.5 5.5 0 1 1 0 11 a5.5 5.5 0 1 1 0 -11 Z', 'M10 9.4 l2 -4.4 2 4.4'],
+    })
+  })
+
+  it("montre la variante d'image d'un charme plutôt qu'un pictogramme", () => {
+    const icon = itemTypeIcon('cm1', 'char', { graphic: 1 })
+    expect(icon.kind === 'image' && icon.src.endsWith('/charms/smallcharm02.png')).toBe(true)
+  })
+
+  it('prend le parchemin des objets divers pour une catégorie inconnue', () => {
+    expect(itemTypeIcon('zzz', 'inconnue')).toEqual(itemTypeIcon('zzz', 'misc'))
+    expect(itemTypeIcon('zzz', 'misc')).toEqual({
+      kind: 'svg',
+      paths: ['M6 5 h11 a2 2 0 0 1 0 4 h-1 v10 h-10 a2 2 0 0 1 0 -4 h1 Z', 'M9 10 h4', 'M9 13 h4'],
+    })
+  })
+})

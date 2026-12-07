@@ -1,0 +1,68 @@
+# Classes pas encore couvertes à 100 % (lignes et branches). Ensemble exact, vérifié par CoverageLedgerTest.
+# Format : classe | justification. « DETTE » = inventaire du 2026-12-07, à résorber ; une nouvelle classe
+# n'entre ici qu'avec une vraie justification, qu'un relecteur peut contester.
+
+d2r.savemanager.library.Models.ItemGroup | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.SaveLibrary.IndexedItem | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.SaveLibrary.Snapshot | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.Facet | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.SetOwner | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.ItemPage | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.OwnerSource.SourceItem | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.Status | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.ParseCache | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.UniqueInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.ScanResult | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.OwnerSource | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.GameProcess | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.StashInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.SetMember | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.SaveLibrary | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.FolderInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.CharacterInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.ScanScheduler | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.SaveFiles | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.SetInfo | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.SaveLibrary.ItemQuery | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.OccupiedCells | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.ArchiveService | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.ItemRecord | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.library.Models.CharacterDetail | DETTE : à couvrir avec un dossier de sauvegardes temporaire
+d2r.savemanager.persistence.ItemEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.ItemStatEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.ScanStore.Details | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.SaveFileEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.ScanRun | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.StashEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.StashTabEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.Texts | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.ScanStore | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.persistence.CharacterEntity | DETTE : persistance JPA, à couvrir sur une base H2 en mémoire
+d2r.savemanager.gamedata.CodecTables | DETTE : données du jeu, cas limites non testés
+d2r.savemanager.gamedata.StringTable.Entry | DETTE : données du jeu, cas limites non testés
+d2r.savemanager.gamedata.StringTable | DETTE : données du jeu, cas limites non testés
+d2r.savemanager.gamedata.GameData | DETTE : données du jeu, cas limites non testés
+d2r.savemanager.gamedata.TxtTable | DETTE : données du jeu, cas limites non testés
+d2r.savemanager.gamedata.GameData.Lazy | DETTE : données du jeu, cas limites non testés
+d2r.savemanager.describe.DescribedItem | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
+d2r.savemanager.describe.ItemDescriber.SetMemberDef | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
+d2r.savemanager.describe.ItemDescriber.Line | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
+d2r.savemanager.describe.ItemDescriber.StatKey | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
+d2r.savemanager.describe.TextFormat | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
+d2r.savemanager.describe.ItemDescriber | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
+d2r.savemanager.config.GameDataConfig | DETTE : réglages, cas limites non testés
+d2r.savemanager.config.AppSettings | DETTE : réglages, cas limites non testés
+d2r.savemanager.config.AppSettings.Backup | DETTE : réglages, cas limites non testés
+d2r.savemanager.backup.BackupService | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
+d2r.savemanager.backup.BackupService.Copy | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
+d2r.savemanager.backup.BackupScheduler | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
+d2r.savemanager.backup.BackupRun | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
+d2r.savemanager.backup.GitSync | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
+d2r.savemanager.D2rSaveManagerApplication | DETTE : point d'entrée Spring, à couvrir par un test de démarrage
+d2r.savemanager.web.ApiController | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
+d2r.savemanager.web.ApiController.BackupOverview | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
+d2r.savemanager.web.ApiController.MoveBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
+d2r.savemanager.web.ApiController.SettingsBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
+d2r.savemanager.web.ApiController.BackupBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
+d2r.savemanager.web.ApiController.RunPage | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
+d2r.savemanager.web.ApiController.FolderBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services

@@ -1,4 +1,4 @@
-# D2R Save Manager — v0.13
+# D2R Save Manager — v0.14
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -299,7 +299,7 @@ Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `
 | `item` | **tous** les objets lus. `listed` vaut `false` pour ceux que l'API ne liste pas : potions, piles vides de l'onglet matériaux, et objets sertis. Ces derniers ont leur propre ligne, rattachée par `parent_id` / `socket_index`, avec `location = 'socketed'`. Colonnes décrites : propriétaire, emplacement, `posx` / `posy`, code, nom, base, catégorie, qualité, palier, éthéré, sockets, niveau requis, défense, quantité, propriétés (une par ligne), et `json` (description complète). Colonnes brutes : `raw_flags`, `raw_mode`, `raw_body_location`, `raw_store_page`, `rawx` / `rawy`, `raw_compact`, `raw_quality`, `raw_file_index` (unique / pièce de set), `magic_prefix` / `magic_suffix`, `rare_name1` / `rare_name2`, `rare_prefixes` / `rare_suffixes`, `runeword_id`, `personalized_name`, `ear_name` / `ear_level`, `durability` / `max_durability`, `stack_size`, `quest_difficulty`, `filled_sockets`. Les noms et propriétés sont dans la langue des objets. |
 | `item_stat` | stats brutes de chaque objet, sertis compris : `item_id`, `owner_id`, `stat_list` (`item`, `set1`…`set5` pour les bonus de set, `runeword`), `stat_id` et `stat_name` (ItemStatCost.txt), `layer` (paramètre : compétence, classe…), `stat_value` |
 
-Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version des données change : `ScanStore.FORMAT` et la version de l'application (celle du pom, lue dans `META-INF/maven/…/pom.properties` du jar, `dev` sinon), par exemple `1-0.13.0`. Une simple recompilation ou un redémarrage ne réécrit donc que les fichiers modifiés. Si ce qui est écrit en base change sans nouvelle version, incrémente `FORMAT`. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
+Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version des données change : `ScanStore.FORMAT` et la version de l'application (celle du pom, lue dans `META-INF/maven/…/pom.properties` du jar, `dev` sinon), par exemple `1-0.14.0`. Une simple recompilation ou un redémarrage ne réécrit donc que les fichiers modifiés. Si ce qui est écrit en base change sans nouvelle version, incrémente `FORMAT`. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
 
 Consulter la base : lancez avec `D2R_H2_CONSOLE=true ./start.sh`, puis ouvrez http://localhost:5173/h2-console/ (le front relaie la console vers le backend) ou http://localhost:8080/h2-console/. Sous WSL, seule l'adresse du front fonctionne depuis un navigateur Windows : le relais WSL écoute en IPv6 alors que le backend n'écoute que sur `127.0.0.1`. Elle est désactivée par défaut, car elle permet d'exécuter n'importe quelle requête depuis le navigateur. Elle demande l'URL JDBC `jdbc:h2:file:~/.d2r-save-manager/db/d2r` (avec le chemin complet si `~` n'est pas reconnu), l'utilisateur `sa` et un mot de passe vide. Comme H2 en mode fichier n'accepte qu'un processus à la fois, utilisez la console intégrée tant que l'application tourne. L'historique des scans est aussi exposé par `GET /api/scans`.
 
@@ -404,13 +404,39 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 ## Tests
 
 ```bash
-cd backend && ./mvnw test
+cd backend && ./mvnw test                                           # tests unitaires
 D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse toutes les sauvegardes réelles
+```
+
+Le projet suit une stratégie de test stricte, décrite dans [doc/testing.md](doc/testing.md) :
+- développement en TDD (rouge, vert, refactorisation) ;
+- 100 % de couverture des lignes et des branches comme plancher, vérifié par JaCoCo côté backend et par Vitest côté front ;
+- tests de mutation PIT sur le code qui écrit sur le disque et sur les parseurs (avec quelques copies de vraies sauvegardes comme données de test).
+
+Aucune barrière n'a de seuil. Chacune compare son rapport à un registre versionné, ligne à ligne : la dette existante y est inscrite, et ce registre ne peut que rétrécir.
+
+```bash
+cd backend && ./mvnw verify               # tests, couverture, mutations et barrières
+cd frontend && npm run test:coverage      # tests Vitest, couverture et barrière
 ```
 
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 0.14
+
+- **Stratégie de test** ([doc/testing.md](doc/testing.md)).
+  - Développement en TDD (rouge, vert, refactorisation). Le plancher est 100 % de couverture des lignes et des branches, classe par classe pour le backend (JaCoCo), fichier par fichier pour le front (Vitest).
+  - Tests de mutation PIT sur le code qui écrit sur le disque (copie des sauvegardes, archivage, réglages) et sur les parseurs.
+  - Pas de seuil : chaque barrière compare son rapport à un registre versionné, comme un ensemble exact. La dette existante y est inscrite, et le registre ne peut que rétrécir. Tout passe par `mvn verify` et `npm run test:coverage`.
+  - Travail délégué à des agents Claude Code (`.claude/agents/`) : des développeurs backend et front (Opus), et des runners de tests en lecture seule (Haiku), dont le rapport fait foi.
+- **Tests.**
+  - Backend : 161 tests unitaires sans Spring. Ils couvrent les parseurs (avec des copies de vraies sauvegardes en versions 97 à 105, plus des objets construits bit à bit), les données du jeu, l'archivage, le cache d'analyse, les réglages et les erreurs de l'API. Le paquet `parser` est couvert à 100 %, et tous ses mutants sont tués.
+  - Front : Vitest et `@vue/test-utils`, 235 tests ; tous les modules TypeScript et 15 composants sont couverts à 100 %.
+- **Corrections.**
+  - L'infobulle des châsses accorde le singulier : « 1 châsse », « 1 remplie », « 1 socket ».
+  - Code mort supprimé et code des parseurs simplifié, sans changement de comportement.
 
 ### 0.13
 

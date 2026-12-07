@@ -13,12 +13,15 @@
 
     <groupId>d2r</groupId>
     <artifactId>d2r-save-manager</artifactId>
-    <version>0.13.0</version>
+    <version>0.14.0</version>
     <name>D2R Save Manager</name>
     <description>Gestion des sauvegardes Diablo II: Resurrected</description>
 
     <properties>
         <java.version>27</java.version>
+        <jacoco.version>0.8.16</jacoco.version>
+        <pitest.version>1.30.2</pitest.version>
+        <pitest-junit5.version>1.2.3</pitest-junit5.version>
     </properties>
 
     <dependencies>
@@ -70,6 +73,101 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!--
+                Stratégie de test (doc/testing.md) :
+                - mvn test   : tests unitaires rapides (sans les vraies sauvegardes, sans les barrières) ;
+                - mvn verify : en plus, couverture JaCoCo, mutations PIT sur le code qui écrit sur le disque,
+                               puis les barrières (paquet quality) qui comparent les rapports aux registres
+                               src/test/resources/quality/*.txt (ensembles exacts, pas de seuil).
+                Les constructions (package -DskipTests) ne passent par aucune de ces étapes.
+            -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>post-integration-test</phase>
+                        <goals><goal>report</goal></goals>
+                        <configuration>
+                            <formats><format>CSV</format><format>HTML</format></formats>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>${pitest.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>${pitest-junit5.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <!-- code qui crée, déplace, copie ou écrit des fichiers de l'utilisateur, et lecture binaire des sauvegardes -->
+                    <targetClasses>
+                        <param>d2r.savemanager.parser.*</param>
+                        <param>d2r.savemanager.backup.*</param>
+                        <param>d2r.savemanager.library.ArchiveService*</param>
+                        <param>d2r.savemanager.library.SaveFiles*</param>
+                        <param>d2r.savemanager.config.AppSettings*</param>
+                    </targetClasses>
+                    <targetTests>
+                        <param>d2r.savemanager.*</param>
+                    </targetTests>
+                    <excludedTestClasses>
+                        <param>d2r.savemanager.RealSavesTest</param>
+                        <param>d2r.savemanager.DescribeDumpTest</param>
+                        <param>d2r.savemanager.quality.*</param>
+                    </excludedTestClasses>
+                    <!-- pas de seuil : PitSurvivorLedgerTest compare les survivants au registre -->
+                    <outputFormats><format>XML</format><format>HTML</format></outputFormats>
+                    <timestampedReports>false</timestampedReports>
+                    <threads>4</threads>
+                    <!-- l'agent JaCoCo (argLine de surefire) n'a rien à faire dans les mutants -->
+                    <parseSurefireArgLine>false</parseSurefireArgLine>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>mutations</id>
+                        <phase>post-integration-test</phase>
+                        <goals><goal>mutationCoverage</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <!-- vraies sauvegardes : à lancer à part (-Dtest=RealSavesTest), la couverture n'en dépend pas -->
+                        <exclude>**/RealSavesTest.java</exclude>
+                        <exclude>**/DescribeDumpTest.java</exclude>
+                        <!-- barrières : seulement dans verify, après les rapports -->
+                        <exclude>**/quality/*Test.java</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>quality-gates</id>
+                        <phase>verify</phase>
+                        <goals><goal>test</goal></goals>
+                        <configuration>
+                            <includes><include>**/quality/*Test.java</include></includes>
+                            <excludes combine.self="override"/>
+                            <reportsDirectory>${project.build.directory}/surefire-reports-quality</reportsDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -1,0 +1,146 @@
+# Stratégie de test
+
+[← Index](../llm.md)
+
+Comment on teste, ce qui bloque une modification, et qui fait quoi. Les commandes de build sont dans [development.md](development.md).
+
+## Principes
+
+1. **TDD strict** : tout développement suit rouge → vert → refactorisation, par petits incréments. On écrit d'abord un test qui échoue, puis le code minimal qui le fait passer, puis on nettoie. Du code qu'aucun test ne fait exister n'a pas de raison d'être : une branche défensive inatteignable se supprime, elle ne se couvre pas.
+2. **100 % de couverture est un plancher** : lignes **et** branches, classe par classe (backend) et fichier par fichier (front). La couverture dit seulement que chaque ligne a tourné, pas qu'un test aurait remarqué un changement.
+3. **Les mutations posent la seconde question** : sur le code qui écrit sur le disque de l'utilisateur et sur la lecture binaire des sauvegardes, PIT modifie le code (condition inversée, appel supprimé, valeur de retour changée) et vérifie qu'un test échoue. Exemple réel de ce dépôt, à l'inventaire initial : supprimer l'appel `library.invalidate()` d'`ArchiveService.move` ne fait échouer aucun test, alors que la classe est couverte à 82 %. Après un archivage, l'application continuerait d'afficher le personnage à son ancienne place.
+4. **Des ensembles exacts, pas de seuil** : aucune barrière n'a de pourcentage à baisser. Chacune compare un rapport à un registre versionné, ligne à ligne, dans les deux sens. Un nouvel écart fait échouer ; une ligne de registre devenue inutile aussi, pour qu'elle soit retirée. Un « le score a un peu baissé » ne peut donc pas passer inaperçu, et le registre ne peut que rétrécir.
+5. **Déterminisme** : les barrières ne dépendent ni des vraies sauvegardes ni du réseau. Les tests sur vraies sauvegardes (`RealSavesTest`, `DescribeDumpTest`) se lancent à part et ne comptent pas dans la couverture.
+
+## Les barrières
+
+| Côté | Commande | Ce qui doit passer |
+| --- | --- | --- |
+| Backend | `cd backend && mvn -B clean verify` | tests unitaires, puis `CoverageLedgerTest` (JaCoCo), `PitSurvivorLedgerTest` (PIT) et `LedgerTest` |
+| Front | `cd frontend && npm run test:coverage && npx vue-tsc --noEmit` | tests Vitest, `scripts/coverage-gate.mjs`, types |
+
+Une étape n'est terminée que si ces commandes passent. Les constructions (`package -DskipTests`, `start.sh`, installeurs) ne lancent pas ces barrières. `mvn verify` prend une vingtaine de secondes, `npm run test:coverage` quelques secondes.
+
+### Backend : couverture (JaCoCo)
+
+- `jacoco-maven-plugin` instrumente les tests. Le rapport `target/site/jacoco/` (HTML et `jacoco.csv`) est produit dans `post-integration-test`.
+- `quality/CoverageLedgerTest` (exécution surefire `quality-gates`, phase `verify`) lit `jacoco.csv`. Chaque classe, imbriquées comprises, doit avoir 0 ligne et 0 branche manquée, sauf si elle est inscrite dans `src/test/resources/quality/coverage-ledger.txt`.
+- Le test échoue aussi si une classe inscrite est devenue complète (il faut la retirer), si une classe inscrite n'existe plus, ou si une ligne n'a pas de justification.
+
+### Backend : mutations (PIT)
+
+- **Cibles** :
+  - le code qui crée, déplace, copie ou écrit des fichiers de l'utilisateur, soit `d2r.savemanager.backup.*`, `ArchiveService`, `SaveFiles` et `AppSettings` (qui écrit `settings.json`, relu par les installeurs) ;
+  - les parseurs (`d2r.savemanager.parser.*`) : une erreur de lecture binaire fausse silencieusement tout ce qui suit (objets, propriétés, positions).
+  Étendre la liste se décide (voir « Décisions ») ; les mutants des nouvelles cibles sont alors tués par des tests.
+- `pitest-maven` (avec le plugin JUnit 5) s'exécute dans `post-integration-test`, sur 4 fils, et produit `target/pit-reports/` (`mutations.xml`, `index.html`). Aucun `mutationThreshold`.
+- `quality/PitSurvivorLedgerTest` compare les mutants `SURVIVED` et `NO_COVERAGE` à `src/test/resources/quality/pit-survivors.txt`. La comparaison est un multi-ensemble : un même mutant peut apparaître plusieurs fois dans une méthode.
+- La clé d'un mutant est `Classe#méthode | mutateur | description`, sans numéro de ligne, pour qu'une modification ailleurs dans le fichier ne change pas le registre.
+- Un mutant survivant se règle de deux façons :
+  - il est **tué par un nouveau test** (cas normal) ;
+  - il est **inscrit avec une justification qu'un relecteur peut contester**. Par exemple : « mutant équivalent : la borne `>=` / `>` donne le même résultat car la valeur est toujours paire ». « Difficile à tester » n'est pas une justification.
+
+### Front : couverture (Vitest)
+
+- Vitest 5 tourne dans `happy-dom`, avec `@vue/test-utils` pour les composants. La couverture V8 porte sur **tous** les fichiers `src/**/*.{ts,vue}`, même ceux qu'aucun test n'importe.
+- `scripts/coverage-gate.mjs` lit `coverage/coverage-summary.json` et applique la même règle d'ensemble exact avec `frontend/coverage-ledger.txt`.
+- Il n'y a pas encore de test de mutation côté front. Ajouter Stryker est une décision à prendre (voir « Décisions »).
+
+## Les registres
+
+Format commun : une ligne par exception, `clé | justification`. Les lignes vides et `#…` sont ignorées.
+
+| Registre | Clé |
+| --- | --- |
+| `backend/src/test/resources/quality/coverage-ledger.txt` | nom de classe JaCoCo (`d2r.savemanager.library.SaveLibrary.Snapshot`) |
+| `backend/src/test/resources/quality/pit-survivors.txt` | `Classe#méthode \| mutateur \| description` |
+| `frontend/coverage-ledger.txt` | chemin depuis `frontend/` (`src/components/ItemGrid.vue`) |
+
+Les justifications qui commencent par **`DETTE`** forment l'inventaire du 2026-12-07 : le code écrit avant cette stratégie. Elles ne justifient rien, elles comptent ce qu'il reste à faire. Règles :
+
+- on n'ajoute **jamais** de ligne `DETTE` ;
+- une nouvelle ligne demande une vraie justification, et l'accord de l'utilisateur ;
+- toucher une classe ou un fichier inscrit en `DETTE` est l'occasion de la couvrir et de retirer sa ligne. La barrière l'impose dès que la couverture atteint 100 %.
+
+### État de départ (2026-12-07)
+
+| | Couvert | Registre |
+| --- | --- | --- |
+| Backend, lignes / branches | 47 % / 42 % (1 453 / 3 071 lignes) | 74 classes |
+| Backend, mutants PIT | 236 tués sur 375 | 139 lignes (41 survivants, 98 non couverts) |
+| Front, lignes | 4,5 % | 32 fichiers sur 34 (seuls `freeSpace.ts` et `store.ts` sont complets) |
+
+### État courant
+
+| Date | Front | Backend |
+| --- | --- | --- |
+| 2026-12-07 | 36,1 % des lignes, 10 fichiers au registre (`App.vue`, `main.ts` et les 8 grandes vues) : tous les modules TypeScript et 15 composants sont complets | paquet `parser` à 100 % (10 classes retirées du registre), tous ses mutants tués ; les 3 mutants équivalents ont disparu en simplifiant le code (`BitReader.readBits`, `ItemParser.readStatList` et `readComplete`) |
+
+### Ordre de résorption proposé
+
+1. Mutants survivants d'`ArchiveService`, `BackupService`, `GitSync` et `SaveFiles`, là où une erreur perd ou désynchronise des données.
+2. `persistence/` (`ScanStore` et entités) sur H2 en mémoire, puis `ApiController` avec de faux services.
+3. `ItemDescriber` et `SaveLibrary`, avec les sauvegardes de référence de `src/test/resources/saves/` et des objets construits en test.
+4. Front : modules TypeScript (`itemBadges`, `i18n`, `api`, `dialogs`, icônes), puis composants, du plus petit au plus gros.
+
+## Niveaux de test
+
+| Niveau | Où | Rôle |
+| --- | --- | --- |
+| Unitaire backend | `backend/src/test/java/…` (par paquet) | logique pure et services, avec de faux collaborateurs et des fichiers dans un `@TempDir` |
+| Unitaire front | `frontend/src/**/*.test.ts` | modules et composants, API simulée par `vi.spyOn(api, …)` |
+| Barrières | `quality/` (backend), `scripts/coverage-gate.mjs` (front) | couverture et mutations, voir plus haut |
+| Vraies sauvegardes | `RealSavesTest` (`D2R_SAVES_DIR=… mvn test -Dtest=RealSavesTest`) | non-régression de lecture sur un vrai jeu, en lecture seule, hors barrière |
+| Vérification visuelle | page temporaire `zz-shot.html` et Edge headless (voir CLAUDE.md) | rendu d'un changement d'interface, ponctuel |
+
+Conventions des tests backend :
+- JUnit 5 sans Spring ni Mockito. Mockito affiche un avertissement d'auto-attachement d'agent sur les JDK récents ; on écrit donc de petits faux à la main : sous-classe de `GameProcess`, `SaveLibrary` construite avec des dépendances `null` quand seul `invalidate()` sert, `Proxy` pour un dépôt.
+- `Language.current` est global : remets-le à `EN` dans un `@AfterEach` (le constructeur d'`AppSettings` le change).
+- Les données de test vont dans `src/test/resources/testdata/`.
+- Sauvegardes de référence : `src/test/resources/saves/`. Ce sont des copies de vraies sauvegardes de l'utilisateur, versionnées avec son accord :
+  - les fichiers : Lydia, Eikar, Mule-OneHand et TotoI en version 105, MuleItemIII en 99, MuleItemVI en 98, MuleItemV en 97, et le coffre `ModernSharedStashSoftCoreV2.d2i` ;
+  - elles ont été choisies de façon gloutonne : chaque fichier ajoute le plus de lignes et de branches des parseurs non encore couvertes. Ensemble, elles couvrent tout ce que couvrent les 91 sauvegardes réelles ;
+  - les cas qu'aucune vraie sauvegarde n'atteint (erreurs, données tronquées) se testent avec des octets construits en test ou une copie altérée en mémoire. On ne modifie jamais les fichiers de référence.
+- Outils de test des parseurs (`src/test/java/d2r/savemanager/parser/`) :
+  - `BitWriter` (dans `BitReaderTest`) écrit des bits ;
+  - `ItemBits` écrit un objet champ par champ (table Huffman complète, listes « JM ») ;
+  - la classe `D2s` de `D2sParserTest` construit un `.d2s` minimal ;
+  - `Fixtures` charge les sauvegardes de référence (copie neuve à chaque appel) et partage une instance de `GameData` ;
+  - `gamedata/TestCodecTables` construit des `CodecTables` à partir des petites tables de `src/test/resources/testdata/codec/`. Ces tables ont des valeurs que les tables du jeu n'ont pas, comme des Save Add non nuls.
+
+Conventions des tests front : un fichier `<module>.test.ts` à côté du module, `vi.useFakeTimers()` pour les délais. On teste ce que voit ou reçoit l'utilisateur (rendu, événements, appels d'API), pas l'état interne.
+
+## Organisation du travail : orchestrateur et agents
+
+La session principale de Claude Code est l'**orchestrateur**. Elle n'écrit pas elle-même le code des fonctionnalités : elle découpe la demande en incréments, délègue, contrôle, et pose une question à l'utilisateur quand une décision n'est couverte ni par `doc/` ni par la demande.
+
+| Agent (`.claude/agents/`) | Modèle | Rôle |
+| --- | --- | --- |
+| `backend-developer` | Opus | un incrément backend : test rouge, code minimal, refactorisation |
+| `frontend-developer` | Opus | idem pour le front |
+| `backend-test-runner` | Haiku | lance les tests du backend et rend compte ; ne modifie aucun fichier |
+| `frontend-test-runner` | Haiku | lance les tests du front et rend compte ; ne modifie aucun fichier |
+
+Le projet n'a pas d'application mobile, donc pas d'agent mobile.
+
+Pour chaque incrément :
+1. l'orchestrateur décrit au développeur le comportement attendu ;
+2. le développeur écrit le test, et le runner confirme **ROUGE** (échec sur une assertion) ;
+3. le développeur écrit le code minimal, et le runner confirme **VERT** ;
+4. le développeur refactorise, et le runner confirme **BARRIÈRES OK** (`mvn verify` ou `npm run test:coverage` et `vue-tsc`) ;
+5. l'incrément suivant ne commence qu'à ce moment-là.
+
+Le développeur peut lancer les tests lui-même pour itérer vite, mais seul le rapport du runner fait foi. La documentation est mise à jour par l'orchestrateur à la fin de la tâche, comme l'exige CLAUDE.md.
+
+## Décisions
+
+Décisions prises (2026-12-07) :
+- On garde un registre de dette plutôt que de bloquer `verify` jusqu'à 100 % réel ;
+- PIT porte sur le code qui écrit sur le disque et sur les parseurs. Les mutants des parseurs sont tués par des tests sur des copies de vraies sauvegardes, pas inscrits en `DETTE` ;
+- les tests sur vraies sauvegardes sont exclus des barrières.
+
+Décisions ouvertes, à demander à l'utilisateur le moment venu :
+- étendre PIT à `ItemDescriber` ;
+- ajouter Stryker (mutations) au front ;
+- ajouter des tests de bout en bout (navigateur) ;
+- lancer les barrières dans une CI GitHub Actions.

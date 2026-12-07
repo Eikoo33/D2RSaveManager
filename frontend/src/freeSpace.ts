@@ -58,11 +58,9 @@ function occupancy(rects: { x: number; y: number; w: number; h: number }[], cols
 /** emplacements des objets w × h qu'on peut encore poser (rangement glouton depuis le coin en haut à gauche) */
 function placeFits(occ: boolean[][], w: number, h: number): { x: number; y: number }[] {
   const g = occ.map((row) => row.slice())
-  const rows = g.length
-  const cols = g[0]?.length ?? 0
   const spots: { x: number; y: number }[] = []
-  for (let y = 0; y + h <= rows; y++)
-    for (let x = 0; x + w <= cols; x++) {
+  for (let y = 0; y + h <= g.length; y++)
+    for (let x = 0; x + w <= g[y].length; x++) {
       let ok = true
       for (let dy = 0; dy < h && ok; dy++) for (let dx = 0; dx < w && ok; dx++) if (g[y + dy][x + dx]) ok = false
       if (!ok) continue

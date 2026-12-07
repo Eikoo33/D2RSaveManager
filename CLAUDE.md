@@ -14,7 +14,9 @@ D2R Save Manager est un gestionnaire local de sauvegardes de Diablo II: Resurrec
 ```bash
 ./start.sh                                   # backend + front (compile si besoin), http://localhost:5173
 cd backend && mvn -q -B package -DskipTests  # jar : backend/target/d2r-save-manager.jar (ou ./mvnw)
-cd backend && mvn -q -B test                 # tests ; RealSavesTest lit D2R_SAVES_DIR en lecture seule
+cd backend && mvn -q -B test                 # tests unitaires (résultats : target/surefire-reports/)
+cd backend && mvn -B clean verify            # + JaCoCo, PIT et barrières quality/ : ce qui fait foi (doc/testing.md)
+cd frontend && npm run test:coverage         # Vitest + barrière de couverture (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'est la vérification de types)
 installer/windows/build.sh                   # setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 requis)
 installer/linux/build.sh                     # archive Linux (Podman requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
@@ -24,6 +26,11 @@ installer/linux/build.sh                     # archive Linux (Podman requis) : i
 
 ## Règles impératives
 
+- **TDD strict et délégation** (détail : [doc/testing.md](doc/testing.md)) :
+  - tout développement suit rouge → vert → refactorisation, par petits incréments. Le plancher est 100 % de couverture des lignes et des branches, et les barrières de `mvn verify` / `npm run test:coverage` doivent passer. Du code qu'aucun test ne fait exister n'a pas lieu d'être ;
+  - la session principale est l'**orchestrateur** : elle n'écrit pas le code des fonctionnalités. Elle découpe en incréments et délègue le code à `backend-developer` / `frontend-developer` (Opus, `.claude/agents/`), un incrément à la fois. Les vérifications rouge, verte et après refactorisation sont confiées à `backend-test-runner` / `frontend-test-runner` (Haiku, lecture seule) : seul leur rapport permet de passer à l'incrément suivant ;
+  - pose une question à l'utilisateur dès qu'une décision n'est couverte ni par `doc/` ni par la demande ;
+  - registres (`backend/src/test/resources/quality/*.txt`, `frontend/coverage-ledger.txt`) : ensembles exacts, sans seuil. N'y ajoute jamais de ligne `DETTE`. Une nouvelle ligne demande une justification contestable et l'accord de l'utilisateur. Retire une ligne dès qu'elle est résorbée (la barrière l'exige).
 - **Ne jamais modifier les vraies sauvegardes** (`/mnt/c/Users/*/Saved Games/Diablo II Resurrected`). Pour tester, utilise une copie des sauvegardes, une base H2 et un `settings.json` temporaires (et, pour la copie des sauvegardes, un `D2R_BACKUP_DIR` temporaire hors de la copie) :
   ```bash
   D2R_SAVES_DIR=<copie> PORT=18191 D2R_DB_URL=jdbc:h2:file:<tmp>/d2r \
@@ -83,6 +90,11 @@ installer/linux/build.sh                     # archive Linux (Podman requis) : i
 - **Chemins saisis** : passe par `AppSettings.localPath()`, pas `Path.of()` : sous WSL, `F:\…` n'est pas absolu pour Java et doit devenir `/mnt/f/…`.
 - **Git des sauvegardes** (`GitSync`) : la copie de test `saves-copy` contient le `.git` des vraies sauvegardes, dont l'`origin` est le vrai dépôt GitHub de l'utilisateur. **Ne lance jamais de commit / push sur une copie qui a encore ce remote** : clone-la depuis un dépôt nu local (`git clone --bare <copie> <tmp>/remote.git && git clone <tmp>/remote.git <tmp>/saves`) et vérifie `git remote -v`. `GitSyncTest` crée son propre dépôt et son dépôt nu.
 - **Copie des sauvegardes** (`backup/`) : le dossier des copies ne doit jamais être dans le dossier des sauvegardes (le scan y verrait des dossiers d'archive) ; la copie ne supprime rien ; les dossiers cachés (le vrai dossier des sauvegardes contient un `.git`) sont ignorés.
+- **Tests** :
+  - backend : JUnit 5 sans Spring ni Mockito (faux écrits à la main), fichiers dans un `@TempDir`, données dans `src/test/resources/testdata/`. Remets `Language.current` à `EN` dans un `@AfterEach` (le constructeur d'`AppSettings` le change). `RealSavesTest` et `DescribeDumpTest` sont exclus par défaut (`-Dtest=RealSavesTest` pour les lancer) ;
+  - sauvegardes de référence dans `backend/src/test/resources/saves/` (copies de vraies sauvegardes, versionnées avec l'accord de l'utilisateur) : ne les modifie pas, altère une copie en mémoire ;
+  - `-Dtest=…` s'utilise avec `mvn test`, pas `verify` : il filtrerait aussi l'exécution `quality-gates` ;
+  - front : Vitest (`happy-dom`), fichiers `src/**/<module>.test.ts`, API simulée par `vi.spyOn(api, …)`. Les fichiers de test sont aussi vérifiés par `vue-tsc`.
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
 - **Setup Windows** (`installer/windows/`, voir `doc/windows-service.md`) :
   - depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods` : le jlink Linux ne sait plus produire le runtime Windows. `build.sh` lance donc le `jlink.exe` du JDK Windows (complet, dans `installer/.cache/jdk-win-<version>/`, de la version exacte du JDK local), par WSL, avec des chemins `wslpath -w` ;

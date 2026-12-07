@@ -6,7 +6,7 @@ Commandes de build et de test, et procédure de test sans risque pour les vraies
 
 ```bash
 cd backend && ./mvnw -q -B package -DskipTests        # backend/target/d2r-save-manager.jar
-cd backend && ./mvnw test                              # UnitTests, BackupServiceTest, GitSyncTest, DescribeDumpTest, RealSavesTest
+cd backend && ./mvnw verify                            # tests et barrières (voir testing.md)
 D2R_SAVES_DIR=/chemin ./mvnw test -Dtest=RealSavesTest # analyse de vraies sauvegardes (lecture seule)
 cd frontend && npm run build                           # vue-tsc --noEmit puis vite build
 installer/windows/build.sh                             # setup Windows (voir windows-service.md)
@@ -14,6 +14,20 @@ installer/linux/build.sh                               # archive Linux Podman (v
 ```
 
 Référence de validation : 89 personnages et 3 412 objets réels, lus sans erreur.
+
+## Tests
+
+La stratégie (TDD, barrières de couverture et de mutations, registres, agents) est décrite dans [testing.md](testing.md).
+
+```bash
+cd backend && mvn -B test                       # tests unitaires (rapides)
+cd backend && mvn -B clean verify               # + JaCoCo, PIT et barrières (quality/) : ce qui fait foi
+cd backend && mvn -B test -Dtest='X' -Dsurefire.failIfNoSpecifiedTests=false   # une classe (avec test, pas verify)
+cd frontend && npm test                         # tests Vitest
+cd frontend && npm run test:coverage            # + couverture et barrière (coverage-ledger.txt)
+```
+
+Rapports : `backend/target/site/jacoco/index.html`, `backend/target/pit-reports/index.html`, `frontend/coverage/index.html`.
 
 ## Lancer
 

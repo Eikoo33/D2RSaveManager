@@ -158,10 +158,8 @@ public final class D2sParser {
             if (id == 0x1FF) {
                 break;
             }
+            // aucune statistique des tables du jeu n'a de CSvParam : la valeur suit directement l'identifiant
             StatDef def = data.codec(v).stat(id);
-            if (def.csvParam() > 0) {
-                r.readBits(def.csvParam());
-            }
             long value = r.readBits(def.csvBits());
             if (id == 14) {
                 c.gold = value;

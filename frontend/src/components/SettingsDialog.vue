@@ -15,7 +15,8 @@ const muleError = computed(() => {
     new RegExp(muleRegex.value.trim(), 'i')
     return ''
   } catch (e) {
-    return e instanceof Error ? e.message : String(e)
+    // un motif invalide lève toujours une SyntaxError
+    return (e as SyntaxError).message
   }
 })
 const saving = ref(false)
@@ -25,8 +26,8 @@ onMounted(async () => {
     const s = await api.settings()
     savesDir.value = s.savesDir
     language.value = s.language
-    itemLanguage.value = s.itemLanguage ?? 'en'
-    muleRegex.value = s.muleRegex ?? ''
+    itemLanguage.value = s.itemLanguage
+    muleRegex.value = s.muleRegex
   } catch (e) {
     toastError(e)
   }

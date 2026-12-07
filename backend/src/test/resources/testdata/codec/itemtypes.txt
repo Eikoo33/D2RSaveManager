@@ -1,0 +1,9 @@
+ItemType	Code	Equiv1	Equiv2
+Armor	armo		
+Torso	tors	armo	
+Weapon	weap		
+Sword	swor	weap	
+Quest	ques		
+Body Part	body		
+Player Body Part	play		
+Both	bopl	body	play
