@@ -36,7 +36,9 @@ public final class Models {
             long stashGold,
             int itemCount,
             List<String> files,
-            String error) {
+            String error,
+            /** le personnage a un mercenaire (engagé, vivant ou mort) */
+            boolean hasMercenary) {
     }
 
     public record StashInfo(String id, String name, String folder, boolean archived, String file,

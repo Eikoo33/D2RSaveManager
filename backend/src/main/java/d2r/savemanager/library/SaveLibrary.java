@@ -391,7 +391,7 @@ public class SaveLibrary {
         if (!(parsed instanceof ParsedCharacter c)) {
             String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
             CharacterInfo info = new CharacterInfo(id, name, folder, !folder.isEmpty(), -1, "?", 0, false, false,
-                    false, false, 0, "", 0, modified, 0, 0, 0, files, error);
+                    false, false, 0, "", 0, modified, 0, 0, 0, files, error, false);
             characters.add(info);
             addSource("character", id, file, signature, 1, info, null, parsed, List.of(), List.of(), Set.of());
             return;
@@ -426,7 +426,7 @@ public class SaveLibrary {
         addRecords(id, records, byOwner, index);
         CharacterInfo info = new CharacterInfo(id, name, folder, !folder.isEmpty(), c.classId, className, c.level,
                 c.hardcore, c.dead, c.ladder, c.expansion, c.gameVersion, gameVersionLabel(c.gameVersion, lang),
-                c.version, modified, c.gold, c.stashGold, records.size(), files, c.itemError);
+                c.version, modified, c.gold, c.stashGold, records.size(), files, c.itemError, c.hasMercenary);
         characters.add(info);
         addSource("character", id, file, signature, c.level, info, null, c, all, raws, Set.of());
     }

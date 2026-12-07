@@ -26,7 +26,7 @@ frontend/src/
   itemBadges.ts     icônes d'état (éthéré, sockets, compétence d'un charme géant avec l'icône de sa classe, résistances, dégâts max, vie, mana, vitesse de course, dégâts de poison, récupération après un coup et or trouvé des charmes) : liste de règles ; une règle peut donner plusieurs badges
   classIcons.ts     images, teintes, abréviations des classes ; classIndexFromName() reconnaît une classe à son nom (en / fr)
   freeSpace.ts      cases libres et nombre d'objets rangeables par taille (inventaire + coffre personnel)
-  components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, ItemGrid, FreeSpacePanel,
+  components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, DialogHost
 ```

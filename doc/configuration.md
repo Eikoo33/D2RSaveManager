@@ -15,7 +15,7 @@ Variables d'environnement, propriétés JVM et `settings.json`. L'ordre de prior
 | `D2R_DB_URL` | `jdbc:h2:file:~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | `sa` / vide |
 | `D2R_DB_DDL` | `update` |
-| `D2R_H2_CONSOLE` | `false` |
+| `D2R_H2_CONSOLE` | `false` (console sur `/h2-console/`, aussi relayée par le front) |
 | `PORT` | 8080 |
 | `FRONT_PORT` | 5173 |
 | `REBUILD=1` | force la recompilation du backend |

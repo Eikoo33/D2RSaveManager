@@ -61,7 +61,7 @@ Sens de `x` / `y` :
 ```ts
 CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
                   expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
-                  itemCount, files: string[], error? }
+                  itemCount, files: string[], error?, hasMercenary }
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[] }
 OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cases prises par les potions non listées
 StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab }

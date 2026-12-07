@@ -51,18 +51,20 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-// groupes repliés (titre et nombre d'objets seulement) : la ceinture par défaut, choix mémorisé dans le navigateur
-const COLLAPSED_KEY = 'd2r.collapsedGroups'
-function loadCollapsed(): string[] {
+// groupes repliés (titre et nombre d'objets seulement), choix mémorisé dans le navigateur, à part pour les mules :
+// par défaut la ceinture, et aussi l'équipement pour une mule
+const collapsedKey = (isMuleSheet: boolean) => (isMuleSheet ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups')
+function loadCollapsed(isMuleSheet: boolean): string[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? 'null')
+    const saved = JSON.parse(localStorage.getItem(collapsedKey(isMuleSheet)) ?? 'null')
     if (Array.isArray(saved)) return saved.filter((k): k is string => typeof k === 'string')
   } catch {
     // valeur illisible : défaut
   }
-  return ['belt']
+  return isMuleSheet ? ['belt', 'equipped'] : ['belt']
 }
-const collapsed = ref(new Set(loadCollapsed()))
+const collapsed = ref(new Set(loadCollapsed(mule.value)))
+watch(mule, (m) => (collapsed.value = new Set(loadCollapsed(m))))
 /** groupes dépliés pour montrer l'objet demandé, même s'ils sont repliés par défaut (non mémorisé) */
 const forcedOpen = ref(new Set<string>())
 watch(
@@ -80,7 +82,7 @@ function toggleGroup(key: string) {
   const next = new Set(collapsed.value)
   if (!next.delete(key)) next.add(key)
   collapsed.value = next
-  localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]))
+  localStorage.setItem(collapsedKey(mule.value), JSON.stringify([...next]))
 }
 /** pendant une recherche, tous les groupes sont dépliés pour montrer les résultats */
 const isCollapsed = (key: string) =>
@@ -185,6 +187,7 @@ async function restore() {
           :items="items"
           :hidden="hiddenCells"
           :hide-equipment="mule"
+          :has-mercenary="character.hasMercenary"
           :selected-id="selected?.id"
           @select="selected = $event"
         />

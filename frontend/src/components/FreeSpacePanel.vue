@@ -28,7 +28,10 @@ const space = computed(() => freeSpace(props.items, props.hidden))
         :class="{ none: f.n === 0 }"
         :title="t('mule.fitTitle', { n: f.n, w: f.w, h: f.h })"
       >
-        <span class="shape" :style="{ width: `${f.w * 6}px`, height: `${f.h * 6}px` }" />
+        <!-- forme de l'objet, case par case -->
+        <span class="shape" :style="{ '--w': f.w, '--h': f.h }" aria-hidden="true">
+          <span v-for="c in f.w * f.h" :key="c" class="cell" />
+        </span>
         {{ f.w }}×{{ f.h }} <strong>{{ f.n }}</strong>
       </span>
     </div>
@@ -70,8 +73,17 @@ const space = computed(() => freeSpace(props.items, props.hidden))
   opacity: 0.45;
 }
 .shape {
-  display: inline-block;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--w), 5px);
+  grid-template-rows: repeat(var(--h), 5px);
+  gap: 1px;
+  padding: 1px;
   border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.cell {
   border-radius: 1px;
+  background: currentColor;
+  opacity: 0.45;
 }
 </style>

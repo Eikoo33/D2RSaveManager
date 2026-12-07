@@ -63,6 +63,8 @@ export interface CharacterInfo {
   itemCount: number
   files: string[]
   error: string | null
+  /** le personnage a un mercenaire */
+  hasMercenary: boolean
 }
 
 export interface DescribedItem {

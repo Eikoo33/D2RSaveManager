@@ -1,0 +1,121 @@
+<script setup lang="ts">
+import type { ItemRecord } from '../api'
+import { qualityClass } from '../store'
+import { t } from '../i18n'
+import { itemTypeIcon } from '../itemTypeIcons'
+
+/** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
+export interface DollSlot {
+  key: string
+  locations: number[]
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * Poupée d'équipement (personnage ou mercenaire) : chaque objet équipé dans son emplacement, les emplacements
+ * vides restent visibles. {@code items} : objets équipés, {@code x} = numéro d'emplacement.
+ */
+const props = defineProps<{
+  items: ItemRecord[]
+  slots: DollSlot[]
+  cols: number
+  rows: number
+  /** jeu d'armes affiché : 0 principal, 1 secondaire */
+  weaponSet?: number
+  selectedId?: string | null
+}>()
+const emit = defineEmits<{ select: [item: ItemRecord] }>()
+
+function slotItem(slot: DollSlot): ItemRecord | undefined {
+  const loc = slot.locations[Math.min(props.weaponSet ?? 0, slot.locations.length - 1)]
+  return props.items.find((r) => r.x === loc)
+}
+
+const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
+const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category)
+</script>
+
+<template>
+  <div class="grid doll" :style="{ '--cols': cols, '--rows': rows }">
+    <div
+      v-for="slot in slots"
+      :key="slot.key"
+      class="slot"
+      :style="gridArea(slot)"
+      :title="slotItem(slot) ? undefined : t(`layout.slot.${slot.key}` as Parameters<typeof t>[0])"
+    >
+      <button
+        v-if="slotItem(slot)"
+        type="button"
+        class="tile"
+        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, eth: slotItem(slot)!.item.ethereal }]"
+        :title="slotItem(slot)!.item.name"
+        @click="emit('select', slotItem(slot)!)"
+      >
+        <img v-if="icon(slotItem(slot)!).kind === 'image'" :src="(icon(slotItem(slot)!) as { src: string }).src" alt="" />
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+          <path v-for="(d, i) in (icon(slotItem(slot)!) as { paths: string[] }).paths" :key="i" :d="d" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* grille de cases carrées : la hauteur suit la largeur */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  aspect-ratio: var(--cols) / var(--rows);
+  gap: 3px;
+}
+.slot {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(8, 7, 6, 0.6);
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: rgba(30, 25, 19, 0.85);
+  cursor: pointer;
+  overflow: hidden;
+}
+.tile:hover {
+  background: rgba(60, 48, 34, 0.9);
+}
+.tile.sel {
+  outline: 2px solid var(--gold);
+  outline-offset: -1px;
+  background: rgba(80, 62, 38, 0.9);
+}
+.tile.eth {
+  opacity: 0.7;
+}
+.tile img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.tile svg {
+  width: min(80%, 26px);
+  height: min(80%, 26px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+</style>

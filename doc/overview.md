@@ -8,7 +8,7 @@
 |---|---|
 | Backend | Java 21, Spring Boot 4.1 (Web MVC, Jackson 3, Data JPA), H2 2.4 fichier ; Maven + wrapper `mvnw` |
 | Front | Vue 3.5 (Composition API, `<script setup>`), TypeScript, Vite 8 ; une seule dépendance d'exécution : `vue` |
-| Écoute | backend sur `127.0.0.1:8080` uniquement ; front sur `:5173`, avec `/api` relayé par le proxy Vite |
+| Écoute | backend sur `127.0.0.1:8080` uniquement ; front sur `:5173`, avec `/api` et `/h2-console` relayés par le proxy Vite |
 | Données du jeu | tables `.txt` et chaînes `.json` de D2R dans `backend/src/main/resources/gamedata/` |
 | Formats lus | `.d2s` v97 à v105 (D2R 1.0 à Reign of the Warlock), `.d2i` (coffre partagé, onglets normaux et onglet matériaux moderne) |
 | Langue du code | identifiants en anglais ; commentaires, README et messages en français |
