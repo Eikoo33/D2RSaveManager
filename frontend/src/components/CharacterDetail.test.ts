@@ -56,3 +56,30 @@ describe("pastilles d'or de la fiche personnage", () => {
     expect(text).toContain('Or dans le coffre personnel : 49 756')
   })
 })
+
+describe("ligne des pastilles d'or", () => {
+  it("place l'or sous les pastilles d'état d'une mule archivée, dans une ligne à part", async () => {
+    store.status = { language: 'en', muleRegex: '^Mule' } as Status
+    const character = { ...CHARACTER, name: 'MuleA', archived: true, folder: 'old' }
+    const w = mount(CharacterDetail, { props: { character, folders: [] } })
+    await flushPromises()
+    const rows = w.findAll('header .badges')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].classes()).not.toContain('gold')
+    expect(rows[0].text()).toContain('Mule')
+    expect(rows[0].text()).toContain('old')
+    expect(rows[0].text()).not.toContain('Gold')
+    expect(rows[1].classes()).toContain('gold')
+    expect(rows[1].findAll('.badge').map((b) => b.text())).toEqual([
+      'Gold on character: 1,234',
+      'Gold in personal stash: 49,756',
+    ])
+  })
+
+  it("sans pastille d'état, ne rend que la ligne de l'or", async () => {
+    const w = await detail()
+    const rows = w.findAll('header .badges')
+    expect(rows).toHaveLength(1)
+    expect(rows[0].classes()).toContain('gold')
+  })
+})

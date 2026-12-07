@@ -157,12 +157,14 @@ async function restore() {
           {{ t('detail.levelLine', { cls: character.className, n: character.level }) }}
           <span v-if="character.gameVersionLabel"> · {{ character.gameVersionLabel }}</span>
         </div>
-        <div class="badges">
+        <div v-if="mule || character.hardcore || character.ladder || character.archived" class="badges">
           <span v-if="mule" class="badge mule">{{ t('mule.badge') }}</span>
           <span v-if="character.hardcore" class="badge hc">Hardcore</span>
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
           <span v-if="character.ladder" class="badge">Ladder</span>
           <span v-if="character.archived" class="badge archived">{{ t('detail.archived', { folder: character.folder }) }}</span>
+        </div>
+        <div class="badges gold">
           <span class="badge">{{ t('detail.goldCharacter', { gold: formatNumber(character.gold) }) }}</span>
           <span class="badge">{{ t('detail.goldStash', { gold: formatNumber(character.stashGold) }) }}</span>
         </div>
@@ -307,6 +309,10 @@ h2 {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
+}
+/* sous les pastilles d'état, l'écart entre les deux lignes reste celui du gap */
+.badges + .badges.gold {
+  margin-top: 6px;
 }
 .actions {
   display: flex;
