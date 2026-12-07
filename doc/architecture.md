@@ -21,10 +21,11 @@ frontend/src/
   api.ts            types TypeScript des DTO + client REST
   store.ts          état global : status, revision, toasts, navigate/openOwner, muleRegex()/isMule()
   i18n.ts           dictionnaires en/fr typés, t(), formatNumber, formatDate
-  itemIcons.ts      images réelles par code d'objet : runes, gemmes, matériaux (assets/items), charmes selon leur variante
-                    d'image ou leur unique (assets/charms + index.json), objets de base (assets/bases + index.json)
+  itemIcons.ts      images réelles par code d'objet : runes, gemmes, matériaux (assets/items), charmes, anneaux, amulettes et
+                    joyaux selon leur variante d'image ou leur unique (assets/charms, assets/jewelry + index.json), image propre
+                    des uniques et pièces de set (assets/uniques + index.json), objets de base (assets/bases + index.json)
   itemTypeIcons.ts  icône d'un type d'objet : image réelle (itemIcons.ts) ou pictogramme SVG de catégorie
-  itemBadges.ts     icônes d'état (éthéré, sockets, compétence d'un charme géant avec l'icône de sa classe, résistances, dégâts max, vie, mana, vitesse de course, dégâts de poison, récupération après un coup, or trouvé et chances d'objets magiques des charmes) : liste de règles ; une règle peut donner plusieurs badges
+  itemBadges.ts     icônes d'état (éthéré, sockets, compétence d'un charme géant avec l'icône de sa classe, résistances, dégâts min et max, dégâts améliorés, vitesse d'attaque, vitesse de sort, mana par victime, vol de vie et de mana, vie, mana, vitesse de course, dégâts de poison, récupération après un coup, or trouvé et chances d'objets magiques des charmes, joyaux, anneaux et amulettes) : liste de règles ; une règle peut donner plusieurs badges
   classIcons.ts     images, teintes, abréviations des classes ; classIndexFromName() reconnaît une classe à son nom (en / fr)
   freeSpace.ts      cases libres et nombre d'objets rangeables par taille (inventaire + coffre personnel)
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel,

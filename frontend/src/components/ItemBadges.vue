@@ -31,9 +31,11 @@ const badges = computed(() => itemBadges(props.item))
 
 <style scoped>
 .item-badges {
+  /* les icônes passent à la ligne quand elles ne tiennent pas (anneaux et amulettes en ont souvent beaucoup) */
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
   max-width: 100%;
   min-width: 0;
 }

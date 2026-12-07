@@ -14,8 +14,8 @@ const proxy = {
 export default defineConfig({
   plugins: [vue()],
   build: {
-    // images des objets (assets/bases, assets/charms, assets/items) : fichiers séparés, mis en cache, plutôt qu'intégrées au JS
-    assetsInlineLimit: (file: string) => (/[\\/]assets[\\/](bases|charms|items)[\\/]/.test(file) ? false : undefined),
+    // images des objets (assets/bases, assets/charms, assets/items, assets/jewelry, assets/uniques) : fichiers séparés, mis en cache, plutôt qu'intégrées au JS
+    assetsInlineLimit: (file: string) => (/[\\/]assets[\\/](bases|charms|items|jewelry|uniques)[\\/]/.test(file) ? false : undefined),
   },
   server: {
     port: Number(process.env.FRONT_PORT ?? 5173),

@@ -22,7 +22,7 @@ Tous les DTO sont des `record` de `library/Models.java`, sauf `DescribedItem`.
   setKey?: string, setItemId?: number,   // objet de set
   uniqueId?: number,                     // objet unique (uniqueitems.txt)
   invWidth?: number, invHeight?: number, // taille dans l'inventaire, en cases
-  graphic?: number                       // variante d'image lue dans la sauvegarde (0 à 7 ; charmes, anneaux…)
+  graphic?: number                       // variante d'image lue dans la sauvegarde (0 à 7 ; charmes, anneaux, amulettes, joyaux)
 }
 ```
 

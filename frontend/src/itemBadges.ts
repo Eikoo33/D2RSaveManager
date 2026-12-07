@@ -124,12 +124,15 @@ const ALL_RESIST = {
   fills: [ELEMENTS.fire.color, ELEMENTS.cold.color, ELEMENTS.lightning.color, ELEMENTS.poison.color],
 }
 
-/** charmes (petit cm1, grand cm2, géant cm3) */
-const CHARM_CODES = new Set(['cm1', 'cm2', 'cm3'])
+/**
+ * objets dont les statistiques s'affichent en icônes : charmes (petit cm1, grand cm2, géant cm3), joyaux (jew, colossal
+ * cjw), anneaux (rin) et amulettes (amu)
+ */
+const STAT_CODES = new Set(['cm1', 'cm2', 'cm3', 'jew', 'cjw', 'rin', 'amu'])
 
-/** charme : une icône par résistance (feu, froid, foudre, poison, toutes), avec son pourcentage */
+/** charme, joyau, anneau ou amulette : une icône par résistance (feu, froid, foudre, poison, toutes), avec son pourcentage */
 const charmResists: Rule = (item) => {
-  if (!CHARM_CODES.has(item.code)) return null
+  if (!STAT_CODES.has(item.code)) return null
   const badges: ItemBadge[] = []
   for (const prop of item.properties) {
     for (const [kind, re] of RESIST_PATTERNS) {
@@ -151,15 +154,61 @@ const flask = (color: string) => ({
   fills: [color],
 })
 
+/** vol de vie ou de mana : goutte de sa couleur et crocs */
+const leech = (color: string) => ({
+  color,
+  paths: ['M8 1.5 C8 1.5 3.5 6.5 3.5 9.5 a4.5 4.5 0 0 0 9 0 C12.5 6.5 8 1.5 8 1.5 Z', 'M5.8 9 L6.8 11.5 L7.8 9 M8.2 9 L9.2 11.5 L10.2 9'],
+})
+
+/** épée (lame, garde, poignée), base des icônes de dégâts et de vitesse d'attaque */
+const SWORD = ['M13.5 2.5 L7 9 M13.5 2.5 H11 M13.5 2.5 V5', 'M4.5 7.5 L8.5 11.5', 'M6.5 9.5 L2.5 13.5']
+
 /** statistiques des charmes : icône, teinte, motifs en / fr (groupe « n » : la valeur) et format du nombre */
 const CHARM_STATS: { key: string; color: string; paths: string[]; fills?: string[]; re: RegExp; text: (n: string) => string }[] = [
   {
+    key: 'mindmg',
+    color: '#c8d2dc',
+    // épée et flèche vers le bas (minimum)
+    paths: [...SWORD, 'M3 1.5 V6.5 M1.2 4.7 L3 6.5 L4.8 4.7'],
+    re: /^(?:\+(?<n>\d+) to Minimum Damage|\+(?<n2>\d+) aux dégâts min\.?)$/i,
+    text: (n) => `+${n}`,
+  },
+  {
     key: 'maxdmg',
     color: '#e6dcc8',
-    // épée : lame, garde, poignée
-    paths: ['M13.5 2.5 L7 9 M13.5 2.5 H11 M13.5 2.5 V5', 'M4.5 7.5 L8.5 11.5', 'M6.5 9.5 L2.5 13.5'],
+    // épée et flèche vers le haut (maximum)
+    paths: [...SWORD, 'M3 6.5 V1.5 M1.2 3.3 L3 1.5 L4.8 3.3'],
     re: /^(?:\+(?<n>\d+) to Maximum Damage|\+(?<n2>\d+) aux dégâts max\.?)$/i,
     text: (n) => `+${n}`,
+  },
+  {
+    key: 'ed',
+    color: '#ff8a5a',
+    // deux épées croisées
+    paths: [
+      ...SWORD,
+      'M2.5 2.5 L9 9 M2.5 2.5 H5 M2.5 2.5 V5',
+      'M11.5 7.5 L7.5 11.5',
+      'M9.5 9.5 L13.5 13.5',
+    ],
+    re: /^(?:\+(?<n>\d+)% Enhanced Damage|\+(?<n2>\d+)% de dégâts supplémentaires)$/i,
+    text: (n) => `${n}%`,
+  },
+  {
+    key: 'ias',
+    color: '#ffd080',
+    // épée et traits de vitesse
+    paths: [...SWORD, 'M1 2.5 H5 M1 5 H3.5 M1 7.5 H2.5'],
+    re: /^(?:\+(?<n>\d+)% Increased Attack Speed|\+(?<n2>\d+)% à la vitesse d['’]attaque)$/i,
+    text: (n) => `${n}%`,
+  },
+  {
+    key: 'fcr',
+    color: '#c58cff',
+    // baguette et étincelles
+    paths: ['M2.5 13.5 L10 6', 'M12 1.5 V5.5 M10 3.5 H14', 'M13.5 8 h0.01 M8 2 h0.01'],
+    re: /^(?:\+(?<n>\d+)% Faster Cast Rate|Vitesse de sort très rapide\s*:\s*\+(?<n2>\d+)%)$/i,
+    text: (n) => `${n}%`,
   },
   {
     key: 'life',
@@ -173,6 +222,16 @@ const CHARM_STATS: { key: string; color: string; paths: string[]; fills?: string
     re: /^(?:\+(?<n>\d+) to Mana|\+(?<n2>\d+) au Mana)$/i,
     text: (n) => `+${n}`,
   },
+  {
+    key: 'manakill',
+    color: '#5a8cff',
+    // crâne (la victime)
+    paths: ['M3.5 8 a4.5 4.5 0 1 1 9 0 V10.5 H10.5 V13 H5.5 V10.5 H3.5 Z', 'M6.2 7.5 h0.01 M9.8 7.5 h0.01', 'M7 13 V11 M9 13 V11'],
+    re: /^(?:\+(?<n>\d+) to Mana after each Kill|\+(?<n2>\d+) de mana après chaque victime)$/i,
+    text: (n) => `+${n}`,
+  },
+  { key: 'lifeleech', ...leech('#ff5a5a'), re: /^(?:(?<n>\d+)% Life stolen per hit|(?<n2>\d+)% de vie volée à chaque coup)$/i, text: (n) => `${n}%` },
+  { key: 'manaleech', ...leech('#5a8cff'), re: /^(?:(?<n>\d+)% Mana stolen per hit|(?<n2>\d+)% de mana volé à chaque coup)$/i, text: (n) => `${n}%` },
   {
     key: 'frw',
     color: '#c8e6a0',
@@ -231,9 +290,11 @@ const CHARM_STATS: { key: string; color: string; paths: string[]; fills?: string
   },
 ]
 
-/** charme : dégâts max, vie, mana, vitesse de course, poison, récupération après un coup, or, objets magiques, chacun avec son icône et sa valeur */
+/**
+ * charme, joyau, anneau ou amulette : dégâts min et max, dégâts améliorés, vitesse d'attaque, vitesse de sort, vie, mana,
+ * mana par victime, vol de vie et de mana, vitesse de course, poison, récupération après un coup, or, objets magiques, chacun avec son icône et sa valeur */
 const charmStats: Rule = (item) => {
-  if (!CHARM_CODES.has(item.code)) return null
+  if (!STAT_CODES.has(item.code)) return null
   const badges: ItemBadge[] = []
   for (const stat of CHARM_STATS) {
     for (const prop of item.properties) {

@@ -527,9 +527,8 @@ const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
   display: flex;
 }
 .col-props {
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .col-owner {
   min-width: 0;
