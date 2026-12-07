@@ -78,5 +78,21 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan }   // liveScan : scan en continu actif (jeu lancé) ; lastScanTrigger : STARTUP | SCHEDULED | MANUAL | CHANGE | LIVE
+Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds }
+ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, language, itemLanguage, build, fingerprint,
+                  changed, writtenFiles, removedFiles, characterCount, stashCount, itemCount, errorCount,
+                  reparsedFiles, cachedFiles,  // sauvegardes relues sur disque / reprises du cache d'analyse
+                  fullRewrite,                 // toute la base réécrite (dossier, langue ou version changés)
+                  details }                    // une ligne par fichier : STATUT\tidentifiant[\tmessage] ; STATUT : NEW | MODIFIED |
+                                               // REWRITTEN | REMOVED | ERROR (erreurs d'abord) ; tronqué à ~3 900 caractères (« … »)
+BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime, running, gameRunning,
+                  nextDailyAt, nextGameAt,   // ms, 0 = aucune
+                  lastRun }                  // dernière copie (BackupRun) ou null
+RunPage<T>      { items: T[], total, page, size }   // historiques paginés (/api/scans, /api/backup/runs), plus récent d'abord
+BackupRun       { id, startedAt (ISO), durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
+                  unchangedFiles, copiedBytes, failedFiles,
+                  copiedNames,               // chemins relatifs copiés, un par ligne (tronqué à ~4 000 caractères, « … » final), null si aucun
+                  error }                    // erreur bloquante, ou premier échec sur un fichier
+                  // triggerType : STARTUP | GAME_START | GAME | GAME_STOP | DAILY | MANUAL ; targetDir : <dir>/AAAAMMJJ
 Erreur          { code, message }                    // message dans la langue de l'interface
 ```

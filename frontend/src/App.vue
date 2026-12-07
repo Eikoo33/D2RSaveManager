@@ -5,10 +5,15 @@ import { changed, refreshStatus, store, toast, toastError } from './store'
 import { formatDate, formatNumber, lang, t } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
+import BackupView from './components/BackupView.vue'
+import ScansView from './components/ScansView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import DialogHost from './components/DialogHost.vue'
 
-const tab = ref<'characters' | 'items'>((localStorage.getItem('tab') as 'characters' | 'items') ?? 'characters')
+type Tab = 'characters' | 'items' | 'backup' | 'scans'
+const TABS: Tab[] = ['characters', 'items', 'backup', 'scans']
+const savedTab = localStorage.getItem('tab') as Tab | null
+const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
 const showSettings = ref(false)
 const refreshing = ref(false)
 let poll: number | undefined
@@ -28,7 +33,7 @@ const scanTitle = computed(() => {
   return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
 })
 
-function setTab(t: 'characters' | 'items') {
+function setTab(t: Tab) {
   tab.value = t
   localStorage.setItem('tab', t)
 }
@@ -89,6 +94,8 @@ onUnmounted(() => clearTimeout(poll))
       <nav class="tabs" role="tablist">
         <button role="tab" :class="{ on: tab === 'characters' }" @click="setTab('characters')">{{ t('tab.characters') }}</button>
         <button role="tab" :class="{ on: tab === 'items' }" @click="setTab('items')">{{ t('tab.items') }}</button>
+        <button role="tab" :class="{ on: tab === 'backup' }" @click="setTab('backup')">{{ t('tab.backup') }}</button>
+        <button role="tab" :class="{ on: tab === 'scans' }" @click="setTab('scans')">{{ t('tab.scans') }}</button>
       </nav>
       <div class="spacer" />
       <div v-if="store.status" class="stats muted">
@@ -116,7 +123,9 @@ onUnmounted(() => clearTimeout(poll))
     <div class="content">
       <KeepAlive>
         <CharactersView v-if="tab === 'characters'" />
-        <ItemsView v-else />
+        <ItemsView v-else-if="tab === 'items'" />
+        <BackupView v-else-if="tab === 'backup'" />
+        <ScansView v-else />
       </KeepAlive>
     </div>
 

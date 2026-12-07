@@ -5,8 +5,8 @@
 #   ./install.sh --yes [--clé=valeur]  sans question
 #
 # Options : --dir= --saves-dir= --port= --bind= --language=en|fr --item-language=en|fr --scan-interval= --live-scan=
-#           --mule-regex= --db-type=h2|postgresql|mariadb|sqlserver --h2-path= --db-host= --db-port= --db-name=
-#           --db-user= --db-password= --h2-console=0|1
+#           --mule-regex= --backup-dir= --backup=0|1 --timezone= --db-type=h2|postgresql|mariadb|sqlserver --h2-path=
+#           --db-host= --db-port= --db-name= --db-user= --db-password= --h2-console=0|1
 # L'image vient de image.tar.gz (archive d'installation) ou, depuis le dépôt, est construite par docker build.
 set -euo pipefail
 PKG="$(cd "$(dirname "$0")" && pwd)"
@@ -65,6 +65,18 @@ detect_saves() {
 # valeur : option, sinon installation précédente, sinon défaut
 initial() { local k="$1" def="$2"; echo "${OPT[$k]:-${P[$k]:-$def}}"; }
 
+# fuseau horaire de la machine : l'heure de la copie quotidienne est l'heure locale (UTC sinon, dans le conteneur)
+detect_tz() {
+  local tz=""
+  tz="$(timedatectl show -p Timezone --value 2>/dev/null || true)"
+  [ -n "$tz" ] || tz="$(readlink /etc/localtime 2>/dev/null | sed -n 's|.*/zoneinfo/||p')"
+  [ -n "$tz" ] || tz="$(cat /etc/timezone 2>/dev/null || true)"
+  echo "${tz:-UTC}"
+}
+
+# valeur d'un réglage de l'installation précédente (settings.json, une clé par ligne)
+setting() { sed -n "s/^ *\"$1\" *: *\(.*[^,]\),\{0,1\} *$/\1/p" "$DIR/data/settings.json" 2>/dev/null | head -1; }
+
 # question : affiche la valeur proposée, Entrée la garde
 ask() {
   local var="$1" label="$2" def="$3" ans
@@ -95,6 +107,11 @@ ask SCAN "Intervalle entre deux scans, en minutes (0 = désactivé, 1440 au plus
 # le conteneur ne voit pas les processus de l'hôte : le jeu n'est jamais détecté, d'où 0 par défaut
 ask LIVE "Scan en continu pendant le jeu, en secondes (sans effet sous Docker : 0)" "$(initial live-scan 0)"
 ask MULES "Motif des mules (expression régulière, insensible à la casse)" "$(initial mule-regex '^(Mule|Toto)')"
+echo "Copie des sauvegardes (dossiers datés AAAAMMJJ ; réglages des horaires dans l'onglet « Sauvegardes »)"
+ask BACKUP_DIR "Dossier des copies sur cette machine" "$(initial backup-dir "$DIR/backups")"
+PREV_BACKUP="$( [ "$(setting backupEnabled)" = true ] && echo 1 || echo 0 )"
+ask BACKUP "Copie automatique : 1 = activée, 0 = désactivée" "${OPT[backup]:-$PREV_BACKUP}"
+ask TZ_NAME "Fuseau horaire (heure de la copie quotidienne)" "$(initial timezone "$(detect_tz)")"
 echo "Base de données"
 ask DB_TYPE "Type : h2, postgresql, mariadb (aussi MySQL), sqlserver" "$(initial db-type h2)"
 DATA="$DIR/data"
@@ -117,7 +134,11 @@ esac
 # ---------------------------------------------------------------- validation
 in_range "$PORT" 1 65535 || die "Le port doit être un nombre entre 1 et 65535."
 in_range "$SCAN" 0 1440 || die "L'intervalle doit être un nombre entre 0 et 1440."
-in_range "$LIVE" 0 86400 || die "Le scan en continu doit être un nombre de secondes, 0 ou plus."
+in_range "$LIVE" 0 3600 || die "Le scan en continu doit être un nombre de secondes entre 0 et 3600."
+[[ "$BACKUP" =~ ^[01]$ ]] || die "La copie automatique vaut 0 ou 1."
+case "$BACKUP_DIR" in /*) ;; *) die "Le dossier des copies doit être un chemin absolu." ;; esac
+case "$BACKUP_DIR/" in "${SAVES%/}/"*) die "Le dossier des copies doit être en dehors du dossier des sauvegardes." ;; esac
+[[ "$TZ_NAME" =~ ^[A-Za-z0-9_+/-]+$ ]] || die "Fuseau horaire invalide : $TZ_NAME"
 [[ "$LANGUAGE" =~ ^(en|fr)$ && "$ITEM_LANGUAGE" =~ ^(en|fr)$ ]] || die "Les langues sont en ou fr."
 [[ "$H2_CONSOLE" =~ ^[01]$ ]] || die "La console H2 vaut 0 ou 1."
 if [ "$DB_TYPE" != h2 ]; then
@@ -125,7 +146,7 @@ if [ "$DB_TYPE" != h2 ]; then
     || die "Indiquez le serveur, le port, le nom de la base et l'utilisateur."
 fi
 # app.env : valeurs entre apostrophes (prises telles quelles par docker compose)
-for v in "$MULES" "$DB_PASSWORD" "$DB_USER" "$DB_NAME" "$DB_HOST" "$SAVES" "$DIR" "$H2_PATH"; do
+for v in "$MULES" "$DB_PASSWORD" "$DB_USER" "$DB_NAME" "$DB_HOST" "$SAVES" "$DIR" "$H2_PATH" "$BACKUP_DIR"; do
   [[ "$v" != *"'"* ]] || die "Les valeurs ne peuvent pas contenir d'apostrophe (')."
 done
 if [ ! -d "$SAVES" ]; then
@@ -149,7 +170,7 @@ fi
 # ---------------------------------------------------------------- fichiers
 info "Écriture de la configuration dans $DIR"
 H2_DIR="$(dirname "$H2_PATH")"
-mkdir -p "$DIR" "$DATA" "$H2_DIR"
+mkdir -p "$DIR" "$DATA" "$H2_DIR" "$BACKUP_DIR"
 cp "$PKG/docker-compose.yml" "$DIR/docker-compose.yml"
 cp "$PKG/uninstall.sh" "$DIR/uninstall.sh"
 chmod +x "$DIR/uninstall.sh"
@@ -172,10 +193,12 @@ D2R_PORT=$PORT
 D2R_SAVES_DIR='$SAVES'
 D2R_DATA_DIR='$DATA'
 D2R_H2_DIR='$H2_DIR'
+D2R_BACKUP_DIR='$BACKUP_DIR'
 EOF
 # app.env : variables de l'application (mot de passe compris) : lisible par vous seul
 ( umask 077; cat > "$DIR/app.env" <<EOF
 D2R_LIVE_SCAN_SECONDS=$LIVE
+TZ='$TZ_NAME'
 D2R_DB_URL='$URL'
 D2R_DB_USER='$DB_USER'
 D2R_DB_PASSWORD='$DB_PASSWORD'
@@ -184,17 +207,29 @@ EOF
 )
 chmod 600 "$DIR/app.env"
 
-# réglages modifiables ensuite dans l'interface (⚙ Settings) : réécrits à chaque installation
+# réglages modifiables ensuite dans l'interface : ceux posés par l'installeur sont réécrits à chaque installation,
+# les autres (horaires des copies…) sont repris du fichier existant
 json() { local s="${1//\\/\\\\}"; printf '%s' "${s//\"/\\\"}"; }
-cat > "$DATA/settings.json" <<EOF
+MANAGED='savesDir|language|itemLanguage|scanIntervalMinutes|liveScanSeconds|muleRegex|backupEnabled|backupDir'
+KEEP=""
+if [ -f "$DATA/settings.json" ]; then
+  KEEP="$(sed -n 's/^ *\("[A-Za-z]*" *: *.*[^,]\),\{0,1\} *$/\1/p' "$DATA/settings.json" \
+    | grep -Ev "^\"($MANAGED)\"" | sed 's/^/  /' | sed '$!s/$/,/' || true)"
+fi
+BACKUP_JSON=false; [ "$BACKUP" = 1 ] && BACKUP_JSON=true
 {
-  "savesDir" : "/saves",
-  "language" : "$LANGUAGE",
-  "itemLanguage" : "$ITEM_LANGUAGE",
-  "scanIntervalMinutes" : $SCAN,
-  "muleRegex" : "$(json "$MULES")"
-}
-EOF
+  echo "{"
+  echo "  \"savesDir\" : \"/saves\","
+  echo "  \"language\" : \"$LANGUAGE\","
+  echo "  \"itemLanguage\" : \"$ITEM_LANGUAGE\","
+  echo "  \"scanIntervalMinutes\" : $SCAN,"
+  echo "  \"liveScanSeconds\" : $LIVE,"
+  echo "  \"muleRegex\" : \"$(json "$MULES")\","
+  echo "  \"backupEnabled\" : $BACKUP_JSON,"
+  if [ -n "$KEEP" ]; then echo "  \"backupDir\" : \"/backups\","; echo "$KEEP"; else echo "  \"backupDir\" : \"/backups\""; fi
+  echo "}"
+} > "$DATA/settings.json.new"
+mv "$DATA/settings.json.new" "$DATA/settings.json"
 
 # valeurs de cette installation, proposées à la prochaine (jamais le mot de passe)
 conf() { printf '%s=%s\n' "$1" "$(printf '%s' "$2" | sed 's/\\/\\\\/g')"; }
@@ -202,6 +237,7 @@ conf() { printf '%s=%s\n' "$1" "$(printf '%s' "$2" | sed 's/\\/\\\\/g')"; }
   echo "# valeurs de la dernière installation (install.sh), sans le mot de passe"
   conf saves-dir "$SAVES"; conf port "$PORT"; conf bind "$BIND"; conf language "$LANGUAGE"
   conf item-language "$ITEM_LANGUAGE"; conf scan-interval "$SCAN"; conf live-scan "$LIVE"; conf mule-regex "$MULES"
+  conf backup-dir "$BACKUP_DIR"; conf timezone "$TZ_NAME"
   conf db-type "$DB_TYPE"; conf h2-path "$H2_PATH"; conf h2-console "$H2_CONSOLE"; conf db-host "$DB_HOST"
   # avec H2, l'utilisateur est « sa » : il n'est pas proposé pour une autre base
   conf db-port "$DB_PORT"; conf db-name "$DB_NAME"; conf db-user "$([ "$DB_TYPE" = h2 ] || echo "$DB_USER")"

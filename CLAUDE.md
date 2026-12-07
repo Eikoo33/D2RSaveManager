@@ -24,7 +24,7 @@ installer/linux/build.sh                     # archive Linux (Docker requis) : i
 
 ## Règles impératives
 
-- **Ne jamais modifier les vraies sauvegardes** (`/mnt/c/Users/*/Saved Games/Diablo II Resurrected`). Pour tester, utilise une copie des sauvegardes, une base H2 et un `settings.json` temporaires :
+- **Ne jamais modifier les vraies sauvegardes** (`/mnt/c/Users/*/Saved Games/Diablo II Resurrected`). Pour tester, utilise une copie des sauvegardes, une base H2 et un `settings.json` temporaires (et, pour la copie des sauvegardes, un `D2R_BACKUP_DIR` temporaire hors de la copie) :
   ```bash
   D2R_SAVES_DIR=<copie> PORT=18191 D2R_DB_URL=jdbc:h2:file:<tmp>/d2r \
     java -Dd2r.settings-file=<tmp>/settings.json -jar <copie-du-jar>
@@ -78,6 +78,10 @@ installer/linux/build.sh                     # archive Linux (Docker requis) : i
 - **Icônes** :
   - icônes d'état : une règle de plus dans `itemBadges.ts` ;
   - icônes de type : `itemTypeIcons.ts` (vraies images : `assets/items/<code>.png` pour les runes, gemmes et matériaux, `assets/bases/` + `index.json` pour les armes, armures et objets divers, `assets/charms/` et `assets/jewelry/` pour les charmes, anneaux, amulettes et joyaux (variante `DescribedItem.graphic`, liste `VARIANTS` de `itemIcons.ts`, image propre des uniques par `uniqueId` dans `index.json`), `assets/uniques/` pour l'image propre des uniques et pièces de set (`uniqueId` / `setItemId`, uniquement ceux dont `invfile` est renseigné dans le jeu) ; sinon pictogramme par catégorie).
+- **`settings.json`** : écrit par Jackson, une clé par ligne, non ASCII échappé (`ESCAPE_NON_ASCII`). Les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne posent pas (réglages de copie) : ne change pas ce format, et ajoute une clé posée par un installeur à sa liste (`IsSetupKey` du `.iss`, `MANAGED` d'`install.sh`).
+- **Réécriture complète de la base** : seulement si le dossier, une langue ou `FORMAT-version` change (`ScanStore.buildStamp`). Ne la fonde pas sur la date ou le contenu des classes : VS Code recompile aussi dans `target/classes`, et ses classes diffèrent de celles de Maven. Si ce qui est écrit en base change, incrémente `ScanStore.FORMAT`.
+- **Chemins saisis** : passe par `AppSettings.localPath()`, pas `Path.of()` : sous WSL, `F:\…` n'est pas absolu pour Java et doit devenir `/mnt/f/…`.
+- **Copie des sauvegardes** (`backup/`) : le dossier des copies ne doit jamais être dans le dossier des sauvegardes (le scan y verrait des dossiers d'archive) ; la copie ne supprime rien ; les dossiers cachés (le vrai dossier des sauvegardes contient un `.git`) sont ignorés.
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
 - **Setup Windows** (`installer/windows/`, voir `doc/windows-service.md`) :
   - le JDK Windows de `installer/.cache` doit avoir **la même version exacte** que le JDK local, sinon jlink refuse ; `build.sh` le télécharge selon `java.runtime.version` ;

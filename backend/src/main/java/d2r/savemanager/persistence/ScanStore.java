@@ -1,9 +1,8 @@
 package d2r.savemanager.persistence;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +10,9 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,7 +44,10 @@ public class ScanStore implements ScanListener {
     private static final Logger LOG = LoggerFactory.getLogger(ScanStore.class);
     private static final int BATCH = 500;
     private static final int HISTORY = 2000;
-    /** à incrémenter quand ce qui est écrit en base change sans que les classes changent */
+    /**
+     * à incrémenter quand ce qui est écrit en base change (colonnes, description des objets…) sans changement de
+     * version de l'application : la base sera entièrement réécrite au prochain scan
+     */
     private static final int FORMAT = 1;
     private static final String BUILD = buildStamp();
 
@@ -95,6 +100,10 @@ public class ScanStore implements ScanListener {
             }
         }
         pending = 0;
+        Details details = new Details();
+        // erreurs de lecture d'abord : ce sont les lignes les plus utiles si le détail est tronqué
+        r.characters().stream().filter(c -> c.error() != null).forEach(c -> details.add("ERROR", c.id(), c.error()));
+        r.stashes().stream().filter(s -> s.error() != null).forEach(s -> details.add("ERROR", s.id(), s.error()));
         int written = 0;
         int itemRows = 0;
         for (OwnerSource source : r.sources()) {
@@ -107,14 +116,17 @@ public class ScanStore implements ScanListener {
             }
             itemRows += insertOwner(source, r.language(), r.itemLanguage(), scanId);
             written++;
+            details.add(full ? "REWRITTEN" : signature == null ? "NEW" : "MODIFIED", source.ownerId(), null);
         }
         // fichiers disparus : supprimés, ou déplacés (ils réapparaissent alors sous leur nouvel identifiant)
         for (String ownerId : stored.keySet()) {
             deleteOwner(ownerId);
+            details.add("REMOVED", ownerId, null);
         }
         em.flush();
         em.clear();
         run.written(written, stored.size());
+        run.detail(r.reparsedFiles(), r.cachedFiles(), full, details.text());
         em.merge(run);
 
         if (run.isChanged()) {
@@ -126,6 +138,31 @@ public class ScanStore implements ScanListener {
         }
         if (scanId > HISTORY) {
             runs.deleteUnchangedUpTo(scanId - HISTORY);
+        }
+    }
+
+    /** Détail d'un scan, une ligne par fichier, limité à la taille de la colonne. */
+    private static final class Details {
+        private static final int MAX = 3900;
+        private final StringBuilder text = new StringBuilder();
+        private boolean truncated;
+
+        void add(String status, String ownerId, String message) {
+            if (truncated) {
+                return;
+            }
+            String line = status + "\t" + ownerId
+                    + (message == null ? "" : "\t" + message.replace('\n', ' ').replace('\t', ' '));
+            if (text.length() + line.length() + 1 > MAX) {
+                text.append(text.isEmpty() ? "" : "\n").append('…');
+                truncated = true;
+                return;
+            }
+            text.append(text.isEmpty() ? "" : "\n").append(line);
+        }
+
+        String text() {
+            return text.isEmpty() ? null : text.toString();
         }
     }
 
@@ -203,25 +240,29 @@ public class ScanStore implements ScanListener {
         }
     }
 
-    /**
-     * Version de l'application : date et taille de ce qui compose son classpath (le jar en production). Une
-     * nouvelle version peut décrire les objets autrement : tout est alors réécrit.
+        /**
+     * Version des données en base : {@code FORMAT} et version de l'application (celle du pom, lue dans le jar). Une
+     * réécriture complète n'a lieu qu'à une nouvelle version ou un nouveau {@code FORMAT}, jamais à une simple
+     * recompilation (les classes compilées par Maven et par l'éditeur diffèrent, leur date aussi).
      */
     private static String buildStamp() {
-        long h = FORMAT;
-        for (String entry : System.getProperty("java.class.path", "").split(File.pathSeparator)) {
-            try {
-                BasicFileAttributes a = Files.readAttributes(Path.of(entry), BasicFileAttributes.class);
-                h = (h * 31 + entry.hashCode()) * 31 + a.lastModifiedTime().toMillis() * 17 + a.size();
-            } catch (Exception e) {
-                // entrée absente : ignorée
+        String version = "dev";
+        try (InputStream in = ScanStore.class.getResourceAsStream(
+                "/META-INF/maven/d2r/d2r-save-manager/pom.properties")) {
+            if (in != null) {
+                Properties props = new Properties();
+                props.load(in);
+                version = props.getProperty("version", version);
             }
+        } catch (IOException e) {
+            // version inconnue : « dev »
         }
-        return FORMAT + "-" + Long.toHexString(h);
+        return FORMAT + "-" + version;
     }
 
+    /** Une page de l'historique des scans, du plus récent au plus ancien. */
     @Transactional(readOnly = true)
-    public List<ScanRun> history() {
-        return runs.findTop50ByOrderByIdDesc();
+    public Page<ScanRun> history(int page, int size) {
+        return runs.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")));
     }
 }

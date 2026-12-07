@@ -32,6 +32,7 @@ ENV SERVER_ADDRESS=0.0.0.0 \
     PORT=8080 \
     SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:/app/web/ \
     D2R_SAVES_DIR=/saves \
+    D2R_BACKUP_DIR=/backups \
     D2R_DB_URL=jdbc:h2:file:/data/db/d2r \
     HOME=/data
 EXPOSE 8080

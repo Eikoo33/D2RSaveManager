@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import d2r.savemanager.gamedata.Language;
+import tools.jackson.core.json.JsonWriteFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -29,7 +30,11 @@ public class AppSettings {
     private static final String GAME_FOLDER = "Diablo II Resurrected";
 
     private final Path file;
-    private final JsonMapper mapper = JsonMapper.builder().build();
+    /**
+     * caractères non ASCII échappés (\\u00e9) : les installeurs relisent settings.json pour garder les réglages qu'ils
+     * ne gèrent pas, et le setup Windows ne lit sans perte que l'ASCII
+     */
+    private final JsonMapper mapper = JsonMapper.builder().enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
     private volatile Path savesDir;
     /** langue de l'interface : textes du site, emplacements, onglets, classes, messages d'erreur */
     private volatile Language language = Language.FR;
@@ -39,18 +44,59 @@ public class AppSettings {
     private volatile int scanIntervalMinutes;
     /** expression régulière (insensible à la casse) qui reconnaît une mule à son nom, vide = pas de mules */
     private volatile String muleRegex;
+    /** scan en continu pendant que le jeu tourne, en secondes, 0 = désactivé */
+    private volatile int liveScanSeconds;
+    /** copie des sauvegardes vers un dossier daté (voir {@link Backup}) */
+    private volatile Backup backup;
 
     public static final int MAX_SCAN_INTERVAL = 24 * 60;
     /** noms commençant par « Mule » ou « Toto » */
     public static final String DEFAULT_MULE_REGEX = "^(Mule|Toto)";
+    public static final int MAX_LIVE_SECONDS = 3600;
+    private static final Pattern DAILY_TIME = Pattern.compile("([01]?\\d|2[0-3]):([0-5]\\d)");
+
+    /**
+     * Copie des sauvegardes dans {@code dir/AAAAMMJJ} (seuls les fichiers nouveaux ou modifiés sont copiés).
+     *
+     * @param enabled             copie active (il faut aussi un dossier cible)
+     * @param dir                 dossier cible, vide = pas de copie
+     * @param onStartup           une copie au démarrage du backend
+     * @param gameIntervalMinutes pendant que le jeu tourne : une copie au lancement, toutes les N minutes et à la
+     *                            fermeture ; 0 = aucune
+     * @param dailyTime           heure de la copie quotidienne (HH:mm, heure locale), vide = aucune
+     */
+    public record Backup(boolean enabled, String dir, boolean onStartup, int gameIntervalMinutes, String dailyTime) {
+
+        public boolean active() {
+            return enabled && dir != null && !dir.isBlank();
+        }
+
+        /** heure de la copie quotidienne, ou null si elle est désactivée */
+        public java.time.LocalTime daily() {
+            if (dailyTime == null || dailyTime.isBlank()) {
+                return null;
+            }
+            var m = DAILY_TIME.matcher(dailyTime.trim());
+            return m.matches() ? java.time.LocalTime.of(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))) : null;
+        }
+    }
 
     public AppSettings(@Value("${d2r.saves-dir:}") String configuredDir,
                        @Value("${d2r.language:fr}") String configuredLanguage,
                        @Value("${d2r.item-language:en}") String configuredItemLanguage,
                        @Value("${d2r.settings-file:}") String settingsFile,
                        @Value("${d2r.scan.interval-minutes:10}") int configuredInterval,
-                       @Value("${d2r.mule-regex:^(Mule|Toto)}") String configuredMuleRegex) {
+                       @Value("${d2r.mule-regex:^(Mule|Toto)}") String configuredMuleRegex,
+                       @Value("${d2r.scan.live-seconds:2}") int configuredLive,
+                       @Value("${d2r.backup.enabled:false}") boolean backupEnabled,
+                       @Value("${d2r.backup.dir:}") String backupDir,
+                       @Value("${d2r.backup.on-startup:true}") boolean backupOnStartup,
+                       @Value("${d2r.backup.game-interval-minutes:30}") int backupGameInterval,
+                       @Value("${d2r.backup.daily-time:22:00}") String backupDailyTime) {
         this.scanIntervalMinutes = clampInterval(configuredInterval);
+        this.liveScanSeconds = Math.max(0, Math.min(MAX_LIVE_SECONDS, configuredLive));
+        this.backup = new Backup(backupEnabled, backupDir.trim(), backupOnStartup, clampInterval(backupGameInterval),
+                isValidDailyTime(backupDailyTime) ? backupDailyTime.trim() : "22:00");
         this.muleRegex = isValidRegex(configuredMuleRegex) ? configuredMuleRegex.trim() : DEFAULT_MULE_REGEX;
         this.file = settingsFile.isBlank()
                 ? Path.of(System.getProperty("user.home"), ".d2r-save-manager", "settings.json")
@@ -91,6 +137,18 @@ public class AppSettings {
             if (map.get("scanIntervalMinutes") instanceof Number n) {
                 scanIntervalMinutes = clampInterval(n.intValue());
             }
+            if (map.get("liveScanSeconds") instanceof Number n) {
+                liveScanSeconds = Math.max(0, Math.min(MAX_LIVE_SECONDS, n.intValue()));
+            }
+            Backup b = backup;
+            boolean enabled = map.get("backupEnabled") instanceof Boolean v ? v : b.enabled();
+            String backupDir = map.get("backupDir") instanceof String v ? v.trim() : b.dir();
+            boolean onStartup = map.get("backupOnStartup") instanceof Boolean v ? v : b.onStartup();
+            int interval = map.get("backupGameIntervalMinutes") instanceof Number v ? clampInterval(v.intValue())
+                    : b.gameIntervalMinutes();
+            String daily = map.get("backupDailyTime") instanceof String v && isValidDailyTime(v) ? v.trim()
+                    : b.dailyTime();
+            backup = new Backup(enabled, backupDir, onStartup, interval, daily);
             if (map.get("muleRegex") instanceof String s) {
                 if (isValidRegex(s)) {
                     muleRegex = s.trim();
@@ -111,7 +169,14 @@ public class AppSettings {
             map.put("language", language.name().toLowerCase());
             map.put("itemLanguage", itemLanguage.name().toLowerCase());
             map.put("scanIntervalMinutes", scanIntervalMinutes);
+            map.put("liveScanSeconds", liveScanSeconds);
             map.put("muleRegex", muleRegex);
+            Backup b = backup;
+            map.put("backupEnabled", b.enabled());
+            map.put("backupDir", b.dir());
+            map.put("backupOnStartup", b.onStartup());
+            map.put("backupGameIntervalMinutes", b.gameIntervalMinutes());
+            map.put("backupDailyTime", b.dailyTime());
             mapper.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), map);
         } catch (IOException | RuntimeException e) {
             LOG.warn("Impossible d'enregistrer les réglages : {}", e.getMessage());
@@ -147,6 +212,25 @@ public class AppSettings {
         return home;
     }
 
+    private static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase().contains("win");
+    private static final Pattern WINDOWS_DRIVE = Pattern.compile("([A-Za-z]):(?:[\\\\/](.*))?");
+
+    /**
+     * Chemin saisi par l'utilisateur. Hors de Windows (WSL), un chemin Windows {@code F:\dossier} devient
+     * {@code /mnt/f/dossier}, où WSL monte les lecteurs : sinon il ne serait pas absolu pour Java.
+     */
+    public static Path localPath(String path) {
+        String p = path.trim();
+        if (!WINDOWS) {
+            var m = WINDOWS_DRIVE.matcher(p);
+            if (m.matches()) {
+                String rest = m.group(2) == null ? "" : m.group(2).replace('\\', '/');
+                return Path.of("/mnt", m.group(1).toLowerCase(), rest);
+            }
+        }
+        return Path.of(p);
+    }
+
     /** dossier des données de l'application (réglages, cache des sauvegardes analysées) */
     public Path dataDir() {
         Path parent = file.toAbsolutePath().getParent();
@@ -173,6 +257,25 @@ public class AppSettings {
         return muleRegex;
     }
 
+    public int liveScanSeconds() {
+        return liveScanSeconds;
+    }
+
+    public Backup backup() {
+        return backup;
+    }
+
+    /** 7:05 → 07:05 ; vide reste vide */
+    private static String normalizeTime(String time) {
+        var m = DAILY_TIME.matcher(time.trim());
+        return m.matches() ? String.format("%02d:%s", Integer.parseInt(m.group(1)), m.group(2)) : "";
+    }
+
+    /** HH:mm (heure locale) ou vide (copie quotidienne désactivée) */
+    private static boolean isValidDailyTime(String time) {
+        return time != null && (time.isBlank() || DAILY_TIME.matcher(time.trim()).matches());
+    }
+
     private static boolean isValidRegex(String regex) {
         try {
             Pattern.compile(regex.trim(), Pattern.CASE_INSENSITIVE);
@@ -187,7 +290,12 @@ public class AppSettings {
     }
 
     public synchronized void update(String newDir, String newLanguage, String newItemLanguage, Integer newScanInterval,
-                                    String newMuleRegex) {
+                                    String newMuleRegex, Integer newLiveSeconds) {
+        if (newLiveSeconds != null && (newLiveSeconds < 0 || newLiveSeconds > MAX_LIVE_SECONDS)) {
+            throw new IllegalArgumentException(Language.tr(
+                    "Continuous scan must be between 0 and " + MAX_LIVE_SECONDS + " seconds",
+                    "Le scan en continu doit être compris entre 0 et " + MAX_LIVE_SECONDS + " secondes"));
+        }
         if (newMuleRegex != null) {
             try {
                 Pattern.compile(newMuleRegex.trim(), Pattern.CASE_INSENSITIVE);
@@ -207,8 +315,11 @@ public class AppSettings {
         if (newMuleRegex != null) {
             muleRegex = newMuleRegex.trim();
         }
+        if (newLiveSeconds != null) {
+            liveScanSeconds = newLiveSeconds;
+        }
         if (newDir != null && !newDir.isBlank()) {
-            savesDir = Path.of(newDir.trim());
+            savesDir = localPath(newDir);
         }
         if (newLanguage != null && !newLanguage.isBlank()) {
             language = Language.parse(newLanguage);
@@ -217,6 +328,46 @@ public class AppSettings {
         if (newItemLanguage != null && !newItemLanguage.isBlank()) {
             itemLanguage = Language.parse(newItemLanguage);
         }
+        save();
+    }
+
+    /**
+     * Change les réglages de la copie des sauvegardes (null = inchangé). Le dossier cible ne peut pas être dans le
+     * dossier des sauvegardes : le scan prendrait les copies pour des dossiers d'archive.
+     */
+    public synchronized void updateBackup(Boolean enabled, String dir, Boolean onStartup, Integer gameInterval,
+                                          String dailyTime) {
+        Backup b = backup;
+        String newDir = dir == null ? b.dir() : dir.trim();
+        if (gameInterval != null && (gameInterval < 0 || gameInterval > MAX_SCAN_INTERVAL)) {
+            throw new IllegalArgumentException(Language.tr(
+                    "Backup interval must be between 0 and " + MAX_SCAN_INTERVAL + " minutes",
+                    "L'intervalle des copies doit être compris entre 0 et " + MAX_SCAN_INTERVAL + " minutes"));
+        }
+        if (dailyTime != null && !isValidDailyTime(dailyTime)) {
+            throw new IllegalArgumentException(Language.tr("Invalid daily backup time (HH:mm): " + dailyTime,
+                    "Heure de la copie quotidienne invalide (HH:mm) : " + dailyTime));
+        }
+        boolean newEnabled = enabled == null ? b.enabled() : enabled;
+        if (newEnabled && newDir.isEmpty()) {
+            throw new IllegalArgumentException(Language.tr("Choose a backup folder", "Choisis un dossier pour les copies"));
+        }
+        if (!newDir.isEmpty()) {
+            Path target = localPath(newDir);
+            if (!target.isAbsolute()) {
+                throw new IllegalArgumentException(Language.tr("The backup folder must be an absolute path",
+                        "Le dossier des copies doit être un chemin absolu"));
+            }
+            Path saves = savesDir.toAbsolutePath().normalize();
+            Path t = target.toAbsolutePath().normalize();
+            if (t.startsWith(saves)) {
+                throw new IllegalArgumentException(Language.tr("The backup folder must be outside the saves folder",
+                        "Le dossier des copies doit être en dehors du dossier des sauvegardes"));
+            }
+        }
+        backup = new Backup(newEnabled, newDir, onStartup == null ? b.onStartup() : onStartup,
+                gameInterval == null ? b.gameIntervalMinutes() : gameInterval,
+                dailyTime == null ? b.dailyTime() : normalizeTime(dailyTime));
         save();
     }
 }

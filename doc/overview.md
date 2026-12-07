@@ -23,4 +23,5 @@ Navigateur ──/api──▶ Vite proxy ──▶ ApiController ──▶ Save
                                                    └─▶ AppSettings (settings.json)
 ScanScheduler ─▶ SaveLibrary.scan ─▶ D2sParser / D2iParser ─▶ ItemParser ─▶ ItemDescriber ─▶ index
                                    └─▶ ScanStore ─▶ base JDBC (historique + dernier scan)
+BackupScheduler ─▶ BackupService ─▶ <dossier des copies>/AAAAMMJJ (fichiers nouveaux ou modifiés) ─▶ backup_run
 ```

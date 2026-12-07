@@ -8,7 +8,8 @@ Organisation du code, responsabilités de chaque paquet et cycle de scan.
 
 ```
 backend/src/main/java/d2r/savemanager/
-  config/       AppSettings (dossier, language, itemLanguage, scanInterval, muleRegex ; ~/.d2r-save-manager/settings.json), GameDataConfig
+  config/       AppSettings (dossier, language, itemLanguage, scanInterval, liveScanSeconds, muleRegex, Backup ; ~/.d2r-save-manager/settings.json), GameDataConfig
+  backup/       BackupService (copie vers <dossier>/AAAAMMJJ), BackupScheduler (démarrage, jeu, quotidienne), BackupRun, BackupRunRepository
   gamedata/     TxtTable, StringTable, CodecTables, GameData (bases, affixes, uniques, sets, runewords, stats), Language
   parser/       BitReader, Huffman, D2sParser, D2iParser, ItemParser, ParsedItem
   describe/     ItemDescriber, DescribedItem, TextFormat
@@ -30,7 +31,7 @@ frontend/src/
   freeSpace.ts      cases libres et nombre d'objets rangeables par taille (inventaire + coffre personnel)
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
-                    ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, DialogHost
+                    ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost
 ```
 
 ```
@@ -48,8 +49,14 @@ installer/
 2. Chaque `.d2s` est lu par `D2sParser` (objets du personnage, du mercenaire, du cadavre et du golem). Chaque `.d2i` est lu par `D2iParser`. Les objets sont décodés par `ItemParser`.
 3. `ItemDescriber` produit un `DescribedItem` dans la **langue des objets**. Les libellés d'emplacement, d'onglet et de classe sont dans la **langue de l'interface**.
 4. Le scan produit un `Snapshot` immuable : dossiers, personnages, coffres, objets par propriétaire, cases cachées par propriétaire, index normalisé (accents et majuscules retirés). L'API ne sert que cet instantané.
-5. Déclencheurs : `STARTUP`, `SCHEDULED` (toutes les N minutes, 10 par défaut, 0 = désactivé), `MANUAL` (`POST /api/rescan`), `CHANGE` (déplacement, changement de dossier ou de langue), `LIVE` (jeu lancé : `ScanScheduler.liveCheck` appelle `SaveLibrary.refreshIfChanged` toutes les `d2r.scan.live-seconds` s ; `quickFingerprint` compare l'empreinte sans rien analyser, et un scan n'a lieu que si elle a changé).
+5. Déclencheurs : `STARTUP`, `SCHEDULED` (toutes les N minutes, 10 par défaut, 0 = désactivé), `MANUAL` (`POST /api/rescan`), `CHANGE` (déplacement, changement de dossier ou de langue), `LIVE` (jeu lancé : `ScanScheduler.liveCheck` appelle `SaveLibrary.refreshIfChanged` toutes les `liveScanSeconds` s, réglage reprogrammé à chaud par `ScanScheduler.rescheduleLive` ; `quickFingerprint` compare l'empreinte sans rien analyser, et un scan n'a lieu que si elle a changé).
 6. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent du cache `library/ParseCache`. Ce cache est enregistré sur disque (`~/.d2r-save-manager/parse-cache.bin`, à côté de `settings.json`). Au démarrage, seules les sauvegardes modifiées depuis le dernier lancement sont donc relues. Un personnage archivé ou restauré garde sa date et sa taille ; il est retrouvé par son nom sans être relu. Le cache est ignoré si le code d'analyse (paquet `parser`) a changé, ou si `ParseCache.FORMAT` est incrémenté. Pendant un scan, chaque `.d2s` / `.d2i` ne demande qu'un accès disque (date et taille), et les autres fichiers aucun : sous WSL, sur les vraies sauvegardes, le démarrage passe d'environ 2 s à 0,4 s. L'empreinte (chemin, date et taille des fichiers) sert de `revision`.
 7. `ScanStore` ajoute une ligne à `scan_run`, puis recopie en base les `OwnerSource` du scan (`ScanResult.sources` : fiche, lecture brute et tous les objets d'un fichier). Seuls les fichiers dont la signature (date, taille…) diffère de `save_file` sont réécrits ; les fichiers disparus sont retirés. Tout est réécrit si le dossier, une langue ou la version de l'application a changé (voir [database.md](database.md)).
 7b. Journal : chaque sauvegarde relue donne une ligne INFO (`Personnage <dossier/>Nom relu (modifié le … | nouveau) en N ms`, `SaveLibrary.logReload`), en DEBUG pendant un scan à cache vide ; chaque scan se termine par un bilan (fichiers relus, repris du cache).
 8. Le front interroge `/api/status` toutes les 10 s, ou toutes les 2 s si `gameRunning`, et recharge les vues quand `revision` change.
+
+## Copie des sauvegardes
+
+1. `BackupScheduler` (fil `backup-1`) : au démarrage (`ApplicationReadyEvent`) une copie `STARTUP` si `backupOnStartup` ; toutes les 15 s, `gameCheck` interroge `GameProcess` (seulement si l'intervalle de jeu est > 0) et lance `GAME_START`, `GAME` ou `GAME_STOP` ; la copie quotidienne est une `CronTrigger` reprogrammée par `rescheduleDaily()` à chaque `PUT /api/backup`.
+2. `BackupService.run(trigger)` (`synchronized`) parcourt le dossier des sauvegardes (`Files.walkFileTree`, dossiers cachés ignorés), compare taille et date de chaque fichier à sa copie dans `<backupDir>/AAAAMMJJ`, copie ce qui manque ou a changé (`.d2rtmp` puis renommage, `COPY_ATTRIBUTES`) et enregistre un `BackupRun` (500 conservés).
+3. Les réglages sont dans `AppSettings.Backup` (record immuable, remplacé en bloc par `updateBackup`).

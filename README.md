@@ -1,4 +1,4 @@
-# D2R Save Manager — v0.10
+# D2R Save Manager — v0.11
 
 Gestionnaire de sauvegardes local pour **Diablo II: Resurrected**. Un backend Java (Spring Boot) lit les fichiers de sauvegarde du jeu et expose une API REST. Une application web (Vue 3) l'interroge pour afficher les personnages, les archiver et rechercher dans tous leurs objets.
 
@@ -13,6 +13,7 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 - [Architecture et fonctionnement](#architecture-et-fonctionnement)
 - [Base de données](#base-de-données)
 - [Scan automatique](#scan-automatique)
+- [Copie des sauvegardes](#copie-des-sauvegardes)
 - [Langue](#langue)
 - [Archivage : ce qui est déplacé](#archivage--ce-qui-est-déplacé)
 - [Syntaxe de recherche des objets](#syntaxe-de-recherche-des-objets)
@@ -25,7 +26,7 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 ## Fonctionnalités
 
 **Personnages**
-- Liste en cartes avec une icône de tête par classe : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
+- Liste en cartes avec le portrait de la classe et le nom du personnage dans la couleur de sa classe (Amazone or, Sorcière bleu, Nécromancien vert, Paladin ivoire, Barbare orange, Druide turquoise, Assassin violet, Démoniste rouge). La fiche reprend le portrait en grand, en haut à gauche, et le nom en couleur : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
 - Filtre par classe (toutes ou une seule) et par nom, tri par nom, niveau ou date.
 - Recherche de place sur les mules : le sélecteur **Place pour** (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4), affiché quand la liste contient des mules, montre la forme de chaque taille case par case, dans la liste comme dans le champ. Il ne garde que les mules où un objet de cette taille tient encore (inventaire et coffre personnel). Les plus libres viennent en premier. Chaque carte affiche un badge vert avec la forme de l'objet dessinée case par case et le texte « 12 places libres » : c'est le nombre d'emplacements calculé comme dans le bandeau de place libre de la mule. Ce calcul relit la fiche de chaque mule du dossier, qui est gardée jusqu'au scan suivant.
 - Dans « Active characters », deux sections : **Played characters** et **Mules**. Une mule est reconnue à son nom par une expression régulière insensible à la casse, `^(Mule|Toto)` par défaut, soit les noms qui commencent par « Mule » ou « Toto » (⚙ Settings → *Mule pattern*, ou `D2R_MULE_REGEX`). Un motif vide désactive la séparation.
@@ -68,6 +69,8 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 **Général**
 - Interface et objets en français ou en anglais, avec deux réglages indépendants. Par défaut, l'interface est en français et les objets en anglais, comme dans le jeu. Les textes des objets viennent des fichiers de langue du jeu.
 - Scan automatique des sauvegardes au démarrage puis toutes les 10 minutes (intervalle réglable, 0 = désactivé). L'interface se recharge d'elle-même quand un scan détecte un changement.
+- Copie des sauvegardes dans un dossier daté (`AAAAMMJJ`) : au démarrage, pendant le jeu toutes les N minutes, chaque jour à heure fixe (22:00 par défaut) ou sur demande. Seuls les fichiers nouveaux ou modifiés sont copiés.
+- Onglet **Sauvegardes** : réglages des copies et historique des copies (fichiers copiés, dépliables). Onglet **Scans** : réglages des scans et historique des scans.
 - Tout ce qui est lu dans les sauvegardes est stocké en base de données (H2 embarquée par défaut, autre base configurable) et mis à jour à chaque scan, fichier par fichier : personnages, coffres et leurs onglets, chaque objet (potions, piles vides et objets sertis compris), avec sa description et sa lecture brute (affixes, durabilité, stats par identifiant). Un historique des scans est conservé.
 - Indicateur « Game running » et bouton pour relire les sauvegardes.
 - Le dossier des sauvegardes est détecté automatiquement (Windows ou WSL) et peut être changé dans les réglages.
@@ -84,11 +87,11 @@ Le setup `D2RSaveManager-setup-<version>.exe` installe l'application comme **ser
 - l'intervalle de scan, le scan en continu pendant le jeu et le motif des mules ;
 - la base de données : H2 embarquée (chemin du fichier, console H2) ou PostgreSQL, MySQL / MariaDB, SQL Server (serveur, port, base, utilisateur, mot de passe).
 
-L'application s'ouvre ensuite sur http://127.0.0.1:8080/ (raccourci dans le menu Démarrer). Ses données (réglages, cache, base H2, journaux) sont dans `C:\ProgramData\D2RSaveManager`. Le service tourne sous le compte système et redémarre tout seul après un plantage. Une réinstallation reprend les valeurs précédentes, sauf le mot de passe de la base, et réécrit les réglages. La désinstallation se lance depuis le menu Démarrer (« Désinstaller D2R Save Manager ») ou depuis « Applications installées » de Windows. Elle arrête et supprime le service, puis demande s'il faut garder les données. Détails, installation silencieuse et construction du setup (`installer/windows/build.sh`, sous WSL avec Inno Setup 6) : [doc/windows-service.md](doc/windows-service.md).
+L'application s'ouvre ensuite sur http://127.0.0.1:8080/ (raccourci dans le menu Démarrer). Ses données (réglages, cache, base H2, journaux) sont dans `C:\ProgramData\D2RSaveManager`. Le service tourne sous le compte système et redémarre tout seul après un plantage. Une réinstallation reprend les valeurs précédentes, sauf le mot de passe de la base, et réécrit les réglages qu'il pose ; les réglages de copie faits dans l'interface sont conservés. La désinstallation se lance depuis le menu Démarrer (« Désinstaller D2R Save Manager ») ou depuis « Applications installées » de Windows. Elle arrête et supprime le service, puis demande s'il faut garder les données. Détails, installation silencieuse et construction du setup (`installer/windows/build.sh`, sous WSL avec Inno Setup 6) : [doc/windows-service.md](doc/windows-service.md).
 
 ### Installation Linux (Docker)
 
-L'archive `d2r-save-manager-linux-<version>.tar.gz` contient l'image Docker, le `docker-compose.yml` et l'installeur. `./install.sh` pose les mêmes questions que le setup Windows : dossier d'installation, dossier des sauvegardes (Steam / Proton détecté), port, langues, scans, mules, et base de données (H2 ou PostgreSQL, MySQL / MariaDB, SQL Server). Il démarre ensuite le conteneur, qui redémarre tout seul, y compris au démarrage de la machine. `./install.sh --yes --clé=valeur…` installe sans question. Le conteneur tourne avec votre utilisateur, et le port n'est publié que sur `127.0.0.1`. Pour désinstaller, lancez `uninstall.sh` dans le dossier d'installation (`~/.local/share/d2r-save-manager` par défaut) : il demande s'il faut garder l'image et les données. Prérequis : Docker et `docker compose`. Détails et construction de l'archive (`installer/linux/build.sh`) : [doc/linux-docker.md](doc/linux-docker.md).
+L'archive `d2r-save-manager-linux-<version>.tar.gz` contient l'image Docker, le `docker-compose.yml` et l'installeur. `./install.sh` pose les mêmes questions que le setup Windows : dossier d'installation, dossier des sauvegardes (Steam / Proton détecté), port, langues, scans, mules, dossier des copies des sauvegardes (monté sur `/backups`) et copie automatique, fuseau horaire, et base de données (H2 ou PostgreSQL, MySQL / MariaDB, SQL Server). Il démarre ensuite le conteneur, qui redémarre tout seul, y compris au démarrage de la machine. `./install.sh --yes --clé=valeur…` installe sans question. Le conteneur tourne avec votre utilisateur, et le port n'est publié que sur `127.0.0.1`. Pour désinstaller, lancez `uninstall.sh` dans le dossier d'installation (`~/.local/share/d2r-save-manager` par défaut) : il demande s'il faut garder l'image et les données. Prérequis : Docker et `docker compose`. Détails et construction de l'archive (`installer/linux/build.sh`) : [doc/linux-docker.md](doc/linux-docker.md).
 
 ### Lancement depuis les sources
 
@@ -108,6 +111,11 @@ Prérequis : **Java 21** et **Node.js 20+**. Maven n'est pas nécessaire, grâce
 | `D2R_ITEM_LANGUAGE` | Langue des objets par défaut (`en` ou `fr`) | `en` |
 | `D2R_SCAN_INTERVAL` | Intervalle du scan automatique en minutes (`0` = désactivé) | `10` |
 | `D2R_LIVE_SCAN_SECONDS` | Intervalle du scan en continu pendant que le jeu tourne, en secondes (`0` = désactivé) | `2` |
+| `D2R_BACKUP_ENABLED` | Copie automatique des sauvegardes (`true` / `false`) | `false` |
+| `D2R_BACKUP_DIR` | Dossier des copies (chemin absolu, en dehors des sauvegardes) | vide |
+| `D2R_BACKUP_ON_STARTUP` | Copie au démarrage du backend | `true` |
+| `D2R_BACKUP_GAME_INTERVAL` | Pendant le jeu : copie au lancement, toutes les N minutes et à la fermeture (`0` = aucune) | `30` |
+| `D2R_BACKUP_DAILY_TIME` | Heure de la copie quotidienne (`HH:mm`, heure locale ; vide = aucune) | `22:00` |
 | `D2R_MULE_REGEX` | Expression régulière (insensible à la casse) qui reconnaît les mules par leur nom ; vide = pas de section Mules. Le réglage enregistré dans `settings.json` l'emporte | `^(Mule\|Toto)` |
 | `D2R_DB_URL` | URL JDBC de la base | H2 fichier `~/.d2r-save-manager/db/d2r` |
 | `D2R_DB_USER` / `D2R_DB_PASSWORD` | Identifiants de la base | `sa` / vide |
@@ -164,7 +172,11 @@ D2RSaveManager/
 │   └── src/
 │       ├── main/java/d2r/savemanager/
 │       │   ├── D2rSaveManagerApplication.java
-│       │   ├── config/             # AppSettings (dossier, langue de l'interface, langue des objets, settings.json), GameDataConfig
+│       │   ├── config/             # AppSettings (dossier, langues, scans, mules, copie, settings.json), GameDataConfig
+│       │   ├── backup/             # copie des sauvegardes dans <dossier>/AAAAMMJJ
+│       │   │   ├── BackupService         copie des fichiers nouveaux ou modifiés, historique
+│       │   │   ├── BackupScheduler       démarrage, pendant le jeu, chaque jour à heure fixe
+│       │   │   └── BackupRun, BackupRunRepository   historique des copies (table backup_run)
 │       │   ├── gamedata/           # chargement des tables du jeu
 │       │   │   ├── TxtTable          lecteur des tables Excel tabulées
 │       │   │   ├── StringTable       chaînes localisées (en / fr)
@@ -182,7 +194,7 @@ D2RSaveManager/
 │       │   ├── library/            # logique métier
 │       │   │   ├── SaveLibrary           scan, cache, index et recherche
 │       │   │   ├── ParseCache            cache disque des sauvegardes analysées (seules les modifiées sont relues)
-│       │   │   ├── ScanScheduler         scan au démarrage et périodique (intervalle réglable à chaud)
+│       │   │   ├── ScanScheduler         scan au démarrage, périodique et en continu pendant le jeu (réglables à chaud)
 │       │   │   ├── ScanResult, ScanListener   résultat d'un scan et abonnés (persistance)
 │       │   │   ├── OwnerSource           tout ce qu'un scan a lu dans un fichier (pour la base)
 │       │   │   ├── ArchiveService        déplacement des personnages, gestion des dossiers
@@ -215,7 +227,7 @@ D2RSaveManager/
         ├── freeSpace.ts            # place libre de l'inventaire et du coffre personnel (cases, objets rangeables)
         ├── itemTypeIcons.ts        # icône du type d'objet : image réelle ou pictogramme de catégorie
         ├── style.css               # thème sombre et couleurs des qualités d'objets
-        ├── assets/classes/         # icônes SVG des 8 classes (têtes stylisées, remplaçables)
+        ├── assets/classes/         # portraits des 8 classes (webp 100 × 100, remplaçables)
         ├── assets/items/           # icônes des runes, gemmes et matériaux (nommées par code d'objet)
         ├── assets/bases/           # images des objets de base et divers ; index.json : code d'objet → image
         ├── assets/charms/          # images des charmes (3 variantes par taille) ; index.json : unique → image
@@ -240,7 +252,10 @@ D2RSaveManager/
             ├── ItemBadges.vue          icônes d'état d'un objet dans les listes
             ├── ItemTypeIcon.vue        icône du type d'objet, dans toutes les listes d'objets
             ├── ItemSize.vue            taille de l'objet dans l'inventaire, sous sa fiche
-            ├── SettingsDialog.vue      dossier des sauvegardes, langues (interface, objets), intervalle du scan, motif des mules
+            ├── BackupView.vue          onglet Sauvegardes : réglages et historique des copies
+            ├── ScansView.vue           onglet Scans : réglages et historique des scans
+            ├── HistoryPager.vue        pagination des historiques (20 / 50 / 100 par page)
+            ├── SettingsDialog.vue      dossier des sauvegardes, langues (interface, objets), motif des mules
             └── DialogHost.vue          rendu des dialogues
 ```
 
@@ -281,7 +296,7 @@ Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `
 | `item` | **tous** les objets lus. `listed` vaut `false` pour ceux que l'API ne liste pas : potions, piles vides de l'onglet matériaux, et objets sertis. Ces derniers ont leur propre ligne, rattachée par `parent_id` / `socket_index`, avec `location = 'socketed'`. Colonnes décrites : propriétaire, emplacement, `posx` / `posy`, code, nom, base, catégorie, qualité, palier, éthéré, sockets, niveau requis, défense, quantité, propriétés (une par ligne), et `json` (description complète). Colonnes brutes : `raw_flags`, `raw_mode`, `raw_body_location`, `raw_store_page`, `rawx` / `rawy`, `raw_compact`, `raw_quality`, `raw_file_index` (unique / pièce de set), `magic_prefix` / `magic_suffix`, `rare_name1` / `rare_name2`, `rare_prefixes` / `rare_suffixes`, `runeword_id`, `personalized_name`, `ear_name` / `ear_level`, `durability` / `max_durability`, `stack_size`, `quest_difficulty`, `filled_sockets`. Les noms et propriétés sont dans la langue des objets. |
 | `item_stat` | stats brutes de chaque objet, sertis compris : `item_id`, `owner_id`, `stat_list` (`item`, `set1`…`set5` pour les bonus de set, `runeword`), `stat_id` et `stat_name` (ItemStatCost.txt), `layer` (paramètre : compétence, classe…), `stat_value` |
 
-Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version de l'application (date et taille du jar) change. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
+Écriture (`ScanStore`) : chaque scan ajoute une ligne à `scan_run`. Les fichiers dont la `signature` a changé, ou qui sont nouveaux, sont réécrits : toutes leurs lignes sont supprimées puis réinsérées. Les fichiers disparus (supprimés, ou déplacés, puisqu'ils changent alors d'identifiant) sont retirés. Les fichiers inchangés ne sont pas touchés. Tout est réécrit quand le dossier, une des deux langues ou la version des données change : `ScanStore.FORMAT` et la version de l'application (celle du pom, lue dans `META-INF/maven/…/pom.properties` du jar, `dev` sinon), par exemple `1-0.11.0`. Une simple recompilation ou un redémarrage ne réécrit donc que les fichiers modifiés. Si ce qui est écrit en base change sans nouvelle version, incrémente `FORMAT`. Le tout se fait dans une seule transaction. Une erreur de base est journalisée sans bloquer l'application. Les colonnes ajoutées à des tables existantes ont une valeur par défaut, pour que Hibernate puisse les créer sur une base déjà remplie.
 
 Consulter la base : lancez avec `D2R_H2_CONSOLE=true ./start.sh`, puis ouvrez http://localhost:5173/h2-console/ (le front relaie la console vers le backend) ou http://localhost:8080/h2-console/. Sous WSL, seule l'adresse du front fonctionne depuis un navigateur Windows : le relais WSL écoute en IPv6 alors que le backend n'écoute que sur `127.0.0.1`. Elle est désactivée par défaut, car elle permet d'exécuter n'importe quelle requête depuis le navigateur. Elle demande l'URL JDBC `jdbc:h2:file:~/.d2r-save-manager/db/d2r` (avec le chemin complet si `~` n'est pas reconnu), l'utilisateur `sa` et un mot de passe vide. Comme H2 en mode fichier n'accepte qu'un processus à la fois, utilisez la console intégrée tant que l'application tourne. L'historique des scans est aussi exposé par `GET /api/scans`.
 
@@ -291,11 +306,25 @@ Tous les réglages `spring.datasource.*` et `spring.jpa.*` de Spring Boot sont u
 
 ## Scan automatique
 
-L'intervalle se règle dans ⚙ Settings → *Automatic scan of the saves*, de 0 à 1 440 minutes, 0 désactivant le scan automatique. Le changement s'applique immédiatement, sans redémarrage. Il est enregistré dans `settings.json`, qui l'emporte sur `D2R_SCAN_INTERVAL`. Le survol du bouton ⟳ affiche la date du dernier scan et celle du prochain.
+L'intervalle se règle dans l'onglet **Scans**, de 0 à 1 440 minutes, 0 désactivant le scan automatique. Le changement s'applique immédiatement, sans redémarrage. Il est enregistré dans `settings.json`, qui l'emporte sur `D2R_SCAN_INTERVAL`. Le survol du bouton ⟳ affiche la date du dernier scan et celle du prochain. Le même onglet affiche le dernier et le prochain scan, et l'historique des scans, 20 par page (50 ou 100 au choix) : déclencheur, personnages, coffres et objets lus, fichiers réécrits en base, erreurs, durée. Comme pour les copies, chaque scan se déplie sur son détail : sauvegardes relues sur disque ou reprises du cache, réécriture complète de la base, et chaque personnage ou coffre ajouté, modifié, réécrit, retiré ou illisible (avec l'erreur).
 
-**Scan en continu pendant que le jeu tourne.** Dès que D2R.exe est détecté, l'application vérifie les sauvegardes toutes les 2 secondes (`D2R_LIVE_SCAN_SECONDS`, 0 = désactivé). La vérification ne lit que la liste des fichiers, et la date et la taille des `.d2s` / `.d2i`. Si l'une a changé, seule la sauvegarde modifiée est relue (scan `LIVE`). Pendant ce temps, le front interroge l'état toutes les 2 secondes au lieu de 10, si bien qu'une sauvegarde écrite par le jeu apparaît dans l'interface en 2 à 4 secondes. Le survol du bouton ⟳ l'indique. Quand le jeu est fermé, on revient au scan toutes les N minutes.
+**Scan en continu pendant que le jeu tourne.** Dès que D2R.exe est détecté, l'application vérifie les sauvegardes toutes les 2 secondes (réglable dans l'onglet, de 0 à 3 600 s, 0 = désactivé ; `D2R_LIVE_SCAN_SECONDS` donne la valeur par défaut). La vérification ne lit que la liste des fichiers, et la date et la taille des `.d2s` / `.d2i`. Si l'une a changé, seule la sauvegarde modifiée est relue (scan `LIVE`). Pendant ce temps, le front interroge l'état toutes les 2 secondes au lieu de 10, si bien qu'une sauvegarde écrite par le jeu apparaît dans l'interface en 2 à 4 secondes. Le survol du bouton ⟳ l'indique. Quand le jeu est fermé, on revient au scan toutes les N minutes.
 
 Chaque sauvegarde relue est journalisée, avec la raison et la durée de lecture, par exemple `Personnage Ilda relu (modifié le 2026-12-06 23:04:12) en 3 ms`. Le dossier d'archive précède le nom (`MuleToto/Otsoko`), et les coffres partagés suivent le même format. Une sauvegarde illisible donne un avertissement. Au premier lancement, cache vide, ces lignes passent en DEBUG pour ne pas en écrire une par sauvegarde. Chaque scan se termine par un bilan : `Scan (LIVE) : … (1 fichiers relus, 90 repris du cache)`. Les journaux sont dans `.run/backend.log` avec `start.sh`.
+
+## Copie des sauvegardes
+
+L'onglet **Sauvegardes** copie tout le dossier des sauvegardes, dossiers d'archive compris, dans `<dossier des copies>/AAAAMMJJ` (la date du jour, par exemple `D:\D2R Backups\20261207`). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés (taille ou date différente) sont copiés : les copies d'une même journée mettent à jour le même dossier. Rien n'est jamais supprimé, ni dans les sauvegardes ni dans les copies. Les dossiers cachés, comme `.git`, sont ignorés.
+
+Réglages (enregistrés dans `settings.json`, appliqués sans redémarrage) :
+- **activation** et **dossier des copies** : un chemin absolu, en dehors du dossier des sauvegardes (sinon le scan prendrait les copies pour des dossiers d'archive). Sous WSL, un chemin Windows comme `F:\Sauvegardes` est accepté : il désigne `/mnt/f/Sauvegardes` ;
+- **au démarrage de l'application** ;
+- **pendant le jeu** : une copie au lancement de D2R.exe, puis toutes les N minutes (30 par défaut, 0 = aucune), et une à sa fermeture ;
+- **chaque jour à** une heure fixe (22:00 par défaut, heure locale), que le jeu soit lancé ou non.
+
+Le bouton **Copier maintenant** lance une copie immédiate. L'historique liste les copies, 20 par page (50 ou 100 au choix), avec pages précédente / suivante : date, déclencheur, dossier daté (« nouveau dossier » s'il vient d'être créé), fichiers copiés et leur taille, fichiers à jour, échecs, durée. Une ligne se déplie pour montrer les fichiers copiés. Chaque fichier est copié dans un fichier temporaire, puis renommé : une copie interrompue ne laisse pas de fichier tronqué.
+
+Le service Windows tourne sous le compte système : un lecteur réseau monté par l'utilisateur ne lui est pas accessible. Sous Docker, le dossier des copies est `/backups`, monté sur le dossier choisi à l'installation.
 
 ## Langue
 
@@ -344,9 +373,12 @@ La recherche porte sur le nom, le type de base, les propriétés, les objets enc
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/api/status` | état (dossier, `language`, `itemLanguage`, jeu lancé, compteurs, révision, dernier et prochain scan) |
-| GET / PUT | `/api/settings` | dossier des sauvegardes, `language` (interface) et `itemLanguage` (objets), `en` ou `fr`, `scanIntervalMinutes`, `muleRegex` |
+| GET / PUT | `/api/settings` | dossier des sauvegardes, `language` (interface) et `itemLanguage` (objets), `en` ou `fr`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex` |
 | POST | `/api/rescan` | relit les sauvegardes et enregistre le scan |
-| GET | `/api/scans` | historique des 50 derniers scans |
+| GET | `/api/scans?page=&size=` | historique des scans, page par page (20 par défaut, 100 au plus) |
+| GET / PUT | `/api/backup` | réglages de la copie des sauvegardes (`enabled`, `dir`, `onStartup`, `gameIntervalMinutes`, `dailyTime`), état (prochaines copies, dernière copie) |
+| GET | `/api/backup/runs?page=&size=` | historique des copies, page par page (20 par défaut, 100 au plus) |
+| POST | `/api/backup/run` | copie immédiate dans le dossier daté du jour |
 | GET / POST | `/api/folders` | liste / création des dossiers d'archive |
 | PATCH / DELETE | `/api/folders/{nom}` | renommage / suppression (dossier vide) |
 | GET | `/api/characters`, `/api/character?folder=&name=` | personnages, détail (objets ; pour les objets équipés, `x` = numéro d'emplacement ; `hiddenCells` = cases prises par les potions) |
@@ -373,6 +405,21 @@ D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse to
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
 ## Historique des versions
+
+### 0.11
+
+- **Copie des sauvegardes.**
+  - Nouvel onglet **Sauvegardes** : tout le dossier des sauvegardes (dossiers d'archive compris, dossiers cachés comme `.git` exclus) est copié dans `<dossier des copies>/AAAAMMJJ`. Si le dossier du jour existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés ; rien n'est jamais supprimé.
+  - Déclencheurs réglables : au démarrage de l'application, pendant le jeu (au lancement, toutes les N minutes, à la fermeture), chaque jour à heure fixe (22:00 par défaut, sélection sur 24 h), et bouton **Copier maintenant**.
+  - Historique en base (table `backup_run`) : déclencheur, dossier daté, fichiers copiés (liste dépliable) et leur taille, fichiers à jour, échecs, durée.
+  - Sous WSL, un chemin Windows (`F:\Sauvegardes`) est accepté et lu comme `/mnt/f/Sauvegardes`.
+- **Onglet Scans.** Réglage de l'intervalle du scan automatique et, désormais, du scan en continu pendant le jeu (déplacés hors de ⚙ Settings). Historique des scans dépliable : sauvegardes relues ou reprises du cache, réécriture complète, chaque personnage ou coffre ajouté, modifié, retiré ou illisible (avec l'erreur).
+- **Historiques paginés** (copies et scans) : 20 lignes par page, 50 ou 100 au choix.
+- **Base de données.** La réécriture complète n'a plus lieu à chaque recompilation ou redémarrage, seulement à un changement de dossier, de langue ou de version de l'application : un scan ne réécrit que les fichiers modifiés.
+- **Personnages.** Portraits des classes tirés du jeu, sur les cartes et en haut à gauche de la fiche ; le nom du personnage prend la couleur de sa classe.
+- **Installeurs.**
+  - Le setup Windows et `install.sh` gardent les réglages faits dans l'interface (copies…) lors d'une réinstallation ; `settings.json` est écrit en ASCII, une clé par ligne.
+  - Docker : dossier des copies monté sur `/backups`, fuseau horaire de la machine (`TZ`) pour l'heure de la copie quotidienne ; `uninstall.sh` ne supprime jamais les copies.
 
 ### 0.10
 
@@ -542,6 +589,6 @@ Les tables de jeu (`backend/src/main/resources/gamedata`) proviennent de :
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT) : tables de décodage des anciennes versions ;
 - [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) : référence des tables Excel de D2R.
 
-Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converties en PNG à fond transparent), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`). Les images des armes, armures et objets divers viennent de [diablo2.io](https://diablo2.io/base/) (voir `frontend/src/assets/bases/README.md`), ainsi que celles des charmes, anneaux, amulettes et joyaux et les images propres des uniques et des objets de set (voir `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` et `frontend/src/assets/uniques/README.md`).
+Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converties en PNG à fond transparent), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`). Les images des armes, armures et objets divers viennent de [diablo2.io](https://diablo2.io/base/) (voir `frontend/src/assets/bases/README.md`), ainsi que celles des charmes, anneaux, amulettes et joyaux et les images propres des uniques et des objets de set (voir `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` et `frontend/src/assets/uniques/README.md`). Les portraits des classes sont ceux du jeu, fournis par l'utilisateur (`frontend/src/assets/classes/`).
 
 Les licences sont incluses dans `gamedata/`. Diablo II: Resurrected est une marque de Blizzard Entertainment. Ce projet n'y est pas affilié.

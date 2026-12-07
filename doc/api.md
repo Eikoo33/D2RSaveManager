@@ -7,9 +7,13 @@ Routes servies par `web/ApiController` sous `/api`, sur `127.0.0.1:8080`. Les er
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET | `/status` | `Status` |
-| GET / PUT | `/settings` | `savesDir`, `language` et `itemLanguage` (`en` / `fr`), `scanIntervalMinutes` (0–1440), `muleRegex` |
+| GET / PUT | `/settings` | `savesDir`, `language` et `itemLanguage` (`en` / `fr`), `scanIntervalMinutes` (0–1440), `liveScanSeconds` (0–3600, reprogrammé à chaud), `muleRegex` ; PUT : champs absents ou `null` inchangés |
 | POST | `/rescan` | scan manuel |
-| GET | `/scans` | 50 derniers `scan_run` (dont `changed`, `writtenFiles`, `removedFiles`, `itemLanguage`, `build`) |
+| GET | `/scans?page=&size=` | page de l'historique des scans, du plus récent au plus ancien : `RunPage<ScanRun>` (`page` dès 0, `size` 20 par défaut, 1–100) ; champs de `scan_run` (dont `changed`, `writtenFiles`, `removedFiles`, `reparsedFiles`, `cachedFiles`, `fullRewrite`, `details`, `itemLanguage`, `build`) |
+| GET | `/backup` | `BackupOverview` : réglages de la copie, état, dernière copie (`lastRun`) |
+| GET | `/backup/runs?page=&size=` | page de l'historique des copies : `RunPage<BackupRun>` (`size` 20 par défaut, 1–100) |
+| PUT | `/backup` | `{ enabled?, dir?, onStartup?, gameIntervalMinutes? (0–1440), dailyTime? ("HH:mm" ou "" = aucune) }` ; champs absents inchangés. Refusé (400) si `enabled` sans dossier, dossier relatif ou dans le dossier des sauvegardes, heure invalide. Reprogramme la copie quotidienne → `BackupOverview` |
+| POST | `/backup/run` | copie immédiate (déclencheur `MANUAL`), même si la copie automatique est désactivée ; 400 sans dossier → `BackupOverview` |
 | GET / POST | `/folders` | liste / création des dossiers d'archive |
 | PATCH / DELETE | `/folders/{name}` | renommage / suppression (dossier vide seulement) |
 | GET | `/characters` | `CharacterInfo[]` |

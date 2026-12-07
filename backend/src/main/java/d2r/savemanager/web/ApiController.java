@@ -3,6 +3,7 @@ package d2r.savemanager.web;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +17,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import d2r.savemanager.backup.BackupRun;
+import d2r.savemanager.backup.BackupScheduler;
+import d2r.savemanager.backup.BackupService;
 import d2r.savemanager.config.AppSettings;
+import d2r.savemanager.config.AppSettings.Backup;
 import d2r.savemanager.library.ArchiveService;
 import d2r.savemanager.library.ArchiveService.CharacterRef;
 import d2r.savemanager.library.ArchiveService.MoveResult;
@@ -48,9 +53,14 @@ public class ApiController {
     private final GameProcess game;
     private final ScanScheduler scheduler;
     private final ScanStore store;
+    private final BackupService backups;
+    private final BackupScheduler backupScheduler;
 
     public ApiController(AppSettings settings, SaveLibrary library, ArchiveService archives, GameProcess game,
-                         ScanScheduler scheduler, ScanStore store) {
+                         ScanScheduler scheduler, ScanStore store, BackupService backups,
+                         BackupScheduler backupScheduler) {
+        this.backups = backups;
+        this.backupScheduler = backupScheduler;
         this.settings = settings;
         this.library = library;
         this.archives = archives;
@@ -75,30 +85,95 @@ public class ApiController {
 
     /** {@code language} : langue de l'interface ; {@code itemLanguage} : langue des objets */
     public record SettingsBody(String savesDir, String language, String itemLanguage, Integer scanIntervalMinutes,
-                               String muleRegex) {
+                               String muleRegex, Integer liveScanSeconds) {
     }
 
     @GetMapping("/settings")
     public SettingsBody getSettings() {
         return new SettingsBody(settings.savesDir().toString(), settings.language().name().toLowerCase(),
-                settings.itemLanguage().name().toLowerCase(), settings.scanIntervalMinutes(), settings.muleRegex());
+                settings.itemLanguage().name().toLowerCase(), settings.scanIntervalMinutes(), settings.muleRegex(),
+                settings.liveScanSeconds());
     }
 
     @PutMapping("/settings")
     public SettingsBody updateSettings(@RequestBody SettingsBody body) {
         int previousInterval = settings.scanIntervalMinutes();
+        int previousLive = settings.liveScanSeconds();
         // un changement de dossier ou d'une des deux langues déclenche un nouveau scan au prochain accès
-        settings.update(body.savesDir(), body.language(), body.itemLanguage(), body.scanIntervalMinutes(), body.muleRegex());
+        settings.update(body.savesDir(), body.language(), body.itemLanguage(), body.scanIntervalMinutes(), body.muleRegex(),
+                body.liveScanSeconds());
         if (settings.scanIntervalMinutes() != previousInterval) {
             scheduler.reschedule();
+        }
+        if (settings.liveScanSeconds() != previousLive) {
+            scheduler.rescheduleLive();
         }
         return getSettings();
     }
 
-    /** Historique des derniers scans (50 au plus), du plus récent au plus ancien. */
+    // ------------------------------------------------------------------ copie des sauvegardes
+
+    /** Réglages et état de la copie des sauvegardes ; {@code lastRun} : dernière copie, ou null. */
+    public record BackupOverview(boolean enabled, String dir, boolean onStartup, int gameIntervalMinutes,
+                                 String dailyTime, boolean running, boolean gameRunning, long nextDailyAt,
+                                 long nextGameAt, BackupRun lastRun) {
+    }
+
+    /** Page d'un historique : {@code items} du plus récent au plus ancien, {@code total} sur toutes les pages. */
+    public record RunPage<T>(List<T> items, long total, int page, int size) {
+
+        static <T> RunPage<T> of(Page<T> p) {
+            return new RunPage<>(p.getContent(), p.getTotalElements(), p.getNumber(), p.getSize());
+        }
+    }
+
+    /** taille de page bornée à 1–100, page ≥ 0 */
+    private static int pageSize(int size) {
+        return Math.max(1, Math.min(100, size));
+    }
+
+    public record BackupBody(Boolean enabled, String dir, Boolean onStartup, Integer gameIntervalMinutes,
+                             String dailyTime) {
+    }
+
+    @GetMapping("/backup")
+    public BackupOverview backup() {
+        Backup b = settings.backup();
+        return new BackupOverview(b.enabled(), b.dir(), b.onStartup(), b.gameIntervalMinutes(), b.dailyTime(),
+                backups.isRunning(), game.isRunning(), epochMilli(backupScheduler.nextDailyAt()),
+                epochMilli(backupScheduler.nextGameAt()), backups.last());
+    }
+
+    /** Historique des copies, page par page (20 par défaut, 100 au plus). */
+    @GetMapping("/backup/runs")
+    public RunPage<BackupRun> backupRuns(@RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "20") int size) {
+        return RunPage.of(backups.history(Math.max(0, page), pageSize(size)));
+    }
+
+    @PutMapping("/backup")
+    public BackupOverview updateBackup(@RequestBody BackupBody body) {
+        settings.updateBackup(body.enabled(), body.dir(), body.onStartup(), body.gameIntervalMinutes(), body.dailyTime());
+        backupScheduler.rescheduleDaily();
+        return backup();
+    }
+
+    /** Copie immédiate (même si la copie automatique est désactivée), dans le dossier daté du jour. */
+    @PostMapping("/backup/run")
+    public BackupOverview runBackup() {
+        backups.run(BackupRun.MANUAL);
+        return backup();
+    }
+
+    private static long epochMilli(java.time.Instant instant) {
+        return instant == null ? 0 : instant.toEpochMilli();
+    }
+
+    /** Historique des scans, page par page (20 par défaut, 100 au plus), du plus récent au plus ancien. */
     @GetMapping("/scans")
-    public List<ScanRun> scans() {
-        return store.history();
+    public RunPage<ScanRun> scans(@RequestParam(defaultValue = "0") int page,
+                                  @RequestParam(defaultValue = "20") int size) {
+        return RunPage.of(store.history(Math.max(0, page), pageSize(size)));
     }
 
     @PostMapping("/rescan")

@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
 import { formatDate, lang, locale, t } from '../i18n'
-import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE } from '../classIcons'
+import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
@@ -395,7 +395,7 @@ function onMoved() {
                 {{ CLASS_ABBR[lang][c.classId] ?? '?' }}
               </div>
               <div class="info">
-                <div class="name">{{ c.name }}</div>
+                <div class="name" :style="{ color: classColor(c.classId) }">{{ c.name }}</div>
                 <div class="muted">{{ c.className }} · {{ t('chars.level', { n: c.level }) }}</div>
                 <div class="tags">
                   <span v-if="isMule(c.name)" class="badge mule">{{ t('mule.badge') }}</span>

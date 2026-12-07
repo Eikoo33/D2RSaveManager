@@ -16,6 +16,8 @@ services:
       - "${D2R_SAVES_DIR}:/saves"
       - "${D2R_DATA_DIR}:/data"
       - "${D2R_H2_DIR}:/db"
+      # copies datées des sauvegardes (onglet « Sauvegardes » : dossier /backups)
+      - "${D2R_BACKUP_DIR}:/backups"
     env_file:
       - app.env
     # une base installée sur la machine hôte est joignable sous le nom host.docker.internal

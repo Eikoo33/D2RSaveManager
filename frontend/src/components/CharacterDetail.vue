@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type FolderInfo, type ItemRecord, type OccupiedCells } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
-import { formatDate, formatNumber, t } from '../i18n'
+import { formatDate, formatNumber, lang, t } from '../i18n'
 import { moveCharacters } from '../dialogs'
 import ItemTooltip from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
@@ -14,6 +14,7 @@ import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import MoveMenu from './MoveMenu.vue'
+import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -138,8 +139,20 @@ async function restore() {
 <template>
   <section class="detail">
     <header>
+      <img
+        v-if="CLASS_IMAGE[character.classId]"
+        class="portrait"
+        :src="CLASS_IMAGE[character.classId]"
+        :alt="character.className"
+        :title="character.className"
+        :style="{ borderColor: classColor(character.classId) }"
+        draggable="false"
+      />
+      <div v-else class="portrait abbr" aria-hidden="true" :style="{ color: classColor(character.classId) }">
+        {{ CLASS_ABBR[lang][character.classId] ?? '?' }}
+      </div>
       <div class="title">
-        <h2>{{ character.name }}</h2>
+        <h2 :style="{ color: classColor(character.classId) }">{{ character.name }}</h2>
         <div class="sub muted">
           {{ t('detail.levelLine', { cls: character.className, n: character.level }) }}
           <span v-if="character.gameVersionLabel"> · {{ character.gameVersionLabel }}</span>
@@ -258,10 +271,29 @@ async function restore() {
 header {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 14px;
+}
+.portrait {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: 10px;
+  border: 2px solid var(--border-strong);
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.portrait.abbr {
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
 }
 .title {
   flex: 1;
+  min-width: 0;
 }
 h2 {
   font-size: 22px;

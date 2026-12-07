@@ -21,14 +21,15 @@ Le service `D2RSaveManager` tourne sous le compte système (LocalSystem), en dé
 | Dossier d'installation | `{app}` | page standard d'Inno Setup |
 | Application | dossier des sauvegardes (défaut `%USERPROFILE%\Saved Games\Diablo II Resurrected`), port (8080) | `settings.json` (`savesDir`), variable `PORT` |
 | Langues | interface, objets (en / fr) | `settings.json` |
-| Scans et mules | intervalle (0–1440 min), scan en continu (s), motif des mules | `settings.json`, variable `D2R_LIVE_SCAN_SECONDS` |
+| Scans et mules | intervalle (0–1440 min), scan en continu (0–3600 s), motif des mules | `settings.json` (`liveScanSeconds` compris), variable `D2R_LIVE_SCAN_SECONDS` |
 | Base de données | H2 embarquée (chemin du fichier, console H2) ou PostgreSQL, MySQL / MariaDB, SQL Server (serveur, port, base, utilisateur, mot de passe) | variables `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`, `D2R_H2_CONSOLE` |
 
 URL JDBC construites : `jdbc:h2:file:<chemin>`, `jdbc:postgresql://hôte:port/base`, `jdbc:mariadb://hôte:port/base` (MySQL aussi), `jdbc:sqlserver://hôte:port;databaseName=base;encrypt=true;trustServerCertificate=true`. Les trois pilotes sont inclus dans le jar. Les autres bases que H2 n'ont pas été testées.
 
 Règles :
 - **Compte système.** Le dossier des sauvegardes ne peut pas être détecté : le profil du service n'est pas celui du joueur. Le setup l'écrit donc dans `settings.json`.
-- **Réécriture de `settings.json`.** Le setup réécrit `settings.json` à chaque installation : un réglage modifié dans ⚙ Settings est remplacé par la valeur du setup.
+- **Réécriture de `settings.json`.** Le setup réécrit à chaque installation les clés qu'il pose (`savesDir`, `language`, `itemLanguage`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex`) : une valeur modifiée dans l'interface est remplacée par celle du setup. Les autres clés du fichier existant, comme les réglages de copie des sauvegardes (`backup…`), sont reprises telles quelles (`WriteSettings`, `IsSetupKey`). La relecture se fait ligne à ligne : elle compte sur le format écrit par l'application, une clé par ligne et en ASCII (accents échappés), car `LoadStringsFromFile` lit un fichier sans BOM en ANSI.
+- **Copie des sauvegardes.** Le setup ne la configure pas : elle se règle dans l'onglet « Sauvegardes ». Le service tourne sous le compte système, qui ne voit pas les lecteurs réseau montés par l'utilisateur : choisissez un dossier local (ou un chemin UNC accessible au compte machine).
 - **Valeurs préremplies.** Elles viennent de l'installation précédente (`SetPreviousData`, dans la clé de désinstallation du registre), sauf le mot de passe de la base, jamais mémorisé.
 - **Mot de passe de la base.** Il est en clair dans `D2RSaveManagerService.xml`. Les droits de ce fichier sont réduits au système et aux administrateurs (`icacls`).
 - **Mise à jour.** L'installeur arrête le service avant de remplacer les fichiers. Ensuite, il crée le service (`install`) ou met sa configuration à jour (`refresh`), le démarre, puis attend jusqu'à 2 minutes que `/api/status` réponde.
@@ -37,7 +38,7 @@ Règles :
 ## Installation silencieuse
 
 ```
-D2RSaveManager-setup-0.10.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
+D2RSaveManager-setup-0.11.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
 ```
 
 Paramètres, tous facultatifs : `/SAVESDIR=`, `/PORT=`, `/LANGUAGE=en|fr`, `/ITEMLANGUAGE=en|fr`, `/SCANINTERVAL=`, `/LIVESCAN=`, `/MULEREGEX=`, `/DBTYPE=h2|postgresql|mariadb|sqlserver`, `/H2PATH=`, `/DBHOST=`, `/DBPORT=`, `/DBNAME=`, `/DBUSER=`, `/DBPASSWORD=`, `/H2CONSOLE=0|1`. Ils sont lus à la main (`CmdParam`), car la constante `{param:…}` d'Inno ne tolère pas `|` ni `}` dans la valeur. Les paramètres standard d'Inno Setup s'appliquent aussi (`/DIR=`, `/LOG=`…).

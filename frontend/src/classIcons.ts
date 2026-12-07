@@ -7,7 +7,17 @@ export const CLASS_ABBR = {
   en: ['Am', 'So', 'Ne', 'Pa', 'Ba', 'Dr', 'As', 'Wa'],
   fr: ['Am', 'So', 'Né', 'Pa', 'Ba', 'Dr', 'As', 'Dé'],
 }
-export const CLASS_COLOR = ['#c9a84a', '#6fa8ff', '#9bd17a', '#f0d77a', '#e07a4f', '#8fbf6a', '#c58ae6', '#e0574f']
+/**
+ * couleur de chaque classe (nom du personnage, bordure du portrait, icône des charmes géants), une teinte par classe :
+ * Amazone or, Sorcière bleu, Nécromancien vert, Paladin ivoire, Barbare orange, Druide turquoise, Assassin violet,
+ * Démoniste rouge
+ */
+export const CLASS_COLOR = ['#d9b04e', '#6fa8ff', '#9bd17a', '#f3e7c4', '#e8894f', '#4fc4b0', '#c58ae6', '#e0574f']
+
+/** couleur du nom d'un personnage selon sa classe (or par défaut, classe inconnue) */
+export function classColor(classId: number): string {
+  return CLASS_COLOR[classId] ?? 'var(--gold)'
+}
 
 // images des classes, embarquées dans le build : src/assets/classes/<classe>.(svg|png|webp|jpg)
 // une classe sans image garde son abréviation

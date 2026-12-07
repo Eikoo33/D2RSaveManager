@@ -18,14 +18,15 @@ Sous Linux, l'application tourne dans un conteneur Docker, géré par `docker co
 
 - **Le backend sert le front.** `SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:/app/web/` : un seul port, 8080 dans le conteneur.
 - **Écoute.** `SERVER_ADDRESS=0.0.0.0` : dans le conteneur, l'application écoute sur toutes les interfaces. C'est la publication du port, sur `127.0.0.1` par défaut, qui limite l'accès à la machine hôte.
-- **Volumes.** `/saves` reçoit les sauvegardes (`D2R_SAVES_DIR=/saves`), `/data` les réglages, le cache et les journaux (`HOME=/data`, `-Dd2r.settings-file=/data/settings.json`), et `/db` le dossier de la base H2.
+- **Volumes.** `/saves` reçoit les sauvegardes (`D2R_SAVES_DIR=/saves`), `/data` les réglages, le cache et les journaux (`HOME=/data`, `-Dd2r.settings-file=/data/settings.json`), `/db` le dossier de la base H2, et `/backups` les copies datées des sauvegardes (`D2R_BACKUP_DIR=/backups`).
+- **Fuseau horaire.** `TZ` (dans `app.env`) donne l'heure locale de la JVM, donc l'heure de la copie quotidienne et la date du dossier `AAAAMMJJ`. Sans lui, le conteneur est en UTC.
 - **Utilisateur.** Le conteneur tourne sous n'importe quel UID : `user:` dans le compose prend celui qui installe. Les fichiers déplacés par l'archivage lui appartiennent donc.
 - **`HEALTHCHECK`.** Il interroge `/api/status` (avec `wget`, sinon `curl`).
 
 ## Installation
 
 ```bash
-tar xzf d2r-save-manager-linux-0.10.0.tar.gz && cd d2r-save-manager-0.10.0
+tar xzf d2r-save-manager-linux-0.11.0.tar.gz && cd d2r-save-manager-0.11.0
 ./install.sh                     # questions
 ./install.sh --yes --saves-dir="$HOME/saves" --port=8090 --db-type=postgresql --db-password=…
 installer/linux/install.sh       # depuis le dépôt : l'image est construite par docker build
@@ -41,7 +42,9 @@ Questions et options :
 | Dossier des sauvegardes | `--saves-dir` | détecté : Steam / Proton (`compatdata/*/pfx/drive_c/users/steamuser/Saved Games/…`), puis `/mnt/c/Users/*/Saved Games/…` (WSL) |
 | Port, adresse d'écoute | `--port`, `--bind` | 8080, `127.0.0.1` |
 | Langues | `--language`, `--item-language` | `fr`, `en` |
-| Scans, mules | `--scan-interval`, `--live-scan`, `--mule-regex` | 10, **0**, `^(Mule\|Toto)` |
+| Scans, mules | `--scan-interval`, `--live-scan` (0–3600), `--mule-regex` | 10, **0**, `^(Mule\|Toto)` |
+| Copie des sauvegardes | `--backup-dir` (dossier de l'hôte monté sur `/backups`, absolu, hors des sauvegardes), `--backup=0\|1` | `<dir>/backups`, valeur de l'installation précédente (`backupEnabled` de `settings.json`) sinon 0 |
+| Fuseau horaire | `--timezone` | détecté : `timedatectl`, lien `/etc/localtime`, `/etc/timezone`, sinon `UTC` |
 | Base | `--db-type=h2\|postgresql\|mariadb\|sqlserver` | `h2` |
 | H2 | `--h2-path` (fichier sans extension, absolu), `--h2-console=0\|1` | `<dir>/data/db/d2r`, 0 |
 | Autre base | `--db-host`, `--db-port`, `--db-name`, `--db-user`, `--db-password` | `host.docker.internal` (la machine hôte), port du type, `d2r`, `d2r` |
@@ -53,14 +56,15 @@ Fichiers écrits dans le dossier d'installation :
 | Fichier | Contenu |
 |---|---|
 | `docker-compose.yml`, `uninstall.sh` | copiés de l'archive |
-| `.env` | interpolation du compose : version de l'image, UID / GID, adresse et port, dossiers des sauvegardes, des données et de la base H2 |
-| `app.env` (droits 600) | variables de l'application : `D2R_LIVE_SCAN_SECONDS`, `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`, `D2R_H2_CONSOLE` |
+| `.env` | interpolation du compose : version de l'image, UID / GID, adresse et port, dossiers des sauvegardes, des données, de la base H2 et des copies (`D2R_BACKUP_DIR`) |
+| `app.env` (droits 600) | variables de l'application : `D2R_LIVE_SCAN_SECONDS`, `TZ`, `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`, `D2R_H2_CONSOLE` |
 | `install.conf` | valeurs de l'installation, proposées à la suivante (jamais le mot de passe ; pas l'utilisateur `sa` de H2) |
-| `data/settings.json` | langues, intervalle, motif des mules ; `savesDir` vaut `/saves` |
+| `data/settings.json` | langues, intervalle, scan en continu, motif des mules, `backupEnabled` ; `savesDir` vaut `/saves` et `backupDir` `/backups` |
 
 Règles :
 - **Apostrophes.** Les valeurs de `.env` et `app.env` sont entre apostrophes, prises telles quelles par compose (`$` compris). Une valeur ne peut donc pas contenir d'apostrophe.
-- **Réécriture de `settings.json`.** Comme sous Windows, il est réécrit à chaque installation.
+- **Réécriture de `settings.json`.** Les clés posées par l'installeur sont réécrites à chaque installation. Les autres (horaires des copies : `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime`…) sont reprises du fichier existant, ligne à ligne (`sed`, une clé par ligne).
+- **Copies.** Le dossier des copies est créé par `install.sh` (il appartient donc à l'utilisateur, pas à root). Dans l'interface, il faut garder `/backups` : un autre chemin serait dans le conteneur, perdu à sa recréation. `uninstall.sh` ne supprime jamais les copies et rappelle leur emplacement.
 - **Démarrage.** L'installation recrée le conteneur (`docker compose up -d --force-recreate`), puis attend jusqu'à 2 minutes que `/api/status` réponde.
 - **Désinstallation.** `docker compose down`. Sur confirmation, l'image est supprimée, ainsi que les données. Seuls les fichiers créés par l'application sont supprimés (`settings.json`, `parse-cache.bin`, fichiers `.mv.db` / `.trace.db` / `.lock.db` de la base), puis les dossiers devenus vides.
 

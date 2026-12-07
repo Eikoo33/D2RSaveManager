@@ -13,6 +13,7 @@ PURGE=0
 val() { sed -n "s/^$1='\{0,1\}\([^']*\)'\{0,1\}$/\1/p" "$DIR/.env"; }
 VERSION="$(val D2R_VERSION)"
 DATA="$(val D2R_DATA_DIR)"
+BACKUPS="$(val D2R_BACKUP_DIR)"
 # fichier de la base H2 (sans extension), noté par install.sh
 H2_PATH="$(sed -n 's/^h2-path=//p' "$DIR/install.conf" 2>/dev/null | sed 's/\\\\/\\/g')"
 
@@ -48,6 +49,8 @@ fi
 rm -f "$DIR/docker-compose.yml" "$DIR/.env" "$DIR/app.env" "$DIR/install.conf" "$DIR/uninstall.sh"
 rmdir "$DIR" 2>/dev/null || true
 echo
+# les copies datées des sauvegardes ne sont jamais supprimées
+[ -n "$BACKUPS" ] && [ -d "$BACKUPS" ] && echo "  Copies des sauvegardes gardées : $BACKUPS"
 if [ "$KEEP_DATA" = 1 ]; then
   echo "  ➜ D2R Save Manager est désinstallé. Données gardées : $DATA"
 else

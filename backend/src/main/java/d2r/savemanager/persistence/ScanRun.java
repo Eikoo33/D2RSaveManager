@@ -57,6 +57,23 @@ public class ScanRun {
     /** true si les données en base ont été remplacées par ce scan. */
     private boolean changed;
 
+    /** sauvegardes relues sur disque, et reprises du cache d'analyse (inchangées) */
+    @ColumnDefault("0")
+    private int reparsedFiles;
+    @ColumnDefault("0")
+    private int cachedFiles;
+
+    /** vrai si toute la base a été réécrite (autre dossier, autre langue, nouvelle version de l'application) */
+    @ColumnDefault("false")
+    private boolean fullRewrite;
+
+    /**
+     * détail, une ligne par fichier : {@code NEW|MODIFIED|REWRITTEN|REMOVED|ERROR <tab> identifiant [<tab> message]}
+     * (tronqué, dernière ligne « … »)
+     */
+    @Column(length = 4000)
+    private String details;
+
     private int characterCount;
     private int stashCount;
     private int itemCount;
@@ -94,6 +111,18 @@ public class ScanRun {
     public String getBuild() { return build; }
     public int getWrittenFiles() { return writtenFiles; }
     public int getRemovedFiles() { return removedFiles; }
+    public int getReparsedFiles() { return reparsedFiles; }
+    public int getCachedFiles() { return cachedFiles; }
+    public boolean isFullRewrite() { return fullRewrite; }
+    public String getDetails() { return details; }
+
+    /** fichiers relus / repris du cache, réécriture complète, détail par fichier */
+    public void detail(int reparsed, int cached, boolean full, String details) {
+        this.reparsedFiles = reparsed;
+        this.cachedFiles = cached;
+        this.fullRewrite = full;
+        this.details = details;
+    }
 
     /** résultat de l'écriture : changed si au moins un fichier a été ajouté, modifié ou retiré. */
     public void written(int written, int removed) {

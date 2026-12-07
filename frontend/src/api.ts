@@ -33,6 +33,90 @@ export interface Settings {
   itemLanguage: 'fr' | 'en'
   scanIntervalMinutes: number
   muleRegex: string
+  /** scan en continu pendant que le jeu tourne, en secondes, 0 = désactivé */
+  liveScanSeconds: number
+}
+
+/** date renvoyée par le backend (Instant) : texte ISO ou millisecondes */
+export type ApiInstant = string | number
+
+/** un scan des sauvegardes (historique enregistré en base) */
+export interface ScanRun {
+  id: number
+  startedAt: ApiInstant
+  durationMs: number
+  /** STARTUP, SCHEDULED, MANUAL, CHANGE ou LIVE */
+  triggerType: string
+  savesDir: string
+  changed: boolean
+  writtenFiles: number
+  removedFiles: number
+  characterCount: number
+  stashCount: number
+  itemCount: number
+  errorCount: number
+  /** sauvegardes relues sur disque / reprises du cache d'analyse */
+  reparsedFiles: number
+  cachedFiles: number
+  /** toute la base a été réécrite (autre dossier, autre langue, nouvelle version) */
+  fullRewrite: boolean
+  /** une ligne par fichier : NEW|MODIFIED|REWRITTEN|REMOVED|ERROR, tabulation, identifiant [, tabulation, message] */
+  details: string | null
+}
+
+/** une copie des sauvegardes vers le dossier daté */
+export interface BackupRun {
+  id: number
+  startedAt: ApiInstant
+  durationMs: number
+  /** STARTUP, GAME_START, GAME, GAME_STOP, DAILY ou MANUAL */
+  triggerType: string
+  sourceDir: string
+  /** dossier daté (…/AAAAMMJJ) */
+  targetDir: string
+  createdFolder: boolean
+  copiedFiles: number
+  unchangedFiles: number
+  copiedBytes: number
+  failedFiles: number
+  /** chemins relatifs copiés, un par ligne (tronqué) */
+  copiedNames: string | null
+  error: string | null
+}
+
+export interface BackupSettings {
+  enabled: boolean
+  /** dossier cible : chaque copie va dans <dir>/AAAAMMJJ */
+  dir: string
+  onStartup: boolean
+  /** pendant que le jeu tourne : au lancement, toutes les N minutes et à la fermeture ; 0 = aucune */
+  gameIntervalMinutes: number
+  /** HH:mm, vide = pas de copie quotidienne */
+  dailyTime: string
+}
+
+export interface BackupOverview extends BackupSettings {
+  running: boolean
+  gameRunning: boolean
+  /** prochaine copie quotidienne (ms), 0 = aucune */
+  nextDailyAt: number
+  /** prochaine copie pendant le jeu (ms), 0 = aucune */
+  nextGameAt: number
+  /** dernière copie, ou null */
+  lastRun: BackupRun | null
+}
+
+/** page d'un historique (du plus récent au plus ancien) */
+export interface RunPage<T> {
+  items: T[]
+  /** nombre total de lignes, toutes pages confondues */
+  total: number
+  page: number
+  size: number
+}
+
+export function instantMs(v: ApiInstant): number {
+  return typeof v === 'number' ? v : Date.parse(v)
 }
 
 export interface FolderInfo {
@@ -259,6 +343,12 @@ export const api = {
   rescan: () => request<Status>('POST', '/api/rescan'),
   settings: () => request<Settings>('GET', '/api/settings'),
   saveSettings: (s: Partial<Settings>) => request<Settings>('PUT', '/api/settings', s),
+  scans: (page = 0, size = 20) => request<RunPage<ScanRun>>('GET', `/api/scans?page=${page}&size=${size}`),
+  backup: () => request<BackupOverview>('GET', '/api/backup'),
+  saveBackup: (b: Partial<BackupSettings>) => request<BackupOverview>('PUT', '/api/backup', b),
+  runBackup: () => request<BackupOverview>('POST', '/api/backup/run'),
+  backupRuns: (page = 0, size = 20) =>
+    request<RunPage<BackupRun>>('GET', `/api/backup/runs?page=${page}&size=${size}`),
 
   folders: () => request<FolderInfo[]>('GET', '/api/folders'),
   createFolder: (name: string) => request<FolderInfo[]>('POST', '/api/folders', { name }),

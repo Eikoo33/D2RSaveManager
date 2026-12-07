@@ -12,8 +12,9 @@ import d2r.savemanager.library.Models.StashInfo;
 public record ScanResult(String trigger, long startedAt, long durationMs, Path root, Language language,
                          boolean rootExists, String fingerprint, List<CharacterInfo> characters,
                          List<StashInfo> stashes, List<ItemRecord> items, Language itemLanguage,
-                         List<OwnerSource> sources) {
-    // items : objets listés par l'API ; sources : tout ce qui a été lu, fichier par fichier (base de données)
+                         List<OwnerSource> sources, int reparsedFiles, int cachedFiles) {
+    // items : objets listés par l'API ; sources : tout ce qui a été lu, fichier par fichier (base de données) ;
+    // reparsedFiles / cachedFiles : sauvegardes relues sur disque / reprises du cache d'analyse
 
     /** Déclencheurs possibles d'un scan. */
     public static final String STARTUP = "STARTUP";

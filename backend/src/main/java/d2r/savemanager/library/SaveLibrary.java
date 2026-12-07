@@ -144,7 +144,8 @@ public class SaveLibrary {
                 s.characters().size(), s.items().size(), s.scannedAt() - start, stats[1], stats[0]);
         ScanResult result = new ScanResult(trigger, start, s.scannedAt() - start, s.root(), s.language(),
                 s.rootExists(), Long.toHexString(s.fingerprint()), s.characters(), s.stashes(),
-                s.items().stream().map(IndexedItem::record).toList(), s.itemLanguage(), s.sources());
+                s.items().stream().map(IndexedItem::record).toList(), s.itemLanguage(), s.sources(), stats[1],
+                stats[0]);
         for (ScanListener listener : listeners) {
             try {
                 listener.onScan(result);

@@ -7,10 +7,10 @@ Ce fichier est l'index de la documentation technique, à lire en premier par un 
 ## Documentation
 
 - [Vue d'ensemble](doc/overview.md) : technologies, ports, formats lus, flux général.
-- [Architecture](doc/architecture.md) : arborescence backend et front, rôle de chaque paquet, cycle de scan (cache, instantané, révision).
+- [Architecture](doc/architecture.md) : arborescence backend et front, rôle de chaque paquet, cycle de scan (cache, instantané, révision), copie des sauvegardes.
 - [Modèle de données](doc/data-model.md) : DTO JSON (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), valeurs de `location`, sens de `x`/`y`, emplacements d'équipement.
-- [API REST](doc/api.md) : routes `/api/*`, paramètres, syntaxe de recherche.
-- [Règles métier](doc/business-rules.md) : archivage sans perte, dossiers, potions masquées, mules, deux langues, priorité des réglages, limites connues.
+- [API REST](doc/api.md) : routes `/api/*` (dont copie des sauvegardes `/api/backup`), paramètres, syntaxe de recherche.
+- [Règles métier](doc/business-rules.md) : archivage sans perte, dossiers, potions masquées, mules, copie des sauvegardes, deux langues, priorité des réglages, limites connues.
 - [Front](doc/frontend.md) : vues et composants Vue, fiche personnage (layout, place libre des mules), navigation, i18n.
 - [Base de données](doc/database.md) : tables, écriture des scans, console H2, autre base JDBC.
 - [Configuration](doc/configuration.md) : variables d'environnement, propriété JVM, `settings.json`.

@@ -8,7 +8,6 @@ const emit = defineEmits<{ close: [] }>()
 const savesDir = ref('')
 const language = ref<'fr' | 'en'>(lang.value)
 const itemLanguage = ref<'fr' | 'en'>(itemLang.value)
-const scanInterval = ref(10)
 const muleRegex = ref('^(Mule|Toto)')
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
 const muleError = computed(() => {
@@ -27,7 +26,6 @@ onMounted(async () => {
     savesDir.value = s.savesDir
     language.value = s.language
     itemLanguage.value = s.itemLanguage ?? 'en'
-    scanInterval.value = s.scanIntervalMinutes
     muleRegex.value = s.muleRegex ?? ''
   } catch (e) {
     toastError(e)
@@ -45,7 +43,6 @@ async function save() {
       savesDir: savesDir.value,
       language: language.value,
       itemLanguage: itemLanguage.value,
-      scanIntervalMinutes: Number(scanInterval.value) || 0,
       muleRegex: muleRegex.value.trim(),
     })
     await refreshStatus()
@@ -87,15 +84,7 @@ async function save() {
         </select>
         <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
       </label>
-      <label>
-        <span>{{ t('settings.scanInterval') }}</span>
-        <span class="inline">
-          {{ t('settings.scanEvery') }}
-          <input v-model.number="scanInterval" type="number" min="0" max="1440" step="1" class="minutes" />
-          {{ t('settings.minutes') }}
-        </span>
-        <small class="faint">{{ t('settings.scanHint') }}</small>
-      </label>
+      <small class="faint">{{ t('settings.scanMoved') }}</small>
       <label>
         <span>{{ t('settings.muleRegex') }}</span>
         <input v-model="muleRegex" type="text" spellcheck="false" placeholder="^(Mule|Toto)" :class="{ invalid: muleError }" />
@@ -141,20 +130,11 @@ label > span {
 code {
   font-size: 11.5px;
 }
-.inline {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-}
 .invalid {
   border-color: var(--red);
 }
 .error-text {
   color: var(--red);
-}
-.minutes {
-  width: 90px;
 }
 .actions {
   display: flex;

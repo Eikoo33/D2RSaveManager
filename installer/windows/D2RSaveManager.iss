@@ -73,7 +73,7 @@ french.DbPassword=Mot de passe :
 french.H2Console=Activer la console H2 (/h2-console)
 french.BadPort=Le port doit être un nombre entre 1 et 65535.
 french.BadInterval=L'intervalle doit être un nombre entre 0 et 1440.
-french.BadLive=Le scan en continu doit être un nombre de secondes, 0 ou plus.
+french.BadLive=Le scan en continu doit être un nombre de secondes entre 0 et 3600.
 french.MissingSaves=Ce dossier n'existe pas :%n%1%n%nContinuer quand même ?
 french.MissingDb=Indiquez le serveur, le port, le nom de la base et l'utilisateur.
 french.StoppingService=Arrêt du service…
@@ -108,7 +108,7 @@ english.DbPassword=Password:
 english.H2Console=Enable the H2 console (/h2-console)
 english.BadPort=The port must be a number between 1 and 65535.
 english.BadInterval=The interval must be a number between 0 and 1440.
-english.BadLive=The continuous scan must be a number of seconds, 0 or more.
+english.BadLive=The continuous scan must be a number of seconds between 0 and 3600.
 english.MissingSaves=This folder does not exist:%n%1%n%nContinue anyway?
 english.MissingDb=Enter the server, port, database name and user.
 english.StoppingService=Stopping the service…
@@ -504,7 +504,7 @@ begin
       SuppressibleMsgBox(CustomMessage('BadInterval'), mbError, MB_OK, IDOK);
       Result := False;
     end
-    else if not InRange(LiveEdit.Text, 0, 86400) then
+    else if not InRange(LiveEdit.Text, 0, 3600) then
     begin
       SuppressibleMsgBox(CustomMessage('BadLive'), mbError, MB_OK, IDOK);
       Result := False;
@@ -610,21 +610,51 @@ begin
   SaveStringsToUTF8FileWithoutBOM(ExpandConstant('{app}\{#ServiceExe}.xml'), L, False);
 end;
 
-{ réglages modifiables ensuite dans l'interface (⚙ Settings) : le setup les réécrit à chaque installation }
+// réglages modifiables ensuite dans l'interface : le setup réécrit ceux qu'il pose, et reprend les autres
+// (copie des sauvegardes…) du fichier existant. L'application écrit ce fichier en ASCII (accents échappés)
+// et une clé par ligne : il se relit sans perte ligne à ligne.
+function IsSetupKey(Line: String): Boolean;
+begin
+  Result := (Pos('"savesDir"', Line) = 1) or (Pos('"language"', Line) = 1) or (Pos('"itemLanguage"', Line) = 1)
+    or (Pos('"scanIntervalMinutes"', Line) = 1) or (Pos('"liveScanSeconds"', Line) = 1)
+    or (Pos('"muleRegex"', Line) = 1);
+end;
+
 procedure WriteSettings();
 var
-  L: TArrayOfString;
+  L, Old: TArrayOfString;
+  I, N: Integer;
+  S, F: String;
 begin
   ForceDirectories(DataDir());
+  F := DataDir() + '\settings.json';
   SetArrayLength(L, 7);
   L[0] := '{';
   L[1] := '  "savesDir" : "' + JsonEscape(SavesEdit.Text) + '",';
   L[2] := '  "language" : "' + LangKey(LangCombo) + '",';
   L[3] := '  "itemLanguage" : "' + LangKey(ItemLangCombo) + '",';
   L[4] := '  "scanIntervalMinutes" : ' + IntToStr(StrToIntDef(Trim(IntervalEdit.Text), 10)) + ',';
-  L[5] := '  "muleRegex" : "' + JsonEscape(MuleEdit.Text) + '"';
-  L[6] := '}';
-  SaveStringsToUTF8FileWithoutBOM(DataDir() + '\settings.json', L, False);
+  L[5] := '  "liveScanSeconds" : ' + IntToStr(StrToIntDef(Trim(LiveEdit.Text), 2)) + ',';
+  L[6] := '  "muleRegex" : "' + JsonEscape(MuleEdit.Text) + '"';
+  N := 7;
+  if LoadStringsFromFile(F, Old) then
+    for I := 0 to GetArrayLength(Old) - 1 do
+    begin
+      S := Trim(Old[I]);
+      if (Length(S) > 2) and (S[1] = '"') and not IsSetupKey(S) then
+      begin
+        if S[Length(S)] = ',' then
+          S := Copy(S, 1, Length(S) - 1);
+        // virgule après la ligne précédente, aucune après la dernière
+        L[N - 1] := L[N - 1] + ',';
+        SetArrayLength(L, N + 1);
+        L[N] := '  ' + S;
+        N := N + 1;
+      end;
+    end;
+  SetArrayLength(L, N + 1);
+  L[N] := '}';
+  SaveStringsToUTF8FileWithoutBOM(F, L, False);
 end;
 
 { ------------------------------------------------------------------ service }

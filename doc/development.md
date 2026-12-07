@@ -6,7 +6,7 @@ Commandes de build et de test, et procédure de test sans risque pour les vraies
 
 ```bash
 cd backend && ./mvnw -q -B package -DskipTests        # backend/target/d2r-save-manager.jar
-cd backend && ./mvnw test                              # UnitTests, DescribeDumpTest, RealSavesTest
+cd backend && ./mvnw test                              # UnitTests, BackupServiceTest, DescribeDumpTest, RealSavesTest
 D2R_SAVES_DIR=/chemin ./mvnw test -Dtest=RealSavesTest # analyse de vraies sauvegardes (lecture seule)
 cd frontend && npm run build                           # vue-tsc --noEmit puis vite build
 installer/windows/build.sh                             # setup Windows (voir windows-service.md)
@@ -32,3 +32,5 @@ D2R_SAVES_DIR=<copie> PORT=18191 D2R_DB_URL=jdbc:h2:file:<tmp>/d2r \
   java -Dd2r.settings-file=<tmp>/settings.json -jar <copie-du-jar>
 BACKEND_URL=http://127.0.0.1:18191 node node_modules/vite/bin/vite.js --port 5193 --strictPort
 ```
+
+Pour tester la copie des sauvegardes, ajoute `D2R_BACKUP_ENABLED=true D2R_BACKUP_DIR=<tmp>/backups` (un dossier temporaire, hors de la copie des sauvegardes) : une copie `STARTUP` a lieu dès le démarrage. Pour vérifier la copie quotidienne sans attendre, règle `dailyTime` sur la minute suivante (`PUT /api/backup`). Les copies liées au jeu ne se testent qu'avec D2R.exe lancé.
