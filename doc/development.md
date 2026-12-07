@@ -40,6 +40,8 @@ Rapports : `backend/target/site/jacoco/index.html`, `backend/target/pit-reports/
 
 Le workflow lancé à la main vérifie la CI sur `main`, mais construit les installeurs à partir du tag.
 
+Le dépôt git est en **SHA-256** (`git rev-parse --show-object-format`). `actions/checkout` ne sait pas le lire (« couldn't find remote ref <sha> ») : chaque job récupère donc le code lui-même (`git init --object-format=sha256`, `git fetch --depth 1 origin <ref>` avec le jeton du workflow, `git checkout FETCH_HEAD`). N'y remets pas `actions/checkout`.
+
 ## Lancer
 
 ```bash

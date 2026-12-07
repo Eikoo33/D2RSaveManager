@@ -29,9 +29,18 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
+      - name: Récupération du code (dépôt git en SHA-256, que actions/checkout ne sait pas lire)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REF: refs/tags/${{ env.TAG }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
       - id: v
         name: Comparer le tag à la version du pom
         run: |
@@ -53,12 +62,21 @@ jobs:
     needs: [version, ci]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
+      - name: Récupération du code (dépôt git en SHA-256, que actions/checkout ne sait pas lire)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REF: refs/tags/${{ env.TAG }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
       - name: installer/linux/build.sh
         run: installer/linux/build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: linux
           path: installer/dist/d2r-save-manager-linux-${{ needs.version.outputs.version }}.tar.gz
@@ -72,15 +90,24 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
-      - uses: actions/setup-java@v4
+      - name: Récupération du code (dépôt git en SHA-256, que actions/checkout ne sait pas lire)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REF: refs/tags/${{ env.TAG }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '27'
           cache: maven
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -94,7 +121,7 @@ jobs:
           echo "ISCC=/c/Program Files (x86)/Inno Setup 6/ISCC.exe" >> "$GITHUB_ENV"
       - name: installer/windows/build.sh
         run: installer/windows/build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: windows
           path: installer/dist/D2RSaveManager-setup-${{ needs.version.outputs.version }}.exe
@@ -107,7 +134,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: dist
           merge-multiple: true

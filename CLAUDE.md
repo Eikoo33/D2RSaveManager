@@ -22,7 +22,7 @@ installer/windows/build.sh                   # setup Windows : installer/dist/D2
 installer/linux/build.sh                     # archive Linux (Podman requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
 ```
 
-GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push / PR) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit les deux installeurs et publie la release). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`.
+GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push / PR) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit les deux installeurs et publie la release). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
 
 `start.sh` prend en priorité les outils installés dans `~/.local/opt` (`jdk-<java.version du pom>.*`, apache-maven-*, node-v*). Le JDK 21 y est encore, mais le projet se compile en Java 27 (`jdk-27.0.1.1+4`). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
 
