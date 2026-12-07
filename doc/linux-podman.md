@@ -45,7 +45,7 @@ Commandes utiles : `systemctl --user status|restart|stop d2r-save-manager`, `jou
 ## Installation
 
 ```bash
-tar xzf d2r-save-manager-linux-0.16.0.tar.gz && cd d2r-save-manager-0.16.0
+tar xzf d2r-save-manager-linux-0.17.0.tar.gz && cd d2r-save-manager-0.17.0
 ./install.sh                     # questions
 ./install.sh --yes --saves-dir="$HOME/saves" --port=8090 --db-type=postgresql --db-password=…
 installer/linux/install.sh       # depuis le dépôt : l'image est construite par podman build
