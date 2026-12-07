@@ -38,7 +38,7 @@ Règles :
 ## Installation silencieuse
 
 ```
-D2RSaveManager-setup-0.15.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
+D2RSaveManager-setup-0.15.1.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
 ```
 
 Paramètres, tous facultatifs : `/SAVESDIR=`, `/PORT=`, `/LANGUAGE=en|fr`, `/ITEMLANGUAGE=en|fr`, `/SCANINTERVAL=`, `/LIVESCAN=`, `/MULEREGEX=`, `/DBTYPE=h2|postgresql|mariadb|sqlserver`, `/H2PATH=`, `/DBHOST=`, `/DBPORT=`, `/DBNAME=`, `/DBUSER=`, `/DBPASSWORD=`, `/H2CONSOLE=0|1`. Ils sont lus à la main (`CmdParam`), car la constante `{param:…}` d'Inno ne tolère pas `|` ni `}` dans la valeur. Les paramètres standard d'Inno Setup s'appliquent aussi (`/DIR=`, `/LOG=`…).
@@ -56,7 +56,7 @@ Prérequis :
 
 Étapes :
 1. **Compilation.** `mvn package` et `npm run build`.
-2. **Java Windows.** Depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods`, et le jlink Linux ne peut plus produire un runtime Windows. Le script télécharge donc une fois le JDK Windows Temurin complet, **de la même version exacte** que le JDK local, dans `installer/.cache/jdk-win-<version>/`. Il lance ensuite son `jlink.exe` par WSL : celui-ci part de l'image d'exécution de son propre JDK (pas de `--module-path`), avec des chemins Windows (`wslpath -w`). Les `.exe` extraits sont rendus exécutables (`chmod +x`), sinon WSL refuse de les lancer. La liste des modules est dans la variable `MODULES` du script. Sous Git Bash (Windows natif, CI), le JDK local est déjà un JDK Windows : son `jlink.exe` sert directement, les chemins passent par `cygpath -w`, et `MSYS_NO_PATHCONV=1` empêche Git Bash de convertir les options `/Q`, `/D…` d'ISCC en chemins.
+2. **Java Windows.** Depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods`, et le jlink Linux ne peut plus produire un runtime Windows. Le script télécharge donc une fois le JDK Windows Temurin complet, **de la même version exacte** que le JDK local, dans `installer/.cache/jdk-win-<version>/`. Il lance ensuite son `jlink.exe` par WSL : celui-ci part de l'image d'exécution de son propre JDK (pas de `--module-path`), avec des chemins Windows (`wslpath -w`). Les `.exe` extraits sont rendus exécutables (`chmod +x`), sinon WSL refuse de les lancer. La liste des modules est dans la variable `MODULES` du script. Sous Git Bash (Windows natif, CI), le JDK local est déjà un JDK Windows : son `jlink.exe` sert directement, les chemins passent par `cygpath -w`, et `MSYS_NO_PATHCONV=1`, posé sur le seul appel d'ISCC, empêche Git Bash de convertir ses options `/Q`, `/D…` en chemins (exporté pour tout le script, il casse le lanceur de Maven : « Could not find or load main class …Launcher »).
 3. **WinSW.** `WinSW-x64.exe` v2.12.0 est téléchargé dans `installer/.cache/`, puis copié sous le nom `D2RSaveManagerService.exe`.
 4. **Préparation.** Les fichiers à installer sont rassemblés dans `installer/build/stage/`.
 5. **Compilation du setup.** `ISCC.exe` reçoit `AppVersion` (la version du `pom.xml`), `StageDir` et `OutputDir`. Les chemins sont convertis par `wslpath -w`.

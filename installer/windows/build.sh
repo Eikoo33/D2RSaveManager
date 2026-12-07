@@ -40,8 +40,6 @@ if command -v wslpath >/dev/null; then
 elif command -v cygpath >/dev/null; then
   winpath() { cygpath -w "$1"; }
   NATIVE=1
-  # Git Bash convertit les arguments « /X » en chemins : ISCC /Q, /D… doivent passer tels quels
-  export MSYS_NO_PATHCONV=1
 else
   echo "Ni wslpath ni cygpath : ce script se lance sous WSL ou sous Git Bash (Windows)"; exit 1
 fi
@@ -102,7 +100,9 @@ cp "$CACHE/WinSW-x64.exe" "$STAGE/D2RSaveManagerService.exe"
 
 # ---------------------------------------------------------------- 4. setup
 echo "▸ Compilation du setup…"
-"$ISCC" /Q "/DAppVersion=$VERSION" "/DStageDir=$(winpath "$STAGE")" "/DOutputDir=$(winpath "$DIST")" \
+# Git Bash convertirait les options « /Q », « /D… » en chemins : MSYS_NO_PATHCONV pour ISCC seulement
+# (exporté pour tout le script, il casse le lanceur de Maven)
+MSYS_NO_PATHCONV=1 "$ISCC" /Q "/DAppVersion=$VERSION" "/DStageDir=$(winpath "$STAGE")" "/DOutputDir=$(winpath "$DIST")" \
   "$(winpath "$INST/windows/D2RSaveManager.iss")"
 echo
 echo "  ➜ $DIST/D2RSaveManager-setup-$VERSION.exe"
