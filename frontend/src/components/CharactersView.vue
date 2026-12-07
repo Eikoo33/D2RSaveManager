@@ -347,10 +347,21 @@ function onMoved() {
           <option value="level">{{ t('sort.level') }}</option>
           <option value="date">{{ t('sort.date') }}</option>
         </select>
-        <button class="ghost small" :disabled="allSelected" @click="selectAll">{{ t('chars.selectAll') }}</button>
-        <button class="ghost small" :disabled="selection.size === 0" @click="unselectAll">
-          {{ t('chars.unselectAll') }}
-        </button>
+        <div class="select-actions">
+          <button class="small" :disabled="allSelected" @click="selectAll">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M4.5 8.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            {{ t('chars.selectAll') }}
+          </button>
+          <button class="small" :disabled="selection.size === 0" @click="unselectAll">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            {{ t('chars.unselectAll') }}
+          </button>
+        </div>
       </div>
 
       <div class="selection-bar" :class="{ show: selection.size > 0 }">
@@ -476,6 +487,24 @@ function onMoved() {
 }
 .toolbar h2 {
   font-size: 20px;
+}
+/* les deux boutons de sélection ne sont jamais séparés par le retour à la ligne */
+.select-actions {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+/* boutons encadrés, icône avant le libellé, même hauteur que les listes déroulantes voisines */
+.select-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+/* fiche ouverte (liste étroite) : ils prennent leur propre ligne, sous les filtres, alignés à gauche */
+.layout.has-drawer .select-actions {
+  flex-basis: 100%;
 }
 .spacer {
   flex: 1;

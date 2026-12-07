@@ -72,6 +72,27 @@ describe('sélection des personnages', () => {
     expect(button(w, 'Unselect all').attributes('disabled')).toBeUndefined()
   })
 
+  it('les deux boutons de sélection restent ensemble dans le conteneur .select-actions de la barre', async () => {
+    const w = await view()
+    const actions = w.findAll('.toolbar .select-actions')
+    expect(actions).toHaveLength(1)
+    expect(actions[0].findAll('button').map((b) => b.text())).toEqual(['Select all', 'Unselect all'])
+  })
+
+  it('en français, les boutons de sélection sont « Tout cocher » et « Tout décocher »', async () => {
+    store.status = { language: 'fr', muleRegex: '' } as Status
+    const w = await view()
+    expect(w.findAll('.select-actions button').map((b) => b.text())).toEqual(['Tout cocher', 'Tout décocher'])
+  })
+
+  it('les boutons de sélection sont encadrés (pas « ghost ») et portent une icône décorative', async () => {
+    const w = await view()
+    for (const b of w.findAll('.select-actions button')) {
+      expect(b.classes()).not.toContain('ghost')
+      expect(b.get('svg').attributes('aria-hidden')).toBe('true')
+    }
+  })
+
   it('« Select all » respecte le filtre de nom', async () => {
     const w = await view()
     await w.get('input[type="search"]').setValue('y')
