@@ -68,9 +68,11 @@ public class AppSettings {
      * @param git                 après chaque copie, si la copie est activée et que le dossier des sauvegardes est
      *                            dans un dépôt git : commit de ses modifications, puis push s'il a une branche distante
      * @param gitMessage          modèle du message de commit : {date}, {time}, {trigger} sont remplacés
+     * @param gitSshKey           clé privée SSH du push (chemin saisi, voir {@link #localPath}), vide = le ssh de la
+     *                            machine (le service Windows, sous le compte système, n'a pas la clé de l'utilisateur)
      */
     public record Backup(boolean enabled, String dir, boolean onStartup, int gameIntervalMinutes, String dailyTime,
-                         boolean git, String gitMessage) {
+                         boolean git, String gitMessage, String gitSshKey) {
 
         /** git actif : il suit la case de la copie automatique */
         public boolean gitActive() {
@@ -109,7 +111,7 @@ public class AppSettings {
         this.liveScanSeconds = Math.max(0, Math.min(MAX_LIVE_SECONDS, configuredLive));
         this.backup = new Backup(backupEnabled, backupDir.trim(), backupOnStartup, clampInterval(backupGameInterval),
                 isValidDailyTime(backupDailyTime) ? backupDailyTime.trim() : "22:00", backupGit,
-                isValidGitMessage(backupGitMessage) ? backupGitMessage.trim() : DEFAULT_GIT_MESSAGE);
+                isValidGitMessage(backupGitMessage) ? backupGitMessage.trim() : DEFAULT_GIT_MESSAGE, "");
         this.muleRegex = isValidRegex(configuredMuleRegex) ? configuredMuleRegex.trim() : DEFAULT_MULE_REGEX;
         this.file = settingsFile.isBlank()
                 ? Path.of(System.getProperty("user.home"), ".d2r-save-manager", "settings.json")
@@ -165,7 +167,8 @@ public class AppSettings {
             boolean git = map.get("backupGit") instanceof Boolean v ? v : b.git();
             String gitMessage = map.get("backupGitMessage") instanceof String v && isValidGitMessage(v) ? v.trim()
                     : b.gitMessage();
-            backup = new Backup(enabled, backupDir, onStartup, interval, daily, git, gitMessage);
+            String sshKey = map.get("backupGitSshKey") instanceof String v ? v.trim() : b.gitSshKey();
+            backup = new Backup(enabled, backupDir, onStartup, interval, daily, git, gitMessage, sshKey);
             if (map.get("muleRegex") instanceof String s) {
                 if (isValidRegex(s)) {
                     muleRegex = s.trim();
@@ -196,6 +199,7 @@ public class AppSettings {
             map.put("backupDailyTime", b.dailyTime());
             map.put("backupGit", b.git());
             map.put("backupGitMessage", b.gitMessage());
+            map.put("backupGitSshKey", b.gitSshKey());
             mapper.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), map);
         } catch (IOException | RuntimeException e) {
             LOG.warn("Impossible d'enregistrer les réglages : {}", e.getMessage());
@@ -370,7 +374,7 @@ public class AppSettings {
      * dossier des sauvegardes : le scan prendrait les copies pour des dossiers d'archive.
      */
     public synchronized void updateBackup(Boolean enabled, String dir, Boolean onStartup, Integer gameInterval,
-                                          String dailyTime, Boolean git, String gitMessage) {
+                                          String dailyTime, Boolean git, String gitMessage, String gitSshKey) {
         Backup b = backup;
         String newDir = dir == null ? b.dir() : dir.trim();
         if (gameInterval != null && (gameInterval < 0 || gameInterval > MAX_SCAN_INTERVAL)) {
@@ -408,7 +412,8 @@ public class AppSettings {
                 gameInterval == null ? b.gameIntervalMinutes() : gameInterval,
                 dailyTime == null ? b.dailyTime() : normalizeTime(dailyTime), git == null ? b.git() : git,
                 // message vide : retour au message par défaut
-                gitMessage == null ? b.gitMessage() : gitMessage.isBlank() ? DEFAULT_GIT_MESSAGE : gitMessage.trim());
+                gitMessage == null ? b.gitMessage() : gitMessage.isBlank() ? DEFAULT_GIT_MESSAGE : gitMessage.trim(),
+                gitSshKey == null ? b.gitSshKey() : gitSshKey.trim());
         save();
     }
 

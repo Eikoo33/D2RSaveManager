@@ -7,9 +7,10 @@
 #      par WSL : depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de jmods, et jlink ne sait plus produire
 #      d'image pour une autre plateforme ; celui de Windows part de sa propre image d'exécution. Sous Git Bash,
 #      le JDK local est déjà un JDK Windows : son jlink.exe sert directement ;
-#   3. prépare installer/build/stage : runtime/, app/, web/, D2RSaveManagerService.exe (WinSW) ;
+#   3. prépare installer/build/stage : runtime/, app/, web/, git/ (MinGit, pour le commit / push des sauvegardes),
+#      D2RSaveManagerService.exe (WinSW) ;
 #   4. compile installer/windows/D2RSaveManager.iss avec ISCC.exe (Inno Setup 6).
-# Les téléchargements (JDK Windows, WinSW) sont gardés dans installer/.cache.
+# Les téléchargements (JDK Windows, WinSW, MinGit) sont gardés dans installer/.cache.
 # Variables : ISCC (chemin de ISCC.exe, sinon recherché dans les profils Windows), SKIP_BUILD=1 (garde jar et dist).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -18,6 +19,11 @@ CACHE="$INST/.cache"
 STAGE="$INST/build/stage"
 DIST="$INST/dist"
 WINSW_URL="https://github.com/winsw/winsw/releases/download/v2.12.0/WinSW-x64.exe"
+# MinGit : Git for Windows portable, fait pour être embarqué (git.exe, ssh.exe, sh). Version et SHA-256 de la
+# release officielle (notes de https://github.com/git-for-windows/git/releases) ; à changer ensemble.
+MINGIT_VERSION="2.56.1.2"
+MINGIT_URL="https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-$MINGIT_VERSION-64-bit.zip"
+MINGIT_SHA256="e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28"
 # modules Java nécessaires à l'application (Spring Boot, JPA, pilotes JDBC, TLS, locales)
 MODULES="java.base,java.compiler,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,\
 java.prefs,java.rmi,java.scripting,java.security.jgss,java.security.sasl,java.sql,java.transaction.xa,java.xml,\
@@ -86,6 +92,9 @@ fi
 # zipfile ne garde pas les droits : WSL ne lance un .exe que s'il est exécutable
 chmod +x "$(dirname "$WINJLINK")"/*.exe
 [ -f "$CACHE/WinSW-x64.exe" ] || { echo "▸ Téléchargement de WinSW…"; curl -fSL -o "$CACHE/WinSW-x64.exe" "$WINSW_URL"; }
+MINGIT_ZIP="$CACHE/MinGit-$MINGIT_VERSION-64-bit.zip"
+[ -f "$MINGIT_ZIP" ] || { echo "▸ Téléchargement de MinGit $MINGIT_VERSION…"; curl -fSL -o "$MINGIT_ZIP.part" "$MINGIT_URL" && mv "$MINGIT_ZIP.part" "$MINGIT_ZIP"; }
+echo "$MINGIT_SHA256  $MINGIT_ZIP" | sha256sum -c --quiet - || { echo "MinGit : somme SHA-256 inattendue" >&2; rm -f "$MINGIT_ZIP"; exit 1; }
 
 # ---------------------------------------------------------------- 3. fichiers à installer
 echo "▸ Préparation des fichiers…"
@@ -97,6 +106,13 @@ mkdir -p "$STAGE/app" "$DIST"
 cp "$ROOT/backend/target/d2r-save-manager.jar" "$STAGE/app/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
 cp "$CACHE/WinSW-x64.exe" "$STAGE/D2RSaveManagerService.exe"
+# MinGit dans git/ : python sous WSL, Expand-Archive sous Git Bash (pas de python sur le runner Windows)
+if command -v python3 >/dev/null && [ "$NATIVE" = 0 ]; then
+  python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$MINGIT_ZIP" "$STAGE/git"
+else
+  powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '$(winpath "$MINGIT_ZIP")' -DestinationPath '$(winpath "$STAGE/git")'"
+fi
+[ -f "$STAGE/git/cmd/git.exe" ] || { echo "MinGit : cmd/git.exe absent après extraction" >&2; exit 1; }
 
 # ---------------------------------------------------------------- 4. setup
 echo "▸ Compilation du setup…"

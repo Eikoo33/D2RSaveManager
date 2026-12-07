@@ -122,10 +122,13 @@ Source: "{#StageDir}\runtime\*"; DestDir: "{app}\runtime"; Flags: ignoreversion 
 Source: "{#StageDir}\app\*"; DestDir: "{app}\app"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\web\*"; DestDir: "{app}\web"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\{#ServiceExe}.exe"; DestDir: "{app}"; Flags: ignoreversion
+; MinGit (Git for Windows portable) : commit / push du dossier des sauvegardes (D2R_GIT)
+Source: "{#StageDir}\git\*"; DestDir: "{app}\git"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
-; anciens fichiers du front (leurs noms changent à chaque version)
+; anciens fichiers du front (leurs noms changent à chaque version) et de MinGit
 Type: filesandordirs; Name: "{app}\web"
+Type: filesandordirs; Name: "{app}\git"
 
 [INI]
 Filename: "{group}\{#AppName}.url"; Section: "InternetShortcut"; Key: "URL"; String: "{code:AppUrl}"
@@ -138,6 +141,7 @@ Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Type: files; Name: "{group}\{#AppName}.url"
 Type: files; Name: "{app}\{#ServiceExe}.xml"
 Type: filesandordirs; Name: "{app}\web"
+Type: filesandordirs; Name: "{app}\git"
 
 [Run]
 Filename: "{code:AppUrl}"; Description: "{cm:OpenApp}"; Flags: postinstall shellexec nowait skipifsilent
@@ -585,7 +589,7 @@ begin
     Password := DbPasswordEdit.Text;
   end;
   if (DbTypeKey() = 'h2') and H2ConsoleCheck.Checked then Console := 'true' else Console := 'false';
-  SetArrayLength(L, 21);
+  SetArrayLength(L, 22);
   L[0] := '<service>';
   L[1] := '  <id>{#ServiceId}</id>';
   L[2] := '  <name>{#AppName}</name>';
@@ -606,7 +610,8 @@ begin
   L[17] := EnvLine('D2R_DB_USER', User);
   L[18] := EnvLine('D2R_DB_PASSWORD', Password);
   L[19] := EnvLine('D2R_H2_CONSOLE', Console);
-  L[20] := '</service>';
+  L[20] := EnvLine('D2R_GIT', ExpandConstant('{app}') + '\git\cmd\git.exe');
+  L[21] := '</service>';
   SaveStringsToUTF8FileWithoutBOM(ExpandConstant('{app}\{#ServiceExe}.xml'), L, False);
 end;
 

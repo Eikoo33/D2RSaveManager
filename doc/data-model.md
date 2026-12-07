@@ -88,6 +88,7 @@ ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, langua
 BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
                   git,                       // commit / push après chaque copie (seulement si enabled)
                   gitMessage,                // modèle du message de commit : {date}, {time}, {trigger}
+                  gitSshKey,                 // clé privée SSH du push (chemin tel que saisi), "" = le ssh de la machine
                   running, gameRunning,
                   nextDailyAt, nextGameAt,   // ms, 0 = aucune
                   lastRun,                   // dernière copie (BackupRun) ou null

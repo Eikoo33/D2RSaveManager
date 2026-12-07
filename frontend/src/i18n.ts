@@ -101,8 +101,12 @@ const en = {
   'backup.gitMessage': 'Commit message',
   'backup.gitMessageHint': '{date}, {time} and {trigger} are replaced. Empty: default message. Example: {example}',
   'backup.gitMessageReset': 'Default message',
+  'backup.gitSshKey': 'SSH key (push)',
+  'backup.gitSshKeyPlaceholder': 'C:\\Users\\<you>\\.ssh\\id_ed25519',
+  'backup.gitSshKeyHint':
+    'Path of the private key (without a passphrase) used for the push. Empty: SSH configuration of the account running the application. Required for the Windows service.',
   'backup.gitHint':
-    'Only the saves folder is committed (git add / commit limited to it), with the git command and credentials of the machine running the application. Push only if the branch tracks a remote branch; a failed push is retried at the next backup.',
+    'Only the saves folder is committed (git add / commit limited to it), with the git command of the machine running the application (bundled with the Windows setup) and the SSH key set above. Push only if the branch tracks a remote branch; a failed push is retried at the next backup.',
   'backup.gitRepo': 'Git repository: {repo}, branch {branch}',
   'backup.gitUpstream': 'push to {upstream}',
   'backup.gitNoUpstream': 'no remote branch: commit only',
@@ -429,8 +433,12 @@ const fr: Record<Key, string> = {
   'backup.gitMessage': 'Message du commit',
   'backup.gitMessageHint': '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. Exemple : {example}',
   'backup.gitMessageReset': 'Message par défaut',
+  'backup.gitSshKey': 'Clé SSH (push)',
+  'backup.gitSshKeyPlaceholder': 'C:\\Users\\<vous>\\.ssh\\id_ed25519',
+  'backup.gitSshKeyHint':
+    "Chemin de la clé privée (sans phrase de passe) utilisée pour le push. Vide : configuration SSH du compte qui fait tourner l'application. Nécessaire pour le service Windows.",
   'backup.gitHint':
-    "Seul le dossier des sauvegardes est commité (git add / commit limités à lui), avec la commande git et les identifiants de la machine où tourne l'application. Push seulement si la branche suit une branche distante ; un push qui a échoué est retenté à la copie suivante.",
+    "Seul le dossier des sauvegardes est commité (git add / commit limités à lui), avec la commande git de la machine où tourne l'application (fournie par le setup Windows) et la clé SSH réglée ci-dessus. Push seulement si la branche suit une branche distante ; un push qui a échoué est retenté à la copie suivante.",
   'backup.gitRepo': 'Dépôt git : {repo}, branche {branch}',
   'backup.gitUpstream': 'push vers {upstream}',
   'backup.gitNoUpstream': 'pas de branche distante : commit seulement',

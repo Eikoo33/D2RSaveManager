@@ -13,6 +13,7 @@ function overview(gitRepo: Partial<GitRepo>): BackupOverview {
     dailyTime: '22:00',
     git: false,
     gitMessage: '',
+    gitSshKey: '',
     running: false,
     gameRunning: false,
     nextDailyAt: 0,
@@ -82,5 +83,41 @@ describe('message de commit', () => {
     expect(input.element.value).toBe('mon message')
     await button.trigger('click')
     expect(input.element.value).toBe(input.attributes('placeholder'))
+  })
+})
+
+describe('clé SSH du push', () => {
+  async function mountWith(o: Partial<BackupOverview>) {
+    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), ...o })
+    const w = mount(BackupView)
+    await flushPromises()
+    return w
+  }
+
+  it('affiche la valeur reçue, avec son libellé, son exemple et son aide', async () => {
+    const w = await mountWith({ git: true, gitSshKey: 'C:\\keys\\id_ed25519' })
+    const field = w.get('.ssh-key')
+    expect(field.get('.label').text()).toBe('SSH key (push)')
+    const input = field.get<HTMLInputElement>('input')
+    expect(input.element.value).toBe('C:\\keys\\id_ed25519')
+    expect(input.attributes('placeholder')).toBe('C:\\Users\\<you>\\.ssh\\id_ed25519')
+    expect(input.attributes('spellcheck')).toBe('false')
+    expect(input.element.disabled).toBe(false)
+    expect(field.get('small').text()).toContain('without a passphrase')
+  })
+
+  it('est désactivé quand git est décoché', async () => {
+    const w = await mountWith({ git: false, gitSshKey: '' })
+    expect(w.get<HTMLInputElement>('.ssh-key input').element.disabled).toBe(true)
+  })
+
+  it('Enregistrer envoie la clé modifiée', async () => {
+    const w = await mountWith({ git: true, gitSshKey: '' })
+    const save = vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), git: true, gitSshKey: '/k/id' })
+    await w.get('.ssh-key input').setValue('  /k/id  ')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ git: true, gitSshKey: '/k/id' }))
+    expect(w.get<HTMLInputElement>('.ssh-key input').element.value).toBe('/k/id')
   })
 })

@@ -121,8 +121,9 @@ public class ApiController {
      * dépôt git qui contient le dossier des sauvegardes (détecté même si l'option {@code git} est désactivée).
      */
     public record BackupOverview(boolean enabled, String dir, boolean onStartup, int gameIntervalMinutes,
-                                 String dailyTime, boolean git, String gitMessage, boolean running, boolean gameRunning, long nextDailyAt,
-                                 long nextGameAt, BackupRun lastRun, GitSync.Repo gitRepo) {
+                                 String dailyTime, boolean git, String gitMessage, String gitSshKey, boolean running,
+                                 boolean gameRunning, long nextDailyAt, long nextGameAt, BackupRun lastRun,
+                                 GitSync.Repo gitRepo) {
     }
 
     /** Page d'un historique : {@code items} du plus récent au plus ancien, {@code total} sur toutes les pages. */
@@ -139,15 +140,15 @@ public class ApiController {
     }
 
     public record BackupBody(Boolean enabled, String dir, Boolean onStartup, Integer gameIntervalMinutes,
-                             String dailyTime, Boolean git, String gitMessage) {
+                             String dailyTime, Boolean git, String gitMessage, String gitSshKey) {
     }
 
     @GetMapping("/backup")
     public BackupOverview backup() {
         Backup b = settings.backup();
         return new BackupOverview(b.enabled(), b.dir(), b.onStartup(), b.gameIntervalMinutes(), b.dailyTime(), b.git(),
-                b.gitMessage(),
-                backups.isRunning(), game.isRunning(), epochMilli(backupScheduler.nextDailyAt()),
+                b.gitMessage(), b.gitSshKey(), backups.isRunning(), game.isRunning(),
+                epochMilli(backupScheduler.nextDailyAt()),
                 epochMilli(backupScheduler.nextGameAt()), backups.last(),
                 gitSync.detectCached(settings.savesDir().toAbsolutePath().normalize()));
     }
@@ -162,7 +163,7 @@ public class ApiController {
     @PutMapping("/backup")
     public BackupOverview updateBackup(@RequestBody BackupBody body) {
         settings.updateBackup(body.enabled(), body.dir(), body.onStartup(), body.gameIntervalMinutes(), body.dailyTime(),
-                body.git(), body.gitMessage());
+                body.git(), body.gitMessage(), body.gitSshKey());
         backupScheduler.rescheduleDaily();
         return backup();
     }

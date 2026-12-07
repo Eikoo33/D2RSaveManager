@@ -29,6 +29,8 @@ const gitMessageExample = computed(() => {
     .replaceAll('{time}', `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`)
     .replaceAll('{trigger}', t('backup.trigger.MANUAL'))
 })
+/** chemin de la clé SSH privée du push, vide = ssh de la machine */
+const gitSshKey = ref('')
 /** heure et minute de la copie quotidienne, en 24 h (le champ « time » natif suit la langue du navigateur : AM/PM) */
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'))
@@ -72,6 +74,7 @@ function fillBackupForm(o: BackupOverview) {
   if (o.dailyTime) dailyTime.value = o.dailyTime.padStart(5, '0')
   git.value = o.git
   gitMessage.value = o.gitMessage || DEFAULT_GIT_MESSAGE
+  gitSshKey.value = o.gitSshKey
 }
 
 /** dépôt git du dossier des sauvegardes, en une ligne */
@@ -185,6 +188,7 @@ async function saveBackup() {
       dailyTime: dailyOn.value ? dailyTime.value : '',
       git: git.value,
       gitMessage: gitMessage.value.trim(),
+      gitSshKey: gitSshKey.value.trim(),
     })
     overview.value = o
     fillBackupForm(o)
@@ -321,6 +325,17 @@ function copiedList(names: string | null): string[] {
                 </button>
               </span>
               <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
+            </label>
+            <label class="field ssh-key" :class="{ off: !git }">
+              <span class="label">{{ t('backup.gitSshKey') }}</span>
+              <input
+                v-model="gitSshKey"
+                type="text"
+                spellcheck="false"
+                :disabled="!git"
+                :placeholder="t('backup.gitSshKeyPlaceholder')"
+              />
+              <small class="faint">{{ t('backup.gitSshKeyHint') }}</small>
             </label>
             <small class="faint">{{ t('backup.gitHint') }}</small>
           </fieldset>

@@ -72,6 +72,7 @@ class AppSettingsTest {
         assertFalse(b.active());
         assertEquals(LocalTime.of(22, 0), b.daily());
         assertEquals(AppSettings.DEFAULT_GIT_MESSAGE, b.gitMessage());
+        assertEquals("", b.gitSshKey());
         assertFalse(b.gitActive());
         assertFalse(b.git());
         assertTrue(b.onStartup());
@@ -105,13 +106,15 @@ class AppSettingsTest {
         assertTrue(lines.contains("  \"muleRegex\" : \"^(Mul\\u00E9)\","), lines.toString());
         assertTrue(lines.stream().allMatch(l -> l.chars().allMatch(c -> c < 128)));
         assertTrue(lines.stream().anyMatch(l -> l.contains("\"backupGitMessage\"")));
+        assertTrue(lines.contains("  \"backupGitSshKey\" : \"\""), lines.toString());
     }
 
     @Test
     void savedSettingsAreReloaded() {
         AppSettings s = settings(tmp.resolve("saves").toString());
         s.update(null, "en", "fr", 0, "^Stock", 30);
-        s.updateBackup(true, tmp.resolve("copies").toString(), false, 45, "7:05", true, "Copie du {date}");
+        s.updateBackup(true, tmp.resolve("copies").toString(), false, 45, "7:05", true, "Copie du {date}",
+                " C:\\Users\\Moi\\.ssh\\id_ed25519 ");
 
         AppSettings reloaded = settings(tmp.resolve("saves").toString());
         assertEquals(Language.EN, reloaded.language());
@@ -126,6 +129,18 @@ class AppSettingsTest {
         assertEquals(45, b.gameIntervalMinutes());
         assertEquals("07:05", b.dailyTime());
         assertEquals("Copie du {date}", b.gitMessage());
+        assertEquals("C:\\Users\\Moi\\.ssh\\id_ed25519", b.gitSshKey());
+    }
+
+    @Test
+    void theSshKeyIsKeptUnlessChanged() {
+        AppSettings s = settings(tmp.resolve("saves").toString());
+        s.updateBackup(null, null, null, null, null, null, null, "/cle");
+        s.updateBackup(null, null, null, null, null, null, null, null);
+        assertEquals("/cle", s.backup().gitSshKey());
+        // vide : le ssh de la machine
+        s.updateBackup(null, null, null, null, null, null, null, " ");
+        assertEquals("", s.backup().gitSshKey());
     }
 
     @Test
@@ -190,13 +205,15 @@ class AppSettingsTest {
     @Test
     void dailyTimeIsNormalizedOrDisabled() {
         AppSettings s = settings(tmp.toString());
-        s.updateBackup(null, null, null, null, "9:30", null, null);
+        s.updateBackup(null, null, null, null, "9:30", null, null, null);
         assertEquals("09:30", s.backup().dailyTime());
         assertEquals(LocalTime.of(9, 30), s.backup().daily());
-        s.updateBackup(null, null, null, null, "", null, null);
+        s.updateBackup(null, null, null, null, "", null, null, null);
         assertNull(s.backup().daily());
-        assertThrows(IllegalArgumentException.class, () -> s.updateBackup(null, null, null, null, "24:00", null, null));
-        assertThrows(IllegalArgumentException.class, () -> s.updateBackup(null, null, null, -1, null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> s.updateBackup(null, null, null, null, "24:00", null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> s.updateBackup(null, null, null, -1, null, null, null, null));
     }
 
     @Test
@@ -227,12 +244,14 @@ class AppSettingsTest {
     void backupFolderValidation() {
         Path saves = tmp.resolve("saves");
         AppSettings s = settings(saves.toString());
-        assertThrows(IllegalArgumentException.class, () -> s.updateBackup(true, "relatif", null, null, null, null, null));
         assertThrows(IllegalArgumentException.class,
-                () -> s.updateBackup(true, saves.resolve("copies").toString(), null, null, null, null, null));
-        assertThrows(IllegalArgumentException.class, () -> s.updateBackup(true, "", null, null, null, null, null));
+                () -> s.updateBackup(true, "relatif", null, null, null, null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> s.updateBackup(true, saves.resolve("copies").toString(), null, null, null, null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> s.updateBackup(true, "", null, null, null, null, null, null));
         // désactivée, la copie accepte un dossier vide
-        s.updateBackup(false, "", null, null, null, null, null);
+        s.updateBackup(false, "", null, null, null, null, null, null);
         assertFalse(s.backup().active());
     }
 
@@ -270,6 +289,7 @@ class AppSettingsTest {
                   "backupDailyTime" : 7,
                   "backupGit" : "true",
                   "backupGitMessage" : 8,
+                  "backupGitSshKey" : 10,
                   "muleRegex" : 9
                 }
                 """);
@@ -280,7 +300,7 @@ class AppSettingsTest {
         assertEquals(10, s.scanIntervalMinutes());
         assertEquals(2, s.liveScanSeconds());
         assertEquals("^(Mule|Toto)", s.muleRegex());
-        assertEquals(new AppSettings.Backup(false, "", true, 30, "22:00", false, AppSettings.DEFAULT_GIT_MESSAGE),
+        assertEquals(new AppSettings.Backup(false, "", true, 30, "22:00", false, AppSettings.DEFAULT_GIT_MESSAGE, ""),
                 s.backup());
     }
 
@@ -340,28 +360,28 @@ class AppSettingsTest {
     @Test
     void updateBackupAcceptsTheLimitsAndChecksTheCommitMessage() {
         AppSettings s = settings(tmp.resolve("saves").toString());
-        s.updateBackup(null, null, null, AppSettings.MAX_SCAN_INTERVAL, null, null, "Copie");
+        s.updateBackup(null, null, null, AppSettings.MAX_SCAN_INTERVAL, null, null, "Copie", null);
         assertEquals(AppSettings.MAX_SCAN_INTERVAL, s.backup().gameIntervalMinutes());
         assertEquals("Copie", s.backup().gitMessage());
-        s.updateBackup(null, null, null, 0, null, null, null);
+        s.updateBackup(null, null, null, 0, null, null, null, null);
         assertEquals(0, s.backup().gameIntervalMinutes());
         assertThrows(IllegalArgumentException.class,
-                () -> s.updateBackup(null, null, null, AppSettings.MAX_SCAN_INTERVAL + 1, null, null, null));
+                () -> s.updateBackup(null, null, null, AppSettings.MAX_SCAN_INTERVAL + 1, null, null, null, null));
         assertThrows(IllegalArgumentException.class,
-                () -> s.updateBackup(null, null, null, null, null, null, "deux\nlignes"));
+                () -> s.updateBackup(null, null, null, null, null, null, "deux\nlignes", null));
         assertEquals("Copie", s.backup().gitMessage());
         // message vide : retour au message par défaut
-        s.updateBackup(null, null, null, null, null, null, " ");
+        s.updateBackup(null, null, null, null, null, null, " ", null);
         assertEquals(AppSettings.DEFAULT_GIT_MESSAGE, s.backup().gitMessage());
     }
 
     @Test
     void backupStates() {
-        assertFalse(new AppSettings.Backup(false, "/copies", true, 0, "", true, "m").gitActive());
-        assertFalse(new AppSettings.Backup(true, null, true, 0, "", false, "m").active());
-        assertFalse(new AppSettings.Backup(true, " ", true, 0, "", false, "m").active());
-        assertNull(new AppSettings.Backup(true, "/copies", true, 0, null, false, "m").daily());
-        assertNull(new AppSettings.Backup(true, "/copies", true, 0, "25:00", false, "m").daily());
+        assertFalse(new AppSettings.Backup(false, "/copies", true, 0, "", true, "m", "").gitActive());
+        assertFalse(new AppSettings.Backup(true, null, true, 0, "", false, "m", "").active());
+        assertFalse(new AppSettings.Backup(true, " ", true, 0, "", false, "m", "").active());
+        assertNull(new AppSettings.Backup(true, "/copies", true, 0, null, false, "m", "").daily());
+        assertNull(new AppSettings.Backup(true, "/copies", true, 0, "25:00", false, "m", "").daily());
     }
 
     @Test

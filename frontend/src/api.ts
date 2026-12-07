@@ -103,6 +103,8 @@ export interface BackupSettings {
   git: boolean
   /** modèle du message de commit : {date}, {time}, {trigger} remplacés ; vide = message par défaut */
   gitMessage: string
+  /** clé SSH privée (sans phrase de passe) du push ; vide = configuration ssh du compte qui fait tourner l'application */
+  gitSshKey: string
 }
 
 /** dépôt git qui contient le dossier des sauvegardes */

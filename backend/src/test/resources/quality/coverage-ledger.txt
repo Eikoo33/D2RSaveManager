@@ -53,12 +53,9 @@ d2r.savemanager.backup.BackupService | DETTE : copie et git, à couvrir avec une
 d2r.savemanager.backup.BackupService.Copy | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
 d2r.savemanager.backup.BackupScheduler | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
 d2r.savemanager.backup.BackupRun | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
-d2r.savemanager.backup.GitSync | DETTE : copie et git, à couvrir avec une horloge et un GameProcess factices
 d2r.savemanager.D2rSaveManagerApplication | DETTE : point d'entrée Spring, à couvrir par un test de démarrage
 d2r.savemanager.web.ApiController | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
-d2r.savemanager.web.ApiController.BackupOverview | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
 d2r.savemanager.web.ApiController.MoveBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
 d2r.savemanager.web.ApiController.SettingsBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
-d2r.savemanager.web.ApiController.BackupBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
 d2r.savemanager.web.ApiController.RunPage | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
 d2r.savemanager.web.ApiController.FolderBody | DETTE : routes REST, à couvrir en appelant ApiController avec de faux services
