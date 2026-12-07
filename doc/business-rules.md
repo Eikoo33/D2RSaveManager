@@ -17,7 +17,7 @@ Règles que le code doit toujours respecter : archivage sans perte, potions masq
   - tout le dossier des sauvegardes, sous-dossiers d'archive compris, est copié dans `<dossier des copies>/AAAAMMJJ` (date locale du jour) ; les dossiers cachés (`.git`…) sont ignorés ;
   - un fichier n'est copié que s'il manque dans la copie, ou si sa taille ou sa date diffère (tolérance d'une seconde) ; la date d'origine est conservée ;
   - rien n'est jamais supprimé : un fichier disparu des sauvegardes reste dans la copie du jour ;
-  - copie dans `<fichier>.d2rtmp` puis renommage : pas de fichier tronqué ;
+  - copie dans `<fichier>.d2rtmp` puis renommage : pas de fichier tronqué ; si la copie ou le renommage échoue, le `.d2rtmp` est supprimé, et s'il ne peut pas l'être la raison de l'échec le dit (« <fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>) ») ;
   - sous WSL (backend Linux), un chemin Windows `F:\dossier` est lu comme `/mnt/f/dossier` (`AppSettings.localPath`, aussi pour le dossier des sauvegardes) ; le réglage garde le texte saisi ;
   - le dossier des copies est absolu et jamais dans le dossier des sauvegardes (le scan y verrait des dossiers d'archive) : refusé à l'enregistrement, et vérifié à nouveau à chaque copie ;
   - les copies ne se chevauchent pas (`BackupService.run` est `synchronized`) ;

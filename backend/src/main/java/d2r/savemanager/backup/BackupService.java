@@ -45,6 +45,14 @@ public class BackupService {
     private final GitSync git;
     private volatile boolean running;
     private volatile Instant lastRunAt;
+    /** déplacement atomique du fichier temporaire sur la copie (les tests simulent un système qui ne le permet pas) */
+    Mover atomicMove = (tmp, dest) -> Files.move(tmp, dest, StandardCopyOption.REPLACE_EXISTING,
+            StandardCopyOption.ATOMIC_MOVE);
+
+    /** Déplacement d'un fichier. */
+    interface Mover {
+        void move(Path from, Path to) throws IOException;
+    }
 
     public BackupService(AppSettings settings, BackupRunRepository runs, GitSync git) {
         this.settings = settings;
@@ -78,7 +86,7 @@ public class BackupService {
      */
     public synchronized BackupRun run(String trigger) {
         String dir = settings.backup().dir();
-        if (dir == null || dir.isBlank()) {
+        if (dir.isBlank()) {
             throw new IllegalArgumentException(Language.tr("No backup folder configured",
                     "Aucun dossier de copie n'est configuré"));
         }
@@ -88,7 +96,7 @@ public class BackupService {
         long t0 = System.nanoTime();
         running = true;
         try {
-            Copy copy = new Copy(source, target);
+            Copy copy = new Copy(source, target, atomicMove);
             String error = null;
             boolean created = false;
             try {
@@ -105,7 +113,7 @@ public class BackupService {
                 Files.walkFileTree(source, copy);
                 error = copy.firstError;
             } catch (IOException | RuntimeException e) {
-                error = e.getMessage() == null ? e.toString() : e.getMessage();
+                error = message(e);
             }
             // commit / push : seulement si la copie automatique est activée (case de l'onglet) ; faits même si le
             // dossier des copies est inaccessible
@@ -138,20 +146,29 @@ public class BackupService {
         }
     }
 
+    /** message d'une exception, ou son nom si elle n'en a pas */
+    static String message(Exception e) {
+        return e.getMessage() == null ? e.toString() : e.getMessage();
+    }
+
     /** Parcours du dossier des sauvegardes : copie de ce qui manque ou a changé. */
     private static final class Copy extends SimpleFileVisitor<Path> {
         private final Path source;
         private final Path target;
+        private final Mover atomicMove;
         int copied;
         int unchanged;
         int failed;
         long bytes;
         String firstError;
         final StringBuilder names = new StringBuilder();
+        /** liste des noms coupée (« … ») : plus rien n'y est ajouté */
+        private boolean namesFull;
 
-        Copy(Path source, Path target) {
+        Copy(Path source, Path target, Mover atomicMove) {
             this.source = source;
             this.target = target;
+            this.atomicMove = atomicMove;
         }
 
         @Override
@@ -171,6 +188,8 @@ public class BackupService {
             }
             String rel = source.relativize(file).toString();
             Path dest = target.resolve(rel);
+            // copie dans un fichier temporaire puis remplacement : une copie interrompue ne laisse pas de fichier tronqué
+            Path tmp = dest.resolveSibling(dest.getFileName() + TMP_SUFFIX);
             try {
                 if (Files.isRegularFile(dest)) {
                     BasicFileAttributes d = Files.readAttributes(dest, BasicFileAttributes.class);
@@ -180,38 +199,48 @@ public class BackupService {
                         return FileVisitResult.CONTINUE;
                     }
                 }
-                // copie dans un fichier temporaire puis remplacement : une copie interrompue ne laisse pas de fichier tronqué
-                Path tmp = dest.resolveSibling(dest.getFileName() + TMP_SUFFIX);
                 Files.copy(file, tmp, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
                 try {
-                    Files.move(tmp, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                    atomicMove.move(tmp, dest);
                 } catch (AtomicMoveNotSupportedException e) {
                     Files.move(tmp, dest, StandardCopyOption.REPLACE_EXISTING);
                 }
                 copied++;
                 bytes += attrs.size();
-                if (names.length() < NAMES_MAX) {
+                if (!namesFull) {
                     names.append(names.isEmpty() ? "" : "\n").append(rel.replace('\\', '/'));
                     if (names.length() >= NAMES_MAX) {
                         names.append("\n…");
+                        namesFull = true;
                     }
                 }
             } catch (IOException | RuntimeException e) {
-                fail(rel, e);
+                fail(rel, message(e) + removeTemporary(rel, tmp));
             }
             return FileVisitResult.CONTINUE;
         }
 
         @Override
         public FileVisitResult visitFileFailed(Path file, IOException e) {
-            fail(source.relativize(file).toString(), e);
+            fail(source.relativize(file).toString(), message(e));
             return FileVisitResult.CONTINUE;
         }
 
-        private void fail(String rel, Exception e) {
+        private void fail(String rel, String reason) {
             failed++;
             if (firstError == null) {
-                firstError = rel + " : " + (e.getMessage() == null ? e.toString() : e.getMessage());
+                firstError = rel + " : " + reason;
+            }
+        }
+
+        /** après un échec, ne laisse pas de fichier temporaire ; renvoie ce qu'il faut ajouter à la raison */
+        private static String removeTemporary(String rel, Path tmp) {
+            try {
+                Files.deleteIfExists(tmp);
+                return "";
+            } catch (IOException e) {
+                return Language.tr("; temporary file not deleted: ", " ; fichier temporaire non supprimé : ") + rel
+                        + TMP_SUFFIX + " (" + message(e) + ")";
             }
         }
     }

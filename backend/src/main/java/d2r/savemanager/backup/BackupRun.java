@@ -91,13 +91,18 @@ public class BackupRun {
         this.copiedBytes = bytes;
         this.failedFiles = failed;
         this.copiedNames = copiedNames;
-        this.error = error == null || error.length() <= 1000 ? error : error.substring(0, 1000);
+        this.error = tronque(error);
     }
 
     void git(GitSync.Result r) {
         this.gitStatus = r.status();
         this.gitCommit = r.commit();
-        this.gitMessage = r.message() == null || r.message().length() <= 1000 ? r.message() : r.message().substring(0, 1000);
+        this.gitMessage = tronque(r.message());
+    }
+
+    /** limite un texte à la taille de sa colonne (1000 caractères) */
+    private static String tronque(String s) {
+        return s == null ? null : s.substring(0, Math.min(s.length(), 1000));
     }
 
     public Long getId() { return id; }

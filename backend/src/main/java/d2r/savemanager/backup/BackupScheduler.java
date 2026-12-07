@@ -40,19 +40,18 @@ public class BackupScheduler {
     private final AppSettings settings;
     private final BackupService service;
     private final GameProcess game;
-    private final ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+    /** exécute les copies ; son horloge sert aussi aux dates calculées ici (les tests y posent une horloge fixe) */
+    final ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
     private ScheduledFuture<?> daily;
     private volatile Instant nextDailyAt;
-    /** jeu lancé lors de la dernière vérification */
-    private volatile boolean gameWasRunning;
-    /** dernière copie déclenchée par le jeu (lancement ou intervalle) */
+    /** dernière copie déclenchée par le jeu (lancement ou intervalle), null si le jeu ne tournait pas à la dernière vérification */
     private volatile Instant lastGameBackup;
 
     public BackupScheduler(AppSettings settings, BackupService service, GameProcess game) {
         this.settings = settings;
         this.service = service;
         this.game = game;
-        scheduler.setPoolSize(1);
+        // un seul thread : valeur par défaut de ThreadPoolTaskScheduler
         scheduler.setThreadNamePrefix("backup-");
         scheduler.initialize();
     }
@@ -64,29 +63,27 @@ public class BackupScheduler {
             scheduler.execute(() -> run(BackupRun.STARTUP));
         }
         rescheduleDaily();
-        scheduler.scheduleWithFixedDelay(this::gameCheck, Instant.now().plus(GAME_CHECK), GAME_CHECK);
+        scheduler.scheduleWithFixedDelay(this::gameCheck, scheduler.getClock().instant().plus(GAME_CHECK), GAME_CHECK);
     }
 
     /** Copies liées au jeu : lancement, intervalle, fermeture. */
-    private void gameCheck() {
+    void gameCheck() {
         try {
             Backup b = settings.backup();
             if (!b.active() || b.gameIntervalMinutes() <= 0) {
                 // pas de copie liée au jeu : inutile d'interroger la liste des processus
-                gameWasRunning = false;
                 lastGameBackup = null;
                 return;
             }
             boolean running = game.isRunning();
-            boolean was = gameWasRunning;
-            gameWasRunning = running;
-            if (running && (!was || lastGameBackup == null)) {
-                lastGameBackup = Instant.now();
+            Instant last = lastGameBackup;
+            if (running && last == null) {
+                lastGameBackup = scheduler.getClock().instant();
                 run(BackupRun.GAME_START);
-            } else if (running && !Instant.now().isBefore(lastGameBackup.plus(Duration.ofMinutes(b.gameIntervalMinutes())))) {
-                lastGameBackup = Instant.now();
+            } else if (running && !scheduler.getClock().instant().isBefore(last.plus(Duration.ofMinutes(b.gameIntervalMinutes())))) {
+                lastGameBackup = scheduler.getClock().instant();
                 run(BackupRun.GAME);
-            } else if (!running && was) {
+            } else if (!running && last != null) {
                 lastGameBackup = null;
                 run(BackupRun.GAME_STOP);
             }
@@ -117,8 +114,7 @@ public class BackupScheduler {
     }
 
     private void computeNextDaily(String cron) {
-        ZonedDateTime next = CronExpression.parse(cron).next(ZonedDateTime.now());
-        nextDailyAt = next == null ? null : next.toInstant();
+        nextDailyAt = CronExpression.parse(cron).next(ZonedDateTime.now(scheduler.getClock())).toInstant();
     }
 
     private void run(String trigger) {
@@ -140,7 +136,7 @@ public class BackupScheduler {
     public Instant nextGameAt() {
         Instant last = lastGameBackup;
         Backup b = settings.backup();
-        if (!gameWasRunning || last == null || !b.active() || b.gameIntervalMinutes() <= 0) {
+        if (last == null || !b.active() || b.gameIntervalMinutes() <= 0) {
             return null;
         }
         return last.plus(Duration.ofMinutes(b.gameIntervalMinutes()));
