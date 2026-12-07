@@ -245,6 +245,20 @@ class GitSyncTest {
     }
 
     @Test
+    void gitRunsWithTheCompletedEnvironment() throws Exception {
+        Path mark = tmp.resolve("mark.log");
+        GitSync g = new GitSync(fakeGit(log(), "*) printf '%s\\n' \"${D2R_TEST_MARK-absente}\" >> '" + mark
+                + "';;").toString(), settings) {
+            @Override
+            void environment(Map<String, String> env) {
+                env.put("D2R_TEST_MARK", "present");
+            }
+        };
+        g.detect(saves());
+        assertEquals("present", Files.readAllLines(mark).get(0));
+    }
+
+    @Test
     void aMissingSshKeyIsAnErrorWithoutRunningGit() throws Exception {
         settings.updateBackup(null, null, null, null, null, null, null, tmp.resolve("absente").toString());
         Path log = tmp.resolve("git.log");
