@@ -40,7 +40,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 ## Qualité et technique
 
 - [x] Finir la dette de couverture (état courant : [testing.md](../developpement/testing.md)) : backend (`D2rSaveManagerApplication`, par le test de démarrage Spring ci-dessous).
-- [ ] Étendre les mutations PIT à `persistence/`, `SaveLibrary` et `ItemDescriber` une fois couverts ; ajouter Stryker (mutations) au front.
+- [ ] Étendre les mutations PIT à `persistence/`, `SaveLibrary` et `ItemDescriber` (décision ouverte, voir [testing.md](../developpement/testing.md)) ; ajouter Stryker (mutations) au front.
 - [x] Test de démarrage Spring (beans, Hibernate) pour détecter les ruptures lors des montées de version de Java / Spring / Hibernate (écart à la règle « pas de Spring dans les tests », accepté le 2026-12-08 : `D2rSaveManagerApplicationTest`).
 - [ ] Tester `start.cmd` sous Windows natif (jamais testé d'après le README).
 
@@ -54,32 +54,30 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
   - un fichier `LICENSE` à la racine ;
   - le champ de licence dans `pom.xml`, `frontend/package.json` et le `Cargo.toml` de l'espace de travail `rust/` ;
   - une mention dans le README et dans les installeurs ;
-  - une vérification de la compatibilité avec les licences déjà livrées : données du jeu sous MIT (`LICENSE-D2ItemToolkit.txt`, `LICENSE-d2s-rs.txt`, gardées avec les données), dépendances MIT ou Apache-2.0 (`cargo deny`), MinGit (GPLv2) livré à part dans `{app}\git` avec sa licence.
+  - une vérification de la compatibilité avec les licences déjà livrées : données du jeu sous MIT (`LICENSE-D2ItemToolkit.txt`, `LICENSE-d2s-rs.txt`, gardées avec les données), dépendances sous licences permissives (`cargo deny` : MIT et Apache-2.0, puis Unicode-3.0, Zlib, ISC, BSD-3-Clause et CDLA-Permissive-2.0, autorisées le 2026-12-09), MinGit (GPLv2) livré à part dans `{app}\git` avec sa licence.
 
-## Plateforme (à étudier)
+## Plateforme (engagée)
 
-- [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/installation/linux-podman.md`. C'est une décision lourde, à prendre après une étude ; rien n'est engagé. Plan détaillé : [plan-migration.md](../migration/plan-migration.md). La partie Linux est déjà supprimée sur la branche `migration-langage` (2026-12-08).
+- [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/installation/linux-podman.md`. Décision prise le 2026-12-08 : **Rust**, puis un client lourd Tauri en option (§ 7 du plan). Plan détaillé : [plan-migration.md](../migration/plan-migration.md). La partie Linux est déjà supprimée sur la branche `migration-langage` (2026-12-08).
   Avancement de la migration vers Rust (branche `migration-langage`) :
   - [x] étape 0 : référence figée en Java (golden, contrat OpenAPI, correspondance exigences → tests) ;
   - [x] étape 1 : squelette Cargo et barrières (`cargo xtask verify`), CI Windows ;
   - [x] étape 2 : bibliothèque de lecture `d2r-save`, tables du jeu ;
-  - [ ] étape 3 : description des objets ;
+  - [x] étape 3 : description des objets ;
   - [ ] étape 4 : bibliothèque et recherche ;
   - [ ] étape 5 : écritures et système ;
   - [ ] étape 6 : API HTTP ;
   - [ ] étape 7 : fonctionnement en parallèle ;
   - [ ] étape 8 : bascule et livraison Windows ;
   - [ ] étape 9 (éventuelle) : client lourd Tauri.
-  - **Pistes de langage** :
-    - **Rust + Tauri** : un seul exécutable léger, sans Java embarqué. Le front Vue actuel est réutilisable dans une fenêtre native (WebView2), et l'icône de la zone de notification est intégrée ;
-    - **C# / .NET** (WPF ou WinUI 3) : le plus intégré à Windows (icône de la zone de notification, service, registre, installeur), mais l'interface Vue serait à refaire, ou gardée dans une WebView2.
+  - **Langage retenu** : **Rust + Tauri** (un seul exécutable léger, sans Java embarqué ; le front Vue est gardé dans une fenêtre native WebView2). C# / .NET a été écarté (interface Vue à refaire ou gardée dans une WebView2).
   - **Client lourd et zone de notification**, interface à concevoir :
     - une fenêtre native à la place du navigateur ;
     - une icône dans la zone de notification avec un menu : ouvrir l'application, copier maintenant, rescanner, état (jeu lancé, dernière copie), quitter ;
     - des notifications Windows (copie faite ou en échec, jeu détecté) ;
     - un lancement au démarrage de session à la place du service Windows (le compte de l'utilisateur a ses clés SSH et son dossier « Saved Games », ce qui évite les limites du compte système) ;
     - une seule instance active.
-  - **À évaluer avant de décider** :
+  - **Points évalués avant la décision**, tous tranchés dans le plan (§ 6 et § 7) :
     - la couverture fonctionnelle : la [spécification fonctionnelle](specification-fonctionnelle.md) sert de liste de contrôle, chaque exigence `EF-` / `RG-` / `ENF-` devant être reprise ou abandonnée explicitement ;
     - le coût de réécriture : parseurs `.d2s` / `.d2i` et Huffman, description des objets, données du jeu, base, copie et git ;
     - la reprise des tests et des barrières : couverture à 100 % et mutations (par exemple `cargo-mutants` pour Rust, Stryker.NET pour C#) ;

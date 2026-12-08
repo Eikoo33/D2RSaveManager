@@ -34,7 +34,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 ## Règles impératives
 
 - **TDD strict et délégation** (détail : [doc/developpement/testing.md](doc/developpement/testing.md)) :
-  - tout développement suit rouge → vert → refactorisation, par petits incréments. Le plancher est 100 % de couverture des lignes et des branches, et les barrières de `mvn verify` / `npm run test:coverage` doivent passer. Du code qu'aucun test ne fait exister n'a pas lieu d'être ;
+  - tout développement suit rouge → vert → refactorisation, par petits incréments. Le plancher est 100 % de couverture des lignes et des branches, et les barrières de `mvn verify` / `npm run test:coverage` / `cargo xtask verify` doivent passer. Du code qu'aucun test ne fait exister n'a pas lieu d'être ;
   - la session principale est l'**orchestrateur** : elle n'écrit pas le code des fonctionnalités. Elle découpe en incréments et délègue le code à `backend-developer` / `frontend-developer` / `rust-developer` (Opus, `.claude/agents/`), un incrément à la fois. Les vérifications rouge, verte et après refactorisation sont confiées à `backend-test-runner` / `frontend-test-runner` / `rust-test-runner` (Haiku 5.5, `claude-haiku-5-5`, lecture seule) : seul leur rapport permet de passer à l'incrément suivant. Toute exécution de tests passe par eux, y compris la vérification complète avant une release ;
   - pose une question à l'utilisateur dès qu'une décision n'est couverte ni par `doc/` ni par la demande ;
   - registres (`backend/src/test/resources/quality/*.txt`, `frontend/coverage-ledger.txt`, `rust/quality/*.txt`) : ensembles exacts, sans seuil. N'y ajoute jamais de ligne `DETTE`. Une nouvelle ligne demande une justification contestable et l'accord de l'utilisateur. Retire une ligne dès qu'elle est résorbée (la barrière l'exige).
@@ -85,7 +85,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - `backend/.../describe/ItemDescriber` : un objet analysé devient un `DescribedItem` (nom, propriétés, set, unique, taille d'inventaire…) dans la langue courante.
 - `backend/.../library/SaveLibrary` : scan (cache par fichier), instantané immuable `Snapshot`, index de recherche, regroupement des exemplaires, infos des sets et des uniques. `Models.java` contient tous les DTO de l'API.
 - `backend/.../persistence/ScanStore` : recopie chaque scan en base.
-- `backend/.../web/ApiController` : routes `/api/*`. Les erreurs sont renvoyées au format `{ code, message }`.
+- `backend/.../web/ApiController` : routes `/api/*`. Les erreurs de l'application sont renvoyées au format `{ code, message }` (celles que Spring traite lui-même gardent le sien, voir `doc/technique/api.md`).
 - `frontend/src/` :
   - `api.ts` : types et client REST ;
   - `store.ts` : statut, révision, navigation `openOwner`, `isMule` ;
@@ -139,7 +139,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
   - fins de ligne `\n` dans `rust/` (`rustfmt.toml`, `rust/.gitattributes`), sauf les données du jeu (`crates/*/donnees/**`) et les fichiers de test (`testdata/**`), en `-text` ;
   - données du jeu **copiées** dans `rust/crates/d2r-save/donnees/` et `rust/crates/d2r-core/donnees/` (octet pour octet, voir l'étape 2 du plan de migration) : jusqu'à la bascule, une modification de `backend/src/main/resources/gamedata/` se reporte dans ces copies (vérifie avec `cmp`) ;
   - cargo-mutants teste dans une copie de `rust/` seul : un test Rust ne lit jamais un fichier hors de `rust/`. Les sauvegardes de référence sont donc **copiées** dans `rust/testdata/saves/` (et les golden dans `rust/testdata/golden/parse/` et `rust/testdata/golden/describe/`, stats comprises) : jusqu'à la bascule, une modification de `backend/src/test/resources/saves/` ou de `golden/` se reporte dans ces copies (vérifie avec `cmp`) ;
-  - dépendances : pas de crate à macro procédurale (`thiserror`, `serde` `derive`) : elles tirent `unicode-ident`, sous licence `Unicode-3.0`, refusée par `cargo deny`. Erreurs typées écrites à la main. Une dépendance dont une version récente passe sous `Unicode-3.0` est épinglée (`unicode-normalization = "=0.1.25"`) : ne la mets pas à jour sans l'accord de l'utilisateur.
+  - dépendances : licences permises par `rust/deny.toml`, toutes permissives et compatibles avec Apache-2.0 (et avec l'AGPL-3.0) : `MIT`, `Apache-2.0`, puis `Unicode-3.0`, `Zlib`, `ISC`, `BSD-3-Clause` et `CDLA-Permissive-2.0` (autorisées par l'utilisateur le 2026-12-09). Toute autre licence est une décision de l'utilisateur ; leurs textes devront être livrés avec l'installeur du backend Rust. Les crates à macro procédurale (`thiserror`, `serde` `derive`) sont donc permises ; les erreurs déjà écrites à la main restent telles quelles.
 - **Scripts shell** :
   - n'écris jamais un script contenant un heredoc dans un heredoc de même délimiteur : le premier `EOF` ferme le heredoc externe et bash exécute la suite ; passe par un fichier écrit avec Write ;
 - **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless. Pièges :

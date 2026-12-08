@@ -19,7 +19,7 @@ Arrête-toi après chaque étape et rends compte à l'orchestrateur : étape, fi
 
 - JUnit 5, sans Spring ni Mockito : de petits faux écrits à la main (sous-classe de `GameProcess`, faux dépôt par `Proxy`…), fichiers dans un `@TempDir`, données dans `src/test/resources/testdata/`. Remets `Language.current` à `EN` dans un `@AfterEach` si le test le change.
 - Couverture : 100 % des lignes et des branches de chaque classe touchée. Une classe du registre `src/test/resources/quality/coverage-ledger.txt` que tu complètes doit en être retirée ; n'y ajoute jamais une classe pour faire passer la barrière.
-- Mutations (PIT, code qui écrit sur le disque : `backup`, `ArchiveService`, `SaveFiles`, `AppSettings`) : un mutant survivant se tue par un test. S'il est réellement équivalent, propose sa ligne pour `quality/pit-survivors.txt` avec une justification précise et laisse l'orchestrateur décider.
+- Mutations (PIT, parseurs `parser/` et code qui écrit sur le disque : `backup`, `ArchiveService`, `SaveFiles`, `AppSettings`) : un mutant survivant se tue par un test. S'il est réellement équivalent, propose sa ligne pour `quality/pit-survivors.txt` avec une justification précise et laisse l'orchestrateur décider.
 - Un test vérifie un comportement observable (valeur, fichier écrit, exception et son code), pas un détail d'implémentation.
 
 ## Commandes

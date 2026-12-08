@@ -1,6 +1,6 @@
 # Fichiers golden
 
-Sortie figée du backend Java sur les sauvegardes de référence (`backend/src/test/resources/saves/` : 7 `.d2s` et 1 `.d2i`). Le futur backend Rust doit produire les mêmes fichiers, au caractère près, après les normalisations décrites plus bas pour `api/` (voir `doc/migration/plan-migration.md`, étapes 0, 2 et 3).
+Sortie figée du backend Java sur les sauvegardes de référence (`backend/src/test/resources/saves/` : 7 `.d2s` et 1 `.d2i`). Le backend Rust doit produire les mêmes fichiers, au caractère près, après les normalisations décrites plus bas pour `api/` (voir `doc/migration/plan-migration.md`, étapes 0, 2 et 3).
 
 ## Contenu
 
@@ -88,9 +88,13 @@ Le remplacement se fait par nom de champ, à toute profondeur du corps.
 - `GET /api/stash` sur un coffre inconnu renvoie `200 []`, pas une erreur.
 - L'ordre des champs d'un scan (`ScanRun`, entité JPA) n'est pas celui de ses déclarations : Jackson sert d'abord les paramètres de son constructeur public, dans leur ordre (`startedAt` … `errorCount`), puis les autres propriétés par ordre alphabétique (`cachedFiles`, `changed`, `details`, `fullRewrite`, `id`…). Les `record` (tous les autres DTO) gardent l'ordre de leurs composants.
 
+## Copies pour le backend Rust
+
+cargo-mutants teste dans une copie de `rust/` seul : les golden comparés par le Rust sont donc **copiés** dans `rust/testdata/golden/` (`parse/`, `describe/en|fr/`, `describe/stats/`), octet pour octet, en `-text` (`rust/.gitattributes`). Ils sont lus par `rust/crates/d2r-save/tests/golden_parse.rs`, `rust/crates/d2r-core/tests/golden_describe.rs` et `golden_describe_stats.rs`. Jusqu'à la bascule, toute régénération d'un de ces golden se reporte dans sa copie (vérifie avec `cmp`). Les golden de l'API (`api/`) seront comparés à l'étape 6.
+
 ## Génération et vérification
 
-Les tests `backend/src/test/java/d2r/savemanager/golden/GoldenFilesTest.java` (`parse/`, `describe/`, `describe/stats/`) et `ApiGoldenFilesTest.java` (`api/`, une dizaine de secondes : deux démarrages de Spring) produisent ces fichiers :
+Les tests `backend/src/test/java/d2r/savemanager/golden/GoldenFilesTest.java` (`parse/`, `describe/`, `describe/stats/`) et `ApiGoldenFilesTest.java` (`api/`, environ 7,5 s : deux démarrages de Spring) produisent ces fichiers :
 
 ```bash
 cd backend && mvn -B -q test -Dtest='GoldenFilesTest,ApiGoldenFilesTest' -Dsurefire.failIfNoSpecifiedTests=false                      # vérifie

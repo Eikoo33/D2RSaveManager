@@ -38,8 +38,8 @@ Outils installés sous Windows : rustup (chaîne stable épinglée dans `rust/ru
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
 cd /mnt/c/dev/D2RSaveManager/rust
 cargo.exe test --workspace            # tests
-cargo.exe test -p xtask registre      # une crate, un filtre
-cargo.exe xtask verify                # toutes les barrières, ~1 min 30 : ce qui fait foi (voir testing.md)
+cargo.exe test -p xtask ledger        # une crate, un filtre
+cargo.exe xtask verify                # toutes les barrières, lent (couverture et mutations, ~12 min) : ce qui fait foi (voir testing.md)
 ```
 
 Pièges :

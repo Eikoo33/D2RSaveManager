@@ -8,6 +8,7 @@ pub mod describe;
 pub mod language;
 pub mod runewords;
 pub mod save_files;
+pub mod scan_labels;
 pub mod search;
 pub mod skills_and_classes;
 pub mod string_table;
