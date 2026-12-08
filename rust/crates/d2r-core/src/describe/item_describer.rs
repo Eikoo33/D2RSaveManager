@@ -3,7 +3,9 @@
 
 use crate::affixes::Affixes;
 use crate::codec_tables::CodecTables;
+use crate::language::Language;
 use crate::runewords::Runewords;
+use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
 use crate::uniques_and_sets::UniquesAndSets;
 
@@ -20,6 +22,8 @@ pub struct ItemDescriber<'a> {
     pub runewords: &'a Runewords,
     /// Uniques and set items.
     pub uniques_and_sets: &'a UniquesAndSets,
+    /// Skills and character classes.
+    pub skills_and_classes: &'a SkillsAndClasses,
 }
 
 impl ItemDescriber<'static> {
@@ -31,6 +35,17 @@ impl ItemDescriber<'static> {
             affixes: Affixes::game(),
             runewords: Runewords::game(),
             uniques_and_sets: UniquesAndSets::game(),
+            skills_and_classes: SkillsAndClasses::game(),
         }
+    }
+}
+
+impl<'a> ItemDescriber<'a> {
+    /// Text of `key` in `language`, the key itself if unknown.
+    pub(super) fn text<'b>(&self, key: &'b str, language: Language) -> &'b str
+    where
+        'a: 'b,
+    {
+        self.strings.get(key, language)
     }
 }

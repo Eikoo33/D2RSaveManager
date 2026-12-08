@@ -27,14 +27,6 @@ impl<'a> ItemDescriber<'a> {
         }
     }
 
-    /// Text of `key` in `language`, the key itself if unknown.
-    fn text<'b>(&self, key: &'b str, language: Language) -> &'b str
-    where
-        'a: 'b,
-    {
-        self.strings.get(key, language)
-    }
-
     /// Name given by the runeword or the quality, `None` to keep the name of the base.
     fn own_name(
         &self,
