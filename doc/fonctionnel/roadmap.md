@@ -43,6 +43,10 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 - [x] Test de démarrage Spring (beans, Hibernate) pour détecter les ruptures lors des montées de version de Java / Spring / Hibernate (écart à la règle « pas de Spring dans les tests », accepté le 2026-12-08 : `D2rSaveManagerApplicationTest`).
 - [ ] Tester `start.cmd` sous Windows natif (jamais testé d'après le README).
 
+## Documentation
+
+- [ ] **Documentation en anglais** en plus du français, pour toute la documentation : `README.md`, `doc/` (tous les sous-dossiers, `openapi.yaml` compris) et `llm.md`. Le français reste la langue de référence. Organisation à décider (fichiers `*.en.md` à côté des originaux, ou arborescence `doc/en/`), ainsi que la règle qui garde les deux versions à jour à chaque tâche.
+
 ## Plateforme (à étudier)
 
 - [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/installation/linux-podman.md`. C'est une décision lourde, à prendre après une étude ; rien n'est engagé. Plan détaillé : [plan-migration.md](../migration/plan-migration.md). La partie Linux est déjà supprimée sur la branche `migration-langage` (2026-12-08).

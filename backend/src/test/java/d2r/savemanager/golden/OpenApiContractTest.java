@@ -10,10 +10,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -38,15 +36,6 @@ class OpenApiContractTest {
     private static final Path CONTRACT = Path.of("../doc/technique/openapi.yaml");
     private static final Path API = Golden.ROOT.resolve("api");
     private static final JsonMapper JSON = JsonMapper.builder().build();
-
-    /**
-     * Opérations qu'aucun golden n'exerce, avec leur justification : les golden de l'API ne modifient rien
-     * (golden/README.md), et ces deux routes n'ont pas encore de requête d'erreur sans effet de bord.
-     */
-    private static final Map<String, String> NOT_EXERCISED = Map.of(
-            "POST /api/rescan", "scan manuel : ajoute un scan à l'historique (effet de bord), aucune réponse d'erreur",
-            "POST /api/backup/run", "copie immédiate : écrit dans le dossier des copies ; son refus sans dossier "
-                    + "(400) n'a pas encore de golden");
 
     private static OpenApiContract contract;
 
@@ -73,18 +62,7 @@ class OpenApiContractTest {
         Set<String> exercised = exercisedOperations();
         Set<String> missing = new TreeSet<>(contract.operations());
         missing.removeAll(exercised);
-        missing.removeAll(NOT_EXERCISED.keySet());
         assertEquals(Set.of(), missing, "Opérations du contrat exercées par aucun golden");
-    }
-
-    /** la liste des exceptions reste exacte : des opérations du contrat, qu'aucun golden n'exerce */
-    @Test
-    void notExercisedListIsExact() throws IOException {
-        Set<String> exercised = exercisedOperations();
-        Set<String> wrong = NOT_EXERCISED.keySet().stream()
-                .filter(op -> !contract.operations().contains(op) || exercised.contains(op))
-                .collect(Collectors.toCollection(TreeSet::new));
-        assertEquals(Set.of(), wrong, "Exceptions absentes du contrat ou déjà exercées par un golden");
     }
 
     /** un mot-clé inconnu de JSON Schema (faute de frappe) affaiblirait le contrat en silence : il est refusé */

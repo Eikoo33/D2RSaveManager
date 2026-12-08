@@ -25,7 +25,7 @@ Colonnes :
   « front » veut dire que l'exigence est portée par le front seul : ses tests Vitest sont gardés et rien n'est à transposer.
 - Les tests cités sont les 1 à 4 plus probants de chaque colonne, pas une liste complète.
 
-Statut d'une exigence : **couverte** (un test vérifie tout ce qu'elle dit), **partielle** (une partie n'est vérifiée par aucun test, voir [Exigences sans test](#exigences-sans-test)) ou **non couverte**.
+Statut d'une exigence : **couverte** (un test vérifie tout ce qu'elle dit), **partielle** (une partie n'est vérifiée par aucun test, voir [Exigences sans test](#exigences-sans-test)), **non couverte**, ou **abandonnée** (non reprise en Rust, sur décision de l'utilisateur).
 
 **Mise à jour** : une exigence ajoutée, modifiée ou retirée dans la spécification change sa ligne ici, dans la même tâche, ainsi que la [synthèse](#synthèse). Un test cité qui est renommé ou supprimé change aussi sa ligne.
 
@@ -36,7 +36,7 @@ Statut d'une exigence : **couverte** (un test vérifie tout ce qu'elle dit), **p
 | EF-SCAN-01 | racine et sous-dossiers directs non cachés | `SaveLibraryTest#nombreDePersonnagesParDossier`, `SaveLibraryTest#relectureSiChangeRienSansChangement`, `SaveFilesTest#archiveFolders` | — | `api/*/characters.json`, `api/*/characters-folder-Archive.json` | 4 |
 | EF-SCAN-02 | `.d2s` v97 à v105, `.d2i` et onglet matériaux | `D2sParserTest#readsOlderFormats`, `D2sParserTest#readsTheCharacterOfAVersion104File`, `ItemParserTest#readsItemsOfOlderFormats`, `D2iParserTest#readsEveryTabOfTheReferenceStash` | — | `parse/*.json` | 2 |
 | EF-SCAN-03 | sauvegarde illisible signalée, scan poursuivi | `SaveLibraryTest#personnageIllisibleDansUneArchive`, `SaveLibraryTest#ongletIllisibleSignaleSonErreur`, `D2sParserTest#keepsTheItemsReadBeforeAnItemError`, `D2iParserTest#keepsTheErrorOfAnUnreadableTabAndGoesOn` | `components/CharacterDetail.test.ts › fiche du personnage › en-tête › signale une lecture partielle` | — | 2, 4 |
-| EF-SCAN-04 | scan au démarrage, périodique, à la demande | `ScanSchedulerTest#demarrage_scanSurUnFilDeLOrdonnanceurEtProchainScanProgramme`, `ScanSchedulerTest#periodique_scanALEcheanceEtProchaineDateRecalculee`, `ScanSchedulerTest#periodique_desactiveAZero`, `ApiControllerTest#rescanReadsTheNewSaves` | `App.test.ts › relecture des sauvegardes › relit les sauvegardes, recharge les vues et le confirme`, `components/ScansView.test.ts › réglages et scan immédiat › relit les sauvegardes, revient à la première page de l'historique et l'annonce` | `api/*/error-settings-interval-out-of-range.json` | 5 |
+| EF-SCAN-04 | scan au démarrage, périodique, à la demande | `ScanSchedulerTest#demarrage_scanSurUnFilDeLOrdonnanceurEtProchainScanProgramme`, `ScanSchedulerTest#periodique_scanALEcheanceEtProchaineDateRecalculee`, `ScanSchedulerTest#periodique_desactiveAZero`, `ApiControllerTest#rescanReadsTheNewSaves` | `App.test.ts › relecture des sauvegardes › relit les sauvegardes, recharge les vues et le confirme`, `components/ScansView.test.ts › réglages et scan immédiat › relit les sauvegardes, revient à la première page de l'historique et l'annonce` | `api/*/error-settings-interval-out-of-range.json`, `api/*/rescan.json` | 5 |
 | EF-SCAN-05 | scan en continu pendant le jeu | `ScanSchedulerTest#continu_lancementPuisScansPuisFermeture`, `ScanSchedulerTest#continu_desactiveAZero`, `SaveLibraryTest#relectureSiChangeApresModificationAjoutOuSuppression`, `GameProcessTest#jeuLanceSiTasklistListeD2R` | `App.test.ts › suivi du statut › toutes les 2 s pendant que le jeu tourne` | `api/*/error-settings-live-out-of-range.json` | 4, 5 |
 | EF-SCAN-06 | cache par fichier, survit au redémarrage | `ParseCacheTest#reusesAnEntryOnlyIfDateAndSizeAreUnchanged`, `ParseCacheTest#savesAndReloadsWithoutErrors`, `ParseCacheTest#findsAMovedFileByNameDateAndSize` | — | — | 4 |
 | EF-SCAN-07 | rechargement par numéro de révision | `SaveLibraryTest#scanneAtEtEmpreinteDuDernierScan` | `App.test.ts › suivi du statut › recharge les vues quand les sauvegardes ont changé, pas à la première lecture`, `store.test.ts › statut › après une modification, incrémente la révision et recharge le statut` | `api/*/status.json` | 4 |
@@ -123,7 +123,7 @@ Statut d'une exigence : **couverte** (un test vérifie tout ce qu'elle dit), **p
 | RG-COP-01 | copie des seuls fichiers nouveaux ou modifiés, date gardée | `BackupServiceTest#copiesOnlyNewOrModifiedFiles`, `BackupServiceTest#modificationDateToleranceIsUnderOneSecond` | — | — | 5 |
 | RG-COP-02 | rien n'est jamais supprimé | `BackupServiceTest#copiesOnlyNewOrModifiedFiles` | — | — | 5 |
 | RG-COP-03 | fichier temporaire puis renommage, échec noté | `BackupServiceTest#failedPlainMoveRemovesTemporaryFile`, `BackupServiceTest#fallsBackToPlainMoveWhenAtomicMoveIsNotSupported`, `BackupServiceTest#failedCopiesAreCountedWithFirstErrorOnly`, `BackupServiceTest#unreadableFolderIsCountedAsFailure` | — | — | 5 |
-| RG-COP-04 | dossier absolu hors des sauvegardes, pas de chevauchement | `BackupServiceTest#rejectsTargetInsideSaves`, `BackupServiceTest#targetInsideSavesIsRecordedAndGitStillRuns`, `AppSettingsTest#backupFolderValidation`, `BackupServiceTest#runningStateAndLastRun` | — | `api/*/error-backup-dir-inside-saves.json`, `api/*/error-backup-relative-dir.json`, `api/*/error-backup-enabled-without-dir.json` | 5 (**partielle**) |
+| RG-COP-04 | dossier absolu hors des sauvegardes, pas de chevauchement | `BackupServiceTest#rejectsTargetInsideSaves`, `BackupServiceTest#targetInsideSavesIsRecordedAndGitStillRuns`, `AppSettingsTest#backupFolderValidation`, `BackupServiceTest#runningStateAndLastRun` | — | `api/*/error-backup-dir-inside-saves.json`, `api/*/error-backup-relative-dir.json`, `api/*/error-backup-enabled-without-dir.json`, `api/*/error-backup-run-without-dir.json` | 5 (**partielle**) |
 | EF-GIT-01 | commit du seul dossier, push si branche distante, retenté | `GitSyncTest#commitsOnlyTheSavesFolderAndPushes`, `GitSyncTest#withoutUpstreamTheCommitIsNotPushed`, `GitSyncTest#commitsLeftByAFailedPushArePushed`, `AppSettingsTest#backupStates` | — | — | 5 |
 | EF-GIT-02 | dépôt détecté, git introuvable, case git | `GitSyncTest#detectsTheBranchAndItsUpstream`, `GitSyncTest#reportsFoldersOutsideARepository`, `GitSyncTest#gitNotFound`, `GitSyncTest#theDetectionIsCachedThirtySecondsPerFolder` | `components/BackupView.test.ts › ligne du dépôt git › dépôt utilisable : en vert, avec la branche et la branche distante`, `… › git introuvable : message en rouge (erreur)`, `components/BackupView.test.ts › case git › est grisée sans dépôt tant que git est décoché` | `api/*/backup.json` (`gitRepo`) | 5 |
 | EF-GIT-03 | message paramétrable, clé SSH | `GitSyncTest#buildsTheCommitMessage`, `GitSyncTest#pushesWithTheConfiguredSshKey`, `AppSettingsTest#gitMessageRules`, `AppSettingsTest#theSshKeyIsKeptUnlessChanged` | `components/BackupView.test.ts › message de commit › montre l'exemple du message à la date du jour, ou du message par défaut si le champ est vide`, `… › « Default message » est un bouton encadré (pas « ghost ») qui remet le message par défaut`, `components/BackupView.test.ts › clé SSH du push › Enregistrer envoie la clé modifiée` | `api/*/error-backup-git-message-multiline.json` | 5 |
@@ -153,7 +153,7 @@ Statut d'une exigence : **couverte** (un test vérifie tout ce qu'elle dit), **p
 | EF-BD-01 | chaque scan recopié en base, tous les objets | `ScanStoreTest#everyItemIsWrittenIncludingUnlistedAndSocketedOnes`, `ScanStoreTest#charactersKeepTheirRawReading`, `ScanStoreTest#sharedStashIsWrittenWithItsTabs`, `ScanStoreTest#itemsKeepTheirDescriptionAndRawReading` | — | — | 5 (**partielle**) |
 | RG-BD-01 | réécriture des seuls fichiers changés, ou de tout | `ScanStoreTest#onlyNewModifiedAndRemovedFilesAreWritten`, `ScanStoreTest#unchangedScanWritesNothing`, `ScanStoreTest#anotherApplicationVersionRewritesEverything`, `ScanStoreTest#anotherInterfaceLanguageRewritesEverything` | — | — | 5 |
 | RG-BD-02 | 2 000 derniers scans sans changement | `ScanStoreTest#historyKeepsTheLast2000ScansAndEveryScanThatWrote`, `ScanStoreTest#historyIsNotTrimmedBefore2000Scans` | — | — | 5 |
-| EF-BD-02 | console H2 désactivable, désactivée par défaut | — | — | — | 5 (**non couverte**) |
+| EF-BD-02 | console H2 désactivable, désactivée par défaut | — | — | — | — (**abandonnée**) |
 
 ## 5. Interface (sans identifiant)
 
@@ -183,9 +183,14 @@ ENF-07 relève de l'étape 1 du plan (barrières du squelette Rust), avant les �
 
 | Exigence | Pourquoi aucun test | Proposition |
 |---|---|---|
-| EF-BD-02 | la console H2 est une propriété Spring (`spring.h2.console.enabled=${D2R_H2_CONSOLE:false}`), sans test ; SQLite, choisi pour le Rust (décision 3), n'a pas de console | à abandonner sur décision explicite de l'utilisateur, ou à remplacer (par exemple un chemin de base affiché) ; sinon rien à tester |
 | ENF-02 | l'adresse vient d'`application.properties` (`server.address=127.0.0.1`) ; aucun test ne vérifie que le serveur refuse une autre interface | test Rust à l'étape 6 : l'adresse d'écoute par défaut est `127.0.0.1` (test de la configuration de `d2r-server`, sans réseau) |
 | ENF-05 | relève du setup Windows (WinSW, Inno Setup), hors des tests | vérification manuelle à l'étape 8 (réinstallation avec réglages, désinstallation avec et sans données) ; le redémarrage après plantage disparaît avec le lancement à l'ouverture de session (décision 7) ; un test Rust peut vérifier la reprise des clés de `settings.json` |
+
+### Abandonnées
+
+| Exigence | Pourquoi | Décision |
+|---|---|---|
+| EF-BD-02 | la console H2 est une propriété Spring (`spring.h2.console.enabled=${D2R_H2_CONSOLE:false}`), sans test ; SQLite, choisi pour le Rust (décision 3), n'a pas de console | abandonnée pour le Rust (décision de l'utilisateur, 2026-12-08) : la base SQLite s'ouvre avec un outil externe ; rien à tester ni à transposer |
 
 ### Partiellement couvertes
 
@@ -206,6 +211,7 @@ ENF-07 relève de l'étape 1 du plan (barrières du squelette Rust), avant les �
 | Exigences de la spécification | 74 |
 | Couvertes | 64 |
 | Partiellement couvertes | 7 (RG-COP-04, RG-REG-02, EF-BD-01, ENF-01, ENF-03, ENF-06, ENF-08) |
-| Non couvertes | 3 (EF-BD-02, ENF-02, ENF-05) |
+| Non couvertes | 2 (ENF-02, ENF-05) |
+| Abandonnées | 1 (EF-BD-02) |
 
 Sur les 64 couvertes, 12 ne le sont que par des tests front, car elles relèvent du front seul (navigation, sélection, clavier, place libre affichée, icônes) : EF-PERS-02, EF-PERS-04, EF-PERS-06, EF-PERS-07, EF-MULE-03, EF-MULE-04, EF-COF-04, EF-OBJ-03, EF-OBJ-04, EF-RECH-06, EF-NAV-01, EF-NAV-02. Elles n'ont rien à transposer en Rust, mais leurs données viennent des golden de l'API.

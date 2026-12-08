@@ -115,7 +115,10 @@ class ApiGoldenFilesTest {
         return new Request(file, method, path, Map.of(), body);
     }
 
-    /** index des requêtes, dans leur ordre d'exécution (aucune ne modifie les sauvegardes ni les réglages) */
+    /**
+     * index des requêtes, dans leur ordre d'exécution : aucune ne modifie les sauvegardes ni les réglages ; la
+     * dernière (scan manuel) ajoute un scan à l'historique
+     */
     static List<Request> requests() {
         List<Request> r = new ArrayList<>();
         // état, réglages, historiques
@@ -206,6 +209,7 @@ class ApiGoldenFilesTest {
         r.add(send("error-backup-git-message-multiline", "PUT", "/api/backup", "{\"gitMessage\":\"a\\nb\"}"));
         r.add(send("error-backup-relative-dir", "PUT", "/api/backup", "{\"dir\":\"copies\"}"));
         r.add(send("error-backup-dir-inside-saves", "PUT", "/api/backup", "{\"dir\":\"" + SAVES_DIR + "/copies\"}"));
+        r.add(send("error-backup-run-without-dir", "POST", "/api/backup/run", null));
         r.add(send("error-move-no-character", "POST", "/api/characters/move",
                 "{\"characters\":[],\"target\":\"" + ARCHIVE + "\"}"));
         r.add(send("error-move-unknown-target", "POST", "/api/characters/move",
@@ -224,6 +228,8 @@ class ApiGoldenFilesTest {
         r.add(send("error-folder-rename-unknown", "PATCH", "/api/folders/Nope", "{\"newName\":\"Other\"}"));
         r.add(send("error-folder-delete-unknown", "DELETE", "/api/folders/Nope", null));
         r.add(send("error-folder-delete-not-empty", "DELETE", "/api/folders/" + ARCHIVE, null));
+        // en dernier : ajoute un scan à l'historique
+        r.add(send("rescan", "POST", "/api/rescan", null));
         return r;
     }
 

@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; le travail commence par l'étape 0. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
+> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; l'étape 0 est terminée, la suivante est l'étape 1. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
 
 ## 1. Objectif et principes
 
@@ -91,16 +91,14 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
     - deux formats d'erreur : `{ code, message }` pour l'application, `{ timestamp, status, error, path }` pour les erreurs traitées par Spring (paramètre absent, JSON mal formé, route inconnue, méthode non permise) ;
     - l'ordre `code` / `message` variait d'une JVM à l'autre (`Map.of`) : corrigé en Java le 2026-12-08, toujours `code` puis `message` ;
     - un paramètre mal typé renvoie le message de Java non traduit ; `GET /api/stash` sur un coffre inconnu renvoie `200 []`.
-- **Contrat de l'API** décrit en OpenAPI à partir de [api.md](../technique/api.md) et [data-model.md](../technique/data-model.md). Le front et le Rust s'y valident. Fait le 2026-12-08 : [openapi.yaml](../technique/openapi.yaml), validé contre tous les golden de l'API par `OpenApiContractTest` (le front s'y validera plus tard). `POST /api/rescan` et `POST /api/backup/run` ne sont exercés par aucun golden. Le contrat est plus strict que le Java sur trois points, à appliquer en Rust :
+- **Contrat de l'API** décrit en OpenAPI à partir de [api.md](../technique/api.md) et [data-model.md](../technique/data-model.md). Le front et le Rust s'y valident. Fait le 2026-12-08 : [openapi.yaml](../technique/openapi.yaml), validé contre tous les golden de l'API par `OpenApiContractTest` (le front s'y validera plus tard). Chaque opération du contrat est exercée par au moins un golden (`POST /api/rescan` et le refus de `POST /api/backup/run` sans dossier des copies ajoutés le 2026-12-08). Le contrat est plus strict que le Java sur trois points, à appliquer en Rust :
   - `PUT /settings` n'admet que `en`, `fr` ou `null` (le Java ramène toute autre valeur à `en` ou `fr`) ;
   - corps séparés pour la création (`{ name }`) et le renommage (`{ newName, force? }`) d'un dossier ;
   - paramètres booléens limités à `true` / `false`.
-- **Table de correspondance** exigence → test (faite le 2026-12-08, voir [correspondance-exigences-tests.md](correspondance-exigences-tests.md)) : on vérifie que chaque exigence de la spécification est couverte par au moins un test Java ou front, qui sera transposé en Rust. Sur 74 exigences, 64 sont couvertes, 7 partiellement et 3 n'ont aucun test (EF-BD-02, ENF-02, ENF-05).
-- **Reste à faire** (retenu par l'utilisateur le 2026-12-08, pour la prochaine séance) :
-  1. ajouter deux requêtes à `ApiGoldenFilesTest`, puis vider la liste `NOT_EXERCISED` d'`OpenApiContractTest` :
-     - `error-backup-run-without-dir` : `POST /api/backup/run` sans dossier des copies, refusé en `400 BAD_REQUEST` avant toute écriture ;
-     - `rescan` : `POST /api/rescan`, placé en dernière requête, qui renvoie un `Status` normalisé avec le déclencheur `MANUAL` ;
-  2. décider du sort d'EF-BD-02 (console H2 désactivable), sans équivalent avec SQLite : l'abandonner ou le reprendre en Rust. Au plus tard à l'étape 5.
+- **Table de correspondance** exigence → test (faite le 2026-12-08, voir [correspondance-exigences-tests.md](correspondance-exigences-tests.md)) : on vérifie que chaque exigence de la spécification est couverte par au moins un test Java ou front, qui sera transposé en Rust. Sur 74 exigences, 64 sont couvertes, 7 partiellement, 2 n'ont aucun test (ENF-02, ENF-05) et 1 est abandonnée (EF-BD-02).
+- **Fin de l'étape 0** (2026-12-08), points retenus par l'utilisateur :
+  - golden `rescan` (`POST /api/rescan`, en dernière requête, `Status` avec le déclencheur `MANUAL`) et `error-backup-run-without-dir` (`POST /api/backup/run` refusé en `400 BAD_REQUEST` sans dossier des copies) ajoutés à `ApiGoldenFilesTest` ; la liste `NOT_EXERCISED` d'`OpenApiContractTest` a disparu ;
+  - EF-BD-02 (console H2 désactivable) est **abandonnée** pour le Rust (décision de l'utilisateur) : SQLite n'a pas de console, la base s'ouvre avec un outil externe.
 
 ### Étape 1 : squelette et barrières
 - Espace de travail Cargo avec les crates du § 2, vides, et `rust-toolchain.toml` (version épinglée).
