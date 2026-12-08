@@ -14,6 +14,7 @@ Un fichier `<sauvegarde>.json` par sauvegarde de référence (`Lydia.d2s.json`, 
   - `.d2s` : `items`, `mercItems`, `corpseItems`, `golemItems`, dans l'ordre de la sauvegarde ;
   - `.d2i` : `tabs`, chacun avec `index`, `type` et `items`.
   - C'est la sortie de `ItemDescriber` seule : les traitements de `SaveLibrary` qui suivent (quantité d'une pile de l'onglet matériaux prise dans la taille de pile, emplacements, potions masquées) relèvent des golden de l'API.
+- `describe/stats/en.json` et `fr.json` : le texte de chaque stat de `itemstatcost.txt`, de 0 à 519, par `ItemDescriber.describeStats` (classe de test `StatsGolden`), dans la langue des objets. `stats` : pour chaque id, ses `cases` (`characterLevel`, `layer`, `value`, `lines`) : valeurs 1, 7, 100 et -5 en couche 0, au niveau 50 (1, 50 et 99 pour les stats « par niveau »), plus les couches de paramètre représentatives à la valeur 7 (classes 0 à 7 et classe inconnue, onglets de compétences, compétences connues ou non, monstres). `combinations` : 24 listes de stats décrites ensemble (dégâts min / max, élémentaires, poison et son arrondi, groupes complets ou non, fusion de deux stats identiques). Les ids 368 à 519, inconnus du jeu, donnent `lines: []`. Environ 410 Ko par langue, taille acceptée par l'utilisateur le 2026-12-08.
 
 - `api/en/` et `api/fr/` : réponses du vrai serveur (voir [Réponses de l'API](#réponses-de-lapi-api)), interface et objets en `en` puis en `fr`.
 
@@ -89,7 +90,7 @@ Le remplacement se fait par nom de champ, à toute profondeur du corps.
 
 ## Génération et vérification
 
-Les tests `backend/src/test/java/d2r/savemanager/golden/GoldenFilesTest.java` (`parse/`, `describe/`) et `ApiGoldenFilesTest.java` (`api/`, une dizaine de secondes : deux démarrages de Spring) produisent ces fichiers :
+Les tests `backend/src/test/java/d2r/savemanager/golden/GoldenFilesTest.java` (`parse/`, `describe/`, `describe/stats/`) et `ApiGoldenFilesTest.java` (`api/`, une dizaine de secondes : deux démarrages de Spring) produisent ces fichiers :
 
 ```bash
 cd backend && mvn -B -q test -Dtest='GoldenFilesTest,ApiGoldenFilesTest' -Dsurefire.failIfNoSpecifiedTests=false                      # vérifie

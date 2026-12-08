@@ -1,9 +1,11 @@
 # Scope of the mutation tests (cargo-mutants): like PIT on the Java side, the parsers of the
 # save format, the code that writes to disk and the quality gates tool, plus the pure domain
-# (d2r-core: game tables, localized strings, item description).
+# (d2r-core: game tables, localized strings, item description) and the use cases (d2r-app:
+# save files through the ports).
 examine_globs = [
     "crates/d2r-save/src/**/*.rs",
     "crates/d2r-core/src/**/*.rs",
+    "crates/d2r-app/src/**/*.rs",
     "crates/d2r-infra/src/**/*.rs",
     "xtask/src/**/*.rs",
 ]

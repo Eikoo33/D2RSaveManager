@@ -5,6 +5,10 @@ use crate::codec_tables::{CodecTables, ItemBase, StatDefinition};
 use crate::error::ReadError;
 use crate::huffman::read_item_code;
 
+/// Identified item.
+pub const FLAG_IDENTIFIED: u32 = 0x0000_0010;
+/// Ethereal item.
+pub const FLAG_ETHEREAL: u32 = 0x0040_0000;
 /// Compact item: code, position and only a few fields.
 pub const FLAG_COMPACT: u32 = 0x0020_0000;
 /// Ear of a character.
@@ -603,7 +607,7 @@ pub(crate) mod tests {
     use crate::codec_tables::{CodecSources, CodecTables};
     use crate::error::ReadError;
 
-    const IDENTIFIED: u32 = 0x0000_0010;
+    const IDENTIFIED: u32 = super::FLAG_IDENTIFIED;
     const COMPACT: u32 = FLAG_COMPACT | IDENTIFIED;
 
     /// Start of a stored item: flags, format version (3 bits), mode, body location, column,

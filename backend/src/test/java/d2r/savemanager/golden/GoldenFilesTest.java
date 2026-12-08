@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import d2r.savemanager.describe.ItemDescriber;
@@ -72,6 +73,12 @@ class GoldenFilesTest {
         Golden.check(GOLDEN.resolve("describe/fr").resolve(save + ".json"), describe(save, Language.FR));
     }
 
+    @ParameterizedTest(name = "describe/stats/{0}.json")
+    @EnumSource(Language.class)
+    void describeStats(Language itemLang) throws IOException {
+        Golden.check(statsGolden(itemLang), GoldenJson.write(GoldenJson.tree(StatsGolden.build(DESCRIBER, DATA, itemLang))));
+    }
+
     /** aucun fichier golden sans sauvegarde de référence (en mode mise à jour, les fichiers en trop sont supprimés) */
     @Test
     void noStaleGoldenFile() throws IOException {
@@ -79,6 +86,12 @@ class GoldenFilesTest {
             Path folder = GOLDEN.resolve(dir);
             Golden.noStaleFile(folder, saves().map(s -> folder.resolve(s + ".json")).collect(Collectors.toSet()));
         }
+        Golden.noStaleFile(GOLDEN.resolve("describe/stats"),
+                Stream.of(Language.values()).map(GoldenFilesTest::statsGolden).collect(Collectors.toSet()));
+    }
+
+    private static Path statsGolden(Language itemLang) {
+        return GOLDEN.resolve("describe/stats").resolve(itemLang.name().toLowerCase() + ".json");
     }
 
     /** description de chaque objet, avec les mêmes appels que SaveLibrary (niveau du personnage, 99 pour un coffre) */

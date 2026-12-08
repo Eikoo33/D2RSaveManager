@@ -173,7 +173,7 @@ D2RSaveManager/
 │   ├── installation/               # windows-service.md
 │   └── migration/                  # plan-migration.md (backend Rust, puis Tauri), correspondance-exigences-tests.md
 ├── rust/                           # migration (branche migration-langage) : backend Rust en cours, espace de travail Cargo (crates/ : d2r-save, d2r-core, d2r-app, d2r-infra, d2r-http, d2r-server ; xtask : barrières de qualité), voir doc/migration/plan-migration.md
-├── golden/                         # sortie Java figée (lecture, description EN / FR, réponses de l'API) pour la migration Rust, voir golden/README.md
+├── golden/                         # sortie Java figée (lecture, description EN / FR, texte des stats, réponses de l'API) pour la migration Rust, voir golden/README.md
 ├── backend/                        # application Spring Boot
 │   ├── pom.xml, mvnw, mvnw.cmd, .mvn/
 │   └── src/

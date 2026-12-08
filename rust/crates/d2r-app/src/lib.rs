@@ -3,5 +3,5 @@
 //! `GitClient`, `SettingsStore`, `BackupTarget`. Also holds the API DTOs and the typed
 //! business errors.
 
-// Dependency declared by the architecture (§ 2 of the plan), used in later steps.
-use d2r_core as _;
+pub mod save_files;
+pub mod save_store;

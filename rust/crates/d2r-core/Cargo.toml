@@ -13,3 +13,5 @@ workspace = true
 [dependencies]
 d2r-save = { path = "../d2r-save" }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+# Pinned: from 0.1.26 the license adds Unicode-3.0, refused by cargo deny (deny.toml).
+unicode-normalization = "=0.1.25"
