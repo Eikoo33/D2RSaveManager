@@ -8,7 +8,7 @@ use crate::language::Language;
 impl ItemDescriber<'_> {
     /// Text of stat `id` described alone, with its parameter `layer` and its `value`, for a
     /// character of `character_level`; `None` if the stat is unknown or has no description.
-    pub fn stat_text(
+    pub(super) fn stat_text(
         &self,
         id: i32,
         layer: i32,
@@ -34,7 +34,7 @@ impl ItemDescriber<'_> {
 
     /// Text of description function `func` with the text of `key`, the second text `str2`, the
     /// parameter `layer` and the `value`; `None` if the function has nothing to show.
-    fn describe(
+    pub(super) fn describe(
         &self,
         func: i32,
         key: &str,

@@ -3,4 +3,5 @@
 pub mod item_describer;
 mod name;
 mod stat;
+mod stats;
 pub mod text_format;

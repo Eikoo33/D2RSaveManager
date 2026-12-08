@@ -178,9 +178,9 @@ Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au c
   | 2 | Nom d'un objet (`buildName`) : base, mot runique, unique, set, magique (préfixe, suffixe, les deux), rare / artisanal / trempé, inférieur, supérieur, charme de qualité normale, oreille ; repli sur le nom de base | `d2r-core` | fait |
   | 3a | Texte d'une stat sans paramètre (`describe`) : fonctions 5, 10, 11, 12, 17, 18, 19 (défaut), 29 et texte second (`descStr2`), texte positif / négatif, stats « par niveau » (`perlevel`, `opParam`) | `d2r-core` | fait |
   | 3b | Texte d'une stat à paramètre : fonctions 13, 14 (classes et onglets de compétences), 15, 16, 24, 27, 28 (compétences, repli `#id`), 22, 23 (monstres, table `MONSTERS`) | `d2r-core` | fait |
-  | 4 | Liste des propriétés (`describeStats`) : fusion des stats identiques (objet + mot runique), dégâts améliorés, dégâts min / max primaires et secondaires, dégâts élémentaires, poison, groupes de description (`dgrp`), tri stable par priorité décroissante | `d2r-core` | à faire |
-  | 5 | Fiche complète (`DescribedItem`) : catégorie, qualité et libellés, gamme, niveau requis (base, unique, set), quantité (pile), défense, durabilité, chatons et objets sertis dans l'ordre des chatons, bonus de set, set / unique, taille d'inventaire, variante d'image ; `setName`, `setMembers` | `d2r-core` | à faire |
-  | 6 | Comparaison aux golden `golden/describe/en|fr/` (copiés dans `rust/testdata/golden/describe/`), puis vidage complet des stats 0 à 519. **Jalon** `cargo xtask verify` | `d2r-core` | à faire |
+  | 4 | Liste des propriétés (`describeStats`) : fusion des stats identiques (objet + mot runique), dégâts améliorés, dégâts min / max primaires et secondaires, dégâts élémentaires, poison, groupes de description (`dgrp`), tri stable par priorité décroissante | `d2r-core` | fait |
+  | 5 | Fiche complète (`DescribedItem`) : catégorie, qualité et libellés, gamme, niveau requis (base, unique, set), quantité (pile), défense, durabilité, chatons et objets sertis dans l'ordre des chatons, bonus de set, set / unique, taille d'inventaire, variante d'image ; `setName`, `setMembers` | `d2r-core` | en cours |
+  | 6 | Comparaison aux golden `golden/describe/en|fr/` (copiés dans `rust/testdata/golden/describe/`), puis vidage complet des stats 0 à 519 : le vidage de 2026-12-08 n'a laissé aucune référence dans le dépôt, il devient un golden produit par le Java (décision de l'utilisateur, 2026-12-08), `golden/describe/stats/en|fr.json` écrit par `GoldenFilesTest` (chaque stat 0 à 519 seule : valeurs 1, 7, 100 et -5, niveaux 1, 50 et 99 pour les stats « par niveau », couches représentatives des stats à paramètre ; combinaisons de dégâts, poison et groupes ; les identifiants 368 à 519 sont inconnus du jeu et donnent une liste vide), copié dans `rust/testdata/golden/describe/stats/` et comparé par un test Rust. **Jalon** `cargo xtask verify` | `d2r-core` | en cours |
 
 ### Étape 4 : bibliothèque et recherche (`d2r-core`, `d2r-app`)
 - Scan et cache par fichier, instantané et révision.
@@ -193,7 +193,8 @@ On compare sur les golden des réponses de l'API.
 
   | # | Incrément | Crate | État |
   |---|---|---|---|
-  | 1 | Modèle de la bibliothèque (DTO de `Models.java`) et fichiers des sauvegardes (`SaveFiles` : `.d2s`, `.d2i`, dossiers d'archive) | `d2r-core` | à faire |
+  | 1a | Règles pures des fichiers des sauvegardes (partie sans entrée-sortie de `SaveFiles`) : nom de base et extension, extensions propres à un personnage, nom qui ne peut pas être un dossier d'archive, validation d'un nom de dossier (erreur typée ; traduction du message par l'adaptateur entrant). Lancé le 2026-12-08 en parallèle de l'étape 3, car indépendant de la description | `d2r-core` | en cours |
+  | 1b | Modèle de la bibliothèque (DTO de `Models.java`), qui contient la fiche d'un objet (`DescribedItem`, étape 3) ; listage des fichiers d'un personnage et test « dossier » par le port de lecture (adaptateur dans `d2r-infra`) | `d2r-core` | à faire |
   | 2 | Scan : lecture et description de chaque fichier, emplacements, potions masquées (`hiddenCells`), quantité des piles de l'onglet matériaux ; instantané immuable et révision | `d2r-app` | à faire |
   | 3 | Cache par fichier (`ParseCache`) et port de lecture des fichiers (adaptateur dans `d2r-infra`) | `d2r-app` | à faire |
   | 4 | Index de recherche normalisé et syntaxe (ET, OU, exclusion, expression, propriétaire, filtres) | `d2r-core` | à faire |
