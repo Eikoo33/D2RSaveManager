@@ -9,17 +9,17 @@ use crate::error::ReadError;
 use crate::txt_table::TxtTable;
 
 /// Texts of the five game files the codec tables are built from.
-pub(crate) struct CodecSources<'a> {
+pub struct CodecSources<'a> {
     /// `itemstatcost.txt`.
-    pub(crate) itemstatcost: &'a str,
+    pub itemstatcost: &'a str,
     /// `itemtypes.txt`.
-    pub(crate) itemtypes: &'a str,
+    pub itemtypes: &'a str,
     /// `weapons.txt`.
-    pub(crate) weapons: &'a str,
+    pub weapons: &'a str,
     /// `armor.txt`.
-    pub(crate) armor: &'a str,
+    pub armor: &'a str,
     /// `misc.txt`.
-    pub(crate) misc: &'a str,
+    pub misc: &'a str,
 }
 
 /// What reading must know about a stat.
@@ -75,7 +75,11 @@ macro_rules! sources {
 
 static TABLES_97: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&sources!("97")));
 static TABLES_99: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&sources!("99")));
-static TABLES_105: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&sources!("105")));
+static TABLES_105: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&SOURCES_105));
+
+/// The five game files of version 105, the current game tables: the item description
+/// (`d2r-core`) reads them too.
+pub const SOURCES_105: CodecSources<'static> = sources!("105");
 
 /// Number of possible stat identifiers (9 bits).
 const STAT_COUNT: usize = 512;

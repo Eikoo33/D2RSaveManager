@@ -122,6 +122,8 @@ Source: "{#StageDir}\runtime\*"; DestDir: "{app}\runtime"; Flags: ignoreversion 
 Source: "{#StageDir}\app\*"; DestDir: "{app}\app"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\web\*"; DestDir: "{app}\web"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\{#ServiceExe}.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Project license (Apache-2.0)
+Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 ; MinGit (Git for Windows portable) : commit / push du dossier des sauvegardes (D2R_GIT)
 Source: "{#StageDir}\git\*"; DestDir: "{app}\git"; Flags: ignoreversion recursesubdirs createallsubdirs
 

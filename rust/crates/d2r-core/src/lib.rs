@@ -2,8 +2,10 @@
 //! and syntax, facets, grouping, free space and naming rules (mules, Windows folders). Binary
 //! reading of the saves lives in `d2r-save`.
 
-// Dependency declared by the architecture (§ 2 of the plan), used in later steps.
-use d2r_save as _;
-
+pub mod affixes;
+pub mod codec_tables;
 pub mod language;
+pub mod runewords;
+pub mod skills_and_classes;
 pub mod string_table;
+pub mod uniques_and_sets;

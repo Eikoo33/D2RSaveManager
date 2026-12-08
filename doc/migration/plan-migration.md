@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; les étapes 0 et 1 sont terminées, l'étape 2 est en cours. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
+> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; les étapes 0 à 2 sont terminées, l'étape 3 est la suivante. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
 
 ## 1. Objectif et principes
 
@@ -146,7 +146,7 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
   - les données du jeu sont **copiées dans `rust/`**, octet pour octet, et embarquées par `include_str!` : `crates/d2r-save/donnees/codec/{97,99,105}/` (tables de codage ; `105` reprend les cinq fichiers `armor`, `itemstatcost`, `itemtypes`, `misc` et `weapons` de `gamedata/excel/`), puis `crates/d2r-core/donnees/` (le reste d'`excel/` et `strings/`), avec les `LICENSE-*.txt`. `d2r-core` lit les cinq fichiers partagés par `d2r-save`, pour n'en avoir qu'une copie dans `rust/`. Jusqu'à la bascule, une modification de `backend/src/main/resources/gamedata/` se reporte dans ces copies. Leurs fins de ligne (souvent CRLF) sont gardées (`-text` dans `rust/.gitattributes`) ;
   - les 8 sauvegardes de référence sont **copiées** dans `rust/testdata/saves/`, et les golden de lecture le seront dans `rust/testdata/golden/parse/` (incrément 9), car cargo-mutants teste dans une copie de `rust/` seul (décision de l'utilisateur, 2026-12-08). Jusqu'à la bascule, une modification de `backend/src/test/resources/saves/` ou de `golden/parse/` se reporte dans ces copies ;
   - périmètre des mutations : `d2r-core` y est ajouté (`rust/.cargo/mutants.toml`), au-delà de PIT côté Java qui exclut `gamedata` (décision de l'utilisateur, 2026-12-08) ;
-  - dépendances : `serde_json` seul, sans `derive` (en test dans `d2r-save` pour les golden, dans `d2r-core` pour les chaînes) ; ni `thiserror` ni `serde` `derive` (licence `Unicode-3.0` de `unicode-ident`) ;
+  - dépendances : `serde_json` seul, sans `derive` (en test dans `d2r-save` pour les golden, dans `d2r-core` pour les chaînes) ; ni `thiserror` ni `serde` `derive` (licence `Unicode-3.0` de `unicode-ident`, tirée par toute macro procédurale ; refus confirmé par l'utilisateur le 2026-12-08, après le choix d'Apache-2.0 pour le projet) ;
   - fidélité au Java : `TxtTable` retire les caractères ≤ U+0020 comme `String.trim` (le `trim` de Rust retirerait aussi l'espace insécable) ; l'UTF-8 invalide est remplacé par U+FFFD (`String::from_utf8_lossy`) ; seule la détection d'une ligne blanche suit le `trim` de Rust (écart sans effet sur les fichiers du jeu).
 - **Incréments** : chacun suit rouge → vert → refactorisation, chaque étape confirmée par `rust-test-runner` ; `cargo xtask verify` complet aux jalons. Le commit se fait sur demande de l'utilisateur.
 
@@ -163,12 +163,23 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
   | 8 | Coffre partagé `.d2i` : onglets, onglet matériaux, onglet chronique sans objets, erreur par onglet | `d2r-save` | fait |
   | 9 | Comparaison aux golden `golden/parse/` (8 sauvegardes de référence, au caractère près). **Jalon** `cargo xtask verify` (mutations des parseurs) | `d2r-save` | fait |
   | 10 | Chaînes localisées en / fr (port de `StringTable`) ; `serde_json` en dépendance | `d2r-core` | fait |
-  | 11a | Tables de codage complètes de la version 105 (port de `CodecTables` côté description) : stats avec leurs champs de description et groupes de description, bases d'objets avec nom, types, catégorie (ordre de priorité de `GameData.CATEGORIES`), gamme (normal / exceptionnel / élite), niveau requis et taille d'inventaire. `d2r-core` relit les cinq fichiers partagés de `d2r-save` et son `TxtTable` | `d2r-core` | à faire |
-  | 11b | Uniques, objets de set, noms des sets et membres d'un set, mots runiques (par identifiant de chaîne, repli sur l'index de ligne), affixes magiques, rares et de basse qualité ; copie du reste d'`excel/` dans `crates/d2r-core/donnees/` | `d2r-core` | à faire |
-  | 11c | Compétences (nom par `skilldesc`, classe), classes (`charstats`) et catégories d'objets. **Jalon final** `cargo xtask verify` | `d2r-core` | à faire |
+  | 11a | Tables de codage complètes de la version 105 (port de `CodecTables` côté description) : stats avec leurs champs de description et groupes de description, bases d'objets avec nom, types, catégorie (ordre de priorité de `GameData.CATEGORIES`), gamme (normal / exceptionnel / élite), niveau requis et taille d'inventaire. `d2r-core` relit les cinq fichiers partagés de `d2r-save` et son `TxtTable` | `d2r-core` | fait |
+  | 11b | Uniques, objets de set, noms des sets et membres d'un set, mots runiques (par identifiant de chaîne, repli sur l'index de ligne), affixes magiques, rares et de basse qualité ; copie du reste d'`excel/` dans `crates/d2r-core/donnees/` | `d2r-core` | fait |
+  | 11c | Compétences (nom par `skilldesc`, classe), classes (`charstats`) et catégories d'objets. **Jalon final** `cargo xtask verify` | `d2r-core` | fait |
 
 ### Étape 3 : description des objets (`d2r-core`)
 Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au caractère près** aux golden, en EN et en FR, stats 0 à 519 comprises : on réutilise la méthode du vidage complet de 2026-12-08.
+
+- **Incréments prévus** (prévisionnels, ajustés au début de l'étape ; même cycle et mêmes vérifications qu'à l'étape 2) :
+
+  | # | Incrément | Crate | État |
+  |---|---|---|---|
+  | 1 | `TextFormat` : variantes et genres en tête, `%%`, `%0..%9`, `[+]d/i/u/s`, `formatName` | `d2r-core` | à faire |
+  | 2 | Nom d'un objet : base, qualité (inférieure, supérieure, magique avec affixes, rare, artisanale, trempée, unique, set), mot runique, nom personnalisé, oreille | `d2r-core` | à faire |
+  | 3 | Propriétés d'une stat : fonctions de description 1 à 28, valeurs signées, décalage `valShift`, paramètres (compétences, classes) | `d2r-core` | à faire |
+  | 4 | Groupes de description (`dgrp`), regroupement et tri par priorité, stats appariées (dégâts min / max, élémentaires) | `d2r-core` | à faire |
+  | 5 | Fiche complète : défense, durabilité, quantité, dégâts de base, niveau requis, chatons, éthéré, taille d'inventaire, variante d'image, uniques et sets (bonus de set) | `d2r-core` | à faire |
+  | 6 | Comparaison aux golden `golden/describe/en|fr/` (copiés dans `rust/testdata/golden/describe/`), puis vidage complet des stats 0 à 519. **Jalon** `cargo xtask verify` | `d2r-core` | à faire |
 
 ### Étape 4 : bibliothèque et recherche (`d2r-core`, `d2r-app`)
 - Scan et cache par fichier, instantané et révision.
@@ -176,6 +187,18 @@ Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au c
 - Sets et uniques, place libre (`hiddenCells`).
 
 On compare sur les golden des réponses de l'API.
+
+- **Incréments prévus** (prévisionnels, ajustés au début de l'étape ; même cycle et mêmes vérifications qu'à l'étape 2) :
+
+  | # | Incrément | Crate | État |
+  |---|---|---|---|
+  | 1 | Modèle de la bibliothèque (DTO de `Models.java`) et fichiers des sauvegardes (`SaveFiles` : `.d2s`, `.d2i`, dossiers d'archive) | `d2r-core` | à faire |
+  | 2 | Scan : lecture et description de chaque fichier, emplacements, potions masquées (`hiddenCells`), quantité des piles de l'onglet matériaux ; instantané immuable et révision | `d2r-app` | à faire |
+  | 3 | Cache par fichier (`ParseCache`) et port de lecture des fichiers (adaptateur dans `d2r-infra`) | `d2r-app` | à faire |
+  | 4 | Index de recherche normalisé et syntaxe (ET, OU, exclusion, expression, propriétaire, filtres) | `d2r-core` | à faire |
+  | 5 | Facettes, regroupement des exemplaires (`unique:` / `set:` / `runeword:` / `item:`), tri et pagination bornée | `d2r-core` | à faire |
+  | 6 | Personnages, coffres, sets et uniques (infos et exemplaires possédés), mules (`muleRegex`) | `d2r-app` | à faire |
+  | 7 | Comparaison aux golden `golden/api/` des routes de lecture (sans HTTP). **Jalon** `cargo xtask verify` | `d2r-app` | à faire |
 
 ### Étape 5 : écritures et système (`d2r-app`, `d2r-infra`)
 - Archivage sans perte (`RG-ARC-…`), dossiers d'archive.
@@ -186,15 +209,44 @@ On compare sur les golden des réponses de l'API.
 
 Les tests de mutation portent sur tout ce qui écrit sur le disque.
 
+- **Incréments prévus** (prévisionnels, ajustés au début de l'étape ; même cycle et mêmes vérifications qu'à l'étape 2) :
+
+  | # | Incrément | Crate | État |
+  |---|---|---|---|
+  | 1 | Réglages : `settings.json` (même format, une clé par ligne, non ASCII échappé), priorités `RG-REG-…`, chemins Windows | `d2r-infra` | à faire |
+  | 2 | Détection de D2R (`tasklist`), planificateur du scan et scan en continu | `d2r-infra` | à faire |
+  | 3 | Archivage sans perte (`RG-ARC-…`) : déplacement sécurisé, retour arrière, refus si le jeu tourne ; dossiers d'archive | `d2r-app` | à faire |
+  | 4 | Copie des sauvegardes (`RG-COP-…`) et son planificateur | `d2r-infra` | à faire |
+  | 5 | git des sauvegardes (`EF-GIT-…`), testé sur un dépôt nu local | `d2r-infra` | à faire |
+  | 6 | Historique en base (SQLite) : scans, objets, copies. **Jalon** `cargo xtask verify` (mutations sur tout ce qui écrit) | `d2r-infra` | à faire |
+
 ### Étape 6 : API HTTP (`d2r-http`, `d2r-server`)
 - Routes axum identiques et front compilé servi par le backend.
 - Les tests de contrat rejouent les golden de l'étape 0.
 - Le front Vue actuel fonctionne sans aucune modification : `BACKEND_URL` pointe vers le serveur Rust.
 
+- **Incréments prévus** (prévisionnels, ajustés au début de l'étape ; même cycle et mêmes vérifications qu'à l'étape 2) :
+
+  | # | Incrément | Crate | État |
+  |---|---|---|---|
+  | 1 | **Contrat d'abord** : `openapi.yaml` copié dans `rust/testdata/` (cargo-mutants ne voit que `rust/`), test qui compare les routes du routeur aux opérations du contrat (aucune route manquante ni en trop), et validation d'une réponse JSON contre les schémas du contrat (validateur écrit à la main pour le sous-ensemble d'OpenAPI utilisé, sans génération de code : pas de macro procédurale) | `d2r-http` | à faire |
+  | 2 | Serveur axum, erreurs `{ code, message }`, routes de lecture | `d2r-http` | à faire |
+  | 3 | Routes d'écriture (réglages, archivage, dossiers, copies, rescan) | `d2r-http` | à faire |
+  | 4 | Front compilé servi par le backend, assemblage et cycle de vie dans `d2r-server` | `d2r-server` | à faire |
+  | 5 | Tests de contrat : rejeu des golden `golden/api/` (en / fr), chaque réponse validée aussi contre `openapi.yaml`. **Jalon** `cargo xtask verify` | `d2r-server` | à faire |
+
 ### Étape 7 : fonctionnement en parallèle
 - Le Java et le Rust tournent sur des **copies** des sauvegardes, avec deux ports.
 - Un script compare leurs réponses sur toutes les routes (y compris après un archivage ou une copie sur une copie de test).
 - On mesure le temps de démarrage, la durée d'un scan et la mémoire.
+
+- **Incréments prévus** (prévisionnels, ajustés au début de l'étape ; même cycle et mêmes vérifications qu'à l'étape 2) :
+
+  | # | Incrément | Crate | État |
+  |---|---|---|---|
+  | 1 | Script de comparaison Java / Rust sur des copies des sauvegardes, deux ports, toutes les routes | `outils` | à faire |
+  | 2 | Comparaison après écritures (archivage, copie) sur des copies de test | `outils` | à faire |
+  | 3 | Mesures : démarrage, durée d'un scan, mémoire | `outils` | à faire |
 
 ### Étape 8 : bascule et livraison Windows
 - Installeur Windows du binaire Rust (Inno Setup gardé, ou MSI), sans Java embarqué.
@@ -202,9 +254,11 @@ Les tests de mutation portent sur tout ce qui écrit sur le disque.
 - **Lancement à l'ouverture de session** (décidé le 2026-12-08) à la place du service Windows. L'installeur inscrit le programme au démarrage de la session de l'utilisateur (clé `Run` de `HKCU` ou raccourci du dossier Démarrage) et supprime l'ancien service WinSW. Le programme tourne alors avec le compte de l'utilisateur : ses clés SSH, sa configuration git, son dossier « Saved Games » et ses lecteurs réseau sont accessibles sans réglage particulier. Il s'arrête à la fermeture de la session, et une seule instance tourne à la fois.
 - **Garder le service en tête** : rien dans le code ne doit supposer une session interactive (pas de fenêtre ni de boîte de dialogue hors des adaptateurs entrants, chemins de données passés par la configuration et non déduits du profil). Le cycle de vie (démarrage, arrêt propre, signal d'arrêt) est isolé dans `d2r-server`, pour qu'un adaptateur « service Windows » (crate `windows-service`) puisse l'envelopper plus tard sans toucher au reste. Le dossier de données reste configurable (`C:\ProgramData\…` pour un service, profil de l'utilisateur pour la session).
 - Version majeure (par exemple 1.0) et suppression du backend Java. La partie Linux a déjà disparu à l'étape 0.
+- **Passe globale sur la documentation** (demande de l'utilisateur, 2026-12-08), en fin de migration : `README.md`, tout `doc/`, `llm.md`, `CLAUDE.md` et `.claude/agents/` sont relus en entier pour décrire le seul backend Rust. Il faut supprimer le Java (commandes Maven, JaCoCo, PIT, Spring, registres de `backend/`, agents `backend-*`), récrire l'architecture (crates, ports et adaptateurs à la place des paquets Java), et mettre à jour l'installation, la configuration, la base (SQLite), les tests et barrières (`cargo xtask verify` seul), la CI et la release. Il faut aussi retirer les copies devenues inutiles et leurs consignes de synchronisation (`gamedata/` et `rust/testdata/` contre `backend/`), et relire les renvois aux exigences `EF-` / `RG-` / `ENF-`. Le plan de migration lui-même passe alors en historique.
 - **Mot-clé `DETTE` en anglais** (demande de l'utilisateur, 2026-12-08) : une fois le Java supprimé, le mot-clé refusé dans les registres passe en anglais (par exemple `DEBT`) à la fois dans `rust/xtask` (`ledger.rs`, ses tests et ses messages), dans le registre du front (en-tête de `frontend/coverage-ledger.txt` ; `frontend/scripts/coverage-gate.mjs` ne contrôle pas le mot-clé aujourd'hui) et dans les en-têtes de `rust/quality/*.txt`, puis dans `CLAUDE.md` et `doc/developpement/testing.md`. Jusque-là, il reste `DETTE` partout, règle commune au Java, au front et au Rust.
 
 ### Étape 9 (éventuelle) : client lourd Tauri
+- **Préalable** : revue d'ergonomie du front Vue (piste « Interface » de la [roadmap](../fonctionnel/roadmap.md)).
 - `d2r-desktop` : fenêtre native WebView2 avec le front Vue, zone de notification (ouvrir, copier maintenant, rescanner, état, quitter), notifications Windows, instance unique, lancement à l'ouverture de session au lieu du service.
 - Côté front, un seul changement : le transport de `api.ts` (§ 5).
 - Mise à jour automatique (décision 8) : `tauri-plugin-updater`, signée par une paire de clés gratuite du projet. `release.yml` publie l'installeur et le manifeste de mise à jour (`latest.json`) dans la release GitHub, et l'application propose la mise à jour au démarrage ou depuis la zone de notification.

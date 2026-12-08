@@ -16,6 +16,12 @@
     <version>0.17.0</version>
     <name>D2R Save Manager</name>
     <description>Gestion des sauvegardes Diablo II: Resurrected</description>
+    <licenses>
+        <license>
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+        </license>
+    </licenses>
 
     <properties>
         <java.version>27</java.version>

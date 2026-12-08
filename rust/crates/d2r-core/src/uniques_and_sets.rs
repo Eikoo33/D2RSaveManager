@@ -1,0 +1,303 @@
+//! Unique items, set items and set names of the game (`uniqueitems.txt`, `setitems.txt`,
+//! `sets.txt`). Port of the matching part of the Java `GameData`.
+
+use std::collections::HashMap;
+use std::sync::LazyLock;
+
+use d2r_save::txt_table::TxtTable;
+
+/// Tables of the game, parsed on first use.
+static GAME_TABLES: LazyLock<UniquesAndSets> = LazyLock::new(|| {
+    UniquesAndSets::parse(
+        include_str!("../donnees/excel/uniqueitems.txt"),
+        include_str!("../donnees/excel/setitems.txt"),
+        include_str!("../donnees/excel/sets.txt"),
+    )
+});
+
+/// A unique item of `uniqueitems.txt`.
+#[derive(Debug, PartialEq)]
+pub struct UniqueDef {
+    /// Identifier (`*ID`).
+    pub id: i32,
+    /// Key of the name (`index`).
+    pub name_key: String,
+    /// Code of the base item (`code`).
+    pub code: String,
+    /// Required level (`lvl req`).
+    pub level_req: i32,
+}
+
+/// An item of a set, in `setitems.txt`.
+#[derive(Debug, PartialEq)]
+pub struct SetItemDef {
+    /// Identifier (`*ID`).
+    pub id: i32,
+    /// Key of the name (`index`).
+    pub name_key: String,
+    /// Index of its set in `sets.txt` (`set`).
+    pub set_key: String,
+    /// Code of the base item (`item`).
+    pub code: String,
+    /// Required level (`lvl req`).
+    pub level_req: i32,
+}
+
+/// Unique items, set items and set names.
+pub struct UniquesAndSets {
+    uniques: HashMap<i32, UniqueDef>,
+    set_items: HashMap<i32, SetItemDef>,
+    /// Name of each set by index, sets without a name left out.
+    set_names: HashMap<String, String>,
+}
+
+impl UniquesAndSets {
+    /// Tables of the game, parsed on first use.
+    pub fn game() -> &'static UniquesAndSets {
+        &GAME_TABLES
+    }
+
+    /// Parses the texts of `uniqueitems.txt`, `setitems.txt` and `sets.txt`.
+    pub fn parse(uniqueitems: &str, setitems: &str, sets: &str) -> UniquesAndSets {
+        let uniques = by_identifier(uniqueitems, |table, row, id| UniqueDef {
+            id,
+            name_key: table.get(row, "index").to_owned(),
+            code: table.get(row, "code").to_owned(),
+            level_req: table.get_int(row, "lvl req"),
+        });
+        let set_items = by_identifier(setitems, |table, row, id| SetItemDef {
+            id,
+            name_key: table.get(row, "index").to_owned(),
+            set_key: table.get(row, "set").to_owned(),
+            code: table.get(row, "item").to_owned(),
+            level_req: table.get_int(row, "lvl req"),
+        });
+        let table = TxtTable::parse(sets);
+        let set_names = (0..table.size())
+            .filter(|&row| !table.get(row, "name").is_empty())
+            .map(|row| {
+                (
+                    table.get(row, "index").to_owned(),
+                    table.get(row, "name").to_owned(),
+                )
+            })
+            .collect();
+        UniquesAndSets {
+            uniques,
+            set_items,
+            set_names,
+        }
+    }
+
+    /// Unique item `id`, `None` if unknown.
+    pub fn unique(&self, id: i32) -> Option<&UniqueDef> {
+        self.uniques.get(&id)
+    }
+
+    /// Set item `id`, `None` if unknown.
+    pub fn set_item(&self, id: i32) -> Option<&SetItemDef> {
+        self.set_items.get(&id)
+    }
+
+    /// Items of the set (index in `sets.txt`), by identifier.
+    pub fn set_members(&self, set_key: &str) -> Vec<&SetItemDef> {
+        let mut members: Vec<&SetItemDef> = self
+            .set_items
+            .values()
+            .filter(|item| item.set_key == set_key)
+            .collect();
+        members.sort_by_key(|item| item.id);
+        members
+    }
+
+    /// Key of the name of the set (index in `sets.txt`), the index itself if the set is
+    /// unknown or has no name.
+    pub fn set_name_key<'a>(&'a self, set_key: &'a str) -> &'a str {
+        self.set_names.get(set_key).map_or(set_key, String::as_str)
+    }
+}
+
+/// Rows of the table indexed by their `*ID`, rows whose `*ID` is negative or absent
+/// (separators such as `Expansion`) left out.
+fn by_identifier<T>(text: &str, read: impl Fn(&TxtTable, usize, i32) -> T) -> HashMap<i32, T> {
+    let table = TxtTable::parse(text);
+    (0..table.size())
+        .filter_map(|row| {
+            let id = table.get_int_or(row, "*ID", -1);
+            (id >= 0).then(|| (id, read(&table, row, id)))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SetItemDef, UniqueDef, UniquesAndSets};
+
+    fn uniques(uniqueitems: &str) -> UniquesAndSets {
+        UniquesAndSets::parse(uniqueitems, "", "")
+    }
+
+    fn set_items(setitems: &str) -> UniquesAndSets {
+        UniquesAndSets::parse("", setitems, "")
+    }
+
+    #[test]
+    fn reads_a_unique_by_its_identifier() {
+        let tables = uniques(
+            "index\t*ID\tcode\tlvl req\n\
+             The Gnasher\t0\thax\t5\n\
+             Harlequin Crest\t248\tuap\t62\n",
+        );
+        assert_eq!(
+            tables.unique(248),
+            Some(&UniqueDef {
+                id: 248,
+                name_key: "Harlequin Crest".to_owned(),
+                code: "uap".to_owned(),
+                level_req: 62,
+            })
+        );
+        assert_eq!(
+            tables.unique(0).map(|unique| unique.code.as_str()),
+            Some("hax")
+        );
+        assert_eq!(tables.unique(1), None);
+    }
+
+    #[test]
+    fn ignores_a_unique_with_a_negative_or_absent_identifier() {
+        let tables = uniques(
+            "index\t*ID\tcode\tlvl req\n\
+             Expansion\n\
+             Negative\t-3\thax\t5\n",
+        );
+        for id in [-3, -1, 0, 1] {
+            assert_eq!(tables.unique(id), None);
+        }
+    }
+
+    #[test]
+    fn reads_a_set_item_by_its_identifier() {
+        let tables = set_items(
+            "index\t*ID\tset\titem\tlvl req\n\
+             Civerb's Ward\t0\tCiverb's Vestments\tlrg\t9\n\
+             Tal Rasha's Lidless Eye\t75\tTal Rasha's Wrappings\toba\t65\n",
+        );
+        assert_eq!(
+            tables.set_item(75),
+            Some(&SetItemDef {
+                id: 75,
+                name_key: "Tal Rasha's Lidless Eye".to_owned(),
+                set_key: "Tal Rasha's Wrappings".to_owned(),
+                code: "oba".to_owned(),
+                level_req: 65,
+            })
+        );
+        assert_eq!(
+            tables.set_item(0).map(|item| item.code.as_str()),
+            Some("lrg")
+        );
+        assert_eq!(tables.set_item(1), None);
+    }
+
+    #[test]
+    fn ignores_a_set_item_with_a_negative_or_absent_identifier() {
+        let tables = set_items(
+            "index\t*ID\tset\titem\tlvl req\n\
+             Expansion\n\
+             Negative\t-3\tCiverb's Vestments\tlrg\t9\n",
+        );
+        for id in [-3, -1, 0, 1] {
+            assert_eq!(tables.set_item(id), None);
+        }
+    }
+
+    #[test]
+    fn the_members_of_a_set_by_identifier() {
+        let tables = set_items(
+            "index\t*ID\tset\titem\tlvl req\n\
+             Tal Rasha's Lidless Eye\t75\tTal Rasha's Wrappings\toba\t65\n\
+             Civerb's Ward\t0\tCiverb's Vestments\tlrg\t9\n\
+             Tal Rasha's Fine-Spun Cloth\t76\tTal Rasha's Wrappings\tzmb\t53\n\
+             Tal Rasha's Adjudication\t74\tTal Rasha's Wrappings\tamu\t67\n",
+        );
+        let ids = |set_key: &str| -> Vec<i32> {
+            tables
+                .set_members(set_key)
+                .iter()
+                .map(|item| item.id)
+                .collect()
+        };
+        assert_eq!(ids("Tal Rasha's Wrappings"), [74, 75, 76]);
+        assert_eq!(ids("Civerb's Vestments"), [0]);
+        assert_eq!(ids("not a set"), [0; 0]);
+    }
+
+    #[test]
+    fn the_name_of_a_set_or_its_index_if_it_has_none() {
+        let tables = UniquesAndSets::parse(
+            "",
+            "",
+            "index\tname\n\
+             Civerb's Vestments\tCiverb's Vestments Name\n\
+             Expansion\n",
+        );
+        assert_eq!(
+            tables.set_name_key("Civerb's Vestments"),
+            "Civerb's Vestments Name"
+        );
+        assert_eq!(tables.set_name_key("Expansion"), "Expansion");
+        assert_eq!(tables.set_name_key("not a set"), "not a set");
+    }
+
+    #[test]
+    fn uniques_of_the_game() {
+        let harlequin_crest = UniquesAndSets::game().unique(248);
+        assert_eq!(
+            harlequin_crest,
+            Some(&UniqueDef {
+                id: 248,
+                name_key: "Harlequin Crest".to_owned(),
+                code: "uap".to_owned(),
+                level_req: 62,
+            })
+        );
+        assert_eq!(UniquesAndSets::game().unique(-1), None);
+    }
+
+    #[test]
+    fn sets_of_the_game() {
+        let tables = UniquesAndSets::game();
+        assert_eq!(
+            tables.set_item(92),
+            Some(&SetItemDef {
+                id: 92,
+                name_key: "M'avina's Icy Clutch".to_owned(),
+                set_key: "M'avina's Battle Hymn".to_owned(),
+                code: "xtg".to_owned(),
+                level_req: 32,
+            })
+        );
+        let members: Vec<&str> = tables
+            .set_members("M'avina's Battle Hymn")
+            .iter()
+            .map(|item| item.name_key.as_str())
+            .collect();
+        assert_eq!(
+            members,
+            [
+                "M'avina's True Sight",
+                "M'avina's Embrace",
+                "M'avina's Icy Clutch",
+                "M'avina's Tenet",
+                "M'avina's Caster",
+            ]
+        );
+        assert_eq!(tables.set_members("Tal Rasha's Wrappings").len(), 5);
+        assert_eq!(
+            tables.set_name_key("M'avina's Battle Hymn"),
+            "M'avina's Battle Hymn"
+        );
+        assert_eq!(tables.set_name_key("Expansion"), "Expansion");
+    }
+}

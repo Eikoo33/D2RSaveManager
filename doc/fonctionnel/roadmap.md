@@ -32,6 +32,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 
 ## Interface
 
+- [ ] **Revue d'ergonomie du front Vue**, avant l'étape 9 éventuelle de la migration (client lourd Tauri) : parcours, lisibilité, cohérence des vues, avec le skill `frontend-design` (idée de l'utilisateur, 2026-12-08). Les constats deviennent des pistes à valider une à une avant tout développement.
 - [ ] Fiche d'un personnage joué : la liste des objets tombe à ~0 px de haut sur une fenêtre de 900 px ; lui donner une hauteur minimale.
 - [ ] En-tête : le titre « D2R Save Manager » passe sur deux lignes quand la fenêtre est étroite (~1000 px).
 - [ ] Icône : variante simplifiée pour 16 / 32 px (onglet du navigateur) ; `.ico` pour le setup Windows et le service.
@@ -49,11 +50,11 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 
 ## Projet
 
-- [ ] **Licence du projet**, probablement **Apache-2.0** (à confirmer). Le dépôt n'en a aucune aujourd'hui. Il faut :
+- [x] **Licence du projet** : **Apache-2.0** (décision de l'utilisateur, 2026-12-08). Fait :
   - un fichier `LICENSE` à la racine ;
   - le champ de licence dans `pom.xml`, `frontend/package.json` et le `Cargo.toml` de l'espace de travail `rust/` ;
   - une mention dans le README et dans les installeurs ;
-  - une vérification de la compatibilité avec les licences déjà livrées : données du jeu (`LICENSE-D2ItemToolkit.txt`, `LICENSE-d2s-rs.txt`) et dépendances (`cargo deny` n'admet que `MIT` et `Apache-2.0`).
+  - une vérification de la compatibilité avec les licences déjà livrées : données du jeu sous MIT (`LICENSE-D2ItemToolkit.txt`, `LICENSE-d2s-rs.txt`, gardées avec les données), dépendances MIT ou Apache-2.0 (`cargo deny`), MinGit (GPLv2) livré à part dans `{app}\git` avec sa licence.
 
 ## Plateforme (à étudier)
 
@@ -61,7 +62,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
   Avancement de la migration vers Rust (branche `migration-langage`) :
   - [x] étape 0 : référence figée en Java (golden, contrat OpenAPI, correspondance exigences → tests) ;
   - [x] étape 1 : squelette Cargo et barrières (`cargo xtask verify`), CI Windows ;
-  - [ ] étape 2 : bibliothèque de lecture `d2r-save`, tables du jeu ;
+  - [x] étape 2 : bibliothèque de lecture `d2r-save`, tables du jeu ;
   - [ ] étape 3 : description des objets ;
   - [ ] étape 4 : bibliothèque et recherche ;
   - [ ] étape 5 : écritures et système ;

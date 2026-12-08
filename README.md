@@ -162,6 +162,7 @@ D2RSaveManager/
 ├── .github/workflows/              # CI (ci.yml) et release GitHub au push d'un tag (release.yml)
 ├── installer/
 │   └── windows/                    # setup Windows (service) : build.sh, D2RSaveManager.iss
+├── LICENSE                         # licence du projet (Apache-2.0)
 ├── README.md
 ├── CLAUDE.md                       # consignes pour Claude Code (commandes, règles, pièges)
 ├── llm.md                          # index de la documentation technique (pour LLM)
@@ -679,6 +680,8 @@ Première version :
 - lancement en une commande.
 
 ## Sources et licences
+
+D2R Save Manager est distribué sous licence [Apache-2.0](LICENSE) (texte complet dans `LICENSE`, à la racine et dans le dossier d'installation). Les composants tiers gardent leur propre licence, ci-dessous.
 
 Les tables de jeu (`backend/src/main/resources/gamedata`) proviennent de :
 

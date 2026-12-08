@@ -6,7 +6,7 @@
 [licenses]
 # Exactly the licenses found in the dependency graph.
 allow = ["Apache-2.0", "MIT"]
-# The workspace crates are not published and have no license.
+# The workspace crates are not published (Apache-2.0 license of the project).
 private = { ignore = true }
 
 [bans]
