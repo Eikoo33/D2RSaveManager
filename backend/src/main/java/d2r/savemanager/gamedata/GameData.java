@@ -101,23 +101,17 @@ public final class GameData {
 
     private static final class Lazy {
         private final String dir;
-        private volatile CodecTables value;
+        private CodecTables value;
 
         Lazy(String dir) {
             this.dir = dir;
         }
 
-        CodecTables get() {
-            CodecTables v = value;
-            if (v == null) {
-                synchronized (this) {
-                    if (value == null) {
-                        value = new CodecTables(dir);
-                    }
-                    v = value;
-                }
+        synchronized CodecTables get() {
+            if (value == null) {
+                value = new CodecTables(dir);
             }
-            return v;
+            return value;
         }
     }
 
@@ -178,7 +172,10 @@ public final class GameData {
         }
         TxtTable sets = TxtTable.load(EXCEL + "sets.txt");
         for (int r = 0; r < sets.size(); r++) {
-            setNames.put(sets.get(r, "index"), sets.get(r, "name"));
+            String name = sets.get(r, "name");
+            if (!name.isEmpty()) {
+                setNames.put(sets.get(r, "index"), name);
+            }
         }
     }
 
@@ -199,23 +196,16 @@ public final class GameData {
     }
 
     public String setNameKey(String setIndex) {
-        String key = setNames.get(setIndex);
-        return key == null || key.isEmpty() ? setIndex : key;
+        return setNames.getOrDefault(setIndex, setIndex);
     }
 
     private void loadRunewords() {
         TxtTable t = TxtTable.load(EXCEL + "runes.txt");
         for (int r = 0; r < t.size(); r++) {
             String key = t.get(r, "Name");
-            if (key.isEmpty()) {
-                continue;
-            }
             RunewordDef def = new RunewordDef(key, t.get(r, "*Rune Name"));
             runewords.add(def);
-            StringTable.Entry entry = strings.entry(key);
-            if (entry != null && entry.id() >= 0) {
-                runewordsByStringId.put(entry.id(), def);
-            }
+            runewordsByStringId.put(strings.entry(key).id(), def);
         }
     }
 
@@ -287,14 +277,8 @@ public final class GameData {
         }
         TxtTable t = TxtTable.load(EXCEL + "skills.txt");
         for (int r = 0; r < t.size(); r++) {
-            int id = t.getInt(r, "*Id", -1);
-            if (id < 0) {
-                continue;
-            }
-            String nameKey = descNames.get(t.get(r, "skilldesc"));
-            if (nameKey == null || nameKey.isEmpty()) {
-                nameKey = t.get(r, "skill");
-            }
+            int id = t.getInt(r, "*Id");
+            String nameKey = descNames.getOrDefault(t.get(r, "skilldesc"), t.get(r, "skill"));
             skills.put(id, new SkillDef(id, nameKey, CLASS_CODES.indexOf(t.get(r, "charclass"))));
         }
     }

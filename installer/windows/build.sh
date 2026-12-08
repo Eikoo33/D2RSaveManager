@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Construit le setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (voir doc/windows-service.md)
+# Construit le setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (voir doc/installation/windows-service.md)
 #
 # À lancer sous WSL, ou sous Git Bash sur Windows (CI GitHub, .github/workflows/release.yml) :
 #   1. compile le backend (jar) et le front (dist) ;

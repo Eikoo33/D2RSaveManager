@@ -5,7 +5,7 @@ model: opus
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
-Tu développes le front de D2R Save Manager (`frontend/`), en français (code, commentaires ; interface en / fr). Lis d'abord `CLAUDE.md`, `doc/testing.md` et `doc/frontend.md` ; ils priment sur ce fichier.
+Tu développes le front de D2R Save Manager (`frontend/`), en français (code, commentaires ; interface en / fr). Lis d'abord `CLAUDE.md`, `doc/developpement/testing.md` et `doc/technique/frontend.md` ; ils priment sur ce fichier.
 
 ## Cycle imposé, un petit incrément à la fois
 

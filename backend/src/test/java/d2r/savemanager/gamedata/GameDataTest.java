@@ -3,9 +3,15 @@ package d2r.savemanager.gamedata;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -66,6 +72,18 @@ class GameDataTest {
     @Test
     void txtTableFailsOnMissingResource() {
         assertThrows(IllegalStateException.class, () -> TxtTable.load("/testdata/absent.txt"));
+    }
+
+    @Test
+    void txtTableReportsAReadError() {
+        InputStream failing = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("lecture impossible");
+            }
+        };
+        UncheckedIOException e = assertThrows(UncheckedIOException.class, () -> TxtTable.read(failing));
+        assertEquals("lecture impossible", e.getCause().getMessage());
     }
 
     @Test
@@ -152,5 +170,77 @@ class GameDataTest {
         assertNotNull(data.codec(99));
         assertNotNull(data.codec(105));
         assertTrue(GameData.CATEGORIES.containsKey("rune"));
+    }
+
+    @Test
+    void unknownStatsAreRejectedByStatAndAbsentFromStatOrNull() {
+        CodecTables codec = data.codec(105);
+        for (int id : new int[] {-1, 400, 512}) {
+            assertNull(codec.statOrNull(id));
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> codec.stat(id));
+            assertEquals("Unknown stat: " + id, e.getMessage());
+        }
+        assertEquals("strength", codec.stat(0).name());
+    }
+
+    @Test
+    void unknownItemsAreRejected() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> data.item("zzzz"));
+        assertEquals("Unknown item: 'zzzz'", e.getMessage());
+    }
+
+    @Test
+    void olderCodecTablesAreLoadedOnce() {
+        assertSame(data.codec(97), data.codec(98));
+        assertSame(data.codec(99), data.codec(103));
+        assertNotSame(data.codec(98), data.codec(99));
+        assertNotSame(data.codec(103), data.codec(104));
+    }
+
+    @Test
+    void setNames() {
+        assertEquals("Tal Rasha's Wrappings", data.setNameKey("Tal Rasha's Wrappings"));
+        // set inconnu, ou ligne sans nom (séparateur « Expansion ») : l'index lui-même
+        assertEquals("pas un set", data.setNameKey("pas un set"));
+        assertEquals("Expansion", data.setNameKey("Expansion"));
+    }
+
+    @Test
+    void runewordsByStringIdOrByRowIndex() {
+        assertEquals("Ancients' Pledge", data.runeword(20507).englishName());
+        // repli : index de ligne de runes.txt
+        assertEquals("Armageddon", data.runeword(1).englishName());
+        assertNull(data.runeword(-1));
+        assertNull(data.runeword(181));
+    }
+
+    @Test
+    void affixesOutOfRangeAreNull() {
+        assertNull(data.magicPrefixKey(0));
+        assertNotNull(data.magicPrefixKey(1));
+        assertNull(data.magicPrefixKey(100_000));
+        assertNull(data.magicSuffixKey(0));
+        assertNotNull(data.magicSuffixKey(1));
+        assertNull(data.magicSuffixKey(100_000));
+        assertNull(data.rareAffixKey(0));
+        assertEquals("bite", data.rareAffixKey(1));
+        assertNotNull(data.rareAffixKey(201));
+        assertNull(data.rareAffixKey(202));
+    }
+
+    @Test
+    void lowQualityNames() {
+        assertEquals("Crude", data.lowQualityKey(0));
+        assertEquals("Low Quality", data.lowQualityKey(3));
+        assertNull(data.lowQualityKey(-1));
+        assertNull(data.lowQualityKey(4));
+    }
+
+    @Test
+    void classesWithoutTheExpansionSeparator() {
+        assertNull(data.classDef(-1));
+        assertNotNull(data.classDef(0));
+        assertNotNull(data.classDef(7));
+        assertNull(data.classDef(8));
     }
 }

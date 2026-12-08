@@ -1,8 +1,8 @@
 # API REST
 
-[← Index](../llm.md)
+[← Index](../../llm.md)
 
-Routes servies par `web/ApiController` sous `/api`, sur `127.0.0.1:8080`. Les erreurs sont toujours renvoyées au format `{ code, message }`. Types des réponses : voir [data-model.md](data-model.md).
+Routes servies par `web/ApiController` sous `/api`, sur `127.0.0.1:8080`. Les erreurs sont toujours renvoyées au format `{ code, message }`. Types des réponses : voir [data-model.md](data-model.md). La fonction de chaque route pour l'utilisateur est résumée au § 8 de la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md#8-correspondance-avec-lapi).
 
 | Méthode | Route | Rôle |
 |---|---|---|

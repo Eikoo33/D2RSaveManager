@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
+Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, rangé par nature dans `fonctionnel/`, `technique/`, `developpement/` ou `installation/`, et indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
 
 ## Projet
 
@@ -15,20 +15,20 @@ D2R Save Manager est un gestionnaire local de sauvegardes de Diablo II: Resurrec
 ./start.sh                                   # backend + front (compile si besoin), http://localhost:5173
 cd backend && mvn -q -B package -DskipTests  # jar : backend/target/d2r-save-manager.jar (ou ./mvnw)
 cd backend && mvn -q -B test                 # tests unitaires (résultats : target/surefire-reports/)
-cd backend && mvn -B clean verify            # + JaCoCo, PIT et barrières quality/ : ce qui fait foi (doc/testing.md)
+cd backend && mvn -B clean verify            # + JaCoCo, PIT et barrières quality/ : ce qui fait foi (doc/developpement/testing.md)
 cd frontend && npm run test:coverage         # Vitest + barrière de couverture (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'est la vérification de types)
 installer/windows/build.sh                   # setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 requis)
 installer/linux/build.sh                     # archive Linux (Podman requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
 ```
 
-GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push / PR) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit les deux installeurs et publie la release). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
+GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push / PR) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit les deux installeurs et publie la release). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/developpement/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
 
 `start.sh` prend en priorité les outils installés dans `~/.local/opt` (`jdk-<java.version du pom>.*`, apache-maven-*, node-v*). Le JDK 21 y est encore, mais le projet se compile en Java 27 (`jdk-27.0.1.1+4`). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
 
 ## Règles impératives
 
-- **TDD strict et délégation** (détail : [doc/testing.md](doc/testing.md)) :
+- **TDD strict et délégation** (détail : [doc/developpement/testing.md](doc/developpement/testing.md)) :
   - tout développement suit rouge → vert → refactorisation, par petits incréments. Le plancher est 100 % de couverture des lignes et des branches, et les barrières de `mvn verify` / `npm run test:coverage` doivent passer. Du code qu'aucun test ne fait exister n'a pas lieu d'être ;
   - la session principale est l'**orchestrateur** : elle n'écrit pas le code des fonctionnalités. Elle découpe en incréments et délègue le code à `backend-developer` / `frontend-developer` (Opus, `.claude/agents/`), un incrément à la fois. Les vérifications rouge, verte et après refactorisation sont confiées à `backend-test-runner` / `frontend-test-runner` (Haiku 5.5, `claude-haiku-5-5`, lecture seule) : seul leur rapport permet de passer à l'incrément suivant. Toute exécution de tests passe par eux, y compris la vérification complète avant une release ;
   - pose une question à l'utilisateur dès qu'une décision n'est couverte ni par `doc/` ni par la demande ;
@@ -43,7 +43,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Ne tue que les processus que tu as lancés.** Note leurs PID ; l'utilisateur peut avoir l'application ouverte sur 8080/5173.
 - **Mets à jour la documentation à la fin de chaque tâche, sans attendre qu'on te le demande**, dès que le changement la rend incomplète ou fausse. Relis les passages concernés et corrige-les dans la même tâche :
   - `README.md` : fonctionnalités visibles, structure des fichiers, API, configuration ; l'historique des versions au moment d'une release ;
-  - `doc/` : le fichier du sujet touché, selon l'index [llm.md](llm.md) :
+  - `doc/` : le fichier du sujet touché, selon l'index [llm.md](llm.md) (un nouveau document va dans le sous-dossier de sa nature, et les liens relatifs partent de ce sous-dossier) :
     - `api.md` pour une route ou un paramètre ;
     - `data-model.md` pour un DTO ou un champ ;
     - `database.md` pour une table ou une colonne ;
@@ -53,6 +53,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
     - `architecture.md` pour une classe, un fichier ou le cycle de scan ;
     - `development.md` pour la construction ou les tests ;
     - `testing.md` à chaque tâche qui crée, modifie ou supprime des tests, une fois la tâche terminée et validée par le runner (jamais d'état « en cours ») : tableau « État courant » (tests, fichiers / classes sortis des registres, simplifications), ordre de résorption, conventions de test ;
+    - `specification-fonctionnelle.md` pour un comportement visible de l'utilisateur ajouté, modifié ou retiré (exigence `EF-` / `RG-` / `ENF-` à créer ou corriger, sans renuméroter les autres). Les autres documents citent ces identifiants entre parenthèses (`RG-ARC-02`) à côté du passage qui les détaille : garde ces renvois justes ;
     - `roadmap.md` : coche une piste livrée, ajoute celles que l'utilisateur retient ;
   - `llm.md` quand un fichier de `doc/` est ajouté, renommé ou change de sujet ;
   - `CLAUDE.md` quand une convention, un piège ou une commande change.
@@ -63,7 +64,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
   1. contrôle et mise à jour de `README.md`, `doc/`, `llm.md` et `CLAUDE.md` :
      - titre du README à la nouvelle version ;
      - entrée de l'historique des versions, qui résume tous les commits depuis le tag précédent ;
-     - pistes livrées de `doc/roadmap.md` cochées, puis retirées ;
+     - pistes livrées de `doc/fonctionnel/roadmap.md` cochées, puis retirées ;
   2. seules les tâches terminées (vert final confirmé par le runner) entrent dans la release. Le travail en cours en reste exclu et est signalé à l'utilisateur ;
   3. version bumpée partout : `pom.xml`, `frontend/package.json` et `package-lock.json`, et toute autre version de l'application (installeurs) ;
   4. vérification complète confiée aux runners (`mvn -B clean verify`, puis `npm run test:coverage`, `vue-tsc` et `npm run build`). Leur rapport vert est obligatoire : on ne lance jamais ces tests soi-même ;
@@ -114,14 +115,14 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Texte d'erreur** : classe globale `.error-text` (`var(--error)`, dans `style.css`), pas de rouge local ; `--red` sert aux bordures et au rouge du jeu.
 - **Boutons** : un bouton à texte est encadré (style `button` de `style.css`, `small` si compact) ; `ghost` est réservé aux boutons à icône seule (✎, 🗑, ✕, ⟳, ⚙, armes I/II).
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
-- **Setup Windows** (`installer/windows/`, voir `doc/windows-service.md`) :
+- **Setup Windows** (`installer/windows/`, voir `doc/installation/windows-service.md`) :
   - depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods` : le jlink Linux ne sait plus produire le runtime Windows. `build.sh` lance donc le `jlink.exe` du JDK Windows (complet, dans `installer/.cache/jdk-win-<version>/`, de la version exacte du JDK local), par WSL, avec des chemins `wslpath -w` ;
   - en changeant de version de Java : `java.version` du pom, JDK de `~/.local/opt`, images `maven:3-eclipse-temurin-<n>` (pas de tag `3.9-…` pour les versions récentes) et `eclipse-temurin:<n>-jre` du `Containerfile`, et vérifie que Spring / Hibernate démarrent (les tests ne lancent pas Spring) ;
   - un module Java manquant ne se voit qu'à l'exécution : après avoir ajouté une dépendance, teste le runtime (`installer/build/stage/runtime/bin/java.exe`) ;
   - dans le `.iss`, un commentaire `{ … }` s'arrête à la première accolade fermante ; utilise `//` ;
   - ne lance pas le setup sur la machine de l'utilisateur sans son accord : il crée un vrai service, sur le port 8080 par défaut ;
   - depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilise `/mnt/c/Windows/System32/curl.exe`.
-- **Installation Linux** (`installer/linux/`, voir `doc/linux-podman.md`) : Podman sans root, service systemd de l'utilisateur par une unité Quadlet ;
+- **Installation Linux** (`installer/linux/`, voir `doc/installation/linux-podman.md`) : Podman sans root, service systemd de l'utilisateur par une unité Quadlet ;
   - Podman 4.9 est installé ici (`podman build --format docker`, sinon `HEALTHCHECK` est ignoré ; images de base en nom complet `docker.io/library/…`) ;
   - ne crée pas de vrai service (`systemctl --user`, `loginctl enable-linger`) sur la machine de l'utilisateur : teste `install.sh` / `uninstall.sh` avec une fausse commande `systemctl` en tête du `PATH` (qui lance la ligne `ExecStart` de `quadlet -dryrun`), `XDG_CONFIG_HOME` temporaire, `D2R_NO_LINGER=1`, dossiers temporaires et un port autre que 8080 ;
   - dans l'unité Quadlet, les chemins vont sans guillemets (Quadlet les garderait dans la valeur) ; `app.env` est lu tel quel par `podman --env-file` (pas d'apostrophes) ;

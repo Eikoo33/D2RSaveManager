@@ -1,6 +1,8 @@
 # Vue d'ensemble
 
-[← Index](../llm.md)
+[← Index](../../llm.md)
+
+Le détail de ce que fait l'application, vu de l'utilisateur, est dans la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md).
 
 > Gestionnaire local de sauvegardes de **Diablo II: Resurrected**. Un backend Java lit les fichiers du jeu, `.d2s` (personnages) et `.d2i` (coffres partagés), décrit chaque objet comme dans le jeu, en anglais ou en français, et l'indexe pour la recherche. Il range aussi les personnages dans des dossiers d'archive, invisibles pour le jeu. Une application web Vue affiche les personnages, leurs objets et leur disposition, les coffres partagés, et permet la recherche d'objets.
 

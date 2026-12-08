@@ -1,8 +1,8 @@
 # Configuration
 
-[← Index](../llm.md)
+[← Index](../../llm.md)
 
-Variables d'environnement, propriétés JVM et `settings.json`. L'ordre de priorité est décrit dans [business-rules.md](business-rules.md).
+Variables d'environnement, propriétés JVM et `settings.json`. L'ordre de priorité (`RG-REG-01`, `RG-REG-02` de la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md)) est décrit dans [business-rules.md](../fonctionnel/business-rules.md).
 
 | Variable | Défaut |
 |---|---|
@@ -38,8 +38,8 @@ Réglages modifiables dans l'interface, enregistrés dans `~/.d2r-save-manager/s
 - onglet **Scans** : `scanIntervalMinutes`, `liveScanSeconds` ;
 - onglet **Sauvegardes** : `backupEnabled`, `backupDir`, `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime`, `backupGit`, `backupGitMessage`, `backupGitSshKey` (clé privée SSH du push, chemin saisi converti par `AppSettings.localPath` ; vide = le ssh de la machine ; pas de variable d'environnement).
 
-Les variables d'environnement ne donnent que les valeurs par défaut : une clé présente dans `settings.json` l'emporte. Le fichier est écrit par Jackson, une clé par ligne, caractères non ASCII échappés (`\u00E9`) : les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne gèrent pas (voir [windows-service.md](windows-service.md) et [linux-podman.md](linux-podman.md)).
+Les variables d'environnement ne donnent que les valeurs par défaut : une clé présente dans `settings.json` l'emporte. Le fichier est écrit par Jackson, une clé par ligne, caractères non ASCII échappés (`\u00E9`) : les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne gèrent pas (voir [windows-service.md](../installation/windows-service.md) et [linux-podman.md](../installation/linux-podman.md)).
 
-Service Windows : `settings.json` est dans `C:\ProgramData\D2RSaveManager`, écrit par le setup, et les variables sont dans `D2RSaveManagerService.xml` (voir [windows-service.md](windows-service.md)).
+Service Windows : `settings.json` est dans `C:\ProgramData\D2RSaveManager`, écrit par le setup, et les variables sont dans `D2RSaveManagerService.xml` (voir [windows-service.md](../installation/windows-service.md)).
 
 Dans le même dossier que `settings.json` (donc aussi avec `-Dd2r.settings-file`), `parse-cache.bin` garde les sauvegardes déjà analysées. On peut le supprimer sans risque : tout sera relu au lancement suivant. Avec une clé SSH (`backupGitSshKey`), `known_hosts` y garde l'empreinte des serveurs git, acceptée à la première connexion.

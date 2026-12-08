@@ -32,9 +32,6 @@ public final class CodecTables {
         TxtTable t = TxtTable.load(dir + "itemstatcost.txt");
         for (int r = 0; r < t.size(); r++) {
             int id = t.getInt(r, "*ID", t.getInt(r, "ID", r));
-            if (id < 0 || id >= stats.length) {
-                continue;
-            }
             StatDef def = new StatDef(id, t.get(r, "Stat"),
                     t.getBool(r, "CSvSigned"), t.getInt(r, "CSvBits"), t.getInt(r, "CSvParam"),
                     t.getInt(r, "Save Bits"), t.getInt(r, "Save Add"), t.getInt(r, "Save Param Bits"),
@@ -52,7 +49,7 @@ public final class CodecTables {
     }
 
     public StatDef stat(int id) {
-        StatDef def = id >= 0 && id < stats.length ? stats[id] : null;
+        StatDef def = statOrNull(id);
         if (def == null) {
             throw new IllegalArgumentException(Language.tr("Unknown stat: ", "Statistique inconnue : ") + id);
         }
@@ -96,14 +93,14 @@ public final class CodecTables {
             TxtTable t = TxtTable.load(dir + file);
             for (int r = 0; r < t.size(); r++) {
                 String code = t.get(r, "code");
-                if (code.isEmpty() || items.containsKey(code)) {
+                if (code.isEmpty()) {
                     continue;
                 }
                 String type = t.get(r, "type");
                 String type2 = t.get(r, "type2");
                 String category = "misc";
                 for (Map.Entry<String, Set<String>> e : categorySets.entrySet()) {
-                    if (e.getValue().contains(type) || e.getValue().contains(type2)) {
+                    if (e.getValue().contains(type)) {
                         category = e.getKey();
                         break;
                     }
@@ -127,13 +124,13 @@ public final class CodecTables {
                         is(descendants, "scro", type) || is(descendants, "book", type),
                         t.getInt(r, "quest") != 0, t.getInt(r, "questdiffcheck") != 0,
                         t.getInt(r, "invwidth"), t.getInt(r, "invheight"));
-                items.put(code, base);
+                items.putIfAbsent(code, base);
             }
         }
     }
 
     private static boolean is(Map<String, Set<String>> sets, String root, String type) {
-        return !type.isEmpty() && sets.get(root).contains(type);
+        return sets.get(root).contains(type);
     }
 
     private static Set<String> descendants(String root, Map<String, List<String>> children) {

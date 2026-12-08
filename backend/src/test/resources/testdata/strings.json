@@ -1,0 +1,4 @@
+[
+  {"id": 1, "Key": "Traduit", "enUS": "Translated", "frFR": "Traduit FR"},
+  {"id": 2, "Key": "SansTraduction", "enUS": "English only", "frFR": ""}
+]

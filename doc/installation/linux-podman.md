@@ -1,6 +1,6 @@
 # Installation Linux (Podman)
 
-[← Index](../llm.md)
+[← Index](../../llm.md)
 
 Sous Linux, l'application tourne dans un conteneur **Podman sans root**, lancé comme service systemd de l'utilisateur par une unité **Quadlet** (`~/.config/containers/systemd/d2r-save-manager.container`). L'installeur `install.sh` pose les mêmes questions que le setup Windows (voir [windows-service.md](windows-service.md)). Il est livré dans l'archive `d2r-save-manager-linux-<version>.tar.gz`, construite par `installer/linux/build.sh`.
 

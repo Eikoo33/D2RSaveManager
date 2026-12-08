@@ -1,6 +1,6 @@
 # Modèle de données
 
-[← Index](../llm.md)
+[← Index](../../llm.md)
 
 DTO JSON renvoyés par l'API : tous des `record` Java de `backend/src/main/java/d2r/savemanager/library/Models.java`, sauf `DescribedItem` (`describe/DescribedItem.java`). Les types TypeScript correspondants sont dans `frontend/src/api.ts`.
 

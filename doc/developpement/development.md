@@ -1,8 +1,8 @@
 # Développement : construire, lancer, tester
 
-[← Index](../llm.md)
+[← Index](../../llm.md)
 
-Commandes de build et de test, et procédure de test sans risque pour les vraies sauvegardes. Les consignes de travail pour Claude Code sont dans [CLAUDE.md](../CLAUDE.md).
+Commandes de build et de test, et procédure de test sans risque pour les vraies sauvegardes. Les consignes de travail pour Claude Code sont dans [CLAUDE.md](../../CLAUDE.md).
 
 ```bash
 cd backend && ./mvnw -q -B package -DskipTests        # backend/target/d2r-save-manager.jar

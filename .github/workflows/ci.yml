@@ -1,5 +1,5 @@
 # Intégration continue : compile et vérifie le backend et le front à chaque push sur main et à chaque pull request.
-# Les barrières sont celles de doc/testing.md : `mvn -B clean verify` (tests, JaCoCo, PIT, registres quality/)
+# Les barrières sont celles de doc/developpement/testing.md : `mvn -B clean verify` (tests, JaCoCo, PIT, registres quality/)
 # et `npm run test:coverage` (Vitest + registre coverage-ledger.txt), puis `npm run build` (vue-tsc + Vite).
 # Aussi appelé par release.yml avant de construire les installeurs.
 name: CI

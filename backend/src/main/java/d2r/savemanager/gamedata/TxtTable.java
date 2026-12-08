@@ -22,34 +22,41 @@ public final class TxtTable {
     }
 
     public static TxtTable load(String resource) {
-        try (InputStream in = TxtTable.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                throw new IllegalStateException("Ressource introuvable : " + resource);
-            }
-            String content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            if (!content.isEmpty() && content.charAt(0) == '﻿') {
-                content = content.substring(1);
-            }
-            TxtTable table = new TxtTable();
-            String[] lines = content.split("\n");
-            String[] header = lines[0].replace("\r", "").split("\t", -1);
-            for (int i = 0; i < header.length; i++) {
-                String name = header[i].trim().toLowerCase(Locale.ROOT);
-                if (!name.isEmpty()) {
-                    table.columns.putIfAbsent(name, i);
-                }
-            }
-            for (int i = 1; i < lines.length; i++) {
-                String line = lines[i].replace("\r", "");
-                if (line.isBlank()) {
-                    continue;
-                }
-                table.rows.add(line.split("\t", -1));
-            }
-            return table;
+        InputStream in = TxtTable.class.getResourceAsStream(resource);
+        if (in == null) {
+            throw new IllegalStateException("Ressource introuvable : " + resource);
+        }
+        return read(in);
+    }
+
+    /** Lit une table depuis un flux, qui est fermé ensuite. */
+    static TxtTable read(InputStream source) {
+        String content;
+        try (InputStream in = source) {
+            content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        if (content.startsWith("\uFEFF")) {
+            content = content.substring(1);
+        }
+        TxtTable table = new TxtTable();
+        String[] lines = content.split("\n");
+        String[] header = lines[0].replace("\r", "").split("\t", -1);
+        for (int i = 0; i < header.length; i++) {
+            String name = header[i].trim().toLowerCase(Locale.ROOT);
+            if (!name.isEmpty()) {
+                table.columns.putIfAbsent(name, i);
+            }
+        }
+        for (int i = 1; i < lines.length; i++) {
+            String line = lines[i].replace("\r", "");
+            if (line.isBlank()) {
+                continue;
+            }
+            table.rows.add(line.split("\t", -1));
+        }
+        return table;
     }
 
     public int size() {

@@ -30,10 +30,13 @@ import d2r.savemanager.config.AppSettings;
 import d2r.savemanager.describe.ItemDescriber;
 import d2r.savemanager.gamedata.GameData;
 import d2r.savemanager.gamedata.Language;
+import d2r.savemanager.library.Models.CharacterDetail;
 import d2r.savemanager.library.Models.CharacterInfo;
+import d2r.savemanager.library.Models.OccupiedCells;
 import d2r.savemanager.library.Models.StashInfo;
 import d2r.savemanager.parser.D2iParser;
 import d2r.savemanager.parser.D2sParser;
+import d2r.savemanager.parser.TestSaves;
 
 /** Scan d'un dossier de sauvegardes temporaire, avec les vraies données du jeu. */
 class SaveLibraryTest {
@@ -84,6 +87,16 @@ class SaveLibraryTest {
         try (InputStream in = SaveLibraryTest.class.getResourceAsStream("/saves/" + name)) {
             return in.readAllBytes();
         }
+    }
+
+    @Test
+    void aPotionInTheInventoryIsHiddenButItsCellIsReturned() throws IOException {
+        Files.write(saves.resolve("Potion.d2s"), TestSaves.characterWithCompactItem("hp1", 3, 2));
+
+        CharacterDetail detail = library.character(null, "Potion");
+
+        assertTrue(detail.items().isEmpty());
+        assertEquals(List.of(new OccupiedCells("inventory", 3, 2, 1, 1)), detail.hiddenCells());
     }
 
     @Test
