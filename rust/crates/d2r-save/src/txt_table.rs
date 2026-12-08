@@ -66,7 +66,7 @@ impl TxtTable {
 
 /// Strips the characters up to space (U+0020) at both ends, like Java's `String.trim()`:
 /// control characters go, the non-breaking space stays.
-fn trim(text: &str) -> &str {
+pub fn trim(text: &str) -> &str {
     text.trim_matches(|c| c <= ' ')
 }
 

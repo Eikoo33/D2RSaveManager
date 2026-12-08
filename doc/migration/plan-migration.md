@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; les étapes 0 à 2 sont terminées, l'étape 3 est la suivante. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
+> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; les étapes 0 à 2 sont terminées, l'étape 3 est en cours. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
 
 ## 1. Objectif et principes
 
@@ -170,15 +170,16 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
 ### Étape 3 : description des objets (`d2r-core`)
 Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au caractère près** aux golden, en EN et en FR, stats 0 à 519 comprises : on réutilise la méthode du vidage complet de 2026-12-08.
 
-- **Incréments prévus** (prévisionnels, ajustés au début de l'étape ; même cycle et mêmes vérifications qu'à l'étape 2) :
+- **Incréments** (ajustés le 2026-12-08 au début de l'étape, d'après `ItemDescriber` et `TextFormat` ; même cycle et mêmes vérifications qu'à l'étape 2). Module `describe` de `d2r-core`, qui décrit un `d2r_save::Item` à partir des tables de l'étape 2, la langue passée en argument ; aucune nouvelle dépendance (les expressions régulières de `TextFormat` deviennent un parcours écrit à la main) :
 
   | # | Incrément | Crate | État |
   |---|---|---|---|
-  | 1 | `TextFormat` : variantes et genres en tête, `%%`, `%0..%9`, `[+]d/i/u/s`, `formatName` | `d2r-core` | à faire |
-  | 2 | Nom d'un objet : base, qualité (inférieure, supérieure, magique avec affixes, rare, artisanale, trempée, unique, set), mot runique, nom personnalisé, oreille | `d2r-core` | à faire |
-  | 3 | Propriétés d'une stat : fonctions de description 1 à 28, valeurs signées, décalage `valShift`, paramètres (compétences, classes) | `d2r-core` | à faire |
-  | 4 | Groupes de description (`dgrp`), regroupement et tri par priorité, stats appariées (dégâts min / max, élémentaires) | `d2r-core` | à faire |
-  | 5 | Fiche complète : défense, durabilité, quantité, dégâts de base, niveau requis, chatons, éthéré, taille d'inventaire, variante d'image, uniques et sets (bonus de set) | `d2r-core` | à faire |
+  | 1 | `TextFormat` : variantes et genres (`[ms]…[fs]…`), règle d'accord en tête (`a0n1:`), codes de couleur `ÿc`, `%%`, `%0..%9`, `%+d` / `%d` / `%i` / `%u` / `%s`, `plain`, `format`, `formatName` | `d2r-core` | fait |
+  | 2 | Nom d'un objet (`buildName`) : base, mot runique, unique, set, magique (préfixe, suffixe, les deux), rare / artisanal / trempé, inférieur, supérieur, charme de qualité normale, oreille ; repli sur le nom de base | `d2r-core` | fait |
+  | 3a | Texte d'une stat sans paramètre (`describe`) : fonctions 5, 10, 11, 12, 17, 18, 19 (défaut), 29 et texte second (`descStr2`), texte positif / négatif, stats « par niveau » (`perlevel`, `opParam`) | `d2r-core` | à faire |
+  | 3b | Texte d'une stat à paramètre : fonctions 13, 14 (classes et onglets de compétences), 15, 16, 24, 27, 28 (compétences, repli `#id`), 22, 23 (monstres, table `MONSTERS`) | `d2r-core` | à faire |
+  | 4 | Liste des propriétés (`describeStats`) : fusion des stats identiques (objet + mot runique), dégâts améliorés, dégâts min / max primaires et secondaires, dégâts élémentaires, poison, groupes de description (`dgrp`), tri stable par priorité décroissante | `d2r-core` | à faire |
+  | 5 | Fiche complète (`DescribedItem`) : catégorie, qualité et libellés, gamme, niveau requis (base, unique, set), quantité (pile), défense, durabilité, chatons et objets sertis dans l'ordre des chatons, bonus de set, set / unique, taille d'inventaire, variante d'image ; `setName`, `setMembers` | `d2r-core` | à faire |
   | 6 | Comparaison aux golden `golden/describe/en|fr/` (copiés dans `rust/testdata/golden/describe/`), puis vidage complet des stats 0 à 519. **Jalon** `cargo xtask verify` | `d2r-core` | à faire |
 
 ### Étape 4 : bibliothèque et recherche (`d2r-core`, `d2r-app`)
@@ -209,12 +210,14 @@ On compare sur les golden des réponses de l'API.
 
 Les tests de mutation portent sur tout ce qui écrit sur le disque.
 
+- **À vérifier au début de l'étape** (relevé le 2026-12-08) : la licence des dépendances de `sqlx`. Ses macros `query!` et `migrate!` sont procédurales et tirent `unicode-ident` (`Unicode-3.0`, refusée par `cargo deny`, voir l'étape 2). `sqlx` s'emploierait donc sans elles (requêtes en texte, migrations lues à l'exécution), à condition qu'aucune autre de ses dépendances ne tire `unicode-ident` (`cargo deny check licenses` sur un essai). Sinon, décision à prendre avec l'utilisateur : accepter `Unicode-3.0`, ou passer à `rusqlite` (SQLite seul, ce qui retire la base externe du § 6).
+
 - **Incréments prévus** (prévisionnels, ajustés au début de l'étape ; même cycle et mêmes vérifications qu'à l'étape 2) :
 
   | # | Incrément | Crate | État |
   |---|---|---|---|
   | 1 | Réglages : `settings.json` (même format, une clé par ligne, non ASCII échappé), priorités `RG-REG-…`, chemins Windows | `d2r-infra` | à faire |
-  | 2 | Détection de D2R (`tasklist`), planificateur du scan et scan en continu | `d2r-infra` | à faire |
+  | 2 | Détection de D2R par l'API Windows (sans `tasklist`, voir § 2), planificateur du scan et scan en continu | `d2r-infra` | à faire |
   | 3 | Archivage sans perte (`RG-ARC-…`) : déplacement sécurisé, retour arrière, refus si le jeu tourne ; dossiers d'archive | `d2r-app` | à faire |
   | 4 | Copie des sauvegardes (`RG-COP-…`) et son planificateur | `d2r-infra` | à faire |
   | 5 | git des sauvegardes (`EF-GIT-…`), testé sur un dépôt nu local | `d2r-infra` | à faire |

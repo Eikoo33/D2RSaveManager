@@ -154,7 +154,7 @@ pub struct Item {
 
 impl Item {
     /// Empty item carrying these flags, with the Java default values.
-    fn new(flags: u32) -> Item {
+    pub fn new(flags: u32) -> Item {
         Item {
             flags,
             code: String::new(),
