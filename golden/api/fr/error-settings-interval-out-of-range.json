@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/settings",
+    "params": {},
+    "body": "{\"scanIntervalMinutes\":-1}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "L'intervalle de scan doit être compris entre 0 et 1440 minutes"
+    }
+  }
+}

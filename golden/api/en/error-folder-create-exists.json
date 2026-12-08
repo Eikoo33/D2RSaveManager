@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/folders",
+    "params": {},
+    "body": "{\"name\":\"Archive\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "FOLDER_EXISTS",
+      "message": "Folder “Archive” already exists."
+    }
+  }
+}

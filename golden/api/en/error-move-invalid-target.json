@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/characters/move",
+    "params": {},
+    "body": "{\"characters\":[{\"folder\":\"\",\"name\":\"Eikar\"}],\"target\":\"a/b\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid folder name: “a/b”"
+    }
+  }
+}

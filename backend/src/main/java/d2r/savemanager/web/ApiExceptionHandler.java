@@ -1,6 +1,7 @@
 package d2r.savemanager.web;
 
 import java.io.UncheckedIOException;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import d2r.savemanager.library.ConflictException;
 import d2r.savemanager.library.NotFoundException;
 
-/** Erreurs renvoyées au front sous la forme { code, message }. */
+/** Erreurs renvoyées au front sous la forme { code, message }, toujours dans cet ordre. */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
@@ -41,6 +42,10 @@ public class ApiExceptionHandler {
     }
 
     private static ResponseEntity<Map<String, String>> error(HttpStatus status, String code, String message) {
-        return ResponseEntity.status(status).body(Map.of("code", code, "message", message == null ? "" : message));
+        // table ordonnée : Map.of itère dans un ordre qui change d'une JVM à l'autre
+        Map<String, String> body = new LinkedHashMap<>();
+        body.put("code", code);
+        body.put("message", message == null ? "" : message);
+        return ResponseEntity.status(status).body(body);
     }
 }

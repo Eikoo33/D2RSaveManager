@@ -1,0 +1,1032 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "sort": "owner",
+      "size": "10"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 439,
+      "entryTotal": 380,
+      "page": 0,
+      "size": 10,
+      "entries": [
+        {
+          "key": "item:/Eikar#2",
+          "items": [
+            {
+              "id": "/Eikar#2",
+              "item": {
+                "name": "Amber Small Charm",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Lightning Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#6",
+          "items": [
+            {
+              "id": "/Eikar#6",
+              "item": {
+                "name": "Amber Small Charm",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Lightning Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 6,
+              "y": 1
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#34",
+          "items": [
+            {
+              "id": "/Eikar#34",
+              "item": {
+                "name": "Amber Small Charm",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Lightning Resist +10%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 7,
+              "y": 5
+            }
+          ]
+        },
+        {
+          "key": "unique:373",
+          "items": [
+            {
+              "id": "/Eikar#27",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 80,
+                "defense": 63,
+                "durability": 11,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+100% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (5/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Belt",
+              "x": 8,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#21",
+          "items": [
+            {
+              "id": "/Eikar#21",
+              "item": {
+                "name": "Doom Turn",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 21,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "+1 to Maximum Damage",
+                  "+76 to Attack Rating",
+                  "Cold Resist +25%",
+                  "Magic Damage Reduced by 2"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:402",
+          "items": [
+            {
+              "id": "/Eikar#0",
+              "item": {
+                "name": "Flame Rift",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Fire Immunity is Sundered",
+                  "Fire Resist -70%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 402,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 1
+            }
+          ]
+        },
+        {
+          "key": "unique:359",
+          "items": [
+            {
+              "id": "/Eikar#7",
+              "item": {
+                "name": "Gheed's Fortune",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 62,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "156% Extra Gold from Monsters",
+                  "26% Better Chance of Getting Magic Items",
+                  "Reduces all Vendor Prices 11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 359,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 1
+            },
+            {
+              "id": "/Lydia#18",
+              "item": {
+                "name": "Gheed's Fortune",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 62,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "92% Extra Gold from Monsters",
+                  "36% Better Chance of Getting Magic Items",
+                  "Reduces all Vendor Prices 11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 359,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "id": "/MuleItemV#31",
+              "item": {
+                "name": "Gheed's Fortune",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 62,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "144% Extra Gold from Monsters",
+                  "24% Better Chance of Getting Magic Items",
+                  "Reduces all Vendor Prices 11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 359,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 0
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#104",
+              "item": {
+                "name": "Gheed's Fortune",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 62,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "104% Extra Gold from Monsters",
+                  "33% Better Chance of Getting Magic Items",
+                  "Reduces all Vendor Prices 10%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 359,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-5",
+              "locationLabel": "Tab 5",
+              "x": 4,
+              "y": 7
+            },
+            {
+              "id": "Archive/Lydia#18",
+              "item": {
+                "name": "Gheed's Fortune",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 62,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "92% Extra Gold from Monsters",
+                  "36% Better Chance of Getting Magic Items",
+                  "Reduces all Vendor Prices 11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 359,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazon",
+              "folder": "Archive",
+              "archived": true,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:248",
+          "items": [
+            {
+              "id": "/Eikar#13",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 73,
+                "levelReq": 62,
+                "defense": 102,
+                "durability": 8,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 to All Skills",
+                  "+2 to all Attributes",
+                  "+142 to Life (Based on Character Level)",
+                  "+142 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "50% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Perfect Topaz",
+                    "baseName": "Perfect Topaz",
+                    "code": "gpy",
+                    "category": "gem",
+                    "categoryLabel": "Gems",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Head",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#23",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 62,
+                "defense": 141,
+                "durability": 9,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 to All Skills",
+                  "+2 to all Attributes",
+                  "+148 to Life (Based on Character Level)",
+                  "+148 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "50% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Um Rune",
+                    "baseName": "Um Rune",
+                    "code": "r22",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 47,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#99",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 62,
+                "defense": 112,
+                "durability": 11,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to All Skills",
+                  "+2 to all Attributes",
+                  "+148 to Life (Based on Character Level)",
+                  "+148 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "50% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-5",
+              "locationLabel": "Tab 5",
+              "x": 0,
+              "y": 4
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#17",
+          "items": [
+            {
+              "id": "/Eikar#17",
+              "item": {
+                "name": "Horadric Cube",
+                "baseName": "Horadric Cube",
+                "code": "box",
+                "category": "misc",
+                "categoryLabel": "Misc",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 13,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 0,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#35",
+          "items": [
+            {
+              "id": "/Eikar#35",
+              "item": {
+                "name": "Jade Small Charm",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Poison Resist +8%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 7,
+              "y": 6
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gems",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Jewels",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charms",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Rings",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulets",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Helms",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Body armor",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Shields",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gloves",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Boots",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Belts",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Weapons",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Misc",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 164
+        },
+        {
+          "key": "set",
+          "label": "Set",
+          "count": 55
+        },
+        {
+          "key": "runeword",
+          "label": "Runeword",
+          "count": 11
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 22
+        },
+        {
+          "key": "crafted",
+          "label": "Crafted",
+          "count": 4
+        },
+        {
+          "key": "magic",
+          "label": "Magic",
+          "count": 79
+        },
+        {
+          "key": "superior",
+          "label": "Superior",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 103
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Shared stash SC",
+          "count": 187
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 40
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 40
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 32
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 32
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 31
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 28
+        },
+        {
+          "key": "/TotoI",
+          "label": "TotoI",
+          "count": 27
+        },
+        {
+          "key": "/Mule-OneHand",
+          "label": "Mule-OneHand",
+          "count": 22
+        }
+      ],
+      "codes": []
+    }
+  }
+}

@@ -22,6 +22,7 @@ Comment l'application est construite.
 - [Architecture](doc/technique/architecture.md) : arborescence backend et front, rôle de chaque paquet, cycle de scan (cache, instantané, révision), copie des sauvegardes.
 - [Modèle de données](doc/technique/data-model.md) : DTO JSON (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), valeurs de `location`, sens de `x`/`y`, emplacements d'équipement.
 - [API REST](doc/technique/api.md) : routes `/api/*` (dont copie des sauvegardes `/api/backup`), paramètres, syntaxe de recherche.
+- [Contrat OpenAPI](doc/technique/openapi.yaml) : contrat OpenAPI 3.1 de l'API (routes, paramètres, schémas des DTO, codes d'erreur), validé contre les golden de l'API ; référence du futur backend Rust.
 - [Front](doc/technique/frontend.md) : vues et composants Vue, fiche personnage (layout, place libre des mules), navigation, i18n.
 - [Base de données](doc/technique/database.md) : tables, écriture des scans, console H2, autre base JDBC.
 - [Configuration](doc/technique/configuration.md) : variables d'environnement, propriété JVM, `settings.json`.

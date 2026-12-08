@@ -1,0 +1,970 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "sort": "quality",
+      "size": "10"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 439,
+      "entryTotal": 380,
+      "page": 0,
+      "size": 10,
+      "entries": [
+        {
+          "key": "unique:120",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 7,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+59 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 7
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+58 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 8
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+75 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 9
+            }
+          ]
+        },
+        {
+          "key": "unique:62",
+          "items": [
+            {
+              "id": "/MuleItemV#20",
+              "item": {
+                "name": "Arc du rogue",
+                "baseName": "Arc composite",
+                "code": "cbw",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 20,
+                "defense": null,
+                "durability": 21,
+                "maxDurability": 36,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+50% à la vitesse d’attaque",
+                  "+51% de dégâts supplémentaires",
+                  "+60 au score d’attaque",
+                  "Dégâts contre les Morts-vivants : +100%",
+                  "+30% de chances de coup mortel",
+                  "+10 à toutes les résistances"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 62,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 5,
+              "y": 5
+            },
+            {
+              "id": "/TotoI#24",
+              "item": {
+                "name": "Arc du rogue",
+                "baseName": "Arc composite",
+                "code": "cbw",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 74,
+                "levelReq": 20,
+                "defense": null,
+                "durability": 24,
+                "maxDurability": 36,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+50% à la vitesse d’attaque",
+                  "+45% de dégâts supplémentaires",
+                  "+60 au score d’attaque",
+                  "Dégâts contre les Morts-vivants : +100%",
+                  "+30% de chances de coup mortel",
+                  "+10 à toutes les résistances"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 62,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Nécromancien",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 4,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:48",
+          "items": [
+            {
+              "id": "/TotoI#30",
+              "item": {
+                "name": "Bardiche de Dimoak",
+                "baseName": "Bardiche",
+                "code": "bar",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 8,
+                "defense": null,
+                "durability": 33,
+                "maxDurability": 50,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la vitesse d’attaque",
+                  "+100% de dégâts supplémentaires",
+                  "-8 à la défense",
+                  "+15 à la Dextérité"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 48,
+                "invWidth": 2,
+                "invHeight": 4,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Nécromancien",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:116",
+          "items": [
+            {
+              "id": "/MuleItemIII#22",
+              "item": {
+                "name": "Boucle-lame",
+                "baseName": "Ceinture en plaques",
+                "code": "hbl",
+                "category": "belt",
+                "categoryLabel": "Ceintures",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 29,
+                "defense": 12,
+                "durability": 23,
+                "maxDurability": 24,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Récupération très rapide après un coup : +30%",
+                  "Défense augmentée de +96%",
+                  "+30 à la défense",
+                  "+5 à la Force",
+                  "+10 à la Dextérité",
+                  "Dégâts réduits de 3",
+                  "L’adversaire subit des dégâts de 8"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 116,
+                "invWidth": 2,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 0,
+              "y": 3
+            }
+          ]
+        },
+        {
+          "key": "unique:253",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#101",
+              "item": {
+                "name": "Bouclier de la tempête",
+                "baseName": "Bouclier de monarque",
+                "code": "uit",
+                "category": "shld",
+                "categoryLabel": "Boucliers",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 90,
+                "levelReq": 73,
+                "defense": 145,
+                "durability": 75,
+                "maxDurability": 86,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Indestructible",
+                  "Vitesse de blocage très rapide : +35%",
+                  "25% de chances suppl. de bloquer",
+                  "+371 à la défense (Selon niv. du perso.)",
+                  "+30 à la Force",
+                  "Résistance au Froid : +60%",
+                  "Résistance à la Foudre : +25%",
+                  "Dégâts physiques subis réduits de 35 %",
+                  "L’adversaire subit des dégâts de Foudre de 10"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 253,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-5",
+              "locationLabel": "Onglet 5",
+              "x": 2,
+              "y": 4
+            }
+          ]
+        },
+        {
+          "key": "unique:139",
+          "items": [
+            {
+              "id": "/Mule-OneHand#10",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 33,
+                "defense": null,
+                "durability": 12,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Mule-OneHand",
+              "ownerName": "Mule-OneHand",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 9,
+              "y": 4
+            },
+            {
+              "id": "/Mule-OneHand#11",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 33,
+                "defense": null,
+                "durability": 8,
+                "maxDurability": 8,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Mule-OneHand",
+              "ownerName": "Mule-OneHand",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 4
+            }
+          ]
+        },
+        {
+          "key": "unique:114",
+          "items": [
+            {
+              "id": "/MuleItemIII#15",
+              "item": {
+                "name": "Brouillard nocturne",
+                "baseName": "Ceinture",
+                "code": "mbl",
+                "category": "belt",
+                "categoryLabel": "Ceintures",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 20,
+                "defense": 6,
+                "durability": 8,
+                "maxDurability": 16,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +47%",
+                  "+15 à la défense",
+                  "+20 au Mana",
+                  "+10 à toutes les résistances",
+                  "Dégâts réduits de 2",
+                  "+50% des dégâts subis sont soustraits au mana"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 114,
+                "invWidth": 2,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 9
+            },
+            {
+              "id": "/TotoI#26",
+              "item": {
+                "name": "Brouillard nocturne",
+                "baseName": "Ceinture",
+                "code": "mbl",
+                "category": "belt",
+                "categoryLabel": "Ceintures",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 20,
+                "defense": 6,
+                "durability": 11,
+                "maxDurability": 16,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +47%",
+                  "+15 à la défense",
+                  "+20 au Mana",
+                  "+10 à toutes les résistances",
+                  "Dégâts réduits de 2",
+                  "+50% des dégâts subis sont soustraits au mana"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 114,
+                "invWidth": 2,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Nécromancien",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 3
+            }
+          ]
+        },
+        {
+          "key": "unique:147",
+          "items": [
+            {
+              "id": "/MuleItemVI#25",
+              "item": {
+                "name": "Broyeuse",
+                "baseName": "Massue barbelée",
+                "code": "9sp",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 38,
+                "defense": null,
+                "durability": 18,
+                "maxDurability": 36,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 en métamorphose (Druide uniquement)",
+                  "+1 aux niv. de comp. du druide",
+                  "+162% de dégâts supplémentaires",
+                  "Ajoute 35 à 50 pts de dégâts",
+                  "+20% de chances de coup écrasant",
+                  "+20% de chances de coup mortel",
+                  "+25% de chances de blessures ouvertes",
+                  "Empêche les monstres de guérir"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 147,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemVI",
+              "ownerName": "MuleItemVI",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 7,
+              "y": 4
+            }
+          ]
+        },
+        {
+          "key": "unique:369",
+          "items": [
+            {
+              "id": "/Eikar#24",
+              "item": {
+                "name": "Chemin des sables",
+                "baseName": "Bottes caparaçonnées",
+                "code": "uvb",
+                "category": "boot",
+                "categoryLabel": "Bottes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 64,
+                "defense": 99,
+                "durability": 8,
+                "maxDurability": 8,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la Marche/Course",
+                  "Récupération très rapide après un coup : +20%",
+                  "Défense augmentée de +161%",
+                  "+14 à la Force",
+                  "+10 à la Vitalité",
+                  "+95 d’Endurance maximale (Selon niv. du perso.)",
+                  "Drain d’Endurance ralenti de 50%",
+                  "Résistance au Poison : +47%",
+                  "Répare 1 pts de durabilité en 20 s"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 369,
+                "invWidth": 2,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Pieds",
+              "x": 9,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:14",
+          "items": [
+            {
+              "id": "/MuleItemV#29",
+              "item": {
+                "name": "Chêne noueux",
+                "baseName": "Massue",
+                "code": "clb",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 3,
+                "defense": null,
+                "durability": 17,
+                "maxDurability": 24,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+79% de dégâts supplémentaires",
+                  "Ajoute 6 à 8 pts de dégâts de Feu",
+                  "Renversement",
+                  "Résistance à la Foudre : +60%",
+                  "Résistance au Feu : +20%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 14,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gemmes",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Joyaux",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charmes",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Anneaux",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulettes",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Casques",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Armures",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Boucliers",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gants",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Bottes",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Ceintures",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Armes",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Divers",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 164
+        },
+        {
+          "key": "set",
+          "label": "Ensemble",
+          "count": 55
+        },
+        {
+          "key": "runeword",
+          "label": "Mot runique",
+          "count": 11
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 22
+        },
+        {
+          "key": "crafted",
+          "label": "Artisanal",
+          "count": 4
+        },
+        {
+          "key": "magic",
+          "label": "Magique",
+          "count": 79
+        },
+        {
+          "key": "superior",
+          "label": "Supérieur",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 103
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Coffre partagé SC",
+          "count": 187
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 40
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 40
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 32
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 32
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 31
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 28
+        },
+        {
+          "key": "/TotoI",
+          "label": "TotoI",
+          "count": 27
+        },
+        {
+          "key": "/Mule-OneHand",
+          "label": "Mule-OneHand",
+          "count": 22
+        }
+      ],
+      "codes": []
+    }
+  }
+}

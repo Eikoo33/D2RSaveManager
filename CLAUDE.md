@@ -43,8 +43,8 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Mets à jour la documentation à la fin de chaque tâche, sans attendre qu'on te le demande**, dès que le changement la rend incomplète ou fausse. Relis les passages concernés et corrige-les dans la même tâche :
   - `README.md` : fonctionnalités visibles, structure des fichiers, API, configuration ; l'historique des versions au moment d'une release ;
   - `doc/` : le fichier du sujet touché, selon l'index [llm.md](llm.md) (un nouveau document va dans le sous-dossier de sa nature, et les liens relatifs partent de ce sous-dossier) :
-    - `api.md` pour une route ou un paramètre ;
-    - `data-model.md` pour un DTO ou un champ ;
+    - `api.md` et `openapi.yaml` pour une route, un paramètre ou un code d'erreur (le contrat est validé contre `golden/api/` : une route ou un champ nouveau demande golden et contrat à jour) ;
+    - `data-model.md` et `openapi.yaml` pour un DTO ou un champ ;
     - `database.md` pour une table ou une colonne ;
     - `business-rules.md` pour une règle métier ;
     - `frontend.md` pour une vue, un composant ou l'i18n ;
@@ -66,7 +66,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
      - entrée de l'historique des versions, qui résume tous les commits depuis le tag précédent ;
      - pistes livrées de `doc/fonctionnel/roadmap.md` cochées, puis retirées ;
   2. seules les tâches terminées (vert final confirmé par le runner) entrent dans la release. Le travail en cours en reste exclu et est signalé à l'utilisateur ;
-  3. version bumpée partout : `pom.xml`, `frontend/package.json` et `package-lock.json`, et toute autre version de l'application (installeurs) ;
+  3. version bumpée partout : `pom.xml`, `frontend/package.json` et `package-lock.json`, `info.version` de `doc/technique/openapi.yaml`, et toute autre version de l'application (installeurs) ;
   4. vérification complète confiée aux runners (`mvn -B clean verify`, puis `npm run test:coverage`, `vue-tsc` et `npm run build`). Leur rapport vert est obligatoire : on ne lance jamais ces tests soi-même ;
   5. commit `release: D2R Save Manager vX.Y`, tag `X.Y`, push de `main` et du tag. Le push d'un tag publie la release : il ne se fait que si la demande est explicite ;
   6. suivi du workflow `release.yml` avec `gh`, puis compte rendu avec le lien de la release et les documents modifiés.
@@ -107,7 +107,8 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Git des sauvegardes** (`GitSync`) : la copie de test `saves-copy` contient le `.git` des vraies sauvegardes, dont l'`origin` est le vrai dépôt GitHub de l'utilisateur. **Ne lance jamais de commit / push sur une copie qui a encore ce remote** : clone-la depuis un dépôt nu local (`git clone --bare <copie> <tmp>/remote.git && git clone <tmp>/remote.git <tmp>/saves`) et vérifie `git remote -v`. `GitSyncTest` crée son propre dépôt et son dépôt nu.
 - **Copie des sauvegardes** (`backup/`) : le dossier des copies ne doit jamais être dans le dossier des sauvegardes (le scan y verrait des dossiers d'archive) ; la copie ne supprime rien ; les dossiers cachés (le vrai dossier des sauvegardes contient un `.git`) sont ignorés.
 - **Tests** :
-  - backend : JUnit 5 sans Spring ni Mockito (faux écrits à la main ; seule exception, le test de démarrage `D2rSaveManagerApplicationTest`, arguments `--` vers un `@TempDir`, exclu de PIT), fichiers dans un `@TempDir`, données dans `src/test/resources/testdata/`. Remets `Language.current` à `EN` dans un `@AfterEach` (le constructeur d'`AppSettings` le change). `RealSavesTest` et `DescribeDumpTest` sont exclus par défaut (`-Dtest=RealSavesTest` pour les lancer) ;
+  - backend : JUnit 5 sans Spring ni Mockito (faux écrits à la main ; seules exceptions, le test de démarrage `D2rSaveManagerApplicationTest` et les golden de l'API `golden/ApiGoldenFilesTest`, lancés par `TestApplication` avec des arguments `--` vers un `@TempDir`, exclus de PIT), fichiers dans un `@TempDir`, données dans `src/test/resources/testdata/`. Remets `Language.current` à `EN` dans un `@AfterEach` (le constructeur d'`AppSettings` le change). `RealSavesTest` et `DescribeDumpTest` sont exclus par défaut (`-Dtest=RealSavesTest` pour les lancer) ;
+  - fichiers golden (`golden/`, migration Rust) : ne les régénère (`-Dgolden.update=true`) qu'après un changement voulu du Java, et relis le diff ; une différence inattendue est un bogue (voir `golden/README.md`) ;
   - sauvegardes de référence dans `backend/src/test/resources/saves/` (copies de vraies sauvegardes, versionnées avec l'accord de l'utilisateur) : ne les modifie pas, altère une copie en mémoire ;
   - PIT exécute le code muté dans le dossier courant (`backend/`) : un test ne doit laisser aucun mutant écrire hors de son `@TempDir` (ex. un dossier cible vide devient le dossier courant ; pour tester un refus, rends l'étape suivante impossible, comme un dossier des sauvegardes absent) ;
   - `-Dtest=…` s'utilise avec `mvn test`, pas `verify` : il filtrerait aussi l'exécution `quality-gates` ;

@@ -9,9 +9,9 @@ Tous les DTO sont des `record` de `library/Models.java`, sauf `DescribedItem`.
 ## DescribedItem (`describe/DescribedItem.java`)
 ```ts
 {
-  name, baseName, code, category, categoryLabel,   // category : code de type du jeu (ex. "helm", "ring", "rune", "cm3", "poti")
-  quality, qualityLabel,                            // quality : normal | inferior | superior | magic | rare | set | unique | crafted | runeword…
-  tier,                                             // normal | exceptional | elite
+  name, baseName, code, category, categoryLabel,   // category : rune | gem | jewl | char | ring | amul | helm | tors | shld | glov | boot | belt | weap | poti | misc (poti jamais renvoyé)
+  quality, qualityLabel,                            // quality : inferior | normal | superior | magic | set | rare | unique | crafted | tempered | unknown (« runeword » est une clé de facette et de filtre, pas une qualité)
+  tier,                                             // normal | exceptional | elite, null pour une base sans palier (charmes, anneaux…)
   runeword: boolean, ethereal: boolean, identified: boolean,
   itemLevel: number, levelReq?: number, defense?: number,
   durability?: number, maxDurability?: number, quantity?: number,
@@ -21,7 +21,7 @@ Tous les DTO sont des `record` de `library/Models.java`, sauf `DescribedItem`.
   socketed: DescribedItem[],   // objets enchâssés, triés dans l'ordre des sockets
   setKey?: string, setItemId?: number,   // objet de set
   uniqueId?: number,                     // objet unique (uniqueitems.txt)
-  invWidth?: number, invHeight?: number, // taille dans l'inventaire, en cases
+  invWidth: number, invHeight: number,   // taille dans l'inventaire, en cases (toujours renseignée)
   graphic?: number                       // variante d'image lue dans la sauvegarde (0 à 7 ; charmes, anneaux, amulettes, joyaux)
 }
 ```
@@ -36,7 +36,7 @@ Tous les DTO sont des `record` de `library/Models.java`, sauf `DescribedItem`.
   x, y }
 ```
 Valeurs de `location` :
-- **personnage** : `equipped`, `inventory`, `belt`, `cube`, `stash` (coffre personnel), `cursor`, `mercenary`, `corpse`, `golem` ;
+- **personnage** : `equipped`, `inventory`, `belt`, `cube`, `stash` (coffre personnel), `cursor`, `mercenary`, `corpse`, `golem`, `other` (page de rangement inconnue, sauvegarde abîmée) ;
 - **coffre partagé** : `stash-tab-<n>`, `stash-runes`, `stash-gems`, `stash-materials`.
 
 Sens de `x` / `y` :
@@ -62,7 +62,7 @@ Sens de `x` / `y` :
 ```ts
 CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
                   expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
-                  itemCount, files: string[], error?, hasMercenary }
+                  itemCount, files: string[], error?, hasMercenary }   // fichier illisible : classId -1, className "?", level 0, error renseigné
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[] }
 OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cases prises par les potions non listées
 StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab,
@@ -90,7 +90,7 @@ ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, langua
                   changed, writtenFiles, removedFiles, characterCount, stashCount, itemCount, errorCount,
                   reparsedFiles, cachedFiles,  // sauvegardes relues sur disque / reprises du cache d'analyse
                   fullRewrite,                 // toute la base réécrite (dossier, langue ou version changés)
-                  details }                    // une ligne par fichier : STATUT\tidentifiant[\tmessage] ; STATUT : NEW | MODIFIED |
+                  details }                    // null si aucune ligne ; sinon une ligne par fichier : STATUT\tidentifiant[\tmessage] ; STATUT : NEW | MODIFIED |
                                                // REWRITTEN | REMOVED | ERROR (erreurs d'abord) ; tronqué à ~3 900 caractères (« … »)
 BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
                   git,                       // commit / push après chaque copie (seulement si enabled)

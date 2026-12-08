@@ -1,0 +1,396 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "category": "char",
+      "size": "5"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 61,
+      "entryTotal": 54,
+      "page": 0,
+      "size": 5,
+      "entries": [
+        {
+          "key": "item:/Lydia#14",
+          "items": [
+            {
+              "id": "/Lydia#14",
+              "item": {
+                "name": "Charme majeur de Fletcher",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/Lydia#16",
+          "items": [
+            {
+              "id": "/Lydia#16",
+              "item": {
+                "name": "Charme majeur de Fletcher",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 7,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/Lydia#19",
+          "items": [
+            {
+              "id": "/Lydia#19",
+              "item": {
+                "name": "Charme majeur de Fletcher",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 8,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:Archive/Lydia#14",
+          "items": [
+            {
+              "id": "Archive/Lydia#14",
+              "item": {
+                "name": "Charme majeur de Fletcher",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "Archive",
+              "archived": true,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:Archive/Lydia#16",
+          "items": [
+            {
+              "id": "Archive/Lydia#16",
+              "item": {
+                "name": "Charme majeur de Fletcher",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "Archive",
+              "archived": true,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 7,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gemmes",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Joyaux",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charmes",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Anneaux",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulettes",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Casques",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Armures",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Boucliers",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gants",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Bottes",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Ceintures",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Armes",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Divers",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 13
+        },
+        {
+          "key": "magic",
+          "label": "Magique",
+          "count": 48
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Coffre partagé SC",
+          "count": 19
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 15
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 13
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 13
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 1
+        }
+      ],
+      "codes": [
+        {
+          "key": "cm1",
+          "label": "Charme mineur",
+          "count": 39
+        },
+        {
+          "key": "cm2",
+          "label": "Grand charme",
+          "count": 3
+        },
+        {
+          "key": "cm3,cs2",
+          "label": "Charme majeur",
+          "count": 19
+        }
+      ]
+    }
+  }
+}

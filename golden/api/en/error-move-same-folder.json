@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/characters/move",
+    "params": {},
+    "body": "{\"characters\":[{\"folder\":\"\",\"name\":\"Eikar\"}],\"target\":\"\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "SAME_FOLDER",
+      "message": "Eikar is already in this folder."
+    }
+  }
+}

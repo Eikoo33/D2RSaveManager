@@ -22,6 +22,7 @@
         <jacoco.version>0.8.16</jacoco.version>
         <pitest.version>1.30.2</pitest.version>
         <pitest-junit5.version>1.2.3</pitest-junit5.version>
+        <json-schema-validator.version>3.0.9</json-schema-validator.version>
     </properties>
 
     <dependencies>
@@ -63,6 +64,14 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- contrat de l'API (doc/technique/openapi.yaml) validé par les golden : JSON Schema 2020-12 / OpenAPI 3.1,
+             sur Jackson 3 comme Spring Boot 4 (aucun Jackson 2) ; tests seulement, absent du jar -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -129,6 +138,12 @@
                         <param>d2r.savemanager.DescribeDumpTest</param>
                         <!-- test de démarrage Spring : trop lent contre chaque mutant, et il lance les planificateurs -->
                         <param>d2r.savemanager.D2rSaveManagerApplicationTest</param>
+                        <!-- golden de l'API : lance Spring deux fois (en, fr), même raison ; il ne vérifie aucun mutant
+                             que les tests unitaires ne voient pas déjà, et écrirait dans ../golden en mode mise à jour -->
+                        <param>d2r.savemanager.golden.ApiGoldenFilesTest</param>
+                        <!-- contrat OpenAPI validé par les golden de l'API : ne lit que des fichiers (doc/, golden/),
+                             n'exécute aucun code de production, donc ne tue aucun mutant -->
+                        <param>d2r.savemanager.golden.OpenApiContractTest</param>
                         <param>d2r.savemanager.quality.*</param>
                     </excludedTestClasses>
                     <!-- pas de seuil : PitSurvivorLedgerTest compare les survivants au registre -->

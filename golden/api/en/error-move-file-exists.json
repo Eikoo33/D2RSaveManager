@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/characters/move",
+    "params": {},
+    "body": "{\"characters\":[{\"folder\":\"Archive\",\"name\":\"Lydia\"}],\"target\":\"\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "FILE_EXISTS",
+      "message": "The target folder already contains Lydia.d2s: move of Lydia cancelled."
+    }
+  }
+}

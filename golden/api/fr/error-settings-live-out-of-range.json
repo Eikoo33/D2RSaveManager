@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/settings",
+    "params": {},
+    "body": "{\"liveScanSeconds\":5000}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Le scan en continu doit être compris entre 0 et 3600 secondes"
+    }
+  }
+}

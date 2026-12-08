@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/scans",
+    "params": {
+      "page": "-1",
+      "size": "500"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "startedAt": "<TIMESTAMP>",
+          "durationMs": "<DURATION>",
+          "triggerType": "STARTUP",
+          "savesDir": "<SAVES_DIR>",
+          "language": "fr",
+          "itemLanguage": "fr",
+          "build": "1-dev",
+          "fingerprint": "<REVISION>",
+          "characterCount": 8,
+          "stashCount": 1,
+          "itemCount": 439,
+          "errorCount": 0,
+          "cachedFiles": 1,
+          "changed": true,
+          "details": "REWRITTEN\t/Eikar\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/TotoI\nREWRITTEN\tArchive/Lydia",
+          "fullRewrite": true,
+          "id": 1,
+          "removedFiles": 0,
+          "reparsedFiles": 8,
+          "writtenFiles": 9
+        }
+      ],
+      "total": 1,
+      "page": 0,
+      "size": 100
+    }
+  }
+}

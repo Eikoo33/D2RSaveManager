@@ -1,0 +1,87 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/unique",
+    "params": {
+      "id": "367"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "id": 367,
+      "name": "Eschuta's Temper",
+      "baseName": "Eldritch Orb",
+      "owners": [
+        {
+          "itemId": "/Mule-OneHand#8",
+          "ownerType": "character",
+          "ownerId": "/Mule-OneHand",
+          "ownerName": "Mule-OneHand",
+          "ownerClass": "Sorceress",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Personal stash"
+        },
+        {
+          "itemId": "/Mule-OneHand#9",
+          "ownerType": "character",
+          "ownerId": "/Mule-OneHand",
+          "ownerName": "Mule-OneHand",
+          "ownerClass": "Sorceress",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Personal stash"
+        },
+        {
+          "itemId": "/Mule-OneHand#18",
+          "ownerType": "character",
+          "ownerId": "/Mule-OneHand",
+          "ownerName": "Mule-OneHand",
+          "ownerClass": "Sorceress",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Personal stash"
+        },
+        {
+          "itemId": "/Mule-OneHand#19",
+          "ownerType": "character",
+          "ownerId": "/Mule-OneHand",
+          "ownerName": "Mule-OneHand",
+          "ownerClass": "Sorceress",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Personal stash"
+        },
+        {
+          "itemId": "/Mule-OneHand#20",
+          "ownerType": "character",
+          "ownerId": "/Mule-OneHand",
+          "ownerName": "Mule-OneHand",
+          "ownerClass": "Sorceress",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Personal stash"
+        },
+        {
+          "itemId": "/Mule-OneHand#22",
+          "ownerType": "character",
+          "ownerId": "/Mule-OneHand",
+          "ownerName": "Mule-OneHand",
+          "ownerClass": "Sorceress",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Personal stash"
+        }
+      ]
+    }
+  }
+}

@@ -28,6 +28,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
   - **tampon** : il survit à un redémarrage (en base ou dans un fichier à côté de `settings.json`) ;
   - **premier écrivain binaire** : c'est la première fonctionnalité qui modifierait le contenu des sauvegardes, alors que l'archivage ne fait que déplacer des fichiers. Il faut un écrivain testé dans les deux sens (lecture, écriture, relecture identique), et PIT sur ce code.
 - [ ] **Export CSV / JSON** du résultat d'une recherche d'objets.
+- [ ] **Langues reprises du jeu** : en option, suivre les réglages de langue de D2R au lieu de les choisir dans l'application. La langue du texte du jeu donne la langue des objets (`itemLanguage`), et la langue des dialogues (voix) donne la langue de l'interface (`language`) ([EF-LANG-01](specification-fonctionnelle.md#411-langues)). Une langue du jeu que l'application ne propose pas (aujourd'hui en / fr) donne l'anglais (décision de l'utilisateur, 2026-12-08). Reste à trouver où le jeu enregistre ces réglages.
 
 ## Interface
 

@@ -85,11 +85,16 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
   - les textes de l'interface qui parlaient du conteneur (`backup.dirContainer`, fin de `scans.liveHint`).
 
   Le lancement depuis les sources sous Linux / WSL (`start.sh`) reste disponible jusqu'à la bascule : c'est l'environnement de développement du Java. Le Rust se développe sous Windows natif (décision 6).
-- **Fichiers golden** produits par le Java actuel sur les sauvegardes de référence de `backend/src/test/resources/saves/` :
-  - description complète de chaque objet, en EN et en FR ;
-  - réponses JSON de chaque route `GET` (personnages, détail, coffres, recherches représentatives, sets, uniques), avec la mise en forme et l'ordre des champs ;
-  - réponses d'erreur.
-- **Contrat de l'API** décrit en OpenAPI à partir de [api.md](../technique/api.md) et [data-model.md](../technique/data-model.md). Le front et le Rust s'y valident.
+- **Fichiers golden** produits par le Java actuel sur les sauvegardes de référence de `backend/src/test/resources/saves/`, dans [`golden/`](../../golden/README.md) à la racine (partagé par le Java et le Rust), par des tests qui les comparent à chaque `mvn test` et les réécrivent avec `-Dgolden.update=true` :
+  - lecture brute de chaque sauvegarde et description complète de chaque objet, en EN et en FR : faites le 2026-12-08 (`GoldenFilesTest`, `golden/parse/` et `golden/describe/`). Aucune sauvegarde de référence n'a d'objet de mercenaire, de cadavre ou de golem : ces lectures se valideront en Rust par des tests unitaires ;
+  - réponses JSON de chaque route `GET` (personnages, détail, coffres, recherches représentatives, sets, uniques), avec la mise en forme et l'ordre des champs, et réponses d'erreur : faites le 2026-12-08 (`ApiGoldenFilesTest`, vrai serveur Spring, `golden/api/en` et `golden/api/fr`, 94 requêtes par langue). Constats à reproduire ou à trancher en Rust :
+    - deux formats d'erreur : `{ code, message }` pour l'application, `{ timestamp, status, error, path }` pour les erreurs traitées par Spring (paramètre absent, JSON mal formé, route inconnue, méthode non permise) ;
+    - l'ordre `code` / `message` variait d'une JVM à l'autre (`Map.of`) : corrigé en Java le 2026-12-08, toujours `code` puis `message` ;
+    - un paramètre mal typé renvoie le message de Java non traduit ; `GET /api/stash` sur un coffre inconnu renvoie `200 []`.
+- **Contrat de l'API** décrit en OpenAPI à partir de [api.md](../technique/api.md) et [data-model.md](../technique/data-model.md). Le front et le Rust s'y valident. Fait le 2026-12-08 : [openapi.yaml](../technique/openapi.yaml), validé contre tous les golden de l'API par `OpenApiContractTest` (le front s'y validera plus tard). `POST /api/rescan` et `POST /api/backup/run` ne sont exercés par aucun golden. Le contrat est plus strict que le Java sur trois points, à appliquer en Rust :
+  - `PUT /settings` n'admet que `en`, `fr` ou `null` (le Java ramène toute autre valeur à `en` ou `fr`) ;
+  - corps séparés pour la création (`{ name }`) et le renommage (`{ newName, force? }`) d'un dossier ;
+  - paramètres booléens limités à `true` / `false`.
 - **Table de correspondance** exigence → test : on vérifie que chaque exigence de la spécification est couverte par au moins un test Java, qui sera transposé en Rust.
 
 ### Étape 1 : squelette et barrières

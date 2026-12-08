@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/backup",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "enabled": false,
+      "dir": "",
+      "onStartup": true,
+      "gameIntervalMinutes": 30,
+      "dailyTime": "22:00",
+      "git": false,
+      "gitMessage": "Sauvegarde D2R du {date} à {time} ({trigger})",
+      "gitSshKey": "",
+      "running": false,
+      "gameRunning": false,
+      "nextDailyAt": 0,
+      "nextGameAt": 0,
+      "lastRun": null,
+      "gitRepo": {
+        "gitFound": true,
+        "repo": null,
+        "branch": null,
+        "upstream": null,
+        "error": null
+      }
+    }
+  }
+}

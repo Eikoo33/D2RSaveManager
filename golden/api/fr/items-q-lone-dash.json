@@ -1,0 +1,426 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "q": "-",
+      "size": "5"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 439,
+      "entryTotal": 380,
+      "page": 0,
+      "size": 5,
+      "entries": [
+        {
+          "key": "set:65",
+          "items": [
+            {
+              "id": "/MuleItemV#16",
+              "item": {
+                "name": "Âme de Natalya",
+                "baseName": "Bottes maillées",
+                "code": "xmb",
+                "category": "boot",
+                "categoryLabel": "Bottes",
+                "quality": "set",
+                "qualityLabel": "Ensemble",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 25,
+                "defense": 39,
+                "durability": 14,
+                "maxDurability": 16,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+40% à la Marche/Course",
+                  "+115 à la défense",
+                  "Regain d’endurance augmenté de 0% (Selon niv. du perso.)",
+                  "Résistance au Froid : +20%",
+                  "Résistance à la Foudre : +24%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": "Natalya's Odium",
+                "setItemId": 65,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 8
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#171",
+              "item": {
+                "name": "Améthyste",
+                "baseName": "Améthyste",
+                "code": "gsv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 12,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 99,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#167",
+              "item": {
+                "name": "Améthyste abîmée",
+                "baseName": "Améthyste abîmée",
+                "code": "gcv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 1,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 83,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#161",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#161",
+              "item": {
+                "name": "Améthyste imparfaite",
+                "baseName": "Améthyste imparfaite",
+                "code": "gfv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 5,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 99,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#126",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#126",
+              "item": {
+                "name": "Améthyste parfaite",
+                "baseName": "Améthyste parfaite",
+                "code": "gpv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 18,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 40,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gemmes",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Joyaux",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charmes",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Anneaux",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulettes",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Casques",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Armures",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Boucliers",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gants",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Bottes",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Ceintures",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Armes",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Divers",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 164
+        },
+        {
+          "key": "set",
+          "label": "Ensemble",
+          "count": 55
+        },
+        {
+          "key": "runeword",
+          "label": "Mot runique",
+          "count": 11
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 22
+        },
+        {
+          "key": "crafted",
+          "label": "Artisanal",
+          "count": 4
+        },
+        {
+          "key": "magic",
+          "label": "Magique",
+          "count": 79
+        },
+        {
+          "key": "superior",
+          "label": "Supérieur",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 103
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Coffre partagé SC",
+          "count": 187
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 40
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 40
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 32
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 32
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 31
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 28
+        },
+        {
+          "key": "/TotoI",
+          "label": "TotoI",
+          "count": 27
+        },
+        {
+          "key": "/Mule-OneHand",
+          "label": "Mule-OneHand",
+          "count": 22
+        }
+      ],
+      "codes": []
+    }
+  }
+}

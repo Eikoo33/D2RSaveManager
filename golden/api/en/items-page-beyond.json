@@ -1,0 +1,184 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "page": "50",
+      "size": "10"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 439,
+      "entryTotal": 380,
+      "page": 50,
+      "size": 10,
+      "entries": [],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gems",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Jewels",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charms",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Rings",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulets",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Helms",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Body armor",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Shields",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gloves",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Boots",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Belts",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Weapons",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Misc",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 164
+        },
+        {
+          "key": "set",
+          "label": "Set",
+          "count": 55
+        },
+        {
+          "key": "runeword",
+          "label": "Runeword",
+          "count": 11
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 22
+        },
+        {
+          "key": "crafted",
+          "label": "Crafted",
+          "count": 4
+        },
+        {
+          "key": "magic",
+          "label": "Magic",
+          "count": 79
+        },
+        {
+          "key": "superior",
+          "label": "Superior",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 103
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Shared stash SC",
+          "count": 187
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 40
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 40
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 32
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 32
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 31
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 28
+        },
+        {
+          "key": "/TotoI",
+          "label": "TotoI",
+          "count": 27
+        },
+        {
+          "key": "/Mule-OneHand",
+          "label": "Mule-OneHand",
+          "count": 22
+        }
+      ],
+      "codes": []
+    }
+  }
+}
