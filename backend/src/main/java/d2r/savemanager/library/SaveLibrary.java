@@ -287,9 +287,9 @@ public class SaveLibrary {
                         + attrs.size();
                 if (ext.equals("d2s")) {
                     count++;
-                    scanCharacter(file, folder, files, lang, itemLang, characters, byOwner, hidden, items);
-                } else if (ext.equals("d2i")) {
-                    scanStash(file, folder, lang, itemLang, stashes, byOwner, items);
+                    scanCharacter(file, attrs, folder, files, lang, itemLang, characters, byOwner, hidden, items);
+                } else {
+                    scanStash(file, attrs, folder, lang, itemLang, stashes, byOwner, items);
                 }
             }
             folders.add(new FolderInfo(folder, folder.isEmpty()
@@ -319,17 +319,9 @@ public class SaveLibrary {
         });
     }
 
-    private long modifiedOf(Path file) {
-        BasicFileAttributes a = stat(file);
-        return a == null ? 0 : a.lastModifiedTime().toMillis();
-    }
-
-    private Object cached(Path file, Function<byte[], Object> parser) {
+    /** {@code attrs} : attributs lus par le scan, qui n'examine que les fichiers lisibles */
+    private Object cached(Path file, BasicFileAttributes attrs, Function<byte[], Object> parser) {
         try {
-            BasicFileAttributes attrs = stat(file);
-            if (attrs == null) {
-                throw new IOException("Fichier illisible : " + file);
-            }
             long modified = attrs.lastModifiedTime().toMillis();
             long size = attrs.size();
             Object hit = cache.get(file, modified, size);
@@ -363,7 +355,7 @@ public class SaveLibrary {
      */
     private void logReload(Path file, long modified, boolean modifiedFile, boolean coldCache, Object value, long ms) {
         Path parent = file.getParent();
-        String folder = parent == null || parent.equals(settings.savesDir()) ? "" : parent.getFileName() + "/";
+        String folder = parent.equals(settings.savesDir()) ? "" : parent.getFileName() + "/";
         boolean stash = SaveFiles.extension(file).equalsIgnoreCase("d2i");
         String what = (stash ? "Coffre partagé " : "Personnage ") + folder
                 + (stash ? file.getFileName() : SaveFiles.baseName(file));
@@ -377,7 +369,7 @@ public class SaveLibrary {
         }
     }
 
-    private void scanCharacter(Path file, String folder, List<Path> folderFiles, Language lang, Language itemLang,
+    private void scanCharacter(Path file, BasicFileAttributes attrs, String folder, List<Path> folderFiles, Language lang, Language itemLang,
                                List<CharacterInfo> characters, Map<String, List<ItemRecord>> byOwner,
                                Map<String, List<OccupiedCells>> hidden, List<IndexedItem> index) {
         String name = SaveFiles.baseName(file);
@@ -387,15 +379,16 @@ public class SaveLibrary {
                 .map(p -> p.getFileName().toString())
                 .filter(n -> n.contains(".") && !n.toLowerCase(Locale.ROOT).endsWith(".fltr"))
                 .toList();
-        long modified = modifiedOf(file);
-        Object parsed = cached(file, d2sParser::parse);
+        long modified = attrs.lastModifiedTime().toMillis();
+        Object parsed = cached(file, attrs, d2sParser::parse);
         String signature = String.valueOf(files.hashCode());
         if (!(parsed instanceof ParsedCharacter c)) {
-            String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
+            // cached() ne rend qu'une analyse ou l'exception qui l'a empêchée
+            String error = ((Exception) parsed).getMessage();
             CharacterInfo info = new CharacterInfo(id, name, folder, !folder.isEmpty(), -1, "?", 0, false, false,
                     false, false, 0, "", 0, modified, 0, 0, 0, files, error, false);
             characters.add(info);
-            addSource("character", id, file, signature, 1, info, null, parsed, List.of(), List.of(), Set.of());
+            addSource("character", id, file, attrs, signature, 1, info, null, parsed, List.of(), List.of(), Set.of());
             return;
         }
         String className = c.classId >= 0 && c.classId < CLASS_KEYS.length
@@ -430,22 +423,22 @@ public class SaveLibrary {
                 c.hardcore, c.dead, c.ladder, c.expansion, c.gameVersion, gameVersionLabel(c.gameVersion, lang),
                 c.version, modified, c.gold, c.stashGold, records.size(), files, c.itemError, c.hasMercenary);
         characters.add(info);
-        addSource("character", id, file, signature, c.level, info, null, c, all, raws, Set.of());
+        addSource("character", id, file, attrs, signature, c.level, info, null, c, all, raws, Set.of());
     }
 
-    private void scanStash(Path file, String folder, Language lang, Language itemLang, List<StashInfo> stashes,
+    private void scanStash(Path file, BasicFileAttributes attrs, String folder, Language lang, Language itemLang, List<StashInfo> stashes,
                            Map<String, List<ItemRecord>> byOwner, List<IndexedItem> index) {
         String fileName = file.getFileName().toString();
         String id = folder + "/" + fileName;
         String name = stashName(fileName, lang);
-        long modified = modifiedOf(file);
-        Object parsed = cached(file, d2iParser::parse);
+        long modified = attrs.lastModifiedTime().toMillis();
+        Object parsed = cached(file, attrs, d2iParser::parse);
         if (!(parsed instanceof List<?> tabs)) {
-            String error = parsed instanceof Exception e ? e.getMessage() : "Fichier illisible";
+            String error = ((Exception) parsed).getMessage();
             StashInfo info = new StashInfo(id, name, folder, !folder.isEmpty(), fileName, modified, 0, 0, error, 0,
                     false, 0, 0, 0, 0, 0, 0, 0);
             stashes.add(info);
-            addSource("stash", id, file, "", 99, null, info, parsed, List.of(), List.of(), Set.of());
+            addSource("stash", id, file, attrs, "", 99, null, info, parsed, List.of(), List.of(), Set.of());
             return;
         }
         List<ItemRecord> records = new ArrayList<>();
@@ -495,7 +488,7 @@ public class SaveLibrary {
                 count(records, r -> "set".equals(r.item().quality())),
                 count(records, r -> r.item().runeword()));
         stashes.add(info);
-        addSource("stash", id, file, "", 99, null, info, parsed, all, raws, empty);
+        addSource("stash", id, file, attrs, "", 99, null, info, parsed, all, raws, empty);
     }
 
     /** emplacements des piles de l'onglet matériaux, dont la quantité est la taille de pile */
@@ -519,12 +512,11 @@ public class SaveLibrary {
      * Garde pour la base tout ce qui a été lu dans un fichier. {@code records} et {@code raws} vont de pair (même
      * ordre) ; un objet masqué (potion) ou une pile vide ({@code empty}) est enregistré mais marqué non listé.
      */
-    private void addSource(String ownerType, String id, Path file, String extraSignature, int level,
-                           CharacterInfo character, StashInfo stash, Object parsed, List<ItemRecord> records,
-                           List<ParsedItem> raws, Set<ItemRecord> empty) {
-        BasicFileAttributes a = stat(file);
-        long modified = a == null ? 0 : a.lastModifiedTime().toMillis();
-        long size = a == null ? -1 : a.size();
+    private void addSource(String ownerType, String id, Path file, BasicFileAttributes attrs, String extraSignature,
+                           int level, CharacterInfo character, StashInfo stash, Object parsed,
+                           List<ItemRecord> records, List<ParsedItem> raws, Set<ItemRecord> empty) {
+        long modified = attrs.lastModifiedTime().toMillis();
+        long size = attrs.size();
         List<OwnerSource.SourceItem> items = new ArrayList<>(records.size());
         for (int i = 0; i < records.size(); i++) {
             ItemRecord r = records.get(i);
@@ -723,7 +715,8 @@ public class SaveLibrary {
         Map<Integer, List<SetOwner>> owners = new HashMap<>();
         for (IndexedItem it : s.items()) {
             ItemRecord r = it.record();
-            if (setKey.equals(r.item().setKey()) && r.item().setItemId() != null) {
+            // setKey et setItemId viennent de la même ligne de setitems.txt : l'un ne va pas sans l'autre
+            if (setKey.equals(r.item().setKey())) {
                 owners.computeIfAbsent(r.item().setItemId(), k -> new ArrayList<>()).add(new SetOwner(r.id(),
                         r.ownerType(), r.ownerId(), r.ownerName(), r.ownerClass(), r.folder(), r.archived(),
                         r.location(), r.locationLabel()));

@@ -10,6 +10,23 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 - [ ] **Bonus des gemmes et runes serties** ajoutés aux propriétés de l'objet parent (limite actuelle, voir [business-rules.md](business-rules.md)).
 - [ ] **Niveau requis** tenant compte des affixes magiques et rares (limite actuelle).
 - [ ] **Suivi de collection** (« Holy Grail ») : uniques et sets possédés / manquants, pourcentage.
+- [ ] **Copie d'objets entre personnages** (et coffres partagés). On copie un ou plusieurs objets d'un personnage vers un autre, de deux façons :
+  - **directement**, quand la source et la destination sont toutes deux affichées ;
+  - **par un tampon interne** à l'application, facultatif : il garde les objets le temps de changer de personnage (ou d'en copier plusieurs à la suite), puis on les dépose.
+
+  Interface à concevoir (proposition à valider avant tout développement) :
+  - **double vue** : deux personnages côte à côte (source à gauche, destination à droite), avec leurs grilles (inventaire, coffre personnel, cube, onglets du coffre partagé). On glisse-dépose un objet d'une grille à l'autre, comme l'archivage glisse un personnage ;
+  - **sélection** : clic sur un objet, Ctrl / Maj + clic pour plusieurs. Actions **Copier vers…** (choix du personnage et de l'emplacement) et **Mettre dans le tampon** ; aussi depuis l'onglet Objets (résultat de recherche) ;
+  - **tampon** : un panneau repliable, visible sur toutes les vues, avec le nombre d'objets et leurs icônes. On les dépose par glisser-déposer ou par **Tout déposer** dans une grille choisie, et on les vide un par un ou tous ;
+  - **dépôt** : la grille de destination montre en direct les cases libres et l'emplacement prévu (vert : la place est libre, rouge : il n'y a pas la place). Le placement automatique est proposé dans la première place libre ;
+  - **aperçu avant écriture** : la liste des objets, la destination et les fichiers réécrits ; on confirme, puis un toast donne le résultat. L'action est refusée si D2R tourne (même règle que l'archivage, avec la même option pour forcer).
+
+  À prévoir côté technique :
+  - **copie fidèle** : les octets bruts de chaque objet, avec ses châsses, ses propriétés et ses objets sertis. **On ne modifie jamais l'objet copié**, identifiant unique compris : aucun octet n'est régénéré ni réécrit, seule la position (emplacement, colonne, ligne) change. Il faut vérifier sur une copie de test (jamais sur les vraies sauvegardes) que le jeu charge deux objets de même identifiant. S'il les refuse, on en parle à l'utilisateur avant de toucher à quoi que ce soit ;
+  - **place libre** : vérifiée côté backend (taille d'inventaire de `DescribedItem`, cases occupées, potions comprises) ;
+  - **écriture** : le `.d2s` / `.d2i` modifié est écrit par fichier temporaire puis renommage, après une copie de sécurité, avec retour arrière en cas d'erreur ;
+  - **tampon** : il survit à un redémarrage (en base ou dans un fichier à côté de `settings.json`) ;
+  - **premier écrivain binaire** : c'est la première fonctionnalité qui modifierait le contenu des sauvegardes, alors que l'archivage ne fait que déplacer des fichiers. Il faut un écrivain testé dans les deux sens (lecture, écriture, relecture identique), et PIT sur ce code.
 - [ ] **Export CSV / JSON** du résultat d'une recherche d'objets.
 
 ## Interface

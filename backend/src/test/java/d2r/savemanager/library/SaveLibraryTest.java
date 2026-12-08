@@ -3,6 +3,7 @@ package d2r.savemanager.library;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -17,6 +18,7 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
@@ -28,6 +30,7 @@ import d2r.savemanager.config.AppSettings;
 import d2r.savemanager.describe.ItemDescriber;
 import d2r.savemanager.gamedata.GameData;
 import d2r.savemanager.gamedata.Language;
+import d2r.savemanager.library.Models.CharacterInfo;
 import d2r.savemanager.library.Models.StashInfo;
 import d2r.savemanager.parser.D2iParser;
 import d2r.savemanager.parser.D2sParser;
@@ -451,5 +454,68 @@ class SaveLibraryTest {
         } finally {
             Files.setPosixFilePermissions(archive, before);
         }
+    }
+
+    // --- dossiers d'archive et fichiers des personnages ---
+
+    @Test
+    void dossiersDArchiveTriesSansTenirCompteDeLaCasse() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        Files.write(Files.createDirectories(saves.resolve("mules")).resolve("TotoI.d2s"), reference("TotoI.d2s"));
+        Files.write(Files.createDirectories(saves.resolve("Archives")).resolve("Eikar.d2s"), reference("Eikar.d2s"));
+        Files.createDirectories(saves.resolve("Beta"));
+        SaveLibrary lib = listened();
+
+        assertEquals(List.of("", "Archives", "Beta", "mules"), lib.folders().stream().map(f -> f.name()).toList());
+        assertEquals(List.of("Lydia", "Eikar", "TotoI"), lib.characters().stream().map(c -> c.name()).toList());
+        // l'empreinte rapide parcourt les dossiers dans le même ordre que le scan
+        assertFalse(lib.refreshIfChanged(ScanResult.LIVE));
+        assertEquals(List.of(ScanResult.STARTUP), scans);
+    }
+
+    @Test
+    void fichiersDuPersonnageSansExtensionNiFiltre() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        for (String name : List.of("Lydia.key", "Lydia.ma0", "lydia.ctl", "Lydia", "Lydia.fltr", "Lydia.MA0.FLTR",
+                "Lydiane.key")) {
+            Files.writeString(saves.resolve(name), "x");
+        }
+
+        assertEquals(List.of("Lydia.d2s", "Lydia.key", "Lydia.ma0", "lydia.ctl"),
+                library.characters().get(0).files());
+    }
+
+    @Test
+    void nombreDePersonnagesParDossier() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        Path mules = Files.createDirectories(saves.resolve("Mules"));
+        Files.write(mules.resolve("TotoI.d2s"), reference("TotoI.d2s"));
+        Files.write(mules.resolve("MuleItemIII.d2s"), reference("MuleItemIII.d2s"));
+        Files.createDirectories(saves.resolve("Vide"));
+
+        assertEquals(Map.of("", 1, "Mules", 2), library.archiveCounts());
+    }
+
+    @Test
+    void personnageActifSansDossierEtNomInsensibleALaCasse() throws IOException {
+        Files.write(saves.resolve("Lydia.d2s"), reference("Lydia.d2s"));
+        Files.write(Files.createDirectories(saves.resolve("Mules")).resolve("TotoI.d2s"), reference("TotoI.d2s"));
+
+        assertEquals("/Lydia", library.character(null, "lydia").character().id());
+        assertEquals("Mules/TotoI", library.character("mules", "TOTOI").character().id());
+        NotFoundException e = assertThrows(NotFoundException.class, () -> library.character(null, "TotoI"));
+        assertEquals("Character not found: TotoI", e.getMessage());
+    }
+
+    @Test
+    void personnageIllisibleDansUneArchive() throws IOException {
+        Files.writeString(Files.createDirectories(saves.resolve("Mules")).resolve("Casse.d2s"), "pas une sauvegarde");
+
+        CharacterInfo info = library.characters().get(0);
+
+        assertEquals("Mules/Casse", info.id());
+        assertTrue(info.archived());
+        assertNotNull(info.error());
+        assertEquals(-1, info.classId());
     }
 }
