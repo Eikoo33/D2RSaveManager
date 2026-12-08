@@ -59,6 +59,16 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 
   Si rien n'est à mettre à jour, vérifie-le quand même. Dans le compte rendu, indique les documents modifiés.
 - **Messages de commit** : en-tête de type suivi de « : » (`feat:`, `fix:`, `update:`, `add:`, `docs:`, `ci:`, `test:`, `refactor:`, `release:`) puis la description ; dans le corps, une puce par élément du commit (interface, corrections, CI / installeurs, tests, documents modifiés).
+- **Release** (demande « release X.Y »), dans cet ordre :
+  1. contrôle et mise à jour de `README.md`, `doc/`, `llm.md` et `CLAUDE.md` :
+     - titre du README à la nouvelle version ;
+     - entrée de l'historique des versions, qui résume tous les commits depuis le tag précédent ;
+     - pistes livrées de `doc/roadmap.md` cochées, puis retirées ;
+  2. seules les tâches terminées (vert final confirmé par le runner) entrent dans la release. Le travail en cours en reste exclu et est signalé à l'utilisateur ;
+  3. version bumpée partout : `pom.xml`, `frontend/package.json` et `package-lock.json`, et toute autre version de l'application (installeurs) ;
+  4. vérification complète confiée aux runners (`mvn -B clean verify`, puis `npm run test:coverage`, `vue-tsc` et `npm run build`). Leur rapport vert est obligatoire : on ne lance jamais ces tests soi-même ;
+  5. commit `release: D2R Save Manager vX.Y`, tag `X.Y`, push de `main` et du tag. Le push d'un tag publie la release : il ne se fait que si la demande est explicite ;
+  6. suivi du workflow `release.yml` avec `gh`, puis compte rendu avec le lien de la release et les documents modifiés.
 - **Ne commite et ne pousse que sur demande.** Un commit commence toujours par le contrôle de `README.md`, `doc/`, `llm.md` et `CLAUDE.md`, avec leur mise à jour si besoin. Il ne contient ensuite que les tâches terminées (vert final confirmé par le runner) ; le travail en cours en reste exclu. Le push passe par SSH : `git push git@github.com:Eikoo33/D2RSaveManager.git main <tag>`, car l'HTTPS n'a pas d'identifiants. Les versions sont taguées `0.1`, `0.2`, `0.3`… (les anciens tags `1.x` ont été renommés en `0.x`, `1.0` supprimé) et le titre du README porte la version.
 
 ## Architecture (repères)
