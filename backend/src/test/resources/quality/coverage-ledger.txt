@@ -2,7 +2,4 @@
 # Format : classe | justification. « DETTE » = inventaire du 2026-12-07, à résorber ; une nouvelle classe
 # n'entre ici qu'avec une vraie justification, qu'un relecteur peut contester.
 
-d2r.savemanager.library.SaveLibrary | DETTE : à couvrir avec un dossier de sauvegardes temporaire
-d2r.savemanager.describe.TextFormat | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
-d2r.savemanager.describe.ItemDescriber | DETTE : description des objets, à couvrir avec des objets de référence (ParsedItem construits en test)
 d2r.savemanager.D2rSaveManagerApplication | DETTE : point d'entrée Spring, à couvrir par un test de démarrage

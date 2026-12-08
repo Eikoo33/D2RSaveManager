@@ -75,7 +75,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
             <!--
-                Stratégie de test (doc/testing.md) :
+                Stratégie de test (doc/developpement/testing.md) :
                 - mvn test   : tests unitaires rapides (sans les vraies sauvegardes, sans les barrières) ;
                 - mvn verify : en plus, couverture JaCoCo, mutations PIT sur le code qui écrit sur le disque,
                                puis les barrières (paquet quality) qui comparent les rapports aux registres

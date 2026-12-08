@@ -531,4 +531,163 @@ class SaveLibraryTest {
         assertNotNull(info.error());
         assertEquals(-1, info.classId());
     }
+
+    // --- personnages : emplacements, classe, version du jeu, potions ---
+
+    /** rune Ral compacte : mode, emplacement porté, colonne, ligne, page de rangement */
+    private static byte[] ral(int mode, int bodyLocation, int x, int y, int storePage) {
+        return TestSaves.compactItem("r08", mode, bodyLocation, x, y, storePage);
+    }
+
+    /** personnage dont les objets occupent chaque emplacement possible, mercenaire, cadavre et golem compris */
+    private static byte[] everyLocation() {
+        byte[] items = TestSaves.itemList(ral(1, 1, 0, 0, -1), ral(1, 0, 0, 0, -1), ral(1, 13, 0, 0, -1),
+                ral(2, 0, 1, 0, -1), ral(4, 0, 0, 0, -1), ral(0, 0, 2, 3, 0), ral(0, 0, 1, 2, 3), ral(0, 0, 4, 5, 4),
+                ral(0, 0, 0, 0, 1));
+        return TestSaves.character(3, 3, items, new byte[][] {ral(0, 0, 7, 0, 0)},
+                new byte[][] {ral(1, 4, 0, 0, -1)}, ral(1, 4, 0, 0, -1));
+    }
+
+    /** emplacement, libellé et position de chaque objet du personnage */
+    private List<String> locations(String name) {
+        return library.character(null, name).items().stream()
+                .map(r -> r.location() + " | " + r.locationLabel() + " | " + r.x() + "," + r.y()).toList();
+    }
+
+    @Test
+    void emplacementsDesObjetsDuPersonnage() throws IOException {
+        Files.write(saves.resolve("Partout.d2s"), everyLocation());
+
+        // un emplacement porté hors des valeurs du jeu (fichier abîmé) est inconnu
+        assertEquals(List.of("equipped | Equipped — Head | 1,0", "equipped | Equipped — ? | 0,0",
+                "equipped | Equipped — ? | 13,0", "belt | Belt | 1,0", "cursor | Cursor | 0,0",
+                "inventory | Inventory | 2,3", "cube | Horadric Cube | 1,2", "stash | Personal stash | 4,5",
+                "other | Other | 0,0", "mercenary | Mercenary | 4,0", "corpse | Corpse | 7,0",
+                "golem | Iron golem | 4,0"), locations("Partout"));
+    }
+
+    @Test
+    void emplacementsDesObjetsDuPersonnageEnFrancais() throws IOException {
+        Files.write(saves.resolve("Partout.d2s"), everyLocation());
+        settings.update(null, "fr", null, null, null, null);
+
+        assertEquals(List.of("equipped | Équipé — Tête | 1,0", "equipped | Équipé — ? | 0,0",
+                "equipped | Équipé — ? | 13,0", "belt | Ceinture (potions) | 1,0", "cursor | Curseur | 0,0",
+                "inventory | Inventaire | 2,3", "cube | Cube horadrique | 1,2", "stash | Coffre personnel | 4,5",
+                "other | Autre | 0,0", "mercenary | Mercenaire | 4,0", "corpse | Cadavre | 7,0",
+                "golem | Golem de fer | 4,0"), locations("Partout"));
+    }
+
+    @Test
+    void classeEtVersionDuJeu() throws IOException {
+        byte[] items = TestSaves.itemList();
+        Files.write(saves.resolve("Classique.d2s"), TestSaves.character(0, 1, items, new byte[0][], new byte[0][], null));
+        Files.write(saves.resolve("Lod.d2s"), TestSaves.character(4, 2, items, new byte[0][], new byte[0][], null));
+        Files.write(saves.resolve("Warlock.d2s"), TestSaves.character(7, 3, items, new byte[0][], new byte[0][], null));
+        // classe et version du jeu hors des valeurs connues (fichier abîmé ou plus récent)
+        Files.write(saves.resolve("Inconnu.d2s"), TestSaves.character(8, 4, items, new byte[0][], new byte[0][], null));
+
+        assertEquals(List.of("Classique Amazon 1 Classic", "Inconnu ? 4 ", "Lod Barbarian 2 Lord of Destruction",
+                "Warlock Warlock 3 Reign of the Warlock"), classesAndVersions());
+        settings.update(null, "fr", null, null, null, null);
+        assertEquals("Classique Amazone 1 Classique", classesAndVersions().get(0));
+    }
+
+    private List<String> classesAndVersions() {
+        return library.characters().stream()
+                .map(c -> c.name() + " " + c.className() + " " + c.gameVersion() + " " + c.gameVersionLabel())
+                .toList();
+    }
+
+    @Test
+    void potionsDuCubeEtDuCoffrePersonnelMasqueesAvecLeursCases() throws IOException {
+        byte[] items = TestSaves.itemList(TestSaves.compactItem("hp1", 0, 0, 1, 2, 3),
+                TestSaves.compactItem("mp2", 0, 0, 4, 5, 4), TestSaves.compactItem("rvl", 2, 0, 3, 0, -1),
+                ral(0, 0, 0, 0, 0));
+        Files.write(saves.resolve("Potions.d2s"), TestSaves.character(3, 3, items, new byte[0][], new byte[0][], null));
+
+        CharacterDetail detail = library.character(null, "Potions");
+
+        // la potion de la ceinture est masquée, mais n'occupe aucune case d'une grille
+        assertEquals(List.of("r08"), detail.items().stream().map(r -> r.item().code()).toList());
+        assertEquals(List.of(new OccupiedCells("cube", 1, 2, 1, 1), new OccupiedCells("stash", 4, 5, 1, 1)),
+                detail.hiddenCells());
+        assertEquals(1, detail.character().itemCount());
+    }
+
+    // --- coffres partagés : noms, dossiers d'archive, onglets ---
+
+    /** coffre partagé d'un seul onglet normal, vide */
+    private static byte[] emptyStash() {
+        return TestSaves.stashTab(D2iParser.TAB_NORMAL, 0, TestSaves.itemList());
+    }
+
+    @Test
+    void nomDuCoffreSelonLeModeEtLeFormat() throws IOException {
+        for (String file : List.of("ModernSharedStashSoftCoreV2.d2i", "ModernSharedStashHardCoreV2.d2i",
+                "SharedStashHardCoreV2.d2i")) {
+            Files.write(saves.resolve(file), emptyStash());
+        }
+
+        assertEquals(List.of("Shared stash HC", "Shared stash SC", "Shared stash HC (legacy)"),
+                library.stashes().stream().map(StashInfo::name).toList());
+        settings.update(null, "fr", null, null, null, null);
+        assertEquals(List.of("Coffre partagé HC", "Coffre partagé SC", "Coffre partagé HC (ancien format)"),
+                library.stashes().stream().map(StashInfo::name).toList());
+    }
+
+    @Test
+    void coffresDUnDossierDArchive() throws IOException {
+        assumeTrue(posix(saves));
+        Path mules = Files.createDirectories(saves.resolve("Mules"));
+        Files.write(mules.resolve("ModernSharedStashSoftCoreV2.d2i"), emptyStash());
+        Path unreadable = mules.resolve("SharedStashSoftCoreV2.d2i");
+        Files.write(unreadable, emptyStash());
+        Files.setPosixFilePermissions(unreadable, PosixFilePermissions.fromString("-w-------"));
+
+        List<StashInfo> stashes = library.stashes();
+
+        assertEquals(List.of("Mules/ModernSharedStashSoftCoreV2.d2i", "Mules/SharedStashSoftCoreV2.d2i"),
+                stashes.stream().map(StashInfo::id).toList());
+        assertTrue(stashes.stream().allMatch(StashInfo::archived));
+        assertEquals(null, stashes.get(0).error());
+        assertNotNull(stashes.get(1).error());
+    }
+
+    @Test
+    void ongletIllisibleSignaleSonErreur() throws IOException {
+        byte[] unreadable = {'X', 'X', 0, 0};
+        Files.write(saves.resolve("ModernSharedStashSoftCoreV2.d2i"), TestSaves.concat(
+                TestSaves.stashTab(D2iParser.TAB_NORMAL, 0, unreadable),
+                TestSaves.stashTab(D2iParser.TAB_MATERIALS, 0, TestSaves.itemList())));
+        Files.write(saves.resolve("ModernSharedStashHardCoreV2.d2i"), TestSaves.concat(
+                TestSaves.stashTab(D2iParser.TAB_NORMAL, 0, TestSaves.itemList()),
+                TestSaves.stashTab(D2iParser.TAB_MATERIALS, 0, unreadable)));
+
+        List<StashInfo> stashes = library.stashes();
+
+        assertEquals(List.of("HardCore", "SoftCore"), stashes.stream()
+                .map(st -> st.file().contains("Hard") ? "HardCore" : "SoftCore").toList());
+        assertEquals("Item section expected (JM), found 0x5858", stashes.get(0).error());
+        assertEquals("Item section expected (JM), found 0x5858", stashes.get(1).error());
+        assertEquals(List.of(1, 1), stashes.stream().map(StashInfo::normalTabs).toList());
+        assertTrue(stashes.stream().allMatch(StashInfo::materialsTab));
+    }
+
+    @Test
+    void pileDeLOngletMateriauxSansTailleDePile() throws IOException {
+        // une pile compte sa taille, à défaut la quantité de l'objet, à défaut un ; une pile vide n'est pas listée
+        Files.write(saves.resolve(STASH), TestSaves.stashTab(D2iParser.TAB_MATERIALS, 0, TestSaves.itemList(
+                TestSaves.stackedItem("r01", 0, 0, 5), TestSaves.compactItem("r02", 0, 0, 1, 0, 0),
+                TestSaves.completeItem("key", 2, 7), TestSaves.stackedItem("r03", 2, 0, 0))));
+
+        StashInfo stash = library.stashes().get(0);
+
+        assertEquals(List.of("stash-runes r01 5", "stash-runes r02 1", "stash-materials key 7"),
+                library.ownerItems(stash.id()).stream()
+                        .map(r -> r.location() + " " + r.item().code() + " " + r.item().quantity()).toList());
+        assertEquals(6, stash.runes());
+        assertEquals(7, stash.materials());
+        assertEquals(3, stash.itemCount());
+    }
 }

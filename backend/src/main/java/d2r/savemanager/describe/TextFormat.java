@@ -1,8 +1,6 @@
 package d2r.savemanager.describe;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,25 +22,18 @@ public final class TextFormat {
     /** Variantes d'un texte balisé : genre → texte. Clé "" si non balisé. */
     static Map<String, String> variants(String text) {
         Map<String, String> result = new LinkedHashMap<>();
-        if (text == null) {
-            result.put("", "");
-            return result;
-        }
+        // dans les tables du jeu, un texte balisé commence toujours par sa première balise
         Matcher m = TAG.matcher(text);
-        int lastEnd = -1;
+        int lastEnd = 0;
         String lastTag = null;
-        boolean any = false;
         while (m.find()) {
             if (lastTag != null) {
                 result.putIfAbsent(lastTag, text.substring(lastEnd, m.start()));
-            } else if (m.start() > 0) {
-                result.putIfAbsent("", text.substring(0, m.start()));
             }
             lastTag = m.group(1);
             lastEnd = m.end();
-            any = true;
         }
-        if (!any) {
+        if (lastTag == null) {
             result.put("", text);
         } else {
             result.putIfAbsent(lastTag, text.substring(lastEnd));
@@ -52,20 +43,14 @@ public final class TextFormat {
 
     /** Texte sans balises de genre (première variante). */
     public static String plain(String text) {
-        if (text == null) {
-            return "";
-        }
         String first = variants(text).values().iterator().next();
         return COLOR.matcher(first).replaceAll("").trim();
     }
 
     /** Genre d'un nom balisé ("[fs]Coiffe" → "fs"), ou null. */
     static String gender(String text) {
-        if (text == null) {
-            return null;
-        }
         Matcher m = TAG.matcher(text);
-        return m.find() && m.start() == 0 ? m.group(1) : null;
+        return m.find() ? m.group(1) : null;
     }
 
     private static String agree(String text, String gender) {
@@ -78,28 +63,21 @@ public final class TextFormat {
     }
 
     /**
-     * Formate un nom d'objet : les arguments sont des textes (éventuellement balisés).
+     * Formate un nom d'objet : les arguments sont des textes (éventuellement balisés). Une règle d'accord
+     * ("a0n1:") désigne le nom (n) dont le genre accorde les adjectifs (a) ; dans les tables du jeu, elle a
+     * toujours un nom et ne désigne que des arguments fournis.
      */
     public static String formatName(String format, String... args) {
-        String fmt = format == null ? "" : format;
+        String fmt = format;
         String[] resolved = new String[args.length];
         Matcher rule = RULE.matcher(fmt);
         if (rule.find()) {
             String spec = rule.group(1);
             fmt = fmt.substring(rule.end());
-            int noun = -1;
-            List<Integer> adjectives = new ArrayList<>();
-            for (int i = 0; i + 1 < spec.length(); i += 2) {
-                int idx = spec.charAt(i + 1) - '0';
-                if (spec.charAt(i) == 'n') {
-                    noun = idx;
-                } else {
-                    adjectives.add(idx);
-                }
-            }
-            String gender = noun >= 0 && noun < args.length ? gender(args[noun]) : null;
-            for (int a : adjectives) {
-                if (a >= 0 && a < args.length) {
+            String gender = gender(args[spec.charAt(spec.indexOf('n') + 1) - '0']);
+            for (int i = 0; i < spec.length(); i += 2) {
+                if (spec.charAt(i) == 'a') {
+                    int a = spec.charAt(i + 1) - '0';
                     resolved[a] = agree(args[a], gender);
                 }
             }
@@ -116,24 +94,18 @@ public final class TextFormat {
     }
 
     /**
-     * Formatage printf simplifié : %d %i %u %+d %s %% et arguments positionnels %0..%9.
+     * Formatage printf simplifié, limité à ce qu'emploient les textes du jeu : %d %i %u %s, le drapeau +,
+     * %% et les arguments positionnels %0..%9. Chaque format reçoit tous les arguments qu'il désigne.
      */
     public static String format(String format, Object... args) {
-        if (format == null) {
-            return "";
-        }
         // typographie française : "%d%<espace insécable>%" signifie "%d %%"
-        String fmt = COLOR.matcher(format).replaceAll("").replace("% %", " %%");
-        Matcher rule = RULE.matcher(fmt);
-        if (rule.find()) {
-            fmt = fmt.substring(rule.end());
-        }
+        String fmt = COLOR.matcher(format).replaceAll("").replace("%\u00a0%", "\u00a0%%");
         StringBuilder out = new StringBuilder();
         int next = 0;
         int i = 0;
         while (i < fmt.length()) {
             char ch = fmt.charAt(i);
-            if (ch != '%' || i + 1 >= fmt.length()) {
+            if (ch != '%') {
                 out.append(ch);
                 i++;
                 continue;
@@ -142,38 +114,15 @@ public final class TextFormat {
             if (n == '%') {
                 out.append('%');
                 i += 2;
-                continue;
-            }
-            if (Character.isDigit(n)) {
-                int idx = n - '0';
-                out.append(idx < args.length ? str(args[idx], false) : "");
+            } else if (Character.isDigit(n)) {
+                out.append(str(args[n - '0'], false));
                 i += 2;
-                continue;
+            } else {
+                // conversion (d, i, u ou s), précédée ou non du drapeau +
+                boolean plus = n == '+';
+                out.append(str(args[next++], plus));
+                i += plus ? 3 : 2;
             }
-            // drapeaux et largeur
-            int j = i + 1;
-            boolean plus = false;
-            while (j < fmt.length() && "+- 0#".indexOf(fmt.charAt(j)) >= 0) {
-                if (fmt.charAt(j) == '+') {
-                    plus = true;
-                }
-                j++;
-            }
-            while (j < fmt.length() && Character.isDigit(fmt.charAt(j))) {
-                j++;
-            }
-            if (j >= fmt.length()) {
-                out.append(fmt, i, fmt.length());
-                break;
-            }
-            char conv = fmt.charAt(j);
-            switch (conv) {
-                case 'd', 'i', 'u' -> out.append(next < args.length ? str(args[next++], plus) : "");
-                case 's' -> out.append(next < args.length ? str(args[next++], false) : "");
-                case '%' -> out.append('%');
-                default -> out.append(fmt, i, j + 1);
-            }
-            i = j + 1;
         }
         return out.toString().trim();
     }
@@ -183,6 +132,6 @@ public final class TextFormat {
             long v = num.longValue();
             return plus && v >= 0 ? "+" + v : Long.toString(v);
         }
-        return arg == null ? "" : plain(arg.toString());
+        return plain(arg.toString());
     }
 }

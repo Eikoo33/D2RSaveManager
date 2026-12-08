@@ -84,8 +84,6 @@ public class SaveLibrary {
     private final ItemDescriber describer;
     /** fichiers analysés, conservés sur disque entre deux lancements */
     private final ParseCache cache;
-    /** date, taille et type des fichiers lus pendant le scan en cours : un seul accès disque par fichier */
-    private final Map<Path, BasicFileAttributes> scanStats = new HashMap<>();
     /** tout ce que le scan en cours a lu, fichier par fichier, pour la base */
     private List<OwnerSource> scanSources = new ArrayList<>();
     private final List<ScanListener> listeners;
@@ -259,7 +257,6 @@ public class SaveLibrary {
             LOG.warn("Lecture impossible de {} : {}", root, e.getMessage());
         }
 
-        scanStats.clear();
         scanSources = new ArrayList<>();
         cache.beginScan();
         long fingerprint = (root.hashCode() * 31L + lang.ordinal()) * 31L + itemLang.ordinal();
@@ -298,7 +295,6 @@ public class SaveLibrary {
         }
         cache.endScan();
         cache.save();
-        scanStats.clear();
         long end = System.currentTimeMillis();
         LOG.debug("Analyse de {} en {} ms : {} personnages, {} objets", root, end - start, characters.size(),
                 items.size());
@@ -308,15 +304,13 @@ public class SaveLibrary {
                 sources);
     }
 
-    /** attributs du fichier, lus une seule fois par scan ; null s'il est illisible */
-    private BasicFileAttributes stat(Path file) {
-        return scanStats.computeIfAbsent(file, f -> {
-            try {
-                return Files.readAttributes(f, BasicFileAttributes.class);
-            } catch (IOException e) {
-                return null;
-            }
-        });
+    /** date, taille et type du fichier ; null s'il est illisible */
+    private static BasicFileAttributes stat(Path file) {
+        try {
+            return Files.readAttributes(file, BasicFileAttributes.class);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     /** {@code attrs} : attributs lus par le scan, qui n'examine que les fichiers lisibles */
@@ -391,7 +385,8 @@ public class SaveLibrary {
             addSource("character", id, file, attrs, signature, 1, info, null, parsed, List.of(), List.of(), Set.of());
             return;
         }
-        String className = c.classId >= 0 && c.classId < CLASS_KEYS.length
+        // classId est un octet non signé : jamais négatif
+        String className = c.classId < CLASS_KEYS.length
                 ? data.strings().get(CLASS_KEYS[c.classId], lang) : "?";
         List<ItemRecord> records = new ArrayList<>();
         List<ParsedItem> raws = new ArrayList<>();
@@ -566,9 +561,8 @@ public class SaveLibrary {
             String loc = r.location();
             if (HIDDEN_CATEGORIES.contains(r.item().category())
                     && ("inventory".equals(loc) || "stash".equals(loc) || "cube".equals(loc))) {
-                Integer w = r.item().invWidth();
-                Integer h = r.item().invHeight();
-                cells.add(new OccupiedCells(loc, r.x(), r.y(), w == null ? 1 : w, h == null ? 1 : h));
+                // la base d'un objet analysé est toujours connue : sa taille aussi
+                cells.add(new OccupiedCells(loc, r.x(), r.y(), r.item().invWidth(), r.item().invHeight()));
             }
         }
         return cells;
@@ -893,11 +887,8 @@ public class SaveLibrary {
 
     // ------------------------------------------------------------------ recherche texte
 
-    /** Texte normalisé (minuscules, sans accents) pour la recherche. */
+    /** Texte normalisé (minuscules, sans accents) pour la recherche ; {@code s} n'est jamais null. */
     static String normalize(String s) {
-        if (s == null) {
-            return "";
-        }
         String n = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
         return n.toLowerCase(Locale.ROOT).replace('’', '\'').replace(' ', ' ');
     }
@@ -992,7 +983,8 @@ public class SaveLibrary {
         for (List<String> alternatives : tokens) {
             boolean any = false;
             for (String alt : alternatives) {
-                if (alt.startsWith("-") && alt.length() > 1) {
+                // parseQuery ne garde une exclusion que suivie d'un mot : "-" + " mot"
+                if (alt.startsWith("-")) {
                     if (!text.contains(alt.substring(1))) {
                         any = true;
                         break;

@@ -46,37 +46,33 @@ public final class ItemDescriber {
         this.strings = data.strings();
     }
 
-    public static String qualityKey(int quality) {
-        return quality >= 0 && quality < QUALITIES.length ? QUALITIES[quality][0] : "unknown";
+    /** Qualité (clé, libellé français, libellé anglais) ; une qualité hors des valeurs du jeu est inconnue. */
+    private static String[] quality(int quality) {
+        return QUALITIES[quality < QUALITIES.length ? quality : 0];
     }
 
-    public static String qualityLabel(String key, Language lang) {
-        if ("runeword".equals(key)) {
+    private static String qualityLabel(int quality, boolean runeword, Language lang) {
+        if (runeword) {
             return lang == Language.FR ? "Mot runique" : "Runeword";
         }
-        for (String[] q : QUALITIES) {
-            if (q[0].equals(key)) {
-                return lang == Language.FR ? q[1] : q[2];
-            }
-        }
-        return key;
+        return quality(quality)[lang == Language.FR ? 1 : 2];
     }
 
-    public static String categoryLabel(String category, Language lang) {
-        String[] labels = GameData.CATEGORIES.get(category);
-        return labels == null ? category : labels[lang == Language.FR ? 0 : 1];
+    /** Libellé d'une catégorie ; celle d'un objet du jeu est toujours l'une de {@link GameData#CATEGORIES}. */
+    private static String categoryLabel(String category, Language lang) {
+        return GameData.CATEGORIES.get(category)[lang == Language.FR ? 0 : 1];
     }
 
     /**
      * @param characterLevel niveau du porteur (pour les propriétés « selon le niveau »)
      */
     public DescribedItem describe(ParsedItem item, Language lang, int characterLevel) {
-        ItemBase base = data.itemOrNull(item.code);
-        String baseRaw = base == null ? item.code : strings.get(base.nameKey(), lang);
+        // l'analyse refuse un code inconnu, et les tables des anciennes versions n'ont aucun code absent des actuelles
+        ItemBase base = data.item(item.code);
+        String baseRaw = strings.get(base.nameKey(), lang);
         String baseName = TextFormat.plain(baseRaw);
-        String category = base == null ? "misc" : base.category();
+        String category = base.category();
         boolean runeword = item.has(ParsedItem.RUNEWORD);
-        String quality = qualityKey(item.quality);
 
         String name = buildName(item, base, baseRaw, lang);
         if (item.earName != null) {
@@ -102,7 +98,7 @@ public final class ItemDescriber {
         }
 
         Integer levelReq = null;
-        if (base != null && base.levelReq() > 0) {
+        if (base.levelReq() > 0) {
             levelReq = base.levelReq();
         }
         if (item.quality == ParsedItem.Q_UNIQUE && data.unique(item.fileIndex) != null) {
@@ -118,15 +114,14 @@ public final class ItemDescriber {
 
         SetItemDef setDef = item.quality == ParsedItem.Q_SET ? data.setItem(item.fileIndex) : null;
         return new DescribedItem(name, baseName, item.code, category, categoryLabel(category, lang),
-                quality, qualityLabel(runeword ? "runeword" : quality, lang),
-                base == null ? null : base.tier(), runeword, item.has(ParsedItem.ETHEREAL),
+                quality(item.quality)[0], qualityLabel(item.quality, runeword, lang),
+                base.tier(), runeword, item.has(ParsedItem.ETHEREAL),
                 item.has(ParsedItem.IDENTIFIED), item.level, levelReq,
                 item.defense, item.durability, item.maxDurability, quantity, item.totalSockets,
                 props, setBonuses, socketed, setDef == null ? null : setDef.setKey(),
                 setDef == null ? null : setDef.id(),
                 item.quality == ParsedItem.Q_UNIQUE && data.unique(item.fileIndex) != null ? item.fileIndex : null,
-                base == null || base.invWidth() <= 0 ? null : base.invWidth(),
-                base == null || base.invHeight() <= 0 ? null : base.invHeight(),
+                base.invWidth(), base.invHeight(),
                 item.graphic >= 0 ? item.graphic : null);
     }
 
@@ -144,11 +139,10 @@ public final class ItemDescriber {
     public List<SetMemberDef> setMembers(String setKey, Language lang) {
         List<SetMemberDef> out = new ArrayList<>();
         for (SetItemDef s : data.setMembers(setKey)) {
-            ItemBase base = data.itemOrNull(s.code());
-            String baseName = base == null ? s.code() : TextFormat.plain(strings.get(base.nameKey(), lang));
-            String category = base == null ? "misc" : base.category();
-            out.add(new SetMemberDef(s.id(), TextFormat.plain(strings.get(s.nameKey(), lang)), baseName, s.code(),
-                    category, categoryLabel(category, lang)));
+            ItemBase base = data.item(s.code());
+            out.add(new SetMemberDef(s.id(), TextFormat.plain(strings.get(s.nameKey(), lang)),
+                    TextFormat.plain(strings.get(base.nameKey(), lang)), s.code(), base.category(),
+                    categoryLabel(base.category(), lang)));
         }
         return out;
     }
@@ -205,7 +199,8 @@ public final class ItemDescriber {
                         strings.get("Hiquality", lang), baseRaw);
             }
             default -> {
-                if (base != null && base.charm() && (item.magicPrefix > 0 || item.magicSuffix > 0)) {
+                // charme de qualité normale : son affixe le nomme (sans affixe, magicName rend le nom de base)
+                if (base.charm()) {
                     return magicName(item, baseRaw, lang);
                 }
             }
@@ -231,8 +226,9 @@ public final class ItemDescriber {
     }
 
     private String rareAffix(int id, Language lang) {
+        // aucun affixe rare des tables n'a de nom vide
         String key = data.rareAffixKey(id);
-        return key == null || key.isEmpty() ? null : strings.get(key, lang);
+        return key == null ? null : strings.get(key, lang);
     }
 
     private static String nz(String s) {
@@ -310,22 +306,21 @@ public final class ItemDescriber {
             }
             List<Integer> members = data.descGroup(def.dgrp());
             Integer value = simple.get(id);
-            boolean all = !members.isEmpty() && members.stream()
-                    .allMatch(m -> value.equals(simple.get(m)) && !consumed.contains(m));
-            if (all) {
-                String key = value < 0 && !def.dgrpStrNeg().isEmpty() ? def.dgrpStrNeg() : def.dgrpStrPos();
-                String text = describe(def.dgrpFunc(), key, def.dgrpStr2(), def, 0, value, lang);
-                if (text != null && !text.isBlank()) {
-                    lines.add(new Line(text, def.descPriority()));
-                }
+            // un groupe contient au moins la statistique qui le désigne ; aucun membre n'est une statistique
+            // de dégâts déjà regroupée plus haut, et tous ont un texte (fonction 19)
+            if (members.stream().allMatch(m -> value.equals(simple.get(m)))) {
+                String key = value < 0 ? def.dgrpStrNeg() : def.dgrpStrPos();
+                lines.add(new Line(describe(def.dgrpFunc(), key, def.dgrpStr2(), 0, value, lang),
+                        def.descPriority()));
                 consumed.addAll(members);
             }
         }
 
         // autres statistiques
         for (Map.Entry<StatKey, Integer> e : merged.entrySet()) {
+            // les statistiques regroupées n'ont pas de paramètre : leur couche est toujours 0
             int id = e.getKey().id();
-            if (consumed.contains(id) && e.getKey().layer() == 0) {
+            if (consumed.contains(id)) {
                 continue;
             }
             StatDef def = data.statOrNull(id);
@@ -333,12 +328,14 @@ public final class ItemDescriber {
                 continue;
             }
             int value = e.getValue();
-            if (def.name().contains("perlevel") && def.opParam() > 0) {
+            // toute statistique décrite « par niveau » a un paramètre d'opération
+            if (def.name().contains("perlevel")) {
                 value = (int) Math.floor((double) value * characterLevel / (1 << def.opParam()));
             }
-            String key = value < 0 && !def.descStrNeg().isEmpty() ? def.descStrNeg() : def.descStrPos();
-            String text = describe(def.descFunc(), key, def.descStr2(), def, e.getKey().layer(), value, lang);
-            if (text != null && !text.isBlank()) {
+            // toute statistique décrite a un texte négatif
+            String key = value < 0 ? def.descStrNeg() : def.descStrPos();
+            String text = describe(def.descFunc(), key, def.descStr2(), e.getKey().layer(), value, lang);
+            if (text != null) {
                 lines.add(new Line(text, def.descPriority()));
             }
         }
@@ -353,7 +350,7 @@ public final class ItemDescriber {
 
     private void pair(List<Line> lines, Set<Integer> consumed, Map<Integer, Integer> simple,
                       int minId, int maxId, String singleKey, String rangeKey, Language lang) {
-        if (consumed.contains(minId) || !simple.containsKey(minId) || !simple.containsKey(maxId)) {
+        if (!simple.containsKey(minId) || !simple.containsKey(maxId)) {
             return;
         }
         int min = simple.get(minId);
@@ -365,8 +362,7 @@ public final class ItemDescriber {
     }
 
     private int prio(int statId) {
-        StatDef def = data.statOrNull(statId);
-        return def == null ? 0 : def.descPriority();
+        return data.stat(statId).descPriority();
     }
 
     private String fmt(String key, Language lang, Object... args) {
@@ -374,7 +370,7 @@ public final class ItemDescriber {
     }
 
     private String withStr2(String text, String str2, Language lang) {
-        if (str2 == null || str2.isEmpty()) {
+        if (str2.isEmpty()) {
             return text;
         }
         return text + " " + TextFormat.plain(strings.get(str2, lang));
@@ -389,7 +385,7 @@ public final class ItemDescriber {
         return TextFormat.plain(name == null ? skill.nameKey() : name);
     }
 
-    private String describe(int func, String strKey, String str2, StatDef def, int layer, int value, Language lang) {
+    private String describe(int func, String strKey, String str2, int layer, int value, Language lang) {
         String text = strings.get(strKey, lang);
         switch (func) {
             case 5, 10 -> {
@@ -403,8 +399,8 @@ public final class ItemDescriber {
                 return seconds > 30 ? fmt("ModStre9u", lang, 1, (seconds + 12) / 25) : fmt("ModStre9t", lang, 1);
             }
             case 13 -> {
-                ClassDef cls = data.classDef(layer);
-                return cls == null || value == 0 ? null : fmt(cls.allSkills(), lang, value);
+                // le paramètre (3 bits) désigne toujours l'une des 8 classes
+                return value == 0 ? null : fmt(data.classDef(layer).allSkills(), lang, value);
             }
             case 14 -> {
                 ClassDef cls = data.classDef(layer >> 3);
@@ -444,22 +440,11 @@ public final class ItemDescriber {
                 return withStr2(TextFormat.format(text, Math.abs(value)), str2, lang);
             }
             case 12 -> {
-                if (!text.contains("%")) {
-                    return value > 1 ? text + " " + (value > 0 ? "+" : "") + value : text;
-                }
-                return TextFormat.format(text, value);
+                // textes sans valeur à insérer (« Freezes target ») : la valeur suit quand elle dépasse 1
+                return value > 1 ? text + " +" + value : text;
             }
             default -> {
-                if (!text.contains("%")) {
-                    String number = (value > 0 && (func == 1 || func == 4 || func == 6 || func == 8) ? "+" : "") + value;
-                    String percent = (func == 2 || func == 4 || func == 7 || func == 8) ? "%" : "";
-                    String combined = switch (def.descVal()) {
-                        case 1 -> number + percent + " " + text;
-                        case 2 -> text + " " + number + percent;
-                        default -> text;
-                    };
-                    return withStr2(combined, str2, lang);
-                }
+                // fonction 19, la seule autre des tables : un texte sans % est rendu tel quel par format
                 return withStr2(TextFormat.format(text, value), str2, lang);
             }
         }
