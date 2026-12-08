@@ -8,7 +8,7 @@ use serde_json::Value;
 /// nor column. A failed baseline scenario is an error.
 pub fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
     let report: Value = serde_json::from_str(outcomes_json)
-        .map_err(|error| format!("rapport de mutations : JSON invalide ({error})"))?;
+        .map_err(|error| format!("mutation report: invalid JSON ({error})"))?;
     let issues = report
         .get("outcomes")
         .and_then(Value::as_array)
@@ -23,7 +23,7 @@ pub fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
             Some(Value::String(scenario)) if scenario == "Baseline" => {
                 if summary != "Success" {
                     return Err(format!(
-                        "rapport de mutations : le scénario de base a échoué ({summary})"
+                        "mutation report: the baseline scenario failed ({summary})"
                     ));
                 }
             }
@@ -40,7 +40,7 @@ pub fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
 }
 
 fn unexpected_format() -> String {
-    "rapport de mutations : format inattendu (outcomes[], scenario, summary et Mutant.name / file attendus)"
+    "mutation report: unexpected format (expected outcomes[], scenario, summary and Mutant.name / file)"
         .to_string()
 }
 
@@ -176,7 +176,10 @@ mod tests {
             mutant("xtask/src/ledger.rs", 62, 32, DESCRIPTION, "MissedMutant"),
         ]);
         let error = gaps(&json).unwrap_err();
-        assert!(error.contains("base"), "message: {error}");
+        assert_eq!(
+            error,
+            "mutation report: the baseline scenario failed (Failure)"
+        );
     }
 
     #[test]
@@ -216,7 +219,10 @@ mod tests {
     #[test]
     fn invalid_json_is_refused() {
         let error = gaps("{ not json").unwrap_err();
-        assert!(error.contains("JSON"), "message: {error}");
+        assert!(
+            error.starts_with("mutation report: invalid JSON ("),
+            "message: {error}"
+        );
     }
 
     #[test]
@@ -267,7 +273,11 @@ mod tests {
         }
         for json in cases {
             let error = gaps(&json).unwrap_err();
-            assert!(error.contains("format"), "{json}: {error}");
+            assert_eq!(
+                error,
+                "mutation report: unexpected format (expected outcomes[], scenario, summary and Mutant.name / file)",
+                "{json}"
+            );
         }
     }
 

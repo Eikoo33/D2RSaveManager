@@ -27,7 +27,7 @@ env PATH="/mnt/c/Users/Alexandre/.cargo/bin:/mnt/c/Program Files/Git/cmd:$WINPAT
 
 - **Rouge** (le nouveau test doit échouer) : `cargo.exe test -p <crate> <filtre>`. Succès de l'étape = le test compile et échoue, **sur une assertion** ou un `todo!()` annoncé par l'orchestrateur (pas une erreur de compilation ni une panique sans rapport).
 - **Vert** : la même commande, puis `cargo.exe test --workspace`. Succès = 0 échec.
-- **Refactorisation / barrières** : `cargo.exe xtask verify`. Succès = code de sortie 0 et la ligne finale `BARRIÈRES OK` ; cela inclut le format, clippy, les tests, la couverture des lignes et des branches, les mutations et `cargo deny`.
+- **Refactorisation / barrières** : `cargo.exe xtask verify`. Succès = code de sortie 0 et la ligne finale `GATES OK` (verdict à rendre : `BARRIÈRES OK`) ; cela inclut le format, clippy, les tests, la couverture des lignes et des branches, les mutations et `cargo deny`.
 
 ## Rapport (court, factuel)
 

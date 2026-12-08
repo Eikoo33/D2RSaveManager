@@ -15,7 +15,7 @@ pub struct CoverageGap {
 /// Coverage gaps of the `json` summary, sorted by key; `root` is the `rust/` folder.
 pub fn gaps(json: &str, root: &str) -> Result<Vec<CoverageGap>, String> {
     let summary: Value = serde_json::from_str(json)
-        .map_err(|error| format!("résumé de couverture : JSON invalide ({error})"))?;
+        .map_err(|error| format!("coverage summary: invalid JSON ({error})"))?;
     let files = summary
         .pointer("/data/0/files")
         .and_then(Value::as_array)
@@ -49,7 +49,7 @@ pub fn gaps(json: &str, root: &str) -> Result<Vec<CoverageGap>, String> {
 }
 
 fn unexpected_format() -> String {
-    "résumé de couverture : format inattendu (data[0].files et leur summary attendus)".to_string()
+    "coverage summary: unexpected format (expected data[0].files and their summary)".to_string()
 }
 
 fn normalize(path: &str) -> String {
@@ -197,7 +197,10 @@ mod tests {
     #[test]
     fn invalid_json_is_refused() {
         let error = gaps("{ not json", ROOT).unwrap_err();
-        assert!(error.contains("JSON"), "message: {error}");
+        assert!(
+            error.starts_with("coverage summary: invalid JSON ("),
+            "message: {error}"
+        );
     }
 
     #[test]
@@ -209,7 +212,11 @@ mod tests {
             r#"{"data":[{"files":[{"filename":"a.rs"}]}]}"#,
         ] {
             let error = gaps(json, ROOT).unwrap_err();
-            assert!(error.contains("format"), "{json}: {error}");
+            assert_eq!(
+                error,
+                "coverage summary: unexpected format (expected data[0].files and their summary)",
+                "{json}"
+            );
         }
     }
 

@@ -27,7 +27,7 @@ impl Runner for SystemCommand {
             .current_dir(&self.root)
             .stderr(Stdio::inherit())
             .output()
-            .map_err(|error| format!("{program} : lancement impossible ({error})"))?;
+            .map_err(|error| format!("{program}: cannot be launched ({error})"))?;
         Ok(Output {
             success: output.status.success(),
             stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -85,7 +85,10 @@ mod tests {
         let error = SystemCommand::new(dir.path())
             .run("missing-program-d2r", &[])
             .unwrap_err();
-        assert!(error.contains("missing-program-d2r"), "message: {error}");
+        assert!(
+            error.starts_with("missing-program-d2r: cannot be launched ("),
+            "message: {error}"
+        );
     }
 
     #[test]

@@ -11,3 +11,4 @@ workspace = true
 
 [dependencies]
 d2r-save = { path = "../d2r-save" }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }

@@ -67,22 +67,26 @@ fn gates(root: &Path, runner: &mut dyn Runner, gaps: &mut Vec<String>) -> Result
             .and_then(|key| coverage.iter().find(|gap| gap.key == key))
             .map(|gap| {
                 format!(
-                    " (lignes manquées : {}, branches manquées : {})",
+                    " (missed lines: {}, missed branches: {})",
                     gap.missed_lines, gap.missed_branches
                 )
             })
             .unwrap_or_default();
-        gaps.push(format!("couverture : {message}{detail}"));
+        gaps.push(format!("coverage: {message}{detail}"));
     }
 
-    // The exit code of cargo-mutants is not a failure: 2 reports missed mutants.
+    // The exit code of cargo-mutants is not a failure: 2 reports missed mutants. Two mutants
+    // run at a time (the CI runner has 4 cores).
     let target = root.join("target").to_string_lossy().to_string();
-    run_cargo(runner, &["mutants", "--workspace", "--output", &target])?;
+    run_cargo(
+        runner,
+        &["mutants", "--workspace", "--jobs", "2", "--output", &target],
+    )?;
     let report = fs::read_to_string(root.join(MUTANTS_REPORT))
-        .map_err(|error| format!("{MUTANTS_REPORT} illisible ({error})"))?;
+        .map_err(|error| format!("{MUTANTS_REPORT} unreadable ({error})"))?;
     let survivors = mutations::gaps(&report)?;
     for message in compare_to_ledger(root, MUTANTS_LEDGER, &survivors) {
-        gaps.push(format!("mutations : {message}"));
+        gaps.push(format!("mutations: {message}"));
     }
 
     tool(runner, "deny", &["check"])
@@ -106,13 +110,13 @@ fn tool(runner: &mut dyn Runner, subcommand: &str, args: &[&str]) -> Result<(), 
 }
 
 fn failure(subcommand: &str) -> String {
-    format!("cargo {subcommand} a échoué")
+    format!("cargo {subcommand} failed")
 }
 
 /// Value of the `channel = "…"` line of the coverage toolchain file.
 fn coverage_toolchain(root: &Path) -> Result<String, String> {
     let text = fs::read_to_string(root.join(TOOLCHAIN_FILE))
-        .map_err(|error| format!("{TOOLCHAIN_FILE} illisible ({error})"))?;
+        .map_err(|error| format!("{TOOLCHAIN_FILE} unreadable ({error})"))?;
     text.lines()
         .find_map(|line| {
             line.trim()
@@ -124,7 +128,7 @@ fn coverage_toolchain(root: &Path) -> Result<String, String> {
                 .strip_suffix('"')
         })
         .map(str::to_string)
-        .ok_or_else(|| format!("{TOOLCHAIN_FILE} : ligne channel = \"…\" absente"))
+        .ok_or_else(|| format!("{TOOLCHAIN_FILE}: missing line channel = \"…\""))
 }
 
 /// Messages of `ledger::compare` for the `relative` ledger, or the error reading it
@@ -134,7 +138,7 @@ fn compare_to_ledger(root: &Path, relative: &str, found: &[String]) -> Vec<Strin
         .map_err(|error| error.to_string())
         .and_then(|text| Ledger::parse(&text))
         .map(|ledger| ledger::compare(found, &ledger))
-        .unwrap_or_else(|error| vec![format!("{relative} : {error}")])
+        .unwrap_or_else(|error| vec![format!("{relative}: {error}")])
 }
 
 #[cfg(test)]
@@ -163,7 +167,7 @@ mod tests {
                 "cargo clippy --workspace --all-targets -- -D warnings",
                 "cargo test --workspace",
                 &format!("cargo +{TOOLCHAIN} llvm-cov --branch --workspace --json --summary-only"),
-                &format!("cargo mutants --workspace --output {target}"),
+                &format!("cargo mutants --workspace --jobs 2 --output {target}"),
                 "cargo deny check",
             ])
         );
@@ -174,8 +178,8 @@ mod tests {
         let mut workspace = Workspace::new();
         workspace
             .runner
-            .set_error("clippy", "cargo : lancement impossible");
-        assert_eq!(workspace.verify(), ["cargo : lancement impossible"]);
+            .set_error("clippy", "cargo: cannot be launched");
+        assert_eq!(workspace.verify(), ["cargo: cannot be launched"]);
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy"]);
     }
 
@@ -183,7 +187,7 @@ mod tests {
     fn a_fmt_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
         workspace.runner.set_output("fmt", false, "");
-        assert_eq!(workspace.verify(), ["cargo fmt a échoué"]);
+        assert_eq!(workspace.verify(), ["cargo fmt failed"]);
         assert_eq!(workspace.runner.subcommands(), ["fmt"]);
     }
 
@@ -191,7 +195,7 @@ mod tests {
     fn a_clippy_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
         workspace.runner.set_output("clippy", false, "");
-        assert_eq!(workspace.verify(), ["cargo clippy a échoué"]);
+        assert_eq!(workspace.verify(), ["cargo clippy failed"]);
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy"]);
     }
 
@@ -199,7 +203,7 @@ mod tests {
     fn a_test_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
         workspace.runner.set_output("test", false, "");
-        assert_eq!(workspace.verify(), ["cargo test a échoué"]);
+        assert_eq!(workspace.verify(), ["cargo test failed"]);
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy", "test"]);
     }
 
@@ -224,7 +228,7 @@ mod tests {
         let gaps = workspace.verify();
         assert!(
             gaps.iter()
-                .any(|e| e.contains("rust-toolchain-coverage.toml")),
+                .any(|e| e.starts_with("rust-toolchain-coverage.toml unreadable (")),
             "gaps: {gaps:?}"
         );
         assert!(
@@ -243,7 +247,10 @@ mod tests {
             "[toolchain]\nprofile = \"minimal\"\n",
         );
         let gaps = workspace.verify();
-        assert!(gaps.iter().any(|e| e.contains("channel")), "gaps: {gaps:?}");
+        assert_eq!(
+            gaps,
+            ["rust-toolchain-coverage.toml: missing line channel = \"…\""]
+        );
         assert!(
             !workspace
                 .runner
@@ -256,7 +263,7 @@ mod tests {
     fn an_llvm_cov_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
         workspace.runner.set_output("llvm-cov", false, "");
-        assert_eq!(workspace.verify(), ["cargo llvm-cov a échoué"]);
+        assert_eq!(workspace.verify(), ["cargo llvm-cov failed"]);
         assert_eq!(
             workspace.runner.subcommands(),
             ["fmt", "clippy", "test", "llvm-cov"]
@@ -281,7 +288,7 @@ mod tests {
         assert_eq!(
             workspace.verify(),
             [
-                "couverture : écart absent du registre : xtask/src/main.rs (lignes manquées : 2, branches manquées : 1)"
+                "coverage: gap missing from the ledger: xtask/src/main.rs (missed lines: 2, missed branches: 1)"
             ]
         );
         assert_eq!(workspace.runner.subcommands(), ALL);
@@ -296,7 +303,7 @@ mod tests {
         );
         assert_eq!(
             workspace.verify(),
-            ["couverture : ligne périmée du registre (à retirer) : xtask/src/main.rs"]
+            ["coverage: stale ledger line (to remove): xtask/src/main.rs"]
         );
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
@@ -328,21 +335,32 @@ mod tests {
     fn a_missing_coverage_ledger_is_an_error() {
         let mut workspace = Workspace::new();
         workspace.remove("quality/coverage-ledger.txt");
-        assert_ledger_error_without_stop(&mut workspace, &["coverage-ledger.txt"]);
+        assert_ledger_error_without_stop(
+            &mut workspace,
+            &["coverage: quality/coverage-ledger.txt: "],
+        );
     }
 
     #[test]
     fn an_unreadable_coverage_ledger_is_an_error() {
         let mut workspace = Workspace::new();
         workspace.write("quality/coverage-ledger.txt", "xtask/src/main.rs | DETTE\n");
-        assert_ledger_error_without_stop(&mut workspace, &["coverage-ledger.txt", "DETTE"]);
+        assert_ledger_error_without_stop(
+            &mut workspace,
+            &[
+                "coverage: quality/coverage-ledger.txt: line 1: a DETTE justification is no longer allowed",
+            ],
+        );
     }
 
     #[test]
     fn a_missing_mutants_ledger_is_an_error() {
         let mut workspace = Workspace::new();
         workspace.remove("quality/mutants-survivors.txt");
-        assert_ledger_error_without_stop(&mut workspace, &["mutants-survivors.txt"]);
+        assert_ledger_error_without_stop(
+            &mut workspace,
+            &["mutations: quality/mutants-survivors.txt: "],
+        );
     }
 
     #[test]
@@ -361,7 +379,7 @@ mod tests {
         );
         assert_eq!(
             workspace.verify(),
-            ["mutations : écart absent du registre : xtask/src/a.rs: replace > with >= in f"]
+            ["mutations: gap missing from the ledger: xtask/src/a.rs: replace > with >= in f"]
         );
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
@@ -394,7 +412,8 @@ mod tests {
         workspace.remove("target/mutants.out/outcomes.json");
         let gaps = workspace.verify();
         assert!(
-            gaps.iter().any(|e| e.contains("outcomes.json")),
+            gaps.iter()
+                .any(|e| e.starts_with("target/mutants.out/outcomes.json unreadable (")),
             "gaps: {gaps:?}"
         );
         assert!(!workspace.runner.subcommands().contains(&"deny".to_string()));
@@ -408,14 +427,17 @@ mod tests {
             r#"{"outcomes":[{"scenario":"Baseline","summary":"Failure"}]}"#,
         );
         let gaps = workspace.verify();
-        assert!(gaps.iter().any(|e| e.contains("base")), "gaps: {gaps:?}");
+        assert_eq!(
+            gaps,
+            ["mutation report: the baseline scenario failed (Failure)"]
+        );
     }
 
     #[test]
     fn a_deny_failure_is_reported() {
         let mut workspace = Workspace::new();
         workspace.runner.set_output("deny", false, "");
-        assert_eq!(workspace.verify(), ["cargo deny a échoué"]);
+        assert_eq!(workspace.verify(), ["cargo deny failed"]);
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 }

@@ -4,3 +4,6 @@
 
 // Dependency declared by the architecture (§ 2 of the plan), used in later steps.
 use d2r_save as _;
+
+pub mod language;
+pub mod string_table;

@@ -26,6 +26,7 @@ name = "d2r-core"
 version = "0.17.0"
 dependencies = [
  "d2r-save",
+ "serde_json",
 ]
 
 [[package]]
@@ -45,6 +46,9 @@ dependencies = [
 [[package]]
 name = "d2r-save"
 version = "0.17.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "d2r-server"

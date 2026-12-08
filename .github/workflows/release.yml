@@ -1,7 +1,7 @@
-# Release : au push d'un tag de version (0.15, 0.16…), vérifie que le tag correspond à la version du pom, relance
-# la CI complète, construit le setup Windows, puis publie une release GitHub avec ce setup.
+# Release: on the push of a version tag (0.15, 0.16…), checks that the tag matches the pom version, runs the
+# full CI again, builds the Windows setup, then publishes a GitHub release with this setup.
 #   git tag 0.15 && git push git@github.com:Eikoo33/D2RSaveManager.git main 0.15
-# Le tag X.Y correspond à la version X.Y.0 du pom (backend/pom.xml), et le nom des fichiers porte celle du pom.
+# Tag X.Y matches version X.Y.0 of the pom (backend/pom.xml), and the file names carry the pom version.
 name: Release
 
 on:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag existant à (re)publier, ex. 0.15
+        description: Existing tag to (re)publish, e.g. 0.15
         required: true
 
 permissions:
@@ -24,12 +24,12 @@ env:
 
 jobs:
   version:
-    name: Tag et version du pom
+    name: Tag and pom version
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
-      - name: Récupération du code (dépôt git en SHA-256, que actions/checkout ne sait pas lire)
+      - name: Fetch the code (SHA-256 git repository, which actions/checkout cannot read)
         shell: bash
         env:
           TOKEN: ${{ github.token }}
@@ -42,12 +42,12 @@ jobs:
           git checkout -q FETCH_HEAD
           git log -1 --format='%H %s'
       - id: v
-        name: Comparer le tag à la version du pom
+        name: Compare the tag with the pom version
         run: |
           VERSION="$(sed -n '/<artifactId>d2r-save-manager<\/artifactId>/{n;s/.*<version>\(.*\)<\/version>.*/\1/p;q}' backend/pom.xml)"
           echo "Tag $TAG, pom $VERSION"
           if [ "$VERSION" != "$TAG" ] && [ "$VERSION" != "$TAG.0" ]; then
-            echo "::error::Le tag $TAG ne correspond pas à la version $VERSION de backend/pom.xml"
+            echo "::error::Tag $TAG does not match version $VERSION of backend/pom.xml"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -65,7 +65,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Récupération du code (dépôt git en SHA-256, que actions/checkout ne sait pas lire)
+      - name: Fetch the code (SHA-256 git repository, which actions/checkout cannot read)
         shell: bash
         env:
           TOKEN: ${{ github.token }}

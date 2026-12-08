@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::verify::{Runner, verify};
 
-const USAGE: &str = "usage : cargo xtask verify (lance toutes les barrières de qualité)";
+const USAGE: &str = "usage: cargo xtask verify (runs every quality gate)";
 
 /// Runs `cargo xtask <args>` and returns the exit code: 0 if the gates pass, 1 if gaps
 /// remain, 2 for an incorrect usage.
@@ -19,10 +19,10 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
         let _ = writeln!(output, "{gap}");
     }
     if gaps.is_empty() {
-        let _ = writeln!(output, "BARRIÈRES OK");
+        let _ = writeln!(output, "GATES OK");
         0
     } else {
-        let _ = writeln!(output, "{} écart(s)", gaps.len());
+        let _ = writeln!(output, "{} gap(s)", gaps.len());
         1
     }
 }
@@ -45,7 +45,7 @@ mod tests {
         let mut workspace = Workspace::new();
         assert_eq!(
             invoke(&mut workspace, &["verify"]),
-            (0, "BARRIÈRES OK\n".to_string())
+            (0, "GATES OK\n".to_string())
         );
         assert_eq!(workspace.runner.calls.len(), 6);
     }
@@ -59,8 +59,8 @@ mod tests {
         assert_eq!(code, 1);
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(lines.len(), 3, "text: {text}");
-        assert!(lines[0].starts_with("couverture : quality/coverage-ledger.txt : "));
-        assert_eq!(lines[1..], ["cargo deny a échoué", "2 écart(s)"]);
+        assert!(lines[0].starts_with("coverage: quality/coverage-ledger.txt: "));
+        assert_eq!(lines[1..], ["cargo deny failed", "2 gap(s)"]);
     }
 
     #[test]
@@ -68,8 +68,10 @@ mod tests {
         let mut workspace = Workspace::new();
         let (code, text) = invoke(&mut workspace, &[]);
         assert_eq!(code, 2);
-        assert!(text.contains("usage"), "text: {text}");
-        assert!(text.contains("verify"), "text: {text}");
+        assert_eq!(
+            text,
+            "usage: cargo xtask verify (runs every quality gate)\n"
+        );
         assert!(workspace.runner.calls.is_empty());
     }
 
