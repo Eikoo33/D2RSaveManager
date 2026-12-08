@@ -216,6 +216,7 @@ Les historiques des onglets Sauvegardes et Scans sont paginés : 20, 50 ou 100 p
 
 - Les bonus des gemmes et runes serties ne sont pas ajoutés aux propriétés de l'objet parent.
 - Le niveau requis ignore les affixes magiques et rares.
+- Les noms de monstres des propriétés (« Reanimate as: … ») ne sont connus que pour les monstres que portent des objets du jeu ; un autre s'afficherait `#<indice>`.
 - `start.cmd` (Windows natif, depuis les sources) n'a pas été testé.
 - Le service Windows tourne sous le compte système : il n'accède pas aux lecteurs réseau de l'utilisateur, et son ssh n'a pas ses clés (d'où le réglage de clé SSH).
 

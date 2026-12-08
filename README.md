@@ -421,7 +421,7 @@ Le projet suit une stratégie de test stricte, décrite dans [doc/developpement/
 - 100 % de couverture des lignes et des branches comme plancher, vérifié par JaCoCo côté backend et par Vitest côté front ;
 - tests de mutation PIT sur le code qui écrit sur le disque et sur les parseurs (avec quelques copies de vraies sauvegardes comme données de test).
 
-Aucune barrière n'a de seuil. Chacune compare son rapport à un registre versionné, ligne à ligne : la dette existante y est inscrite, et ce registre ne peut que rétrécir.
+Aucune barrière n'a de seuil. Chacune compare son rapport à un registre versionné, ligne à ligne : la dette existante y était inscrite, et ce registre ne peut que rétrécir. Depuis le 2026-12-08, les trois registres sont vides : backend et front sont couverts à 100 % (lignes et branches) et aucun mutant PIT ne survit.
 
 ```bash
 cd backend && ./mvnw verify               # tests, couverture, mutations et barrières

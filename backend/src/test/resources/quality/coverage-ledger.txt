@@ -2,4 +2,3 @@
 # Format : classe | justification. « DETTE » = inventaire du 2026-12-07, à résorber ; une nouvelle classe
 # n'entre ici qu'avec une vraie justification, qu'un relecteur peut contester.
 
-d2r.savemanager.D2rSaveManagerApplication | DETTE : point d'entrée Spring, à couvrir par un test de démarrage

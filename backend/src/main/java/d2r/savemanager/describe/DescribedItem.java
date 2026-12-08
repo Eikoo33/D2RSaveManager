@@ -32,7 +32,7 @@ public record DescribedItem(
         Integer setItemId,
         /** identifiant de l'unique dans uniqueitems.txt, null hors objets uniques */
         Integer uniqueId,
-        /** taille dans l'inventaire, en cases (largeur × hauteur), null si la base est inconnue */
+        /** taille dans l'inventaire, en cases (largeur × hauteur), toujours renseignée (celle de la base) */
         Integer invWidth,
         Integer invHeight,
         /** variante d'image de l'objet (charmes, anneaux, amulettes, joyaux), null si l'objet n'en a pas */

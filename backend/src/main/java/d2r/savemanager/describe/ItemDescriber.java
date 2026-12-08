@@ -38,6 +38,15 @@ public final class ItemDescriber {
             {"tempered", "Trempé", "Tempered"},
     };
 
+    /**
+     * Noms des monstres par indice de monstats.txt (table non embarquée), en / fr, limités à ceux que portent
+     * les objets du jeu : le paramètre de la stat 155 {@code item_reanimate} (Tomb Reaver, Faith). Les stats
+     * 179 et 180 (contre un type de monstre) ne sont portées par aucun objet. Source : captures du jeu D2R,
+     * 2026-12-08.
+     */
+    private static final Map<Integer, Map<Language, String>> MONSTERS = Map.of(
+            1, Map.of(Language.EN, "Returned", Language.FR, "Ranimé"));
+
     private final GameData data;
     private final StringTable strings;
 
@@ -385,6 +394,11 @@ public final class ItemDescriber {
         return TextFormat.plain(name == null ? skill.nameKey() : name);
     }
 
+    private static String monsterName(int index, Language lang) {
+        Map<Language, String> names = MONSTERS.get(index);
+        return names == null ? "#" + index : names.get(lang);
+    }
+
     private String describe(int func, String strKey, String str2, int layer, int value, Language lang) {
         String text = strings.get(strKey, lang);
         switch (func) {
@@ -423,7 +437,7 @@ public final class ItemDescriber {
                 return TextFormat.format(text, high);
             }
             case 22, 23 -> {
-                return TextFormat.format(text, value, "");
+                return TextFormat.format(text, value, monsterName(layer, lang));
             }
             case 24 -> {
                 int skill = layer >> 6;

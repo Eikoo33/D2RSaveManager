@@ -209,6 +209,18 @@ class ItemDescriberTest {
     }
 
     @Test
+    void reanimateNamesTheMonsterAsTheGameDoes() {
+        // Tomb Reaver et Faith : propriété reanimate, paramètre 1 (Returned), valeur 10 (captures du jeu, 2026-12-08)
+        assertEquals(List.of("10% Reanimate as: Returned"), stats(new Stat(155, 1, 10)));
+        assertEquals(List.of("10% ranimé(s) sous forme de\u00a0: Ranimé"), stats(Language.FR, new Stat(155, 1, 10)));
+    }
+
+    @Test
+    void unknownMonsterIsNamedByItsIndex() {
+        assertEquals(List.of("10% Reanimate as: #7"), stats(new Stat(155, 7, 10)));
+    }
+
+    @Test
     void flagStatsShowTheirValueAboveOne() {
         assertEquals(List.of("Hit Blinds Target"), stats(stat(113, 1)));
         assertEquals(List.of("Freezes target +3"), stats(stat(134, 3)));

@@ -127,6 +127,8 @@
                     <excludedTestClasses>
                         <param>d2r.savemanager.RealSavesTest</param>
                         <param>d2r.savemanager.DescribeDumpTest</param>
+                        <!-- test de démarrage Spring : trop lent contre chaque mutant, et il lance les planificateurs -->
+                        <param>d2r.savemanager.D2rSaveManagerApplicationTest</param>
                         <param>d2r.savemanager.quality.*</param>
                     </excludedTestClasses>
                     <!-- pas de seuil : PitSurvivorLedgerTest compare les survivants au registre -->
