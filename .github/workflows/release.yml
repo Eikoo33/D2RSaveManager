@@ -1,5 +1,5 @@
 # Release : au push d'un tag de version (0.15, 0.16…), vérifie que le tag correspond à la version du pom, relance
-# la CI complète, construit le setup Windows et l'archive Linux, puis publie une release GitHub avec les deux.
+# la CI complète, construit le setup Windows, puis publie une release GitHub avec ce setup.
 #   git tag 0.15 && git push git@github.com:Eikoo33/D2RSaveManager.git main 0.15
 # Le tag X.Y correspond à la version X.Y.0 du pom (backend/pom.xml), et le nom des fichiers porte celle du pom.
 name: Release
@@ -57,31 +57,6 @@ jobs:
     needs: version
     uses: ./.github/workflows/ci.yml
 
-  linux:
-    name: Archive Linux (Podman)
-    needs: [version, ci]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Récupération du code (dépôt git en SHA-256, que actions/checkout ne sait pas lire)
-        shell: bash
-        env:
-          TOKEN: ${{ github.token }}
-          REF: refs/tags/${{ env.TAG }}
-        run: |
-          git init -q --object-format=sha256 .
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
-          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
-          git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
-          git checkout -q FETCH_HEAD
-          git log -1 --format='%H %s'
-      - name: installer/linux/build.sh
-        run: installer/linux/build.sh
-      - uses: actions/upload-artifact@v7
-        with:
-          name: linux
-          path: installer/dist/d2r-save-manager-linux-${{ needs.version.outputs.version }}.tar.gz
-          if-no-files-found: error
-
   windows:
     name: Setup Windows (Inno Setup)
     needs: [version, ci]
@@ -129,7 +104,7 @@ jobs:
 
   publish:
     name: Release GitHub
-    needs: [version, linux, windows]
+    needs: [version, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -1,9 +1,0 @@
-# contexte de construction de installer/linux/Containerfile : seuls backend/ et frontend/ sont utiles
-**
-!backend/pom.xml
-!backend/src/**
-!frontend/**
-frontend/node_modules
-frontend/dist
-frontend/public/zz-shot*.html
-frontend/*.tsbuildinfo

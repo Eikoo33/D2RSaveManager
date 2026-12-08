@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Le setup `D2RSaveManager-setup-<version>.exe` installe l'application sur Windows et la fait tourner comme service, sans Java ni Node à installer. Il est construit sous WSL par `installer/windows/build.sh` (ou sous Git Bash sur Windows, comme le fait la release GitHub : voir [development.md](../developpement/development.md#ci-et-release-github-actions)), à partir du script Inno Setup `installer/windows/D2RSaveManager.iss`. Pour Linux, voir [linux-podman.md](linux-podman.md).
+Le setup `D2RSaveManager-setup-<version>.exe` installe l'application sur Windows et la fait tourner comme service, sans Java ni Node à installer. Il est construit sous WSL par `installer/windows/build.sh` (ou sous Git Bash sur Windows, comme le fait la release GitHub : voir [development.md](../developpement/development.md#ci-et-release-github-actions)), à partir du script Inno Setup `installer/windows/D2RSaveManager.iss`.
 
 ## Ce qui est installé
 

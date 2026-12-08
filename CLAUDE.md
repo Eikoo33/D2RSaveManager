@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, rangé par nature dans `fonctionnel/`, `technique/`, `developpement/` ou `installation/`, et indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
+Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, rangé par nature dans `fonctionnel/`, `technique/`, `developpement/`, `installation/` ou `migration/`, et indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
 
 ## Projet
 
@@ -19,10 +19,9 @@ cd backend && mvn -B clean verify            # + JaCoCo, PIT et barrières quali
 cd frontend && npm run test:coverage         # Vitest + barrière de couverture (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'est la vérification de types)
 installer/windows/build.sh                   # setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 requis)
-installer/linux/build.sh                     # archive Linux (Podman requis) : installer/dist/d2r-save-manager-linux-<version>.tar.gz
 ```
 
-GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push / PR) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit les deux installeurs et publie la release). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/developpement/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
+GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push / PR) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit le setup Windows et publie la release ; la livraison Linux a été supprimée sur la branche `migration-langage`). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/developpement/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
 
 `start.sh` prend en priorité les outils installés dans `~/.local/opt` (`jdk-<java.version du pom>.*`, apache-maven-*, node-v*). Le JDK 21 y est encore, mais le projet se compile en Java 27 (`jdk-27.0.1.1+4`). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
 
@@ -54,6 +53,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
     - `development.md` pour la construction ou les tests ;
     - `testing.md` à chaque tâche qui crée, modifie ou supprime des tests, une fois la tâche terminée et validée par le runner (jamais d'état « en cours ») : tableau « État courant » (tests, fichiers / classes sortis des registres, simplifications), ordre de résorption, conventions de test ;
     - `specification-fonctionnelle.md` pour un comportement visible de l'utilisateur ajouté, modifié ou retiré (exigence `EF-` / `RG-` / `ENF-` à créer ou corriger, sans renuméroter les autres). Les autres documents citent ces identifiants entre parenthèses (`RG-ARC-02`) à côté du passage qui les détaille : garde ces renvois justes ;
+    - `migration/plan-migration.md` : étapes et décisions de la migration (branche `migration-langage`) ;
     - `roadmap.md` : coche une piste livrée, ajoute celles que l'utilisateur retient ;
   - `llm.md` quand un fichier de `doc/` est ajouté, renommé ou change de sujet ;
   - `CLAUDE.md` quand une convention, un piège ou une commande change.
@@ -101,7 +101,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Icônes** :
   - icônes d'état : une règle de plus dans `itemBadges.ts` ;
   - icônes de type : `itemTypeIcons.ts` (vraies images : `assets/items/<code>.png` pour les runes, gemmes et matériaux, `assets/bases/` + `index.json` pour les armes, armures et objets divers, `assets/charms/` et `assets/jewelry/` pour les charmes, anneaux, amulettes et joyaux (variante `DescribedItem.graphic`, liste `VARIANTS` de `itemIcons.ts`, image propre des uniques par `uniqueId` dans `index.json`), `assets/uniques/` pour l'image propre des uniques et pièces de set (`uniqueId` / `setItemId`, uniquement ceux dont `invfile` est renseigné dans le jeu) ; sinon pictogramme par catégorie).
-- **`settings.json`** : écrit par Jackson, une clé par ligne, non ASCII échappé (`ESCAPE_NON_ASCII`). Les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne posent pas (réglages de copie) : ne change pas ce format, et ajoute une clé posée par un installeur à sa liste (`IsSetupKey` du `.iss`, `MANAGED` d'`install.sh`).
+- **`settings.json`** : écrit par Jackson, une clé par ligne, non ASCII échappé (`ESCAPE_NON_ASCII`). Les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne posent pas (réglages de copie) : ne change pas ce format, et ajoute une clé posée par un installeur à sa liste (`IsSetupKey` du `.iss`).
 - **Réécriture complète de la base** : seulement si le dossier, une langue ou `FORMAT-version` change (`ScanStore.buildStamp`). Ne la fonde pas sur la date ou le contenu des classes : VS Code recompile aussi dans `target/classes`, et ses classes diffèrent de celles de Maven. Si ce qui est écrit en base change, incrémente `ScanStore.FORMAT`.
 - **Chemins saisis** : passe par `AppSettings.localPath()`, pas `Path.of()` : sous WSL, `F:\…` n'est pas absolu pour Java et doit devenir `/mnt/f/…`.
 - **Git des sauvegardes** (`GitSync`) : la copie de test `saves-copy` contient le `.git` des vraies sauvegardes, dont l'`origin` est le vrai dépôt GitHub de l'utilisateur. **Ne lance jamais de commit / push sur une copie qui a encore ce remote** : clone-la depuis un dépôt nu local (`git clone --bare <copie> <tmp>/remote.git && git clone <tmp>/remote.git <tmp>/saves`) et vérifie `git remote -v`. `GitSyncTest` crée son propre dépôt et son dépôt nu.
@@ -117,18 +117,13 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
 - **Setup Windows** (`installer/windows/`, voir `doc/installation/windows-service.md`) :
   - depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods` : le jlink Linux ne sait plus produire le runtime Windows. `build.sh` lance donc le `jlink.exe` du JDK Windows (complet, dans `installer/.cache/jdk-win-<version>/`, de la version exacte du JDK local), par WSL, avec des chemins `wslpath -w` ;
-  - en changeant de version de Java : `java.version` du pom, JDK de `~/.local/opt`, images `maven:3-eclipse-temurin-<n>` (pas de tag `3.9-…` pour les versions récentes) et `eclipse-temurin:<n>-jre` du `Containerfile`, et vérifie que Spring / Hibernate démarrent : `D2rSaveManagerApplicationTest` le contrôle sur la JVM de build, mais pas le runtime jlink du setup Windows ;
+  - en changeant de version de Java : `java.version` du pom, JDK de `~/.local/opt` et JDK Windows de `installer/.cache/`, `java-version` des workflows `ci.yml` et `release.yml`, et vérifie que Spring / Hibernate démarrent : `D2rSaveManagerApplicationTest` le contrôle sur la JVM de build, mais pas le runtime jlink du setup Windows ;
   - un module Java manquant ne se voit qu'à l'exécution : après avoir ajouté une dépendance, teste le runtime (`installer/build/stage/runtime/bin/java.exe`) ;
   - dans le `.iss`, un commentaire `{ … }` s'arrête à la première accolade fermante ; utilise `//` ;
   - ne lance pas le setup sur la machine de l'utilisateur sans son accord : il crée un vrai service, sur le port 8080 par défaut ;
   - depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilise `/mnt/c/Windows/System32/curl.exe`.
-- **Installation Linux** (`installer/linux/`, voir `doc/installation/linux-podman.md`) : Podman sans root, service systemd de l'utilisateur par une unité Quadlet ;
-  - Podman 4.9 est installé ici (`podman build --format docker`, sinon `HEALTHCHECK` est ignoré ; images de base en nom complet `docker.io/library/…`) ;
-  - ne crée pas de vrai service (`systemctl --user`, `loginctl enable-linger`) sur la machine de l'utilisateur : teste `install.sh` / `uninstall.sh` avec une fausse commande `systemctl` en tête du `PATH` (qui lance la ligne `ExecStart` de `quadlet -dryrun`), `XDG_CONFIG_HOME` temporaire, `D2R_NO_LINGER=1`, dossiers temporaires et un port autre que 8080 ;
-  - dans l'unité Quadlet, les chemins vont sans guillemets (Quadlet les garderait dans la valeur) ; `app.env` est lu tel quel par `podman --env-file` (pas d'apostrophes) ;
+- **Scripts shell** :
   - n'écris jamais un script contenant un heredoc dans un heredoc de même délimiteur : le premier `EOF` ferme le heredoc externe et bash exécute la suite ; passe par un fichier écrit avec Write ;
-  - dans le conteneur, l'application écoute sur `0.0.0.0` (`SERVER_ADDRESS`) : seule la publication du port (`127.0.0.1` par défaut) protège l'API ;
-  - `uninstall.sh` ne supprime que les fichiers créés par l'application, jamais un dossier entier choisi par l'utilisateur.
 - **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless. Pièges :
   - Vite refuse un second serveur sur le projet si l'utilisateur a le sien (`Found another Vite dev process`) : ne le contourne pas, fais servir le front compilé par le backend de test (`SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:<copie de dist>/`, la page `zz-shot.html` comprise) ;
   - Edge (Windows) n'atteint pas un backend WSL lié à `127.0.0.1` : lance-le avec `SERVER_ADDRESS=::1` ; supprime l'ancienne capture avant d'en prendre une, sinon un échec d'Edge passe inaperçu.

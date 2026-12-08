@@ -44,7 +44,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 
 ## Plateforme (à étudier)
 
-- [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/installation/linux-podman.md`. C'est une décision lourde, à prendre après une étude ; rien n'est engagé.
+- [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/installation/linux-podman.md`. C'est une décision lourde, à prendre après une étude ; rien n'est engagé. Plan détaillé : [plan-migration.md](../migration/plan-migration.md). La partie Linux est déjà supprimée sur la branche `migration-langage` (2026-12-08).
   - **Pistes de langage** :
     - **Rust + Tauri** : un seul exécutable léger, sans Java embarqué. Le front Vue actuel est réutilisable dans une fenêtre native (WebView2), et l'icône de la zone de notification est intégrée ;
     - **C# / .NET** (WPF ou WinUI 3) : le plus intégré à Windows (icône de la zone de notification, service, registre, installeur), mais l'interface Vue serait à refaire, ou gardée dans une WebView2.

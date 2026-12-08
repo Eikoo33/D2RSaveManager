@@ -24,7 +24,7 @@ Hors périmètre (version 0.17) : modifier le contenu d'une sauvegarde (objets, 
 | Planificateurs internes | déclenchent le scan automatique, le scan en continu et les copies |
 | Git (facultatif) | versionne et pousse le dossier des sauvegardes après une copie |
 
-Modes de livraison : setup Windows (service, Java embarqué), conteneur Linux (Podman, service systemd de l'utilisateur), ou lancement depuis les sources (`start.sh` / `start.cmd`). L'interface est une application web, servie sur la machine de l'utilisateur.
+Modes de livraison : setup Windows (service, Java embarqué), ou lancement depuis les sources (`start.sh` / `start.cmd`). La livraison Linux (conteneur Podman) a été supprimée le 2026-12-08 (voir le [plan de migration](../migration/plan-migration.md)). L'interface est une application web, servie sur la machine de l'utilisateur.
 
 ## 3. Glossaire
 
@@ -198,11 +198,11 @@ Les historiques des onglets Sauvegardes et Scans sont paginés : 20, 50 ou 100 p
 ## 6. Exigences non fonctionnelles
 
 - **ENF-01 Intégrité des sauvegardes** : l'application ne modifie jamais le contenu d'une sauvegarde ; elle lit, déplace (archivage) et copie (backup).
-- **ENF-02 Sécurité** : le serveur n'écoute que sur `127.0.0.1` (le conteneur Linux ne publie le port que sur `127.0.0.1`). L'application n'a ni authentification ni accès distant.
+- **ENF-02 Sécurité** : le serveur n'écoute que sur `127.0.0.1`. L'application n'a ni authentification ni accès distant.
 - **ENF-03 Réactivité** : l'interface reflète une sauvegarde écrite par le jeu en 2 à 4 secondes pendant une partie. Un scan sans changement ne relit aucune sauvegarde.
 - **ENF-04 Robustesse** : une sauvegarde illisible, une copie ou un git en échec n'arrêtent ni l'application ni le traitement des autres fichiers ; l'erreur est historisée.
 - **ENF-05 Exploitation** :
-  - le service Windows et le service Linux redémarrent après un plantage ;
+  - le service Windows redémarre après un plantage ;
   - une réinstallation conserve les réglages faits dans l'interface ;
   - la désinstallation demande s'il faut garder les données.
 - **ENF-06 Accessibilité** :

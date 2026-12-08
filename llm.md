@@ -2,7 +2,7 @@
 
 > Gestionnaire local de sauvegardes de **Diablo II: Resurrected**. Il comprend un backend Java 27 / Spring Boot et un front Vue 3 / TypeScript. Le backend lit les sauvegardes `.d2s` et les coffres partagés `.d2i`, décrit les objets comme le jeu (en ou fr), les indexe pour la recherche et archive les personnages dans des dossiers invisibles pour le jeu.
 
-Ce fichier est l'index de la documentation technique, à lire en premier par un LLM. Chaque lien mène à un document du dossier [doc/](doc/), consacré à un seul sujet et rangé dans un sous-dossier par nature : fonctionnel, technique, développement, installation.
+Ce fichier est l'index de la documentation technique, à lire en premier par un LLM. Chaque lien mène à un document du dossier [doc/](doc/), consacré à un seul sujet et rangé dans un sous-dossier par nature : fonctionnel, technique, développement, installation, migration.
 
 ## Documentation
 
@@ -35,10 +35,15 @@ Construire, lancer et tester.
 
 ### Installation ([doc/installation/](doc/installation/))
 
-Livraisons Windows et Linux.
+Livraison Windows (la livraison Linux a été supprimée, voir le plan de migration).
 
 - [Setup Windows et service](doc/installation/windows-service.md) : setup Inno Setup, service WinSW, Java embarqué (jlink), paramètres du setup, installation silencieuse, construction.
-- [Installation Linux (Podman)](doc/installation/linux-podman.md) : image, service Quadlet (systemd de l'utilisateur), `install.sh` / `uninstall.sh`, options, migration depuis Docker, archive d'installation.
+
+### Migration ([doc/migration/](doc/migration/))
+
+Évolution de la plateforme.
+
+- [Plan de migration](doc/migration/plan-migration.md) : backend Rust (architecture hexagonale : domaine, cas d'usage et ports, adaptateurs entrants HTTP / Tauri et sortants fichiers / base / git), étapes 0 à 9 avec golden et tests de contrat, front inchangé puis client lourd Tauri, données, décisions ouvertes.
 
 ## Autres documents
 

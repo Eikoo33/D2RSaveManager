@@ -102,7 +102,7 @@ describe('onglet Scans', () => {
     ])
     expect(w.findAll('.line small').map((s) => s.text())).toEqual([
       '0 = disabled; ⟳ reloads the saves at any time.',
-      expect.stringMatching(/^A save written by the game is picked up immediately/),
+      'A save written by the game is picked up immediately. 0 = disabled.',
     ])
     expect(numbers(w)).toEqual(['15', '3'])
     expect(buttons(w).map((b) => [b.text(), b.attributes('type'), b.attributes('disabled')])).toEqual([
@@ -183,6 +183,9 @@ describe('onglet Scans', () => {
       'Dernier scan : 07/12/2026 15:04',
       'scan automatique désactivé',
     ])
+    expect(w.findAll('.line small').map((s) => s.text())[1]).toBe(
+      'Une sauvegarde écrite par le jeu est prise en compte aussitôt. 0 = désactivé.',
+    )
     expect(buttons(w).map((b) => b.text())).toEqual(['Scanner maintenant', 'Enregistrer'])
     expect(w.get('.list-title').text()).toBe('Historique des scans')
     expect(rows(w)[1]).toEqual([

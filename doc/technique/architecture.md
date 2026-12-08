@@ -41,9 +41,6 @@ frontend/scripts/coverage-gate.mjs  barrière de couverture, registre frontend/c
 installer/
   windows/build.sh            construit le setup Windows (jar, front, Java Windows par jlink, WinSW, ISCC)
   windows/D2RSaveManager.iss  script Inno Setup : pages de paramètres, service, settings.json (voir windows-service.md)
-  linux/Containerfile         image Podman (front, jar, Java 27) ; contexte : la racine du dépôt (.containerignore)
-  linux/install.sh            installeur Linux (questions ou options) : unité Quadlet (service systemd de l'utilisateur),
-                              volumes /saves, /data, /db, /backups ; uninstall.sh, build.sh (voir linux-podman.md)
 ```
 
 ## Cycle de scan

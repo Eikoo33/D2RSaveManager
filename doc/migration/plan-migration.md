@@ -1,0 +1,207 @@
+# Plan de migration : backend Rust, puis client lourd Tauri
+
+[← Index](../../llm.md)
+
+> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; le travail commence par l'étape 0. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
+
+## 1. Objectif et principes
+
+Il s'agit de remplacer le backend Java / Spring Boot par un backend **Rust**, sans changer l'interface. On pourra ensuite, si on le décide, livrer l'application en **client lourd Tauri** (fenêtre native, zone de notification), avec une seule livraison Windows.
+
+Principes :
+- **Deux étapes séparées, chacune livrable** :
+  1. le backend Rust sert la même API REST au front Vue actuel, inchangé ;
+  2. le client lourd Tauri, éventuellement, réutilise le même front et le même cœur Rust.
+- **Le contrat d'abord** : l'API REST actuelle (routes, JSON, format d'erreur `{ code, message }`) est figée et vérifiée par des tests de contrat, avant toute réécriture.
+- **Équivalence prouvée et non supposée** : chaque couche Rust est comparée à la sortie Java sur les sauvegardes de référence (fichiers « golden »). La description d'un objet doit être identique au caractère près, en anglais et en français.
+- **Même exigence de qualité** : TDD, 100 % de couverture des lignes et des branches, tests de mutation, registres sans seuil, agents développeurs et runners (voir [testing.md](../developpement/testing.md)).
+- **Le Java reste la référence** jusqu'à la bascule. Il est retiré seulement quand le Rust passe toute la liste de contrôle.
+
+## 2. Architecture cible (hexagonale)
+
+Le code Rust sépare strictement trois zones :
+- **le domaine**, qui contient les calculs et ne fait aucune entrée-sortie ;
+- **l'application**, qui contient les cas d'usage et déclare ce dont elle a besoin sous forme de traits (les **ports**) ;
+- **les adaptateurs**, qui relient ces ports au monde extérieur :
+  - les adaptateurs **entrants** reçoivent les demandes de l'extérieur : HTTP, puis les commandes Tauri et la zone de notification ;
+  - les adaptateurs **sortants** donnent accès aux données et au système : fichiers, base, git, processus du jeu, horloge.
+
+Les dépendances vont toujours vers l'intérieur. Le domaine ne connaît ni HTTP, ni la base, ni Tauri.
+
+```
+                 adaptateurs entrants (interface vers l'extérieur)
+        ┌──────────────────────┬──────────────────────┬─────────────────────┐
+        │ d2r-http (axum)      │ d2r-desktop (Tauri)  │ planificateurs      │
+        │ routes /api, JSON,   │ commandes, tray,     │ scan, scan continu, │
+        │ erreurs {code,msg}   │ notifications        │ copies              │
+        └──────────┬───────────┴──────────┬───────────┴──────────┬──────────┘
+                   ▼                      ▼                      ▼
+        ┌──────────────────────────────────────────────────────────────────┐
+        │ d2r-app : cas d'usage (scanner, lister, chercher, archiver,      │
+        │ copier, régler) + ports (traits) + DTO de l'API                  │
+        └──────────┬───────────────────────────────────────────┬───────────┘
+                   ▼                                           ▼
+        ┌──────────────────────────┐        ┌──────────────────────────────┐
+        │ d2r-core : domaine pur   │        │ d2r-infra : adaptateurs      │
+        │ parseurs .d2s/.d2i,      │        │ sortants (implémentent les   │
+        │ Huffman, données du jeu, │        │ ports) : fichiers, base,     │
+        │ description, recherche,  │        │ cache, git, processus D2R,   │
+        │ place libre, règles      │        │ horloge, réglages            │
+        └──────────────────────────┘        └──────────────────────────────┘
+```
+
+### Découpage en crates (espace de travail Cargo)
+
+| Crate | Rôle | Dépend de | Équivalent Java actuel |
+|---|---|---|---|
+| `d2r-core` | domaine pur, sans entrée-sortie : `BitReader`, Huffman, parseurs `.d2s` / `.d2i`, tables du jeu embarquées (`include_bytes!`), description des objets, index et syntaxe de recherche, facettes, regroupement, place libre, règles des noms (mules, dossiers Windows) | rien (hors bibliothèques pures) | `parser/`, `gamedata/`, `describe/`, une partie de `library/` (`SaveLibrary` : index, recherche) |
+| `d2r-app` | cas d'usage et **ports** (traits) : `SaveStore` (lister, lire, déplacer les fichiers), `ScanRepository` (historique en base), `ParseCacheStore`, `GameProcess`, `Clock`, `GitClient`, `SettingsStore`, `BackupTarget` ; DTO de l'API (`serde`) ; erreurs métier typées | `d2r-core` | `library/` (scan, archivage, instantané), `backup/` (logique), `config/AppSettings` (règles), `Models.java` |
+| `d2r-infra` | adaptateurs sortants : système de fichiers (déplacement atomique, fichier temporaire puis renommage), base de données, cache disque, processus `git`, détection de `D2R.exe` (API Windows, sans `tasklist`), horloge système, `settings.json` | `d2r-app` | `ArchiveService` / `SaveFiles` (entrées-sorties), `persistence/`, `GitSync`, `GameProcess`, `ParseCache` |
+| `d2r-http` | adaptateur entrant HTTP (axum) : routes `/api/*`, paramètres, sérialisation, traduction des erreurs en `{ code, message }`, fichiers statiques du front | `d2r-app` | `web/ApiController`, `ApiExceptionHandler` |
+| `d2r-server` | exécutable de l'étape 1 : lit la configuration, assemble les adaptateurs (injection par constructeur), lance les planificateurs et le serveur | tous | `D2rSaveManagerApplication`, `GameDataConfig` |
+| `d2r-desktop` | (étape 9) application Tauri : fenêtre, zone de notification, notifications, instance unique, lancement à l'ouverture de session ; même assemblage que `d2r-server` | `d2r-app`, `d2r-infra` (et `d2r-http` selon l'option du § 5) | — |
+
+### Règles d'architecture
+
+- **Aucune logique dans les adaptateurs entrants.** Une route HTTP et une commande Tauri appellent le même cas d'usage. Ajouter Tauri ne demande donc aucune réécriture métier.
+- **Les DTO de l'API vivent dans `d2r-app`**, et non dans `d2r-http`. Une commande Tauri les renvoie tels quels, et le front garde les mêmes types.
+- **La langue est un paramètre et non un état global.** En Java, `Language.current` est une variable statique. En Rust, chaque cas d'usage reçoit les langues (`ui`, `items`) en argument.
+- **L'instantané est immuable**, et on le remplace d'un bloc (`arc-swap` ou `RwLock<Arc<Snapshot>>`), comme `SaveLibrary.Snapshot`. Les lectures ne bloquent jamais un scan.
+- **Les erreurs sont typées** (`thiserror`) dans le domaine et l'application. Seuls les adaptateurs entrants les traduisent, en `{ code, message }` (HTTP) ou en erreur de commande (Tauri).
+- **Les entrées-sorties restent derrière les ports.** Les tests du domaine et des cas d'usage n'utilisent que de faux ports écrits à la main, comme les faux actuels en Java (pas de bibliothèque de simulation).
+- **L'asynchrone (tokio) ne sert qu'aux adaptateurs** : HTTP, planificateurs, processus. Le domaine reste synchrone, donc facile à tester.
+- On corrige au passage ce que le Java mélange. `SaveLibrary` fait à la fois le scan, l'index, la recherche et les libellés : en Rust, c'est un scanner dans `d2r-app`, puis un index et une recherche dans `d2r-core`.
+
+## 3. Étapes
+
+Chaque étape se termine par une vérification des runners et une mise à jour de la doc. Elle donne lieu à un commit sur `migration-langage`, jamais à une release tant que la bascule (étape 8) n'est pas faite.
+
+### Étape 0 : figer la référence (en Java)
+- **Suppression de la partie Linux** (décidée et faite le 2026-12-08), sur `migration-langage` :
+  - `installer/linux/` (Containerfile, `install.sh`, `uninstall.sh`, `build.sh`), `.containerignore` ;
+  - la construction de l'archive Linux dans `release.yml` ;
+  - `doc/installation/linux-podman.md` et ses mentions (README, CLAUDE.md, `llm.md`, configuration, spécification) ;
+  - la clé `MANAGED` d'`install.sh` dans la règle de format de `settings.json` ;
+  - les textes de l'interface qui parlaient du conteneur (`backup.dirContainer`, fin de `scans.liveHint`).
+
+  Le lancement depuis les sources sous Linux / WSL (`start.sh`) reste disponible jusqu'à la bascule : c'est l'environnement de développement du Java. Le Rust se développe sous Windows natif (décision 6).
+- **Fichiers golden** produits par le Java actuel sur les sauvegardes de référence de `backend/src/test/resources/saves/` :
+  - description complète de chaque objet, en EN et en FR ;
+  - réponses JSON de chaque route `GET` (personnages, détail, coffres, recherches représentatives, sets, uniques), avec la mise en forme et l'ordre des champs ;
+  - réponses d'erreur.
+- **Contrat de l'API** décrit en OpenAPI à partir de [api.md](../technique/api.md) et [data-model.md](../technique/data-model.md). Le front et le Rust s'y valident.
+- **Table de correspondance** exigence → test : on vérifie que chaque exigence de la spécification est couverte par au moins un test Java, qui sera transposé en Rust.
+
+### Étape 1 : squelette et barrières
+- Espace de travail Cargo avec les crates du § 2, vides, et `rust-toolchain.toml` (version épinglée).
+- Barrières équivalentes à l'existant :
+
+  | Rôle | Java actuel | Rust |
+  |---|---|---|
+  | couverture des lignes et des branches | JaCoCo | `cargo llvm-cov --branch`, avec une nightly épinglée réservée à la mesure (décision 2 du § 7) |
+  | mutations | PIT | `cargo-mutants` |
+  | qualité du code | — | `clippy -D warnings`, `rustfmt` |
+  | dépendances (licences, failles) | — | `cargo deny` |
+
+  Les registres restent des ensembles exacts, et ils démarrent vides.
+- Le job CI Rust s'ajoute aux jobs Java et front, sans les remplacer.
+- Les agents `rust-developer` et `rust-test-runner` sont créés sur le modèle des agents actuels.
+
+### Étape 2 : cœur de lecture (`d2r-core`)
+`BitReader`, Huffman, `.d2s` v97 à v105, `.d2i` (dont l'onglet matériaux), tables du jeu et chaînes. On valide sur les golden de lecture brute, puis on lance les tests de mutation sur les parseurs.
+
+### Étape 3 : description des objets (`d2r-core`)
+Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au caractère près** aux golden, en EN et en FR, stats 0 à 519 comprises : on réutilise la méthode du vidage complet de 2026-12-08.
+
+### Étape 4 : bibliothèque et recherche (`d2r-core`, `d2r-app`)
+- Scan et cache par fichier, instantané et révision.
+- Index normalisé, syntaxe de recherche, facettes, regroupement des exemplaires, tri, pagination.
+- Sets et uniques, place libre (`hiddenCells`).
+
+On compare sur les golden des réponses de l'API.
+
+### Étape 5 : écritures et système (`d2r-app`, `d2r-infra`)
+- Archivage sans perte (`RG-ARC-…`), dossiers d'archive.
+- Copie des sauvegardes (`RG-COP-…`) et git (`EF-GIT-…`).
+- Détection de D2R, planificateurs (scan, scan en continu, copies).
+- Réglages (`settings.json`, même format et mêmes priorités `RG-REG-…`).
+- Historique en base.
+
+Les tests de mutation portent sur tout ce qui écrit sur le disque.
+
+### Étape 6 : API HTTP (`d2r-http`, `d2r-server`)
+- Routes axum identiques et front compilé servi par le backend.
+- Les tests de contrat rejouent les golden de l'étape 0.
+- Le front Vue actuel fonctionne sans aucune modification : `BACKEND_URL` pointe vers le serveur Rust.
+
+### Étape 7 : fonctionnement en parallèle
+- Le Java et le Rust tournent sur des **copies** des sauvegardes, avec deux ports.
+- Un script compare leurs réponses sur toutes les routes (y compris après un archivage ou une copie sur une copie de test).
+- On mesure le temps de démarrage, la durée d'un scan et la mémoire.
+
+### Étape 8 : bascule et livraison Windows
+- Installeur Windows du binaire Rust (Inno Setup gardé, ou MSI), sans Java embarqué.
+- Reprise des réglages de l'installation existante (`settings.json`). L'historique repart de zéro (§ 6).
+- **Lancement à l'ouverture de session** (décidé le 2026-12-08) à la place du service Windows. L'installeur inscrit le programme au démarrage de la session de l'utilisateur (clé `Run` de `HKCU` ou raccourci du dossier Démarrage) et supprime l'ancien service WinSW. Le programme tourne alors avec le compte de l'utilisateur : ses clés SSH, sa configuration git, son dossier « Saved Games » et ses lecteurs réseau sont accessibles sans réglage particulier. Il s'arrête à la fermeture de la session, et une seule instance tourne à la fois.
+- **Garder le service en tête** : rien dans le code ne doit supposer une session interactive (pas de fenêtre ni de boîte de dialogue hors des adaptateurs entrants, chemins de données passés par la configuration et non déduits du profil). Le cycle de vie (démarrage, arrêt propre, signal d'arrêt) est isolé dans `d2r-server`, pour qu'un adaptateur « service Windows » (crate `windows-service`) puisse l'envelopper plus tard sans toucher au reste. Le dossier de données reste configurable (`C:\ProgramData\…` pour un service, profil de l'utilisateur pour la session).
+- Version majeure (par exemple 1.0) et suppression du backend Java. La partie Linux a déjà disparu à l'étape 0.
+
+### Étape 9 (éventuelle) : client lourd Tauri
+- `d2r-desktop` : fenêtre native WebView2 avec le front Vue, zone de notification (ouvrir, copier maintenant, rescanner, état, quitter), notifications Windows, instance unique, lancement à l'ouverture de session au lieu du service.
+- Côté front, un seul changement : le transport de `api.ts` (§ 5).
+- Mise à jour automatique (décision 8) : `tauri-plugin-updater`, signée par une paire de clés gratuite du projet. `release.yml` publie l'installeur et le manifeste de mise à jour (`latest.json`) dans la release GitHub, et l'application propose la mise à jour au démarrage ou depuis la zone de notification.
+
+## 4. Le front pendant la migration
+
+- **Étape 1 à 8** : aucune modification. Le contrat de l'API est le même. Tout le front passe par `frontend/src/api.ts` (client `fetch` unique), ce qui facilite l'étape 9.
+- **Préparation de l'étape 9**, possible dès maintenant en TDD côté front : isoler dans `api.ts` une interface de transport, avec `httpTransport` (`fetch`, actuel) et plus tard `tauriTransport` (`invoke`). Les vues ne changent pas.
+
+## 5. Tauri : deux options d'intégration
+
+| Option | Principe | Avantages | Inconvénients |
+|---|---|---|---|
+| A. HTTP local embarqué | l'application Tauri lance `d2r-http` sur `127.0.0.1` (port libre), et la fenêtre charge le front depuis ce serveur | aucun changement du front ; l'API reste disponible pour un navigateur ou des scripts | un port ouvert sur la machine ; deux chemins (fenêtre et navigateur) à garder cohérents |
+| B. Commandes Tauri (`invoke`) | chaque route devient une commande Tauri qui appelle le même cas d'usage de `d2r-app` | pas de port réseau, sécurité Tauri (capabilities) ; plus rapide | transport `tauriTransport` à écrire côté front ; l'API REST disparaît, sauf si on garde aussi l'option A |
+
+Recommandation : **A d'abord**, qui est immédiat et ne change rien au front. On passe à **B** si on veut supprimer le port. L'architecture du § 2 permet les deux sans toucher au métier.
+
+## 6. Données et compatibilité
+
+- **`settings.json`** : il est relu tel quel. Mêmes clés, même format : une clé par ligne, non ASCII échappé. Les installeurs le relisent ligne à ligne.
+- **`parse-cache.bin`** : il n'est pas repris. Le cache Rust a son propre format et se reconstruit au premier scan.
+- **Base** : H2 n'existe qu'en Java. Par défaut, **SQLite** embarqué, avec le même schéma logique. **La possibilité d'une base externe est gardée** (décidé le 2026-12-08) :
+  - tout accès passe par le port `ScanRepository` de `d2r-app`, et le domaine ignore la base ;
+  - l'adaptateur s'appuie sur `sqlx`, qui couvre SQLite, PostgreSQL et MySQL / MariaDB avec les mêmes requêtes, à quelques variantes de dialecte près. Le choix se fait par l'URL de connexion, comme `D2R_DB_URL` aujourd'hui ;
+  - le schéma est créé et mis à jour par des migrations versionnées (`sqlx migrate`), une série par base si les dialectes l'exigent ;
+  - **SQL Server est abandonné** (décidé le 2026-12-08) : `sqlx` ne le prend plus en charge, et un adaptateur à part (crate `tiberius`) ne serait écrit que si le besoin apparaît. L'historique repartant de zéro, une installation sur SQL Server choisit une autre base à la migration ;
+  - tests : SQLite en mémoire pour les tests unitaires de l'adaptateur. Les bases externes ne sont pas testées dans les barrières, comme aujourd'hui. Un test d'intégration facultatif peut tourner sur PostgreSQL dans la CI ;
+  - le setup Windows garde le choix de la base : SQLite, PostgreSQL ou MySQL / MariaDB (serveur, port, base, utilisateur, mot de passe).
+- **Historique : on repart de zéro** (décidé le 2026-12-08). Les historiques des scans et des copies de la base H2 ne sont pas repris, et la nouvelle base commence vide. Le contenu des sauvegardes est relu au premier scan, et les dossiers de copies datés `AAAAMMJJ` restent sur le disque. L'ancienne base H2 n'est pas supprimée par l'installeur.
+- **API REST** : le contrat est figé jusqu'à l'étape 8. Toute évolution passe d'abord par la spécification et le contrat.
+
+## 7. Décisions (toutes prises avec l'utilisateur le 2026-12-08)
+
+1. ~~**Langage**~~ : décidé le 2026-12-08, **Rust**. Tauri est en Rust, et le même cœur sert au serveur et au client lourd. Le binaire est natif, sans environnement d'exécution, et le front Vue est gardé. Points d'attention : courbe d'apprentissage (propriété, durées de vie, asynchrone), couverture des branches en nightly (décision 2). C# / .NET aurait facilité le service Windows et le registre, mais obligerait à garder une WebView2 ou à refaire l'interface.
+2. ~~**Couverture des branches en Rust**~~ : décidé le 2026-12-08, **la règle actuelle est gardée** (100 % des lignes et des branches). Une chaîne nightly **épinglée** (date fixe, dans un `rust-toolchain` dédié à la mesure) sert uniquement à `cargo llvm-cov --branch`. La compilation, les tests ordinaires, `cargo-mutants` et la livraison utilisent la chaîne stable de `rust-toolchain.toml`. La nightly est mise à jour volontairement, par un commit, quand la mesure des branches passe en stable ou quand un outil l'exige.
+3. ~~**Base de données**~~ : décidé le 2026-12-08, SQLite par défaut, et la possibilité d'une base externe est gardée (§ 6). SQL Server est abandonné.
+4. ~~**Historique**~~ : décidé le 2026-12-08, on repart de zéro (§ 6).
+5. ~~**Linux**~~ : décidé le 2026-12-08, suppression directe, au début de la migration (étape 0).
+6. ~~**Environnement de développement**~~ : décidé le 2026-12-08, **Windows natif** pour le Rust (chaîne `x86_64-pc-windows-msvc`, Visual Studio Build Tools). La détection de `D2R.exe`, les chemins Windows, la zone de notification et WebView2 se testent alors pour de vrai. Conséquences :
+   - le dépôt Rust est compilé depuis un dossier Windows (par exemple `C:\dev\D2RSaveManager`) : compiler sur `\\wsl$` est lent et peu fiable ;
+   - Claude Code et ses agents tournent soit sous Windows, soit dans WSL en appelant `cargo.exe` par l'interopérabilité (comme `jlink.exe` aujourd'hui), avec des chemins `wslpath -w`. À trancher au lancement de l'étape 1 ;
+   - la CI ajoute un job `windows-latest` pour le Rust ;
+   - le Java reste développé comme aujourd'hui, sous WSL, jusqu'à la bascule.
+7. ~~**Service Windows ou lancement à l'ouverture de session**~~ : décidé le 2026-12-08, **lancement à l'ouverture de session**, dès l'étape 8. Le retour à un service reste possible (voir l'étape 8).
+8. ~~**Signature et mise à jour automatique**~~ : décidé le 2026-12-08, **pas de signature Authenticode** (certificat payant). L'exécutable et l'installeur ne sont pas signés, comme aujourd'hui : Windows SmartScreen affiche un avertissement au premier lancement, et le README l'explique. **Mise à jour automatique avec Tauri, à l'étape 9** (pas avant) : `tauri-plugin-updater` vérifie chaque mise à jour avec une paire de clés gratuite générée par le projet, sans certificat payant, et les mises à jour sont publiées dans les releases GitHub. La clé privée reste hors du dépôt : elle est fournie à `release.yml` par un secret GitHub.
+
+## 8. Autres éléments proposés
+
+- **Journalisation** : `tracing`, avec les mêmes messages qu'aujourd'hui (« Personnage X relu… », bilan du scan) et un fichier tournant dans le dossier de données.
+- **Configuration** : un seul point d'entrée (réglages, puis variables `D2R_*`, puis défauts), avec les mêmes priorités. La configuration est testée sans démarrer le serveur.
+- **Données du jeu** : embarquées dans le binaire (`include_bytes!`) et analysées au premier usage. Leurs licences (`LICENSE-*.txt`) restent livrées.
+- **Performances** : objectifs mesurés à l'étape 7. Démarrage en moins d'une seconde, scan complet et scan en continu au moins aussi rapides que le Java, mémoire réduite, puisqu'il n'y a plus de JVM.
+- **Sécurité** : écoute sur `127.0.0.1` uniquement. Avec Tauri : CSP stricte, capabilities limitées aux commandes de l'application, aucune ressource distante.
+- **Robustesse des écritures** : fichier temporaire puis renommage, et retour arrière pour l'archivage. Ces règles serviront aussi au futur écrivain binaire de la copie d'objets (roadmap). Le port `SaveStore` est pensé dès maintenant pour l'accueillir.
+- **Documentation** : à la bascule, une section « technique » Rust remplace la section Java ([architecture.md](../technique/architecture.md), [development.md](../developpement/development.md), [testing.md](../developpement/testing.md)). La spécification fonctionnelle reste inchangée : c'est le contrat.
+- **Retour arrière** : jusqu'à l'étape 8, la branche `main` (Java) reste livrable. La première version Rust garde le même dossier de données, sans rien supprimer, pour pouvoir réinstaller la version Java si besoin.
+- **Suivi** : une case à cocher par étape, ajoutée dans la [roadmap](../fonctionnel/roadmap.md) une fois le plan validé.

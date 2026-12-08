@@ -122,8 +122,7 @@ describe('onglet Sauvegardes', () => {
     // activée, dossier, démarrage, intervalle, quotidienne, heure, minute, git, message, clé
     expect(values(w)).toEqual([true, '/backups', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
     expect(w.get('.field small').text()).toBe(
-      'Absolute path, outside the saves folder. Each backup goes into /backups/20261208. ' +
-        'Linux installation (Podman container): use the mounted folder /backups.',
+      'Absolute path, outside the saves folder. Each backup goes into /backups/20261208.',
     )
     expect(w.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
     expect(w.find('.time').classes()).not.toContain('off')

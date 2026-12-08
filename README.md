@@ -93,10 +93,6 @@ Le setup `D2RSaveManager-setup-<version>.exe` installe l'application comme **ser
 
 L'application s'ouvre ensuite sur http://127.0.0.1:8080/ (raccourci dans le menu Démarrer). Ses données (réglages, cache, base H2, journaux) sont dans `C:\ProgramData\D2RSaveManager`. Le service tourne sous le compte système et redémarre tout seul après un plantage. Une réinstallation reprend les valeurs précédentes, sauf le mot de passe de la base, et réécrit les réglages qu'il pose ; les réglages de copie faits dans l'interface sont conservés. La désinstallation se lance depuis le menu Démarrer (« Désinstaller D2R Save Manager ») ou depuis « Applications installées » de Windows. Elle arrête et supprime le service, puis demande s'il faut garder les données. Détails, installation silencieuse et construction du setup (`installer/windows/build.sh`, sous WSL avec Inno Setup 6) : [doc/installation/windows-service.md](doc/installation/windows-service.md).
 
-### Installation Linux (Podman)
-
-L'archive `d2r-save-manager-linux-<version>.tar.gz` contient l'image du conteneur et l'installeur. `./install.sh` pose les mêmes questions que le setup Windows : dossier d'installation, dossier des sauvegardes (Steam / Proton détecté), port, langues, scans, mules, dossier des copies des sauvegardes (monté sur `/backups`) et copie automatique, fuseau horaire, et base de données (H2 ou PostgreSQL, MySQL / MariaDB, SQL Server). Il installe ensuite le conteneur comme service systemd de votre utilisateur (unité Quadlet `~/.config/containers/systemd/d2r-save-manager.container`), sans root : il redémarre tout seul après un plantage et démarre avec la machine (l'installeur active `loginctl enable-linger`). `./install.sh --yes --clé=valeur…` installe sans question. Le conteneur tourne avec votre utilisateur, et le port n'est publié que sur `127.0.0.1`. Commandes : `systemctl --user status|restart|stop d2r-save-manager`, journal `journalctl --user -u d2r-save-manager -f`. Une installation Docker d'une version précédente est remplacée, avec ses données et réglages. Pour désinstaller, lancez `uninstall.sh` dans le dossier d'installation (`~/.local/share/d2r-save-manager` par défaut) : il demande s'il faut garder l'image et les données. Prérequis : Podman 4.4 ou plus récent et systemd. Détails et construction de l'archive (`installer/linux/build.sh`) : [doc/installation/linux-podman.md](doc/installation/linux-podman.md).
-
 ### Lancement depuis les sources
 
 ```bash
@@ -155,7 +151,6 @@ cd frontend && npm install && npm run dev  # front sur :5173, /api relayé vers 
 | **Données du jeu** | Tables Excel `.txt`, chaînes `.json` de D2R | Codes des objets, statistiques, affixes, uniques, sets, mots runiques, textes en anglais et en français |
 | **Scripts** | Bash (`start.sh`), Batch (`start.cmd`) | Compilation à la demande, lancement, arrêt propre des deux processus |
 | **Setup Windows** | Inno Setup 6, WinSW 2.12, Java 27 réduit par jlink | `installer/windows/` : setup.exe qui installe l'application comme service Windows |
-| **Installation Linux** | Podman (sans root, Quadlet), systemd, Bash | `installer/linux/` : image du conteneur et installeur qui la lance comme service systemd de l'utilisateur |
 
 Le front n'a qu'une dépendance d'exécution, Vue. Le backend dépend de Spring Boot Web MVC (avec Jackson), de Spring Data JPA et des pilotes JDBC H2, PostgreSQL, MariaDB (aussi pour MySQL) et SQL Server. La recherche s'appuie sur un index en mémoire, et chaque scan est recopié en base.
 
@@ -166,9 +161,7 @@ D2RSaveManager/
 ├── start.sh / start.cmd            # lancement complet (backend + front)
 ├── .github/workflows/              # CI (ci.yml) et release GitHub au push d'un tag (release.yml)
 ├── installer/
-│   ├── windows/                    # setup Windows (service) : build.sh, D2RSaveManager.iss
-│   └── linux/                      # installation Podman : Containerfile, install.sh, uninstall.sh, build.sh
-├── .containerignore                # contexte de l'image : backend/ et frontend/ seulement
+│   └── windows/                    # setup Windows (service) : build.sh, D2RSaveManager.iss
 ├── README.md
 ├── CLAUDE.md                       # consignes pour Claude Code (commandes, règles, pièges)
 ├── llm.md                          # index de la documentation technique (pour LLM)
@@ -176,7 +169,8 @@ D2RSaveManager/
 │   ├── fonctionnel/                # specification-fonctionnelle.md, business-rules.md, roadmap.md
 │   ├── technique/                  # overview.md, architecture.md, data-model.md, api.md, frontend.md, database.md, configuration.md
 │   ├── developpement/              # development.md, testing.md
-│   └── installation/               # windows-service.md, linux-podman.md
+│   ├── installation/               # windows-service.md
+│   └── migration/                  # plan-migration.md (backend Rust, puis Tauri)
 ├── backend/                        # application Spring Boot
 │   ├── pom.xml, mvnw, mvnw.cmd, .mvn/
 │   └── src/
@@ -338,7 +332,7 @@ Réglages (enregistrés dans `settings.json`, appliqués sans redémarrage) :
 
 Le bouton **Copier maintenant** lance une copie immédiate. L'historique liste les copies, 20 par page (50 ou 100 au choix), avec pages précédente / suivante : date, déclencheur, dossier daté (« nouveau dossier » s'il vient d'être créé), fichiers copiés et leur taille, fichiers à jour, échecs, durée. Avec l'option git, un badge donne le résultat : « rien à commiter », « commit 6cf7cd7 », « 6cf7cd7 poussé », « commit 6cf7cd7, push en échec » ou « erreur ». Une ligne se déplie pour montrer les fichiers copiés et le message de git. Chaque fichier est copié dans un fichier temporaire, puis renommé : une copie interrompue ne laisse pas de fichier tronqué. Après un échec, le fichier temporaire est supprimé ; s'il ne peut pas l'être, la raison de l'échec l'indique.
 
-Le service Windows tourne sous le compte système : un lecteur réseau monté par l'utilisateur ne lui est pas accessible. Dans le conteneur Linux (Podman), le dossier des copies est `/backups`, monté sur le dossier choisi à l'installation.
+Le service Windows tourne sous le compte système : un lecteur réseau monté par l'utilisateur ne lui est pas accessible.
 
 ## Langue
 
@@ -428,7 +422,7 @@ cd backend && ./mvnw verify               # tests, couverture, mutations et barr
 cd frontend && npm run test:coverage      # tests Vitest, couverture et barrière
 ```
 
-Sur GitHub, la CI (`.github/workflows/ci.yml`) lance ces deux barrières et la compilation du front à chaque push sur `main` et à chaque pull request. Le push d'un tag de version (`0.15`…) déclenche `release.yml` : CI complète, puis construction du setup Windows et de l'archive Linux, publiés dans une release GitHub ([doc/developpement/development.md](doc/developpement/development.md#ci-et-release-github-actions)).
+Sur GitHub, la CI (`.github/workflows/ci.yml`) lance ces deux barrières et la compilation du front à chaque push sur `main` et à chaque pull request. Le push d'un tag de version (`0.15`…) déclenche `release.yml` : CI complète, puis construction du setup Windows, publié dans une release GitHub ([doc/developpement/development.md](doc/developpement/development.md#ci-et-release-github-actions)).
 
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
