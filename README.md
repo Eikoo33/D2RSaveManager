@@ -170,7 +170,7 @@ D2RSaveManager/
 │   ├── technique/                  # overview.md, architecture.md, data-model.md, api.md, openapi.yaml, frontend.md, database.md, configuration.md
 │   ├── developpement/              # development.md, testing.md
 │   ├── installation/               # windows-service.md
-│   └── migration/                  # plan-migration.md (backend Rust, puis Tauri)
+│   └── migration/                  # plan-migration.md (backend Rust, puis Tauri), correspondance-exigences-tests.md
 ├── golden/                         # sortie Java figée (lecture, description EN / FR, réponses de l'API) pour la migration Rust, voir golden/README.md
 ├── backend/                        # application Spring Boot
 │   ├── pom.xml, mvnw, mvnw.cmd, .mvn/

@@ -95,7 +95,12 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
   - `PUT /settings` n'admet que `en`, `fr` ou `null` (le Java ramène toute autre valeur à `en` ou `fr`) ;
   - corps séparés pour la création (`{ name }`) et le renommage (`{ newName, force? }`) d'un dossier ;
   - paramètres booléens limités à `true` / `false`.
-- **Table de correspondance** exigence → test : on vérifie que chaque exigence de la spécification est couverte par au moins un test Java, qui sera transposé en Rust.
+- **Table de correspondance** exigence → test (faite le 2026-12-08, voir [correspondance-exigences-tests.md](correspondance-exigences-tests.md)) : on vérifie que chaque exigence de la spécification est couverte par au moins un test Java ou front, qui sera transposé en Rust. Sur 74 exigences, 64 sont couvertes, 7 partiellement et 3 n'ont aucun test (EF-BD-02, ENF-02, ENF-05).
+- **Reste à faire** (retenu par l'utilisateur le 2026-12-08, pour la prochaine séance) :
+  1. ajouter deux requêtes à `ApiGoldenFilesTest`, puis vider la liste `NOT_EXERCISED` d'`OpenApiContractTest` :
+     - `error-backup-run-without-dir` : `POST /api/backup/run` sans dossier des copies, refusé en `400 BAD_REQUEST` avant toute écriture ;
+     - `rescan` : `POST /api/rescan`, placé en dernière requête, qui renvoie un `Status` normalisé avec le déclencheur `MANUAL` ;
+  2. décider du sort d'EF-BD-02 (console H2 désactivable), sans équivalent avec SQLite : l'abandonner ou le reprendre en Rust. Au plus tard à l'étape 5.
 
 ### Étape 1 : squelette et barrières
 - Espace de travail Cargo avec les crates du § 2, vides, et `rust-toolchain.toml` (version épinglée).

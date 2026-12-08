@@ -54,6 +54,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
     - `testing.md` à chaque tâche qui crée, modifie ou supprime des tests, une fois la tâche terminée et validée par le runner (jamais d'état « en cours ») : tableau « État courant » (tests, fichiers / classes sortis des registres, simplifications), ordre de résorption, conventions de test ;
     - `specification-fonctionnelle.md` pour un comportement visible de l'utilisateur ajouté, modifié ou retiré (exigence `EF-` / `RG-` / `ENF-` à créer ou corriger, sans renuméroter les autres). Les autres documents citent ces identifiants entre parenthèses (`RG-ARC-02`) à côté du passage qui les détaille : garde ces renvois justes ;
     - `migration/plan-migration.md` : étapes et décisions de la migration (branche `migration-langage`) ;
+    - `migration/correspondance-exigences-tests.md` : la ligne d'une exigence ajoutée, modifiée ou retirée, et les tests qui la vérifient ;
     - `roadmap.md` : coche une piste livrée, ajoute celles que l'utilisateur retient ;
   - `llm.md` quand un fichier de `doc/` est ajouté, renommé ou change de sujet ;
   - `CLAUDE.md` quand une convention, un piège ou une commande change.
