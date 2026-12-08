@@ -161,28 +161,8 @@ fn utf8(octets: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::LecteurBits;
+    use crate::ecrivain_bits::EcrivainBits;
     use crate::erreur::ErreurLecture;
-
-    /// Écriture bit de poids faible d'abord, pour fabriquer des données de test.
-    #[derive(Default)]
-    struct EcrivainBits {
-        octets: Vec<u8>,
-        utilises: u32,
-    }
-
-    impl EcrivainBits {
-        fn ecrire(mut self, valeur: u64, nombre: u32) -> EcrivainBits {
-            for i in 0..nombre {
-                if self.utilises == 0 {
-                    self.octets.push(0);
-                }
-                let bit = ((valeur >> i) & 1) as u8;
-                *self.octets.last_mut().unwrap() |= bit << self.utilises;
-                self.utilises = (self.utilises + 1) % 8;
-            }
-            self
-        }
-    }
 
     #[test]
     fn lit_les_bits_de_poids_faible_d_abord() {

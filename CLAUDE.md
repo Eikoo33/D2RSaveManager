@@ -132,7 +132,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
   - une variable de WSL n'arrive au processus Windows que par `WSLENV` ; un chemin en argument passe par `wslpath -w` ;
   - un outil Windows installé après le démarrage de WSL (Git for Windows, dont `cargo deny` a besoin) n'est pas dans le PATH transmis avant un redémarrage de WSL : passe `env PATH="<dossiers /mnt/c/… seulement, Git compris>" WSLENV="PATH/l:$WSLENV" cargo.exe …` ;
   - si `cargo deny` ne trouve toujours pas `git` avec ce PATH, lance `cargo.exe xtask verify` par `cmd.exe /c` avec un `set PATH=` Windows seul (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`) ;
-  - cargo-mutants hors de `xtask verify` : jamais `--in-place`, et `--output` vers un dossier temporaire hors du dépôt ;
+  - cargo-mutants hors de `xtask verify` : jamais `--in-place`, et `--output` vers un dossier temporaire Windows hors du dépôt (`%TEMP%`, par ex. `C:\Users\Alexandre\AppData\Local\Temp\…`) : un dossier de WSL (`\\wsl.localhost\…`) bloque cargo-mutants sur son `lock.json` ;
   - un `main` Rust rend un `ExitCode` (`std::process::exit` perd les données de couverture sous Windows) ;
   - fins de ligne `\n` dans `rust/` (`rustfmt.toml`, `rust/.gitattributes`), sauf les données du jeu (`crates/*/donnees/**`, `-text`) ;
   - données du jeu **copiées** dans `rust/crates/d2r-save/donnees/` et `rust/crates/d2r-core/donnees/` (octet pour octet, voir l'étape 2 du plan de migration) : jusqu'à la bascule, une modification de `backend/src/main/resources/gamedata/` se reporte dans ces copies (vérifie avec `cmp`) ;

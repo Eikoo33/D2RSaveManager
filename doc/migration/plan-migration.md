@@ -146,10 +146,21 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
   - les données du jeu sont **copiées dans `rust/`**, octet pour octet, et embarquées par `include_str!` : `crates/d2r-save/donnees/codec/{97,99,105}/` (tables de codage ; `105` reprend les cinq fichiers `armor`, `itemstatcost`, `itemtypes`, `misc` et `weapons` de `gamedata/excel/`), puis `crates/d2r-core/donnees/` (le reste d'`excel/` et `strings/`), avec les `LICENSE-*.txt`. `d2r-core` lit les cinq fichiers partagés par `d2r-save`, pour n'en avoir qu'une copie dans `rust/`. Jusqu'à la bascule, une modification de `backend/src/main/resources/gamedata/` se reporte dans ces copies. Leurs fins de ligne (souvent CRLF) sont gardées (`-text` dans `rust/.gitattributes`) ;
   - dépendances : `serde_json` seul, sans `derive` (en test dans `d2r-save` pour les golden, dans `d2r-core` pour les chaînes) ; ni `thiserror` ni `serde` `derive` (licence `Unicode-3.0` de `unicode-ident`) ;
   - fidélité au Java : `TableTxt` retire les caractères ≤ U+0020 comme `String.trim` (le `trim` de Rust retirerait aussi l'espace insécable) ; l'UTF-8 invalide est remplacé par U+FFFD (`String::from_utf8_lossy`) ; seule la détection d'une ligne blanche suit le `trim` de Rust (écart sans effet sur les fichiers du jeu).
-- **Avancement** :
-  - [x] `TableTxt` (lecteur des tables tabulées du jeu, port de `TxtTable`) et copie des tables de codage ;
-  - [x] `LecteurBits` (port de `BitReader`) et `ErreurLecture` ;
-  - [ ] Huffman ; tables de codage par version ; objets compacts, puis complets ; `.d2s` ; `.d2i` ; golden de `golden/parse/` ; chaînes et tables du jeu dans `d2r-core`.
+- **Incréments** : chacun suit rouge → vert → refactorisation, chaque étape confirmée par `rust-test-runner` ; `cargo xtask verify` complet aux jalons. Le commit se fait sur demande de l'utilisateur.
+
+  | # | Incrément | Crate | État |
+  |---|---|---|---|
+  | 1 | Copie des tables de codage du jeu dans `rust/` ; `TableTxt` (lecteur des tables tabulées, port de `TxtTable`) | `d2r-save` | fait |
+  | 2 | `LecteurBits` (port de `BitReader`) et erreur typée `ErreurLecture` | `d2r-save` | fait |
+  | 3 | Décodage Huffman des codes d'objets (table calculée à la compilation par une `const fn`, qu'un test recalcule à l'exécution pour la couverture) | `d2r-save` | fait |
+  | 4 | Tables de codage par version (`TablesCodage::pour_version` : ≤ 98 → 97, ≤ 103 → 99, sinon 105), limitées à la lecture (largeurs des stats, nature des objets), analysées au premier usage ; descendants des types en un nombre fixe de passes (une sortie anticipée donnait un mutant sans fin). **Jalon** `cargo xtask verify` | `d2r-save` | fait |
+  | 5 | Objet compact (runes, gemmes, potions, oreilles, or, objets de quête, taille de pile selon la version) et type `Objet` avec tous les champs de `ParsedItem` ; branches du Java mortes pour v ≥ 97 non portées (marqueur « JM » par objet, code ASCII, version de format sur 10 bits, données de royaume de 2 ou 3 mots) ; erreur enveloppée `ObjetIllisible { code, bit, cause }` ; objet complet refusé par l'erreur provisoire `ObjetCompletNonLu` jusqu'à l'incrément 6 | `d2r-save` | fait |
+  | 6 | Objet complet : qualités et affixes, défense, durabilité, quantité, chatons, stats et stats appariées, bonus de set, mot runique, chronique, objets sertis | `d2r-save` | à faire |
+  | 7 | Personnage `.d2s` v97 à v105 : en-tête, section du personnage (deux formats selon la version), quêtes, points de passage, PNJ, statistiques (or), compétences, objets, cadavres, mercenaire, golem, erreur d'objets | `d2r-save` | à faire |
+  | 8 | Coffre partagé `.d2i` : onglets, onglet matériaux, onglet chronique sans objets, erreur par onglet | `d2r-save` | à faire |
+  | 9 | Comparaison aux golden `golden/parse/` (8 sauvegardes de référence, au caractère près). **Jalon** `cargo xtask verify` (mutations des parseurs) | `d2r-save` | à faire |
+  | 10 | Chaînes localisées en / fr (port de `StringTable`) ; `serde_json` en dépendance | `d2r-core` | à faire |
+  | 11 | Tables du jeu (port de `GameData` hors codage) : catégories, bases d'objets complètes, stats avec leur description, uniques, sets, mots runiques, affixes, compétences, classes. **Jalon final** `cargo xtask verify` | `d2r-core` | à faire |
 
 ### Étape 3 : description des objets (`d2r-core`)
 Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au caractère près** aux golden, en EN et en FR, stats 0 à 519 comprises : on réutilise la méthode du vidage complet de 2026-12-08.
