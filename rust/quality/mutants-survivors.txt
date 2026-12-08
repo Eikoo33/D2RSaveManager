@@ -1,0 +1,7 @@
+# Registre des mutants survivants du Rust (barrière 5 de `cargo xtask verify`).
+# Ensemble exact des mutants manqués ou en délai dépassé (cargo-mutants, périmètre de
+# .cargo/mutants.toml) ; un mutant équivalent seulement, tout autre se tue par un test.
+# Format : `clé | justification`, la clé étant `<fichier relatif à rust/>: <description
+# affichée par cargo-mutants>` (sans ligne ni colonne), la justification ce qui suit le
+# dernier ` | `. Aucune ligne DETTE. Une ligne ajoutée demande une justification et l'accord
+# de l'utilisateur ; une ligne périmée doit être retirée (la barrière l'exige).

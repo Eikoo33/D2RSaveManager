@@ -26,7 +26,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
   - **place libre** : vérifiée côté backend (taille d'inventaire de `DescribedItem`, cases occupées, potions comprises) ;
   - **écriture** : le `.d2s` / `.d2i` modifié est écrit par fichier temporaire puis renommage, après une copie de sécurité, avec retour arrière en cas d'erreur ;
   - **tampon** : il survit à un redémarrage (en base ou dans un fichier à côté de `settings.json`) ;
-  - **premier écrivain binaire** : c'est la première fonctionnalité qui modifierait le contenu des sauvegardes, alors que l'archivage ne fait que déplacer des fichiers. Il faut un écrivain testé dans les deux sens (lecture, écriture, relecture identique), et PIT sur ce code.
+  - **premier écrivain binaire** : c'est la première fonctionnalité qui modifierait le contenu des sauvegardes, alors que l'archivage ne fait que déplacer des fichiers. Il faut un écrivain testé dans les deux sens (lecture, écriture, relecture identique), et PIT sur ce code. Avec la migration vers Rust, cet écrivain ira dans la bibliothèque `d2r-save`, dont l'écriture est déjà conçue (voir le [plan de migration](../migration/plan-migration.md), § 2 bis).
 - [ ] **Export CSV / JSON** du résultat d'une recherche d'objets.
 - [ ] **Langues reprises du jeu** : en option, suivre les réglages de langue de D2R au lieu de les choisir dans l'application. La langue du texte du jeu donne la langue des objets (`itemLanguage`), et la langue des dialogues (voix) donne la langue de l'interface (`language`) ([EF-LANG-01](specification-fonctionnelle.md#411-langues)). Une langue du jeu que l'application ne propose pas (aujourd'hui en / fr) donne l'anglais (décision de l'utilisateur, 2026-12-08). Reste à trouver où le jeu enregistre ces réglages.
 
@@ -50,6 +50,17 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 ## Plateforme (à étudier)
 
 - [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/installation/linux-podman.md`. C'est une décision lourde, à prendre après une étude ; rien n'est engagé. Plan détaillé : [plan-migration.md](../migration/plan-migration.md). La partie Linux est déjà supprimée sur la branche `migration-langage` (2026-12-08).
+  Avancement de la migration vers Rust (branche `migration-langage`) :
+  - [x] étape 0 : référence figée en Java (golden, contrat OpenAPI, correspondance exigences → tests) ;
+  - [x] étape 1 : squelette Cargo et barrières (`cargo xtask verify`), CI Windows ;
+  - [ ] étape 2 : bibliothèque de lecture `d2r-save`, tables du jeu ;
+  - [ ] étape 3 : description des objets ;
+  - [ ] étape 4 : bibliothèque et recherche ;
+  - [ ] étape 5 : écritures et système ;
+  - [ ] étape 6 : API HTTP ;
+  - [ ] étape 7 : fonctionnement en parallèle ;
+  - [ ] étape 8 : bascule et livraison Windows ;
+  - [ ] étape 9 (éventuelle) : client lourd Tauri.
   - **Pistes de langage** :
     - **Rust + Tauri** : un seul exécutable léger, sans Java embarqué. Le front Vue actuel est réutilisable dans une fenêtre native (WebView2), et l'icône de la zone de notification est intégrée ;
     - **C# / .NET** (WPF ou WinUI 3) : le plus intégré à Windows (icône de la zone de notification, service, registre, installeur), mais l'interface Vue serait à refaire, ou gardée dans une WebView2.

@@ -7,6 +7,8 @@ Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour le
 D2R Save Manager est un gestionnaire local de sauvegardes de Diablo II: Resurrected.
 - **Backend** : Java 27 et Spring Boot 4.1 (Jackson 3, JPA, H2). Il lit les `.d2s` et les `.d2i` en binaire, décrit les objets comme le jeu, les indexe en mémoire, archive les personnages et expose une API REST sur `127.0.0.1:8080`.
 - **Front** : Vue 3.5, TypeScript et Vite 8, sur le port 5173. Le proxy `/api` relaie vers le backend.
+- **Migration** (branche `migration-langage`, [plan](doc/migration/plan-migration.md)) : backend Rust en cours dans `rust/` (espace de travail Cargo, architecture hexagonale ; `d2r-save` est la bibliothèque du format des sauvegardes, écriture conçue mais non implémentée). Le Java reste la référence jusqu'à la bascule. Le Java de `main` est aussi gardé sur la branche `legacy`.
+- **Clones** : le travail de la migration se fait dans le clone Windows `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` depuis WSL), où le Rust se compile par `cargo.exe`. Le clone WSL `~/workspace/D2RSaveManager` est sur `legacy` : n'y recopie rien.
 - **Langues** : le code, les commentaires, le README et l'interface (i18n en / fr) sont en **français**. Réponds à l'utilisateur en français.
 
 ## Commandes
@@ -19,9 +21,11 @@ cd backend && mvn -B clean verify            # + JaCoCo, PIT et barrières quali
 cd frontend && npm run test:coverage         # Vitest + barrière de couverture (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'est la vérification de types)
 installer/windows/build.sh                   # setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 requis)
+cd rust && cargo.exe test --workspace        # Rust (PATH avec /mnt/c/Users/Alexandre/.cargo/bin)
+cd rust && cargo.exe xtask verify            # Rust : fmt, clippy, tests, couverture, mutations, cargo deny : ce qui fait foi
 ```
 
-GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push / PR) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit le setup Windows et publie la release ; la livraison Linux a été supprimée sur la branche `migration-langage`). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/developpement/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
+GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push sur `main` ou `migration-langage` / PR, et `cargo xtask verify` sur `windows-latest`) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit le setup Windows et publie la release ; la livraison Linux a été supprimée sur la branche `migration-langage`). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/developpement/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
 
 `start.sh` prend en priorité les outils installés dans `~/.local/opt` (`jdk-<java.version du pom>.*`, apache-maven-*, node-v*). Le JDK 21 y est encore, mais le projet se compile en Java 27 (`jdk-27.0.1.1+4`). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
 
@@ -29,9 +33,9 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 
 - **TDD strict et délégation** (détail : [doc/developpement/testing.md](doc/developpement/testing.md)) :
   - tout développement suit rouge → vert → refactorisation, par petits incréments. Le plancher est 100 % de couverture des lignes et des branches, et les barrières de `mvn verify` / `npm run test:coverage` doivent passer. Du code qu'aucun test ne fait exister n'a pas lieu d'être ;
-  - la session principale est l'**orchestrateur** : elle n'écrit pas le code des fonctionnalités. Elle découpe en incréments et délègue le code à `backend-developer` / `frontend-developer` (Opus, `.claude/agents/`), un incrément à la fois. Les vérifications rouge, verte et après refactorisation sont confiées à `backend-test-runner` / `frontend-test-runner` (Haiku 5.5, `claude-haiku-5-5`, lecture seule) : seul leur rapport permet de passer à l'incrément suivant. Toute exécution de tests passe par eux, y compris la vérification complète avant une release ;
+  - la session principale est l'**orchestrateur** : elle n'écrit pas le code des fonctionnalités. Elle découpe en incréments et délègue le code à `backend-developer` / `frontend-developer` / `rust-developer` (Opus, `.claude/agents/`), un incrément à la fois. Les vérifications rouge, verte et après refactorisation sont confiées à `backend-test-runner` / `frontend-test-runner` / `rust-test-runner` (Haiku 5.5, `claude-haiku-5-5`, lecture seule) : seul leur rapport permet de passer à l'incrément suivant. Toute exécution de tests passe par eux, y compris la vérification complète avant une release ;
   - pose une question à l'utilisateur dès qu'une décision n'est couverte ni par `doc/` ni par la demande ;
-  - registres (`backend/src/test/resources/quality/*.txt`, `frontend/coverage-ledger.txt`) : ensembles exacts, sans seuil. N'y ajoute jamais de ligne `DETTE`. Une nouvelle ligne demande une justification contestable et l'accord de l'utilisateur. Retire une ligne dès qu'elle est résorbée (la barrière l'exige).
+  - registres (`backend/src/test/resources/quality/*.txt`, `frontend/coverage-ledger.txt`, `rust/quality/*.txt`) : ensembles exacts, sans seuil. N'y ajoute jamais de ligne `DETTE`. Une nouvelle ligne demande une justification contestable et l'accord de l'utilisateur. Retire une ligne dès qu'elle est résorbée (la barrière l'exige).
 - **Ne jamais modifier les vraies sauvegardes** (`/mnt/c/Users/*/Saved Games/Diablo II Resurrected`). Pour tester, utilise une copie des sauvegardes, une base H2 et un `settings.json` temporaires (et, pour la copie des sauvegardes, un `D2R_BACKUP_DIR` temporaire hors de la copie) :
   ```bash
   D2R_SAVES_DIR=<copie> PORT=18191 D2R_DB_URL=jdbc:h2:file:<tmp>/d2r \
@@ -124,6 +128,12 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
   - dans le `.iss`, un commentaire `{ … }` s'arrête à la première accolade fermante ; utilise `//` ;
   - ne lance pas le setup sur la machine de l'utilisateur sans son accord : il crée un vrai service, sur le port 8080 par défaut ;
   - depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilise `/mnt/c/Windows/System32/curl.exe`.
+- **Rust depuis WSL** (`cargo.exe`, voir `doc/developpement/development.md`) :
+  - une variable de WSL n'arrive au processus Windows que par `WSLENV` ; un chemin en argument passe par `wslpath -w` ;
+  - un outil Windows installé après le démarrage de WSL (Git for Windows, dont `cargo deny` a besoin) n'est pas dans le PATH transmis avant un redémarrage de WSL : passe `env PATH="<dossiers /mnt/c/… seulement, Git compris>" WSLENV="PATH/l:$WSLENV" cargo.exe …` ;
+  - cargo-mutants hors de `xtask verify` : jamais `--in-place`, et `--output` vers un dossier temporaire hors du dépôt ;
+  - un `main` Rust rend un `ExitCode` (`std::process::exit` perd les données de couverture sous Windows) ;
+  - fins de ligne `\n` dans `rust/` (`rustfmt.toml`, `rust/.gitattributes`).
 - **Scripts shell** :
   - n'écris jamais un script contenant un heredoc dans un heredoc de même délimiteur : le premier `EOF` ferme le heredoc externe et bash exécute la suite ; passe par un fichier écrit avec Write ;
 - **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless. Pièges :

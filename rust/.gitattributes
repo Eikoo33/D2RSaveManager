@@ -1,0 +1,3 @@
+# Fins de ligne \n à l'extraction, même sous Windows avec core.autocrlf (runners GitHub) :
+# rustfmt.toml impose newline_style = "Unix", et `cargo fmt --check` refuserait des CRLF.
+* text=auto eol=lf

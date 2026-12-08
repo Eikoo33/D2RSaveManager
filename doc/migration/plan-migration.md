@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; l'étape 0 est terminée, la suivante est l'étape 1. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
+> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; les étapes 0 et 1 sont terminées, la suivante est l'étape 2. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
 
 ## 1. Objectif et principes
 
@@ -43,18 +43,25 @@ Les dépendances vont toujours vers l'intérieur. Le domaine ne connaît ni HTTP
                    ▼                                           ▼
         ┌──────────────────────────┐        ┌──────────────────────────────┐
         │ d2r-core : domaine pur   │        │ d2r-infra : adaptateurs      │
-        │ parseurs .d2s/.d2i,      │        │ sortants (implémentent les   │
-        │ Huffman, données du jeu, │        │ ports) : fichiers, base,     │
-        │ description, recherche,  │        │ cache, git, processus D2R,   │
-        │ place libre, règles      │        │ horloge, réglages            │
-        └──────────────────────────┘        └──────────────────────────────┘
+        │ données du jeu,          │        │ sortants (implémentent les   │
+        │ description, recherche,  │        │ ports) : fichiers, base,     │
+        │ place libre, règles      │        │ cache, git, processus D2R,   │
+        └──────────┬───────────────┘        │ horloge, réglages            │
+                   ▼                        └──────────────────────────────┘
+        ┌──────────────────────────┐
+        │ d2r-save : format des    │
+        │ sauvegardes .d2s / .d2i  │
+        │ (lecture ; écriture      │
+        │ conçue, non implémentée) │
+        └──────────────────────────┘
 ```
 
 ### Découpage en crates (espace de travail Cargo)
 
 | Crate | Rôle | Dépend de | Équivalent Java actuel |
 |---|---|---|---|
-| `d2r-core` | domaine pur, sans entrée-sortie : `BitReader`, Huffman, parseurs `.d2s` / `.d2i`, tables du jeu embarquées (`include_bytes!`), description des objets, index et syntaxe de recherche, facettes, regroupement, place libre, règles des noms (mules, dossiers Windows) | rien (hors bibliothèques pures) | `parser/`, `gamedata/`, `describe/`, une partie de `library/` (`SaveLibrary` : index, recherche) |
+| `d2r-save` | bibliothèque du format des sauvegardes, sans entrée-sortie (elle lit et produira des octets, pas des fichiers) : `BitReader`, Huffman, lecture des `.d2s` v97 à v105 et des `.d2i` (onglet matériaux compris), tables de codage nécessaires à la lecture (largeurs des stats, codes des objets). L'écriture est **conçue mais pas implémentée** (§ 2 bis) | rien (hors bibliothèques pures) | `parser/`, `gamedata/CodecTables` |
+| `d2r-core` | domaine pur, sans entrée-sortie : tables du jeu embarquées (`include_bytes!`), description des objets, index et syntaxe de recherche, facettes, regroupement, place libre, règles des noms (mules, dossiers Windows) | `d2r-save` | `gamedata/`, `describe/`, une partie de `library/` (`SaveLibrary` : index, recherche) |
 | `d2r-app` | cas d'usage et **ports** (traits) : `SaveStore` (lister, lire, déplacer les fichiers), `ScanRepository` (historique en base), `ParseCacheStore`, `GameProcess`, `Clock`, `GitClient`, `SettingsStore`, `BackupTarget` ; DTO de l'API (`serde`) ; erreurs métier typées | `d2r-core` | `library/` (scan, archivage, instantané), `backup/` (logique), `config/AppSettings` (règles), `Models.java` |
 | `d2r-infra` | adaptateurs sortants : système de fichiers (déplacement atomique, fichier temporaire puis renommage), base de données, cache disque, processus `git`, détection de `D2R.exe` (API Windows, sans `tasklist`), horloge système, `settings.json` | `d2r-app` | `ArchiveService` / `SaveFiles` (entrées-sorties), `persistence/`, `GitSync`, `GameProcess`, `ParseCache` |
 | `d2r-http` | adaptateur entrant HTTP (axum) : routes `/api/*`, paramètres, sérialisation, traduction des erreurs en `{ code, message }`, fichiers statiques du front | `d2r-app` | `web/ApiController`, `ApiExceptionHandler` |
@@ -70,7 +77,19 @@ Les dépendances vont toujours vers l'intérieur. Le domaine ne connaît ni HTTP
 - **Les erreurs sont typées** (`thiserror`) dans le domaine et l'application. Seuls les adaptateurs entrants les traduisent, en `{ code, message }` (HTTP) ou en erreur de commande (Tauri).
 - **Les entrées-sorties restent derrière les ports.** Les tests du domaine et des cas d'usage n'utilisent que de faux ports écrits à la main, comme les faux actuels en Java (pas de bibliothèque de simulation).
 - **L'asynchrone (tokio) ne sert qu'aux adaptateurs** : HTTP, planificateurs, processus. Le domaine reste synchrone, donc facile à tester.
+- **Le format des sauvegardes est une bibliothèque à part** (`d2r-save`, décidé le 2026-12-08) : elle ne connaît ni l'application, ni la description des objets, ni le disque. Elle reçoit et rend des octets ; la lecture et l'écriture des fichiers restent dans `d2r-infra` (port `SaveStore`).
 - On corrige au passage ce que le Java mélange. `SaveLibrary` fait à la fois le scan, l'index, la recherche et les libellés : en Rust, c'est un scanner dans `d2r-app`, puis un index et une recherche dans `d2r-core`.
+
+## 2 bis. Écriture des sauvegardes : conçue, pas implémentée
+
+Décidé le 2026-12-08 : `d2r-save` est une bibliothèque de **lecture et d'écriture** des `.d2s` et `.d2i`, mais seule la lecture est écrite pendant la migration. Pour l'écriture, il n'y a que cette conception, sans code (pas de fonction sans test, pas de `todo!()`) : la lecture garde, comme le Java, ce dont l'application a besoin, et le modèle sera complété le jour où l'écriture sera faite (piste « Copie d'objets entre personnages » de la [roadmap](../fonctionnel/roadmap.md)).
+
+Ce que la conception impose dès maintenant :
+- **API symétrique** : à `lire_d2s(&[u8]) -> Result<Personnage, ErreurLecture>` répondra `ecrire_d2s(&Personnage) -> Result<Vec<u8>, ErreurEcriture>`, et de même pour les `.d2i`. La bibliothèque ne touche jamais au disque : l'écriture sûre (fichier temporaire, renommage, copie de secours, refus si le jeu tourne) est le travail de `d2r-infra` et des cas d'usage.
+- **Bits symétriques** : `BitReader` aura un `BitWriter` de même découpage (largeur, ordre des bits), et la table de Huffman servira dans les deux sens. Les tables de codage (`CodecTables`) décrivent déjà les largeurs nécessaires à l'écriture des stats.
+- **Somme de contrôle et tailles** : l'en-tête d'un `.d2s` (taille du fichier, somme de contrôle) et l'en-tête de chaque onglet d'un `.d2i` (taille) seront recalculés à l'écriture ; la lecture ne s'en sert pas pour décider du contenu.
+- **Ce qui manquera au modèle** : tout ce que la lecture saute ou ne garde pas (sections du `.d2s` non interprétées : quêtes, points de passage, compétences, statistiques du personnage ; bits d'objet non décodés ; bourrage) devra être conservé, brut si besoin, pour une relecture identique. Le jour venu, le premier test sera l'aller-retour octet pour octet (`lire` puis `ecrire` redonne le fichier d'origine) sur toutes les sauvegardes de référence, puis les tests de mutation sur l'écrivain.
+- **Types en conséquence** : les types de lecture ne doivent pas rendre l'écriture impossible plus tard (pas de champ calculé à la lecture qui remplacerait la donnée d'origine sans la garder, quand cette donnée est simple à garder).
 
 ## 3. Étapes
 
@@ -101,7 +120,7 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
   - EF-BD-02 (console H2 désactivable) est **abandonnée** pour le Rust (décision de l'utilisateur) : SQLite n'a pas de console, la base s'ouvre avec un outil externe.
 
 ### Étape 1 : squelette et barrières
-- Espace de travail Cargo avec les crates du § 2, vides, et `rust-toolchain.toml` (version épinglée).
+- Espace de travail Cargo avec les crates du § 2 (dont `d2r-save`), vides, et `rust-toolchain.toml` (version épinglée).
 - Barrières équivalentes à l'existant :
 
   | Rôle | Java actuel | Rust |
@@ -114,9 +133,15 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
   Les registres restent des ensembles exacts, et ils démarrent vides.
 - Le job CI Rust s'ajoute aux jobs Java et front, sans les remplacer.
 - Les agents `rust-developer` et `rust-test-runner` sont créés sur le modèle des agents actuels.
+- **Fait le 2026-12-08** :
+  - outils installés sous Windows : rustup, stable 1.100.1 (`rust/rust-toolchain.toml`), nightly-2026-12-01 réservée à la mesure (`rust/rust-toolchain-coverage.toml`), Visual Studio Build Tools 2022 (MSVC 14.44), Git for Windows, cargo-llvm-cov 0.9.4, cargo-mutants 27.1.0, cargo-deny 0.22.3 ;
+  - clone de travail Windows `C:\dev\D2RSaveManager` (décision 6) ; le clone WSL est sur la branche `legacy`, créée depuis `main` et poussée sur GitHub pour garder le Java ;
+  - espace de travail `rust/` (version 0.17.0, edition 2024, `unsafe_code` interdit) : crates vides `d2r-save` (ajoutée le 2026-12-08, § 2 bis), `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http` et binaire `d2r-server`, avec les dépendances du § 2 ;
+  - barrières dans la crate `xtask`, écrite en TDD (`cargo xtask verify`, voir [testing.md](../developpement/testing.md)) : registres `rust/quality/coverage-ledger.txt` et `mutants-survivors.txt` vides, périmètre des mutations `rust/.cargo/mutants.toml`, `rust/deny.toml` ; 63 tests, 100 % des lignes et des branches, 0 mutant manqué ;
+  - job CI `rust` sur `windows-latest` dans `ci.yml`, qui se déclenche aussi aux push sur `migration-langage`.
 
-### Étape 2 : cœur de lecture (`d2r-core`)
-`BitReader`, Huffman, `.d2s` v97 à v105, `.d2i` (dont l'onglet matériaux), tables du jeu et chaînes. On valide sur les golden de lecture brute, puis on lance les tests de mutation sur les parseurs.
+### Étape 2 : bibliothèque de lecture (`d2r-save`), tables du jeu (`d2r-core`)
+`BitReader`, Huffman, `.d2s` v97 à v105, `.d2i` (dont l'onglet matériaux) dans `d2r-save` ; tables du jeu et chaînes dans `d2r-core`. On valide sur les golden de lecture brute, puis on lance les tests de mutation sur les parseurs. L'écriture n'est pas écrite (§ 2 bis).
 
 ### Étape 3 : description des objets (`d2r-core`)
 Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au caractère près** aux golden, en EN et en FR, stats 0 à 519 comprises : on réutilise la méthode du vidage complet de 2026-12-08.
@@ -196,7 +221,7 @@ Recommandation : **A d'abord**, qui est immédiat et ne change rien au front. On
 5. ~~**Linux**~~ : décidé le 2026-12-08, suppression directe, au début de la migration (étape 0).
 6. ~~**Environnement de développement**~~ : décidé le 2026-12-08, **Windows natif** pour le Rust (chaîne `x86_64-pc-windows-msvc`, Visual Studio Build Tools). La détection de `D2R.exe`, les chemins Windows, la zone de notification et WebView2 se testent alors pour de vrai. Conséquences :
    - le dépôt Rust est compilé depuis un dossier Windows (par exemple `C:\dev\D2RSaveManager`) : compiler sur `\\wsl$` est lent et peu fiable ;
-   - Claude Code et ses agents tournent soit sous Windows, soit dans WSL en appelant `cargo.exe` par l'interopérabilité (comme `jlink.exe` aujourd'hui), avec des chemins `wslpath -w`. À trancher au lancement de l'étape 1 ;
+   - Claude Code et ses agents tournent dans WSL et appellent `cargo.exe` par l'interopérabilité (comme `jlink.exe` aujourd'hui), avec des chemins `wslpath -w` (tranché le 2026-12-08, au lancement de l'étape 1). Ils travaillent dans le clone Windows `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager`) ;
    - la CI ajoute un job `windows-latest` pour le Rust ;
    - le Java reste développé comme aujourd'hui, sous WSL, jusqu'à la bascule.
 7. ~~**Service Windows ou lancement à l'ouverture de session**~~ : décidé le 2026-12-08, **lancement à l'ouverture de session**, dès l'étape 8. Le retour à un service reste possible (voir l'étape 8).
@@ -209,7 +234,7 @@ Recommandation : **A d'abord**, qui est immédiat et ne change rien au front. On
 - **Données du jeu** : embarquées dans le binaire (`include_bytes!`) et analysées au premier usage. Leurs licences (`LICENSE-*.txt`) restent livrées.
 - **Performances** : objectifs mesurés à l'étape 7. Démarrage en moins d'une seconde, scan complet et scan en continu au moins aussi rapides que le Java, mémoire réduite, puisqu'il n'y a plus de JVM.
 - **Sécurité** : écoute sur `127.0.0.1` uniquement. Avec Tauri : CSP stricte, capabilities limitées aux commandes de l'application, aucune ressource distante.
-- **Robustesse des écritures** : fichier temporaire puis renommage, et retour arrière pour l'archivage. Ces règles serviront aussi au futur écrivain binaire de la copie d'objets (roadmap). Le port `SaveStore` est pensé dès maintenant pour l'accueillir.
+- **Robustesse des écritures** : fichier temporaire puis renommage, et retour arrière pour l'archivage. Ces règles serviront aussi au futur écrivain binaire de la copie d'objets (roadmap), conçu au § 2 bis dans `d2r-save`. Le port `SaveStore` est pensé dès maintenant pour l'accueillir.
 - **Documentation** : à la bascule, une section « technique » Rust remplace la section Java ([architecture.md](../technique/architecture.md), [development.md](../developpement/development.md), [testing.md](../developpement/testing.md)). La spécification fonctionnelle reste inchangée : c'est le contrat.
 - **Retour arrière** : jusqu'à l'étape 8, la branche `main` (Java) reste livrable. La première version Rust garde le même dossier de données, sans rien supprimer, pour pouvoir réinstaller la version Java si besoin.
 - **Suivi** : une case à cocher par étape, ajoutée dans la [roadmap](../fonctionnel/roadmap.md) une fois le plan validé.

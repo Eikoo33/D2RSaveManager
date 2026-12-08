@@ -18,6 +18,7 @@ Comment on teste, ce qui bloque une modification, et qui fait quoi. Les commande
 | --- | --- | --- |
 | Backend | `cd backend && mvn -B clean verify` | tests unitaires, puis `CoverageLedgerTest` (JaCoCo), `PitSurvivorLedgerTest` (PIT) et `LedgerTest` |
 | Front | `cd frontend && npm run test:coverage && npx vue-tsc --noEmit` | tests Vitest, `scripts/coverage-gate.mjs`, types |
+| Backend Rust (migration) | `cd rust && cargo xtask verify` (sous Windows, voir [development.md](development.md)) | `cargo fmt --check`, `clippy -D warnings`, tests, couverture (`cargo llvm-cov --branch`), mutations (`cargo-mutants`), `cargo deny`, avec les registres `rust/quality/` |
 
 Une étape n'est terminée que si ces commandes passent. Les constructions (`package -DskipTests`, `start.sh`, installeurs) ne lancent pas ces barrières. `mvn verify` prend une vingtaine de secondes, `npm run test:coverage` quelques secondes.
 
@@ -46,6 +47,16 @@ Une étape n'est terminée que si ces commandes passent. Les constructions (`pac
 - `scripts/coverage-gate.mjs` lit `coverage/coverage-summary.json` et applique la même règle d'ensemble exact avec `frontend/coverage-ledger.txt`.
 - Il n'y a pas encore de test de mutation côté front. Ajouter Stryker est une décision à prendre (voir « Décisions »).
 
+### Backend Rust : `cargo xtask verify`
+
+L'outil des barrières est la crate `rust/xtask`, testée comme le reste (100 % des lignes et des branches, mutations). `cargo xtask verify` lance dans l'ordre :
+1. `cargo fmt --all --check`, 2. `cargo clippy --workspace --all-targets -- -D warnings`, 3. `cargo test --workspace` : un échec arrête la vérification ;
+4. **couverture** : `cargo +<nightly> llvm-cov --branch --workspace --json --summary-only`, avec la nightly épinglée de `rust/rust-toolchain-coverage.toml` (décision 2 du plan de migration : la mesure des branches n'existe qu'en nightly ; tout le reste utilise la stable de `rust/rust-toolchain.toml`). Chaque fichier doit avoir 0 ligne et 0 branche manquée, sauf s'il est inscrit dans `rust/quality/coverage-ledger.txt` (clé : chemin relatif à `rust/`, `xtask/src/registre.rs`). Un binaire lancé par un test d'intégration (`env!("CARGO_BIN_EXE_…")`) est mesuré : c'est ainsi que les `main` sont couverts. Un `main` rend un `ExitCode` : `std::process::exit` empêche l'écriture des données de couverture sous Windows ;
+5. **mutations** : `cargo mutants --workspace --output target`, sur le périmètre de `rust/.cargo/mutants.toml` (comme PIT : les parseurs de `d2r-save`, le code de `d2r-infra` qui écrit sur le disque, et `xtask`). Les mutants manqués (`MissedMutant`) et en délai dépassé (`Timeout`) sont comparés à `rust/quality/mutants-survivors.txt` (clé : `<fichier>: <description de cargo-mutants>`, sans ligne ni colonne). Les mutants non viables (qui ne compilent pas) sont ignorés. Le code de sortie de cargo-mutants ne compte pas, seul son rapport `outcomes.json` ;
+6. `cargo deny check` (`rust/deny.toml`) : licences permises (aujourd'hui `MIT` et `Apache-2.0` ; une nouvelle licence est une décision), avis de sécurité RustSec (il faut `git` dans le PATH Windows), sources limitées à crates.io.
+
+Les écarts des étapes 4 et 5 (et un registre absent ou illisible) n'arrêtent pas la suite : on voit tout d'un coup. La sortie se termine par `BARRIÈRES OK` (code 0) ou `<n> écart(s)` (code 1).
+
 ## Les registres
 
 Format commun : une ligne par exception, `clé | justification`. Les lignes vides et `#…` sont ignorées.
@@ -55,6 +66,10 @@ Format commun : une ligne par exception, `clé | justification`. Les lignes vide
 | `backend/src/test/resources/quality/coverage-ledger.txt` | nom de classe JaCoCo (`d2r.savemanager.library.SaveLibrary.Snapshot`) |
 | `backend/src/test/resources/quality/pit-survivors.txt` | `Classe#méthode \| mutateur \| description` |
 | `frontend/coverage-ledger.txt` | chemin depuis `frontend/` (`src/components/ItemGrid.vue`) |
+| `rust/quality/coverage-ledger.txt` | chemin depuis `rust/` (`xtask/src/main.rs`) |
+| `rust/quality/mutants-survivors.txt` | `<fichier>: <description>` (`xtask/src/registre.rs: replace > with >= in comparer`) ; la clé est ce qui précède le **dernier** ` \| `, car une description peut en contenir un |
+
+Les registres Rust démarrent vides (étape 1 de la migration) et n'ont jamais de ligne `DETTE` : `xtask` la refuse.
 
 Les justifications qui commencent par **`DETTE`** forment l'inventaire du 2026-12-07 : le code écrit avant cette stratégie. Elles ne justifient rien, elles comptent ce qu'il reste à faire. Règles :
 
@@ -90,6 +105,7 @@ Les justifications qui commencent par **`DETTE`** forment l'inventaire du 2026-1
 | 2026-12-08 (ordre des erreurs, branche `migration-langage`) | | Correction révélée par les golden de l'API : `ApiExceptionHandler` servait `{ code, message }` par `Map.of`, dont l'ordre d'itération change d'une JVM à l'autre ; corps construit dans une `LinkedHashMap` (toujours `code` puis `message`). `ApiExceptionHandlerTest` vérifie un corps ordonné (`SequencedMap`) dans cet ordre (rouge vérifié : 4 échecs, déterministe) ; normalisation d'ordre retirée d'`ApiGoldenFilesTest`, golden inchangés. PIT : 661 mutants tous détectés, registres vides |
 | 2026-12-08 (contrat OpenAPI, branche `migration-langage`) | | Contrat voulu [`doc/technique/openapi.yaml`](../technique/openapi.yaml) (OpenAPI 3.1, 22 opérations, `additionalProperties: false`, enums des valeurs fermées, deux formats d'erreur). `golden/OpenApiContractTest` (191 tests, sans Spring, exclu de PIT) valide chaque golden de l'API (requête, code HTTP, Content-Type, corps ; marqueurs remplacés par une valeur typée) et exige que chaque opération soit exercée, sauf la liste exacte `NOT_EXERCISED` (`POST /api/rescan`, `POST /api/backup/run`) ; mots-clés de schéma inconnus refusés. Rouge vérifié (contrat vide : 189 échecs). Bibliothèque `com.networknt:json-schema-validator` 3.0.9 en scope `test` (Jackson 3, absente du jar). 865 tests, PIT : 661 mutants tous détectés, registres vides |
 | 2026-12-08 (fin de l'étape 0, branche `migration-langage`) | | `ApiGoldenFilesTest` : deux requêtes de plus, 96 par langue (192 fichiers dans `golden/api/`, 193 tests) : `error-backup-run-without-dir` (`POST /api/backup/run` sans dossier des copies, `400 BAD_REQUEST`, sans effet de bord) et `rescan` (`POST /api/rescan`, en dernière requête, `Status` avec le déclencheur `MANUAL`). Rouge vérifié (golden manquants), golden produits par `-Dgolden.update=true`, aucun golden existant modifié. `OpenApiContractTest` (194 tests) : chaque opération du contrat est exercée, liste `NOT_EXERCISED` et test `notExercisedListIsExact` supprimés (rouge vérifié : liste devenue fausse). `mvn -B clean verify` : 872 tests, PIT 661 mutants tous tués, registres conformes. |
+| 2026-12-08 (étape 1 de la migration, branche `migration-langage`) | inchangé | Java inchangé. **Backend Rust** : espace de travail Cargo `rust/` (crates vides `d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, binaire `d2r-server`) et barrières `cargo xtask verify` (63 tests : 61 dans `xtask` — `registre` 12, `couverture` 9, `mutations` 10, `verification` 22, `commande` 4, `principal` 4 —, `xtask/tests/usage.rs` et `d2r-server/tests/demarrage.rs`). Couverture : 100 % des lignes et des branches, `rust/quality/coverage-ledger.txt` vide ; mutations : 65 mutants, 61 pris, 4 non viables, 0 manqué, `rust/quality/mutants-survivors.txt` vide ; `cargo deny` sans écart. Les mutants équivalents ont disparu en simplifiant le code (`match solde.cmp(&0)` dans `registre::comparer`) ; deux gardes de `mutations::ecarts` tuées par des cas de format inattendu |
 
 ### Ordre de résorption proposé
 
@@ -140,6 +156,8 @@ La session principale de Claude Code est l'**orchestrateur**. Elle n'écrit pas 
 | `frontend-developer` | Opus | idem pour le front |
 | `backend-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | lance les tests du backend et rend compte ; ne modifie aucun fichier |
 | `frontend-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | lance les tests du front et rend compte ; ne modifie aucun fichier |
+| `rust-developer` | Opus | un incrément du backend Rust (migration), dans le clone Windows `C:\dev\D2RSaveManager`, par `cargo.exe` |
+| `rust-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | lance les tests et `cargo xtask verify` du backend Rust et rend compte ; ne modifie aucun fichier |
 
 Le projet n'a pas d'application mobile, donc pas d'agent mobile.
 
@@ -147,7 +165,7 @@ Pour chaque incrément :
 1. l'orchestrateur décrit au développeur le comportement attendu ;
 2. le développeur écrit le test, et le runner confirme **ROUGE** (échec sur une assertion) ;
 3. le développeur écrit le code minimal, et le runner confirme **VERT** ;
-4. le développeur refactorise, et le runner confirme **BARRIÈRES OK** (`mvn verify` ou `npm run test:coverage` et `vue-tsc`) ;
+4. le développeur refactorise, et le runner confirme **BARRIÈRES OK** (`mvn verify`, `npm run test:coverage` et `vue-tsc`, ou `cargo xtask verify`) ;
 5. l'incrément suivant ne commence qu'à ce moment-là.
 
 Le développeur peut lancer les tests lui-même pour itérer vite, mais seul le rapport du runner fait foi. La documentation est mise à jour par l'orchestrateur à la fin de la tâche, comme l'exige CLAUDE.md.
@@ -159,6 +177,7 @@ Décisions prises (2026-12-07) :
 - PIT porte sur le code qui écrit sur le disque et sur les parseurs. Les mutants des parseurs sont tués par des tests sur des copies de vraies sauvegardes, pas inscrits en `DETTE` ;
 - les tests sur vraies sauvegardes sont exclus des barrières ;
 - (2026-12-08) un seul test de démarrage Spring, `D2rSaveManagerApplicationTest`, isolé dans un `@TempDir` et exclu de PIT ;
+- (2026-12-08, migration) Rust : mêmes barrières qu'en Java (100 % des lignes et des branches, mutations sur les parseurs et le code qui écrit sur le disque, registres exacts et vides au départ), plus `clippy -D warnings`, `rustfmt` et `cargo deny` ; l'outil des barrières (`xtask`) est lui-même dans le périmètre des mutations ;
 - (2026-12-08, migration) un second test Spring, `golden/ApiGoldenFilesTest`, pour figer les réponses HTTP réelles (golden de l'API), lui aussi isolé et exclu de PIT.
 
 Décisions ouvertes, à demander à l'utilisateur le moment venu :

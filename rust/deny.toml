@@ -1,0 +1,19 @@
+# Barrière 6 de `cargo xtask verify` : licences, avis de sécurité, doublons et sources des
+# dépendances (cargo-deny). Une nouvelle licence est une décision de l'utilisateur.
+
+[advisories]
+
+[licenses]
+# Exactement les licences rencontrées dans le graphe des dépendances.
+allow = ["Apache-2.0", "MIT"]
+# Les crates de l'espace de travail ne sont pas publiées et n'ont pas de licence.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

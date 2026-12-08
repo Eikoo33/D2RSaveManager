@@ -33,3 +33,7 @@ frontend/*.tsbuildinfo
 installer/.cache/
 installer/build/
 installer/dist/
+
+# Rust
+rust/target/
+rust/mutants.out*/

@@ -28,9 +28,33 @@ cd frontend && npm run test:coverage            # + couverture et barrière (cov
 
 Rapports : `backend/target/site/jacoco/index.html`, `backend/target/pit-reports/index.html`, `frontend/coverage/index.html`.
 
+## Backend Rust (migration, branche `migration-langage`)
+
+Le Rust se compile sous **Windows natif** (cible `x86_64-pc-windows-msvc`, décision 6 du [plan de migration](../migration/plan-migration.md)), depuis le clone Windows du dépôt `C:\dev\D2RSaveManager`. C'est le seul clone de travail de la migration ; le clone WSL `~/workspace/D2RSaveManager` est sur la branche `legacy` (le Java de `main`, gardé pour s'en resservir). Claude Code tourne dans WSL et lance `cargo.exe` par l'interopérabilité, en travaillant sur `/mnt/c/dev/D2RSaveManager`.
+
+Outils installés sous Windows : rustup (chaîne stable épinglée dans `rust/rust-toolchain.toml`, nightly de mesure dans `rust/rust-toolchain-coverage.toml`), Visual Studio Build Tools 2022 (C++), Git for Windows, et `cargo install --locked cargo-llvm-cov cargo-mutants cargo-deny`.
+
+```bash
+export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
+cd /mnt/c/dev/D2RSaveManager/rust
+cargo.exe test --workspace            # tests
+cargo.exe test -p xtask registre      # une crate, un filtre
+cargo.exe xtask verify                # toutes les barrières, ~1 min 30 : ce qui fait foi (voir testing.md)
+```
+
+Pièges :
+- une variable d'environnement de WSL n'arrive à un programme Windows que si elle est listée dans `WSLENV` ; un chemin en argument se convertit avec `wslpath -w` ;
+- un programme installé sous Windows après le démarrage de WSL (Git for Windows, par exemple) n'est pas dans le PATH que WSL transmet à `cargo.exe` avant un redémarrage de WSL. D'ici là, on lui passe un PATH fait des seuls dossiers Windows :
+  ```bash
+  WINPATH=$(echo "$PATH" | tr ':' '\n' | grep '^/mnt/c/' | paste -sd:)
+  env PATH="/mnt/c/Users/Alexandre/.cargo/bin:/mnt/c/Program Files/Git/cmd:$WINPATH" WSLENV="PATH/l:$WSLENV" cargo.exe xtask verify
+  ```
+  `cargo deny` a besoin de `git` pour télécharger la base des avis de sécurité ;
+- les fichiers de `rust/` sont en fins de ligne `\n` (`rustfmt.toml`, `rust/.gitattributes`).
+
 ## CI et release (GitHub Actions)
 
-- `.github/workflows/ci.yml` : à chaque push sur `main` et à chaque pull request, deux jobs Ubuntu. Le backend lance `mvn -B clean verify` (Temurin 27) ; en cas d'échec, les rapports surefire, JaCoCo et PIT sont joints au run (`backend-reports`). Le front lance `npm ci`, `npm run test:coverage` puis `npm run build` (Node 22).
+- `.github/workflows/ci.yml` : à chaque push sur `main` ou `migration-langage` et à chaque pull request, deux jobs Ubuntu et un job Windows. Le backend lance `mvn -B clean verify` (Temurin 27) ; en cas d'échec, les rapports surefire, JaCoCo et PIT sont joints au run (`backend-reports`). Le front lance `npm ci`, `npm run test:coverage` puis `npm run build` (Node 22). Le job Rust (`windows-latest`) installe les deux chaînes lues dans `rust/rust-toolchain.toml` et `rust/rust-toolchain-coverage.toml`, puis cargo-llvm-cov, cargo-mutants et cargo-deny aux versions locales (`taiki-e/install-action`), et lance `cargo xtask verify` ; en cas d'échec, `rust/target/mutants.out/` est joint au run (`rust-mutants`).
 - `.github/workflows/release.yml` : au push d'un tag de version (`0.15`, ou `0.15.1`), ou à la main (*Run workflow*, avec un tag existant) :
   1. vérifie que le tag correspond à la version de `backend/pom.xml` (tag `X.Y` pour `X.Y.0`), sinon échec ;
   2. relance la CI complète (`ci.yml` appelé en `workflow_call`) ;

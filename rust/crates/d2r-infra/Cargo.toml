@@ -1,0 +1,12 @@
+[package]
+name = "d2r-infra"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+d2r-app = { path = "../d2r-app" }

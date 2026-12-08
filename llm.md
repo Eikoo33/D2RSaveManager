@@ -31,8 +31,8 @@ Comment l'application est construite.
 
 Construire, lancer et tester.
 
-- [Développement](doc/developpement/development.md) : construire, lancer, tester sans toucher aux vraies sauvegardes.
-- [Stratégie de test](doc/developpement/testing.md) : TDD, barrières de couverture (JaCoCo, Vitest) et de mutations (PIT, dont les parseurs), registres de dette, agents orchestrés (développeurs Opus, runners Haiku 5.5).
+- [Développement](doc/developpement/development.md) : construire, lancer, tester sans toucher aux vraies sauvegardes ; Rust sous Windows par `cargo.exe` depuis WSL.
+- [Stratégie de test](doc/developpement/testing.md) : TDD, barrières de couverture (JaCoCo, Vitest, `cargo llvm-cov`) et de mutations (PIT, dont les parseurs ; `cargo-mutants`), `cargo xtask verify`, registres de dette, agents orchestrés (développeurs Opus, runners Haiku 5.5).
 
 ### Installation ([doc/installation/](doc/installation/))
 
@@ -44,7 +44,7 @@ Livraison Windows (la livraison Linux a été supprimée, voir le plan de migrat
 
 Évolution de la plateforme.
 
-- [Plan de migration](doc/migration/plan-migration.md) : backend Rust (architecture hexagonale : domaine, cas d'usage et ports, adaptateurs entrants HTTP / Tauri et sortants fichiers / base / git), étapes 0 à 9 avec golden et tests de contrat, front inchangé puis client lourd Tauri, données, décisions ouvertes.
+- [Plan de migration](doc/migration/plan-migration.md) : backend Rust (architecture hexagonale : domaine, cas d'usage et ports, adaptateurs entrants HTTP / Tauri et sortants fichiers / base / git ; bibliothèque `d2r-save` des sauvegardes, écriture conçue), étapes 0 à 9 avec golden et tests de contrat (0 et 1 faites), front inchangé puis client lourd Tauri, données, décisions.
 - [Correspondance exigences → tests](doc/migration/correspondance-exigences-tests.md) : pour chaque exigence `EF-` / `RG-` / `ENF-` de la spécification, les tests Java et front qui la vérifient, les golden qui la figent et l'étape Rust où elle sera transposée ; exigences sans test et synthèse.
 
 ## Autres documents

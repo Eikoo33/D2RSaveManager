@@ -1,0 +1,7 @@
+# Registre de couverture du Rust (barrière 4 de `cargo xtask verify`).
+# Ensemble exact des fichiers dont des lignes ou des branches ne sont pas couvertes
+# (`cargo llvm-cov --branch`, chaîne de rust-toolchain-coverage.toml).
+# Format : `clé | justification`, la clé étant le chemin du fichier relatif à rust/
+# (séparateurs '/'), la justification ce qui suit le dernier ` | `.
+# Aucune ligne DETTE. Une ligne ajoutée demande une justification et l'accord de l'utilisateur ;
+# une ligne périmée doit être retirée (la barrière l'exige).

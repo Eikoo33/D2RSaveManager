@@ -1,0 +1,7 @@
+# Chaîne réservée à la mesure de couverture (`cargo llvm-cov --branch`, qui exige une nightly) :
+# décision 2 du § 7 du plan de migration (doc/migration/plan-migration.md).
+# Elle est épinglée et ne change que par un commit volontaire.
+[toolchain]
+channel = "nightly-2026-12-01"
+components = ["llvm-tools-preview"]
+profile = "minimal"

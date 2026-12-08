@@ -1,0 +1,9 @@
+# Périmètre des tests de mutation (cargo-mutants), comme PIT côté Java : les parseurs du
+# format des sauvegardes, le code qui écrit sur le disque, et l'outil des barrières.
+examine_globs = [
+    "crates/d2r-save/src/**/*.rs",
+    "crates/d2r-infra/src/**/*.rs",
+    "xtask/src/**/*.rs",
+]
+# Le point d'entrée n'a qu'une expression, couverte par le test d'intégration du binaire.
+exclude_globs = ["xtask/src/main.rs"]

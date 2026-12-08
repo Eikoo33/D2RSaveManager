@@ -1,12 +1,14 @@
 # Intégration continue : compile et vérifie le backend et le front à chaque push sur main et à chaque pull request.
 # Les barrières sont celles de doc/developpement/testing.md : `mvn -B clean verify` (tests, JaCoCo, PIT, registres quality/)
 # et `npm run test:coverage` (Vitest + registre coverage-ledger.txt), puis `npm run build` (vue-tsc + Vite).
+# Migration (branche migration-langage) : le backend Rust passe `cargo xtask verify` sous Windows (format, clippy,
+# tests, couverture des lignes et des branches, mutations, cargo deny ; voir doc/developpement/testing.md).
 # Aussi appelé par release.yml avant de construire les installeurs.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, migration-langage]
   pull_request:
   workflow_call:
 
@@ -84,3 +86,45 @@ jobs:
       - name: npm run build
         working-directory: frontend
         run: npm run build
+
+  rust:
+    name: Backend Rust (cargo xtask verify, Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Récupération du code (dépôt git en SHA-256, que actions/checkout ne sait pas lire)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
+      - name: Chaînes Rust (stable de rust-toolchain.toml, nightly de rust-toolchain-coverage.toml)
+        shell: bash
+        working-directory: rust
+        run: |
+          stable=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          nightly=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain-coverage.toml)
+          rustup toolchain install "$stable" --profile minimal -c clippy,rustfmt,llvm-tools-preview
+          rustup toolchain install "$nightly" --profile minimal -c llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Outils des barrières (mêmes versions qu'en local)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.9.4,cargo-mutants@27.1.0,cargo-deny@0.22.3
+      - name: cargo xtask verify
+        working-directory: rust
+        run: cargo xtask verify
+      - name: Rapport des mutations en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-mutants
+          path: rust/target/mutants.out/
+          if-no-files-found: ignore
