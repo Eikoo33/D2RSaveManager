@@ -41,3 +41,23 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 - [ ] Étendre les mutations PIT à `persistence/`, `SaveLibrary` et `ItemDescriber` une fois couverts ; ajouter Stryker (mutations) au front.
 - [ ] Test de démarrage Spring (beans, Hibernate) pour détecter les ruptures lors des montées de version de Java / Spring / Hibernate (écart à la règle « pas de Spring dans les tests » : à décider).
 - [ ] Tester `start.cmd` sous Windows natif (jamais testé d'après le README).
+
+## Plateforme (à étudier)
+
+- [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/linux-podman.md`. C'est une décision lourde, à prendre après une étude ; rien n'est engagé.
+  - **Pistes de langage** :
+    - **Rust + Tauri** : un seul exécutable léger, sans Java embarqué. Le front Vue actuel est réutilisable dans une fenêtre native (WebView2), et l'icône de la zone de notification est intégrée ;
+    - **C# / .NET** (WPF ou WinUI 3) : le plus intégré à Windows (icône de la zone de notification, service, registre, installeur), mais l'interface Vue serait à refaire, ou gardée dans une WebView2.
+  - **Client lourd et zone de notification**, interface à concevoir :
+    - une fenêtre native à la place du navigateur ;
+    - une icône dans la zone de notification avec un menu : ouvrir l'application, copier maintenant, rescanner, état (jeu lancé, dernière copie), quitter ;
+    - des notifications Windows (copie faite ou en échec, jeu détecté) ;
+    - un lancement au démarrage de session à la place du service Windows (le compte de l'utilisateur a ses clés SSH et son dossier « Saved Games », ce qui évite les limites du compte système) ;
+    - une seule instance active.
+  - **À évaluer avant de décider** :
+    - le coût de réécriture : parseurs `.d2s` / `.d2i` et Huffman, description des objets, données du jeu, base, copie et git ;
+    - la reprise des tests et des barrières : couverture à 100 % et mutations (par exemple `cargo-mutants` pour Rust, Stryker.NET pour C#) ;
+    - la migration des réglages (`settings.json`), de la base H2 et du cache ;
+    - le devenir de l'API REST, gardée ou remplacée par des appels internes ;
+    - la signature de l'exécutable ;
+    - la fin de l'usage sous WSL / Linux.
