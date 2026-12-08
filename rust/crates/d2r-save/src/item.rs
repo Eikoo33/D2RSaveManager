@@ -194,6 +194,25 @@ impl Item {
     }
 }
 
+/// Marker of an item list, `JM`.
+pub const ITEM_LIST_MARKER: u16 = 0x4D4A;
+
+/// Reads an item list: the `JM` marker, the number of items on 16 bits, then each item.
+pub fn read_item_list(
+    reader: &mut BitReader<'_>,
+    version: u32,
+    tables: &CodecTables,
+) -> Result<Vec<Item>, ReadError> {
+    let marker = reader.read_u16()?;
+    if marker != ITEM_LIST_MARKER {
+        return Err(ReadError::ItemListExpected { found: marker });
+    }
+    let count = reader.read_u16()?;
+    (0..count)
+        .map(|_| read_item(reader, version, tables))
+        .collect()
+}
+
 /// Reads an item of a save of version 97 to 105, then aligns to the next byte.
 /// An error after the flags is wrapped in [`ReadError::UnreadableItem`].
 pub fn read_item(
@@ -573,11 +592,11 @@ fn read_stack_size(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::{
         FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
         FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item, ItemStat,
-        read_item,
+        read_item, read_item_list,
     };
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
@@ -600,8 +619,17 @@ mod tests {
             .write((page + 1) as u64, 3)
     }
 
+    /// Item list: `JM`, count, then the items.
+    pub(crate) fn list(items: &[Vec<u8>]) -> Vec<u8> {
+        let header = BitWriter::default()
+            .write(0x4D4A, 16)
+            .write(items.len() as u64, 16)
+            .bytes;
+        [header, items.concat()].concat()
+    }
+
     /// Compact Ral rune (r08), in column x, in the version's format.
-    fn rune(version: u32, x: u64) -> Vec<u8> {
+    pub(crate) fn rune(version: u32, x: u64) -> Vec<u8> {
         let writer = stored(COMPACT, 0, x, 0, 0).write_code("r08 ").write(0, 1);
         match version {
             ..=99 => writer,
@@ -612,7 +640,7 @@ mod tests {
     }
 
     /// The expected rune: every field, with the Java default values.
-    fn expected_rune(x: i32) -> Item {
+    pub(crate) fn expected_rune(x: i32) -> Item {
         Item {
             flags: COMPACT,
             code: "r08".to_owned(),
@@ -1676,5 +1704,34 @@ mod tests {
             .bytes;
         let items = read_all(99, &[amulet, rune(99, 3)]);
         assert_eq!(items[1], expected_rune(3));
+    }
+
+    #[test]
+    fn reads_an_item_list_after_its_marker_and_count() {
+        let bytes = [
+            BitWriter::default().write(0x4D4A, 16).write(2, 16).bytes,
+            rune(105, 1),
+            rune(105, 2),
+        ]
+        .concat();
+        let mut reader = BitReader::new(&bytes);
+        assert_eq!(
+            read_item_list(&mut reader, 105, CodecTables::for_version(105)),
+            Ok(vec![expected_rune(1), expected_rune(2)])
+        );
+        assert_eq!(reader.bits_remaining(), 0);
+    }
+
+    #[test]
+    fn refuses_an_item_list_without_its_marker() {
+        let bytes = BitWriter::default().write(0x4E4A, 16).write(0, 16).bytes;
+        assert_eq!(
+            read_item_list(
+                &mut BitReader::new(&bytes),
+                105,
+                CodecTables::for_version(105)
+            ),
+            Err(ReadError::ItemListExpected { found: 0x4E4A })
+        );
     }
 }

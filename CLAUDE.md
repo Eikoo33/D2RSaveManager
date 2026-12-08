@@ -136,8 +136,9 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
   - si `cargo deny` ne trouve toujours pas `git` avec ce PATH, lance `cargo.exe xtask verify` par `cmd.exe /c` avec un `set PATH=` Windows seul (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`) ;
   - cargo-mutants hors de `xtask verify` : jamais `--in-place`, et `--output` vers un dossier temporaire Windows hors du dépôt (`%TEMP%`, par ex. `C:\Users\Alexandre\AppData\Local\Temp\…`) : un dossier de WSL (`\\wsl.localhost\…`) bloque cargo-mutants sur son `lock.json` ;
   - un `main` Rust rend un `ExitCode` (`std::process::exit` perd les données de couverture sous Windows) ;
-  - fins de ligne `\n` dans `rust/` (`rustfmt.toml`, `rust/.gitattributes`), sauf les données du jeu (`crates/*/donnees/**`, `-text`) ;
+  - fins de ligne `\n` dans `rust/` (`rustfmt.toml`, `rust/.gitattributes`), sauf les données du jeu (`crates/*/donnees/**`) et les fichiers de test (`testdata/**`), en `-text` ;
   - données du jeu **copiées** dans `rust/crates/d2r-save/donnees/` et `rust/crates/d2r-core/donnees/` (octet pour octet, voir l'étape 2 du plan de migration) : jusqu'à la bascule, une modification de `backend/src/main/resources/gamedata/` se reporte dans ces copies (vérifie avec `cmp`) ;
+  - cargo-mutants teste dans une copie de `rust/` seul : un test Rust ne lit jamais un fichier hors de `rust/`. Les sauvegardes de référence sont donc **copiées** dans `rust/testdata/saves/` (et les golden de lecture le seront dans `rust/testdata/golden/parse/`, à l'incrément 9 de l'étape 2) : jusqu'à la bascule, une modification de `backend/src/test/resources/saves/` ou de `golden/` se reporte dans ces copies (vérifie avec `cmp`) ;
   - dépendances : pas de crate à macro procédurale (`thiserror`, `serde` `derive`) : elles tirent `unicode-ident`, sous licence `Unicode-3.0`, refusée par `cargo deny`. Erreurs typées écrites à la main.
 - **Scripts shell** :
   - n'écris jamais un script contenant un heredoc dans un heredoc de même délimiteur : le premier `EOF` ferme le heredoc externe et bash exécute la suite ; passe par un fichier écrit avec Write ;

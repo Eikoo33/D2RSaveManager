@@ -36,4 +36,43 @@ pub enum ReadError {
         /// Original error.
         cause: Box<ReadError>,
     },
+    /// Item list without its `JM` marker (0x4D4A).
+    ItemListExpected {
+        /// The 16 bits read instead of the marker.
+        found: u16,
+    },
+    /// File without the save signature (0xAA55AA55).
+    InvalidSignature {
+        /// The 32 bits read instead of the signature.
+        found: u32,
+    },
+    /// Save format version not supported (before 97).
+    UnsupportedVersion {
+        /// Version read.
+        version: u32,
+    },
+    /// Section of a character file not found: its marker is not where expected.
+    MissingSection {
+        /// The section.
+        section: Section,
+    },
+}
+
+/// Section of a character file (`.d2s`), found by its marker.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Section {
+    /// Quests (`Woo!`).
+    Quests,
+    /// Waypoints (`WS`).
+    Waypoints,
+    /// NPCs (0x7701).
+    Npcs,
+    /// Stats (`gf`).
+    Stats,
+    /// Skills (`if`).
+    Skills,
+    /// Corpses (`JM`).
+    Corpses,
+    /// Mercenary (`jf`), in the expansion only.
+    Mercenary,
 }

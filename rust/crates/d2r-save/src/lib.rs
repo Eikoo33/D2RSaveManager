@@ -6,8 +6,10 @@
 pub mod bit_reader;
 #[cfg(test)]
 mod bit_writer;
+pub mod character;
 pub mod codec_tables;
 pub mod error;
 pub mod huffman;
 pub mod item;
+pub mod stash;
 pub mod txt_table;

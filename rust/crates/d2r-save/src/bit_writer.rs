@@ -88,6 +88,20 @@ impl BitWriter {
             .fold(self, |writer, byte| writer.write(u64::from(byte), 7))
     }
 
+    /// Writes bytes as they are.
+    pub fn write_bytes(self, bytes: &[u8]) -> BitWriter {
+        bytes
+            .iter()
+            .fold(self, |writer, &byte| writer.write(u64::from(byte), 8))
+    }
+
+    /// Writes a UTF-8 string in a field of `size` bytes, padded with nulls.
+    pub fn write_fixed_string(self, text: &str, size: usize) -> BitWriter {
+        let mut field = text.as_bytes().to_vec();
+        field.resize(size, 0);
+        self.write_bytes(&field)
+    }
+
     fn bit(mut self, bit: u64) -> BitWriter {
         if self.used == 0 {
             self.bytes.push(0);

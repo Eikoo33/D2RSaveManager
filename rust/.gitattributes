@@ -4,3 +4,6 @@
 # Game data (crates/*/donnees/): byte-for-byte copies of the game files, embedded with
 # include_str!; some have CRLF line endings, which git must not convert.
 crates/*/donnees/** -text
+# Reference saves (testdata/saves/): byte-for-byte copies of backend/src/test/resources/saves/,
+# binary files that git must not convert.
+testdata/** -text

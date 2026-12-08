@@ -1,0 +1,832 @@
+//! Reading of the character files (`.d2s`, versions 97 to 105).
+
+use crate::bit_reader::BitReader;
+use crate::codec_tables::CodecTables;
+use crate::error::{ReadError, Section};
+use crate::item::{ITEM_LIST_MARKER, Item, read_item, read_item_list};
+
+/// Signature at the start of a save (and of each tab of a shared stash).
+pub(crate) const SIGNATURE: u32 = 0xAA55_AA55;
+
+/// First supported save format version.
+const FIRST_VERSION: u32 = 97;
+
+/// Character flag: hardcore.
+const FLAG_HARDCORE: u32 = 0x04;
+/// Character flag: the character has died.
+const FLAG_DIED: u32 = 0x08;
+/// Character flag: Lord of Destruction (before version 104).
+const FLAG_EXPANSION: u32 = 0x20;
+/// Character flag: ladder.
+const FLAG_LADDER: u32 = 0x40;
+
+/// Marker of the quests section, `Woo!`.
+const QUESTS_MARKER: u32 = 0x216F_6F57;
+/// Marker of the waypoints section, `WS`.
+const WAYPOINTS_MARKER: u32 = 0x5357;
+/// Marker of the NPCs section.
+const NPCS_MARKER: u32 = 0x7701;
+/// Marker of the stats section, `gf`.
+const STATS_MARKER: u32 = 0x6667;
+/// Marker of the skills section, `if`.
+const SKILLS_MARKER: u32 = 0x6669;
+/// Marker of the mercenary section, `jf`.
+const MERCENARY_MARKER: u32 = 0x666A;
+/// Marker of the golem section, `kf`.
+const GOLEM_MARKER: u32 = 0x666B;
+
+/// Stat of the gold carried.
+const STAT_GOLD: u32 = 14;
+/// Stat of the gold in the personal stash.
+const STAT_STASH_GOLD: u32 = 15;
+
+/// Character read from a `.d2s` file.
+#[derive(Debug, Default, PartialEq)]
+pub struct Character {
+    /// Save format version.
+    pub version: u32,
+    /// Character name.
+    pub name: String,
+    /// Class identifier.
+    pub class_id: u8,
+    /// Character level.
+    pub level: u8,
+    /// Hardcore character.
+    pub hardcore: bool,
+    /// The character has died.
+    pub dead: bool,
+    /// Lord of Destruction (or later) character.
+    pub expansion: bool,
+    /// Ladder character.
+    pub ladder: bool,
+    /// 1 classic, 2 Lord of Destruction, 3 Reign of the Warlock.
+    pub game_version: u8,
+    /// Date of the last save, in seconds since 1970.
+    pub last_save_time: u32,
+    /// Gold carried.
+    pub gold: u32,
+    /// Gold in the personal stash.
+    pub stash_gold: u32,
+    /// The character has a mercenary (seed, name or experience not zero).
+    pub has_mercenary: bool,
+    /// Items of the character.
+    pub items: Vec<Item>,
+    /// Items of the corpses.
+    pub corpse_items: Vec<Item>,
+    /// Items of the mercenary.
+    pub merc_items: Vec<Item>,
+    /// Item of the golem.
+    pub golem_items: Vec<Item>,
+    /// Error that stopped the reading of the items; the items read before it are kept.
+    pub item_error: Option<ReadError>,
+}
+
+/// Reads a `.d2s` file, with the codec tables of its version.
+pub fn read_d2s(bytes: &[u8]) -> Result<Character, ReadError> {
+    let mut reader = BitReader::new(bytes);
+    let signature = reader.read_u32()?;
+    if signature != SIGNATURE {
+        return Err(ReadError::InvalidSignature { found: signature });
+    }
+    let version = reader.read_u32()?;
+    if version < FIRST_VERSION {
+        return Err(ReadError::UnsupportedVersion { version });
+    }
+    let tables = CodecTables::for_version(version);
+    // size, checksum
+    reader.read_u32()?;
+    reader.read_u32()?;
+    let mut character = Character {
+        version,
+        ..Character::default()
+    };
+    let skill_count = read_character_section(&mut reader, &mut character, version)?;
+    skip_quests_waypoints_npcs(&mut reader)?;
+    read_stats(&mut reader, &mut character, tables)?;
+    expect_marker(&mut reader, 16, SKILLS_MARKER, Section::Skills)?;
+    reader.skip_bytes(skill_count);
+    character.item_error = read_items(&mut reader, &mut character, version, tables).err();
+    Ok(character)
+}
+
+/// Item lists of the character, of the corpses, of the mercenary and of the golem; the
+/// lists read before an error are kept.
+fn read_items(
+    reader: &mut BitReader<'_>,
+    character: &mut Character,
+    version: u32,
+    tables: &CodecTables,
+) -> Result<(), ReadError> {
+    character.items = read_item_list(reader, version, tables)?;
+    expect_marker(reader, 16, u32::from(ITEM_LIST_MARKER), Section::Corpses)?;
+    let corpse_count = reader.read_u16()?;
+    for _ in 0..corpse_count {
+        reader.skip_bytes(12);
+        character
+            .corpse_items
+            .extend(read_item_list(reader, version, tables)?);
+    }
+    if character.expansion {
+        expect_marker(reader, 16, MERCENARY_MARKER, Section::Mercenary)?;
+        if character.has_mercenary {
+            character.merc_items = read_item_list(reader, version, tables)?;
+        }
+        // the flag is only read after the marker
+        if u32::from(reader.read_u16()?) == GOLEM_MARKER && reader.read_u8()? != 0 {
+            character
+                .golem_items
+                .push(read_item(reader, version, tables)?);
+        }
+    }
+    Ok(())
+}
+
+/// Reads the marker of the section, of `bits` bits; another value means the section is
+/// missing.
+fn expect_marker(
+    reader: &mut BitReader<'_>,
+    bits: u32,
+    marker: u32,
+    section: Section,
+) -> Result<(), ReadError> {
+    if reader.read_bits(bits)? == marker {
+        Ok(())
+    } else {
+        Err(ReadError::MissingSection { section })
+    }
+}
+
+/// Character section; returns the number of skill bytes.
+fn read_character_section(
+    reader: &mut BitReader<'_>,
+    character: &mut Character,
+    version: u32,
+) -> Result<usize, ReadError> {
+    // active weapon
+    reader.read_u32()?;
+    let legacy_name = if version < 104 {
+        reader.read_fixed_string(16)?
+    } else {
+        String::new()
+    };
+    let flags = reader.read_u32()?;
+    character.class_id = reader.read_u8()?;
+    // stat count
+    reader.read_u8()?;
+    let skill_count = reader.read_u8()?;
+    character.level = reader.read_u8()?;
+    // creation
+    reader.read_u32()?;
+    character.last_save_time = reader.read_u32()?;
+    // play time
+    reader.read_u32()?;
+    // hotkeys and active skills, appearance, town per difficulty, map seed
+    reader.skip_bytes(16 * 4 + 4 * 4 + 16 + 16 + 3 + 4);
+    // mercenary: dead flag, seed, name, type, experience
+    reader.read_u32()?;
+    let merc_seed = reader.read_u32()?;
+    let merc_name = reader.read_u16()?;
+    reader.read_u16()?;
+    let merc_xp = reader.read_u32()?;
+    character.has_mercenary = merc_seed != 0 || merc_name != 0 || merc_xp != 0;
+    // preview (character selection)
+    let preview_name = if version >= 104 {
+        reader.skip_bytes(6 * 8 + 6 * 4);
+        reader.read_u8()?;
+        character.game_version = reader.read_u8()?;
+        reader.read_u16()?;
+        reader.skip_bytes(4 * 12);
+        reader.read_fixed_string(96)?
+    } else {
+        reader.skip_bytes(16);
+        reader.read_u8()?;
+        character.game_version = reader.read_u8()?;
+        reader.read_u16()?;
+        reader.skip_bytes(8 + 4 * 12);
+        reader.read_fixed_string(60)?
+    };
+    reader.read_u64()?;
+    character.name = if version > 97 {
+        preview_name
+    } else {
+        legacy_name
+    };
+    character.hardcore = flags & FLAG_HARDCORE != 0;
+    character.dead = flags & FLAG_DIED != 0;
+    character.ladder = flags & FLAG_LADDER != 0;
+    if version >= 104 {
+        character.expansion = character.game_version > 1;
+    } else {
+        character.expansion = flags & FLAG_EXPANSION != 0;
+        if !(1..=3).contains(&character.game_version) {
+            character.game_version = if character.expansion { 2 } else { 1 };
+        }
+    }
+    Ok(usize::from(skill_count))
+}
+
+/// Skips the quests, waypoints and NPCs sections, after checking their markers.
+fn skip_quests_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadError> {
+    expect_marker(reader, 32, QUESTS_MARKER, Section::Quests)?;
+    reader.skip_bytes(298 - 4);
+    expect_marker(reader, 16, WAYPOINTS_MARKER, Section::Waypoints)?;
+    reader.skip_bytes(80 - 2);
+    expect_marker(reader, 16, NPCS_MARKER, Section::Npcs)?;
+    reader.skip_bytes(52 - 2);
+    Ok(())
+}
+
+/// Stats (`gf`): 9-bit identifier up to 0x1FF, then the value on the stat's `CSvBits`;
+/// keeps the gold.
+fn read_stats(
+    reader: &mut BitReader<'_>,
+    character: &mut Character,
+    tables: &CodecTables,
+) -> Result<(), ReadError> {
+    expect_marker(reader, 16, STATS_MARKER, Section::Stats)?;
+    loop {
+        let id = reader.read_bits(9)?;
+        if id == 0x1FF {
+            break;
+        }
+        let value = reader.read_bits(tables.stat(id)?.character_bits)?;
+        match id {
+            STAT_GOLD => character.gold = value,
+            STAT_STASH_GOLD => character.stash_gold = value,
+            _ => {}
+        }
+    }
+    reader.align_to_byte();
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Character, read_d2s};
+    use crate::bit_writer::BitWriter;
+    use crate::error::{ReadError, Section};
+    use crate::item::tests::{expected_rune, list, rune};
+
+    const HARDCORE: u32 = 0x04;
+    const DIED: u32 = 0x08;
+    const EXPANSION: u32 = 0x20;
+    const LADDER: u32 = 0x40;
+
+    /// Corpse section: `JM`, count, then for each corpse 12 bytes and its item list.
+    fn corpses(lists: &[Vec<u8>]) -> Vec<u8> {
+        lists.iter().fold(
+            BitWriter::default()
+                .write(0x4D4A, 16)
+                .write(lists.len() as u64, 16)
+                .bytes,
+            |bytes, list| [bytes, vec![0xEE; 12], list.clone()].concat(),
+        )
+    }
+
+    /// Minimal `.d2s` file, field by field; by default: version 105, Reign of the Warlock,
+    /// one rune, nothing else.
+    struct D2s {
+        magic: u32,
+        version: u32,
+        flags: u32,
+        class_id: u64,
+        skill_count: usize,
+        level: u64,
+        last_save_time: u64,
+        merc_seed: u64,
+        merc_name: u64,
+        merc_xp: u64,
+        game_version: u64,
+        legacy_name: &'static str,
+        preview_name: &'static str,
+        quests_marker: u64,
+        waypoints_marker: u64,
+        npc_marker: u64,
+        stats_marker: u64,
+        skills_marker: u64,
+        /// Stats: identifier, number of bits (`CSvBits`), value.
+        stats: Vec<(u64, u32, u64)>,
+        items: Vec<u8>,
+        tail: Vec<u8>,
+    }
+
+    impl Default for D2s {
+        fn default() -> D2s {
+            D2s {
+                magic: 0xAA55_AA55,
+                version: 105,
+                flags: EXPANSION,
+                class_id: 3,
+                skill_count: 2,
+                level: 12,
+                last_save_time: 1_700_000_000,
+                merc_seed: 0,
+                merc_name: 0,
+                merc_xp: 0,
+                game_version: 3,
+                legacy_name: "Legacy",
+                preview_name: "Synthe",
+                quests_marker: 0x216F_6F57,
+                waypoints_marker: 0x5357,
+                npc_marker: 0x7701,
+                stats_marker: 0x6667,
+                skills_marker: 0x6669,
+                stats: vec![(12, 7, 12)],
+                items: list(&[rune(105, 0)]),
+                tail: [corpses(&[]), b"jfkf\0".to_vec()].concat(),
+            }
+        }
+    }
+
+    impl D2s {
+        fn bytes(&self) -> Vec<u8> {
+            let mut writer = BitWriter::default()
+                .write(u64::from(self.magic), 32)
+                .write(u64::from(self.version), 32)
+                .write(0, 32)
+                .write(0, 32)
+                // active weapon
+                .write(0, 32);
+            if self.version < 104 {
+                writer = writer.write_fixed_string(self.legacy_name, 16);
+            }
+            writer = writer
+                .write(u64::from(self.flags), 32)
+                .write(self.class_id, 8)
+                .write(0, 8)
+                .write(self.skill_count as u64, 8)
+                .write(self.level, 8)
+                .write(0, 32)
+                .write(self.last_save_time, 32)
+                .write(0, 32)
+                .write_bytes(&[0; 16 * 4 + 4 * 4 + 32 + 3 + 4 + 4])
+                .write(self.merc_seed, 32)
+                .write(self.merc_name, 16)
+                .write(0, 16)
+                .write(self.merc_xp, 32);
+            writer = if self.version >= 104 {
+                writer
+                    .write_bytes(&[0; 6 * 8 + 6 * 4 + 1])
+                    .write(self.game_version, 8)
+                    .write_bytes(&[0; 2 + 4 * 12])
+                    .write_fixed_string(self.preview_name, 96)
+            } else {
+                writer
+                    .write_bytes(&[0; 16 + 1])
+                    .write(self.game_version, 8)
+                    .write_bytes(&[0; 2 + 8 + 4 * 12])
+                    .write_fixed_string(self.preview_name, 60)
+            };
+            let stats = self
+                .stats
+                .iter()
+                .fold(BitWriter::default(), |writer, &(id, bits, value)| {
+                    writer.write(id, 9).write(value, bits)
+                })
+                .write(0x1FF, 9)
+                .bytes;
+            writer
+                .write(0, 64)
+                .write(self.quests_marker, 32)
+                .write_bytes(&[0; 298 - 4])
+                .write(self.waypoints_marker, 16)
+                .write_bytes(&[0; 80 - 2])
+                .write(self.npc_marker, 16)
+                .write_bytes(&[0; 52 - 2])
+                .write(self.stats_marker, 16)
+                .write_bytes(&stats)
+                .write(self.skills_marker, 16)
+                .write_bytes(&vec![0; self.skill_count])
+                .write_bytes(&self.items)
+                .write_bytes(&self.tail)
+                .bytes
+        }
+    }
+
+    /// Character of the default file.
+    fn expected() -> Character {
+        Character {
+            version: 105,
+            name: "Synthe".to_owned(),
+            class_id: 3,
+            level: 12,
+            hardcore: false,
+            dead: false,
+            expansion: true,
+            ladder: false,
+            game_version: 3,
+            last_save_time: 1_700_000_000,
+            gold: 0,
+            stash_gold: 0,
+            has_mercenary: false,
+            items: vec![expected_rune(0)],
+            corpse_items: Vec::new(),
+            merc_items: Vec::new(),
+            golem_items: Vec::new(),
+            item_error: None,
+        }
+    }
+
+    #[test]
+    fn reads_the_character_of_a_version_105_file() {
+        assert_eq!(read_d2s(&D2s::default().bytes()), Ok(expected()));
+    }
+
+    #[test]
+    fn reads_the_gold_from_the_stats() {
+        // strength (10 bits), gold and stash gold (25 bits each), level (7 bits): 76 bits,
+        // realigned on the byte
+        let d2s = D2s {
+            stats: vec![
+                (0, 10, 55),
+                (14, 25, 990_000),
+                (15, 25, 2_500_000),
+                (12, 7, 80),
+            ],
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                gold: 990_000,
+                stash_gold: 2_500_000,
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn reads_each_character_flag() {
+        for (flags, hardcore, dead, ladder) in [
+            (0, false, false, false),
+            (HARDCORE, true, false, false),
+            (DIED, false, true, false),
+            (LADDER, false, false, true),
+            (HARDCORE | DIED | LADDER, true, true, true),
+        ] {
+            let d2s = D2s {
+                flags: flags | EXPANSION,
+                ..D2s::default()
+            };
+            assert_eq!(
+                read_d2s(&d2s.bytes()),
+                Ok(Character {
+                    hardcore,
+                    dead,
+                    ladder,
+                    ..expected()
+                }),
+                "flags {flags:#x}"
+            );
+        }
+    }
+
+    /// Reads the file of this version, flags and stored game version; checks the game
+    /// version and expansion read, and that the items were read.
+    fn assert_game(version: u32, flags: u32, stored: u64, game_version: u8, expansion: bool) {
+        let d2s = D2s {
+            version,
+            flags,
+            game_version: stored,
+            // the name of version 97
+            legacy_name: "Synthe",
+            items: list(&[rune(version, 0)]),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                version,
+                game_version,
+                expansion,
+                ..expected()
+            }),
+            "version {version}, flags {flags:#x}, game {stored}"
+        );
+    }
+
+    #[test]
+    fn recent_formats_take_the_expansion_from_the_game_version() {
+        assert_game(105, 0, 1, 1, false);
+        assert_game(105, EXPANSION, 1, 1, false);
+        assert_game(105, 0, 2, 2, true);
+        assert_game(104, 0, 3, 3, true);
+    }
+
+    #[test]
+    fn takes_the_name_from_the_preview_after_version_97() {
+        for (version, name) in [(98, "Preview"), (103, "Preview"), (97, "Legacy")] {
+            let d2s = D2s {
+                version,
+                legacy_name: "Legacy",
+                preview_name: "Preview",
+                items: list(&[rune(version, 0)]),
+                ..D2s::default()
+            };
+            assert_eq!(
+                read_d2s(&d2s.bytes()),
+                Ok(Character {
+                    version,
+                    name: name.to_owned(),
+                    ..expected()
+                }),
+                "version {version}"
+            );
+        }
+    }
+
+    #[test]
+    fn older_formats_take_the_expansion_from_the_flags() {
+        assert_game(103, 0, 1, 1, false);
+        assert_game(103, EXPANSION, 1, 1, true);
+        assert_game(103, EXPANSION, 3, 3, true);
+        assert_game(97, 0, 2, 2, false);
+        // game version missing or unknown: 2 with the expansion, 1 without
+        assert_game(103, EXPANSION, 0, 2, true);
+        assert_game(103, 0, 0, 1, false);
+        assert_game(99, EXPANSION, 4, 2, true);
+        assert_game(99, 0, 4, 1, false);
+    }
+
+    #[test]
+    fn reads_the_items_of_each_corpse() {
+        let corpses = corpses(&[list(&[rune(105, 1)]), list(&[rune(105, 2), rune(105, 3)])]);
+        let d2s = D2s {
+            tail: [corpses, b"jfkf\0".to_vec()].concat(),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                corpse_items: vec![expected_rune(1), expected_rune(2), expected_rune(3)],
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn any_mercenary_field_means_a_mercenary() {
+        for (merc_seed, merc_name, merc_xp, has_mercenary) in [
+            (0, 0, 0, false),
+            (7, 0, 0, true),
+            (0, 3, 0, true),
+            (0, 0, 1000, true),
+        ] {
+            let (mercenary, merc_items) = if has_mercenary {
+                (list(&[rune(105, 4)]), vec![expected_rune(4)])
+            } else {
+                (Vec::new(), Vec::new())
+            };
+            let d2s = D2s {
+                merc_seed,
+                merc_name,
+                merc_xp,
+                tail: [corpses(&[]), b"jf".to_vec(), mercenary, b"kf\0".to_vec()].concat(),
+                ..D2s::default()
+            };
+            assert_eq!(
+                read_d2s(&d2s.bytes()),
+                Ok(Character {
+                    has_mercenary,
+                    merc_items,
+                    ..expected()
+                }),
+                "mercenary {merc_seed} {merc_name} {merc_xp}"
+            );
+        }
+    }
+
+    #[test]
+    fn reads_the_golem_item_after_its_marker_and_flag() {
+        let d2s = D2s {
+            tail: [corpses(&[]), b"jfkf\x01".to_vec(), rune(105, 6)].concat(),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                golem_items: vec![expected_rune(6)],
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn no_golem_without_its_marker_and_its_flag_is_then_not_read() {
+        // flag 0 (default file), wrong marker with a flag, wrong marker at the end of file
+        for golem in [&b"kf\0"[..], b"xx\x01", b"xx"] {
+            let d2s = D2s {
+                tail: [corpses(&[]), b"jf".to_vec(), golem.to_vec()].concat(),
+                ..D2s::default()
+            };
+            assert_eq!(read_d2s(&d2s.bytes()), Ok(expected()), "golem {golem:?}");
+        }
+    }
+
+    #[test]
+    fn an_unreadable_item_list_goes_into_the_item_error() {
+        let d2s = D2s {
+            items: b"JN\0\0".to_vec(),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                items: Vec::new(),
+                item_error: Some(ReadError::ItemListExpected { found: 0x4E4A }),
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn keeps_the_items_read_before_a_missing_corpse_section() {
+        let d2s = D2s {
+            tail: b"xx\0\0".to_vec(),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                item_error: Some(ReadError::MissingSection {
+                    section: Section::Corpses
+                }),
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn keeps_the_items_read_before_a_missing_mercenary_section() {
+        let d2s = D2s {
+            tail: [corpses(&[list(&[rune(105, 1)])]), b"jg".to_vec()].concat(),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                corpse_items: vec![expected_rune(1)],
+                item_error: Some(ReadError::MissingSection {
+                    section: Section::Mercenary
+                }),
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn refuses_a_file_without_the_signature() {
+        let d2s = D2s {
+            magic: 0xAA55_AA54,
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Err(ReadError::InvalidSignature { found: 0xAA55_AA54 })
+        );
+    }
+
+    #[test]
+    fn refuses_the_versions_before_97() {
+        let d2s = D2s {
+            version: 96,
+            items: list(&[rune(97, 0)]),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Err(ReadError::UnsupportedVersion { version: 96 })
+        );
+    }
+
+    #[test]
+    fn refuses_a_missing_section_before_the_items() {
+        let cases = [
+            (
+                D2s {
+                    quests_marker: 0x216F_6F58,
+                    ..D2s::default()
+                },
+                Section::Quests,
+            ),
+            (
+                D2s {
+                    waypoints_marker: 0x5358,
+                    ..D2s::default()
+                },
+                Section::Waypoints,
+            ),
+            (
+                D2s {
+                    npc_marker: 0x7702,
+                    ..D2s::default()
+                },
+                Section::Npcs,
+            ),
+            (
+                D2s {
+                    stats_marker: 0x6668,
+                    ..D2s::default()
+                },
+                Section::Stats,
+            ),
+            (
+                D2s {
+                    skills_marker: 0x666A,
+                    ..D2s::default()
+                },
+                Section::Skills,
+            ),
+        ];
+        for (d2s, section) in cases {
+            assert_eq!(
+                read_d2s(&d2s.bytes()),
+                Err(ReadError::MissingSection { section }),
+                "{section:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn classic_characters_have_no_mercenary_or_golem_section() {
+        let d2s = D2s {
+            game_version: 1,
+            merc_seed: 1,
+            tail: [corpses(&[]), b"??".to_vec()].concat(),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                game_version: 1,
+                expansion: false,
+                has_mercenary: true,
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn refuses_an_unknown_stat() {
+        // 511 is the terminator; 510 has no definition
+        let d2s = D2s {
+            stats: vec![(510, 1, 0)],
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Err(ReadError::UnknownStat { id: 510 })
+        );
+    }
+
+    #[test]
+    fn the_end_of_file_is_fatal_only_before_the_items() {
+        let bytes = D2s::default().bytes();
+        let items_start = bytes.len() - D2s::default().tail.len() - D2s::default().items.len();
+        // cut in the skills marker, before the 2 skill bytes
+        assert_eq!(
+            read_d2s(&bytes[..items_start - 3]),
+            Err(ReadError::EndOfFile {
+                bit: (items_start as u64 - 4) * 8
+            })
+        );
+        let tail_start = bytes.len() - D2s::default().tail.len();
+        assert_eq!(
+            read_d2s(&bytes[..tail_start]),
+            Ok(Character {
+                item_error: Some(ReadError::EndOfFile {
+                    bit: tail_start as u64 * 8
+                }),
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn the_list_of_an_unreadable_item_is_lost_and_the_reading_stops() {
+        // the second item of the mercenary list is cut after 2 bytes
+        let d2s = D2s {
+            merc_seed: 1,
+            tail: [
+                corpses(&[list(&[rune(105, 1)])]),
+                b"jfJM\x02\0".to_vec(),
+                rune(105, 2),
+                vec![0; 2],
+            ]
+            .concat(),
+            ..D2s::default()
+        };
+        let bytes = d2s.bytes();
+        assert_eq!(
+            read_d2s(&bytes),
+            Ok(Character {
+                has_mercenary: true,
+                corpse_items: vec![expected_rune(1)],
+                item_error: Some(ReadError::EndOfFile {
+                    bit: (bytes.len() as u64 - 2) * 8
+                }),
+                ..expected()
+            })
+        );
+    }
+}
