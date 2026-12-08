@@ -1,7 +1,7 @@
-//! Exécutable du backend : lit la configuration, assemble les adaptateurs (injection par
-//! constructeur), lance les planificateurs et le serveur HTTP.
+//! Backend executable: reads the configuration, wires the adapters (constructor
+//! injection), starts the schedulers and the HTTP server.
 
-// Dépendances déclarées par l'architecture (§ 2 du plan), assemblées aux étapes suivantes.
+// Dependencies declared by the architecture (§ 2 of the plan), wired in later steps.
 use d2r_app as _;
 use d2r_core as _;
 use d2r_http as _;

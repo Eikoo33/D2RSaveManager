@@ -1,11 +1,11 @@
-//! Tâches de développement : barrières de qualité (cargo xtask verify).
+//! Development tasks: quality gates (cargo xtask verify).
 
-pub mod commande;
-pub mod couverture;
+pub mod cli;
+pub mod command;
+pub mod coverage;
+pub mod ledger;
 pub mod mutations;
-pub mod principal;
-pub mod registre;
-pub mod verification;
+pub mod verify;
 
 #[cfg(test)]
-mod faux;
+mod fakes;

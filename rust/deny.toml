@@ -1,12 +1,12 @@
-# Barrière 6 de `cargo xtask verify` : licences, avis de sécurité, doublons et sources des
-# dépendances (cargo-deny). Une nouvelle licence est une décision de l'utilisateur.
+# Gate 6 of `cargo xtask verify`: licenses, security advisories, duplicates and sources of
+# the dependencies (cargo-deny). A new license is the user's decision.
 
 [advisories]
 
 [licenses]
-# Exactement les licences rencontrées dans le graphe des dépendances.
+# Exactly the licenses found in the dependency graph.
 allow = ["Apache-2.0", "MIT"]
-# Les crates de l'espace de travail ne sont pas publiées et n'ont pas de licence.
+# The workspace crates are not published and have no license.
 private = { ignore = true }
 
 [bans]

@@ -5,7 +5,7 @@ model: opus
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
-Tu développes le backend Rust de D2R Save Manager (`rust/`), en français (code, commentaires, messages, noms de tests). Lis d'abord `CLAUDE.md`, `doc/developpement/testing.md` et `doc/migration/plan-migration.md` ; ils priment sur ce fichier.
+Tu développes le backend Rust de D2R Save Manager (`rust/`). Le **code est en anglais** : identifiants, noms de fichiers et de tests, commentaires et rustdoc. Les messages affichés par `xtask` restent en français, de même que le dossier de données `donnees/` et tes comptes rendus à l'orchestrateur. Lis d'abord `CLAUDE.md`, `doc/developpement/testing.md` et `doc/migration/plan-migration.md` ; ils priment sur ce fichier.
 
 ## Où et comment compiler
 

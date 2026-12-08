@@ -1,9 +1,9 @@
-# Périmètre des tests de mutation (cargo-mutants), comme PIT côté Java : les parseurs du
-# format des sauvegardes, le code qui écrit sur le disque, et l'outil des barrières.
+# Scope of the mutation tests (cargo-mutants), like PIT on the Java side: the parsers of the
+# save format, the code that writes to disk, and the quality gates tool.
 examine_globs = [
     "crates/d2r-save/src/**/*.rs",
     "crates/d2r-infra/src/**/*.rs",
     "xtask/src/**/*.rs",
 ]
-# Le point d'entrée n'a qu'une expression, couverte par le test d'intégration du binaire.
+# The entry point has a single expression, covered by the binary's integration test.
 exclude_globs = ["xtask/src/main.rs"]

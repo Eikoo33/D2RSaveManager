@@ -1,19 +1,19 @@
-//! Tâches de développement : barrières de qualité (cargo xtask verify).
+//! Development tasks: quality gates (cargo xtask verify).
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use xtask::commande::CommandeSysteme;
-use xtask::principal::principal;
+use xtask::cli::run;
+use xtask::command::SystemCommand;
 
-// Le code est rendu par `main` (et non par `std::process::exit`) pour que la couverture du
-// binaire, lancé par le test d'intégration, soit enregistrée à sa sortie.
+// The code is returned by `main` (and not through `std::process::exit`) so that the coverage
+// of the binary, launched by the integration test, is recorded when it exits.
 fn main() -> ExitCode {
-    let racine = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-    ExitCode::from(principal(
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    ExitCode::from(run(
         &std::env::args().skip(1).collect::<Vec<_>>(),
-        racine,
-        &mut CommandeSysteme::new(racine),
+        root,
+        &mut SystemCommand::new(root),
         &mut std::io::stdout(),
     ))
 }

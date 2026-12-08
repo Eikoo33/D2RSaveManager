@@ -1,24 +1,24 @@
-//! Lecture du rapport de `cargo mutants` (`mutants.out/outcomes.json`, version 27.1.0) :
-//! les mutants manqués ou en délai dépassé, clés du registre des survivants.
+//! Reading of the `cargo mutants` report (`mutants.out/outcomes.json`, version 27.1.0): the
+//! missed or timed-out mutants, keys of the survivors ledger.
 
 use serde_json::Value;
 
-/// Écarts de mutation de `outcomes_json`, triés, doublons conservés ; chaque clé est
-/// `<fichier relatif, séparateurs '/'>: <description affichée par cargo-mutants>`, sans ligne
-/// ni colonne. Un scénario de base en échec est une erreur.
-pub fn ecarts(outcomes_json: &str) -> Result<Vec<String>, String> {
-    let rapport: Value = serde_json::from_str(outcomes_json)
-        .map_err(|erreur| format!("rapport de mutations : JSON invalide ({erreur})"))?;
-    let issues = rapport
+/// Mutation gaps of `outcomes_json`, sorted, duplicates kept; each key is
+/// `<relative file, '/' separators>: <description shown by cargo-mutants>`, without line
+/// nor column. A failed baseline scenario is an error.
+pub fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
+    let report: Value = serde_json::from_str(outcomes_json)
+        .map_err(|error| format!("rapport de mutations : JSON invalide ({error})"))?;
+    let issues = report
         .get("outcomes")
         .and_then(Value::as_array)
-        .ok_or_else(format_inattendu)?;
-    let mut ecarts = Vec::new();
+        .ok_or_else(unexpected_format)?;
+    let mut gaps = Vec::new();
     for issue in issues {
         let summary = issue
             .get("summary")
             .and_then(Value::as_str)
-            .ok_or_else(format_inattendu)?;
+            .ok_or_else(unexpected_format)?;
         match issue.get("scenario") {
             Some(Value::String(scenario)) if scenario == "Baseline" => {
                 if summary != "Success" {
@@ -29,37 +29,37 @@ pub fn ecarts(outcomes_json: &str) -> Result<Vec<String>, String> {
             }
             Some(Value::Object(scenario)) if scenario.contains_key("Mutant") => {
                 if matches!(summary, "MissedMutant" | "Timeout") {
-                    ecarts.push(cle(&scenario["Mutant"]).ok_or_else(format_inattendu)?);
+                    gaps.push(mutant_key(&scenario["Mutant"]).ok_or_else(unexpected_format)?);
                 }
             }
-            _ => return Err(format_inattendu()),
+            _ => return Err(unexpected_format()),
         }
     }
-    ecarts.sort();
-    Ok(ecarts)
+    gaps.sort();
+    Ok(gaps)
 }
 
-fn format_inattendu() -> String {
+fn unexpected_format() -> String {
     "rapport de mutations : format inattendu (outcomes[], scenario, summary et Mutant.name / file attendus)"
         .to_string()
 }
 
-/// `<fichier>: <description>` à partir de `name` (`<fichier>:<ligne>:<colonne>: <description>`).
-fn cle(mutant: &Value) -> Option<String> {
-    let fichier = mutant.get("file")?.as_str()?;
-    let nom = mutant.get("name")?.as_str()?;
-    let position = nom.strip_prefix(fichier)?.strip_prefix(':')?;
-    let (_ligne, reste) = position.split_once(':')?;
-    let (_colonne, description) = reste.split_once(": ")?;
-    Some(format!("{}: {description}", fichier.replace('\\', "/")))
+/// `<file>: <description>` from `name` (`<file>:<line>:<column>: <description>`).
+fn mutant_key(mutant: &Value) -> Option<String> {
+    let file = mutant.get("file")?.as_str()?;
+    let name = mutant.get("name")?.as_str()?;
+    let position = name.strip_prefix(file)?.strip_prefix(':')?;
+    let (_line, rest) = position.split_once(':')?;
+    let (_column, description) = rest.split_once(": ")?;
+    Some(format!("{}: {description}", file.replace('\\', "/")))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Scénario de base au format observé, `summary` valant `Success` ou `Failure`.
-    fn base(summary: &str) -> serde_json::Value {
+    /// Baseline scenario in the observed format, `summary` being `Success` or `Failure`.
+    fn baseline(summary: &str) -> serde_json::Value {
         serde_json::json!({
             "scenario": "Baseline",
             "summary": summary,
@@ -69,28 +69,28 @@ mod tests {
         })
     }
 
-    /// Mutant au format observé ; `fichier` sert au champ `file` et au début de `name`.
+    /// Mutant in the observed format; `file` fills the `file` field and the start of `name`.
     fn mutant(
-        fichier: &str,
-        ligne: u64,
-        colonne: u64,
+        file: &str,
+        line: u64,
+        column: u64,
         description: &str,
         summary: &str,
     ) -> serde_json::Value {
         serde_json::json!({
             "scenario": {
                 "Mutant": {
-                    "name": format!("{fichier}:{ligne}:{colonne}: {description}"),
+                    "name": format!("{file}:{line}:{column}: {description}"),
                     "package": "xtask",
-                    "file": fichier,
+                    "file": file,
                     "function": {
-                        "function_name": "comparer",
+                        "function_name": "compare",
                         "return_type": "-> Vec<String>",
                         "span": { "start": { "line": 51, "column": 1 }, "end": { "line": 71, "column": 2 } }
                     },
                     "span": {
-                        "start": { "line": ligne, "column": colonne },
-                        "end": { "line": ligne, "column": colonne + 1 }
+                        "start": { "line": line, "column": column },
+                        "end": { "line": line, "column": column + 1 }
                     },
                     "replacement": ">=",
                     "genre": "BinaryOperator"
@@ -103,7 +103,7 @@ mod tests {
         })
     }
 
-    fn rapport(issues: Vec<serde_json::Value>) -> String {
+    fn report(issues: Vec<serde_json::Value>) -> String {
         serde_json::json!({
             "outcomes": issues,
             "total_mutants": 0,
@@ -117,88 +117,88 @@ mod tests {
         .to_string()
     }
 
-    const DESCRIPTION: &str = "replace > with >= in comparer";
+    const DESCRIPTION: &str = "replace > with >= in compare";
 
     #[test]
-    fn un_mutant_pris_est_ignore() {
-        let json = rapport(vec![
-            base("Success"),
-            mutant("xtask/src/registre.rs", 62, 32, DESCRIPTION, "CaughtMutant"),
+    fn a_caught_mutant_is_ignored() {
+        let json = report(vec![
+            baseline("Success"),
+            mutant("xtask/src/ledger.rs", 62, 32, DESCRIPTION, "CaughtMutant"),
         ]);
-        assert_eq!(ecarts(&json).unwrap(), Vec::<String>::new());
+        assert_eq!(gaps(&json).unwrap(), Vec::<String>::new());
     }
 
     #[test]
-    fn un_mutant_manque_fait_un_ecart_sans_ligne_ni_colonne() {
-        let json = rapport(vec![
-            base("Success"),
-            mutant("xtask/src/registre.rs", 62, 32, DESCRIPTION, "MissedMutant"),
+    fn a_missed_mutant_makes_a_gap_without_line_nor_column() {
+        let json = report(vec![
+            baseline("Success"),
+            mutant("xtask/src/ledger.rs", 62, 32, DESCRIPTION, "MissedMutant"),
         ]);
         assert_eq!(
-            ecarts(&json).unwrap(),
-            ["xtask/src/registre.rs: replace > with >= in comparer"]
+            gaps(&json).unwrap(),
+            ["xtask/src/ledger.rs: replace > with >= in compare"]
         );
     }
 
     #[test]
-    fn un_mutant_en_delai_depasse_fait_un_ecart() {
-        let json = rapport(vec![
-            base("Success"),
+    fn a_timed_out_mutant_makes_a_gap() {
+        let json = report(vec![
+            baseline("Success"),
             mutant(
-                "xtask/src/registre.rs",
+                "xtask/src/ledger.rs",
                 19,
                 9,
-                "replace Registre::lire -> Result<Registre, String> with Ok(Default::default())",
+                "replace Ledger::parse -> Result<Ledger, String> with Ok(Default::default())",
                 "Timeout",
             ),
         ]);
         assert_eq!(
-            ecarts(&json).unwrap(),
+            gaps(&json).unwrap(),
             [
-                "xtask/src/registre.rs: replace Registre::lire -> Result<Registre, String> with Ok(Default::default())"
+                "xtask/src/ledger.rs: replace Ledger::parse -> Result<Ledger, String> with Ok(Default::default())"
             ]
         );
     }
 
     #[test]
-    fn un_mutant_non_viable_est_ignore() {
-        let json = rapport(vec![
-            base("Success"),
-            mutant("xtask/src/couverture.rs", 17, 5, DESCRIPTION, "Unviable"),
+    fn an_unviable_mutant_is_ignored() {
+        let json = report(vec![
+            baseline("Success"),
+            mutant("xtask/src/coverage.rs", 17, 5, DESCRIPTION, "Unviable"),
         ]);
-        assert_eq!(ecarts(&json).unwrap(), Vec::<String>::new());
+        assert_eq!(gaps(&json).unwrap(), Vec::<String>::new());
     }
 
     #[test]
-    fn un_scenario_de_base_en_echec_est_une_erreur() {
-        let json = rapport(vec![
-            base("Failure"),
-            mutant("xtask/src/registre.rs", 62, 32, DESCRIPTION, "MissedMutant"),
+    fn a_failed_baseline_scenario_is_an_error() {
+        let json = report(vec![
+            baseline("Failure"),
+            mutant("xtask/src/ledger.rs", 62, 32, DESCRIPTION, "MissedMutant"),
         ]);
-        let erreur = ecarts(&json).unwrap_err();
-        assert!(erreur.contains("base"), "message : {erreur}");
+        let error = gaps(&json).unwrap_err();
+        assert!(error.contains("base"), "message: {error}");
     }
 
     #[test]
-    fn les_doublons_sont_conserves() {
-        let json = rapport(vec![
-            base("Success"),
-            mutant("xtask/src/registre.rs", 62, 32, DESCRIPTION, "MissedMutant"),
-            mutant("xtask/src/registre.rs", 64, 18, DESCRIPTION, "MissedMutant"),
+    fn duplicates_are_kept() {
+        let json = report(vec![
+            baseline("Success"),
+            mutant("xtask/src/ledger.rs", 62, 32, DESCRIPTION, "MissedMutant"),
+            mutant("xtask/src/ledger.rs", 64, 18, DESCRIPTION, "MissedMutant"),
         ]);
         assert_eq!(
-            ecarts(&json).unwrap(),
+            gaps(&json).unwrap(),
             [
-                "xtask/src/registre.rs: replace > with >= in comparer",
-                "xtask/src/registre.rs: replace > with >= in comparer"
+                "xtask/src/ledger.rs: replace > with >= in compare",
+                "xtask/src/ledger.rs: replace > with >= in compare"
             ]
         );
     }
 
     #[test]
-    fn un_chemin_windows_est_normalise() {
-        let json = rapport(vec![
-            base("Success"),
+    fn a_windows_path_is_normalized() {
+        let json = report(vec![
+            baseline("Success"),
             mutant(
                 r"crates\d2r-core\src\lib.rs",
                 3,
@@ -208,20 +208,20 @@ mod tests {
             ),
         ]);
         assert_eq!(
-            ecarts(&json).unwrap(),
-            ["crates/d2r-core/src/lib.rs: replace > with >= in comparer"]
+            gaps(&json).unwrap(),
+            ["crates/d2r-core/src/lib.rs: replace > with >= in compare"]
         );
     }
 
     #[test]
-    fn un_json_invalide_est_refuse() {
-        let erreur = ecarts("{ pas du json").unwrap_err();
-        assert!(erreur.contains("JSON"), "message : {erreur}");
+    fn invalid_json_is_refused() {
+        let error = gaps("{ not json").unwrap_err();
+        assert!(error.contains("JSON"), "message: {error}");
     }
 
     #[test]
-    fn un_format_inattendu_est_refuse() {
-        let sans_nom = {
+    fn an_unexpected_format_is_refused() {
+        let without_name = {
             let mut m = mutant("a.rs", 1, 1, DESCRIPTION, "MissedMutant");
             m["scenario"]["Mutant"]
                 .as_object_mut()
@@ -229,7 +229,7 @@ mod tests {
                 .remove("name");
             m
         };
-        let sans_fichier = {
+        let without_file = {
             let mut m = mutant("a.rs", 1, 1, DESCRIPTION, "MissedMutant");
             m["scenario"]["Mutant"]
                 .as_object_mut()
@@ -237,45 +237,45 @@ mod tests {
                 .remove("file");
             m
         };
-        let nom_sans_position = {
+        let name_without_position = {
             let mut m = mutant("a.rs", 1, 1, DESCRIPTION, "MissedMutant");
             m["scenario"]["Mutant"]["name"] =
-                serde_json::json!("a.rs: replace > with >= in comparer");
+                serde_json::json!("a.rs: replace > with >= in compare");
             m
         };
-        let sans_summary = {
+        let without_summary = {
             let mut m = mutant("a.rs", 1, 1, DESCRIPTION, "MissedMutant");
             m.as_object_mut().unwrap().remove("summary");
             m
         };
-        let scenario_inconnu = serde_json::json!({ "scenario": 42, "summary": "MissedMutant" });
-        let scenario_chaine_inconnu =
-            serde_json::json!({ "scenario": "Autre", "summary": "Success" });
-        let scenario_objet_sans_mutant =
-            serde_json::json!({ "scenario": { "Autre": {} }, "summary": "CaughtMutant" });
-        let mut cas = vec!["{}".to_string(), r#"{"outcomes":{}}"#.to_string()];
+        let unknown_scenario = serde_json::json!({ "scenario": 42, "summary": "MissedMutant" });
+        let unknown_string_scenario =
+            serde_json::json!({ "scenario": "Other", "summary": "Success" });
+        let object_scenario_without_mutant =
+            serde_json::json!({ "scenario": { "Other": {} }, "summary": "CaughtMutant" });
+        let mut cases = vec!["{}".to_string(), r#"{"outcomes":{}}"#.to_string()];
         for issue in [
-            sans_nom,
-            sans_fichier,
-            nom_sans_position,
-            sans_summary,
-            scenario_inconnu,
-            scenario_chaine_inconnu,
-            scenario_objet_sans_mutant,
+            without_name,
+            without_file,
+            name_without_position,
+            without_summary,
+            unknown_scenario,
+            unknown_string_scenario,
+            object_scenario_without_mutant,
         ] {
-            cas.push(rapport(vec![base("Success"), issue]));
+            cases.push(report(vec![baseline("Success"), issue]));
         }
-        for json in cas {
-            let erreur = ecarts(&json).unwrap_err();
-            assert!(erreur.contains("format"), "{json} : {erreur}");
+        for json in cases {
+            let error = gaps(&json).unwrap_err();
+            assert!(error.contains("format"), "{json}: {error}");
         }
     }
 
     #[test]
-    fn les_ecarts_sont_tries() {
-        let json = rapport(vec![
-            mutant("xtask/src/registre.rs", 62, 32, DESCRIPTION, "MissedMutant"),
-            base("Success"),
+    fn gaps_are_sorted() {
+        let json = report(vec![
+            mutant("xtask/src/ledger.rs", 62, 32, DESCRIPTION, "MissedMutant"),
+            baseline("Success"),
             mutant(
                 "crates/d2r-core/src/lib.rs",
                 9,
@@ -292,11 +292,11 @@ mod tests {
             ),
         ]);
         assert_eq!(
-            ecarts(&json).unwrap(),
+            gaps(&json).unwrap(),
             [
                 "crates/d2r-core/src/lib.rs: replace f -> bool with false",
                 "crates/d2r-core/src/lib.rs: replace f -> bool with true",
-                "xtask/src/registre.rs: replace > with >= in comparer"
+                "xtask/src/ledger.rs: replace > with >= in compare"
             ]
         );
     }

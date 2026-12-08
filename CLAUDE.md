@@ -9,7 +9,9 @@ D2R Save Manager est un gestionnaire local de sauvegardes de Diablo II: Resurrec
 - **Front** : Vue 3.5, TypeScript et Vite 8, sur le port 5173. Le proxy `/api` relaie vers le backend.
 - **Migration** (branche `migration-langage`, [plan](doc/migration/plan-migration.md)) : backend Rust en cours dans `rust/` (espace de travail Cargo, architecture hexagonale ; `d2r-save` est la bibliothèque du format des sauvegardes, écriture conçue mais non implémentée). Le Java reste la référence jusqu'à la bascule. Le Java de `main` est aussi gardé sur la branche `legacy`.
 - **Clones** : le travail de la migration se fait dans le clone Windows `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` depuis WSL), où le Rust se compile par `cargo.exe`. Le clone WSL `~/workspace/D2RSaveManager` est sur `legacy` : n'y recopie rien.
-- **Langues** : le code, les commentaires, le README et l'interface (i18n en / fr) sont en **français**. Réponds à l'utilisateur en français.
+- **Langues** :
+  - le **code s'écrit en anglais** : identifiants, noms de fichiers et de tests, commentaires et rustdoc (décision de l'utilisateur, 2026-12-08). Le Rust de `rust/` est entièrement en anglais, et tout nouveau projet de code suit cette règle. Le Java (`backend/`) et le front (`frontend/`), voués à être remplacés ou repris par la migration, restent en français pour rester homogènes ;
+  - restent en **français** : la documentation (README, `doc/`, `llm.md`, `CLAUDE.md`), l'interface (i18n en / fr), les messages de commit, les messages affichés par `xtask` et les dossiers de données (`donnees/`). Réponds à l'utilisateur en français.
 
 ## Commandes
 

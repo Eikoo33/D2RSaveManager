@@ -1,7 +1,7 @@
-//! Cas d'usage (scanner, lister, chercher, archiver, copier, régler) et ports (traits)
-//! dont ils ont besoin : `SaveStore`, `ScanRepository`, `ParseCacheStore`, `GameProcess`,
-//! `Clock`, `GitClient`, `SettingsStore`, `BackupTarget`. Contient aussi les DTO de l'API
-//! et les erreurs métier typées.
+//! Use cases (scan, list, search, archive, back up, configure) and the ports (traits) they
+//! need: `SaveStore`, `ScanRepository`, `ParseCacheStore`, `GameProcess`, `Clock`,
+//! `GitClient`, `SettingsStore`, `BackupTarget`. Also holds the API DTOs and the typed
+//! business errors.
 
-// Dépendance déclarée par l'architecture (§ 2 du plan), utilisée aux étapes suivantes.
+// Dependency declared by the architecture (§ 2 of the plan), used in later steps.
 use d2r_core as _;

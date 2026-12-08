@@ -1,12 +1,12 @@
-//! Décodage Huffman des codes d'objets (sauvegardes D2R, version supérieure à 96).
+//! Huffman decoding of item codes (D2R saves, version above 96).
 
-use crate::erreur::ErreurLecture;
-use crate::lecteur_bits::LecteurBits;
+use crate::bit_reader::BitReader;
+use crate::error::ReadError;
 
-/// Longueur du plus long code.
-const LONGUEUR_MAX: u32 = 9;
+/// Length of the longest code.
+const MAX_LENGTH: u32 = 9;
 
-/// Table du jeu : symbole, code (bit de poids fort d'abord), longueur.
+/// The game's table: symbol, code (most significant bit first), length.
 const CODES: [(char, u32, u32); 37] = [
     ('0', 0b11111011, 8),
     (' ', 0b10, 2),
@@ -47,141 +47,138 @@ const CODES: [(char, u32, u32); 37] = [
     ('z', 0b11011000, 8),
 ];
 
-/// Table de décodage, indexée par les 9 prochains bits du flux (le premier lu en bit de
-/// poids faible) : symbole et longueur du code qui les commence, longueur 0 si aucun.
-struct TableDecodage {
-    symboles: [char; 1 << LONGUEUR_MAX],
-    longueurs: [u32; 1 << LONGUEUR_MAX],
+/// Decoding table, indexed by the next 9 bits of the stream (the first one read as the
+/// least significant bit): symbol and length of the code they start with, length 0 if none.
+struct DecodingTable {
+    symbols: [char; 1 << MAX_LENGTH],
+    lengths: [u32; 1 << MAX_LENGTH],
 }
 
-const TABLE: TableDecodage = construire_table();
+const TABLE: DecodingTable = build_table();
 
-/// Remplit, pour chaque code, toutes les cases dont les premiers bits du flux sont ce code.
-const fn construire_table() -> TableDecodage {
-    let mut table = TableDecodage {
-        symboles: ['\0'; 1 << LONGUEUR_MAX],
-        longueurs: [0; 1 << LONGUEUR_MAX],
+/// Fills, for each code, every slot whose first stream bits are that code.
+const fn build_table() -> DecodingTable {
+    let mut table = DecodingTable {
+        symbols: ['\0'; 1 << MAX_LENGTH],
+        lengths: [0; 1 << MAX_LENGTH],
     };
     let mut i = 0;
     while i < CODES.len() {
-        let (symbole, code, longueur) = CODES[i];
-        // le flux livre le bit de poids fort du code en premier : il arrive en poids faible
-        let flux = code.reverse_bits() >> (32 - longueur);
-        let mut suite = 0;
-        while suite < 1 << (LONGUEUR_MAX - longueur) {
-            // `+` plutôt que `|` : les bits ne se recouvrent pas, et `^` serait un mutant
-            // équivalent
-            let indice = (flux + (suite << longueur)) as usize;
-            table.symboles[indice] = symbole;
-            table.longueurs[indice] = longueur;
-            suite += 1;
+        let (symbol, code, length) = CODES[i];
+        // the stream delivers the code's most significant bit first: it lands as the least
+        // significant one
+        let stream = code.reverse_bits() >> (32 - length);
+        let mut suffix = 0;
+        while suffix < 1 << (MAX_LENGTH - length) {
+            // `+` rather than `|`: the bits do not overlap, and `^` would be an equivalent
+            // mutant
+            let index = (stream + (suffix << length)) as usize;
+            table.symbols[index] = symbol;
+            table.lengths[index] = length;
+            suffix += 1;
         }
         i += 1;
     }
     table
 }
 
-/// Lit un code d'objet : 4 symboles Huffman. La chaîne est rendue brute, espaces compris
-/// (`"r30 "`) ; les retirer est le travail de l'appelant.
-pub fn lire_code_objet(lecteur: &mut LecteurBits<'_>) -> Result<String, ErreurLecture> {
+/// Reads an item code: 4 Huffman symbols. The string is returned raw, spaces included
+/// (`"r30 "`); stripping them is the caller's job.
+pub fn read_item_code(reader: &mut BitReader<'_>) -> Result<String, ReadError> {
     let mut code = String::with_capacity(4);
     for _ in 0..4 {
-        let disponibles = lecteur.bits_restants().min(u64::from(LONGUEUR_MAX)) as u32;
-        // ne peut pas échouer : au plus 9 bits, et pas plus que les bits restants
-        let motif = lecteur
-            .apercu_bits(disponibles)
-            .expect("aperçu limité aux bits restants") as usize;
-        let longueur = TABLE.longueurs[motif];
-        if longueur == 0 || longueur > disponibles {
-            return Err(ErreurLecture::CodeHuffmanInvalide);
+        let available = reader.bits_remaining().min(u64::from(MAX_LENGTH)) as u32;
+        // cannot fail: at most 9 bits, and no more than the remaining bits
+        let pattern = reader
+            .peek_bits(available)
+            .expect("peek limited to the remaining bits") as usize;
+        let length = TABLE.lengths[pattern];
+        if length == 0 || length > available {
+            return Err(ReadError::InvalidHuffmanCode);
         }
-        lecteur.sauter_bits(u64::from(longueur));
-        code.push(TABLE.symboles[motif]);
+        reader.skip_bits(u64::from(length));
+        code.push(TABLE.symbols[pattern]);
     }
     Ok(code)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{TABLE, construire_table, lire_code_objet};
-    use crate::ecrivain_bits::{CODES_HUFFMAN, EcrivainBits};
-    use crate::erreur::ErreurLecture;
-    use crate::lecteur_bits::LecteurBits;
+    use super::{TABLE, build_table, read_item_code};
+    use crate::bit_reader::BitReader;
+    use crate::bit_writer::{BitWriter, HUFFMAN_CODES};
+    use crate::error::ReadError;
 
     #[test]
-    fn la_table_calculee_a_l_execution_est_celle_de_la_compilation() {
-        // `TABLE` est évaluée par le compilateur, que la mesure de couverture ne voit pas :
-        // ce test exécute aussi `construire_table` au moment des tests.
-        let table = construire_table();
-        assert_eq!(table.symboles, TABLE.symboles);
-        assert_eq!(table.longueurs, TABLE.longueurs);
+    fn table_computed_at_run_time_matches_the_compile_time_one() {
+        // `TABLE` is evaluated by the compiler, which coverage measurement does not see:
+        // this test also runs `build_table` at test time.
+        let table = build_table();
+        assert_eq!(table.symbols, TABLE.symbols);
+        assert_eq!(table.lengths, TABLE.lengths);
     }
 
     #[test]
-    fn lit_deux_codes_d_objets_a_la_suite_espaces_compris() {
-        let donnees = EcrivainBits::default().ecrire_code("r30 uap ").octets;
-        let mut lecteur = LecteurBits::nouveau(&donnees);
-        assert_eq!(lire_code_objet(&mut lecteur), Ok("r30 ".to_owned()));
-        assert_eq!(lire_code_objet(&mut lecteur), Ok("uap ".to_owned()));
-        // 5 + 7 + 8 + 2 puis 5 + 5 + 5 + 2 bits
-        assert_eq!(lecteur.position_bits(), 39);
+    fn reads_two_item_codes_in_a_row_spaces_included() {
+        let data = BitWriter::default().write_code("r30 uap ").bytes;
+        let mut reader = BitReader::new(&data);
+        assert_eq!(read_item_code(&mut reader), Ok("r30 ".to_owned()));
+        assert_eq!(read_item_code(&mut reader), Ok("uap ".to_owned()));
+        // 5 + 7 + 8 + 2 then 5 + 5 + 5 + 2 bits
+        assert_eq!(reader.bit_position(), 39);
     }
 
     #[test]
-    fn lit_chacun_des_37_symboles() {
-        for (symbole, _, longueur) in CODES_HUFFMAN {
-            let texte = symbole.to_string().repeat(4);
-            let donnees = EcrivainBits::default().ecrire_code(&texte).octets;
-            let mut lecteur = LecteurBits::nouveau(&donnees);
-            assert_eq!(
-                lire_code_objet(&mut lecteur),
-                Ok(texte),
-                "symbole {symbole:?}"
-            );
-            assert_eq!(lecteur.position_bits(), u64::from(4 * longueur));
+    fn reads_each_of_the_37_symbols() {
+        for (symbol, _, length) in HUFFMAN_CODES {
+            let text = symbol.to_string().repeat(4);
+            let data = BitWriter::default().write_code(&text).bytes;
+            let mut reader = BitReader::new(&data);
+            assert_eq!(read_item_code(&mut reader), Ok(text), "symbol {symbol:?}");
+            assert_eq!(reader.bit_position(), u64::from(4 * length));
         }
     }
 
     #[test]
-    fn un_seul_motif_de_9_bits_ne_commence_aucun_code() {
-        // la table couvre 511 des 512 motifs de 9 bits ; les zéros qui suivent le motif se
-        // lisent « w » et ne peuvent pas former le motif refusé, qui finit par un 1
-        let refuses: Vec<u32> = (0..512)
-            .filter(|&motif| {
-                let donnees = EcrivainBits::default()
-                    .ecrire_poids_fort_d_abord(motif, 9)
-                    .ecrire(0, 36)
-                    .octets;
-                lire_code_objet(&mut LecteurBits::nouveau(&donnees)).is_err()
+    fn only_one_9_bit_pattern_starts_no_code() {
+        // the table covers 511 of the 512 9-bit patterns; the zeros after the pattern read as
+        // « w » and cannot form the refused pattern, which ends with a 1
+        let refused: Vec<u32> = (0..512)
+            .filter(|&pattern| {
+                let data = BitWriter::default()
+                    .write_msb_first(pattern, 9)
+                    .write(0, 36)
+                    .bytes;
+                read_item_code(&mut BitReader::new(&data)).is_err()
             })
             .collect();
-        assert_eq!(refuses, vec![0b000101111]);
+        assert_eq!(refused, vec![0b000101111]);
     }
 
     #[test]
-    fn refuse_le_motif_sans_symbole() {
-        let donnees = EcrivainBits::default()
-            .ecrire_poids_fort_d_abord(0b000101111, 9)
-            .ecrire_code("r30")
-            .octets;
+    fn refuses_the_pattern_without_a_symbol() {
+        let data = BitWriter::default()
+            .write_msb_first(0b000101111, 9)
+            .write_code("r30")
+            .bytes;
         assert_eq!(
-            lire_code_objet(&mut LecteurBits::nouveau(&donnees)),
-            Err(ErreurLecture::CodeHuffmanInvalide)
+            read_item_code(&mut BitReader::new(&data)),
+            Err(ReadError::InvalidHuffmanCode)
         );
     }
 
     #[test]
-    fn refuse_un_code_qui_depasse_la_fin_des_donnees() {
-        // « r3 » occupe 12 bits : les 4 bits de bourrage (0000) commencent le code de « w »,
-        // qui en demande 5
-        let donnees = EcrivainBits::default().ecrire_code("r3").octets;
+    fn refuses_a_code_running_past_the_end_of_data() {
+        // « r3 » takes 12 bits: the 4 padding bits (0000) start the code of « w », which needs
+        // 5
+        let data = BitWriter::default().write_code("r3").bytes;
         assert_eq!(
-            lire_code_objet(&mut LecteurBits::nouveau(&donnees)),
-            Err(ErreurLecture::CodeHuffmanInvalide)
+            read_item_code(&mut BitReader::new(&data)),
+            Err(ReadError::InvalidHuffmanCode)
         );
         assert_eq!(
-            lire_code_objet(&mut LecteurBits::nouveau(&[])),
-            Err(ErreurLecture::CodeHuffmanInvalide)
+            read_item_code(&mut BitReader::new(&[])),
+            Err(ReadError::InvalidHuffmanCode)
         );
     }
 }

@@ -1,6 +1,6 @@
-//! Adaptateurs sortants, qui implémentent les ports de `d2r-app` : système de fichiers
-//! (déplacement atomique, fichier temporaire puis renommage), base de données, cache disque,
-//! processus `git`, détection de `D2R.exe`, horloge système et `settings.json`.
+//! Outbound adapters, implementing the ports of `d2r-app`: file system (atomic move,
+//! temporary file then rename), database, disk cache, `git` process, `D2R.exe` detection,
+//! system clock and `settings.json`.
 
-// Dépendance déclarée par l'architecture (§ 2 du plan), utilisée aux étapes suivantes.
+// Dependency declared by the architecture (§ 2 of the plan), used in later steps.
 use d2r_app as _;

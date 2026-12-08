@@ -1,5 +1,5 @@
-//! Adaptateur entrant HTTP : routes `/api/*`, paramètres, sérialisation, traduction des
-//! erreurs en `{ code, message }` et fichiers statiques du front.
+//! Inbound HTTP adapter: `/api/*` routes, parameters, serialization, translation of errors
+//! into `{ code, message }` and the front end's static files.
 
-// Dépendance déclarée par l'architecture (§ 2 du plan), utilisée aux étapes suivantes.
+// Dependency declared by the architecture (§ 2 of the plan), used in later steps.
 use d2r_app as _;

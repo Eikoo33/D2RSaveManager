@@ -1,13 +1,13 @@
-//! Bibliothèque du format des sauvegardes de Diablo II: Resurrected, sans entrée-sortie
-//! (elle reçoit et rend des octets, pas des fichiers) : `BitReader`, Huffman, lecture des
-//! `.d2s` v97 à v105 et des `.d2i` (onglet matériaux compris), tables de codage nécessaires
-//! à la lecture. L'écriture est conçue (§ 2 bis du plan de migration) mais pas implémentée.
+//! Library for the Diablo II: Resurrected save format, without input-output (it takes and
+//! returns bytes, not files): `BitReader`, Huffman, reading of `.d2s` v97 to v105 and of
+//! `.d2i` (materials tab included), and the codec tables needed for reading. Writing is
+//! designed (§ 2 bis of the migration plan) but not implemented.
 
+pub mod bit_reader;
 #[cfg(test)]
-mod ecrivain_bits;
-pub mod erreur;
+mod bit_writer;
+pub mod codec_tables;
+pub mod error;
 pub mod huffman;
-pub mod lecteur_bits;
-pub mod objet;
-pub mod table_txt;
-pub mod tables_codage;
+pub mod item;
+pub mod txt_table;

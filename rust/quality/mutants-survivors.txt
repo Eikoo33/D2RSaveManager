@@ -1,7 +1,8 @@
-# Registre des mutants survivants du Rust (barrière 5 de `cargo xtask verify`).
-# Ensemble exact des mutants manqués ou en délai dépassé (cargo-mutants, périmètre de
-# .cargo/mutants.toml) ; un mutant équivalent seulement, tout autre se tue par un test.
-# Format : `clé | justification`, la clé étant `<fichier relatif à rust/>: <description
-# affichée par cargo-mutants>` (sans ligne ni colonne), la justification ce qui suit le
-# dernier ` | `. Aucune ligne DETTE. Une ligne ajoutée demande une justification et l'accord
-# de l'utilisateur ; une ligne périmée doit être retirée (la barrière l'exige).
+# Rust surviving mutants ledger (gate 5 of `cargo xtask verify`).
+# Exact set of the missed or timed-out mutants (cargo-mutants, scope of
+# .cargo/mutants.toml); equivalent mutants only, any other one is killed by a test.
+# Format: `key | justification`, the key being `<file relative to rust/>: <description
+# shown by cargo-mutants>` (without line nor column), the justification what follows the
+# last ` | `. No DETTE line (debt; the gate refuses a justification starting with DETTE). An
+# added line requires a justification and the user's approval; a stale line must be removed
+# (the gate requires it).
