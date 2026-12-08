@@ -47,6 +47,14 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 
 - [ ] **Documentation en anglais** en plus du français, pour toute la documentation : `README.md`, `doc/` (tous les sous-dossiers, `openapi.yaml` compris) et `llm.md`. Le français reste la langue de référence. Organisation à décider (fichiers `*.en.md` à côté des originaux, ou arborescence `doc/en/`), ainsi que la règle qui garde les deux versions à jour à chaque tâche.
 
+## Projet
+
+- [ ] **Licence du projet**, probablement **Apache-2.0** (à confirmer). Le dépôt n'en a aucune aujourd'hui. Il faut :
+  - un fichier `LICENSE` à la racine ;
+  - le champ de licence dans `pom.xml`, `frontend/package.json` et le `Cargo.toml` de l'espace de travail `rust/` ;
+  - une mention dans le README et dans les installeurs ;
+  - une vérification de la compatibilité avec les licences déjà livrées : données du jeu (`LICENSE-D2ItemToolkit.txt`, `LICENSE-d2s-rs.txt`) et dépendances (`cargo deny` n'admet que `MIT` et `Apache-2.0`).
+
 ## Plateforme (à étudier)
 
 - [ ] **Application Windows native, une seule livraison.** Il s'agit de récrire le backend dans un langage plus proche de Windows que Java, de ne livrer qu'une version Windows et de supprimer la partie Linux : `installer/linux/`, l'image Podman, Quadlet et `doc/installation/linux-podman.md`. C'est une décision lourde, à prendre après une étude ; rien n'est engagé. Plan détaillé : [plan-migration.md](../migration/plan-migration.md). La partie Linux est déjà supprimée sur la branche `migration-langage` (2026-12-08).

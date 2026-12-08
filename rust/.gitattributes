@@ -1,3 +1,6 @@
 # Fins de ligne \n à l'extraction, même sous Windows avec core.autocrlf (runners GitHub) :
 # rustfmt.toml impose newline_style = "Unix", et `cargo fmt --check` refuserait des CRLF.
 * text=auto eol=lf
+# Données du jeu (crates/*/donnees/) : copies octet pour octet des fichiers du jeu, embarquées
+# par include_str! ; certaines ont des fins de ligne CRLF, que git ne doit pas convertir.
+crates/*/donnees/** -text

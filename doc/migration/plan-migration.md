@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; les étapes 0 et 1 sont terminées, la suivante est l'étape 2. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
+> Proposition du 2026-12-08, sur la branche `migration-langage`. Les décisions de cadrage sont prises (§ 7) ; les étapes 0 et 1 sont terminées, l'étape 2 est en cours. Ce plan détaille la piste « Plateforme » de la [roadmap](../fonctionnel/roadmap.md). Ce qui doit être repris est défini par la [spécification fonctionnelle](../fonctionnel/specification-fonctionnelle.md) : chaque exigence `EF-` / `RG-` / `ENF-` est reprise, ou abandonnée sur décision explicite.
 
 ## 1. Objectif et principes
 
@@ -74,7 +74,7 @@ Les dépendances vont toujours vers l'intérieur. Le domaine ne connaît ni HTTP
 - **Les DTO de l'API vivent dans `d2r-app`**, et non dans `d2r-http`. Une commande Tauri les renvoie tels quels, et le front garde les mêmes types.
 - **La langue est un paramètre et non un état global.** En Java, `Language.current` est une variable statique. En Rust, chaque cas d'usage reçoit les langues (`ui`, `items`) en argument.
 - **L'instantané est immuable**, et on le remplace d'un bloc (`arc-swap` ou `RwLock<Arc<Snapshot>>`), comme `SaveLibrary.Snapshot`. Les lectures ne bloquent jamais un scan.
-- **Les erreurs sont typées** (`thiserror`) dans le domaine et l'application. Seuls les adaptateurs entrants les traduisent, en `{ code, message }` (HTTP) ou en erreur de commande (Tauri).
+- **Les erreurs sont typées** dans le domaine et l'application : des `enum` qui portent leurs données, écrits à la main (pas de `thiserror`, décidé le 2026-12-08 : sa macro tire `unicode-ident`, sous licence `Unicode-3.0`, que `cargo deny` refuse). Seuls les adaptateurs entrants les traduisent, en `{ code, message }` (HTTP) ou en erreur de commande (Tauri).
 - **Les entrées-sorties restent derrière les ports.** Les tests du domaine et des cas d'usage n'utilisent que de faux ports écrits à la main, comme les faux actuels en Java (pas de bibliothèque de simulation).
 - **L'asynchrone (tokio) ne sert qu'aux adaptateurs** : HTTP, planificateurs, processus. Le domaine reste synchrone, donc facile à tester.
 - **Le format des sauvegardes est une bibliothèque à part** (`d2r-save`, décidé le 2026-12-08) : elle ne connaît ni l'application, ni la description des objets, ni le disque. Elle reçoit et rend des octets ; la lecture et l'écriture des fichiers restent dans `d2r-infra` (port `SaveStore`).
@@ -142,6 +142,14 @@ Chaque étape se termine par une vérification des runners et une mise à jour d
 
 ### Étape 2 : bibliothèque de lecture (`d2r-save`), tables du jeu (`d2r-core`)
 `BitReader`, Huffman, `.d2s` v97 à v105, `.d2i` (dont l'onglet matériaux) dans `d2r-save` ; tables du jeu et chaînes dans `d2r-core`. On valide sur les golden de lecture brute, puis on lance les tests de mutation sur les parseurs. L'écriture n'est pas écrite (§ 2 bis).
+- **Décisions** (2026-12-08) :
+  - les données du jeu sont **copiées dans `rust/`**, octet pour octet, et embarquées par `include_str!` : `crates/d2r-save/donnees/codec/{97,99,105}/` (tables de codage ; `105` reprend les cinq fichiers `armor`, `itemstatcost`, `itemtypes`, `misc` et `weapons` de `gamedata/excel/`), puis `crates/d2r-core/donnees/` (le reste d'`excel/` et `strings/`), avec les `LICENSE-*.txt`. `d2r-core` lit les cinq fichiers partagés par `d2r-save`, pour n'en avoir qu'une copie dans `rust/`. Jusqu'à la bascule, une modification de `backend/src/main/resources/gamedata/` se reporte dans ces copies. Leurs fins de ligne (souvent CRLF) sont gardées (`-text` dans `rust/.gitattributes`) ;
+  - dépendances : `serde_json` seul, sans `derive` (en test dans `d2r-save` pour les golden, dans `d2r-core` pour les chaînes) ; ni `thiserror` ni `serde` `derive` (licence `Unicode-3.0` de `unicode-ident`) ;
+  - fidélité au Java : `TableTxt` retire les caractères ≤ U+0020 comme `String.trim` (le `trim` de Rust retirerait aussi l'espace insécable) ; l'UTF-8 invalide est remplacé par U+FFFD (`String::from_utf8_lossy`) ; seule la détection d'une ligne blanche suit le `trim` de Rust (écart sans effet sur les fichiers du jeu).
+- **Avancement** :
+  - [x] `TableTxt` (lecteur des tables tabulées du jeu, port de `TxtTable`) et copie des tables de codage ;
+  - [x] `LecteurBits` (port de `BitReader`) et `ErreurLecture` ;
+  - [ ] Huffman ; tables de codage par version ; objets compacts, puis complets ; `.d2s` ; `.d2i` ; golden de `golden/parse/` ; chaînes et tables du jeu dans `d2r-core`.
 
 ### Étape 3 : description des objets (`d2r-core`)
 Port d'`ItemDescriber` et de `TextFormat`. La sortie doit être **identique au caractère près** aux golden, en EN et en FR, stats 0 à 519 comprises : on réutilise la méthode du vidage complet de 2026-12-08.
