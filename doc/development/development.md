@@ -45,7 +45,13 @@ cargo.exe xtask mutants --shard 0/40  # one share of the mutations (report: targ
 cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledger of survivors
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
+cargo.exe xtask compare --java http://127.0.0.1:18191 --rust http://127.0.0.1:18192
+                                      # the 72 GET of the golden files sent to both servers, first gap per request
+cargo.exe xtask compare --java … --rust … --writes
+                                      # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 ```
+
+`cargo xtask compare` (step 7 of the migration): each server gives its saves folder through `GET /api/settings`; responses are compared on the status, then the Content-Type, then the body normalised like the golden replay (`<TIMESTAMP>`, `<DURATION>`, `<REVISION>`, `<SAVES_DIR>` of each server), and only the first gap of each request is reported (a JSON pointer, values cut at 120 characters). Exit codes: 0 `SAME RESPONSES (N requests)`, 1 gaps, 2 bad usage; port 8080 is refused. With `--writes`: the 96 golden requests (72 GET then 24 writes), then a real sequence (create, rename then delete the folder `xtask-compare`, archive then restore the first character active on both sides, `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern then restored, `POST /api/backup/run`), then the 72 GET again (gaps prefixed `after the writes: `); a step without its precondition is skipped and shown, without counting as a gap. The writes are refused (nothing sent, code 1) if a server points to the game's saves folder (`Saved Games\Diablo II Resurrected`) or if both share the same saves folder. The backup really writes into the configured backup folder; if D2R is running, both servers refuse the archiving.
 
 Measuring a real scan (test ignored by default, `rust/crates/d2r-infra/tests/measure_scan.rs`, read-only): it loads the game tables, does a cold scan then a warm scan of the given folder, and prints the durations, the numbers of characters, stashes and items, and the "re-read / taken from the cache" summary. Run it on a **copy** of the saves, never on the real ones:
 ```bash

@@ -5,6 +5,7 @@ use std::path::Path;
 
 use clap::{Parser, Subcommand};
 
+use crate::compare::{self, Mode, Server};
 use crate::measure;
 use crate::shards::{self, Shard};
 use crate::verify::{Runner, Scope, verify};
@@ -45,6 +46,20 @@ enum Command {
     },
     /// Start-up time, scan duration and peak memory of a server command
     Measure(measure::Arguments),
+    /// Responses of the Java and Rust servers compared on the same API requests
+    Compare {
+        /// Base URL of the Java server, http://host:port
+        #[arg(long, value_name = "URL", value_parser = Server::parse)]
+        java: Server,
+        /// Base URL of the Rust server, http://host:port
+        #[arg(long, value_name = "URL", value_parser = Server::parse)]
+        rust: Server,
+        /// Also send the writes of the golden files, then the reads again. They change the
+        /// saves, the settings and the backups of the servers: start both on disposable COPIES
+        /// of the saves only
+        #[arg(long)]
+        writes: bool,
+    },
 }
 
 fn parse_shard(text: &str) -> Result<Shard, String> {
@@ -88,6 +103,19 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
             (gaps, GATES_OK.to_string())
         }
         Command::Measure(arguments) => return measure::run(&arguments, output),
+        Command::Compare { java, rust, writes } => {
+            let golden_dir = root.join("testdata/golden/api/en");
+            let mode = if writes { Mode::Writes } else { Mode::Reads };
+            let found =
+                compare::compare(&golden_dir, &d2r_replay::API_REQUESTS, &java, &rust, mode);
+            for skipped in &found.skipped {
+                let _ = writeln!(output, "{skipped}");
+            }
+            (
+                found.gaps,
+                format!("SAME RESPONSES ({} requests)", found.count),
+            )
+        }
     };
     for gap in &gaps {
         let _ = writeln!(output, "{gap}");
@@ -147,6 +175,7 @@ Commands:
   mutants        Mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
   mutants-check  Survivors of the shard reports compared to quality/mutants-survivors.txt
   measure        Start-up time, scan duration and peak memory of a server command
+  compare        Responses of the Java and Rust servers compared on the same API requests
 
 Options:
   -h, --help  Print help

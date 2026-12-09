@@ -2,7 +2,9 @@
 //! `rust/testdata/golden/api/`): each exchange is replayed against an axum router, without
 //! network, in the order of the Java test `ApiGoldenFilesTest`, and its response compared with
 //! the file after the normalisations of `golden/README.md`; it is also checked against the
-//! OpenAPI contract.
+//! OpenAPI contract. The reading of the golden requests, their bodies and the normalisation are
+//! public too: `cargo xtask compare` (step 7 of the migration plan) uses them on two running
+//! servers.
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -158,7 +160,11 @@ async fn exchange(router: Router, name: String, replay: &Replay<'_>) -> Vec<Fail
         .contract
         .check(&envelope(&request, &served, body.clone()))
         .unwrap_or_else(|error| vec![error.to_string()]);
-    let actual = envelope(&request, &served, normalise(None, body, replay));
+    let actual = envelope(
+        &request,
+        &served,
+        normalise(body, replay.saves_dir, Some(replay.build)),
+    );
     let actual = serde_json::to_string_pretty(&actual).expect("a JSON value") + "\n";
     let mut failures: Vec<Failure> = first_difference(&name, &expected, &actual)
         .into_iter()
@@ -193,14 +199,19 @@ fn golden_files(folder: &Path) -> BTreeSet<String> {
 }
 
 /// The request of a golden file.
-#[derive(Deserialize)]
-struct GoldenRequest {
-    method: String,
-    path: String,
+#[derive(Debug, Deserialize, PartialEq)]
+pub struct GoldenRequest {
+    pub method: String,
+    pub path: String,
     /// Query parameters, in their order: text only.
-    params: Map<String, Value>,
+    pub params: Map<String, Value>,
     /// JSON text sent, or `None`.
-    body: Option<String>,
+    pub body: Option<String>,
+}
+
+/// The request of the golden file `text`, or why it is not an exchange.
+pub fn golden_request(text: &str) -> Result<GoldenRequest, String> {
+    read_request(text).map(|(_, request)| request)
 }
 
 /// The envelope of a golden file, for its request.
@@ -225,10 +236,8 @@ async fn send(router: Router, request: &GoldenRequest, replay: &Replay<'_>) -> S
     let sent = Request::builder()
         .method(request.method.as_str())
         .uri(uri(request));
-    let sent = match &request.body {
-        Some(body) => sent.header(CONTENT_TYPE, JSON).body(Body::from(
-            body.replace(SAVES_DIR, &json_text(replay.saves_dir)),
-        )),
+    let sent = match request_body(request, replay.saves_dir) {
+        Some(body) => sent.header(CONTENT_TYPE, JSON).body(Body::from(body)),
         None => sent.body(Body::empty()),
     }
     .expect("a request of a golden file");
@@ -259,31 +268,48 @@ fn envelope(request: &Value, served: &Served, body: Value) -> Value {
 }
 
 /// `value` made independent of the time and the machine, like the Java test: the value of a
-/// field of [`MARKERS`] replaced by its marker (`key`: name of the field holding `value`), a
-/// `build` served by the application by the recorded one, the saves folder by its marker in
-/// the strings.
-fn normalise(key: Option<&str>, value: Value, replay: &Replay<'_>) -> Value {
+/// field of [`MARKERS`] replaced by its marker, `saves_dir` by its marker in the strings and, if
+/// `build` is given, a `build` field equal to it by the recorded one.
+pub fn normalise(value: Value, saves_dir: &str, build: Option<&str>) -> Value {
+    normalise_member(None, value, saves_dir, build)
+}
+
+/// [`normalise`] of `value`, held by the field `key` (`None` at the top or in an array).
+fn normalise_member(
+    key: Option<&str>,
+    value: Value,
+    saves_dir: &str,
+    build: Option<&str>,
+) -> Value {
     if let Some((_, marker)) = MARKERS.iter().find(|(field, _)| Some(*field) == key) {
         return Value::from(*marker);
     }
     match value {
-        Value::String(text) if key == Some("build") && text == replay.build => {
+        Value::String(text) if key == Some("build") && Some(text.as_str()) == build => {
             Value::from(RECORDED_BUILD)
         }
-        Value::String(text) => Value::from(text.replace(replay.saves_dir, SAVES_DIR)),
+        Value::String(text) => Value::from(text.replace(saves_dir, SAVES_DIR)),
         Value::Array(elements) => elements
             .into_iter()
-            .map(|element| normalise(None, element, replay))
+            .map(|element| normalise_member(None, element, saves_dir, build))
             .collect(),
         Value::Object(members) => members
             .into_iter()
             .map(|(name, member)| {
-                let member = normalise(Some(&name), member, replay);
+                let member = normalise_member(Some(&name), member, saves_dir, build);
                 (name, member)
             })
             .collect(),
         other => other,
     }
+}
+
+/// The JSON body to send for `request`, if any, its saves folder marker replaced by `saves_dir`.
+pub fn request_body(request: &GoldenRequest, saves_dir: &str) -> Option<String> {
+    request
+        .body
+        .as_ref()
+        .map(|body| body.replace(SAVES_DIR, &json_text(saves_dir)))
 }
 
 /// `text` as written inside a JSON string, without the quotes.
@@ -294,7 +320,7 @@ fn json_text(text: &str) -> String {
 
 /// Path and query string of `request`: its parameters encoded like the Java test, in UTF-8 with
 /// `URLEncoder` and a space as `%20`, in their order.
-fn uri(request: &GoldenRequest) -> String {
+pub fn uri(request: &GoldenRequest) -> String {
     if request.params.is_empty() {
         return request.path.clone();
     }

@@ -11,7 +11,7 @@ use d2r_http::contract::Contract;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
-use super::{Failure, Replay, replay};
+use super::{Failure, Replay, golden_request, normalise, replay, uri};
 
 /// A small contract: `/api/value` answers a JSON object, whose `scannedAt` is an integer.
 const YAML: &str = r#"
@@ -510,5 +510,64 @@ fn each_failure_tells_the_exchange_and_what_differs() {
             "status: outside the contract:\n  /a: string instead of integer\n  /b: missing",
             "status.json, line 9:\n  expected:     \"status\": 200,\n  actual:       \"status\": 404,",
         ]
+    );
+}
+
+#[test]
+fn the_request_of_a_golden_file_is_read_with_its_parameters_in_order() {
+    let request = json!({
+        "method": "GET",
+        "path": "/api/items",
+        "params": { "q": "shako", "page": "1" },
+        "body": null
+    });
+    let read = golden_request(&golden(request, 200, json!({}))).unwrap();
+    assert_eq!(
+        (read.method.as_str(), read.path.as_str(), read.body),
+        ("GET", "/api/items", None)
+    );
+    assert_eq!(
+        uri(&golden_request(&golden(get("/api"), 200, json!(1))).unwrap()),
+        "/api"
+    );
+    assert_eq!(
+        golden_request(&golden(
+            json!({ "method": "GET", "path": "/api/items", "params": { "q": "a b", "page": "1" }, "body": null }),
+            200,
+            json!({})
+        ))
+        .map(|request| uri(&request)),
+        Ok("/api/items?q=a%20b&page=1".to_owned())
+    );
+}
+
+#[test]
+fn a_golden_file_that_is_not_an_exchange_has_no_request() {
+    assert_eq!(
+        golden_request("{}"),
+        Err("missing field `request`".to_owned())
+    );
+}
+
+#[test]
+fn a_normalised_value_keeps_its_build_unless_it_is_the_one_given() {
+    let served = json!({
+        "durationMs": 12,
+        "dir": r"C:\saves\Archive",
+        "build": "1-0.17.0",
+        "other": { "build": "1-0.16.0" }
+    });
+    assert_eq!(
+        normalise(served.clone(), r"C:\saves", None),
+        json!({
+            "durationMs": "<DURATION>",
+            "dir": r"<SAVES_DIR>\Archive",
+            "build": "1-0.17.0",
+            "other": { "build": "1-0.16.0" }
+        })
+    );
+    assert_eq!(
+        normalise(served, r"C:\saves", Some("1-0.16.0"))["other"],
+        json!({ "build": "1-dev" })
     );
 }

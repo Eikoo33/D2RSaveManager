@@ -263,7 +263,18 @@ The mutation tests cover everything that writes to the disk.
 
 ### Step 7: parallel running: **in progress**
 
-**State**: 3 (`cargo xtask measure`) delivered; 1 (`cargo xtask compare`) and 2 (`--writes`) in verification.
+**State**: 1, 2 and 3 delivered (`cargo xtask compare`, `--writes`, `cargo xtask measure`); remaining: running `compare` on copies of the real saves.
+
+**Measurements** (2026-12-09, `cargo xtask measure`, three runs each with a fresh data folder, on a copy of the real saves: 91 files, 89 characters, 2,939 items; Rust release build of 7e1f4e6, Java jar of the same commit on the Windows Temurin JDK 27.0.1.1+4, fresh H2 database):
+
+| | Rust | Java | Ratio |
+|---|---|---|---|
+| Start-up (launch → first `GET /api/status`) | 147–255 ms | 4,154–5,307 ms | about 25× faster |
+| Startup scan, cold | 49–54 ms | 149–198 ms | about 3× faster |
+| Rescan, warm (from the cache) | 27–29 ms | 59–76 ms | about 2.5× faster |
+| Peak working set | 30–31 MiB | 599–853 MiB | about 20× less |
+
+The objectives of § 8 are met: start-up under a second, scans faster than the Java, memory greatly reduced. The Java also writes each scan into its database (460 ms for the first one, not counted above).
 
 - The Java and the Rust run on **copies** of the saves, with two ports.
 - A script compares their responses on all the routes (including after an archiving or a backup on a test copy).
@@ -273,8 +284,8 @@ The mutation tests cover everything that writes to the disk.
 
   | # | Increment | Crate | State |
   |---|---|---|---|
-  | 1 | Java / Rust comparison script on copies of the saves, two ports, all the routes | `outils` | to do |
-  | 2 | Comparison after writes (archiving, backup) on test copies | `outils` | to do |
+  | 1 | Java / Rust comparison script on copies of the saves, two ports, all the routes. Delivered: `cargo xtask compare --java <URL> --rust <URL>` (`xtask/src/compare.rs`, `compare/http.rs`, `compare/difference.rs`): the 72 GET of `API_REQUESTS` read from the `en` golden files, each server's saves folder read through `GET /api/settings`, status then Content-Type then body normalised with `d2r_replay::normalise`, first gap per request as a JSON pointer; hand-written HTTP/1.0 client; port 8080 refused. `d2r-replay` exposes `GoldenRequest`, `golden_request`, `uri`, `normalise` (and, with 2, `request_body`); `xtask` now depends on `d2r-replay` (so on `d2r-http` with `contract`). See [development.md](../development/development.md) | `xtask` | done |
+  | 2 | Comparison after writes (archiving, backup) on test copies. Delivered: option `--writes` of `compare` (`compare/writes.rs`): the golden writes, then a real sequence (folder created, renamed, deleted; a character archived then restored; settings changed then restored; a backup run), then all the GET again. User decisions (2026-12-09): a real sequence outside the golden files; writes refused on the game's saves folder and when both servers share a saves folder; a step without its precondition is skipped and shown. Limits: no `force` on the move (D2R running gives the same 409 on both sides), fixed folder names `xtask-compare`, the backup really writes into the configured backup folder | `xtask` | done |
   | 3 | Measurements: start-up, duration of a scan, memory. Delivered: `cargo xtask measure --port <PORT> [--env NAME=VALUE]... -- <COMMAND>...` (`xtask/src/measure.rs`, `measure/http.rs`, `measure/system.rs`): refuses a port already answering, port 8080 and port 0; launches the command with the `--env` variables, without `SERVER_PORT` / `SERVER_ADDRESS`, and with `PORT` forced; measures the start-up (launch → first 200 of `GET /api/status`, probe every 10 ms, at most 120 s), the cold startup scan (`durationMs` of the `STARTUP` run read in `GET /api/scans?page=0&size=1`: use a fresh temporary database), the warm rescan (round trip of `POST /api/rescan`, through the file cache) and the peak working set of the process (`PeakWorkingSet64` read by PowerShell); then stops the child it launched and prints `startup`, `startup scan (cold)`, `rescan (warm)`, `peak working set`. Exit codes 0, 1 failed measurement, 2 bad usage. Hand-written HTTP/1.0 client, 25 ms connection timeout (a refused local connection takes about 2 s to fail under Windows). Limits (user decision, 2026-12-09): the child is stopped by `kill` (a graceful stop needs `GenerateConsoleCtrlEvent`, `unsafe`, and neither the Rust server, which only listens to Ctrl+C, nor the JVM stops on Ctrl+Break); a `.cmd` script is killed without its children; the live scan is not measured separately | `xtask` | done |
 
 ### Step 8: switch-over and Windows delivery
