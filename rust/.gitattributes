@@ -7,3 +7,5 @@ crates/*/donnees/** -text
 # Reference saves (testdata/saves/): byte-for-byte copies of backend/src/test/resources/saves/,
 # binary files that git must not convert.
 testdata/** -text
+# Icon of the notification area (crates/d2r-server/icons/): raw RGBA pixels, binary.
+crates/*/icons/** -text

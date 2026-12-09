@@ -1,6 +1,11 @@
 # Gate 6 of `cargo xtask verify`: licenses, security advisories, duplicates and sources of
 # the dependencies (cargo-deny). A new license is the user's decision.
 
+[graph]
+# The backend is built for Windows only (like about.toml): crates of other targets are neither
+# built nor delivered, so their licenses and duplicates are not checked.
+targets = ["x86_64-pc-windows-msvc"]
+
 [advisories]
 
 [licenses]
@@ -20,6 +25,10 @@ skip = [
     # Build-time only: nothing of it is embedded in the executable. Remove when sysinfo moves
     # to a windows release built on syn 3 (cargo deny then reports this entry as unused).
     { crate = "syn@2", reason = "windows 0.62 macros, via sysinfo; build-time only" },
+    # windows-sys 0.52 is the one of winit 0.30 (latest stable release, the event loop of the
+    # icon of the notification area); everything else uses windows-sys 0.61. Remove when winit
+    # moves to a newer windows-sys (cargo deny then reports this entry as unused).
+    { crate = "windows-sys@0.52", reason = "winit 0.30, latest stable release" },
 ]
 
 [sources]

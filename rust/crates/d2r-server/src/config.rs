@@ -30,6 +30,8 @@ pub struct Config {
     pub user_home: PathBuf,
     /// Size beyond which the log file rolls, in MiB, at least 1 (`d2r.log.max-size-mb`).
     pub log_max_size_mb: u32,
+    /// Icon in the notification area of the session (`d2r.tray`).
+    pub tray: bool,
 }
 
 /// A property whose value cannot be converted, like Spring refusing to start.
@@ -121,6 +123,7 @@ impl Config {
             user_profile: env("USERPROFILE").map(PathBuf::from),
             user_home,
             log_max_size_mb,
+            tray: boolean(&TRAY)?,
         })
     }
 }
@@ -212,6 +215,12 @@ const LOG_MAX_SIZE: Property = Property {
     name: "d2r.log.max-size-mb",
     env: &["D2R_LOG_MAX_SIZE_MB"],
     default: "10",
+};
+// not in the Java: the icon of the notification area, off for a session-less run (a service)
+const TRAY: Property = Property {
+    name: "d2r.tray",
+    env: &["D2R_TRAY"],
+    default: "true",
 };
 // `SERVER_*`: the relaxed binding of Spring, which wins over `application.properties`
 const PORT: Property = Property {
@@ -305,6 +314,7 @@ mod tests {
                 user_profile: None,
                 user_home: PathBuf::from(HOME),
                 log_max_size_mb: 10,
+                tray: true,
             })
         );
     }
@@ -334,6 +344,7 @@ mod tests {
                 ("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", r"C:\app\web"),
                 ("USERPROFILE", r"C:\Users\profile"),
                 ("D2R_LOG_MAX_SIZE_MB", "25"),
+                ("D2R_TRAY", "false"),
             ],
         )
         .unwrap();
@@ -363,6 +374,7 @@ mod tests {
                 user_profile: Some(PathBuf::from(r"C:\Users\profile")),
                 user_home: PathBuf::from(HOME),
                 log_max_size_mb: 25,
+                tray: false,
             }
         );
     }
@@ -473,6 +485,7 @@ mod tests {
             ("D2R_BACKUP_ENABLED", "d2r.backup.enabled", "maybe"),
             ("D2R_BACKUP_ON_STARTUP", "d2r.backup.on-startup", ""),
             ("D2R_BACKUP_GIT", "d2r.backup.git", "2"),
+            ("D2R_TRAY", "d2r.tray", "none"),
             ("PORT", "server.port", "abc"),
             ("PORT", "server.port", "65536"),
             ("PORT", "server.port", "-1"),

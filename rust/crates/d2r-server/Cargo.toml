@@ -16,8 +16,9 @@ d2r-infra = { path = "../d2r-infra" }
 d2r-http = { path = "../d2r-http" }
 # The server of the router: HTTP/1.1 over tokio (the router alone is in d2r-http).
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
-# Runtime of the server and of the timers of the schedulers, console events (Ctrl+C, closing).
-tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "net", "signal", "time"] }
+# Runtime of the server and of the timers of the schedulers, console events (Ctrl+C, closing),
+# quit from the icon.
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "net", "signal", "sync", "time"] }
 # The requests run on the blocking threads (`ServiceExt::oneshot`).
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 # Files of the compiled front end.
@@ -25,8 +26,12 @@ tower-http = { version = "0.6", default-features = false, features = ["fs"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 # Logs written to the console and to the log file of the data folder.
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+tray-icon = { version = "0.28", default-features = false }
+winit = { version = "0.30", default-features = false }
 
 [dev-dependencies]
+# The channels of the events of the menu and of the icon (tray-icon), fed by the tests.
+crossbeam-channel = "0.5.17"
 # Replay of the API golden files against the assembled application (`tests/golden_replay.rs`).
 d2r-replay = { path = "../d2r-replay" }
 tempfile = "3.27.0"

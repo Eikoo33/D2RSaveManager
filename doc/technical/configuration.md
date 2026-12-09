@@ -39,6 +39,8 @@ Logs of the Rust backend: written to the console and to `logs/d2r-save-manager.l
 
 Only one Rust backend runs per data folder: it holds an exclusive lock on `d2r-save-manager.lock` of that folder (the file stays after the stop and can be deleted). A second launch on the same folder opens the interface of the running one in the default browser (`http://<server.address>:<server.port>/` of its own configuration, `127.0.0.1` / `::1` for a generic address) and ends.
 
+Notification-area icon of the Rust backend: `d2r.tray` / `D2R_TRAY` (boolean, `true` by default; `false` for a service or the tests). Its menu (open the interface, back up now, rescan, status of the game and of the last backup, quit) follows the interface `language`.
+
 Settings editable in the interface, stored in `~/.d2r-save-manager/settings.json`:
 - ⚙ Settings: `savesDir`, `language`, `itemLanguage`, `muleRegex`;
 - **Scans** tab: `scanIntervalMinutes`, `liveScanSeconds`;

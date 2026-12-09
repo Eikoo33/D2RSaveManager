@@ -6,6 +6,7 @@ pub mod config;
 #[cfg(test)]
 mod http_client;
 pub mod logging;
+pub mod notification_area;
 pub mod server;
 pub mod services;
 pub mod shared;
@@ -15,3 +16,5 @@ pub mod stop_signal;
 #[cfg(test)]
 mod temp_dir;
 pub mod timer;
+pub mod tray;
+pub mod tray_loop;

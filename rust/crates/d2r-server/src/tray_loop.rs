@@ -1,0 +1,462 @@
+//! The icon of the notification area and its menu, on a thread of their own: the menu built
+//! with `tray-icon`, the icon created by a [`NotificationArea`], and the Windows message loop
+//! (`winit`) that receives their events. The actions of the menu run on the blocking threads
+//! of the runtime, never on the loop.
+
+use std::sync::Arc;
+use std::sync::mpsc;
+use std::thread::{self, JoinHandle};
+
+use tokio::runtime::Handle;
+use tray_icon::menu::{Menu, MenuEvent, MenuEventReceiver, MenuId, MenuItem, PredefinedMenuItem};
+use tray_icon::{Icon, TrayIconEventReceiver};
+use winit::event::Event;
+use winit::event_loop::{EventLoop, EventLoopProxy};
+use winit::platform::windows::EventLoopBuilderExtWindows;
+
+use crate::tray::{Tray, TrayAction};
+
+/// Name of the application, the tooltip of the icon.
+pub const TOOLTIP: &str = "D2R Save Manager";
+
+/// Side of the icon, in pixels.
+const ICON_SIZE: u32 = 32;
+
+/// The pixels of the icon (`frontend/public/favicon.svg` drawn at 32×32), RGBA.
+const ICON_PIXELS: &[u8] = include_bytes!("../icons/tray-32.rgba");
+
+/// What the loop of the icon receives.
+#[derive(Debug)]
+pub enum TrayEvent {
+    /// An item of the menu was chosen.
+    Menu(MenuEvent),
+    /// The pointer is on the icon: the status is read again.
+    Pointer,
+    /// The backend stops: the icon goes away.
+    Close,
+}
+
+/// Where the icon is shown.
+pub trait NotificationArea: Send + 'static {
+    /// The icon shown, removed once dropped.
+    type Icon;
+
+    /// Shows `icon` with `menu`.
+    fn create(&self, menu: Menu, icon: Icon) -> Result<Self::Icon, tray_icon::Error>;
+
+    /// Where the items chosen in the menu arrive.
+    fn menu_events(&self) -> &MenuEventReceiver;
+
+    /// Where the events of the pointer on the icon arrive.
+    fn icon_events(&self) -> &TrayIconEventReceiver;
+}
+
+/// The events of the menu and of the icon of `area` not read yet (read on the thread of the
+/// icon, once the loop has handled the messages of its window).
+fn pending<A: NotificationArea>(area: &A) -> Vec<TrayEvent> {
+    let chosen = area.menu_events().try_iter().map(TrayEvent::Menu);
+    let pointed = area.icon_events().try_iter().map(|_| TrayEvent::Pointer);
+    chosen.chain(pointed).collect()
+}
+
+/// The icon of the application.
+fn app_icon() -> Icon {
+    Icon::from_rgba(ICON_PIXELS.to_vec(), ICON_SIZE, ICON_SIZE).expect("the pixels of the icon")
+}
+
+/// The menu of the icon: its items, and the action of each one.
+struct TrayMenu {
+    menu: Menu,
+    open: MenuItem,
+    backup_now: MenuItem,
+    rescan: MenuItem,
+    quit: MenuItem,
+    game: MenuItem,
+    last_copy: MenuItem,
+}
+
+impl TrayMenu {
+    /// The menu of `tray`, its texts read now.
+    fn new(tray: &Tray) -> TrayMenu {
+        let item = |enabled| MenuItem::new("", enabled, None);
+        let menu = TrayMenu {
+            menu: Menu::new(),
+            open: item(true),
+            backup_now: item(true),
+            rescan: item(true),
+            quit: item(true),
+            // the status: lines that cannot be chosen
+            game: item(false),
+            last_copy: item(false),
+        };
+        menu.menu
+            .append_items(&[
+                &menu.open,
+                &menu.backup_now,
+                &menu.rescan,
+                &PredefinedMenuItem::separator(),
+                &menu.game,
+                &menu.last_copy,
+                &PredefinedMenuItem::separator(),
+                &menu.quit,
+            ])
+            .expect("the items of a new menu");
+        menu.refresh(tray);
+        menu
+    }
+
+    /// Shows the texts of `tray`: the status, and the language of the interface.
+    fn refresh(&self, tray: &Tray) {
+        let texts = tray.texts();
+        self.open.set_text(texts.open);
+        self.backup_now.set_text(texts.backup_now);
+        self.rescan.set_text(texts.rescan);
+        self.quit.set_text(texts.quit);
+        self.game.set_text(texts.game);
+        self.last_copy.set_text(texts.last_copy);
+    }
+
+    /// The action of the item `id`, none for a line of the status.
+    fn action(&self, id: &MenuId) -> Option<TrayAction> {
+        [
+            (&self.open, TrayAction::Open),
+            (&self.backup_now, TrayAction::BackupNow),
+            (&self.rescan, TrayAction::Rescan),
+            (&self.quit, TrayAction::Quit),
+        ]
+        .into_iter()
+        .find(|(item, _)| item.id() == id)
+        .map(|(_, action)| action)
+    }
+}
+
+/// The icon shown, until dropped.
+pub struct ShownIcon {
+    running: Option<(EventLoopProxy<TrayEvent>, JoinHandle<()>)>,
+}
+
+impl Drop for ShownIcon {
+    fn drop(&mut self) {
+        if let Some((events, thread)) = self.running.take() {
+            // the loop removes the icon, then ends
+            let _ = events.send_event(TrayEvent::Close);
+            let _ = thread.join();
+        }
+    }
+}
+
+/// Shows the menu `tray` in `area`, on a thread of its own, until the value returned is
+/// dropped; a failure is logged and the backend goes on without the icon. Called from the
+/// runtime, which runs the actions of the menu.
+pub fn show<A: NotificationArea>(area: A, tray: Tray) -> ShownIcon {
+    let runtime = Handle::current();
+    let (started, start) = mpsc::channel();
+    let thread = thread::spawn(move || run_loop(area, Arc::new(tray), runtime, &started));
+    match start.recv().expect("the start of the loop of the icon") {
+        Ok(events) => ShownIcon {
+            running: Some((events, thread)),
+        },
+        Err(error) => {
+            let _ = thread.join();
+            tracing::warn!("Cannot show the icon in the notification area: {error}");
+            ShownIcon { running: None }
+        }
+    }
+}
+
+/// Shows the icon of `tray` in `area`, says on `started` whether it is shown (with the
+/// sender of the events of its loop), then runs the loop until [`TrayEvent::Close`].
+fn run_loop<A: NotificationArea>(
+    area: A,
+    tray: Arc<Tray>,
+    runtime: Handle,
+    started: &mpsc::Sender<Result<EventLoopProxy<TrayEvent>, String>>,
+) {
+    let menu = TrayMenu::new(&tray);
+    let mut icon = match area.create(menu.menu.clone(), app_icon()) {
+        Ok(icon) => Some(icon),
+        Err(error) => {
+            let _ = started.send(Err(error.to_string()));
+            return;
+        }
+    };
+    // the loop runs on this thread, which owns the icon and its window
+    let event_loop = match EventLoop::<TrayEvent>::with_user_event()
+        .with_any_thread(true)
+        .build()
+    {
+        Ok(event_loop) => event_loop,
+        Err(error) => {
+            let _ = started.send(Err(error.to_string()));
+            return;
+        }
+    };
+    let _ = started.send(Ok(event_loop.create_proxy()));
+    // the closure API: the icon has no window, hence no `window_event` to write
+    #[allow(deprecated)]
+    let _ = event_loop.run(move |event, active| {
+        let events = match event {
+            Event::UserEvent(event) => vec![event],
+            // the messages of the window of the icon are handled: its events are read
+            Event::AboutToWait => pending(&area),
+            _ => Vec::new(),
+        };
+        for event in events {
+            match event {
+                TrayEvent::Menu(chosen) => {
+                    if let Some(action) = menu.action(&chosen.id) {
+                        let tray = Arc::clone(&tray);
+                        runtime.spawn_blocking(move || tray.run(action));
+                    }
+                }
+                TrayEvent::Pointer => menu.refresh(&tray),
+                TrayEvent::Close => {
+                    icon.take();
+                    active.exit();
+                }
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use std::mem::ManuallyDrop;
+    use std::sync::atomic::Ordering;
+    use std::sync::{Arc, Mutex, mpsc};
+    use std::time::Duration;
+
+    use crossbeam_channel::{Sender, unbounded};
+    use d2r_app::log_capture::captured;
+    use tracing::Level;
+    use tray_icon::dpi::PhysicalPosition;
+    use tray_icon::menu::{Menu, MenuEvent, MenuEventReceiver, MenuId};
+    use tray_icon::{Icon, Rect, TrayIconEvent, TrayIconEventReceiver, TrayIconId};
+
+    use super::{NotificationArea, TrayEvent, app_icon, show};
+    use crate::tray::fakes::{FakeApp, FakeBrowser, tray};
+
+    /// What the fake area saw: the texts and the ids of the items of the menu.
+    type Shown = Vec<(String, MenuId)>;
+
+    /// Where a test sends the events of the menu and of the icon of the fake area.
+    struct Pending {
+        menu: Sender<MenuEvent>,
+        icon: Sender<TrayIconEvent>,
+    }
+
+    /// The texts of the menu when its icon was removed, none while it is shown.
+    type Removed = Arc<Mutex<Option<Vec<String>>>>;
+
+    /// An area that sends the menu it shows, gives the pending events, and notes the texts
+    /// of the menu when its icon is removed; refused if `refused`.
+    struct FakeArea {
+        refused: bool,
+        shown: mpsc::Sender<Shown>,
+        menu_events: MenuEventReceiver,
+        icon_events: TrayIconEventReceiver,
+        removed: Removed,
+    }
+
+    /// The texts of the items of `menu`, `-` for a separator.
+    fn texts(menu: &Menu) -> Vec<String> {
+        menu.items()
+            .iter()
+            .map(|item| {
+                item.as_menuitem()
+                    .map_or("-".to_owned(), |item| item.text())
+            })
+            .collect()
+    }
+
+    /// The icon of the fake area, with its menu.
+    struct FakeIcon {
+        menu: Menu,
+        removed: Removed,
+    }
+
+    impl Drop for FakeIcon {
+        fn drop(&mut self) {
+            *self.removed.lock().unwrap() = Some(texts(&self.menu));
+        }
+    }
+
+    impl NotificationArea for FakeArea {
+        type Icon = FakeIcon;
+
+        fn create(&self, menu: Menu, _icon: Icon) -> Result<FakeIcon, tray_icon::Error> {
+            if self.refused {
+                return Err(tray_icon::Error::OsError(std::io::Error::other("no shell")));
+            }
+            let ids = menu
+                .items()
+                .iter()
+                .map(|item| item.id().clone())
+                .collect::<Vec<_>>();
+            let items = texts(&menu).into_iter().zip(ids).collect();
+            self.shown.send(items).unwrap();
+            Ok(FakeIcon {
+                menu,
+                removed: Arc::clone(&self.removed),
+            })
+        }
+
+        fn menu_events(&self) -> &MenuEventReceiver {
+            &self.menu_events
+        }
+
+        fn icon_events(&self) -> &TrayIconEventReceiver {
+            &self.icon_events
+        }
+    }
+
+    /// A fake area, refused if `refused`, and what it will see.
+    fn area(refused: bool) -> (FakeArea, mpsc::Receiver<Shown>, Pending, Removed) {
+        let (shown, seen) = mpsc::channel();
+        let ((menu, menu_events), (icon, icon_events)) = (unbounded(), unbounded());
+        let removed = Removed::default();
+        let area = FakeArea {
+            refused,
+            shown,
+            menu_events,
+            icon_events,
+            removed: Arc::clone(&removed),
+        };
+        (area, seen, Pending { menu, icon }, removed)
+    }
+
+    /// The item `id` chosen in the menu.
+    fn chosen(id: MenuId) -> TrayEvent {
+        TrayEvent::Menu(MenuEvent { id })
+    }
+
+    /// Waits until `done` holds, five seconds at most.
+    fn wait_until(done: impl Fn() -> bool) {
+        (0..500)
+            .take_while(|_| !done())
+            .for_each(|_| std::thread::sleep(Duration::from_millis(10)));
+        assert!(done(), "not done after five seconds");
+    }
+
+    #[test]
+    fn the_icon_of_the_application_is_drawn_at_32_pixels() {
+        // a valid icon: the pixels are as many as its side asks
+        let _ = app_icon();
+        assert_eq!(super::ICON_PIXELS.len(), 32 * 32 * 4);
+    }
+
+    // a single test runs the loop: winit allows one event loop per process
+    #[test]
+    fn the_menu_runs_its_actions_until_the_icon_is_dropped() {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let _context = runtime.enter();
+
+        // an area that refuses the icon: logged, no loop is started
+        let (refusing, _, _, _) = area(true);
+        let browser = Arc::new(FakeBrowser::default());
+        let (menu, _, _) = tray(FakeApp::default(), &browser, "127.0.0.1:18191");
+        let (refused, logs) = captured(|| show(refusing, menu));
+        drop(refused);
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "Cannot show the icon in the notification area: no shell".to_owned()
+            )]
+        );
+
+        // the icon, its menu, then its actions
+        let (fake, seen, pending, removed) = area(false);
+        let app = FakeApp {
+            game_running: true,
+            ..FakeApp::default()
+        };
+        let (menu, app, quit) = tray(app, &browser, "127.0.0.1:18191");
+        // not dropped if the test fails: a loop that would not end must not hold the test
+        let shown = ManuallyDrop::new(show(fake, menu));
+        let items = seen.recv_timeout(Duration::from_secs(5)).unwrap();
+        let events = shown.running.as_ref().unwrap().0.clone();
+        let texts: Vec<&str> = items.iter().map(|(text, _)| text.as_str()).collect();
+        assert_eq!(
+            texts,
+            [
+                "Open D2R Save Manager",
+                "Back up now",
+                "Rescan",
+                "-",
+                "Game running",
+                "No backup yet",
+                "-",
+                "Quit",
+            ]
+        );
+        let id = |index: usize| items[index].1.clone();
+        let asked = |what: &str| {
+            let app = Arc::clone(&app);
+            let what = what.to_owned();
+            move || app.asked.lock().unwrap().iter().any(|asked| *asked == what)
+        };
+
+        events.send_event(chosen(id(0))).unwrap();
+        wait_until(|| !browser.opened.lock().unwrap().is_empty());
+        assert_eq!(*browser.opened.lock().unwrap(), ["http://127.0.0.1:18191/"]);
+        // an item chosen in the menu of the area, read once the loop has handled its messages
+        pending.menu.send(MenuEvent { id: id(1) }).unwrap();
+        events.send_event(chosen(MenuId::new("elsewhere"))).unwrap();
+        wait_until(asked("backup"));
+        events.send_event(chosen(id(2))).unwrap();
+        wait_until(asked("rescan"));
+        // a status line or an unknown item does nothing
+        events.send_event(chosen(id(4))).unwrap();
+        events.send_event(chosen(MenuId::new("unknown"))).unwrap();
+        // the pointer on the icon reads the status again, in the language of the interface
+        app.asked.lock().unwrap().clear();
+        app.french.store(true, Ordering::SeqCst);
+        let entered = TrayIconEvent::Enter {
+            id: TrayIconId::new("icon"),
+            position: PhysicalPosition::new(0.0, 0.0),
+            rect: Rect::default(),
+        };
+        pending.icon.send(entered).unwrap();
+        events.send_event(chosen(MenuId::new("elsewhere"))).unwrap();
+        wait_until(asked("status"));
+        events.send_event(chosen(id(7))).unwrap();
+        wait_until(|| quit.load(Ordering::SeqCst));
+        assert_eq!(*app.asked.lock().unwrap(), ["status"]);
+        assert_eq!(*removed.lock().unwrap(), None);
+
+        drop(ManuallyDrop::into_inner(shown));
+        assert_eq!(
+            *removed.lock().unwrap(),
+            Some(
+                [
+                    "Ouvrir D2R Save Manager",
+                    "Sauvegarder maintenant",
+                    "Rescanner",
+                    "-",
+                    "Jeu lancé",
+                    "Aucune copie",
+                    "-",
+                    "Quitter",
+                ]
+                .map(str::to_owned)
+                .to_vec()
+            )
+        );
+        assert!(events.send_event(TrayEvent::Pointer).is_err());
+
+        // a second loop cannot be started in the process: logged, the icon goes away
+        let (again, _seen, _, removed_again) = area(false);
+        let (menu, _, _) = tray(FakeApp::default(), &browser, "127.0.0.1:18191");
+        let (second, logs) = captured(|| show(again, menu));
+        drop(second);
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        assert!(
+            logs[0]
+                .1
+                .starts_with("Cannot show the icon in the notification area: "),
+            "{logs:?}"
+        );
+        assert!(removed_again.lock().unwrap().is_some());
+    }
+}

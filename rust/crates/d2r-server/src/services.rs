@@ -14,6 +14,7 @@ use d2r_app::git_sync::{GitRepo, GitSync};
 use d2r_app::history_store::RunPage;
 use d2r_app::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use d2r_app::models::MoveResult;
+use d2r_app::scan::Languages;
 use d2r_app::scan_history::{ScanHistory, ScanRecord};
 use d2r_app::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
 use d2r_app::settings::{
@@ -21,6 +22,7 @@ use d2r_app::settings::{
 };
 use d2r_app::snapshot::Snapshot;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::language::Language;
 use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
@@ -32,6 +34,7 @@ use d2r_infra::system_clock::SystemClock;
 use crate::config::Config;
 use crate::shared::Shared;
 use crate::timer::{Job, Jobs};
+use crate::tray::{LastCopy, TrayFacade};
 
 /// The probe of the game, shared by its cache.
 pub type Probe = Arc<dyn GameProbe + Send + Sync>;
@@ -300,6 +303,41 @@ impl Application for Services {
     }
 }
 
+impl TrayFacade for Services {
+    fn game_running(&self) -> bool {
+        self.is_game_running()
+    }
+
+    fn last_copy(&self) -> Option<LastCopy> {
+        self.last_backup().map(|last| {
+            let started = last.run.started_at;
+            LastCopy {
+                local_at: started + i64::from(self.clock.utc_offset_seconds(started)) * 1000,
+                failed: last.run.error.is_some(),
+            }
+        })
+    }
+
+    fn interface_language(&self) -> Language {
+        self.settings.current().language
+    }
+
+    fn backup_now(&self) -> Result<(), BackupError> {
+        self.run_backup(BackupTrigger::Manual)
+    }
+
+    fn rescan_now(&self) {
+        let settings = self.settings.current();
+        self.rescan(&ScanSettings {
+            saves_dir: settings.saves_dir,
+            languages: Languages {
+                ui: settings.language,
+                items: settings.item_language,
+            },
+        });
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -311,17 +349,20 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupError;
     use d2r_app::backup::BackupTrigger;
+    use d2r_app::clock::Clock;
     use d2r_app::game_process::GameProbe;
     use d2r_app::library::{ScanSettings, ScanTrigger};
     use d2r_app::scan::Languages;
     use d2r_app::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
     use d2r_core::language::Language;
     use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
+    use d2r_infra::system_clock::SystemClock;
 
     use super::Services;
     use crate::config::Config;
     use crate::temp_dir::TempDir;
     use crate::timer::{Job, Jobs};
+    use crate::tray::{LastCopy, TrayFacade};
 
     /// The game, running or not as the test says.
     #[derive(Default)]
@@ -368,6 +409,7 @@ mod tests {
                 user_profile: None,
                 user_home: dir.path().join("home"),
                 log_max_size_mb: 10,
+                tray: false,
             };
             Fixture {
                 dir,
@@ -753,5 +795,71 @@ mod tests {
 
         assert_eq!(moved[0].files, ["Hero.d2s"]);
         assert!(saves.join("Old").join("Hero.d2s").is_file());
+    }
+
+    #[test]
+    fn the_menu_of_the_tray_reads_the_game_and_the_last_copy() {
+        let fixture = Fixture::new().with_copies(false);
+        fixture.game.0.store(true, Ordering::SeqCst);
+        let services = fixture.services();
+        assert!(services.game_running());
+        assert_eq!(services.last_copy(), None);
+
+        services.backup_now().unwrap();
+
+        let last = services.last_backup().unwrap();
+        assert_eq!(last.run.trigger, BackupTrigger::Manual);
+        let started = last.run.started_at;
+        let offset = SystemClock::local().utc_offset_seconds(started);
+        assert_eq!(
+            services.last_copy(),
+            Some(LastCopy {
+                local_at: started + i64::from(offset) * 1000,
+                failed: false,
+            })
+        );
+        assert!(!Fixture::new().services().game_running());
+    }
+
+    #[test]
+    fn the_menu_of_the_tray_cannot_back_up_without_a_folder() {
+        let services = Fixture::new().services();
+        assert_eq!(services.backup_now(), Err(BackupError::NoBackupFolder));
+        assert_eq!(services.last_copy(), None);
+    }
+
+    #[test]
+    fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
+        let mut fixture = Fixture::new();
+        assert_eq!(fixture.services().interface_language(), Language::Fr);
+        fixture.config.configured.language = "en".to_owned();
+        assert_eq!(fixture.services().interface_language(), Language::En);
+    }
+
+    #[test]
+    fn the_menu_of_the_tray_sees_a_failed_copy() {
+        let fixture = Fixture::new().with_copies(false);
+        fs::write(fixture.path("saves/Hero.d2s"), b"save").unwrap();
+        // a file where the folder of the copies should be
+        fs::write(fixture.path("copies"), b"").unwrap();
+        let services = fixture.services();
+
+        services.backup_now().unwrap();
+
+        assert!(services.last_backup().unwrap().run.error.is_some());
+        assert!(services.last_copy().unwrap().failed);
+    }
+
+    #[test]
+    fn the_menu_of_the_tray_rescans_with_the_settings() {
+        let fixture = Fixture::new();
+        let services = fixture.services();
+
+        services.rescan_now();
+
+        assert_eq!(services.last_scan_trigger(), Some(ScanTrigger::Manual));
+        let snapshot = services.snapshot(&scan_settings(&services));
+        assert_eq!(snapshot.root, fixture.path("saves"));
+        assert_eq!(services.scan_page(0, 10).total, 1);
     }
 }

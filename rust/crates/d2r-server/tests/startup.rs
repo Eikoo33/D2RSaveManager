@@ -22,7 +22,8 @@ fn temporary_folder(name: &str) -> PathBuf {
     dir
 }
 
-/// The variables of an executable on the saves and the data of `dir`, listening on `port`.
+/// The variables of an executable on the saves and the data of `dir`, listening on `port`,
+/// without the icon of the notification area.
 fn variables(dir: &Path, port: &str) -> Vec<(String, String)> {
     let path = |path: PathBuf| path.display().to_string();
     vec![
@@ -33,6 +34,8 @@ fn variables(dir: &Path, port: &str) -> Vec<(String, String)> {
             path(dir.join("data").join("settings.json")),
         ),
         ("PORT".to_owned(), port.to_owned()),
+        // no icon: a test never shows one in the notification area of the session
+        ("D2R_TRAY".to_owned(), "false".to_owned()),
     ]
 }
 

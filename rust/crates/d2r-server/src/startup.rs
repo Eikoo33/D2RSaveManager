@@ -2,12 +2,13 @@
 //! of the Spring beans): configuration, services, listening, start of the schedulers and of
 //! their timers, serving until the shutdown, end of the work in progress.
 
-use std::future::Future;
+use std::future::{Future, poll_fn};
 use std::io;
 use std::net::SocketAddr;
-use std::pin::Pin;
+use std::pin::{Pin, pin};
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::task::Poll;
 use std::time::Duration;
 
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -15,6 +16,7 @@ use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_infra::json_settings_store::JsonSettingsStore;
 use d2r_infra::system_clock::SystemClock;
+use tokio::sync::Notify;
 use tokio::task::JoinSet;
 use tracing::Dispatch;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
@@ -26,6 +28,7 @@ use crate::server::{Server, app};
 use crate::services::{Probe, Services};
 use crate::single_instance::{self, interface_url};
 use crate::timer::{Job, repeat, run_start, startup_backup_failed, startup_scan_failed};
+use crate::tray::{ShowTray, Tray};
 
 /// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.
 const LONGEST_SLEEP: Duration = Duration::from_secs(1);
@@ -43,11 +46,12 @@ pub fn run<F: Future + Send + 'static>(
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
     install_logs: fn(Dispatch),
-    browser: &dyn Browser,
+    browser: Arc<dyn Browser + Send + Sync>,
+    tray: ShowTray,
     shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
 ) -> ExitCode {
     let shutdown: Shutdown = Box::new(move |listening| Box::pin(discard(shutdown(listening))));
-    start(args, env, probe, install_logs, browser, shutdown)
+    start(args, env, probe, install_logs, browser, tray, shutdown)
 }
 
 /// The shutdown of the server, given the address listened on.
@@ -60,7 +64,8 @@ fn start(
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
     install_logs: fn(Dispatch),
-    browser: &dyn Browser,
+    browser: Arc<dyn Browser + Send + Sync>,
+    tray: ShowTray,
     shutdown: Shutdown,
 ) -> ExitCode {
     let home = std::env::home_dir().unwrap_or_default();
@@ -100,7 +105,7 @@ fn start(
         .build()
         .expect("the runtime of the server");
     // dropping the runtime waits for the scan or the copy in progress
-    runtime.block_on(serve(&config, services, shutdown))
+    runtime.block_on(serve(&config, services, browser, tray, shutdown))
 }
 
 /// The console of the logs: the standard output.
@@ -113,9 +118,16 @@ fn clock() -> LogClock {
     Arc::new(SystemClock::local())
 }
 
-/// Listens following `config`, starts the schedulers of `services` and their timers, then
-/// serves until the future given by `shutdown` completes.
-async fn serve(config: &Config, services: Arc<Services>, shutdown: Shutdown) -> ExitCode {
+/// Listens following `config`, starts the schedulers of `services` and their timers, shows
+/// the icon of `tray` if the configuration asks for it, then serves until the future given by
+/// `shutdown` completes or the icon asks to quit.
+async fn serve(
+    config: &Config,
+    services: Arc<Services>,
+    browser: Arc<dyn Browser + Send + Sync>,
+    tray: ShowTray,
+    shutdown: Shutdown,
+) -> ExitCode {
     let server = match Server::bind(&config.address, config.port).await {
         Ok(server) => server,
         Err(error) => {
@@ -141,17 +153,42 @@ async fn serve(config: &Config, services: Arc<Services>, shutdown: Shutdown) -> 
     for job in Job::ALL {
         tasks.spawn(repeat(Arc::clone(&services), job, LONGEST_SLEEP));
     }
+    let quit = Arc::new(Notify::new());
+    let icon = config.tray.then(|| {
+        let asked = Arc::clone(&quit);
+        tray(Tray::new(
+            services.clone(),
+            browser,
+            listening,
+            Box::new(move || asked.notify_one()),
+        ))
+    });
     let api = router(ApiState {
         app: services,
         describer: ItemDescriber::game(),
     });
+    let stop = first(shutdown(listening), quit.notified_owned());
     let served = server
-        .serve(app(api, config.web_dir.as_deref()), shutdown(listening))
+        .serve(app(api, config.web_dir.as_deref()), stop)
         .await;
+    drop(icon);
     // the timers stop; a scan or a copy in progress ends with the runtime
     tasks.abort_all();
     tracing::info!("Server stopped ({served:?})");
     ExitCode::from(u8::from(served.is_err()))
+}
+
+/// Completes as soon as `one` or `other` does.
+async fn first(one: impl Future<Output = ()>, other: impl Future<Output = ()>) {
+    let (mut one, mut other) = (pin!(one), pin!(other));
+    poll_fn(|context| {
+        if one.as_mut().poll(context).is_ready() || other.as_mut().poll(context).is_ready() {
+            Poll::Ready(())
+        } else {
+            Poll::Pending
+        }
+    })
+    .await;
 }
 
 /// `future`, its output discarded.
@@ -168,8 +205,10 @@ mod tests {
     use std::path::PathBuf;
     use std::process::ExitCode;
     use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::mpsc::{self, RecvTimeoutError};
     use std::sync::{Arc, Mutex};
     use std::thread;
+    use std::time::{Duration, Instant};
 
     use d2r_app::game_process::GameProbe;
     use tracing::Dispatch;
@@ -179,6 +218,7 @@ mod tests {
     use crate::config::Config;
     use crate::http_client::{Response, request};
     use crate::temp_dir::TempDir;
+    use crate::tray::{ShowTray, TrayAction};
 
     struct NoGame;
 
@@ -205,11 +245,34 @@ mod tests {
                     .to_string(),
             ),
             ("PORT".to_owned(), port.to_owned()),
+            ("D2R_TRAY".to_owned(), "false".to_owned()),
         ])
+    }
+
+    /// Sets its flag once dropped: the icon is gone.
+    struct Icon(Arc<AtomicBool>);
+
+    impl Drop for Icon {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::SeqCst);
+        }
+    }
+
+    /// An icon whose menu runs `action` once shown, and sets `gone` once dropped (never set
+    /// if it is not shown).
+    fn icon(action: TrayAction, gone: &Arc<AtomicBool>) -> ShowTray {
+        let gone = Arc::clone(gone);
+        Box::new(move |tray| {
+            tray.run(action);
+            Box::new(Icon(gone))
+        })
     }
 
     /// Stack of the main thread of a Windows program, the one that starts the executable.
     const MAIN_STACK: usize = 1 << 20;
+
+    /// Longest run of a backend in a test.
+    const LIMIT: Duration = Duration::from_secs(15);
 
     /// Logs a probe line through the logs given by the backend (the subscriber of a test is
     /// not installed for the whole process).
@@ -251,23 +314,44 @@ mod tests {
         opened: Opened,
         shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
     ) -> ExitCode {
+        let show = icon(TrayAction::Quit, &Arc::default());
+        run_showing(variables, port, opened, show, shutdown)
+    }
+
+    /// [`run_opening`], the icon (if the variables ask for one) shown by `show`.
+    fn run_showing<F: Future + Send + 'static>(
+        variables: HashMap<String, String>,
+        port: Option<u16>,
+        opened: Opened,
+        show: ShowTray,
+        shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
+    ) -> ExitCode {
         let read = Config::read(&[], &|name| variables.get(name).cloned(), PathBuf::new());
         assert_eq!(read.ok().map(|config| config.port), port);
-        thread::Builder::new()
+        let (done, ended) = mpsc::channel();
+        let backend = thread::Builder::new()
             .stack_size(MAIN_STACK)
             .spawn(move || {
-                run(
+                let code = run(
                     &[],
                     &|name| variables.get(name).cloned(),
                     Arc::new(NoGame),
                     log_probe,
-                    &Recording(opened),
+                    Arc::new(Recording(opened)),
+                    show,
                     shutdown,
-                )
+                );
+                let _ = done.send(());
+                code
             })
-            .unwrap()
-            .join()
-            .unwrap()
+            .unwrap();
+        // a backend that does not stop fails the test instead of holding it
+        assert_ne!(
+            ended.recv_timeout(LIMIT),
+            Err(RecvTimeoutError::Timeout),
+            "the backend still runs after {LIMIT:?}"
+        );
+        backend.join().unwrap()
     }
 
     #[test]
@@ -381,5 +465,56 @@ mod tests {
 
         assert_eq!(code, ExitCode::FAILURE);
         assert!(!listened.load(Ordering::SeqCst), "the backend listened");
+    }
+
+    #[test]
+    fn the_icon_is_shown_while_the_backend_serves() {
+        let dir = TempDir::new();
+        let mut variables = variables(&dir, "0");
+        variables.remove("D2R_TRAY");
+        let opened = Opened::default();
+        let gone = Arc::new(AtomicBool::new(false));
+        let seen = Arc::clone(&gone);
+        let shown_while_serving = Arc::new(Mutex::new(None));
+        let kept = Arc::clone(&shown_while_serving);
+
+        let code = run_showing(
+            variables,
+            Some(0),
+            Arc::clone(&opened),
+            icon(TrayAction::Open, &gone),
+            move |addr| async move {
+                let status = request(addr, "GET", "/api/status").await.status;
+                *kept.lock().unwrap() = Some((addr, status, !seen.load(Ordering::SeqCst)));
+            },
+        );
+
+        assert_eq!(code, ExitCode::SUCCESS);
+        let (addr, status, shown) = shown_while_serving.lock().unwrap().take().unwrap();
+        assert_eq!(status, 200);
+        assert!(shown, "the icon was gone while the backend served");
+        assert!(gone.load(Ordering::SeqCst));
+        // the menu opens the interface on the address listened on
+        assert_eq!(*opened.lock().unwrap(), [format!("http://{addr}/")]);
+    }
+
+    #[test]
+    fn quit_from_the_icon_stops_the_backend_like_ctrl_c() {
+        let dir = TempDir::new();
+        let mut variables = variables(&dir, "0");
+        variables.remove("D2R_TRAY");
+        let gone = Arc::new(AtomicBool::new(false));
+        let show = icon(TrayAction::Quit, &gone);
+
+        let start = Instant::now();
+
+        // without the icon, this backend would only stop after its long wait
+        let code = run_showing(variables, Some(0), Opened::default(), show, |_| {
+            tokio::time::sleep(Duration::from_secs(60))
+        });
+
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert!(start.elapsed() < Duration::from_secs(10));
+        assert!(gone.load(Ordering::SeqCst));
     }
 }
