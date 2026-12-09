@@ -11,3 +11,8 @@ workspace = true
 
 [dependencies]
 d2r-core = { path = "../d2r-core" }
+d2r-save = { path = "../d2r-save" }
+serde = { version = "1.0.230", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.157"

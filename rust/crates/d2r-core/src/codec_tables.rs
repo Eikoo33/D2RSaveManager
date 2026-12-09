@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use d2r_save::codec_tables::{CodecSources, SOURCES_105};
 use d2r_save::txt_table::TxtTable;
+use serde::{Serialize, Serializer};
 
 use crate::language::Language;
 
@@ -167,8 +168,16 @@ impl Category {
     }
 }
 
+/// A category is written as its key of the game (`char`, `poti`…), like the Java.
+impl Serialize for Category {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.code())
+    }
+}
+
 /// Tier of an item that has an exceptional or elite version.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Tier {
     /// Normal version.
     Normal,
@@ -419,6 +428,22 @@ mod tests {
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
     use std::ptr;
+
+    #[test]
+    fn a_category_is_written_as_its_key_of_the_game() {
+        let json = serde_json::to_string(&Category::PRIORITY).expect("serializable");
+        assert_eq!(
+            json,
+            r#"["rune","gem","jewl","char","ring","amul","helm","tors","shld","glov","boot","belt","weap","poti","misc"]"#
+        );
+    }
+
+    #[test]
+    fn a_tier_is_written_in_lower_case() {
+        let json = serde_json::to_string(&[Tier::Normal, Tier::Exceptional, Tier::Elite])
+            .expect("serializable");
+        assert_eq!(json, r#"["normal","exceptional","elite"]"#);
+    }
 
     const TYPES: &str = "Code\tEquiv1\tEquiv2\nweap\t\t\narmo\t\t\n";
     const NO_ITEMS: &str = "code\ttype\n";

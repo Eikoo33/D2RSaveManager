@@ -5,13 +5,16 @@ use d2r_save::item::{
     FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, QUALITY_SET, QUALITY_UNIQUE,
 };
 
+use serde::Serialize;
+
 use super::item_describer::ItemDescriber;
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
 
 /// Item described, ready to be shown or searched.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DescribedItem {
     /// Name of the item.
     pub name: String,
@@ -287,6 +290,17 @@ mod tests {
 
     fn texts(texts: &[&str]) -> Vec<String> {
         texts.iter().map(|&text| text.to_owned()).collect()
+    }
+
+    #[test]
+    fn a_described_item_is_written_with_the_names_and_values_of_the_api() {
+        // like the Perfect Topaz socketed in the Harlequin Crest of the Java golden
+        // `character-Eikar.json`
+        let topaz = english(&item("gpy", QUALITY_NORMAL));
+        assert_eq!(
+            serde_json::to_string(&topaz).expect("serializable"),
+            r#"{"name":"Perfect Topaz","baseName":"Perfect Topaz","code":"gpy","category":"gem","categoryLabel":"Gems","quality":"normal","qualityLabel":"Normal","tier":null,"runeword":false,"ethereal":false,"identified":true,"itemLevel":1,"levelReq":18,"defense":null,"durability":null,"maxDurability":null,"quantity":null,"sockets":0,"properties":[],"setBonuses":[],"socketed":[],"setKey":null,"setItemId":null,"uniqueId":null,"invWidth":1,"invHeight":1,"graphic":null}"#
+        );
     }
 
     #[test]

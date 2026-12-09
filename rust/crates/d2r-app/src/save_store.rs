@@ -1,5 +1,5 @@
-//! Port to the save files (folder listing and kind of an entry); the file system adapter
-//! lives in `d2r-infra`.
+//! Port to the save files (folder listing, kind, date and size of an entry, content of a
+//! file); the file system adapter lives in `d2r-infra`.
 
 use std::path::{Path, PathBuf};
 
@@ -13,6 +13,22 @@ pub enum SaveStoreError {
         /// Reason given by the system, for the logs.
         reason: String,
     },
+    /// A file could not be read (absent, access denied…).
+    Unreadable {
+        /// File that was to be read.
+        file: PathBuf,
+        /// Reason given by the system.
+        reason: String,
+    },
+}
+
+/// Date and size of a file.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FileMetadata {
+    /// Date of the last modification, in milliseconds since 1970.
+    pub modified: i64,
+    /// Size, in bytes.
+    pub size: u64,
 }
 
 /// Read access to the save files.
@@ -25,4 +41,10 @@ pub trait SaveStore {
 
     /// Whether `path` is a folder, following symbolic links; `false` if it is absent.
     fn is_directory(&self, path: &Path) -> bool;
+
+    /// Date and size of the file `path`, following symbolic links.
+    fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError>;
+
+    /// Whole content of the file `path`.
+    fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError>;
 }

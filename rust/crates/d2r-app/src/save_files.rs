@@ -50,7 +50,7 @@ pub fn resolve_folder(root: &Path, folder: Option<&str>) -> Result<PathBuf, Fold
 }
 
 /// Last component of a path, empty without one (`..`); invalid Unicode is replaced.
-fn file_name(path: &Path) -> String {
+pub(crate) fn file_name(path: &Path) -> String {
     path.file_name()
         .unwrap_or_default()
         .to_string_lossy()
@@ -59,7 +59,7 @@ fn file_name(path: &Path) -> String {
 
 /// Equality regardless of case, like `String.equalsIgnoreCase` in Java: character by
 /// character, on the lower case of the simple upper case.
-fn equals_ignore_case(a: &str, b: &str) -> bool {
+pub(crate) fn equals_ignore_case(a: &str, b: &str) -> bool {
     a.chars().map(case_key).eq(b.chars().map(case_key))
 }
 
@@ -89,71 +89,13 @@ fn is_java_whitespace(c: char) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
     use std::path::{Path, PathBuf};
 
     use d2r_core::save_files::FolderNameError;
 
     use super::{character_files, is_archive_folder, resolve_folder};
-    use crate::save_store::{SaveStore, SaveStoreError};
-
-    const SAVES: &str = "saves";
-
-    /// Hand-written store: regular files and folders, and the paths whose kind was asked.
-    struct FakeStore {
-        files: Vec<PathBuf>,
-        directories: Vec<PathBuf>,
-        queries: RefCell<Vec<PathBuf>>,
-    }
-
-    impl FakeStore {
-        /// Paths relative to `saves`, which is always a folder.
-        fn new(files: &[&str], directories: &[&str]) -> Self {
-            let mut all_directories = vec![PathBuf::from(SAVES)];
-            all_directories.extend(directories.iter().map(|d| saves(d)));
-            FakeStore {
-                files: files.iter().map(|f| saves(f)).collect(),
-                directories: all_directories,
-                queries: RefCell::new(Vec::new()),
-            }
-        }
-
-        fn queries(&self) -> Vec<PathBuf> {
-            self.queries.borrow().clone()
-        }
-    }
-
-    impl SaveStore for FakeStore {
-        fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
-            if !self.directories.iter().any(|d| d == folder) {
-                return Err(SaveStoreError::Unlistable {
-                    folder: folder.to_path_buf(),
-                    reason: "absent".to_string(),
-                });
-            }
-            Ok(self
-                .files
-                .iter()
-                .chain(&self.directories)
-                .filter(|p| p.parent() == Some(folder))
-                .cloned()
-                .collect())
-        }
-
-        fn is_regular_file(&self, path: &Path) -> bool {
-            self.queries.borrow_mut().push(path.to_path_buf());
-            self.files.iter().any(|f| f == path)
-        }
-
-        fn is_directory(&self, path: &Path) -> bool {
-            self.queries.borrow_mut().push(path.to_path_buf());
-            self.directories.iter().any(|d| d == path)
-        }
-    }
-
-    fn saves(relative: &str) -> PathBuf {
-        Path::new(SAVES).join(relative)
-    }
+    use crate::fake_store::{FakeStore, SAVES, saves};
+    use crate::save_store::SaveStoreError;
 
     fn all_saves(relatives: &[&str]) -> Vec<PathBuf> {
         relatives.iter().map(|r| saves(r)).collect()
