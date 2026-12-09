@@ -1,0 +1,239 @@
+//! Life cycle of the backend (port of `D2rSaveManagerApplication` and of the start and stop
+//! of the Spring beans): configuration, services, listening, start of the schedulers and of
+//! their timers, serving until the shutdown, end of the work in progress.
+
+use std::future::Future;
+use std::io;
+use std::net::SocketAddr;
+use std::pin::Pin;
+use std::process::ExitCode;
+use std::sync::Arc;
+use std::time::Duration;
+
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_http::ports::ApiState;
+use d2r_http::router::router;
+use tokio::task::JoinSet;
+
+use crate::config::Config;
+use crate::server::{Server, app};
+use crate::services::{Probe, Services};
+use crate::timer::{Job, repeat};
+
+/// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.
+const LONGEST_SLEEP: Duration = Duration::from_secs(1);
+
+/// Runs the backend configured by the arguments `args` (without the name of the program) and
+/// the environment variables read by `env`, the game looked for by `probe`, until the future
+/// given by `shutdown` for the address listened on completes. Failure if the configuration
+/// is invalid or if the address cannot be listened on, like Spring refusing to start.
+pub fn run<F: Future + Send + 'static>(
+    args: &[String],
+    env: &dyn Fn(&str) -> Option<String>,
+    probe: Probe,
+    shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
+) -> ExitCode {
+    let shutdown: Shutdown = Box::new(move |listening| Box::pin(discard(shutdown(listening))));
+    start(args, env, probe, shutdown)
+}
+
+/// The shutdown of the server, given the address listened on.
+type Shutdown = Box<dyn FnOnce(SocketAddr) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send>;
+
+/// [`run`], its shutdown boxed: what follows is not generic, so that its coverage is that of
+/// a single function.
+fn start(
+    args: &[String],
+    env: &dyn Fn(&str) -> Option<String>,
+    probe: Probe,
+    shutdown: Shutdown,
+) -> ExitCode {
+    let home = std::env::home_dir().unwrap_or_default();
+    let config = match Config::read(args, env, home) {
+        Ok(config) => config,
+        Err(error) => {
+            tracing::error!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let services = Arc::new(Services::new(&config, probe));
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("the runtime of the server");
+    // dropping the runtime waits for the scan or the copy in progress
+    runtime.block_on(serve(&config, services, shutdown))
+}
+
+/// Listens following `config`, starts the schedulers of `services` and their timers, then
+/// serves until the future given by `shutdown` completes.
+async fn serve(config: &Config, services: Arc<Services>, shutdown: Shutdown) -> ExitCode {
+    let server = match Server::bind(&config.address, config.port).await {
+        Ok(server) => server,
+        Err(error) => {
+            let (address, port) = (&config.address, config.port);
+            tracing::error!("Cannot listen on {address}:{port}: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let listening = server.local_addr();
+    tracing::info!("Listening on http://{listening}");
+    // like the Java, the first scan and copy run once the server listens
+    let mut tasks = JoinSet::new();
+    let starting = Arc::clone(&services);
+    tasks.spawn_blocking(move || starting.start_scans());
+    let starting = Arc::clone(&services);
+    tasks.spawn_blocking(move || starting.start_backups());
+    for job in Job::ALL {
+        tasks.spawn(repeat(Arc::clone(&services), job, LONGEST_SLEEP));
+    }
+    let api = router(ApiState {
+        app: services,
+        describer: ItemDescriber::game(),
+    });
+    let served = server
+        .serve(app(api, config.web_dir.as_deref()), shutdown(listening))
+        .await;
+    // the timers stop; a scan or a copy in progress ends with the runtime
+    tasks.abort_all();
+    tracing::info!("Server stopped ({served:?})");
+    ExitCode::from(u8::from(served.is_err()))
+}
+
+/// `future`, its output discarded.
+async fn discard(future: impl Future) {
+    future.await;
+}
+
+/// Completes on Ctrl+C: the shutdown of the executable. An error of the signal (none is
+/// expected on Windows) completes it too.
+pub fn until_ctrl_c(_listening: SocketAddr) -> impl Future<Output = io::Result<()>> + Send {
+    tokio::signal::ctrl_c()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+    use std::fs;
+    use std::future::{self, Future};
+    use std::net::SocketAddr;
+    use std::path::PathBuf;
+    use std::process::ExitCode;
+    use std::sync::{Arc, Mutex};
+    use std::thread;
+    use std::time::Duration;
+
+    use d2r_app::game_process::GameProbe;
+
+    use super::{run, until_ctrl_c};
+    use crate::config::Config;
+    use crate::http_client::{Response, request};
+    use crate::temp_dir::TempDir;
+
+    struct NoGame;
+
+    impl GameProbe for NoGame {
+        fn is_running(&self) -> bool {
+            false
+        }
+    }
+
+    /// The variables of a backend on the saves and the data of `dir`, listening on `port`.
+    fn variables(dir: &TempDir, port: &str) -> HashMap<String, String> {
+        fs::create_dir_all(dir.path().join("saves")).unwrap();
+        HashMap::from([
+            (
+                "D2R_SAVES_DIR".to_owned(),
+                dir.path().join("saves").display().to_string(),
+            ),
+            (
+                "D2R_SETTINGS_FILE".to_owned(),
+                dir.path()
+                    .join("data")
+                    .join("settings.json")
+                    .display()
+                    .to_string(),
+            ),
+            ("PORT".to_owned(), port.to_owned()),
+        ])
+    }
+
+    /// Stack of the main thread of a Windows program, the one that starts the executable.
+    const MAIN_STACK: usize = 1 << 20;
+
+    /// Runs the backend with `variables` until `shutdown` completes, on a thread with the
+    /// stack of the main thread of Windows. The port they give must be `port` (none if they
+    /// are invalid), checked before: a test never listens on a port it did not choose.
+    fn run_with<F: Future + Send + 'static>(
+        variables: HashMap<String, String>,
+        port: Option<u16>,
+        shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
+    ) -> ExitCode {
+        let read = Config::read(&[], &|name| variables.get(name).cloned(), PathBuf::new());
+        assert_eq!(read.ok().map(|config| config.port), port);
+        thread::Builder::new()
+            .stack_size(MAIN_STACK)
+            .spawn(move || {
+                run(
+                    &[],
+                    &|name| variables.get(name).cloned(),
+                    Arc::new(NoGame),
+                    shutdown,
+                )
+            })
+            .unwrap()
+            .join()
+            .unwrap()
+    }
+
+    #[test]
+    fn the_backend_serves_the_api_and_starts_the_scans_until_its_shutdown() {
+        let dir = TempDir::new();
+        let answer = Arc::new(Mutex::new(None));
+        let kept = Arc::clone(&answer);
+
+        let code = run_with(variables(&dir, "0"), Some(0), move |addr| async move {
+            assert!(addr.ip().is_loopback());
+            *kept.lock().unwrap() = Some(request(addr, "GET", "/api/status").await);
+        });
+
+        assert_eq!(code, ExitCode::SUCCESS);
+        let Response { status, body } = answer.lock().unwrap().take().unwrap();
+        assert_eq!(status, 200);
+        assert!(body.contains(r#""savesDirExists":true"#), "{body}");
+        assert!(body.contains(r#""itemCount":0"#), "{body}");
+        // the scan of the start ended before the backend did
+        assert!(dir.path().join("data/history/scans.json").is_file());
+    }
+
+    #[test]
+    fn an_invalid_configuration_refuses_to_start() {
+        let dir = TempDir::new();
+        // a backend started by mistake stops at once
+        let code = run_with(variables(&dir, "eighty"), None, future::ready);
+        assert_eq!(code, ExitCode::FAILURE);
+        assert!(!dir.path().join("data").exists());
+    }
+
+    #[test]
+    fn a_port_already_used_refuses_to_start() {
+        let dir = TempDir::new();
+        let used = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = used.local_addr().unwrap().port();
+        let code = run_with(
+            variables(&dir, &port.to_string()),
+            Some(port),
+            future::ready,
+        );
+        assert_eq!(code, ExitCode::FAILURE);
+    }
+
+    #[tokio::test]
+    async fn the_shutdown_waits_for_ctrl_c() {
+        let waiting = tokio::time::timeout(
+            Duration::from_millis(50),
+            until_ctrl_c("127.0.0.1:8080".parse().unwrap()),
+        );
+        assert!(waiting.await.is_err());
+    }
+}

@@ -54,6 +54,13 @@ D2R_SAVES_DIR='C:\path\to\copy' WSLENV="D2R_SAVES_DIR:$WSLENV" \
 ```
 Measurement of 2026-12-09 (91 files, 2,939 items): tables in 26 ms, cold scan in 40 ms, warm scan in 15 ms.
 
+Running the Rust server (`d2r-server`, configuration read like the Java's, see [configuration.md](../technical/configuration.md)) on a **copy** of the saves, a temporary `settings.json` and a port other than 8080; Ctrl+C stops it:
+```bash
+cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
+  --d2r.settings-file='C:\path\to\tmp\settings.json' --server.port=18192 \
+  --spring.web.resources.static-locations='file:C:/path/to/copy-of-dist/'
+```
+
 Pitfalls:
 - an environment variable from WSL only reaches a Windows program if it is listed in `WSLENV`; a path given as an argument is converted with `wslpath -w`;
 - a program installed under Windows after WSL started (Git for Windows, for example) is not in the PATH that WSL passes to `cargo.exe` until WSL is restarted. Until then, give it a PATH made only of Windows folders:

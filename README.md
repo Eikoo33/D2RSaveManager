@@ -235,7 +235,8 @@ Decisions already made:
 
 **Status:**
 - steps 0 to 5 done: golden files, skeleton and gates, save reading, item description, scan, cache, search and read queries (the responses of the read routes match the Java ones character for character), then settings, writes and system (archiving, backups, git, schedulers, histories);
-- step 6 in progress (HTTP API): the OpenAPI contract is checked against the golden files, the errors are translated like the Java and the read routes are served by an axum router; the write routes and the real server come next.
+- step 6 in progress (HTTP API): the OpenAPI contract is checked against the golden files, the errors are translated like the Java, all the routes are served by an axum router, and the `d2r-server` executable runs the API, the timers and the compiled front end; the replay of the golden files on the assembled application comes next;
+- step 7 started: `cargo xtask measure` measures the start-up, the scans and the memory of a server.
 
 Details, steps and decisions: [migration plan](doc/migration/migration-plan.md).
 

@@ -33,6 +33,8 @@ Environment variables, JVM properties and `settings.json`. The order of preceden
 
 JVM property: `-Dd2r.settings-file=<path>`, to use another `settings.json`, for example in tests.
 
+The Rust backend (`d2r-server.exe`, migration) reads the same properties: each one from its last `--name=value` argument, else its last `-Dname=value` argument (the form the Windows setup passes to the JVM), else its environment variable, else the default above. Property names are those of `application.properties` (`d2r.saves-dir`, `d2r.settings-file`, `server.port`, `server.address`, `spring.web.resources.static-locations`…); `D2R_SETTINGS_FILE` is the variable of `d2r.settings-file`, and `SERVER_PORT` wins over `PORT`. `SPRING_WEB_RESOURCES_STATIC_LOCATIONS` (`file:<folder>/`) also serves the compiled front end there. The `D2R_DB_*` and `D2R_H2_CONSOLE` variables do not apply (no database). An invalid value (for example a port that is not a number) refuses to start, with the name of the property.
+
 Settings editable in the interface, stored in `~/.d2r-save-manager/settings.json`:
 - ⚙ Settings: `savesDir`, `language`, `itemLanguage`, `muleRegex`;
 - **Scans** tab: `scanIntervalMinutes`, `liveScanSeconds`;

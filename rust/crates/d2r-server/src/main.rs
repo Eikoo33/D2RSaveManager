@@ -1,10 +1,22 @@
 //! Backend executable: reads the configuration, wires the adapters (constructor
-//! injection), starts the schedulers and the HTTP server.
+//! injection), starts the schedulers and the HTTP server, until Ctrl+C.
 
-// Dependencies declared by the architecture (§ 2 of the plan), wired in later steps.
-use d2r_app as _;
-use d2r_core as _;
-use d2r_http as _;
-use d2r_infra as _;
+use std::process::ExitCode;
+use std::sync::Arc;
 
-fn main() {}
+use d2r_infra::game_probe::ProcessProbe;
+use d2r_server::startup::{run, until_ctrl_c};
+
+fn main() -> ExitCode {
+    tracing_subscriber::fmt().init();
+    let args: Vec<String> = std::env::args_os()
+        .skip(1)
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect();
+    run(
+        &args,
+        &|name| std::env::var(name).ok(),
+        Arc::new(ProcessProbe::d2r()),
+        until_ctrl_c,
+    )
+}

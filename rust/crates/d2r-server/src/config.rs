@@ -1,0 +1,465 @@
+//! Configuration of the executable (port of `application.properties` and of the Spring
+//! property sources): each property is read from the arguments (`--name=value`, then the
+//! JVM-like `-Dname=value` that the Windows setup passes), then from its environment
+//! variables, then takes the default of the Java `application.properties`.
+
+use std::fmt;
+use std::path::PathBuf;
+
+use d2r_app::settings::ConfiguredSettings;
+
+/// The configuration of the executable.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Config {
+    /// Defaults of the settings (`d2r.*` properties).
+    pub configured: ConfiguredSettings,
+    /// File of the settings (`d2r.settings-file`).
+    pub settings_file: PathBuf,
+    /// git executable, blank = `git` of the `PATH` (`d2r.git`).
+    pub git: String,
+    /// Address the server listens on (`server.address`).
+    pub address: String,
+    /// Port the server listens on, 0 = any free port (`server.port`).
+    pub port: u16,
+    /// Folder of the compiled front end, none = the API only
+    /// (`spring.web.resources.static-locations`).
+    pub web_dir: Option<PathBuf>,
+    /// Windows profile of the user (`USERPROFILE`), where the folder of the saves is looked for.
+    pub user_profile: Option<PathBuf>,
+    /// Home folder of the user: default folder of the settings, and of the saves failing all.
+    pub user_home: PathBuf,
+}
+
+/// A property whose value cannot be converted, like Spring refusing to start.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ConfigError {
+    /// Name of the property.
+    pub property: &'static str,
+    /// The value as given.
+    pub value: String,
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Invalid value of {}: '{}'", self.property, self.value)
+    }
+}
+
+impl Config {
+    /// The configuration given by the arguments `args` (without the name of the program) and
+    /// the environment variables read by `env`; `user_home` is the home folder of the user.
+    pub fn read(
+        args: &[String],
+        env: &dyn Fn(&str) -> Option<String>,
+        user_home: PathBuf,
+    ) -> Result<Config, ConfigError> {
+        let source = Source { args, env };
+        let text = |property: &Property| source.value(property);
+        let int = |property: &Property| match source.value(property) {
+            None => Ok(property.default.parse().expect("an integer default")),
+            Some(value) => parse_int(&value).ok_or(ConfigError {
+                property: property.name,
+                value,
+            }),
+        };
+        let boolean = |property: &Property| match source.value(property) {
+            None => Ok(property.default == "true"),
+            Some(value) => parse_bool(&value).ok_or(ConfigError {
+                property: property.name,
+                value,
+            }),
+        };
+        let port = match source.value(&PORT) {
+            None => 8080,
+            Some(value) => {
+                u16::try_from(parse_int(&value).unwrap_or(-1)).map_err(|_| ConfigError {
+                    property: PORT.name,
+                    value,
+                })?
+            }
+        };
+        Ok(Config {
+            configured: ConfiguredSettings {
+                saves_dir: text(&SAVES_DIR).unwrap_or_default(),
+                language: text(&LANGUAGE).unwrap_or_else(|| LANGUAGE.default.to_owned()),
+                item_language: text(&ITEM_LANGUAGE)
+                    .unwrap_or_else(|| ITEM_LANGUAGE.default.to_owned()),
+                scan_interval_minutes: int(&SCAN_INTERVAL)?,
+                mule_regex: text(&MULE_REGEX).unwrap_or_else(|| MULE_REGEX.default.to_owned()),
+                live_scan_seconds: int(&LIVE_SECONDS)?,
+                backup_enabled: boolean(&BACKUP_ENABLED)?,
+                backup_dir: text(&BACKUP_DIR).unwrap_or_default(),
+                backup_on_startup: boolean(&BACKUP_ON_STARTUP)?,
+                backup_game_interval_minutes: int(&BACKUP_GAME_INTERVAL)?,
+                backup_daily_time: text(&BACKUP_DAILY_TIME)
+                    .unwrap_or_else(|| BACKUP_DAILY_TIME.default.to_owned()),
+                backup_git: boolean(&BACKUP_GIT)?,
+                backup_git_message: text(&BACKUP_GIT_MESSAGE).unwrap_or_default(),
+            },
+            settings_file: text(&SETTINGS_FILE).map_or_else(
+                || user_home.join(".d2r-save-manager").join("settings.json"),
+                PathBuf::from,
+            ),
+            git: text(&GIT).unwrap_or_default(),
+            address: text(&ADDRESS).unwrap_or_else(|| ADDRESS.default.to_owned()),
+            port,
+            web_dir: text(&STATIC_LOCATIONS)
+                .filter(|location| !location.trim().is_empty())
+                .map(|location| PathBuf::from(location.strip_prefix("file:").unwrap_or(&location))),
+            user_profile: env("USERPROFILE").map(PathBuf::from),
+            user_home,
+        })
+    }
+}
+
+/// A property: its name, its environment variables (the first one set wins) and its default.
+struct Property {
+    name: &'static str,
+    env: &'static [&'static str],
+    default: &'static str,
+}
+
+const SAVES_DIR: Property = Property {
+    name: "d2r.saves-dir",
+    env: &["D2R_SAVES_DIR"],
+    default: "",
+};
+const LANGUAGE: Property = Property {
+    name: "d2r.language",
+    env: &["D2R_LANGUAGE"],
+    default: "fr",
+};
+const ITEM_LANGUAGE: Property = Property {
+    name: "d2r.item-language",
+    env: &["D2R_ITEM_LANGUAGE"],
+    default: "en",
+};
+const SCAN_INTERVAL: Property = Property {
+    name: "d2r.scan.interval-minutes",
+    env: &["D2R_SCAN_INTERVAL"],
+    default: "10",
+};
+const LIVE_SECONDS: Property = Property {
+    name: "d2r.scan.live-seconds",
+    env: &["D2R_LIVE_SCAN_SECONDS"],
+    default: "2",
+};
+const MULE_REGEX: Property = Property {
+    name: "d2r.mule-regex",
+    env: &["D2R_MULE_REGEX"],
+    default: "^(Mule|Toto)",
+};
+const BACKUP_ENABLED: Property = Property {
+    name: "d2r.backup.enabled",
+    env: &["D2R_BACKUP_ENABLED"],
+    default: "false",
+};
+const BACKUP_DIR: Property = Property {
+    name: "d2r.backup.dir",
+    env: &["D2R_BACKUP_DIR"],
+    default: "",
+};
+const BACKUP_ON_STARTUP: Property = Property {
+    name: "d2r.backup.on-startup",
+    env: &["D2R_BACKUP_ON_STARTUP"],
+    default: "true",
+};
+const BACKUP_GAME_INTERVAL: Property = Property {
+    name: "d2r.backup.game-interval-minutes",
+    env: &["D2R_BACKUP_GAME_INTERVAL"],
+    default: "30",
+};
+const BACKUP_DAILY_TIME: Property = Property {
+    name: "d2r.backup.daily-time",
+    env: &["D2R_BACKUP_DAILY_TIME"],
+    default: "22:00",
+};
+const BACKUP_GIT: Property = Property {
+    name: "d2r.backup.git",
+    env: &["D2R_BACKUP_GIT"],
+    default: "false",
+};
+const BACKUP_GIT_MESSAGE: Property = Property {
+    name: "d2r.backup.git-message",
+    env: &["D2R_BACKUP_GIT_MESSAGE"],
+    default: "",
+};
+const GIT: Property = Property {
+    name: "d2r.git",
+    env: &["D2R_GIT"],
+    default: "",
+};
+const SETTINGS_FILE: Property = Property {
+    name: "d2r.settings-file",
+    env: &["D2R_SETTINGS_FILE"],
+    default: "",
+};
+// `SERVER_*`: the relaxed binding of Spring, which wins over `application.properties`
+const PORT: Property = Property {
+    name: "server.port",
+    env: &["SERVER_PORT", "PORT"],
+    default: "8080",
+};
+const ADDRESS: Property = Property {
+    name: "server.address",
+    env: &["SERVER_ADDRESS"],
+    default: "127.0.0.1",
+};
+const STATIC_LOCATIONS: Property = Property {
+    name: "spring.web.resources.static-locations",
+    env: &["SPRING_WEB_RESOURCES_STATIC_LOCATIONS"],
+    default: "",
+};
+
+/// Where the properties are read from.
+struct Source<'a> {
+    args: &'a [String],
+    env: &'a dyn Fn(&str) -> Option<String>,
+}
+
+impl Source<'_> {
+    /// The value of `property`: its last `--name=` argument, else its last `-Dname=`
+    /// argument, else its first environment variable set; none if it is given nowhere.
+    fn value(&self, property: &Property) -> Option<String> {
+        let argument = |prefix: &str| {
+            let prefix = format!("{prefix}{}=", property.name);
+            self.args
+                .iter()
+                .rev()
+                .find_map(|arg| arg.strip_prefix(&prefix))
+                .map(str::to_owned)
+        };
+        argument("--")
+            .or_else(|| argument("-D"))
+            .or_else(|| property.env.iter().find_map(|name| (self.env)(name)))
+    }
+}
+
+/// An `int` converted like Spring: trimmed, decimal, optionally signed.
+fn parse_int(value: &str) -> Option<i32> {
+    value.trim().parse().ok()
+}
+
+/// A `boolean` converted like Spring's `StringToBooleanConverter`.
+fn parse_bool(value: &str) -> Option<bool> {
+    match value.trim().to_lowercase().as_str() {
+        "true" | "on" | "yes" | "1" => Some(true),
+        "false" | "off" | "no" | "0" => Some(false),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+    use std::path::PathBuf;
+
+    use d2r_app::settings::ConfiguredSettings;
+
+    use super::{Config, ConfigError};
+
+    const HOME: &str = r"C:\Users\someone";
+
+    /// The configuration of `args` and of the environment `vars`.
+    fn read(args: &[&str], vars: &[(&str, &str)]) -> Result<Config, ConfigError> {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        let vars: HashMap<String, String> = vars
+            .iter()
+            .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
+            .collect();
+        Config::read(&args, &|name| vars.get(name).cloned(), PathBuf::from(HOME))
+    }
+
+    #[test]
+    fn without_arguments_nor_variables_the_defaults_of_the_java_apply() {
+        assert_eq!(
+            read(&[], &[]),
+            Ok(Config {
+                configured: ConfiguredSettings::default(),
+                settings_file: PathBuf::from(HOME)
+                    .join(".d2r-save-manager")
+                    .join("settings.json"),
+                git: String::new(),
+                address: "127.0.0.1".to_owned(),
+                port: 8080,
+                web_dir: None,
+                user_profile: None,
+                user_home: PathBuf::from(HOME),
+            })
+        );
+    }
+
+    #[test]
+    fn the_variables_of_the_java_give_the_values() {
+        let config = read(
+            &[],
+            &[
+                ("D2R_SAVES_DIR", r"D:\saves"),
+                ("D2R_LANGUAGE", "en"),
+                ("D2R_ITEM_LANGUAGE", "fr"),
+                ("D2R_SCAN_INTERVAL", "5"),
+                ("D2R_LIVE_SCAN_SECONDS", "0"),
+                ("D2R_MULE_REGEX", "^Mule"),
+                ("D2R_BACKUP_ENABLED", "true"),
+                ("D2R_BACKUP_DIR", r"E:\copies"),
+                ("D2R_BACKUP_ON_STARTUP", "false"),
+                ("D2R_BACKUP_GAME_INTERVAL", "15"),
+                ("D2R_BACKUP_DAILY_TIME", "21:30"),
+                ("D2R_BACKUP_GIT", "true"),
+                ("D2R_BACKUP_GIT_MESSAGE", "{date}"),
+                ("D2R_GIT", r"C:\git\git.exe"),
+                ("D2R_SETTINGS_FILE", r"C:\data\settings.json"),
+                ("PORT", "18191"),
+                ("SERVER_ADDRESS", "::1"),
+                ("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", r"C:\app\web"),
+                ("USERPROFILE", r"C:\Users\profile"),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            config,
+            Config {
+                configured: ConfiguredSettings {
+                    saves_dir: r"D:\saves".to_owned(),
+                    language: "en".to_owned(),
+                    item_language: "fr".to_owned(),
+                    scan_interval_minutes: 5,
+                    mule_regex: "^Mule".to_owned(),
+                    live_scan_seconds: 0,
+                    backup_enabled: true,
+                    backup_dir: r"E:\copies".to_owned(),
+                    backup_on_startup: false,
+                    backup_game_interval_minutes: 15,
+                    backup_daily_time: "21:30".to_owned(),
+                    backup_git: true,
+                    backup_git_message: "{date}".to_owned(),
+                },
+                settings_file: PathBuf::from(r"C:\data\settings.json"),
+                git: r"C:\git\git.exe".to_owned(),
+                address: "::1".to_owned(),
+                port: 18191,
+                web_dir: Some(PathBuf::from(r"C:\app\web")),
+                user_profile: Some(PathBuf::from(r"C:\Users\profile")),
+                user_home: PathBuf::from(HOME),
+            }
+        );
+    }
+
+    #[test]
+    fn server_port_wins_over_port_like_the_relaxed_binding_of_spring() {
+        let config = read(&[], &[("PORT", "1"), ("SERVER_PORT", "2")]).unwrap();
+        assert_eq!(config.port, 2);
+    }
+
+    #[test]
+    fn a_file_location_of_spring_is_the_folder_after_its_prefix() {
+        let config = read(
+            &[],
+            &[("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", "file:C:/app/web/")],
+        )
+        .unwrap();
+        assert_eq!(config.web_dir, Some(PathBuf::from("C:/app/web/")));
+    }
+
+    #[test]
+    fn a_blank_static_location_serves_no_front_end() {
+        let config = read(&[], &[("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", " ")]).unwrap();
+        assert_eq!(config.web_dir, None);
+    }
+
+    #[test]
+    fn a_double_dash_argument_wins_over_a_jvm_property_which_wins_over_a_variable() {
+        let both = read(&["--server.port=1", "-Dserver.port=2"], &[("PORT", "3")]).unwrap();
+        assert_eq!(both.port, 1);
+        let jvm = read(&["-Dserver.port=2"], &[("PORT", "3")]).unwrap();
+        assert_eq!(jvm.port, 2);
+    }
+
+    #[test]
+    fn the_last_occurrence_of_an_argument_wins() {
+        let config = read(&["--server.port=1", "--server.port=2"], &[]).unwrap();
+        assert_eq!(config.port, 2);
+    }
+
+    #[test]
+    fn the_settings_file_of_the_windows_setup_is_read_from_its_jvm_property() {
+        let config = read(
+            &[r"-Dd2r.settings-file=C:\ProgramData\D2R\settings.json"],
+            &[],
+        )
+        .unwrap();
+        assert_eq!(
+            config.settings_file,
+            PathBuf::from(r"C:\ProgramData\D2R\settings.json")
+        );
+    }
+
+    #[test]
+    fn other_arguments_are_ignored() {
+        assert_eq!(
+            read(&["-jar", "--unknown=1", "--server.port", "-Xmx1g"], &[]),
+            read(&[], &[])
+        );
+    }
+
+    #[test]
+    fn integers_are_trimmed_and_may_be_signed() {
+        let config = read(&[], &[("D2R_SCAN_INTERVAL", " -3 "), ("PORT", "+80")]).unwrap();
+        assert_eq!(config.configured.scan_interval_minutes, -3);
+        assert_eq!(config.port, 80);
+    }
+
+    #[test]
+    fn booleans_are_read_like_spring() {
+        for (text, expected) in [
+            ("true", true),
+            (" On ", true),
+            ("YES", true),
+            ("1", true),
+            ("false", false),
+            ("off", false),
+            ("No", false),
+            ("0", false),
+        ] {
+            let config = read(&[], &[("D2R_BACKUP_ENABLED", text)]).unwrap();
+            assert_eq!(config.configured.backup_enabled, expected, "{text}");
+        }
+    }
+
+    #[test]
+    fn an_invalid_value_refuses_to_start_like_spring() {
+        for (name, property, value) in [
+            ("D2R_SCAN_INTERVAL", "d2r.scan.interval-minutes", "ten"),
+            ("D2R_LIVE_SCAN_SECONDS", "d2r.scan.live-seconds", ""),
+            (
+                "D2R_BACKUP_GAME_INTERVAL",
+                "d2r.backup.game-interval-minutes",
+                "9999999999",
+            ),
+            ("D2R_BACKUP_ENABLED", "d2r.backup.enabled", "maybe"),
+            ("D2R_BACKUP_ON_STARTUP", "d2r.backup.on-startup", ""),
+            ("D2R_BACKUP_GIT", "d2r.backup.git", "2"),
+            ("PORT", "server.port", "abc"),
+            ("PORT", "server.port", "65536"),
+            ("PORT", "server.port", "-1"),
+        ] {
+            assert_eq!(
+                read(&[], &[(name, value)]),
+                Err(ConfigError {
+                    property,
+                    value: value.to_owned()
+                }),
+                "{name}={value}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_error_names_the_property_and_its_value() {
+        let error = ConfigError {
+            property: "server.port",
+            value: "abc".to_owned(),
+        };
+        assert_eq!(error.to_string(), "Invalid value of server.port: 'abc'");
+    }
+}

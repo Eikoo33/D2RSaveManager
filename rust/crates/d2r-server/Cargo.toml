@@ -14,3 +14,17 @@ d2r-core = { path = "../d2r-core" }
 d2r-app = { path = "../d2r-app" }
 d2r-infra = { path = "../d2r-infra" }
 d2r-http = { path = "../d2r-http" }
+# The server of the router: HTTP/1.1 over tokio (the router alone is in d2r-http).
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+# Runtime of the server and of the timers of the schedulers, Ctrl+C.
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "net", "signal", "time"] }
+# The requests run on the blocking threads (`ServiceExt::oneshot`).
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+# Files of the compiled front end.
+tower-http = { version = "0.6", default-features = false, features = ["fs"] }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+# Logs written to the console.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.1", default-features = false, features = ["macros", "sync"] }
