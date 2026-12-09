@@ -3,3 +3,7 @@
 
 // Dependency declared by the architecture (§ 2 of the plan), used in later steps.
 use d2r_app as _;
+
+// Validator of the API contract, for the tests (feature `contract`).
+#[cfg(feature = "contract")]
+pub mod contract;

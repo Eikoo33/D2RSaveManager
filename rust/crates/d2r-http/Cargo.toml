@@ -9,5 +9,18 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Validator of the OpenAPI contract (module `contract`), for the tests only: enabled by the
+# dev-dependency of this crate on itself (and by d2r-server's tests), so that the delivered
+# server compiles neither it nor its YAML reader.
+contract = ["dep:regex", "dep:serde_json", "dep:serde-saphyr"]
+
 [dependencies]
 d2r-app = { path = "../d2r-app" }
+regex = { version = "1", optional = true }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"], optional = true }
+serde-saphyr = { version = "3.0.0", default-features = false, features = ["deserialize"], optional = true }
+
+[dev-dependencies]
+d2r-http = { path = ".", features = ["contract"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
