@@ -1,308 +1,308 @@
 # D2R Save Manager — v0.17
 
-Gestionnaire local des sauvegardes de **Diablo II: Resurrected**, sous Windows.
+Local save manager for **Diablo II: Resurrected**, on Windows.
 
-Il lit vos personnages et vos coffres partagés, et vous permet de :
-- retrouver n'importe quel objet en quelques frappes ;
-- ranger les personnages dont vous ne vous servez plus, sans risque pour vos sauvegardes ;
-- copier vos sauvegardes automatiquement, avec un envoi facultatif vers un dépôt git.
+It reads your characters and your shared stashes, and lets you:
+- find any item in a few keystrokes;
+- put away the characters you no longer play, with no risk to your saves;
+- back up your saves automatically, with an optional push to a git repository.
 
-L'application tourne entièrement sur votre machine, dans votre navigateur, et n'écoute que sur `127.0.0.1`. **Elle ne modifie jamais le contenu d'une sauvegarde** : elle les lit, les déplace et les copie, rien de plus.
+The application runs entirely on your machine, in your browser, and only listens on `127.0.0.1`. **It never modifies the content of a save**: it reads, moves and copies them, nothing more.
 
-## Sommaire
+## Contents
 
-- [Ce que fait l'application](#ce-que-fait-lapplication)
+- [What the application does](#what-the-application-does)
 - [Installation](#installation)
-- [Premiers pas](#premiers-pas)
-- [Utilisation](#utilisation)
-- [Réglages et données](#réglages-et-données)
-- [Limites connues](#limites-connues)
-- [Développer](#développer)
-- [Migration vers Rust (en cours)](#migration-vers-rust-en-cours)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Settings and data](#settings-and-data)
+- [Known limitations](#known-limitations)
+- [Development](#development)
+- [Migration to Rust (in progress)](#migration-to-rust-in-progress)
 - [Documentation](#documentation)
-- [Historique des versions](#historique-des-versions)
-- [Sources et licences](#sources-et-licences)
+- [Version history](#version-history)
+- [Sources and licences](#sources-and-licences)
 
-## Ce que fait l'application
+## What the application does
 
-La liste complète et numérotée des exigences est dans la [spécification fonctionnelle](doc/fonctionnel/specification-fonctionnelle.md).
+The full, numbered list of requirements is in the [functional specification](doc/fonctionnel/specification-fonctionnelle.md) (in French).
 
-**Personnages**
-- **Cartes :** portrait et couleur de la classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets, date de dernière partie, or porté et or du coffre personnel.
-- **Filtres et tri :** filtre par classe et par nom, tri par nom, niveau ou date.
-- **Fiche d'un personnage :** objets regroupés par emplacement (équipement, mercenaire, inventaire, ceinture, cube, coffre, cadavre, golem).
-- **Layout comme dans le jeu :** poupée d'équipement avec les deux jeux d'armes, mercenaire, inventaire 10 × 4 et coffre personnel 10 × 10. Chaque objet y est à sa taille et à sa place réelles.
-- **Mules :** un personnage dont le nom correspond à un motif réglable (`^(Mule|Toto)` par défaut) est une mule. Elle est rangée à part, et sa fiche montre sa place libre : les cases libres, et combien d'objets de chaque taille (1×1 à 2×4) y tiennent encore. Le filtre **Place pour** retrouve les mules où un objet d'une taille donnée tient encore.
+**Characters**
+- **Cards:** class portrait and colour, level, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played, gold carried and gold in the personal stash.
+- **Filters and sorting:** filter by class and by name, sort by name, level or date.
+- **Character sheet:** items grouped by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem).
+- **In-game layout:** equipment doll with both weapon sets, mercenary, 10 × 4 inventory and 10 × 10 personal stash. Each item is shown at its real size and position.
+- **Mules:** a character whose name matches a configurable pattern (`^(Mule|Toto)` by default) is a mule. It is listed separately, and its sheet shows its free space: the free cells, and how many items of each size (1×1 to 2×4) still fit. The **Room for** filter finds the mules where an item of a given size still fits.
 
-**Coffres partagés**
-- **Cartes :** tous les `.d2i`, y compris ceux des dossiers d'archive, avec le nombre de runes, de gemmes, de matériaux, d'uniques, d'objets de set et de mots runiques, et l'or.
-- **Contenu :** onglets numérotés comme dans le jeu, avec leur grille. L'onglet matériaux de Reign of the Warlock est présenté en trois onglets, **Runes** (de El à Zod), **Gemmes** et **Matériaux**, avec la quantité de chaque pile.
+**Shared stashes**
+- **Cards:** every `.d2i`, including those in archive folders, with the number of runes, gems, materials, uniques, set items and runewords, and the gold.
+- **Content:** tabs numbered as in the game, with their grid. The Reign of the Warlock materials tab is shown as three tabs, **Runes** (El to Zod), **Gems** and **Materials**, with the quantity of each stack.
 
-**Objets**
-- **Index :** tous les objets de toutes les sauvegardes, personnages actifs et archivés, mercenaires et coffres partagés compris. Les potions ne sont jamais listées ni comptées, mais leurs cases restent occupées dans les layouts.
-- **Description comme dans le jeu :**
-  - nom, type de base et palier ;
-  - défense, durabilité, quantité et niveau requis ;
-  - propriétés et bonus de set ;
-  - objets sertis, éthéré, châsses ;
-  - runes d'un mot runique ;
-  - taille dans l'inventaire.
-- **Images réelles :**
-  - runes, gemmes, matériaux, armes, armures, charmes, anneaux, amulettes et joyaux, dans la variante que le jeu a donnée à chaque exemplaire ;
-  - image propre des uniques et des objets de set qui en ont une ;
-  - sinon, un pictogramme teinté selon la qualité.
-- **Recherche plein texte** avec facettes (qualité, type, type de base, emplacement, éthéré, châsses, propriétaire), tri et pagination. Les exemplaires d'un même unique, d'un même objet de set ou d'un même mot runique sont regroupés sur une ligne.
-- **Icônes d'état dans les listes :** éthéré, châsses, résistances, dégâts, vitesses, vie, mana, or et objets magiques trouvés… Elles permettent de comparer les charmes et les bijoux sans ouvrir leur fiche.
-- **Sets et uniques :** sous la fiche d'un objet de set, tous les objets du set et qui les possède. Sous un unique, tous ses exemplaires et où ils sont.
-- **Navigation :** un nom de personnage ou de coffre est cliquable partout et ouvre sa fiche sur l'objet concerné. La sélection se fait aussi au clavier (↑ ↓).
+**Items**
+- **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. Potions are never listed or counted, but their cells stay occupied in the layouts.
+- **Description as in the game:**
+  - name, base type and tier;
+  - defence, durability, quantity and required level;
+  - properties and set bonuses;
+  - socketed items, ethereal, sockets;
+  - runes of a runeword;
+  - inventory size.
+- **Real images:**
+  - runes, gems, materials, weapons, armour, charms, rings, amulets and jewels, in the variant the game gave each copy;
+  - own image of the uniques and set items that have one;
+  - otherwise, a pictogram tinted by quality.
+- **Full-text search** with facets (quality, type, base type, location, ethereal, sockets, owner), sorting and pagination. Copies of the same unique, set item or runeword are grouped on one row.
+- **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card.
+- **Sets and uniques:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are.
+- **Navigation:** a character or stash name is clickable everywhere and opens its sheet on the item concerned. Selection also works with the keyboard (↑ ↓).
 
-**Archivage**
-- **Dossiers d'archive :** ce sont les sous-dossiers du dossier des sauvegardes. Le jeu ne voit pas les personnages qu'ils contiennent.
-- **Déplacement :** par glisser-déposer ou par le menu « Déplacer vers… ». Tous les fichiers d'un personnage partent ensemble.
-- **Sécurités :**
-  - refus si le jeu tourne, avec possibilité de forcer ;
-  - aucun fichier écrasé ;
-  - toutes les vérifications avant le premier déplacement ;
-  - retour à l'état initial en cas d'erreur.
+**Archiving**
+- **Archive folders:** these are the subfolders of the saves folder. The game does not see the characters they contain.
+- **Moving:** by drag and drop or through the "Move to…" menu. All the files of a character move together.
+- **Safeguards:**
+  - refused while the game is running, with an option to force;
+  - no file is ever overwritten;
+  - every check is made before the first move;
+  - rollback to the initial state on error.
 
-**Copies et scans**
-- **Copies datées (`AAAAMMJJ`) :** au démarrage, pendant le jeu, chaque jour à heure fixe ou sur demande. Seuls les fichiers nouveaux ou modifiés sont copiés, et rien n'est jamais supprimé. Après la copie, un commit et un push du dossier des sauvegardes sont possibles s'il est un dépôt git.
-- **Scans :** au démarrage, toutes les 10 minutes (réglable) et en continu pendant que le jeu tourne. Une partie sauvegardée apparaît en 2 à 4 secondes, et l'interface se recharge d'elle-même.
-- **Historiques :** les copies et les scans ont chacun leur historique, consultable dans l'interface.
+**Backups and scans**
+- **Dated backups (`YYYYMMDD`):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
+- **Scans:** at startup, every 10 minutes (configurable) and continuously while the game is running. A saved game shows up within 2 to 4 seconds, and the interface reloads by itself.
+- **History:** backups and scans each have their own history, viewable in the interface.
 
-**Langues**
-- **Deux réglages indépendants, en français ou en anglais :** la langue de l'interface (français par défaut) et celle des objets (anglais par défaut, comme dans le jeu). Les textes des objets viennent des fichiers de langue du jeu.
+**Languages**
+- **Two independent settings, in French or English:** the interface language (French by default) and the item language (English by default, as in the game). Item texts come from the game's language files.
 
 ## Installation
 
-### Windows : le setup (recommandé)
+### Windows: the setup (recommended)
 
-Téléchargez `D2RSaveManager-setup-<version>.exe` depuis les [releases GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) et lancez-le.
+Download `D2RSaveManager-setup-<version>.exe` from the [GitHub releases](https://github.com/Eikoo33/D2RSaveManager/releases) and run it.
 
-Il n'y a rien d'autre à installer : Java et git sont embarqués. L'application s'installe comme **service Windows** : elle démarre avec la machine et redémarre seule après un plantage. Le setup vous demande :
-- le dossier d'installation ;
-- le dossier des sauvegardes et le port, 8080 par défaut ;
-- la langue de l'interface et celle des objets ;
-- l'intervalle des scans, le scan en continu pendant le jeu et le motif des mules ;
-- la base de données : H2 embarquée par défaut, ou PostgreSQL, MySQL / MariaDB ou SQL Server.
+There is nothing else to install: Java and git are bundled. The application is installed as a **Windows service**: it starts with the machine and restarts by itself after a crash. The setup asks for:
+- the installation folder;
+- the saves folder and the port, 8080 by default;
+- the interface language and the item language;
+- the scan interval, continuous scanning while playing and the mule pattern;
+- the database: embedded H2 by default, or PostgreSQL, MySQL / MariaDB or SQL Server.
 
-Ouvrez ensuite http://127.0.0.1:8080/, aussi accessible par un raccourci du menu Démarrer.
-- **Réinstallation :** elle reprend les valeurs précédentes, sauf le mot de passe de la base.
-- **Désinstallation :** elle se lance depuis le menu Démarrer, et vous demande s'il faut garder vos données.
+Then open http://127.0.0.1:8080/, also available through a Start menu shortcut.
+- **Reinstalling:** it keeps the previous values, except the database password.
+- **Uninstalling:** it is started from the Start menu, and asks whether to keep your data.
 
-Installation silencieuse, détails du service et construction du setup : [windows-service.md](doc/installation/windows-service.md).
+Silent installation, service details and building the setup: [windows-service.md](doc/installation/windows-service.md) (in French).
 
-### Depuis les sources
+### From source
 
-Prérequis : **Java 27** et **Node.js 20+**. Maven n'est pas nécessaire, grâce au wrapper `backend/mvnw`.
+Requirements: **Java 27** and **Node.js 20+**. Maven is not needed, thanks to the `backend/mvnw` wrapper.
 
 ```bash
 ./start.sh            # Linux / WSL
-start.cmd             # Windows (non testé)
+start.cmd             # Windows (untested)
 ```
 
-Ouvrez ensuite http://localhost:5173. Le premier lancement compile le backend et installe les dépendances du front. Les suivants ne recompilent que si le code a changé. Ctrl+C arrête tout.
+Then open http://localhost:5173. The first run builds the backend and installs the front-end dependencies. Later runs only rebuild if the code has changed. Ctrl+C stops everything.
 
-## Premiers pas
+## Getting started
 
-1. **Dossier des sauvegardes.** Il est trouvé tout seul (`%USERPROFILE%\Saved Games\Diablo II Resurrected`, ou son équivalent sous WSL). Sinon, choisissez-le dans ⚙ Réglages.
-2. **Langues.** Toujours dans ⚙ Réglages : langue de l'interface et langue des objets. La recherche porte sur la langue des objets : cherchez `"all resistances"` en anglais, `"toutes les résistances"` en français.
-3. **Mules.** Si vos mules ne s'appellent ni « Mule… » ni « Toto… », adaptez le motif des mules dans ⚙ Réglages. Un motif vide désactive la séparation.
-4. **Copies.** Dans l'onglet **Sauvegardes**, activez la copie et choisissez un dossier des copies, **en dehors** du dossier des sauvegardes.
+1. **Saves folder.** It is found automatically (`%USERPROFILE%\Saved Games\Diablo II Resurrected`, or its equivalent under WSL). Otherwise, choose it in ⚙ Settings.
+2. **Languages.** Also in ⚙ Settings: interface language and item language. Search uses the item language: search for `"all resistances"` in English, `"toutes les résistances"` in French.
+3. **Mules.** If your mules are named neither "Mule…" nor "Toto…", adjust the mule pattern in ⚙ Settings. An empty pattern turns the separation off.
+4. **Backups.** In the **Backups** tab, enable backups and choose a backup folder **outside** the saves folder.
 
-## Utilisation
+## Usage
 
-### Rechercher un objet
+### Searching for an item
 
-| Exemple | Signification |
+| Example | Meaning |
 |---|---|
-| `shako` | objets dont un mot commence par « shako » (accents et majuscules ignorés) |
-| `fire resist` | les deux termes (ET) |
-| `ber \| jah` | l'un ou l'autre (OU) |
-| `ring -magic` | exclut « magic » |
-| `"faster run/walk"` | expression exacte |
+| `shako` | items with a word starting with "shako" (accents and case ignored) |
+| `fire resist` | both terms (AND) |
+| `ber \| jah` | either one (OR) |
+| `ring -magic` | excludes "magic" |
+| `"faster run/walk"` | exact phrase |
 
-La recherche porte sur :
-- le nom, le type de base et la qualité ;
-- les propriétés, y compris les bonus de set ;
-- les objets sertis ;
-- le propriétaire, son emplacement, sa classe et son dossier d'archive.
+Search covers:
+- the name, base type and quality;
+- the properties, set bonuses included;
+- socketed items;
+- the owner, its location, its class and its archive folder.
 
-Les facettes, à gauche, affinent le résultat et donnent le nombre d'objets pour chaque valeur. Quand le type **Charmes** est choisi, une ligne de sous-filtres sépare les petits, grands et géants charmes.
+The facets, on the left, narrow the result and give the number of items for each value. When the **Charms** type is selected, a row of sub-filters separates small, large and grand charms.
 
-### Archiver un personnage
+### Archiving a character
 
-Faites glisser une ou plusieurs cartes (Maj+clic pour une plage) sur un dossier, ou utilisez « Déplacer vers… ». Pour remettre un personnage dans le jeu, déposez-le sur « Personnages actifs ». Les dossiers se créent, se renomment et se suppriment depuis la barre de gauche ; seul un dossier vide peut être supprimé.
+Drag one or more cards (Shift+click for a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted.
 
-Un personnage `Nom` est fait des fichiers `Nom.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… Ce sont eux qui sont déplacés. Les filtres de butin `.fltr`, communs à tous les personnages, restent en place.
+A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… These are the files that move. Loot filters (`.fltr`), shared by all characters, stay in place.
 
-### Copier les sauvegardes, avec git
+### Backing up the saves, with git
 
-Chaque copie va dans `<dossier des copies>/AAAAMMJJ`. Les copies d'une même journée mettent à jour le même dossier, et chaque fichier y est écrit en entier ou pas du tout. Les dossiers cachés (`.git`) sont ignorés.
+Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day update the same folder, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored.
 
-Le dossier des sauvegardes peut être un dépôt git. Avec l'option git, ses changements sont alors commités après chaque copie automatique, puis poussés si la branche suit une branche distante.
-- **Message du commit :** il est modifiable. `{date}`, `{time}` et `{trigger}` y sont remplacés.
-- **Service Windows :** il tourne sous le compte système, qui n'a pas vos clés. Indiquez alors une **clé SSH** sans phrase de passe dans l'onglet.
+The saves folder can be a git repository. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
+- **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it.
+- **Windows service:** it runs under the system account, which does not have your keys. In that case, set an **SSH key** without a passphrase in the tab.
 
-Détails : [windows-service.md](doc/installation/windows-service.md#commit--push-des-sauvegardes-git).
+Details: [windows-service.md](doc/installation/windows-service.md#commit--push-des-sauvegardes-git).
 
 ### Scans
 
-L'onglet **Scans** règle l'intervalle (0 à 1 440 minutes, 0 = désactivé) et le scan en continu pendant le jeu (0 à 3 600 secondes). Il affiche aussi l'historique des scans, et chaque ligne se déplie sur les personnages et coffres ajoutés, modifiés ou illisibles. Le bouton ⟳ relit les sauvegardes à la demande.
+The **Scans** tab sets the interval (0 to 1,440 minutes, 0 = off) and continuous scanning while playing (0 to 3,600 seconds). It also shows the scan history, and each row expands to the characters and stashes added, modified or unreadable. The ⟳ button rereads the saves on demand.
 
-## Réglages et données
+## Settings and data
 
-Les réglages faits dans l'interface sont enregistrés dans `settings.json` et l'emportent sur les variables d'environnement, qui ne donnent que les valeurs par défaut.
+Settings made in the interface are saved in `settings.json` and take precedence over environment variables, which only provide the default values.
 
-| Emplacement | Contenu |
+| Location | Content |
 |---|---|
-| `~/.d2r-save-manager/` | lancement depuis les sources : `settings.json`, cache des sauvegardes analysées (`parse-cache.bin`), base H2 (`db/`) |
-| `C:\ProgramData\D2RSaveManager\` | service Windows : mêmes fichiers, et les journaux |
+| `~/.d2r-save-manager/` | run from source: `settings.json`, cache of parsed saves (`parse-cache.bin`), H2 database (`db/`) |
+| `C:\ProgramData\D2RSaveManager\` | Windows service: same files, plus the logs |
 
-Chacun de ces fichiers se supprime sans risque pour les sauvegardes :
-- sans le cache, tout est relu au lancement suivant ;
-- sans la base, les historiques repartent de zéro.
+Each of these files can be deleted with no risk to the saves:
+- without the cache, everything is reread at the next start;
+- without the database, the histories start again from scratch.
 
-Le dossier des sauvegardes est choisi dans cet ordre :
-1. `D2R_SAVES_DIR` ;
-2. le réglage de ⚙ Réglages ;
-3. la détection automatique.
+The saves folder is chosen in this order:
+1. `D2R_SAVES_DIR`;
+2. the setting in ⚙ Settings;
+3. automatic detection.
 
-| Variable | Rôle | Défaut |
+| Variable | Role | Default |
 |---|---|---|
-| `D2R_SAVES_DIR` | dossier des sauvegardes | détecté |
-| `D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` | langue de l'interface / des objets (`en` ou `fr`) | `fr` / `en` |
-| `D2R_SCAN_INTERVAL` | intervalle des scans, en minutes (`0` = désactivé) | `10` |
-| `D2R_LIVE_SCAN_SECONDS` | scan en continu pendant le jeu, en secondes (`0` = désactivé) | `2` |
-| `D2R_MULE_REGEX` | motif des mules (insensible à la casse ; vide = pas de mules) | `^(Mule\|Toto)` |
-| `D2R_BACKUP_ENABLED`, `D2R_BACKUP_DIR` | copie automatique, dossier des copies | `false`, vide |
-| `D2R_BACKUP_ON_STARTUP` | copie au démarrage | `true` |
-| `D2R_BACKUP_GAME_INTERVAL` | copie pendant le jeu, toutes les N minutes (`0` = aucune) | `30` |
-| `D2R_BACKUP_DAILY_TIME` | heure de la copie quotidienne (`HH:mm`, vide = aucune) | `22:00` |
-| `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push après la copie, modèle du message, exécutable git | `false`, voir [configuration.md](doc/technique/configuration.md), `git` |
-| `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD` | base de données (URL JDBC, identifiants) | H2 dans `~/.d2r-save-manager/db/d2r` |
-| `D2R_H2_CONSOLE` | console web H2 | `false` |
-| `PORT` / `FRONT_PORT` | ports du backend / du front (`start.sh`) | `8080` / `5173` |
+| `D2R_SAVES_DIR` | saves folder | detected |
+| `D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` | interface / item language (`en` or `fr`) | `fr` / `en` |
+| `D2R_SCAN_INTERVAL` | scan interval, in minutes (`0` = off) | `10` |
+| `D2R_LIVE_SCAN_SECONDS` | continuous scanning while playing, in seconds (`0` = off) | `2` |
+| `D2R_MULE_REGEX` | mule pattern (case-insensitive; empty = no mules) | `^(Mule\|Toto)` |
+| `D2R_BACKUP_ENABLED`, `D2R_BACKUP_DIR` | automatic backup, backup folder | `false`, empty |
+| `D2R_BACKUP_ON_STARTUP` | backup at startup | `true` |
+| `D2R_BACKUP_GAME_INTERVAL` | backup while playing, every N minutes (`0` = none) | `30` |
+| `D2R_BACKUP_DAILY_TIME` | time of the daily backup (`HH:mm`, empty = none) | `22:00` |
+| `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push after the backup, message template, git executable | `false`, see [configuration.md](doc/technique/configuration.md), `git` |
+| `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD` | database (JDBC URL, credentials) | H2 in `~/.d2r-save-manager/db/d2r` |
+| `D2R_H2_CONSOLE` | H2 web console | `false` |
+| `PORT` / `FRONT_PORT` | backend / front-end ports (`start.sh`) | `8080` / `5173` |
 
-Liste complète et détails : [configuration.md](doc/technique/configuration.md). Tables de la base : [database.md](doc/technique/database.md).
+Full list and details: [configuration.md](doc/technique/configuration.md). Database tables: [database.md](doc/technique/database.md) (both in French).
 
-## Limites connues
+## Known limitations
 
-- Sauvegardes `.d2s` des versions 97 à 105 (de D2R 1.0 à Reign of the Warlock) et coffres partagés `.d2i`.
-- Les bonus des gemmes et des runes serties ne sont pas ajoutés aux propriétés de l'objet parent. Les objets sertis sont listés à part, et les mots runiques affichent bien leurs propres propriétés.
-- Le niveau requis tient compte de la base, des uniques et des sets, pas des affixes magiques ou rares.
-- `start.cmd` (Windows natif, depuis les sources) n'a pas été testé. Le setup Windows, lui, l'est.
+- `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
+- The bonuses of socketed gems and runes are not added to the parent item's properties. Socketed items are listed separately, and runewords do show their own properties.
+- The required level takes the base, uniques and sets into account, not magic or rare affixes.
+- `start.cmd` (native Windows, from source) has not been tested. The Windows setup has.
 
-## Développer
+## Development
 
-| Partie | Technologies |
+| Part | Technologies |
 |---|---|
-| Backend | Java 27, Spring Boot 4.1 (Jackson 3, JPA), H2, Maven (wrapper) : lecture binaire des sauvegardes, description des objets, index en mémoire, archivage, copies, API REST |
-| Front | Vue 3.5, TypeScript, Vite 8 : interface, glisser-déposer, i18n en / fr |
-| Données du jeu | tables `.txt` et chaînes `.json` de D2R (objets, stats, affixes, uniques, sets, mots runiques, textes en / fr) |
-| Setup Windows | Inno Setup 6, WinSW, Java réduit par jlink, MinGit |
+| Backend | Java 27, Spring Boot 4.1 (Jackson 3, JPA), H2, Maven (wrapper): binary reading of saves, item description, in-memory index, archiving, backups, REST API |
+| Front end | Vue 3.5, TypeScript, Vite 8: interface, drag and drop, en / fr i18n |
+| Game data | D2R `.txt` tables and `.json` strings (items, stats, affixes, uniques, sets, runewords, en / fr texts) |
+| Windows setup | Inno Setup 6, WinSW, Java trimmed by jlink, MinGit |
 
 ```bash
-cd backend && ./mvnw spring-boot:run      # API seule, sur http://127.0.0.1:8080/api
-cd frontend && npm install && npm run dev  # front seul, sur :5173, /api relayé vers le backend
-cd backend && ./mvnw verify               # tests, couverture, mutations et barrières
-cd frontend && npm run test:coverage      # tests Vitest, couverture et barrière
+cd backend && ./mvnw spring-boot:run      # API only, on http://127.0.0.1:8080/api
+cd frontend && npm install && npm run dev  # front end only, on :5173, /api forwarded to the backend
+cd backend && ./mvnw verify               # tests, coverage, mutations and gates
+cd frontend && npm run test:coverage      # Vitest tests, coverage and gate
 ```
 
-Le projet est développé en **TDD strict**. Les barrières n'ont pas de seuil ; elles se comparent à des registres versionnés, aujourd'hui vides :
-- 100 % des lignes et des branches couvertes (JaCoCo, Vitest) ;
-- aucun mutant survivant (PIT).
+The project is developed with **strict TDD**. The gates have no thresholds; they compare against versioned ledgers, empty today:
+- 100% of lines and branches covered (JaCoCo, Vitest);
+- no surviving mutant (PIT).
 
-La CI GitHub les lance à chaque push. Le push d'un tag de version construit le setup et publie la release. Détails : [development.md](doc/developpement/development.md) et [testing.md](doc/developpement/testing.md).
+GitHub CI runs them on every push. Pushing a version tag builds the setup and publishes the release. Details: [development.md](doc/developpement/development.md) and [testing.md](doc/developpement/testing.md) (in French).
 
-Ne lancez jamais l'application de développement sur vos vraies sauvegardes : utilisez-en une copie (voir [development.md](doc/developpement/development.md)).
+Never run the development application on your real saves: use a copy of them (see [development.md](doc/developpement/development.md)).
 
-## Migration vers Rust (en cours)
+## Migration to Rust (in progress)
 
-Le backend est en cours de réécriture en **Rust**, sur la branche `migration-langage`. Le front Vue est gardé et l'API ne change pas. Objectifs :
-- un binaire natif, sans Java ;
-- à terme, un client lourd Tauri avec zone de notification.
+The backend is being rewritten in **Rust**, on the `migration-langage` branch. The Vue front end is kept and the API does not change. Goals:
+- a native binary, without Java;
+- eventually, a Tauri desktop client with a notification-area icon.
 
-Les décisions déjà prises :
-- **Architecture hexagonale :**
-  - les crates `d2r-save` (lecture des sauvegardes) et `d2r-core` (description des objets, recherche) portent le domaine ;
-  - `d2r-app` porte les cas d'usage et les ports ;
-  - `d2r-infra` et `d2r-http` sont les adaptateurs.
-- **Fidélité au Java :** le Rust est comparé au caractère près aux sorties figées du Java (`golden/`).
-- **Mêmes barrières :** `cargo xtask verify` réunit le format, les lints, les tests, la couverture des lignes et des branches, les mutations (`cargo-mutants`) et les licences (`cargo deny`).
-- **Plus de base de données :** l'application travaille sur un instantané en mémoire. Seuls les historiques des scans et des copies sont gardés, dans `history/scans.json` et `history/backups.json`.
-- **Cache en mémoire seulement :** un scan complet de 91 fichiers prend 40 ms.
+Decisions already made:
+- **Hexagonal architecture:**
+  - the `d2r-save` (save reading) and `d2r-core` (item description, search) crates hold the domain;
+  - `d2r-app` holds the use cases and the ports;
+  - `d2r-infra` and `d2r-http` are the adapters.
+- **Faithful to the Java:** the Rust output is compared character for character with the frozen Java outputs (`golden/`).
+- **Same gates:** `cargo xtask verify` combines formatting, lints, tests, line and branch coverage, mutations (`cargo-mutants`) and licences (`cargo deny`).
+- **No more database:** the application works on an in-memory snapshot. Only the scan and backup histories are kept, in `history/scans.json` and `history/backups.json`.
+- **In-memory cache only:** a full scan of 91 files takes 40 ms.
 
-**État :**
-- étapes 0 à 3 faites : golden, squelette et barrières, lecture des sauvegardes, description des objets ;
-- étape 4 presque terminée : scan, cache, recherche et requêtes de lecture.
+**Status:**
+- steps 0 to 4 done: golden files, skeleton and gates, save reading, item description, then scan, cache, search and read queries (the responses of the read routes match the Java ones character for character);
+- step 5 in progress: settings, writes and system (archiving, backups, git, schedulers, histories).
 
-Détail, étapes et décisions : [plan de migration](doc/migration/plan-migration.md).
+Details, steps and decisions: [migration plan](doc/migration/plan-migration.md) (in French).
 
 ## Documentation
 
-L'index de la documentation technique est [llm.md](llm.md). Les principaux documents :
-- **Fonctionnel :**
-  - [spécification fonctionnelle](doc/fonctionnel/specification-fonctionnelle.md) ;
-  - [règles métier](doc/fonctionnel/business-rules.md) ;
-  - [pistes d'amélioration](doc/fonctionnel/roadmap.md).
-- **Technique :**
-  - [vue d'ensemble](doc/technique/overview.md) ;
-  - [architecture](doc/technique/architecture.md) ;
-  - [API REST](doc/technique/api.md) et son [contrat OpenAPI](doc/technique/openapi.yaml) ;
-  - [modèle de données](doc/technique/data-model.md) ;
-  - [front](doc/technique/frontend.md) ;
-  - [base de données](doc/technique/database.md) ;
+The technical documentation is in French for now; it will be translated into English. Its index is [llm.md](llm.md). The main documents:
+- **Functional:**
+  - [functional specification](doc/fonctionnel/specification-fonctionnelle.md);
+  - [business rules](doc/fonctionnel/business-rules.md);
+  - [roadmap](doc/fonctionnel/roadmap.md).
+- **Technical:**
+  - [overview](doc/technique/overview.md);
+  - [architecture](doc/technique/architecture.md);
+  - [REST API](doc/technique/api.md) and its [OpenAPI contract](doc/technique/openapi.yaml);
+  - [data model](doc/technique/data-model.md);
+  - [front end](doc/technique/frontend.md);
+  - [database](doc/technique/database.md);
   - [configuration](doc/technique/configuration.md).
-- **Développement :**
-  - [développement](doc/developpement/development.md) ;
-  - [stratégie de test](doc/developpement/testing.md).
-- **Installation :** [setup Windows et service](doc/installation/windows-service.md).
-- **Migration :**
-  - [plan de migration](doc/migration/plan-migration.md) ;
-  - [correspondance exigences → tests](doc/migration/correspondance-exigences-tests.md).
-- **Versions :** [historique complet des versions](doc/versions/historique-versions.md).
+- **Development:**
+  - [development](doc/developpement/development.md);
+  - [testing strategy](doc/developpement/testing.md).
+- **Installation:** [Windows setup and service](doc/installation/windows-service.md).
+- **Migration:**
+  - [migration plan](doc/migration/plan-migration.md);
+  - [requirements → tests mapping](doc/migration/correspondance-exigences-tests.md).
+- **Versions:** [full version history](doc/versions/historique-versions.md).
 
-## Historique des versions
+## Version history
 
-Les trois dernières versions. L'historique complet est dans [historique-versions.md](doc/versions/historique-versions.md).
+The last three versions. The full history is in [historique-versions.md](doc/versions/historique-versions.md) (in French).
 
 ### 0.17
 
-- **Or.**
-  - Fiche personnage : deux pastilles explicites, « Or sur le personnage » et « Or dans le coffre personnel », sur une ligne à part sous les pastilles d'état (Mule, Archivé…).
-  - Coffre partagé : pastille « Or dans le coffre » (somme de l'or des onglets du `.d2i`).
-- **Cartes des coffres partagés** : pastilles Runes, Gemmes, Matériaux (piles comptées par quantité), Uniques, Sets, Mots runiques et Or, masquées à 0.
-- **Fiche personnage** : navigation au clavier (↑ / ↓) dans la liste des objets, comme dans l'onglet Objets, avec défilement pour garder l'objet visible.
-- **Tests.** Backend : 234 tests (`GitSync` vérifié quelle que soit la machine, compteurs des coffres partagés sur une sauvegarde de référence). Front : 323 tests.
+- **Gold.**
+  - Character sheet: two explicit badges, "Gold on character" and "Gold in personal stash", on a separate row below the status badges (Mule, Archived…).
+  - Shared stash: "Gold in stash" badge (sum of the gold of the `.d2i` tabs).
+- **Shared stash cards**: Runes, Gems, Materials (stacks counted by quantity), Uniques, Sets, Runewords and Gold badges, hidden at 0.
+- **Character sheet**: keyboard navigation (↑ / ↓) in the item list, as in the Items tab, with scrolling to keep the item visible.
+- **Tests.** Backend: 234 tests (`GitSync` checked whatever the machine, shared stash counters on a reference save). Front end: 323 tests.
 
 ### 0.16
 
-- **Git intégré au setup Windows.** Le setup embarque MinGit (Git for Windows portable) dans `{app}\git` ; le service l'utilise (`D2R_GIT`), sans git à installer. L'application passe `safe.directory` (dossier des sauvegardes appartenant à l'utilisateur, pas au compte système) et `core.autocrlf=false` (fichiers jamais transformés), et signe le commit « D2R Save Manager » si le dépôt n'a pas d'identité.
-- **Clé SSH pour le push** : nouveau champ « Clé SSH (push) » dans l'onglet Sauvegardes (chemin d'une clé privée sans phrase de passe, `gitSshKey`), nécessaire au service Windows, qui n'a pas les clés de l'utilisateur.
+- **Git built into the Windows setup.** The setup bundles MinGit (portable Git for Windows) in `{app}\git`; the service uses it (`D2R_GIT`), with no git to install. The application passes `safe.directory` (saves folder owned by the user, not the system account) and `core.autocrlf=false` (files never transformed), and signs the commit "D2R Save Manager" if the repository has no identity.
+- **SSH key for pushing**: new "SSH key (push)" field in the Backups tab (path to a private key without a passphrase, `gitSshKey`), needed by the Windows service, which does not have the user's keys.
 - **Interface.**
-  - Liste des personnages : boutons **Tout cocher** / **Tout décocher** encadrés, avec icône, regroupés sur leur propre ligne quand une fiche est ouverte.
-  - Tous les boutons à texte sont encadrés (« Message par défaut », « Annuler », « Réinitialiser les filtres », exemples de recherche) ; le style discret est réservé aux boutons à icône.
-  - Onglet Objets : avec ↑ / ↓, la liste défile pour garder l'objet sélectionné visible.
-- **CI** : actions d'artefacts en Node 24 (`upload-artifact@v7`, `download-artifact@v8`).
-- **Tests.** Backend : 222 tests ; `GitSync` couvert à 100 % et tous ses mutants tués, `ApiController` testé pour `/api/backup`. Front : 307 tests.
+  - Character list: framed **Select all** / **Unselect all** buttons, with an icon, grouped on their own row when a sheet is open.
+  - Every text button is framed ("Default message", "Cancel", "Reset filters", search examples); the discreet style is reserved for icon buttons.
+  - Items tab: with ↑ / ↓, the list scrolls to keep the selected item visible.
+- **CI**: artifact actions on Node 24 (`upload-artifact@v7`, `download-artifact@v8`).
+- **Tests.** Backend: 222 tests; `GitSync` 100% covered and all its mutants killed, `ApiController` tested for `/api/backup`. Front end: 307 tests.
 
 ### 0.15.1
 
-- **Release GitHub.** Le dépôt git est en SHA-256, que `actions/checkout` ne sait pas lire : chaque job récupère le code lui-même. `installer/windows/build.sh` sous Git Bash : `MSYS_NO_PATHCONV` ne s'applique plus qu'à l'appel d'Inno Setup (exporté pour tout le script, il empêchait Maven de démarrer). La 0.15 n'a pas eu de release GitHub ; la 0.15.1 est la première publiée par le workflow.
+- **GitHub release.** The git repository uses SHA-256, which `actions/checkout` cannot read: each job fetches the code itself. `installer/windows/build.sh` under Git Bash: `MSYS_NO_PATHCONV` now only applies to the Inno Setup call (exported for the whole script, it prevented Maven from starting). 0.15 had no GitHub release; 0.15.1 is the first one published by the workflow.
 
-## Sources et licences
+## Sources and licences
 
-D2R Save Manager est distribué sous licence [Apache-2.0](LICENSE) (texte complet dans `LICENSE`, à la racine et dans le dossier d'installation). Les composants tiers gardent leur propre licence, ci-dessous.
+D2R Save Manager is distributed under the [Apache-2.0](LICENSE) licence (full text in `LICENSE`, at the root and in the installation folder). Third-party components keep their own licence, listed below.
 
-Les tables de jeu (`backend/src/main/resources/gamedata`) proviennent de :
+The game tables (`backend/src/main/resources/gamedata`) come from:
 
-- [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT) : tables Excel et chaînes de RotW ;
-- [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT) : tables de décodage des anciennes versions ;
-- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) : référence des tables Excel de D2R.
+- [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT): Excel tables and RotW strings;
+- [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions;
+- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables.
 
-Les icônes des runes viennent de [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converties en PNG à fond transparent), celles des gemmes et des matériaux de [diablo2.io](https://diablo2.io/misc/) (voir `frontend/src/assets/items/README.md`). Les images des armes, armures et objets divers viennent de [diablo2.io](https://diablo2.io/base/) (voir `frontend/src/assets/bases/README.md`), ainsi que celles des charmes, anneaux, amulettes et joyaux et les images propres des uniques et des objets de set (voir `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` et `frontend/src/assets/uniques/README.md`). Les portraits des classes sont ceux du jeu, repris de [Maxroll](https://maxroll.gg/d2) (`frontend/src/assets/classes/`).
+Rune icons come from [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converted to PNG with a transparent background), gem and material icons from [diablo2.io](https://diablo2.io/misc/) (see `frontend/src/assets/items/README.md`). Images of weapons, armour and misc items come from [diablo2.io](https://diablo2.io/base/) (see `frontend/src/assets/bases/README.md`), as do those of charms, rings, amulets and jewels and the own images of uniques and set items (see `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` and `frontend/src/assets/uniques/README.md`). The class portraits are the game's own, taken from [Maxroll](https://maxroll.gg/d2) (`frontend/src/assets/classes/`).
 
-Le setup Windows embarque [MinGit](https://github.com/git-for-windows/git) (Git for Windows portable, GPLv2 ; licence et sources : `{app}\git\LICENSE.txt` et le dépôt git-for-windows), pour le commit / push des sauvegardes.
+The Windows setup bundles [MinGit](https://github.com/git-for-windows/git) (portable Git for Windows, GPLv2; licence and sources: `{app}\git\LICENSE.txt` and the git-for-windows repository), for committing / pushing the saves.
 
-Les licences sont incluses dans `gamedata/`. Diablo II: Resurrected est une marque de Blizzard Entertainment. Ce projet n'y est pas affilié.
+Licences are included in `gamedata/`. Diablo II: Resurrected is a trademark of Blizzard Entertainment. This project is not affiliated with it.

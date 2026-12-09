@@ -1,147 +1,148 @@
 # CLAUDE.md
 
-Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, rangé par nature dans `fonctionnel/`, `technique/`, `developpement/`, `installation/`, `migration/` ou `versions/`, et indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
+Instructions for Claude Code in this repository. Detailed documentation for humans is in [README.md](README.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `fonctionnel/`, `technique/`, `developpement/`, `installation/`, `migration/` or `versions/`, and indexed by [llm.md](llm.md). Keeping them up to date is a mandatory rule (see below).
 
-## Projet
+## Project
 
-D2R Save Manager est un gestionnaire local de sauvegardes de Diablo II: Resurrected.
-- **Backend** : Java 27 et Spring Boot 4.1 (Jackson 3, JPA, H2). Il lit les `.d2s` et les `.d2i` en binaire, décrit les objets comme le jeu, les indexe en mémoire, archive les personnages et expose une API REST sur `127.0.0.1:8080`.
-- **Front** : Vue 3.5, TypeScript et Vite 8, sur le port 5173. Le proxy `/api` relaie vers le backend.
-- **Migration** (branche `migration-langage`, [plan](doc/migration/plan-migration.md)) : backend Rust en cours dans `rust/` (espace de travail Cargo, architecture hexagonale ; `d2r-save` est la bibliothèque du format des sauvegardes, écriture conçue mais non implémentée). Le Java reste la référence jusqu'à la bascule. Le Java de `main` est aussi gardé sur la branche `legacy`.
-- **Clones** : le travail de la migration se fait dans le clone Windows `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` depuis WSL), où le Rust se compile par `cargo.exe`. Le clone WSL `~/workspace/D2RSaveManager` est sur `legacy` : n'y recopie rien.
-- **Langues** :
-  - le **code s'écrit en anglais** : identifiants, noms de fichiers et de tests, commentaires et rustdoc (décision de l'utilisateur, 2026-12-08). Le Rust de `rust/` est entièrement en anglais, et tout nouveau projet de code suit cette règle. Hors de `backend/` et de `frontend/`, tout commentaire **ajouté ou modifié** (workflows de `.github/`, scripts, installeurs, fichiers de configuration) s'écrit en anglais, même dans un fichier encore en français. Le Java (`backend/`) et le front (`frontend/`), voués à être remplacés ou repris par la migration, restent en français pour rester homogènes ;
-  - restent en **français** : la documentation (README, `doc/`, `llm.md`, `CLAUDE.md`), l'interface (i18n en / fr), les messages de commit, les dossiers de données (`donnees/`) et le mot-clé `DETTE` des registres (jusqu'à la bascule : voir l'étape 8 du plan de migration). Les messages affichés par `xtask` sont en anglais (`GATES OK`). Réponds à l'utilisateur en français.
+D2R Save Manager is a local save manager for Diablo II: Resurrected.
+- **Backend**: Java 27 and Spring Boot 4.1 (Jackson 3, JPA, H2). It reads `.d2s` and `.d2i` files in binary, describes items as the game does, indexes them in memory, archives characters and exposes a REST API on `127.0.0.1:8080`.
+- **Front end**: Vue 3.5, TypeScript and Vite 8, on port 5173. The `/api` proxy forwards to the backend.
+- **Migration** (branch `migration-langage`, [plan](doc/migration/plan-migration.md)): Rust backend in progress in `rust/` (Cargo workspace, hexagonal architecture; `d2r-save` is the save-format library, writing designed but not implemented). Java remains the reference until the switch-over. The Java of `main` is also kept on the `legacy` branch.
+- **Clones**: migration work happens in the Windows clone `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` from WSL), where Rust is built with `cargo.exe`. The WSL clone `~/workspace/D2RSaveManager` is on `legacy`: never copy anything into it.
+- **Languages**:
+  - **code is written in English**: identifiers, file and test names, comments and rustdoc (user decision, 2026-12-08). The Rust in `rust/` is entirely in English, and any new code project follows this rule. Outside `backend/` and `frontend/`, every comment that is **added or modified** (`.github/` workflows, scripts, installers, configuration files) is written in English, even in a file still in French. The Java (`backend/`) and the front end (`frontend/`), due to be replaced or taken over by the migration, stay in French for consistency;
+  - **`README.md` and `CLAUDE.md` are in English** (user decision, 2026-12-09). The rest of the documentation (`doc/`, `llm.md`) will be translated into English later; until then it stays in French, and a passage you edit there stays in French;
+  - remain in **French**: the user interface (i18n en / fr), commit messages, data folders (`donnees/`) and the `DETTE` keyword of the ledgers (until the switch-over: see step 8 of the migration plan). Messages printed by `xtask` are in English (`GATES OK`). **Answer the user in French.**
 
-## Commandes
+## Commands
 
 ```bash
-./start.sh                                   # backend + front (compile si besoin), http://localhost:5173
-cd backend && mvn -q -B package -DskipTests  # jar : backend/target/d2r-save-manager.jar (ou ./mvnw)
-cd backend && mvn -q -B test                 # tests unitaires (résultats : target/surefire-reports/)
-cd backend && mvn -B clean verify            # + JaCoCo, PIT et barrières quality/ : ce qui fait foi (doc/developpement/testing.md)
-cd frontend && npm run test:coverage         # Vitest + barrière de couverture (coverage-ledger.txt)
-cd frontend && npm run build                 # vue-tsc --noEmit + vite build (c'est la vérification de types)
-installer/windows/build.sh                   # setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 requis)
-cd rust && cargo.exe test --workspace        # Rust (PATH avec /mnt/c/Users/Alexandre/.cargo/bin)
-cd rust && cargo.exe xtask verify            # Rust : fmt, clippy, tests, couverture, mutations, cargo deny : ce qui fait foi
+./start.sh                                   # backend + front end (builds if needed), http://localhost:5173
+cd backend && mvn -q -B package -DskipTests  # jar: backend/target/d2r-save-manager.jar (or ./mvnw)
+cd backend && mvn -q -B test                 # unit tests (results: target/surefire-reports/)
+cd backend && mvn -B clean verify            # + JaCoCo, PIT and quality/ gates: the authoritative check (doc/developpement/testing.md)
+cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-ledger.txt)
+cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
+installer/windows/build.sh                   # Windows setup: installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 required)
+cd rust && cargo.exe test --workspace        # Rust (PATH with /mnt/c/Users/Alexandre/.cargo/bin)
+cd rust && cargo.exe xtask verify            # Rust: fmt, clippy, tests, coverage, mutations, cargo deny: the authoritative check
 ```
 
-GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à chaque push sur `main` ou `migration-langage` / PR, et, sur `windows-latest`, `cargo xtask verify --without-mutants` plus les mutations en quatre parts `cargo xtask mutants --shard k/4` regroupées par `cargo xtask mutants-check`) et `release.yml` (au push d'un tag : le tag doit correspondre à la version du pom, `0.15` ↔ `0.15.0` ; construit le setup Windows et publie la release ; la livraison Linux a été supprimée sur la branche `migration-langage`). Pousser un tag publie donc une release : bumpe d'abord tous les `pom`/`package.json`. Le dépôt est en SHA-256 : `actions/checkout` n'y marche pas, les jobs font leur propre `git fetch` (voir `doc/developpement/development.md`). `gh` est dans `~/.local/opt/gh/bin` (connecté au compte du dépôt) pour lire les runs.
+GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on every push to `main` or `migration-langage` / PR, and, on `windows-latest`, `cargo xtask verify --without-mutants` plus mutations in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`) and `release.yml` (on a tag push: the tag must match the pom version, `0.15` ↔ `0.15.0`; builds the Windows setup and publishes the release; Linux delivery was removed on the `migration-langage` branch). Pushing a tag therefore publishes a release: bump every `pom`/`package.json` first. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/developpement/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
 
-`start.sh` prend en priorité les outils installés dans `~/.local/opt` (`jdk-<java.version du pom>.*`, apache-maven-*, node-v*). Le JDK 21 y est encore, mais le projet se compile en Java 27 (`jdk-27.0.1.1+4`). Si `npm` ou `java` est introuvable dans le shell, ajoute ces dossiers au PATH.
+`start.sh` prefers tools installed in `~/.local/opt` (`jdk-<java.version of the pom>.*`, apache-maven-*, node-v*). JDK 21 is still there, but the project builds with Java 27 (`jdk-27.0.1.1+4`). If `npm` or `java` cannot be found in the shell, add these folders to the PATH.
 
-## Règles impératives
+## Mandatory rules
 
-- **TDD strict et délégation** (détail : [doc/developpement/testing.md](doc/developpement/testing.md)) :
-  - tout développement suit rouge → vert → refactorisation, par petits incréments. Le plancher est 100 % de couverture des lignes et des branches, et les barrières de `mvn verify` / `npm run test:coverage` / `cargo xtask verify` doivent passer. Du code qu'aucun test ne fait exister n'a pas lieu d'être ;
-  - la session principale est l'**orchestrateur** : elle n'écrit pas le code des fonctionnalités. Elle découpe en incréments et délègue le code à `backend-developer` / `frontend-developer` / `rust-developer` (Opus, `.claude/agents/`), un incrément à la fois. Les vérifications rouge, verte et après refactorisation sont confiées à `backend-test-runner` / `frontend-test-runner` / `rust-test-runner` (Haiku 5.5, `claude-haiku-5-5`, lecture seule) : seul leur rapport permet de passer à l'incrément suivant. Toute exécution de tests passe par eux, y compris la vérification complète avant une release ;
-  - pose une question à l'utilisateur dès qu'une décision n'est couverte ni par `doc/` ni par la demande ;
-  - registres (`backend/src/test/resources/quality/*.txt`, `frontend/coverage-ledger.txt`, `rust/quality/*.txt`) : ensembles exacts, sans seuil. N'y ajoute jamais de ligne `DETTE`. Une nouvelle ligne demande une justification contestable et l'accord de l'utilisateur. Retire une ligne dès qu'elle est résorbée (la barrière l'exige).
-- **Ne jamais modifier les vraies sauvegardes** (`/mnt/c/Users/*/Saved Games/Diablo II Resurrected`). Pour tester, utilise une copie des sauvegardes, une base H2 et un `settings.json` temporaires (et, pour la copie des sauvegardes, un `D2R_BACKUP_DIR` temporaire hors de la copie) :
+- **Strict TDD and delegation** (details: [doc/developpement/testing.md](doc/developpement/testing.md)):
+  - all development follows red → green → refactor, in small increments. The floor is 100% line and branch coverage, and the gates of `mvn verify` / `npm run test:coverage` / `cargo xtask verify` must pass. Code that no test brings into existence has no reason to exist;
+  - the main session is the **orchestrator**: it does not write feature code. It splits work into increments and delegates the code to `backend-developer` / `frontend-developer` / `rust-developer` (Opus, `.claude/agents/`), one increment at a time. Red, green and post-refactor checks are entrusted to `backend-test-runner` / `frontend-test-runner` / `rust-test-runner` (Haiku 5.5, `claude-haiku-5-5`, read-only): only their report allows moving on to the next increment. Every test run goes through them, including the full check before a release;
+  - ask the user a question as soon as a decision is covered neither by `doc/` nor by the request;
+  - ledgers (`backend/src/test/resources/quality/*.txt`, `frontend/coverage-ledger.txt`, `rust/quality/*.txt`): exact sets, no thresholds. Never add a `DETTE` line to them. A new line requires a defensible justification and the user's approval. Remove a line as soon as it is resolved (the gate requires it).
+- **Never modify the real saves** (`/mnt/c/Users/*/Saved Games/Diablo II Resurrected`). For testing, use a copy of the saves, a temporary H2 database and a temporary `settings.json` (and, for save backups, a temporary `D2R_BACKUP_DIR` outside the copy):
   ```bash
-  D2R_SAVES_DIR=<copie> PORT=18191 D2R_DB_URL=jdbc:h2:file:<tmp>/d2r \
-    java -Dd2r.settings-file=<tmp>/settings.json -jar <copie-du-jar>
+  D2R_SAVES_DIR=<copy> PORT=18191 D2R_DB_URL=jdbc:h2:file:<tmp>/d2r \
+    java -Dd2r.settings-file=<tmp>/settings.json -jar <copy-of-the-jar>
   BACKEND_URL=http://127.0.0.1:18191 node node_modules/vite/bin/vite.js --port 5193 --strictPort
   ```
-  Lance une **copie** du jar, pour qu'une recompilation ne perturbe pas le processus.
-- **Ne tue que les processus que tu as lancés.** Note leurs PID ; l'utilisateur peut avoir l'application ouverte sur 8080/5173.
-- **Mets à jour la documentation à la fin de chaque tâche, sans attendre qu'on te le demande**, dès que le changement la rend incomplète ou fausse. Relis les passages concernés et corrige-les dans la même tâche :
-  - `README.md` : guide de l'utilisateur (fonctionnalités visibles, installation, premiers pas, utilisation, réglages et variables, limites), état de la migration Rust, liens vers `doc/` ; les trois dernières versions de l'historique, mises à jour à chaque release. La structure des fichiers, l'architecture, la base et l'API sont dans `doc/`, pas dans le README (refonte du 2026-12-09, ancienne version dans `README.md.back`) ;
-  - `doc/` : le fichier du sujet touché, selon l'index [llm.md](llm.md) (un nouveau document va dans le sous-dossier de sa nature, et les liens relatifs partent de ce sous-dossier) :
-    - `api.md` et `openapi.yaml` pour une route, un paramètre ou un code d'erreur (le contrat est validé contre `golden/api/` : une route ou un champ nouveau demande golden et contrat à jour) ;
-    - `data-model.md` et `openapi.yaml` pour un DTO ou un champ ;
-    - `database.md` pour une table ou une colonne ;
-    - `business-rules.md` pour une règle métier ;
-    - `frontend.md` pour une vue, un composant ou l'i18n ;
-    - `configuration.md` pour une variable ou un réglage ;
-    - `architecture.md` pour une classe, un fichier ou le cycle de scan ;
-    - `development.md` pour la construction ou les tests ;
-    - `testing.md` à chaque tâche qui crée, modifie ou supprime des tests, une fois la tâche terminée et validée par le runner (jamais d'état « en cours ») : tableau « État courant » (tests, fichiers / classes sortis des registres, simplifications), ordre de résorption, conventions de test ;
-    - `specification-fonctionnelle.md` pour un comportement visible de l'utilisateur ajouté, modifié ou retiré (exigence `EF-` / `RG-` / `ENF-` à créer ou corriger, sans renuméroter les autres). Les autres documents citent ces identifiants entre parenthèses (`RG-ARC-02`) à côté du passage qui les détaille : garde ces renvois justes ;
-    - `migration/plan-migration.md` : étapes et décisions de la migration (branche `migration-langage`) ;
-    - `migration/correspondance-exigences-tests.md` : la ligne d'une exigence ajoutée, modifiée ou retirée, et les tests qui la vérifient ;
-    - `roadmap.md` : coche une piste livrée, ajoute celles que l'utilisateur retient ;
-  - `llm.md` quand un fichier de `doc/` est ajouté, renommé ou change de sujet ;
-  - `CLAUDE.md` quand une convention, un piège ou une commande change.
+  Run a **copy** of the jar, so that a rebuild does not disturb the process.
+- **Only kill processes you started.** Note their PIDs; the user may have the application open on 8080/5173.
+- **Update the documentation at the end of every task, without waiting to be asked**, as soon as the change makes it incomplete or wrong. Reread the relevant passages and fix them in the same task:
+  - `README.md`: user guide (visible features, installation, getting started, usage, settings and variables, limitations), status of the Rust migration, links to `doc/`; the last three versions of the history, updated at each release. File structure, architecture, database and API belong in `doc/`, not in the README (rewrite of 2026-12-09, old version in `README.md.back`);
+  - `doc/`: the file of the topic touched, according to the [llm.md](llm.md) index (a new document goes into the subfolder of its nature, and relative links start from that subfolder):
+    - `api.md` and `openapi.yaml` for a route, a parameter or an error code (the contract is validated against `golden/api/`: a new route or field requires up-to-date golden files and contract);
+    - `data-model.md` and `openapi.yaml` for a DTO or a field;
+    - `database.md` for a table or a column;
+    - `business-rules.md` for a business rule;
+    - `frontend.md` for a view, a component or i18n;
+    - `configuration.md` for a variable or a setting;
+    - `architecture.md` for a class, a file or the scan cycle;
+    - `development.md` for building or testing;
+    - `testing.md` for every task that creates, modifies or deletes tests, once the task is finished and validated by the runner (never an "in progress" state): "État courant" table (tests, files / classes removed from the ledgers, simplifications), resolution order, testing conventions;
+    - `specification-fonctionnelle.md` for user-visible behaviour that is added, modified or removed (`EF-` / `RG-` / `ENF-` requirement to create or fix, without renumbering the others). Other documents cite these identifiers in parentheses (`RG-ARC-02`) next to the passage that details them: keep these references correct;
+    - `migration/plan-migration.md`: steps and decisions of the migration (branch `migration-langage`);
+    - `migration/correspondance-exigences-tests.md`: the row of a requirement that is added, modified or removed, and the tests that verify it;
+    - `roadmap.md`: tick a delivered item, add those the user keeps;
+  - `llm.md` when a file of `doc/` is added, renamed or changes topic;
+  - `CLAUDE.md` when a convention, a pitfall or a command changes.
 
-  Si rien n'est à mettre à jour, vérifie-le quand même. Dans le compte rendu, indique les documents modifiés.
-- **Messages de commit** : en-tête de type suivi de « : » (`feat:`, `fix:`, `update:`, `add:`, `docs:`, `ci:`, `test:`, `refactor:`, `release:`) puis la description ; dans le corps, une puce par élément du commit (interface, corrections, CI / installeurs, tests, documents modifiés).
-- **Release** (demande « release X.Y »), dans cet ordre :
-  1. contrôle et mise à jour de `README.md`, `doc/`, `llm.md` et `CLAUDE.md` :
-     - titre du README à la nouvelle version ;
-     - entrée de l'historique des versions, qui résume tous les commits depuis le tag précédent : ajoutée en tête de `doc/versions/historique-versions.md` (historique complet) et du README, qui ne garde que les trois dernières versions ;
-     - pistes livrées de `doc/fonctionnel/roadmap.md` cochées, puis retirées ;
-  2. seules les tâches terminées (vert final confirmé par le runner) entrent dans la release. Le travail en cours en reste exclu et est signalé à l'utilisateur ;
-  3. version bumpée partout : `pom.xml`, `frontend/package.json` et `package-lock.json`, `info.version` de `doc/technique/openapi.yaml`, et toute autre version de l'application (installeurs) ;
-  4. vérification complète confiée aux runners (`mvn -B clean verify`, puis `npm run test:coverage`, `vue-tsc` et `npm run build`). Leur rapport vert est obligatoire : on ne lance jamais ces tests soi-même ;
-  5. commit `release: D2R Save Manager vX.Y`, tag `X.Y`, push de `main` et du tag. Le push d'un tag publie la release : il ne se fait que si la demande est explicite ;
-  6. suivi du workflow `release.yml` avec `gh`, puis compte rendu avec le lien de la release et les documents modifiés.
-- **Ne commite et ne pousse que sur demande.** Un commit commence toujours par le contrôle de `README.md`, `doc/`, `llm.md` et `CLAUDE.md`, avec leur mise à jour si besoin. Il ne contient ensuite que les tâches terminées (vert final confirmé par le runner) ; le travail en cours en reste exclu. Le push passe par SSH : `git push git@github.com:Eikoo33/D2RSaveManager.git main <tag>`, car l'HTTPS n'a pas d'identifiants. Les versions sont taguées `0.1`, `0.2`, `0.3`… (les anciens tags `1.x` ont été renommés en `0.x`, `1.0` supprimé) et le titre du README porte la version.
+  If nothing needs updating, check it anyway. In the report, list the documents modified.
+- **Commit messages** (in French): type header followed by ":" (`feat:`, `fix:`, `update:`, `add:`, `docs:`, `ci:`, `test:`, `refactor:`, `release:`) then the description; in the body, one bullet per element of the commit (interface, fixes, CI / installers, tests, documents modified).
+- **Release** (request "release X.Y"), in this order:
+  1. check and update `README.md`, `doc/`, `llm.md` and `CLAUDE.md`:
+     - README title at the new version;
+     - version history entry, summarizing every commit since the previous tag: added at the top of `doc/versions/historique-versions.md` (full history) and of the README, which only keeps the last three versions;
+     - delivered items of `doc/fonctionnel/roadmap.md` ticked, then removed;
+  2. only finished tasks (final green confirmed by the runner) go into the release. Work in progress stays out and is reported to the user;
+  3. version bumped everywhere: `pom.xml`, `frontend/package.json` and `package-lock.json`, `info.version` of `doc/technique/openapi.yaml`, and any other version of the application (installers);
+  4. full check entrusted to the runners (`mvn -B clean verify`, then `npm run test:coverage`, `vue-tsc` and `npm run build`). Their green report is mandatory: never run these tests yourself;
+  5. commit `release: D2R Save Manager vX.Y`, tag `X.Y`, push of `main` and of the tag. Pushing a tag publishes the release: only do it on an explicit request;
+  6. follow the `release.yml` workflow with `gh`, then report with the release link and the documents modified.
+- **Only commit and push on request.** A commit always starts by checking `README.md`, `doc/`, `llm.md` and `CLAUDE.md`, updating them if needed. It then contains only finished tasks (final green confirmed by the runner); work in progress stays out. Pushing goes through SSH: `git push git@github.com:Eikoo33/D2RSaveManager.git main <tag>`, because HTTPS has no credentials. Versions are tagged `0.1`, `0.2`, `0.3`… (the old `1.x` tags were renamed to `0.x`, `1.0` deleted) and the README title carries the version.
 
-## Architecture (repères)
+## Architecture (landmarks)
 
-- `backend/.../parser/` : lecture binaire (`D2sParser` v97–v105, `D2iParser`, `ItemParser`, Huffman).
-- `backend/.../describe/ItemDescriber` : un objet analysé devient un `DescribedItem` (nom, propriétés, set, unique, taille d'inventaire…) dans la langue courante.
-- `backend/.../library/SaveLibrary` : scan (cache par fichier), instantané immuable `Snapshot`, index de recherche, regroupement des exemplaires, infos des sets et des uniques. `Models.java` contient tous les DTO de l'API.
-- `backend/.../persistence/ScanStore` : recopie chaque scan en base.
-- `backend/.../web/ApiController` : routes `/api/*`. Les erreurs de l'application sont renvoyées au format `{ code, message }` (celles que Spring traite lui-même gardent le sien, voir `doc/technique/api.md`).
-- `frontend/src/` :
-  - `api.ts` : types et client REST ;
-  - `store.ts` : statut, révision, navigation `openOwner`, `isMule` ;
-  - `i18n.ts` : `t()` et les dictionnaires en / fr typés ;
-  - `components/` : les vues.
+- `backend/.../parser/`: binary reading (`D2sParser` v97–v105, `D2iParser`, `ItemParser`, Huffman).
+- `backend/.../describe/ItemDescriber`: a parsed item becomes a `DescribedItem` (name, properties, set, unique, inventory size…) in the current language.
+- `backend/.../library/SaveLibrary`: scan (per-file cache), immutable `Snapshot`, search index, grouping of copies, set and unique info. `Models.java` holds all the API DTOs.
+- `backend/.../persistence/ScanStore`: copies each scan into the database.
+- `backend/.../web/ApiController`: `/api/*` routes. Application errors are returned as `{ code, message }` (those Spring handles itself keep its own format, see `doc/technique/api.md`).
+- `frontend/src/`:
+  - `api.ts`: types and REST client;
+  - `store.ts`: status, revision, `openOwner` navigation, `isMule`;
+  - `i18n.ts`: `t()` and the typed en / fr dictionaries;
+  - `components/`: the views.
 
-## Conventions et pièges
+## Conventions and pitfalls
 
-- **i18n** : chaque clé doit exister en `en` **et** en `fr` (dictionnaires typés, sinon vue-tsc échoue). Utilise `t('clé', { param })`.
-- **Deux langues** :
-  - `language` (interface) : textes du site (`t()`, `lang`), emplacements, onglets, classes, erreurs (`Language.current`) ;
-  - `itemLanguage` (objets) : tout ce que produit `ItemDescriber`, le texte cherché (`itemLang` côté front) et les libellés de la fiche d'un objet (`ItemTooltip` : `tItem()` au lieu de `t()`).
-  Dans `SaveLibrary.scan`, `lang` libelle et `itemLang` décrit ; ne les mélange pas.
-- **Positions des objets** (`ItemRecord.x/y`) :
-  - pour un objet équipé (`location: 'equipped'`), `x` est le numéro d'emplacement : 1 tête, 2 cou, 3 torse, 4 main droite, 5 main gauche, 6 et 7 anneaux, 8 ceinture, 9 pieds, 10 gants, 11 et 12 armes secondaires ;
-  - ailleurs, `x/y` sont la colonne et la ligne dans la grille : inventaire 10×4, coffre personnel 10×10, cube 3×4.
-- **Potions** (catégorie `poti`, `HIDDEN_CATEGORIES`) : elles ne sont jamais listées ni comptées. Leurs cases occupées sont renvoyées à part, dans `CharacterDetail.hiddenCells`.
-- **Mules** : un nom qui correspond à `muleRegex` (réglage, insensible à la casse, `^(Mule|Toto)` par défaut). Côté front, utilise `isMule(name)` / `muleRegex()` de `store.ts`.
-- **Clés de regroupement des résultats** : `unique:<id>`, `set:<id>`, `runeword:<nom>`, `item:<id>`.
-- **Icônes** :
-  - icônes d'état : une règle de plus dans `itemBadges.ts` ;
-  - icônes de type : `itemTypeIcons.ts` (vraies images : `assets/items/<code>.png` pour les runes, gemmes et matériaux, `assets/bases/` + `index.json` pour les armes, armures et objets divers, `assets/charms/` et `assets/jewelry/` pour les charmes, anneaux, amulettes et joyaux (variante `DescribedItem.graphic`, liste `VARIANTS` de `itemIcons.ts`, image propre des uniques par `uniqueId` dans `index.json`), `assets/uniques/` pour l'image propre des uniques et pièces de set (`uniqueId` / `setItemId`, uniquement ceux dont `invfile` est renseigné dans le jeu) ; sinon pictogramme par catégorie).
-- **`settings.json`** : écrit par Jackson, une clé par ligne, non ASCII échappé (`ESCAPE_NON_ASCII`). Les installeurs le relisent ligne à ligne pour garder les clés qu'ils ne posent pas (réglages de copie) : ne change pas ce format, et ajoute une clé posée par un installeur à sa liste (`IsSetupKey` du `.iss`).
-- **Réécriture complète de la base** : seulement si le dossier, une langue ou `FORMAT-version` change (`ScanStore.buildStamp`). Ne la fonde pas sur la date ou le contenu des classes : VS Code recompile aussi dans `target/classes`, et ses classes diffèrent de celles de Maven. Si ce qui est écrit en base change, incrémente `ScanStore.FORMAT`.
-- **Chemins saisis** : passe par `AppSettings.localPath()`, pas `Path.of()` : sous WSL, `F:\…` n'est pas absolu pour Java et doit devenir `/mnt/f/…`.
-- **Git des sauvegardes** (`GitSync`) : la copie de test `saves-copy` contient le `.git` des vraies sauvegardes, dont l'`origin` est le vrai dépôt GitHub de l'utilisateur. **Ne lance jamais de commit / push sur une copie qui a encore ce remote** : clone-la depuis un dépôt nu local (`git clone --bare <copie> <tmp>/remote.git && git clone <tmp>/remote.git <tmp>/saves`) et vérifie `git remote -v`. `GitSyncTest` crée son propre dépôt et son dépôt nu.
-- **Copie des sauvegardes** (`backup/`) : le dossier des copies ne doit jamais être dans le dossier des sauvegardes (le scan y verrait des dossiers d'archive) ; la copie ne supprime rien ; les dossiers cachés (le vrai dossier des sauvegardes contient un `.git`) sont ignorés.
-- **Tests** :
-  - backend : JUnit 5 sans Spring ni Mockito (faux écrits à la main ; seules exceptions, le test de démarrage `D2rSaveManagerApplicationTest` et les golden de l'API `golden/ApiGoldenFilesTest`, lancés par `TestApplication` avec des arguments `--` vers un `@TempDir`, exclus de PIT), fichiers dans un `@TempDir`, données dans `src/test/resources/testdata/`. Remets `Language.current` à `EN` dans un `@AfterEach` (le constructeur d'`AppSettings` le change). `RealSavesTest` et `DescribeDumpTest` sont exclus par défaut (`-Dtest=RealSavesTest` pour les lancer) ;
-  - fichiers golden (`golden/`, migration Rust) : ne les régénère (`-Dgolden.update=true`) qu'après un changement voulu du Java, et relis le diff ; une différence inattendue est un bogue (voir `golden/README.md`) ;
-  - sauvegardes de référence dans `backend/src/test/resources/saves/` (copies de vraies sauvegardes, versionnées avec l'accord de l'utilisateur) : ne les modifie pas, altère une copie en mémoire ;
-  - PIT exécute le code muté dans le dossier courant (`backend/`) : un test ne doit laisser aucun mutant écrire hors de son `@TempDir` (ex. un dossier cible vide devient le dossier courant ; pour tester un refus, rends l'étape suivante impossible, comme un dossier des sauvegardes absent) ;
-  - `-Dtest=…` s'utilise avec `mvn test`, pas `verify` : il filtrerait aussi l'exécution `quality-gates` ;
-  - front : Vitest (`happy-dom`), fichiers `src/**/<module>.test.ts`, API simulée par `vi.spyOn(api, …)`. Les fichiers de test sont aussi vérifiés par `vue-tsc`. Sous Vitest, une URL absolue d'un template (`<img src="/favicon.svg">`) devient un import, intégré en `data:` : compare-la à `import x from '/favicon.svg'`, pas à la chaîne.
-- **Texte d'erreur** : classe globale `.error-text` (`var(--error)`, dans `style.css`), pas de rouge local ; `--red` sert aux bordures et au rouge du jeu.
-- **Boutons** : un bouton à texte est encadré (style `button` de `style.css`, `small` si compact) ; `ghost` est réservé aux boutons à icône seule (✎, 🗑, ✕, ⟳, ⚙, armes I/II).
-- **Templates Vue** : la compression des espaces supprime l'espace entre deux éléments inline sur des lignes séparées. Mets `{{ ' ' }}` quand il faut un espace.
-- **Setup Windows** (`installer/windows/`, voir `doc/installation/windows-service.md`) :
-  - depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods` : le jlink Linux ne sait plus produire le runtime Windows. `build.sh` lance donc le `jlink.exe` du JDK Windows (complet, dans `installer/.cache/jdk-win-<version>/`, de la version exacte du JDK local), par WSL, avec des chemins `wslpath -w` ;
-  - en changeant de version de Java : `java.version` du pom, JDK de `~/.local/opt` et JDK Windows de `installer/.cache/`, `java-version` des workflows `ci.yml` et `release.yml`, et vérifie que Spring / Hibernate démarrent : `D2rSaveManagerApplicationTest` le contrôle sur la JVM de build, mais pas le runtime jlink du setup Windows ;
-  - un module Java manquant ne se voit qu'à l'exécution : après avoir ajouté une dépendance, teste le runtime (`installer/build/stage/runtime/bin/java.exe`) ;
-  - dans le `.iss`, un commentaire `{ … }` s'arrête à la première accolade fermante ; utilise `//` ;
-  - ne lance pas le setup sur la machine de l'utilisateur sans son accord : il crée un vrai service, sur le port 8080 par défaut ;
-  - depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilise `/mnt/c/Windows/System32/curl.exe`.
-- **Rust depuis WSL** (`cargo.exe`, voir `doc/developpement/development.md`) :
-  - une variable de WSL n'arrive au processus Windows que par `WSLENV` ; un chemin en argument passe par `wslpath -w` ;
-  - un outil Windows installé après le démarrage de WSL (Git for Windows, dont `cargo deny` a besoin) n'est pas dans le PATH transmis avant un redémarrage de WSL : passe `env PATH="<dossiers /mnt/c/… seulement, Git compris>" WSLENV="PATH/l:$WSLENV" cargo.exe …` ;
-  - si `cargo deny` ne trouve toujours pas `git` avec ce PATH, lance `cargo.exe xtask verify` par `cmd.exe /c` avec un `set PATH=` Windows seul (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`) ;
-  - cargo-mutants hors de `xtask verify` : jamais `--in-place`, et `--output` vers un dossier temporaire Windows hors du dépôt (`%TEMP%`, par ex. `C:\Users\Alexandre\AppData\Local\Temp\…`) : un dossier de WSL (`\\wsl.localhost\…`) bloque cargo-mutants sur son `lock.json` ;
-  - un `main` Rust rend un `ExitCode` (`std::process::exit` perd les données de couverture sous Windows) ;
-  - fins de ligne `\n` dans `rust/` (`rustfmt.toml`, `rust/.gitattributes`), sauf les données du jeu (`crates/*/donnees/**`) et les fichiers de test (`testdata/**`), en `-text` ;
-  - données du jeu **copiées** dans `rust/crates/d2r-save/donnees/` et `rust/crates/d2r-core/donnees/` (octet pour octet, voir l'étape 2 du plan de migration) : jusqu'à la bascule, une modification de `backend/src/main/resources/gamedata/` se reporte dans ces copies (vérifie avec `cmp`) ;
-  - cargo-mutants teste dans une copie de `rust/` seul : un test Rust ne lit jamais un fichier hors de `rust/`. Les sauvegardes de référence sont donc **copiées** dans `rust/testdata/saves/` (et les golden dans `rust/testdata/golden/parse/` et `rust/testdata/golden/describe/`, stats comprises) : jusqu'à la bascule, une modification de `backend/src/test/resources/saves/` ou de `golden/` se reporte dans ces copies (vérifie avec `cmp`) ;
-  - dépendances : licences permises par `rust/deny.toml`, toutes permissives et compatibles avec Apache-2.0 (et avec l'AGPL-3.0) : `MIT`, `Apache-2.0`, puis `Unicode-3.0`, `Zlib`, `ISC`, `BSD-3-Clause` et `CDLA-Permissive-2.0` (autorisées par l'utilisateur le 2026-12-09). Toute autre licence est une décision de l'utilisateur ; leurs textes devront être livrés avec l'installeur du backend Rust. Les crates à macro procédurale (`thiserror`, `serde` `derive`) sont donc permises ; les erreurs déjà écrites à la main restent telles quelles.
-- **Scripts shell** :
-  - n'écris jamais un script contenant un heredoc dans un heredoc de même délimiteur : le premier `EOF` ferme le heredoc externe et bash exécute la suite ; passe par un fichier écrit avec Write ;
-- **Vérification visuelle** : une page temporaire `frontend/public/zz-shot.html` affiche l'application dans une iframe et clique dans l'interface, puis Edge headless prend la capture (`--headless=new --screenshot=… --virtual-time-budget=…`). Supprime cette page ensuite. Les transitions CSS restent figées en headless. Pièges :
-  - Vite refuse un second serveur sur le projet si l'utilisateur a le sien (`Found another Vite dev process`) : ne le contourne pas, fais servir le front compilé par le backend de test (`SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:<copie de dist>/`, la page `zz-shot.html` comprise) ;
-  - Edge (Windows) n'atteint pas un backend WSL lié à `127.0.0.1` : lance-le avec `SERVER_ADDRESS=::1` ; supprime l'ancienne capture avant d'en prendre une, sinon un échec d'Edge passe inaperçu.
+- **i18n**: every key must exist in `en` **and** in `fr` (typed dictionaries, otherwise vue-tsc fails). Use `t('key', { param })`.
+- **Two languages**:
+  - `language` (interface): site texts (`t()`, `lang`), locations, tabs, classes, errors (`Language.current`);
+  - `itemLanguage` (items): everything `ItemDescriber` produces, the searched text (`itemLang` on the front end) and the labels of an item's card (`ItemTooltip`: `tItem()` instead of `t()`).
+  In `SaveLibrary.scan`, `lang` labels and `itemLang` describes; do not mix them up.
+- **Item positions** (`ItemRecord.x/y`):
+  - for an equipped item (`location: 'equipped'`), `x` is the slot number: 1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons;
+  - elsewhere, `x/y` are the column and row in the grid: inventory 10×4, personal stash 10×10, cube 3×4.
+- **Potions** (category `poti`, `HIDDEN_CATEGORIES`): they are never listed or counted. Their occupied cells are returned separately, in `CharacterDetail.hiddenCells`.
+- **Mules**: a name matching `muleRegex` (setting, case-insensitive, `^(Mule|Toto)` by default). On the front end, use `isMule(name)` / `muleRegex()` from `store.ts`.
+- **Result grouping keys**: `unique:<id>`, `set:<id>`, `runeword:<name>`, `item:<id>`.
+- **Icons**:
+  - status icons: one more rule in `itemBadges.ts`;
+  - type icons: `itemTypeIcons.ts` (real images: `assets/items/<code>.png` for runes, gems and materials, `assets/bases/` + `index.json` for weapons, armour and misc items, `assets/charms/` and `assets/jewelry/` for charms, rings, amulets and jewels (variant `DescribedItem.graphic`, `VARIANTS` list of `itemIcons.ts`, own image of uniques by `uniqueId` in `index.json`), `assets/uniques/` for the own image of uniques and set items (`uniqueId` / `setItemId`, only those whose `invfile` is filled in the game); otherwise a pictogram per category).
+- **`settings.json`**: written by Jackson, one key per line, non-ASCII escaped (`ESCAPE_NON_ASCII`). The installers read it back line by line to keep the keys they do not set (backup settings): do not change this format, and add a key set by an installer to its list (`IsSetupKey` of the `.iss`).
+- **Full database rewrite**: only if the folder, a language or `FORMAT-version` changes (`ScanStore.buildStamp`). Do not base it on the date or content of the classes: VS Code also compiles into `target/classes`, and its classes differ from Maven's. If what is written to the database changes, increment `ScanStore.FORMAT`.
+- **Entered paths**: go through `AppSettings.localPath()`, not `Path.of()`: under WSL, `F:\…` is not absolute for Java and must become `/mnt/f/…`.
+- **Git of the saves** (`GitSync`): the test copy `saves-copy` contains the `.git` of the real saves, whose `origin` is the user's real GitHub repository. **Never run a commit / push on a copy that still has this remote**: clone it from a local bare repository (`git clone --bare <copy> <tmp>/remote.git && git clone <tmp>/remote.git <tmp>/saves`) and check `git remote -v`. `GitSyncTest` creates its own repository and bare repository.
+- **Save backups** (`backup/`): the backup folder must never be inside the saves folder (the scan would see archive folders there); the backup deletes nothing; hidden folders (the real saves folder contains a `.git`) are ignored.
+- **Tests**:
+  - backend: JUnit 5 without Spring or Mockito (hand-written fakes; the only exceptions are the startup test `D2rSaveManagerApplicationTest` and the API golden files `golden/ApiGoldenFilesTest`, launched by `TestApplication` with `--` arguments pointing to a `@TempDir`, excluded from PIT), files in a `@TempDir`, data in `src/test/resources/testdata/`. Reset `Language.current` to `EN` in an `@AfterEach` (the `AppSettings` constructor changes it). `RealSavesTest` and `DescribeDumpTest` are excluded by default (`-Dtest=RealSavesTest` to run them);
+  - golden files (`golden/`, Rust migration): only regenerate them (`-Dgolden.update=true`) after an intended change to the Java, and reread the diff; an unexpected difference is a bug (see `golden/README.md`);
+  - reference saves in `backend/src/test/resources/saves/` (copies of real saves, versioned with the user's approval): do not modify them, alter an in-memory copy;
+  - PIT runs mutated code in the current folder (`backend/`): a test must not let any mutant write outside its `@TempDir` (e.g. an empty target folder becomes the current folder; to test a refusal, make the next step impossible, such as a missing saves folder);
+  - `-Dtest=…` is used with `mvn test`, not `verify`: it would also filter the `quality-gates` execution;
+  - front end: Vitest (`happy-dom`), files `src/**/<module>.test.ts`, API mocked with `vi.spyOn(api, …)`. Test files are also checked by `vue-tsc`. Under Vitest, an absolute URL in a template (`<img src="/favicon.svg">`) becomes an import, inlined as `data:`: compare it to `import x from '/favicon.svg'`, not to the string.
+- **Error text**: global class `.error-text` (`var(--error)`, in `style.css`), no local red; `--red` is for borders and the game's red.
+- **Buttons**: a text button is framed (`button` style of `style.css`, `small` if compact); `ghost` is reserved for icon-only buttons (✎, 🗑, ✕, ⟳, ⚙, weapons I/II).
+- **Vue templates**: whitespace condensing removes the space between two inline elements on separate lines. Put `{{ ' ' }}` where a space is needed.
+- **Windows setup** (`installer/windows/`, see `doc/installation/windows-service.md`):
+  - since Java 24 (JEP 493), Temurin JDKs no longer ship `jmods`: the Linux jlink can no longer produce the Windows runtime. `build.sh` therefore runs the `jlink.exe` of the Windows JDK (full, in `installer/.cache/jdk-win-<version>/`, of the exact version of the local JDK), through WSL, with `wslpath -w` paths;
+  - when changing the Java version: `java.version` of the pom, JDK in `~/.local/opt` and Windows JDK in `installer/.cache/`, `java-version` of the `ci.yml` and `release.yml` workflows, and check that Spring / Hibernate start: `D2rSaveManagerApplicationTest` checks it on the build JVM, but not on the jlink runtime of the Windows setup;
+  - a missing Java module only shows at runtime: after adding a dependency, test the runtime (`installer/build/stage/runtime/bin/java.exe`);
+  - in the `.iss`, a `{ … }` comment ends at the first closing brace; use `//`;
+  - do not run the setup on the user's machine without their consent: it creates a real service, on port 8080 by default;
+  - from WSL, `curl` cannot reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.
+- **Rust from WSL** (`cargo.exe`, see `doc/developpement/development.md`):
+  - a WSL variable only reaches the Windows process through `WSLENV`; a path passed as an argument goes through `wslpath -w`;
+  - a Windows tool installed after WSL started (Git for Windows, which `cargo deny` needs) is not in the forwarded PATH until WSL restarts: pass `env PATH="<only /mnt/c/… folders, Git included>" WSLENV="PATH/l:$WSLENV" cargo.exe …`;
+  - if `cargo deny` still cannot find `git` with this PATH, run `cargo.exe xtask verify` through `cmd.exe /c` with a Windows-only `set PATH=` (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`);
+  - cargo-mutants outside `xtask verify`: never `--in-place`, and `--output` to a Windows temporary folder outside the repository (`%TEMP%`, e.g. `C:\Users\Alexandre\AppData\Local\Temp\…`): a WSL folder (`\\wsl.localhost\…`) blocks cargo-mutants on its `lock.json`;
+  - a Rust `main` returns an `ExitCode` (`std::process::exit` loses coverage data under Windows);
+  - `\n` line endings in `rust/` (`rustfmt.toml`, `rust/.gitattributes`), except game data (`crates/*/donnees/**`) and test files (`testdata/**`), as `-text`;
+  - game data **copied** into `rust/crates/d2r-save/donnees/` and `rust/crates/d2r-core/donnees/` (byte for byte, see step 2 of the migration plan): until the switch-over, a change to `backend/src/main/resources/gamedata/` is carried over into these copies (check with `cmp`);
+  - cargo-mutants tests in a copy of `rust/` alone: a Rust test never reads a file outside `rust/`. The reference saves are therefore **copied** into `rust/testdata/saves/` (and the golden files into `rust/testdata/golden/parse/`, `rust/testdata/golden/describe/`, stats included, and `rust/testdata/golden/api/`): until the switch-over, a change to `backend/src/test/resources/saves/` or `golden/` is carried over into these copies (check with `cmp`);
+  - dependencies: licences allowed by `rust/deny.toml`, all permissive and compatible with Apache-2.0 (and with AGPL-3.0): `MIT`, `Apache-2.0`, then `Unicode-3.0`, `Zlib`, `ISC`, `BSD-3-Clause` and `CDLA-Permissive-2.0` (allowed by the user on 2026-12-09). Any other licence is the user's decision; their texts will have to ship with the installer of the Rust backend. Procedural-macro crates (`thiserror`, `serde` `derive`) are therefore allowed; errors already written by hand stay as they are.
+- **Shell scripts**:
+  - never write a script containing a heredoc inside a heredoc with the same delimiter: the first `EOF` closes the outer heredoc and bash runs the rest; go through a file written with Write;
+- **Visual check**: a temporary page `frontend/public/zz-shot.html` shows the application in an iframe and clicks through the interface, then headless Edge takes the screenshot (`--headless=new --screenshot=… --virtual-time-budget=…`). Delete this page afterwards. CSS transitions stay frozen in headless mode. Pitfalls:
+  - Vite refuses a second server on the project if the user has their own running (`Found another Vite dev process`): do not work around it, have the test backend serve the built front end (`SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:<copy of dist>/`, the `zz-shot.html` page included);
+  - Edge (Windows) cannot reach a WSL backend bound to `127.0.0.1`: start it with `SERVER_ADDRESS=::1`; delete the old screenshot before taking a new one, otherwise an Edge failure goes unnoticed.

@@ -47,7 +47,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 
 ## Documentation
 
-- [ ] **Documentation en anglais** en plus du français, pour toute la documentation : `README.md`, `doc/` (tous les sous-dossiers, `openapi.yaml` compris) et `llm.md`. Le français reste la langue de référence. Organisation à décider (fichiers `*.en.md` à côté des originaux, ou arborescence `doc/en/`), ainsi que la règle qui garde les deux versions à jour à chaque tâche.
+- [ ] **Documentation en anglais**, qui remplace le français (décision de l'utilisateur, 2026-12-09) : `README.md` et `CLAUDE.md` sont traduits ; restent `doc/` (tous les sous-dossiers, `openapi.yaml` compris) et `llm.md`. Les liens et les noms de dossiers (`fonctionnel/`, `technique/`…) sont à revoir avec la traduction.
 
 ## Projet
 
