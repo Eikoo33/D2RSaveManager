@@ -26,7 +26,7 @@ WINPATH=$(echo "$PATH" | tr ':' '\n' | grep '^/mnt/c/' | paste -sd:)
 env PATH="/mnt/c/Users/Alexandre/.cargo/bin:/mnt/c/Program Files/Git/cmd:$WINPATH" WSLENV="PATH/l:$WSLENV" cargo.exe xtask verify
 ```
 
-- Une variable d'environnement de WSL n'arrive pas au processus Windows, sauf si elle est listée dans `WSLENV` (`WSLENV=MA_VAR/u cargo.exe …`).
+- Une variable d'environnement de WSL n'arrive pas au processus Windows, sauf si elle est listée dans `WSLENV` (`WSLENV=MA_VAR/w cargo.exe …` : `/w` vers Windows ; `/u` va dans l'autre sens et la variable n'arrive pas).
 - Un chemin passé en argument à un programme Windows se convertit avec `wslpath -w`.
 - Les fichiers restent en fins de ligne `\n` (`rustfmt.toml` : `newline_style = "Unix"`).
 
