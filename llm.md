@@ -2,7 +2,7 @@
 
 > Gestionnaire local de sauvegardes de **Diablo II: Resurrected**. Il comprend un backend Java 27 / Spring Boot et un front Vue 3 / TypeScript. Le backend lit les sauvegardes `.d2s` et les coffres partagés `.d2i`, décrit les objets comme le jeu (en ou fr), les indexe pour la recherche et archive les personnages dans des dossiers invisibles pour le jeu.
 
-Ce fichier est l'index de la documentation technique, à lire en premier par un LLM. Chaque lien mène à un document du dossier [doc/](doc/), consacré à un seul sujet et rangé dans un sous-dossier par nature : fonctionnel, technique, développement, installation, migration.
+Ce fichier est l'index de la documentation technique, à lire en premier par un LLM. Chaque lien mène à un document du dossier [doc/](doc/), consacré à un seul sujet et rangé dans un sous-dossier par nature : fonctionnel, technique, développement, installation, migration, versions.
 
 ## Documentation
 
@@ -47,7 +47,13 @@ Livraison Windows (la livraison Linux a été supprimée, voir le plan de migrat
 - [Plan de migration](doc/migration/plan-migration.md) : backend Rust (architecture hexagonale : domaine, cas d'usage et ports, adaptateurs entrants HTTP / Tauri et sortants fichiers / historiques / git ; pas de base de données ; bibliothèque `d2r-save` des sauvegardes, écriture conçue), étapes 0 à 9 avec golden et tests de contrat (0 à 3 faites, 4 en cours), front inchangé puis client lourd Tauri, données, décisions.
 - [Correspondance exigences → tests](doc/migration/correspondance-exigences-tests.md) : pour chaque exigence `EF-` / `RG-` / `ENF-` de la spécification, les tests Java et front qui la vérifient, les golden qui la figent et l'étape Rust où elle sera transposée ; exigences sans test et synthèse.
 
+### Versions ([doc/versions/](doc/versions/))
+
+Ce qui a changé d'une version à l'autre.
+
+- [Historique des versions](doc/versions/historique-versions.md) : toutes les versions taguées, de la plus récente à la plus ancienne, avec le résumé de leurs commits (le README ne garde que les trois dernières).
+
 ## Autres documents
 
-- [README.md](README.md) : présentation et guide d'utilisation pour les humains, historique des versions.
+- [README.md](README.md) : présentation et guide d'utilisation pour les humains, trois dernières versions.
 - [CLAUDE.md](CLAUDE.md) : consignes de travail pour Claude Code (règles impératives, conventions, pièges).

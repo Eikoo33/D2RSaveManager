@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, rangé par nature dans `fonctionnel/`, `technique/`, `developpement/`, `installation/` ou `migration/`, et indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
+Consignes pour Claude Code dans ce dépôt. La documentation détaillée pour les humains est dans [README.md](README.md). La documentation technique est dans [doc/](doc/), avec un fichier par sujet, rangé par nature dans `fonctionnel/`, `technique/`, `developpement/`, `installation/`, `migration/` ou `versions/`, et indexé par [llm.md](llm.md). Leur mise à jour est une règle impérative (voir plus bas).
 
 ## Projet
 
@@ -47,7 +47,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
   Lance une **copie** du jar, pour qu'une recompilation ne perturbe pas le processus.
 - **Ne tue que les processus que tu as lancés.** Note leurs PID ; l'utilisateur peut avoir l'application ouverte sur 8080/5173.
 - **Mets à jour la documentation à la fin de chaque tâche, sans attendre qu'on te le demande**, dès que le changement la rend incomplète ou fausse. Relis les passages concernés et corrige-les dans la même tâche :
-  - `README.md` : fonctionnalités visibles, structure des fichiers, API, configuration ; l'historique des versions au moment d'une release ;
+  - `README.md` : guide de l'utilisateur (fonctionnalités visibles, installation, premiers pas, utilisation, réglages et variables, limites), état de la migration Rust, liens vers `doc/` ; les trois dernières versions de l'historique, mises à jour à chaque release. La structure des fichiers, l'architecture, la base et l'API sont dans `doc/`, pas dans le README (refonte du 2026-12-09, ancienne version dans `README.md.back`) ;
   - `doc/` : le fichier du sujet touché, selon l'index [llm.md](llm.md) (un nouveau document va dans le sous-dossier de sa nature, et les liens relatifs partent de ce sous-dossier) :
     - `api.md` et `openapi.yaml` pour une route, un paramètre ou un code d'erreur (le contrat est validé contre `golden/api/` : une route ou un champ nouveau demande golden et contrat à jour) ;
     - `data-model.md` et `openapi.yaml` pour un DTO ou un champ ;
@@ -70,7 +70,7 @@ GitHub Actions : `.github/workflows/ci.yml` (verify + test:coverage + build à c
 - **Release** (demande « release X.Y »), dans cet ordre :
   1. contrôle et mise à jour de `README.md`, `doc/`, `llm.md` et `CLAUDE.md` :
      - titre du README à la nouvelle version ;
-     - entrée de l'historique des versions, qui résume tous les commits depuis le tag précédent ;
+     - entrée de l'historique des versions, qui résume tous les commits depuis le tag précédent : ajoutée en tête de `doc/versions/historique-versions.md` (historique complet) et du README, qui ne garde que les trois dernières versions ;
      - pistes livrées de `doc/fonctionnel/roadmap.md` cochées, puis retirées ;
   2. seules les tâches terminées (vert final confirmé par le runner) entrent dans la release. Le travail en cours en reste exclu et est signalé à l'utilisateur ;
   3. version bumpée partout : `pom.xml`, `frontend/package.json` et `package-lock.json`, `info.version` de `doc/technique/openapi.yaml`, et toute autre version de l'application (installeurs) ;
