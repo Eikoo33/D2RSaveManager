@@ -3,7 +3,8 @@
 //! `--writes`, on the writes too (step 7.2). The requests are those of the API golden files, in
 //! the order of their index: their `GET` requests or, with the writes, all of them, then real
 //! writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. The
-//! responses are normalised like the replay of the golden files before being compared.
+//! responses are normalised like the replay of the golden files before being compared, and so
+//! are the time of the next scan and the backup folder, which depend on each server.
 
 use std::path::Path;
 
@@ -152,6 +153,8 @@ struct Side<'a> {
     settings: Value,
     /// Saves folder, as the settings give it.
     saves_dir: String,
+    /// Backup folder, as `GET /api/backup` gives it, if set.
+    backup_dir: Option<String>,
 }
 
 impl<'a> Side<'a> {
@@ -159,12 +162,18 @@ impl<'a> Side<'a> {
     fn read(name: &'static str, server: &'a Server) -> Result<Side<'a>, String> {
         let (settings, saves_dir) =
             settings(server).map_err(|reason| format!("{name}: GET {SETTINGS}: {reason}"))?;
-        Ok(Side {
+        let mut side = Side {
             name,
             server,
             settings,
             saves_dir,
-        })
+            backup_dir: None,
+        };
+        side.backup_dir = side.get_json(BACKUP)["dir"]
+            .as_str()
+            .filter(|dir| !dir.is_empty())
+            .map(str::to_owned);
+        Ok(side)
     }
 
     /// The JSON body of `GET target` on this server, `null` if it does not answer one.
@@ -212,10 +221,9 @@ impl Step {
         };
         let responses = (send_to(java, &self.bodies.0), send_to(rust, &self.bodies.1));
         match responses {
-            (Ok(java_response), Ok(rust_response)) => gap(
-                (&java_response, &java.saves_dir),
-                (&rust_response, &rust.saves_dir),
-            ),
+            (Ok(java_response), Ok(rust_response)) => {
+                gap((&java_response, java), (&rust_response, rust))
+            }
             (java_response, rust_response) => java_response.err().or(rust_response.err()),
         }
     }
@@ -223,6 +231,9 @@ impl Step {
 
 /// Route of the settings, which give the saves folder of a server.
 const SETTINGS: &str = "/api/settings";
+
+/// Route of the backup settings, which give the backup folder of a server.
+const BACKUP: &str = "/api/backup";
 
 /// Label of the reads sent again after the writes.
 const AFTER_THE_WRITES: &str = "after the writes: ";
@@ -286,9 +297,9 @@ fn settings(server: &Server) -> Result<(Value, String), String> {
     Ok((settings, saves_dir))
 }
 
-/// The first gap between the responses of the Java and of the Rust, each with the saves folder
-/// of its server, or `None` if they are alike once normalised.
-fn gap(java: (&Response, &str), rust: (&Response, &str)) -> Option<String> {
+/// The first gap between the responses of the Java and of the Rust, each with its server, or
+/// `None` if they are alike once normalised.
+fn gap(java: (&Response, &Side), rust: (&Response, &Side)) -> Option<String> {
     let ((java, java_saves), (rust, rust_saves)) = (java, rust);
     if java.status != rust.status {
         return Some(format!(
@@ -314,11 +325,46 @@ fn gap(java: (&Response, &str), rust: (&Response, &str)) -> Option<String> {
     })
 }
 
-/// The body of `response`, normalised; a body that is not JSON is taken as a string.
-fn body(response: &Response, saves_dir: &str) -> Value {
+/// The body of `response` of the server `side`, normalised; a body that is not JSON is taken as
+/// a string.
+fn body(response: &Response, side: &Side) -> Value {
     let value = serde_json::from_slice(&response.body)
         .unwrap_or_else(|_| Value::from(String::from_utf8_lossy(&response.body)));
-    normalise(value, saves_dir, None)
+    let value = environment(None, value, side.backup_dir.as_deref());
+    normalise(value, &side.saves_dir, None)
+}
+
+/// Marker of the backup folder of a server.
+const BACKUP_DIR: &str = "<BACKUP_DIR>";
+
+/// Field of the time of the next scan, which each server plans from its own start.
+const NEXT_SCAN_AT: &str = "nextScanAt";
+
+/// `value`, held by the field `key` (`None` at the top or in an array), made independent of
+/// the environment of its server beyond [`normalise`]: a [`NEXT_SCAN_AT`] other than 0 (no scan
+/// planned) replaced by `<TIMESTAMP>` and the backup folder `backup_dir`, if any, by
+/// [`BACKUP_DIR`] in the strings. Done before [`normalise`], so that a backup folder named
+/// after the saves folder (`<saves>-backups`) is still recognised.
+fn environment(key: Option<&str>, value: Value, backup_dir: Option<&str>) -> Value {
+    match value {
+        Value::Array(elements) => elements
+            .into_iter()
+            .map(|element| environment(None, element, backup_dir))
+            .collect(),
+        Value::Object(members) => members
+            .into_iter()
+            .map(|(name, member)| {
+                let member = environment(Some(&name), member, backup_dir);
+                (name, member)
+            })
+            .collect(),
+        Value::String(text) => match backup_dir {
+            Some(dir) => Value::from(text.replace(dir, BACKUP_DIR)),
+            None => Value::from(text),
+        },
+        value if key == Some(NEXT_SCAN_AT) && value != 0 => Value::from("<TIMESTAMP>"),
+        other => other,
+    }
 }
 
 #[cfg(test)]
@@ -435,7 +481,10 @@ mod tests {
                 .iter()
                 .map(|head| head.split(' ').nth(1).unwrap().to_owned())
                 .collect();
-            assert_eq!(targets, ["/api/settings", "/api/a?q=x%20y", "/api/b"]);
+            assert_eq!(
+                targets,
+                ["/api/settings", "/api/backup", "/api/a?q=x%20y", "/api/b"]
+            );
         }
     }
 
@@ -452,6 +501,92 @@ mod tests {
         assert_eq!(
             compared(dir.path(), &["a"], &of(&java), &of(&rust), Mode::Reads),
             (1, Vec::<String>::new())
+        );
+    }
+
+    #[test]
+    fn the_time_of_the_next_scan_is_normalised_unless_no_scan_is_planned() {
+        fn java(target: &str) -> Vec<u8> {
+            let next = if target == "/api/none" {
+                0
+            } else {
+                1796857100280_u64
+            };
+            json_response(200, &json!({ "nextScanAt": next }))
+        }
+        fn rust(_: &str) -> Vec<u8> {
+            json_response(200, &json!({ "nextScanAt": 1796857218748_u64 }))
+        }
+        let dir = goldens(&[
+            ("planned", "GET", "/api/planned", json!({})),
+            ("none", "GET", "/api/none", json!({})),
+        ]);
+        let (java, rust) = (server(r"C:\java", java), server(r"C:\rust", rust));
+        assert_eq!(
+            compared(
+                dir.path(),
+                &["planned", "none"],
+                &of(&java),
+                &of(&rust),
+                Mode::Reads
+            ),
+            (
+                2,
+                vec!["GET /api/none: body at /nextScanAt: java 0, rust \"<TIMESTAMP>\"".to_owned()]
+            )
+        );
+    }
+
+    /// A server whose saves folder is `saves_dir` and backup folder `backup_dir`; it answers
+    /// the other requests with their target and a run of a copy into `backup_dir`.
+    fn with_backup(saves_dir: &'static str, backup_dir: &'static str) -> FakeServer {
+        FakeServer::start(move |target| match target {
+            "/api/settings" => json_response(200, &json!({ "savesDir": saves_dir })),
+            "/api/backup" => json_response(200, &json!({ "enabled": true, "dir": backup_dir })),
+            _ => json_response(
+                200,
+                &json!({
+                    "target": target,
+                    "items": [{ "targetDir": format!(r"{backup_dir}\20261209") }]
+                }),
+            ),
+        })
+    }
+
+    #[test]
+    fn the_backup_folder_of_each_server_is_normalised() {
+        let dir = goldens(&[
+            ("backup", "GET", "/api/backup", json!({})),
+            ("runs", "GET", "/api/backup/runs", json!({})),
+        ]);
+        let java = with_backup(r"C:\java", r"C:\java-backups");
+        let rust = with_backup(r"C:\rust", r"D:\rust\backups");
+        assert_eq!(
+            compared(
+                dir.path(),
+                &["backup", "runs"],
+                &of(&java),
+                &of(&rust),
+                Mode::Reads
+            ),
+            (2, Vec::<String>::new())
+        );
+    }
+
+    #[test]
+    fn a_backup_folder_not_set_replaces_nothing() {
+        let dir = goldens(&[("runs", "GET", "/api/backup/runs", json!({}))]);
+        let java = with_backup(r"C:\java", "");
+        let rust = with_backup(r"C:\rust", r"D:\rust\backups");
+        assert_eq!(
+            compared(dir.path(), &["runs"], &of(&java), &of(&rust), Mode::Reads),
+            (
+                1,
+                vec![
+                    r#"GET /api/backup/runs: body at /items/0/targetDir: java "\\20261209", rust "<BACKUP_DIR>\\20261209""#
+                        .to_owned()
+                ]
+            )
         );
     }
 
@@ -602,8 +737,8 @@ mod tests {
         );
         assert_eq!((count, gaps), (72, Vec::<String>::new()));
         let first = format!("GET /api/status HTTP/1.0\r\nHost: {}\r\n", rust.authority);
-        assert!(rust.requests()[1].starts_with(&first));
-        assert_eq!(rust.requests().len(), 73);
+        assert!(rust.requests()[2].starts_with(&first));
+        assert_eq!(rust.requests().len(), 74);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -648,12 +783,12 @@ mod tests {
             assert_eq!(
                 sent(&fake),
                 [
+                    "GET /api/backup".to_owned(),
                     "GET /api/a".to_owned(),
                     format!(r#"PUT /api/backup {{"dir":"{saves_dir}/copies"}}"#),
                     "DELETE /api/folders/Nope".to_owned(),
                     "GET /api/b".to_owned(),
                     "GET /api/characters".to_owned(),
-                    "GET /api/backup".to_owned(),
                     r#"POST /api/folders {"name":"xtask-compare"}"#.to_owned(),
                     r#"PATCH /api/folders/xtask-compare {"newName":"xtask-compare-renamed"}"#
                         .to_owned(),
@@ -732,8 +867,8 @@ mod tests {
                 ]
             )
         );
-        assert_eq!(java.requests().len(), 1);
-        assert_eq!(rust.requests().len(), 1);
+        assert_eq!(java.requests().len(), 2);
+        assert_eq!(rust.requests().len(), 2);
     }
 
     #[test]
@@ -754,8 +889,8 @@ mod tests {
                 vec![format!(r"java and rust: {SAME_SAVES}: C:\Copies\Saves\")]
             )
         );
-        assert_eq!(java.requests().len(), 1);
-        assert_eq!(rust.requests().len(), 1);
+        assert_eq!(java.requests().len(), 2);
+        assert_eq!(rust.requests().len(), 2);
     }
 
     #[test]
@@ -782,9 +917,9 @@ mod tests {
         );
         assert_eq!((count, gaps), (171, Vec::<String>::new()));
         let requests = rust.requests();
-        assert!(requests[73].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[96].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[97].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[74].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
+        assert!(requests[97].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[98].starts_with("GET /api/characters HTTP/1.0\r\n"));
         assert!(requests[102].starts_with("GET /api/status HTTP/1.0\r\n"));
         assert_eq!(requests.len(), 174);
     }

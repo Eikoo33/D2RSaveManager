@@ -18,13 +18,12 @@ const RENAMED: &str = "xtask-compare-renamed";
 const OTHER_MULES: &str = "|^XtaskCompare$";
 
 /// The writes to send to `java` and to `rust`, in order, and those skipped, with why. The
-/// characters and the backup settings of both servers are read first.
+/// characters of both servers are read first.
 pub(super) fn real_writes(java: &Side, rust: &Side) -> (Vec<Step>, Vec<String>) {
     let character = common_character(
         &java.get_json("/api/characters"),
         &rust.get_json("/api/characters"),
     );
-    let backups = (has_backup(java), has_backup(rust));
     let mut skipped = Vec::new();
     let mut steps = vec![
         same("POST", "/api/folders", Some(json!({ "name": FOLDER }))),
@@ -47,7 +46,7 @@ pub(super) fn real_writes(java: &Side, rust: &Side) -> (Vec<Step>, Vec<String>) 
             "PUT {SETTINGS} skipped: muleRegex missing from the settings"
         )),
     }
-    if backups.0 && backups.1 {
+    if java.backup_dir.is_some() && rust.backup_dir.is_some() {
         steps.push(same("POST", "/api/backup/run", None));
     } else {
         skipped.push(
@@ -124,14 +123,6 @@ fn mules(side: &Side) -> Option<String> {
     side.settings["muleRegex"].as_str().map(str::to_owned)
 }
 
-/// Whether `side` has a backup folder.
-fn has_backup(side: &Side) -> bool {
-    !side.get_json("/api/backup")["dir"]
-        .as_str()
-        .unwrap_or_default()
-        .is_empty()
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::{Value, json};
@@ -192,8 +183,8 @@ mod tests {
             assert_eq!(
                 sent(&fake),
                 [
-                    "GET /api/characters".to_owned(),
                     "GET /api/backup".to_owned(),
+                    "GET /api/characters".to_owned(),
                     r#"POST /api/folders {"name":"xtask-compare"}"#.to_owned(),
                     r#"PATCH /api/folders/xtask-compare {"newName":"xtask-compare-renamed"}"#
                         .to_owned(),
@@ -235,8 +226,8 @@ mod tests {
         assert_eq!(
             sent(&rust),
             [
-                "GET /api/characters",
                 "GET /api/backup",
+                "GET /api/characters",
                 r#"POST /api/folders {"name":"xtask-compare"}"#,
                 r#"PATCH /api/folders/xtask-compare {"newName":"xtask-compare-renamed"}"#,
                 "DELETE /api/folders/xtask-compare-renamed",
