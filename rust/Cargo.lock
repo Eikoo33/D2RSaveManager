@@ -238,6 +238,8 @@ dependencies = [
  "d2r-core",
  "d2r-http",
  "d2r-infra",
+ "d2r-replay",
+ "tempfile",
  "tokio",
  "tower",
  "tower-http",

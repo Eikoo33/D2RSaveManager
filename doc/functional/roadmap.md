@@ -66,9 +66,9 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - [x] step 1: Cargo skeleton and gates (`cargo xtask verify`), Windows CI;
   - [x] step 2: `d2r-save` reading library, game tables;
   - [x] step 3: item description;
-  - [ ] step 4: library and search;
-  - [ ] step 5: writes and system;
-  - [ ] step 6: HTTP API;
+  - [x] step 4: library and search;
+  - [x] step 5: writes and system;
+  - [x] step 6: HTTP API;
   - [ ] step 7: running in parallel;
   - [ ] step 8: switch-over and Windows delivery;
   - [ ] step 9 (optional): Tauri thick client.

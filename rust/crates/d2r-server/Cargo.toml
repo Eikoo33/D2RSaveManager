@@ -27,4 +27,7 @@ tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 
 [dev-dependencies]
+# Replay of the API golden files against the assembled application (`tests/golden_replay.rs`).
+d2r-replay = { path = "../d2r-replay" }
+tempfile = "3.27.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros", "sync"] }
