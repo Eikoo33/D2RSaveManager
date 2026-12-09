@@ -2,22 +2,64 @@
 
 [← Index](../../llm.md)
 
-How the code is organised, what each package is responsible for, and the scan cycle.
+How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The design decisions (hexagonal architecture, ports, typed errors) are recorded in § 2 of the [migration plan](../migration/migration-plan.md).
 
-## Useful tree
+## Hexagonal architecture
+
+The Rust backend (`rust/`, Cargo workspace) separates three zones; dependencies always point inwards:
+- **the domain** (`d2r-save`, `d2r-core`): computations, no input / output;
+- **the application** (`d2r-app`): the use cases, and the **ports** (traits) through which they reach the outside world;
+- **the adapters**: inbound (`d2r-http`, the timers and the notification-area icon of `d2r-server`) and outbound (`d2r-infra`), assembled in `d2r-server` by constructor injection.
+
+The tests of the domain and of the use cases use hand-written fakes of the ports (no mocking library). Errors are typed `enum`s; only the inbound adapters turn them into `{ code, message }`. The language is always an argument: there is no global current language.
+
+## Tree
 
 ```
-backend/src/main/java/d2r/savemanager/
-  config/       AppSettings (folder, language, itemLanguage, scanInterval, liveScanSeconds, muleRegex, Backup ; ~/.d2r-save-manager/settings.json), GameDataConfig
-  backup/       BackupService (copy to <folder>/YYYYMMDD), BackupScheduler (startup, game, daily), GitSync (commit / push), BackupRun, BackupRunRepository
-  gamedata/     TxtTable, StringTable, CodecTables, GameData (bases, affixes, uniques, sets, runewords, stats), Language
-  parser/       BitReader, Huffman, D2sParser, D2iParser, ItemParser, ParsedItem
-  describe/     ItemDescriber, DescribedItem, TextFormat
-  library/      SaveLibrary, ParseCache, ScanScheduler, ArchiveService, SaveFiles, GameProcess, Models (DTO)
-  persistence/  ScanStore, ScanRun, SaveFileEntity, CharacterEntity, StashEntity, StashTabEntity, ItemEntity, ItemStatEntity, ScanRunRepository
-  web/          ApiController, ApiExceptionHandler
-backend/src/test/java/d2r/savemanager/   JUnit tests per package (parser, gamedata, library, config, web), quality/ gates (see testing.md)
-backend/src/test/resources/quality/      gate ledgers (coverage-ledger.txt, pit-survivors.txt)
+rust/
+  Cargo.toml                workspace: version, edition 2024, licence, unsafe_code = forbid, profile `mutants`
+  rust-toolchain.toml       stable toolchain; rust-toolchain-coverage.toml: pinned nightly for the coverage only
+  deny.toml, about.toml, about.hbs   allowed licences (cargo deny), licence notice of the installer (cargo about)
+  quality/                  ledgers of the gates (coverage-ledger.txt, mutants-survivors.txt), see testing.md
+  .cargo/mutants.toml       mutation scope of cargo-mutants
+  testdata/                 reference saves, golden files and copy of the OpenAPI contract read by the tests
+  crates/
+    d2r-save/     save format, without I/O (bytes in, model out): bit_reader, huffman, codec_tables (stat widths,
+                  item families per version 97 / 99 / 105), txt_table, item, character (read_d2s, v97 to v105),
+                  stash (read_d2i, materials tab included), error (ReadError); donnees/codec/ (embedded tables).
+                  Writing is designed (§ 2 bis of the migration plan), not implemented; bit_writer only serves the tests
+    d2r-core/     pure domain: codec_tables (description side), string_table (en / fr strings), affixes, runewords,
+                  uniques_and_sets, skills_and_classes, language, describe/ (text_format, name, stat, stats,
+                  described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),
+                  scan_labels (locations and labels), save_files (name rules, Windows folder names);
+                  donnees/excel/ and donnees/strings/ (embedded tables)
+    d2r-app/      use cases and ports:
+                    ports: save_store (SaveStore, SaveWriter), settings_store, history_store, clock, game_process
+                           (GameProbe), git_sync (GitClient), backup (BackupTarget, CommitSaves);
+                    scan: character_scan, stash_scan, scan, cached_read, parse_cache (in memory), snapshot
+                          (walk, fingerprint, signatures), library (SaveLibrary: shared snapshot, triggers),
+                          scan_scheduler, scan_history;
+                    reads: models (API DTOs), read_queries, search_index, item_search (facets, groups, sort, pages);
+                    writes and system: archive (ArchiveService), backup (BackupService), backup_scheduler,
+                          backup_history, git_sync (GitSync), settings (AppSettings, detect_saves_dir);
+                    error_messages (codes and en / fr texts of the typed errors), local_time, java_text,
+                    log_capture (test helper, `log-capture` feature); fake_* (hand-written fakes, tests only)
+    d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,
+                  json_settings_store, json_history_store, git_process (ProcessGit), game_probe (ProcessProbe,
+                  sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size)
+    d2r-http/     inbound HTTP adapter (axum Router): router (route table, Spring-compatible 404 / 405 / 400 / 415
+                  answers), router/body.rs (strict JSON bodies), router/settings_update.rs, router/archive.rs,
+                  router/backup_writes.rs, params (query parameters), ports (Application facade, ArchiveCommands,
+                  BackupCommands, SettingsCommands), views (DTOs of status, settings, backup, histories),
+                  api_error (HTTP status of each code), json_time; contract (OpenAPI validator, test-only feature)
+    d2r-server/   assembly and life cycle: config, services (adapters wired to the use cases, Application
+                  implemented), shared, timer (tokio tasks of the schedulers), server (axum + front-end files),
+                  startup (launch), single_instance, stop_signal, logging, browser, tray / tray_loop /
+                  notification_area (icon and menu); src/main.rs (d2r-server.exe) and
+                  src/bin/d2r-save-manager.rs (no console); icons/tray-32.rgba
+    d2r-replay/   test bench of the API golden files (replay against a Router, normalisations), also used by
+                  `cargo xtask compare`
+  xtask/          development tasks: verify (gates), mutants / mutants-check (shards), measure, compare
 
 frontend/src/
   api.ts            TypeScript types of the DTOs + REST client
@@ -32,32 +74,32 @@ frontend/src/
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
-                    ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost  *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
+                    ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost
+  *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
-```
 
-```
-installer/
-  windows/build.sh            builds the Windows setup (jar, front end, Windows Java through jlink, WinSW, ISCC)
-  windows/D2RSaveManager.iss  Inno Setup script: settings pages, service, settings.json (see windows-service.md)
+golden/             frozen reference outputs (see golden/README.md); the Rust tests read their copies in rust/testdata/
+installer/windows/  Windows installer (in progress, see windows-installer.md)
 ```
 
 ## Scan cycle
 
-1. `SaveLibrary` walks the saves folder and its direct subfolders (the archive folders), ignoring hidden folders.
-2. Each `.d2s` is read by `D2sParser` (items of the character, mercenary, corpse and golem). Each `.d2i` is read by `D2iParser`. The items are decoded by `ItemParser`.
-3. `ItemDescriber` produces a `DescribedItem` in the **item language**. The location, tab and class labels are in the **interface language**.
-4. The scan produces an immutable `Snapshot`: folders, characters, stashes, items per owner, hidden cells per owner, normalised index (accents and capitals removed). The API only serves this snapshot.
-5. Triggers (`EF-SCAN-04`, `EF-SCAN-05`, `RG-LANG-01`): `STARTUP`, `SCHEDULED` (every N minutes, 10 by default, 0 = disabled), `MANUAL` (`POST /api/rescan`), `CHANGE` (move, change of folder or of language), `LIVE` (game running: `ScanScheduler.liveCheck` calls `SaveLibrary.refreshIfChanged` every `liveScanSeconds` s, a setting rescheduled on the fly by `ScanScheduler.rescheduleLive`; `quickFingerprint` compares the fingerprint without parsing anything, and a scan only takes place if it has changed).
-6. Only the files whose date or size has changed are re-read (`EF-SCAN-06`); the others come from the `library/ParseCache` cache. This cache is saved to disk (`~/.d2r-save-manager/parse-cache.bin`, next to `settings.json`). At startup, only the saves modified since the last launch are therefore re-read. An archived or restored character keeps its date and size; it is found again by its name without being re-read. The cache is ignored if the parsing code (`parser` package) has changed, or if `ParseCache.FORMAT` is incremented. The code fingerprint is the CRC of the classes listed in `ParseCache.PARSER_CLASSES`: a class renamed without updating this list, or an unreadable one, makes startup fail (and `ParseCacheTest`) instead of being ignored. During a scan, each `.d2s` / `.d2i` only needs one disk access (date and size), and the other files none: under WSL, on the real saves, startup goes from about 2 s to 0.4 s. The fingerprint (path, date and size of the files) serves as `revision`.
-7. `ScanStore` adds a row to `scan_run`, then copies the scan's `OwnerSource`s into the database (`ScanResult.sources`: sheet, raw reading and all the items of a file). Only the files whose signature (date, size…) differs from `save_file` are rewritten; vanished files are removed. Everything is rewritten if the folder, a language or the application version has changed (see [database.md](database.md)).
-7b. Log: each re-read save gives an INFO line (`Personnage <dossier/>Nom relu (modifié le … | nouveau) en N ms`, `SaveLibrary.logReload`), at DEBUG level during a scan with an empty cache; each scan ends with a summary (files re-read, taken from the cache).
-8. The front end polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes (`EF-SCAN-07`, `ENF-03`).
+1. `snapshot::scan_saves` walks the saves folder through the `SaveStore` port: the root, then its direct subfolders that may be archive folders (not hidden, not named like a save file), sorted by lower-case name. Only the `.d2s` and `.d2i` are read.
+2. Each save goes through `cached_read`: the in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged (a file moved between two scans is found again by its name, date and size); otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i` (`EF-SCAN-06`). Each re-read save gives a log line (INFO, DEBUG during a cold scan, WARN if unreadable), and each scan ends with a summary (files re-read, taken from the cache).
+3. `character_scan` and `stash_scan` describe each item with `d2r_core::describe` in the **item language**; locations, tabs and class names are in the **interface language**. Potions are removed from the lists and their cells kept in `hiddenCells`; a stack of the materials tab takes its size as quantity.
+4. The scan produces an immutable `Snapshot` (folders, characters, stashes, indexed items, hidden cells, signatures of the saves, fingerprint used as `revision`), shared behind an `Arc` by `SaveLibrary`. Reads never block a scan; concurrent accesses share a single scan.
+5. Triggers (`EF-SCAN-04`, `EF-SCAN-05`, `RG-LANG-01`): `STARTUP`, `SCHEDULED` (every `scanIntervalMinutes`, 10 by default, 0 = disabled; next run one interval after the end of the previous one), `MANUAL` (`POST /api/rescan`, icon menu), `CHANGE` (archiving, change of folder or of language: the snapshot is invalidated and scanned again at the next access), `LIVE` (game running: every `liveScanSeconds` s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed). `ScanScheduler` decides when; `d2r-server` `timer` runs each job on a blocking thread. The game is detected by `GameProcess` (port `GameProbe`, adapter `ProcessProbe` on `sysinfo`), its answer reused for 3 s.
+6. `ScanHistory` (listener of the scans) records each scan in `history/scans.json`, comparing the signatures with the previous scan (see [storage.md](storage.md)).
+7. The front end polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes (`EF-SCAN-07`, `ENF-03`).
 
 ## Backup of the saves
 
-1. `BackupScheduler` (thread `backup-1`): at startup (`ApplicationReadyEvent`) a `STARTUP` backup if `backupOnStartup`; every 15 s, `gameCheck` polls `GameProcess` (only if the game interval is > 0) and triggers `GAME_START`, `GAME` or `GAME_STOP`; the daily backup is a `CronTrigger` rescheduled by `rescheduleDaily()` on each `PUT /api/backup`.
-2. `BackupService.run(trigger)` (`synchronized`) walks the saves folder (`Files.walkFileTree`, hidden folders ignored), compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD`, copies what is missing or has changed (`.d2rtmp` then rename, `COPY_ATTRIBUTES`; `.d2rtmp` deleted after a failure) and records a `BackupRun` (500 kept).
-3. With the `git` option, `BackupService.run` then calls `GitSync.commitAndPush(saves folder, trigger)` and stores the result in the `BackupRun`. `GitSync` (built with `D2R_GIT` and `AppSettings`) runs `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …` (`ProcessBuilder`, `GIT_SSH_COMMAND` if an SSH key is set, output read in a virtual thread, timeout then `destroyForcibly` of the process and its children). The tests replace git with a script (`D2R_GIT`) and go through package-private injection points: `environment(Map)` (environment isolated from the machine's git configuration), `now()` (cache clock), `timeoutSeconds` / `pushTimeoutSeconds` / `outputSeconds` (timeouts). `GitSync.detectCached` (30 s) gives the repository displayed in the tab (`GET /api/backup`, polled every 5 s).
-4. The settings are in `AppSettings.Backup` (immutable record, replaced as a whole by `updateBackup`).
+1. `BackupScheduler` decides: a `STARTUP` backup at start if `backupOnStartup`; while the game interval is > 0, the game is checked every 15 s after the end of the previous check, giving `GAME_START`, `GAME` (every N minutes) and `GAME_STOP`; the daily backup at `backupDailyTime` (local time, next date computed after each run and rescheduled on each `PUT /api/backup`). Nothing automatic while the backup is not active (enabled and a folder set). `MANUAL` (button, icon menu) runs even when disabled, but needs a folder.
+2. `BackupService` (one backup at a time) walks the saves folder through the `BackupTarget` port (`FsBackupTarget`: hidden folders and links skipped), compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD` (one-second tolerance), copies what is missing or has changed (`.d2rtmp` then rename, date kept; the temporary file deleted after a failure) and returns a `BackupRun`, recorded by `BackupHistory` (500 kept).
+3. With the git option, `BackupService` then calls `GitSync` (port `CommitSaves`), which runs git through the `GitClient` port (`ProcessGit`: `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`, no terminal, input closed, process detached from the console, 8,000 bytes of output kept, timeout then the process and its children killed). The repository shown in the tab (`GET /api/backup`) is detected by `GitSync` and cached for 30 s per folder. Rules: [business-rules.md](../functional/business-rules.md).
+4. The settings are in `AppSettings` (`settings.rs`): `Backup::active`, `git_active`, `daily`, and `update_backup` with its refusals.
+
+## HTTP
+
+`d2r-server` `server` listens with axum on `server.address:server.port`; the API router of `d2r-http` runs on blocking threads, and the other paths serve the compiled front end (`tower-http` `ServeDir`) when `spring.web.resources.static-locations` is set. The router only depends on the `Application` facade (plus the command traits), implemented in `d2r-server` `services` over the real services and by a hand-written fake (`FakeApp`) in the router tests. Routes: [api.md](api.md).

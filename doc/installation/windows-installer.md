@@ -1,0 +1,47 @@
+# Windows delivery: executables, launch at logon, installer
+
+[← Index](../../llm.md)
+
+The application is delivered for Windows only. The backend is a native Rust executable, with no runtime to install; it serves the compiled Vue front end itself, on a single port that only listens on `127.0.0.1`.
+
+> **State (2026-12-10)**: the executables, the single instance, the clean stop and the notification-area icon are delivered. The **installer of the Rust binary is in progress** (step 8 of the [migration plan](../migration/migration-plan.md), increments 6 to 9: installer built, waiting for `--quit`, `--open` and the icon embedded in the executables; the release workflow `release.yml` is rewritten for it at increment 11). This document describes what exists and what the installer will do; it is completed when the installer is merged.
+
+## Executables
+
+The crate `d2r-server` builds two executables with the same code (`startup::launch`):
+
+| Executable | Subsystem | Use |
+|---|---|---|
+| `d2r-server.exe` | console | development, tests, `cargo xtask measure` and `cargo xtask compare`: logs in the console, Ctrl+C stops it |
+| `d2r-save-manager.exe` | `windows` (no console) | launch at logon by the installer: started from a terminal, it gives the prompt back at once, shows its logs only if its output is redirected (they are always in `logs/d2r-save-manager.log` of the data folder) and ignores Ctrl+C; it stops with Quit in the menu of its icon, or `taskkill` |
+
+A test reads the subsystem in the PE header of each executable (`crates/d2r-server/tests/startup.rs`).
+
+## Life cycle
+
+- **Launch at logon** (decision 7 of the migration plan, instead of the former Windows service): the program runs with the user's account, so their SSH keys, their git configuration, their "Saved Games" folder and their network drives are available without any particular setting. It stops when the session closes.
+- **Single instance**: one backend per data folder (lock on `d2r-save-manager.lock`); a second launch opens the interface of the running one in the browser and ends (see [configuration.md](../technical/configuration.md#single-instance)).
+- **Clean stop**: Ctrl+C, Ctrl+Break, the console closing, Quit in the icon menu: the server waits for the requests in progress, a scan or a backup in progress ends, then the lock is released. Windows kills the process about 5 s after its console closes; when the session closes, Windows kills the backend without notice (session end not captured, user decision 2026-12-10, to keep `unsafe_code` forbidden): each file stays consistent (temporary file then rename), but a backup in progress may stay partial and a git `index.lock` may remain.
+- **Notification-area icon**: open the interface, back up now, rescan, status (game running, last backup), quit; menu in the interface language (`d2r.tray`, see [configuration.md](../technical/configuration.md#notification-area-icon)).
+
+## Commit / push of the saves (git)
+
+The backend runs git with the user's account: the user's identity, configuration and SSH keys apply. Every git process is detached from the console (it does not receive the console's stop events). Every call receives `-c safe.directory=*` and `-c core.autocrlf=false` (the save files are never transformed). Without a `user.email` in the repository, the commit is signed "D2R Save Manager". Without an SSH key set and without an ssh command chosen by the user (`core.sshCommand`, `GIT_SSH_COMMAND`), the push runs ssh in `BatchMode=yes`: a passphrase or an unknown host key makes it fail at once instead of waiting for the time limit. An **SSH key** can still be set in the Backups tab (path of a private key without a passphrase); the server fingerprint is then accepted on the first connection and kept in `known_hosts` of the data folder. Details: [business-rules.md](../functional/business-rules.md).
+
+`d2r.git` / `D2R_GIT` chooses the git executable; the installer points it to the MinGit it embeds.
+
+## Installer of the Rust binary (in progress)
+
+Planned in step 8 of the [migration plan](../migration/migration-plan.md) (increment 6, user decisions of 2026-12-10):
+- **Inno Setup**, script and build in `installer/windows/`;
+- installation **per user, without administrator rights**; launch at logon through the `Run` key of `HKCU`, and a Start menu shortcut;
+- **MinGit** (portable Git for Windows) embedded, used through `D2R_GIT`;
+- the project icon; the licences: `LICENSE` of the project, the `LICENSE-*.txt` of the game data, and the notice of the licences of the embedded crates, `THIRD-PARTY-LICENSES.html`, generated at build time by `cargo about` from `rust/about.toml` and `rust/about.hbs` (not versioned; see [development.md](../development/development.md));
+- before an update or an uninstallation, the installer asks the running instance to stop cleanly (`--quit`, forced after 10 s); the Start menu shortcut and the end of the installation open the interface (`--open`); the launch at logon stays silent;
+- an earlier installation of the former backend (Windows service) is ignored entirely: no detection, no removal of its service, no carrying over of its settings.
+
+The installer rewrites the keys of `settings.json` it sets and keeps the others: it re-reads the file line by line, which relies on the format written by the backend (one key per line, non-ASCII escaped; see [configuration.md](../technical/configuration.md)).
+
+## Signing and updates
+
+The executables and the installer are not signed (decision 8 of the migration plan): Windows SmartScreen shows a warning at the first launch. Automatic updates are a long-term idea, with a Tauri desktop client ([roadmap](../functional/roadmap.md#long-term-not-decided)).

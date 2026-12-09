@@ -2,11 +2,15 @@
 
 [← Index](../../llm.md)
 
-JSON DTOs returned by the API: all of them Java `record`s of `backend/src/main/java/d2r/savemanager/library/Models.java`, except `DescribedItem` (`describe/DescribedItem.java`). The matching TypeScript types are in `frontend/src/api.ts`.
+JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
+- `DescribedItem`: `rust/crates/d2r-core/src/describe/described_item.rs`;
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `rust/crates/d2r-app/src/models.rs`;
+- the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `rust/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `rust/crates/d2r-app/src/git_sync.rs`;
+- the error body: `rust/crates/d2r-http/src/api_error.rs`.
 
-All the DTOs are `record`s of `library/Models.java`, except `DescribedItem`.
+The matching TypeScript types are in `frontend/src/api.ts`. The contract of each schema is [openapi.yaml](openapi.yaml).
 
-## DescribedItem (`describe/DescribedItem.java`)
+## DescribedItem
 ```ts
 {
   name, baseName, code, category, categoryLabel,   // category : rune | gem | jewl | char | ring | amul | helm | tors | shld | glov | boot | belt | weap | poti | misc (poti never returned)
@@ -88,8 +92,8 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds }
 ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, language, itemLanguage, build, fingerprint,
                   changed, writtenFiles, removedFiles, characterCount, stashCount, itemCount, errorCount,
-                  reparsedFiles, cachedFiles,  // saves re-read from disk / taken from the parse cache
-                  fullRewrite,                 // whole database rewritten (folder, language or version changed)
+                  reparsedFiles, cachedFiles,  // saves re-read from disk / taken from the in-memory cache
+                  fullRewrite,                 // every save counted as rewritten (folder, language or build changed, or no history file)
                   details }                    // null if no line; otherwise one line per file: STATUS\tidentifier[\tmessage]; STATUS: NEW | MODIFIED |
                                                // REWRITTEN | REMOVED | ERROR (errors first); truncated to ~3,900 characters ("…")
 BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
@@ -108,11 +112,11 @@ GitRepo         { gitFound,                  // false: git command not found
 RunPage<T>      { items: T[], total, page, size }   // paginated histories (/api/scans, /api/backup/runs), most recent first
 BackupRun       { id, startedAt (ISO), durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
                   unchangedFiles, copiedBytes, failedFiles,
-                  copiedNames,               // relative paths copied, one per line (truncated to ~4,000 characters, final "…"), null if none
+                  copiedNames,               // relative paths copied, one per line (cut at 3,900 UTF-16 units, final line "…"), null if none
                   error,                     // blocking error, or first failure on a file
                   gitStatus,                 // NOTHING | COMMITTED | PUSHED | ERROR ; null = git option disabled
                   gitCommit,                 // short hash of the commit created by this backup, or null
                   gitMessage }               // git error (output of the command), or "no remote branch"
                   // triggerType: STARTUP | GAME_START | GAME | GAME_STOP | DAILY | MANUAL ; targetDir: <dir>/YYYYMMDD
-Erreur          { code, message }                    // message in the interface language
+Error           { code, message }                    // message in the interface language
 ```

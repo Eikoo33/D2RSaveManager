@@ -1,37 +1,47 @@
 # Golden files
 
-Frozen output of the Java backend on the reference saves (`backend/src/test/resources/saves/`: 7 `.d2s` and 1 `.d2i`). The Rust backend must produce the same files, character for character, after the normalisations described below for `api/` (see `doc/migration/migration-plan.md`, steps 0, 2 and 3).
+Frozen reference outputs on the reference saves (7 `.d2s` and 1 `.d2i`, copied into `rust/testdata/saves/`): raw reading, item description and API responses. The Rust backend must produce them character for character, after the normalisations described below for `api/`. They were produced on 2026-12-08 by the former backend, which was the reference of the migration (see `doc/migration/migration-plan.md`, steps 0, 2 and 3).
+
+## Status: frozen reference data owned by the Rust
+
+The program that produced these files is gone from the documentation and awaiting deletion: they **can no longer be regenerated**. They are now frozen reference data, owned by the Rust backend:
+- the Rust tests read the **copies** in `rust/testdata/golden/` (`parse/`, `describe/en|fr/`, `describe/stats/`, `api/en|fr/`), because cargo-mutants tests a copy of `rust/` alone; the files of `golden/` at the root and their copies stay identical, byte for byte (check with `cmp`);
+- a difference between the Rust output and a golden file is a bug of the Rust, not a reason to edit the file;
+- a golden file is only changed after an **intended** change of the output, decided with the user, by editing the copy in `rust/testdata/golden/` and the root file together, and the diff is reviewed line by line before the commit. A Rust `--update` mode that regenerates them is planned by step 9 of the migration plan (increment 7, "golden files owned by the Rust"), after which the root `golden/` folder goes.
+
+The same rule holds for the API contract: `doc/technical/openapi.yaml` and its copy `rust/testdata/openapi.yaml` stay identical (check with `cmp`); any change to the contract is made to both.
 
 ## Content
 
 One `<save>.json` file per reference save (`Lydia.d2s.json`, `ModernSharedStashSoftCoreV2.d2i.json`…) in each folder:
 
 - `parse/`: raw reading, without description.
-  - `.d2s`: all the public fields of `ParsedCharacter` (version, class, level, flags, gold, `lastSaveTime` read from the file…), with its item lists `items`, `mercItems`, `corpseItems` and `golemItems`;
-  - `.d2i`: `{ "tabs": [...] }`, one `D2iParser.StashTab` per tab (index, type 0 normal / 1 materials / 2 chronicle, gold, error, items);
-  - each item: all the public fields of `ParsedItem` (flags, code, position, quality, affixes, defence, durability, quantity, number of sockets, image variant…), its raw properties (`stats`, `setBonusStats`, `runewordStats`: `id`, `layer`, `value`) and its socketed items (`socketed`), described the same way.
-- `describe/en/` and `describe/fr/`: the complete `DescribedItem` of each item (all its fields, socketed items included), in the item language `en` or `fr`. The calls are those of `SaveLibrary`: `ItemDescriber.describe(item, language, level)`, where the level is the character's (at least 1) and 99 for a shared stash (`characterLevel` at the top of the file).
+  - `.d2s`: all the fields of the character read (version, class, level, flags, gold, `lastSaveTime` read from the file…), with its item lists `items`, `mercItems`, `corpseItems` and `golemItems`;
+  - `.d2i`: `{ "tabs": [...] }`, one entry per tab (index, type 0 normal / 1 materials / 2 chronicle, gold, error, items);
+  - each item: all its fields read (flags, code, position, quality, affixes, defence, durability, quantity, number of sockets, image variant…), its raw properties (`stats`, `setBonusStats`, `runewordStats`: `id`, `layer`, `value`) and its socketed items (`socketed`), described the same way.
+- `describe/en/` and `describe/fr/`: the complete `DescribedItem` of each item (all its fields, socketed items included), in the item language `en` or `fr`, described at the character's level (at least 1) and at level 99 for a shared stash (`characterLevel` at the top of the file).
   - `.d2s`: `items`, `mercItems`, `corpseItems`, `golemItems`, in the order of the save;
   - `.d2i`: `tabs`, each with `index`, `type` and `items`.
-  - This is the output of `ItemDescriber` alone: the `SaveLibrary` processing that follows (quantity of a materials-tab stack taken from the stack size, locations, hidden potions) belongs to the API golden files.
-- `describe/stats/en.json` and `fr.json`: the text of each stat of `itemstatcost.txt`, from 0 to 519, through `ItemDescriber.describeStats` (test class `StatsGolden`), in the item language. `stats`: for each id, its `cases` (`characterLevel`, `layer`, `value`, `lines`): values 1, 7, 100 and -5 at layer 0, at level 50 (1, 50 and 99 for the "per level" stats), plus the representative parameter layers at value 7 (classes 0 to 7 and unknown class, skill tabs, known or unknown skills, monsters). `combinations`: 24 lists of stats described together (min / max damage, elemental, poison and its rounding, complete or incomplete groups, merging of two identical stats). The ids 368 to 519, unknown to the game, give `lines: []`. About 410 KB per language, a size accepted by the user on 2026-12-08.
-
+  - This is the output of the description alone: the processing of the scan that follows (quantity of a materials-tab stack taken from the stack size, locations, hidden potions) belongs to the API golden files.
+- `describe/stats/en.json` and `fr.json`: the text of each stat of `itemstatcost.txt`, from 0 to 519, in the item language. `stats`: for each id, its `cases` (`characterLevel`, `layer`, `value`, `lines`): values 1, 7, 100 and -5 at layer 0, at level 50 (1, 50 and 99 for the "per level" stats), plus the representative parameter layers at value 7 (classes 0 to 7 and unknown class, skill tabs, known or unknown skills, monsters). `combinations`: 24 lists of stats described together (min / max damage, elemental, poison and its rounding, complete or incomplete groups, merging of two identical stats). The ids 368 to 519, unknown to the game, give `lines: []`. About 410 KB per language.
 - `api/en/` and `api/fr/`: responses of the real server (see [API responses](#api-responses-api)), interface and items in `en` then in `fr`.
 
-Format of `parse/` and `describe/`: JSON in UTF-8, keys sorted alphabetically, two-space indentation, one value per line, `[]` and `{}` for an empty array or object, non-ASCII characters as they are (only `"`, `\` and control characters are escaped), explicit `null`, `\n` at the end of lines and of the file. This is the output of `serde_json::to_string_pretty` on a `serde_json::Value` (whose keys are sorted), followed by a line feed. No value depends on the machine or on the time (no path, no disk date). `golden/.gitattributes` forces `\n` on checkout, even under Windows with `core.autocrlf`.
+Format of `parse/` and `describe/`: JSON in UTF-8, keys sorted alphabetically, two-space indentation, one value per line, `[]` and `{}` for an empty array or object, non-ASCII characters as they are (only `"`, `\` and control characters are escaped), explicit `null`, `\n` at the end of lines and of the file. This is the output of `serde_json::to_string_pretty` on a `serde_json::Value` (whose keys are sorted), followed by a line feed. No value depends on the machine or on the time (no path, no disk date). `golden/.gitattributes` forces `\n` on checkout, and the copies are `-text` (`rust/.gitattributes`).
+
+Read by: `rust/crates/d2r-save/tests/golden_parse.rs` (`parse/`), `rust/crates/d2r-core/tests/golden_describe.rs` and `golden_describe_stats.rs` (`describe/`), `rust/crates/d2r-app/tests/golden_api.rs` (successful responses of the read routes, without HTTP), `rust/crates/d2r-http/tests/contract_golden.rs` (every API exchange against the contract, every operation exercised) and `rust/crates/d2r-server/tests/golden_replay.rs` (every API exchange replayed against the assembled application, through the crate `d2r-replay`).
 
 ## API responses (`api/`)
 
-The `ApiGoldenFilesTest` test launches the complete application (`D2rSaveManagerApplication.main`, like `D2rSaveManagerApplicationTest`), once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`), on a copy of the reference saves in a temporary folder, then sends each request of its index (`ApiGoldenFilesTest.requests()`, in that order) and writes one file `api/<language>/<name>.json` per request.
+Each file is one exchange with the complete application, started once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`) on a copy of the reference saves in a temporary folder; the requests are sent in the order of the index (`API_REQUESTS` of `d2r-replay`, 96 names per language).
 
 ### Server conditions
 
 - **Saves**: the 8 reference saves at the root, plus a copy of `Lydia.d2s` in the archive folder `Archive/` (archived character, namesake of an active one). All have the modification date `2026-01-01T00:00:00Z` (`lastModified`: `1767225600000`).
-- **Settings**: saves folder as above, empty database, no `settings.json`, values of `application.properties` except: automatic and live scans disabled (`scanIntervalMinutes` and `liveScanSeconds` at 0), backup of the saves and git disabled. The other values (`muleRegex` `^(Mule|Toto)`, `dailyTime` `22:00`, etc.) are set explicitly, so as not to depend on the `D2R_*` environment variables.
-- **Game stopped**: `GameProcess` is replaced by a fake that always answers "stopped" (`gameRunning` and `liveScan` at `false`).
-- **A single scan before the last request**: the startup scan (`STARTUP`), awaited before the first request by polling `/api/scans` (which does not trigger a scan). The history therefore contains a single scan, database fully rewritten, until the last request (`POST /api/rescan`), which adds a second one (`MANUAL`).
-- **git**: `git` is in the PATH and the temporary folder is not in a repository: `gitRepo` is `{ gitFound: true, repo: null, … }`.
-- **Version**: `build` is `1-dev` (`ScanStore.FORMAT` 1, no `pom.properties` outside the jar).
+- **Settings**: saves folder as above, empty history, no `settings.json`, default values except: automatic and live scans disabled (`scanIntervalMinutes` and `liveScanSeconds` at 0), backup of the saves and git disabled. The other values (`muleRegex` `^(Mule|Toto)`, `dailyTime` `22:00`, etc.) are set explicitly, so as not to depend on the `D2R_*` environment variables.
+- **Game stopped**: the game probe is a fake that always answers "stopped" (`gameRunning` and `liveScan` at `false`).
+- **A single scan before the last request**: the startup scan (`STARTUP`), done before the first request. The history therefore contains a single scan, every save counted as rewritten, until the last request (`POST /api/rescan`), which adds a second one (`MANUAL`).
+- **git**: `git` is in the PATH and the temporary folder is not in a repository: `gitRepo` is `{ gitFound: true, repo: null, … }`. The replay therefore needs `git` in the `PATH`.
+- **Version**: `build` is `1-dev` (the replay replaces the build of the Rust, `1-<version>`, by `1-dev`).
 
 ### Requests
 
@@ -60,13 +70,13 @@ No `GET` route has a visible side effect here (the first request after a change 
 }
 ```
 
-- `request.params`: request parameters, not encoded, in the order of the query string (the test encodes them in UTF-8, space as `%20`); `{}` without parameters. A parameter with an empty value (`folder=`) is sent as is.
-- `request.body`: exact text sent (`Content-Type: application/json`), or `null` (no body). It may be deliberately malformed (`"{"`). `<SAVES_DIR>` in it is replaced by the path of the saves folder before sending.
+- `request.params`: request parameters, not encoded, in the order of the query string (encoded in UTF-8, space as `%20`); `{}` without parameters. A parameter with an empty value (`folder=`) is sent as is.
+- `request.body`: exact text sent (`Content-Type: application/json`), or `null` (no body). It may be deliberately malformed (`"{"`). `<SAVES_DIR>` in it is replaced by the path of the saves folder, JSON-escaped, before sending.
 - `response.status`: HTTP code; `response.contentType`: `Content-Type` header as served (`application/json`).
-- `response.body`: the JSON body, re-read then rewritten **in the field order served by Jackson** (no key sorting, unlike `parse/` and `describe/`); `null` values are explicit. Formatting identical to `parse/` and `describe/` (two spaces, one value per line, `[]` / `{}`, non-ASCII as is, final `\n`): it is `serde_json::to_string_pretty` on a `serde_json::Value` built with serde_json's `preserve_order` feature (without it, the keys would be sorted).
+- `response.body`: the JSON body, re-read then rewritten **in the field order served** (no key sorting, unlike `parse/` and `describe/`); `null` values are explicit. Formatting identical to `parse/` and `describe/` (two spaces, one value per line, `[]` / `{}`, non-ASCII as is, final `\n`): it is `serde_json::to_string_pretty` on a `serde_json::Value` built with serde_json's `preserve_order` feature (without it, the keys would be sorted).
 - The envelope (`request`, `response` and their fields) has the order above.
 
-The Rust code therefore compares as follows: it sends the described request, re-reads the body of its response as a `serde_json::Value` (`preserve_order`), applies the normalisations below, builds the envelope and compares the text with the file, character for character.
+The replay (`d2r-replay`) compares as follows: it sends the described request, re-reads the body of the response as a `serde_json::Value` (`preserve_order`), applies the normalisations below, builds the envelope and compares the text with the file, character for character, reporting the first differing line. Each exchange is also checked against the OpenAPI contract.
 
 ### Normalisations
 
@@ -75,36 +85,16 @@ Only these values are replaced; everything else is served as is.
 | Where | Value | Replaced by | Reason |
 |---|---|---|---|
 | any string of the body | path of the saves folder (`savesDir` of `/api/status`, `/api/settings`, the scans) | `<SAVES_DIR>` (the rest of the string is kept) | temporary folder of the test |
-| any `scannedAt` field (`/api/status`), `startedAt` (scans), `timestamp` (Spring errors) | date | `"<TIMESTAMP>"` (string, even in place of a number) | time of the test |
+| any `scannedAt` field (`/api/status`), `startedAt` (scans), `timestamp` (errors of the HTTP layer) | date | `"<TIMESTAMP>"` (string, even in place of a number) | time of the test |
 | any `durationMs` field (scans) | duration | `"<DURATION>"` | duration of the scan |
 | any `revision` field (`/api/status`) or `fingerprint` (scans) | fingerprint | `"<REVISION>"` | computed from the absolute paths of the files |
+| any `build` field (scans) | build of the application | `1-dev` | version of the application |
 
-The replacement is done by field name, at any depth of the body.
+The replacement is done by field name, at any depth of the body. `cargo xtask compare` reuses these normalisations between two running servers (see `doc/development/development.md`).
 
-### Notes for the Rust code
+### Notes
 
-- Two error formats coexist: `{ code, message }` (application exceptions, `ApiExceptionHandler`, always `code` then `message`) and `{ timestamp, status, error, path }` (errors that Spring handles itself: missing required parameter, malformed JSON, unknown route, method not allowed; without `message`).
-- An invalid numeric or boolean parameter goes through the first format: the message is that of the Java conversion (`For input string: "abc"`, `Invalid boolean value [maybe]`), not translated.
+- Two error formats coexist: `{ code, message }` (application errors, always `code` then `message`) and `{ timestamp, status, error, path }` (errors of the HTTP layer: missing required parameter, malformed JSON, unknown route, method not allowed; without `message`).
+- An invalid numeric or boolean parameter goes through the first format: the message is untranslated (`For input string: "abc"`, `Invalid boolean value [maybe]`).
 - `GET /api/stash` on an unknown stash returns `200 []`, not an error.
-- The field order of a scan (`ScanRun`, JPA entity) is not that of its declarations: Jackson first serves the parameters of its public constructor, in their order (`startedAt` … `errorCount`), then the other properties in alphabetical order (`cachedFiles`, `changed`, `details`, `fullRewrite`, `id`…). The `record`s (all the other DTOs) keep the order of their components.
-
-## Copies for the Rust backend
-
-cargo-mutants tests in a copy of `rust/` alone: the golden files compared by the Rust code are therefore **copied** into `rust/testdata/golden/` (`parse/`, `describe/en|fr/`, `describe/stats/`), byte for byte, as `-text` (`rust/.gitattributes`). They are read by `rust/crates/d2r-save/tests/golden_parse.rs`, `rust/crates/d2r-core/tests/golden_describe.rs` and `golden_describe_stats.rs`. Until the switch-over, any regeneration of one of these golden files is carried over to its copy (check with `cmp`). The API golden files (`api/`) are also copied, into `rust/testdata/golden/api/en|fr/` (the 96 files per language, errors and status included): `rust/crates/d2r-app/tests/golden_api.rs` already compares the 51 successful responses of the read routes there, without HTTP (none contains a marker); the errors, the status and the writes will be compared at step 6, by the HTTP replay. Any regeneration of `golden/api/` is also carried over to this copy. The contract `doc/technical/openapi.yaml` is copied too, into `rust/testdata/openapi.yaml`: `rust/crates/d2r-http/tests/contract_golden.rs` checks every API golden exchange against it and that each operation is exercised; any change to the contract is carried over to this copy (check with `cmp`). The HTTP replay of the API golden files (step 6) goes through the crate `rust/crates/d2r-replay`, which applies the same normalisations as `ApiGoldenFilesTest` and the same request order.
-
-## Generation and verification
-
-The tests `backend/src/test/java/d2r/savemanager/golden/GoldenFilesTest.java` (`parse/`, `describe/`, `describe/stats/`) and `ApiGoldenFilesTest.java` (`api/`, about 7.5 s: two Spring startups) produce these files:
-
-```bash
-cd backend && mvn -B -q test -Dtest='GoldenFilesTest,ApiGoldenFilesTest' -Dsurefire.failIfNoSpecifiedTests=false                      # verifies
-cd backend && mvn -B -q test -Dtest='GoldenFilesTest,ApiGoldenFilesTest' -Dsurefire.failIfNoSpecifiedTests=false -Dgolden.update=true  # regenerates
-```
-
-Without the property, they compare and fail by naming the missing or different file and its first differing line; a file with no reference save or no request in the index also makes them fail (in update mode, it is deleted). They are part of `mvn test` and `mvn verify`; `ApiGoldenFilesTest` is excluded from PIT, like `D2rSaveManagerApplicationTest`.
-
-The API golden files are also validated against the OpenAPI contract [`doc/technical/openapi.yaml`](../doc/technical/openapi.yaml) by `OpenApiContractTest` (same package, without Spring, excluded from PIT): each exchange must respect the operation of its method and path (request, HTTP code, Content-Type, body, the normalisation markers being replaced by a value of the right type), and each operation of the contract must be exercised by at least one golden file, with no exception.
-
-## Rule
-
-Regenerate only after an **intended** change to the Java code (a fix to reading or description, a change to the API), and the diff of the golden files is reviewed before the commit: each changed line must be explained by that change. An unexpected difference is a bug, not a reason to regenerate.
+- The field order of a scan (`ScanRun`) is not alphabetical nor that of a declaration: `startedAt` … `errorCount` first, then the other fields in alphabetical order (`cachedFiles`, `changed`, `details`, `fullRewrite`, `id`…). The other DTOs keep the order of their fields.

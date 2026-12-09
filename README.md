@@ -75,37 +75,25 @@ The full, numbered list of requirements is in the [functional specification](doc
 
 ## Installation
 
-### Windows: the setup (recommended)
+### Windows: the installer (in progress)
 
-Download `D2RSaveManager-setup-<version>.exe` from the [GitHub releases](https://github.com/Eikoo33/D2RSaveManager/releases) and run it.
-
-There is nothing else to install: Java and git are bundled. The application is installed as a **Windows service**: it starts with the machine and restarts by itself after a crash. The setup asks for:
-- the installation folder;
-- the saves folder and the port, 8080 by default;
-- the interface language and the item language;
-- the scan interval, continuous scanning while playing and the mule pattern;
-- the database: embedded H2 by default, or PostgreSQL, MySQL / MariaDB or SQL Server.
-
-Then open http://127.0.0.1:8080/, also available through a Start menu shortcut.
-- **Reinstalling:** it keeps the previous values, except the database password.
-- **Uninstalling:** it is started from the Start menu, and asks whether to keep your data.
-
-Silent installation, service details and building the setup: [windows-service.md](doc/installation/windows-service.md).
+The installer of the Rust backend is being finished (see the [migration plan](doc/migration/migration-plan.md), step 8). It will install the application for the current user, without administrator rights, start it at session logon with a notification-area icon, and bundle git (MinGit): there will be nothing else to install. The releases published so far on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) (up to 0.17) install the former backend, as a Windows service. Details: [windows-installer.md](doc/installation/windows-installer.md).
 
 ### From source
 
-Requirements: **Java 27** and **Node.js 20+**. Maven is not needed, thanks to the `backend/mvnw` wrapper.
+Requirements, on Windows: the Rust toolchain (rustup; the version is pinned in `rust/rust-toolchain.toml`), Visual Studio Build Tools (C++), and **Node.js 20+**.
 
-```bash
-./start.sh            # Linux / WSL
-start.cmd             # Windows (untested)
+```bat
+cd frontend && npm ci && npm run build
+cd ..\rust && cargo build --release -p d2r-server
+target\release\d2r-server.exe --spring.web.resources.static-locations=file:C:/path/to/D2RSaveManager/frontend/dist/
 ```
 
-Then open http://localhost:5173. The first run builds the backend and installs the front-end dependencies. Later runs only rebuild if the code has changed. Ctrl+C stops everything.
+Then open http://127.0.0.1:8080/. The backend serves the interface and the API on a single port, listening on `127.0.0.1` only, shows an icon in the notification area and stops with Ctrl+C or Quit in the icon menu. `d2r-save-manager.exe`, built alongside, is the same program without a console, for the launch at logon. A second launch only opens the interface of the running one.
 
 ## Getting started
 
-1. **Saves folder.** It is found automatically (`%USERPROFILE%\Saved Games\Diablo II Resurrected`, or its equivalent under WSL). Otherwise, choose it in ⚙ Settings.
+1. **Saves folder.** It is found automatically (`%USERPROFILE%\Saved Games\Diablo II Resurrected`). Otherwise, choose it in ⚙ Settings.
 2. **Languages.** Also in ⚙ Settings: interface language and item language. Search uses the item language: search for `"all resistances"` in English, `"toutes les résistances"` in French.
 3. **Mules.** If your mules are named neither "Mule…" nor "Toto…", adjust the mule pattern in ⚙ Settings. An empty pattern turns the separation off.
 4. **Backups.** In the **Backups** tab, enable backups and choose a backup folder **outside** the saves folder.
@@ -142,9 +130,9 @@ Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day upd
 
 The saves folder can be a git repository. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it.
-- **Windows service:** it runs under the system account, which does not have your keys. In that case, set an **SSH key** without a passphrase in the tab.
+- **SSH:** git runs with your account, your configuration and your SSH keys. If your key needs a passphrase that no agent provides, the push fails at once instead of waiting; you can then set an **SSH key** without a passphrase in the tab.
 
-Details: [windows-service.md](doc/installation/windows-service.md#commit--push-of-the-saves-git).
+Details: [windows-installer.md](doc/installation/windows-installer.md#commit--push-of-the-saves-git) and [business-rules.md](doc/functional/business-rules.md).
 
 ### Scans
 
@@ -152,16 +140,19 @@ The **Scans** tab sets the interval (0 to 1,440 minutes, 0 = off) and continuous
 
 ## Settings and data
 
-Settings made in the interface are saved in `settings.json` and take precedence over environment variables, which only provide the default values.
+Settings made in the interface are saved in `settings.json` and take precedence over environment variables and `--name=value` arguments, which only provide the default values.
 
-| Location | Content |
+The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.json`):
+
+| File | Content |
 |---|---|
-| `~/.d2r-save-manager/` | run from source: `settings.json`, cache of parsed saves (`parse-cache.bin`), H2 database (`db/`) |
-| `C:\ProgramData\D2RSaveManager\` | Windows service: same files, plus the logs |
+| `settings.json` | the settings |
+| `history/scans.json`, `history/backups.json` | scan history and backup history |
+| `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 files kept) |
+| `d2r-save-manager.lock` | lock of the running instance |
+| `known_hosts` | fingerprints of the git servers, with an SSH key |
 
-Each of these files can be deleted with no risk to the saves:
-- without the cache, everything is reread at the next start;
-- without the database, the histories start again from scratch.
+There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
 The saves folder is chosen in this order:
 1. `D2R_SAVES_DIR`;
@@ -180,64 +171,58 @@ The saves folder is chosen in this order:
 | `D2R_BACKUP_GAME_INTERVAL` | backup while playing, every N minutes (`0` = none) | `30` |
 | `D2R_BACKUP_DAILY_TIME` | time of the daily backup (`HH:mm`, empty = none) | `22:00` |
 | `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push after the backup, message template, git executable | `false`, see [configuration.md](doc/technical/configuration.md), `git` |
-| `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD` | database (JDBC URL, credentials) | H2 in `~/.d2r-save-manager/db/d2r` |
-| `D2R_H2_CONSOLE` | H2 web console | `false` |
-| `PORT` / `FRONT_PORT` | backend / front-end ports (`start.sh`) | `8080` / `5173` |
+| `D2R_SETTINGS_FILE` | settings file, whose folder is the data folder | `%USERPROFILE%\.d2r-save-manager\settings.json` |
+| `D2R_LOG_MAX_SIZE_MB` | size of the log file before it rolls | `10` |
+| `D2R_TRAY` | notification-area icon | `true` |
+| `PORT` / `SERVER_ADDRESS` | port and listening address | `8080` / `127.0.0.1` |
 
-Full list and details: [configuration.md](doc/technical/configuration.md). Database tables: [database.md](doc/technical/database.md).
+Full list and details: [configuration.md](doc/technical/configuration.md). Storage: [storage.md](doc/technical/storage.md).
 
 ## Known limitations
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
 - The bonuses of socketed gems and runes are not added to the parent item's properties. Socketed items are listed separately, and runewords do show their own properties.
 - The required level takes the base, uniques and sets into account, not magic or rare affixes.
-- `start.cmd` (native Windows, from source) has not been tested. The Windows setup has.
+- Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
+- The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.
 
 ## Development
 
 | Part | Technologies |
 |---|---|
-| Backend | Java 27, Spring Boot 4.1 (Jackson 3, JPA), H2, Maven (wrapper): binary reading of saves, item description, in-memory index, archiving, backups, REST API |
+| Backend | Rust (Cargo workspace `rust/`, hexagonal architecture), axum, tokio: binary reading of saves, item description, in-memory index, archiving, backups and git, REST API, notification-area icon |
 | Front end | Vue 3.5, TypeScript, Vite 8: interface, drag and drop, en / fr i18n |
-| Game data | D2R `.txt` tables and `.json` strings (items, stats, affixes, uniques, sets, runewords, en / fr texts) |
-| Windows setup | Inno Setup 6, WinSW, Java trimmed by jlink, MinGit |
+| Game data | D2R `.txt` tables and `.json` strings (items, stats, affixes, uniques, sets, runewords, en / fr texts), embedded in the executable |
+| Windows installer | Inno Setup 6, MinGit (in progress) |
+
+`backend/` (Java): awaiting deletion, kept on the `legacy` branch.
 
 ```bash
-cd backend && ./mvnw spring-boot:run      # API only, on http://127.0.0.1:8080/api
+cd rust && cargo test --workspace        # Rust tests
+cd rust && cargo xtask verify            # format, lints, tests, coverage, mutations, licences: the gates
 cd frontend && npm install && npm run dev  # front end only, on :5173, /api forwarded to the backend
-cd backend && ./mvnw verify               # tests, coverage, mutations and gates
-cd frontend && npm run test:coverage      # Vitest tests, coverage and gate
+cd frontend && npm run test:coverage     # Vitest tests, coverage and gate
 ```
 
 The project is developed with **strict TDD**. The gates have no thresholds; they compare against versioned ledgers, empty today:
-- 100% of lines and branches covered (JaCoCo, Vitest);
-- no surviving mutant (PIT).
+- 100% of lines and branches covered (`cargo llvm-cov`, Vitest);
+- no surviving mutant (`cargo-mutants`);
+- only permissive licences for the dependencies (`cargo deny`).
 
-GitHub CI runs them on every push. Pushing a version tag builds the setup and publishes the release. Details: [development.md](doc/development/development.md) and [testing.md](doc/development/testing.md).
+GitHub CI runs them on every push. Details: [development.md](doc/development/development.md) and [testing.md](doc/development/testing.md).
 
 Never run the development application on your real saves: use a copy of them (see [development.md](doc/development/development.md)).
 
 ## Migration to Rust (in progress)
 
-The backend is being rewritten in **Rust**, on the `migration-langage` branch. The Vue front end is kept and the API does not change. Goals:
-- a native binary, without Java;
-- eventually, a Tauri desktop client with a notification-area icon.
+The backend has been rewritten in **Rust**, on the `migration-langage` branch. The Vue front end is kept and the API did not change. Main points:
+- **a native binary**, without a runtime, Windows only;
+- **hexagonal architecture**: `d2r-save` (save reading) and `d2r-core` (item description, search) hold the domain, `d2r-app` the use cases and their ports, `d2r-infra` and `d2r-http` the adapters, `d2r-server` the assembly;
+- **proved equivalent**: on the reference saves, the reading, the item descriptions and every API response match the frozen reference outputs (`golden/`) character for character, in English and French; on copies of the real saves, the responses of the former and the new backend were compared route by route;
+- **no more database**: the application works on an in-memory snapshot; only the scan and backup histories are kept, in `history/scans.json` and `history/backups.json`;
+- **faster and lighter**: start-up in about 0.2 s, scans about 3 times faster, about 30 MiB of memory.
 
-Decisions already made:
-- **Hexagonal architecture:**
-  - the `d2r-save` (save reading) and `d2r-core` (item description, search) crates hold the domain;
-  - `d2r-app` holds the use cases and the ports;
-  - `d2r-infra` and `d2r-http` are the adapters.
-- **Faithful to the Java:** the Rust output is compared character for character with the frozen Java outputs (`golden/`).
-- **Same gates:** `cargo xtask verify` combines formatting, lints, tests, line and branch coverage, mutations (`cargo-mutants`) and licences (`cargo deny`).
-- **No more database:** the application works on an in-memory snapshot. Only the scan and backup histories are kept, in `history/scans.json` and `history/backups.json`.
-- **In-memory cache only:** a full scan of 91 files takes 40 ms.
-
-**Status:**
-- steps 0 to 5 done: golden files, skeleton and gates, save reading, item description, scan, cache, search and read queries (the responses of the read routes match the Java ones character for character), then settings, writes and system (archiving, backups, git, schedulers, histories);
-- step 6 done (HTTP API): the OpenAPI contract is checked against the golden files, the errors are translated like the Java, all the routes are served by an axum router, and the `d2r-server` executable runs the API, the timers and the compiled front end; replayed on the assembled application, every golden exchange (en and fr) gets the Java's response;
-- step 7 done (parallel running): on copies of the real saves, `cargo xtask compare` finds the same responses for the Java and the Rust, reads and writes, apart from the environment (next scan time, backup folder) and one I/O error text already accepted; `cargo xtask measure`: the Rust backend starts in about 0.2 s instead of 4 to 5 s, scans 3 times faster and uses about 30 MiB of memory instead of 600 to 850 MiB.
-- step 8 started: the Rust backend writes its logs to the console and to a file of the data folder that rolls by size (`logs/d2r-save-manager.log`); only one instance runs per data folder, a second launch opens the interface of the running one in the browser; closing the console stops it cleanly (Windows leaves it about 5 s); an icon in the notification area opens the interface, backs up, rescans, shows the status and quits; two executables: `d2r-server.exe` in a console, `d2r-save-manager.exe` without a console for the launch at logon.
+**Status:** steps 0 to 7 done (reference frozen, gates, reading, description, search, writes, HTTP API, parallel running); step 8 in progress: logs in a file rolled by size, single instance, clean stop, notification-area icon and two executables delivered (`d2r-server.exe` in a console, `d2r-save-manager.exe` without a console for the launch at logon); the installer is being finished. Step 9 will give the Rust code its own shape (refactoring). A Tauri desktop client is a long-term idea of the [roadmap](doc/functional/roadmap.md#long-term-not-decided).
 
 Details, steps and decisions: [migration plan](doc/migration/migration-plan.md).
 
@@ -254,12 +239,12 @@ The index of the technical documentation is [llm.md](llm.md). The main documents
   - [REST API](doc/technical/api.md) and its [OpenAPI contract](doc/technical/openapi.yaml);
   - [data model](doc/technical/data-model.md);
   - [front end](doc/technical/frontend.md);
-  - [database](doc/technical/database.md);
+  - [storage](doc/technical/storage.md);
   - [configuration](doc/technical/configuration.md).
 - **Development:**
   - [development](doc/development/development.md);
   - [testing strategy](doc/development/testing.md).
-- **Installation:** [Windows setup and service](doc/installation/windows-service.md).
+- **Installation:** [Windows delivery](doc/installation/windows-installer.md).
 - **Migration:**
   - [migration plan](doc/migration/migration-plan.md);
   - [requirements → tests mapping](doc/migration/requirements-tests-mapping.md).
@@ -297,7 +282,7 @@ The last three versions. The full history is in [version-history.md](doc/version
 
 D2R Save Manager is distributed under the [Apache-2.0](LICENSE) licence (full text in `LICENSE`, at the root and in the installation folder). Third-party components keep their own licence, listed below.
 
-The game tables (`backend/src/main/resources/gamedata`) come from:
+The game tables (`rust/crates/d2r-save/donnees/` and `rust/crates/d2r-core/donnees/`) come from:
 
 - [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT): Excel tables and RotW strings;
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions;
@@ -305,6 +290,6 @@ The game tables (`backend/src/main/resources/gamedata`) come from:
 
 Rune icons come from [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converted to PNG with a transparent background), gem and material icons from [diablo2.io](https://diablo2.io/misc/) (see `frontend/src/assets/items/README.md`). Images of weapons, armour and misc items come from [diablo2.io](https://diablo2.io/base/) (see `frontend/src/assets/bases/README.md`), as do those of charms, rings, amulets and jewels and the own images of uniques and set items (see `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` and `frontend/src/assets/uniques/README.md`). The class portraits are the game's own, taken from [Maxroll](https://maxroll.gg/d2) (`frontend/src/assets/classes/`).
 
-The Windows setup bundles [MinGit](https://github.com/git-for-windows/git) (portable Git for Windows, GPLv2; licence and sources: `{app}\git\LICENSE.txt` and the git-for-windows repository), for committing / pushing the saves.
+The Windows installer bundles [MinGit](https://github.com/git-for-windows/git) (portable Git for Windows, GPLv2; licence and sources: `{app}\git\LICENSE.txt` and the git-for-windows repository), for committing / pushing the saves.
 
-Licences are included in `gamedata/`. Diablo II: Resurrected is a trademark of Blizzard Entertainment. This project is not affiliated with it.
+Licences are included with the game tables (`LICENSE-*.txt` in each `donnees/` folder). The licences of the Rust crates embedded in the executable are all permissive (MIT, Apache-2.0, Unicode-3.0, Zlib, BSD-3-Clause, checked by `cargo deny`); the installer ships their notice, generated by `cargo about`. Diablo II: Resurrected is a trademark of Blizzard Entertainment. This project is not affiliated with it.

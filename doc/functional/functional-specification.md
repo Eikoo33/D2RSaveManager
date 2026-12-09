@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> What D2R Save Manager does, as the user sees it, established from the code and the documentation of version 0.17 (2026-12-08). The how (classes, binary formats, tests) is in the other documents of [doc/](../../llm.md). Each requirement has an identifier (`EF-…` functional, `RG-…` business rule, `ENF-…` non-functional) so that it can be referred to, for example from a rewrite (see [roadmap.md](roadmap.md), "Plateforme").
+> What D2R Save Manager does, as the user sees it, established from the code and the documentation of version 0.17 (2026-12-08) and updated for the Rust backend (2026-12-10). The how (crates, binary formats, tests) is in the other documents of [doc/](../../llm.md). Each requirement has an identifier (`EF-…` functional, `RG-…` business rule, `ENF-…` non-functional) so that it can be referred to; identifiers are never renumbered, a requirement that no longer applies stays, marked removed.
 
 ## 1. Purpose and scope
 
@@ -24,7 +24,7 @@ Out of scope (version 0.17): modifying the content of a save (items, statistics,
 | Internal schedulers | trigger the automatic scan, the live scan and the copies |
 | Git (optional) | versions and pushes the saves folder after a copy |
 
-Delivery modes: Windows setup (service, embedded Java), or launch from the sources (`start.sh` / `start.cmd`). The Linux delivery (Podman container) was removed on 2026-12-08 (see the [migration plan](../migration/migration-plan.md)). The interface is a web application, served on the user's machine.
+Delivery: a native Windows executable launched at session logon, installed by a Windows installer (in progress, see [windows-installer.md](../installation/windows-installer.md)), or built from the sources. Windows only: the Linux delivery was removed on 2026-12-08. The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
 
 ## 3. Glossary
 
@@ -36,7 +36,7 @@ Delivery modes: Windows setup (service, embedded Java), or launch from the sourc
 | Mule | character whose name matches the mule pattern; used for storage |
 | Shared stash | `.d2i` file, common to the characters of a mode (softcore / hardcore), in tabs |
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
-| Scan | reading the saves, describing the items, updating the index and the database |
+| Scan | reading the saves, describing the items, updating the index and the scan history |
 | Copy (backup) | duplication of the saves folder into `<copies folder>/AAAAMMJJ` |
 | Copies (of an item) | several items of the same unique, the same set piece or the same runeword |
 
@@ -49,9 +49,9 @@ Delivery modes: Windows setup (service, embedded Java), or launch from the sourc
 - **EF-SCAN-03** An unreadable save does not interrupt the scan: it is reported (error per file) and the others are read.
 - **EF-SCAN-04** A scan takes place at startup, then every N minutes (`scanIntervalMinutes`, 0 to 1,440, 10 by default, 0 = disabled), and on demand (⟳ button or "Scan now").
 - **EF-SCAN-05** Live scan: as long as `D2R.exe` is running, the system checks every `liveScanSeconds` seconds (0 to 3,600, 2 by default, 0 = disabled) the date and size of the saves, and only rereads those that changed. A save written by the game appears in the interface within a few seconds.
-- **EF-SCAN-06** An unchanged save (date, size, associated files) is not reread: it is taken from a cache, which survives a restart.
+- **EF-SCAN-06** An unchanged save (date, size) is not reread: it is taken from an in-memory cache. The cache does not survive a restart: every save is read again at start-up (about 40 ms for 91 files).
 - **EF-SCAN-07** When a scan detects a change, the interface reloads by itself (revision number).
-- **EF-SCAN-08** Each scan is recorded in the history: trigger, content read (characters, stashes, items), files rewritten in the database or removed, errors, duration, and the detail per file (added, modified, rewritten, removed, unreadable).
+- **EF-SCAN-08** Each scan is recorded in the history: trigger, content read (characters, stashes, items), files new, modified or rewritten and files removed since the previous scan, errors, duration, and the detail per file (added, modified, rewritten, removed, unreadable).
 
 ### 4.2 Characters
 
@@ -166,7 +166,7 @@ Delivery modes: Windows setup (service, embedded Java), or launch from the sourc
 - **EF-REG-01** ⚙ Settings: saves folder, interface language, item language, mule pattern (refused if invalid). The Scans tab holds the scan interval and the live scan; the Backups tab holds the copy settings.
 - **EF-REG-02** Settings apply without a restart and are saved in `settings.json`.
 - **RG-REG-01** Priority: `settings.json` > environment variables > defaults. For the saves folder: `D2R_SAVES_DIR` > `settings.json` > automatic detection.
-- **RG-REG-02** Under WSL, a Windows path typed in (`F:\…`) designates `/mnt/f/…`. The setting keeps the text as typed.
+- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed; the setting keeps the text as typed. (Until 2026-12-10, a Windows path typed under WSL designated `/mnt/<drive>/…`; removed with the Windows-only backend.)
 - **EF-ETAT-01** Header: "Game running" indicator, ⟳ button (date of the last and next scan on hover). A banner is shown if the backend is unreachable or the saves folder is not found.
 
 ### 4.11 Languages
@@ -174,14 +174,14 @@ Delivery modes: Windows setup (service, embedded Java), or launch from the sourc
 - **EF-LANG-01** Two independent settings, English or French:
   - the **interface language** (French by default): texts, locations, tabs, classes, errors;
   - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet and searched text.
-- **RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again and the database is entirely rewritten.
+- **RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again, and that scan counts every save as rewritten in the history (likewise after a new version of the application or without a history file).
 
-### 4.12 History in the database
+### 4.12 History of the scans
 
-- **EF-BD-01** Each scan is copied into the database (embedded H2 by default; PostgreSQL, MariaDB / MySQL and SQL Server configurable, untested): characters, stashes and tabs, all items (potions, empty stacks and socketed items included) with their description and their raw reading. Requirement dropped for the Rust backend (user decision, 2026-12-09): no more database, since the copy of the scans is read nowhere.
-- **RG-BD-01** Only new or modified files are rewritten, and files that have disappeared are removed. Everything is rewritten when the folder, a language or the format version changes. Requirement dropped for the Rust backend (user decision, 2026-12-09): no more database, since the copy of the scans is read nowhere.
-- **RG-BD-02** Only the last 2,000 scans without changes are kept in the history. Kept for the Rust backend, in the histories file (user decision, 2026-12-09).
-- **EF-BD-02** The H2 console can be disabled (disabled by default). Requirement dropped for the Rust backend (user decision, 2026-12-08): SQLite has no console, and the database is opened with an external tool; the Java version keeps it until the switch-over.
+- **EF-BD-01** *Removed* (user decision, 2026-12-09): each scan was copied into a database. The application no longer has a database: the content of the scans is kept nowhere, only their history (EF-SCAN-08).
+- **RG-BD-01** *Removed* (user decision, 2026-12-09): rewriting of the changed files in the database. Only the detail of the history remains: new, modified, rewritten and removed saves (EF-SCAN-08, RG-LANG-01).
+- **RG-BD-02** Every scan with changes is kept in the history; among the scans without changes, only those within the last 2,000 scans are kept (history file `history/scans.json`).
+- **EF-BD-02** *Removed* (user decision, 2026-12-08): the database console that could be disabled. There is no database any more.
 
 ## 5. Interface: screens
 
@@ -202,14 +202,14 @@ The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per pag
 - **ENF-03 Responsiveness**: the interface reflects a save written by the game within 2 to 4 seconds during a game. A scan without changes rereads no save.
 - **ENF-04 Robustness**: an unreadable save, or a failing copy or git, stops neither the application nor the processing of the other files; the error is recorded in the history.
 - **ENF-05 Operation**:
-  - the Windows service restarts after a crash;
+  - the backend starts with the user's session and runs as a single instance per data folder; it stops cleanly on Quit, Ctrl+C or the console closing (until 2026-12-10: "the Windows service restarts after a crash", removed with the service);
   - a reinstallation keeps the settings made in the interface;
   - the uninstaller asks whether to keep the data.
 - **ENF-06 Accessibility**:
   - keyboard navigation in the lists;
   - dropdown lists operable with the keyboard;
   - error text contrast of at least 5.7:1.
-- **ENF-07 Quality**: 100% line and branch coverage, mutation tests on the code that writes to disk and on the parsers (see [testing.md](../development/testing.md)).
+- **ENF-07 Quality**: 100% line and branch coverage, mutation tests on the backend (parsers, code that writes to disk, domain and use cases; see [testing.md](../development/testing.md)).
 - **ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 
 ## 7. Known limitations
@@ -217,8 +217,7 @@ The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per pag
 - The bonuses of socketed gems and runes are not added to the properties of the parent item.
 - The required level ignores magic and rare affixes.
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items; another one would display as `#<index>`.
-- `start.cmd` (native Windows, from the sources) has not been tested.
-- The Windows service runs under the system account: it cannot access the user's network drives, and its ssh does not have their keys (hence the SSH key setting).
+- The backend runs while the user's session is open; when the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 
 ## 8. API mapping
 

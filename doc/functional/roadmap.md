@@ -5,8 +5,8 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 ## Features
 
 - [ ] **Restore from a backup**: browse a dated backup (`YYYYMMDD`), see its characters and items, restore a character with the safe move of archiving (nothing overwritten, rollback on error).
-- [ ] **History of an item or a character** from the database (one record per scan): where this item was yesterday, when an item was gained or lost, evolution of gold over the scans.
-- [ ] **Configurable cleanup of the histories** (user's idea, 2026-12-09): purge of the scan and backup histories (`history/scans.json`, `history/backups.json` of the Rust backend, see the [migration plan](../migration/migration-plan.md), § 6) according to settings editable in the interface, for example a retention period or a number of entries per history, instead of today's fixed limits (RG-BD-02 for the scans, `HISTORY` for the backups). Exact settings and default values to be decided with the user.
+- [ ] **History of an item or a character** over the scans: where this item was yesterday, when an item was gained or lost, evolution of gold over the scans. The application keeps no copy of the content of the scans (only their history, in `history/scans.json`, see [storage.md](../technical/storage.md)): the storage of these records is to be decided.
+- [ ] **Configurable cleanup of the histories** (user's idea, 2026-12-09): purge of the scan and backup histories (`history/scans.json`, `history/backups.json`, see [storage.md](../technical/storage.md)) according to settings editable in the interface, for example a retention period or a number of entries per history, instead of today's fixed limits (RG-BD-02 for the scans, `HISTORY` for the backups). Exact settings and default values to be decided with the user.
 - [ ] **Compare two states** (two backups or two scans): items that appeared, disappeared or moved (check an exchange between mules).
 - [ ] **Bonuses of socketed gems and runes** added to the properties of the parent item (current limit, see [business-rules.md](business-rules.md)).
 - [ ] **Required level** taking magic and rare affixes into account (current limit).
@@ -26,25 +26,22 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - **faithful copy**: the raw bytes of each item, with its sockets, its properties and its socketed items. **The copied item is never modified**, unique identifier included: no byte is regenerated or rewritten, only the position (slot, column, row) changes. It must be checked on a test copy (never on the real saves) that the game loads two items with the same identifier. If it refuses them, the user is consulted before touching anything;
   - **free space**: checked on the backend side (inventory size of `DescribedItem`, occupied cells, potions included);
   - **writing**: the modified `.d2s` / `.d2i` is written through a temporary file then renamed, after a safety copy, with rollback on error;
-  - **buffer**: it survives a restart (in the database or in a file next to `settings.json`);
-  - **first binary writer**: this is the first feature that would modify the content of the saves, whereas archiving only moves files. A writer tested both ways (read, write, identical re-read) is needed, and PIT on this code. With the migration to Rust, this writer will go into the `d2r-save` library, whose writing is already designed (see the [migration plan](../migration/migration-plan.md), § 2 bis).
+  - **buffer**: it survives a restart (in a file of the data folder, next to `settings.json`);
+  - **first binary writer**: this is the first feature that would modify the content of the saves, whereas archiving only moves files. A writer tested both ways (read, write, identical re-read) is needed, and mutation tests on this code. This writer will go into the `d2r-save` library, whose writing is already designed (see the [migration plan](../migration/migration-plan.md), § 2 bis).
 - [ ] **CSV / JSON export** of the result of an item search.
 - [ ] **Languages taken from the game**: as an option, follow D2R's language settings instead of choosing them in the application. The game's text language gives the item language (`itemLanguage`), and the dialogue (voice) language gives the interface language (`language`) ([EF-LANG-01](functional-specification.md#411-languages)). A game language that the application does not offer (today en / fr) gives English (user's decision, 2026-12-08). It remains to find where the game stores these settings.
 
 ## Interface
 
-- [ ] **Ergonomics review of the Vue front end**, before the possible step 9 of the migration (Tauri thick client): journeys, readability, consistency of the views, with the `frontend-design` skill (user's idea, 2026-12-08). The findings become ideas to validate one by one before any development.
+- [ ] **Ergonomics review of the Vue front end**, before a possible Tauri desktop client ([long term](#long-term-not-decided)): journeys, readability, consistency of the views, with the `frontend-design` skill (user's idea, 2026-12-08). The findings become ideas to validate one by one before any development.
 - [ ] **Horadric Cube in the character layout**: show the content of the cube (3 × 4 grid, each item at its real size and place) in the in-game layout of a character's sheet, next to the inventory and the personal stash (user's idea, 2026-12-09). The cube items are already read and listed (`location: 'cube'`, `x/y` in the 3 × 4 grid); only the layout is missing.
 - [ ] Sheet of a played character: the item list drops to ~0 px high in a 900 px window; give it a minimum height.
 - [ ] Header: the "D2R Save Manager" title wraps onto two lines when the window is narrow (~1000 px).
-- [ ] Icon: simplified variant for 16 / 32 px (browser tab); `.ico` for the Windows setup and the service.
+- [ ] Icon: simplified variant for 16 / 32 px (browser tab); `.ico` for the Windows installer and the executables (the project icon embedded in the executables is increment 9 of step 8 of the [migration plan](../migration/migration-plan.md)).
 
 ## Quality and technical
 
-- [x] Finish the coverage debt (current state: [testing.md](../development/testing.md)): backend (`D2rSaveManagerApplication`, through the Spring startup test below).
-- [ ] Extend PIT mutations to `persistence/`, `SaveLibrary` and `ItemDescriber` (open decision, see [testing.md](../development/testing.md)); add Stryker (mutations) to the front end.
-- [x] Spring startup test (beans, Hibernate) to detect breakages when upgrading Java / Spring / Hibernate (departure from the "no Spring in tests" rule, accepted on 2026-12-08: `D2rSaveManagerApplicationTest`).
-- [ ] Test `start.cmd` on native Windows (never tested according to the README).
+- [ ] Add Stryker (mutation tests) to the front end (open decision, see [testing.md](../development/testing.md)).
 
 ## Documentation
 
@@ -54,15 +51,15 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 
 - [x] **Project licence**: **Apache-2.0** (user's decision, 2026-12-08). Done:
   - a `LICENSE` file at the root;
-  - the licence field in `pom.xml`, `frontend/package.json` and the `Cargo.toml` of the `rust/` workspace;
+  - the licence field in `frontend/package.json` and the `Cargo.toml` of the `rust/` workspace;
   - a mention in the README and in the installers;
   - a check of compatibility with the licences already shipped: game data under MIT (`LICENSE-D2ItemToolkit.txt`, `LICENSE-d2s-rs.txt`, kept with the data), dependencies under permissive licences (`cargo deny`: MIT and Apache-2.0, then Unicode-3.0, Zlib and BSD-3-Clause, allowed on 2026-12-09), MinGit (GPLv2) shipped separately in `{app}\git` with its licence.
 
 ## Platform (committed)
 
-- [ ] **Native Windows application, a single delivery.** The aim is to rewrite the backend in a language closer to Windows than Java, to ship only a Windows version and to remove the Linux part: `installer/linux/`, the Podman image, Quadlet and `doc/installation/linux-podman.md`. Decision taken on 2026-12-08: **Rust**, then a Tauri thick client as an option (§ 7 of the plan). Detailed plan: [migration-plan.md](../migration/migration-plan.md). The Linux part is already removed on the `migration-langage` branch (2026-12-08).
+- [ ] **Native Windows application, a single delivery.** The backend is rewritten in **Rust** (decision of 2026-12-08, § 7 of the plan), only a Windows version is shipped, and the Linux part is removed (done on 2026-12-08). Detailed plan: [migration-plan.md](../migration/migration-plan.md). The Java backend (`backend/`) is awaiting deletion; it is kept on the `legacy` branch.
   Progress of the migration to Rust (`migration-langage` branch):
-  - [x] step 0: reference frozen in Java (golden files, OpenAPI contract, requirements → tests mapping);
+  - [x] step 0: reference frozen (golden files, OpenAPI contract, requirements → tests mapping);
   - [x] step 1: Cargo skeleton and gates (`cargo xtask verify`), Windows CI;
   - [x] step 2: `d2r-save` reading library, game tables;
   - [x] step 3: item description;
@@ -70,20 +67,33 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - [x] step 5: writes and system;
   - [x] step 6: HTTP API;
   - [x] step 7: running in parallel;
-  - [ ] step 8: switch-over and Windows delivery;
-  - [ ] step 9 (optional): Tauri thick client.
-  - **Chosen language**: **Rust + Tauri** (a single lightweight executable, without embedded Java; the Vue front end is kept in a native WebView2 window). C# / .NET was ruled out (Vue interface to redo or kept in a WebView2).
-  - **Thick client and notification area**, interface to design (the notification-area icon and its menu come earlier, at step 8 of the migration, without Tauri: user decision, 2026-12-09):
-    - a native window instead of the browser;
-    - a notification-area icon with a menu: open the application, back up now, rescan, status (game running, last backup), quit;
-    - Windows notifications (backup done or failed, game detected);
-    - a launch at session start instead of the Windows service (the user's account has its SSH keys and its "Saved Games" folder, which avoids the limits of the system account);
-    - a single active instance.
+  - [ ] step 8: switch-over and Windows delivery (single instance, clean stop, notification-area icon and two executables delivered; installer of the Rust binary in progress).
+  - [ ] step 9: Rust refactoring (phase A without visible change, phase B once the Java is removed, which the user decides).
+  - **Chosen language**: **Rust** (a single lightweight executable, without a runtime). C# / .NET was ruled out (Vue interface to redo or kept in a WebView2). A Tauri desktop client is a [long-term idea](#long-term-not-decided), not a commitment.
   - **Points evaluated before the decision**, all settled in the plan (§ 6 and § 7):
     - functional coverage: the [functional specification](functional-specification.md) serves as a checklist, each `EF-` / `RG-` / `ENF-` requirement having to be carried over or explicitly dropped;
-    - the cost of the rewrite: `.d2s` / `.d2i` parsers and Huffman, item description, game data, database, backup and git;
-    - the reuse of tests and gates: 100% coverage and mutations (for example `cargo-mutants` for Rust, Stryker.NET for C#);
-    - the migration of the settings (`settings.json`), the H2 database and the cache;
-    - the fate of the REST API, kept or replaced by internal calls;
-    - the signing of the executable;
+    - the cost of the rewrite: `.d2s` / `.d2i` parsers and Huffman, item description, game data, histories, backup and git;
+    - the reuse of tests and gates: 100% coverage and mutations (`cargo-mutants`);
+    - the migration of the settings (`settings.json`), of the histories and of the cache (the histories start again from zero, the cache stays in memory);
+    - the fate of the REST API, kept;
+    - the signing of the executable (none, see decision 8 of the plan);
     - the end of use under WSL / Linux.
+
+## Long term, not decided
+
+- [ ] **Tauri desktop client** (formerly the optional step 9 of the [migration plan](../migration/migration-plan.md), removed from it on 2026-12-10; nothing decided). It merges the former "Thick client and notification area" item of the Platform section: the notification-area icon and its menu (open, back up now, rescan, status, quit), the single instance and the launch at session logon already came with step 8 of the migration, without Tauri (user decision, 2026-12-09). What would remain:
+  - **prerequisite**: the ergonomics review of the Vue front end (Interface section);
+  - **`d2r-desktop`** crate: a native WebView2 window showing the Vue front end instead of the browser, with the same assembly as `d2r-server` (the use cases of `d2r-app` and the adapters of `d2r-infra`); the existing notification-area icon, single instance and launch at logon carried over;
+  - **Windows notifications**: backup done or failed, game detected;
+  - **automatic update** (decision 8 of the plan): `tauri-plugin-updater`, each update verified with a free key pair generated by the project (no paid certificate; the private key stays outside the repository, given to `release.yml` by a GitHub secret); `release.yml` publishes the installer and the update manifest (`latest.json`) in the GitHub release, and the application offers the update at start-up or from the notification area;
+  - **front end**: a single change, the transport of `api.ts`. The whole front end goes through `frontend/src/api.ts` (a single `fetch` client); a transport interface can be isolated there right now, in TDD, with `httpTransport` (`fetch`, current) and later `tauriTransport` (`invoke`). The views do not change;
+  - **security**: strict CSP, capabilities limited to the application's commands, no remote resource.
+
+  Two integration options:
+
+  | Option | Principle | Advantages | Drawbacks |
+  |---|---|---|---|
+  | A. Embedded local HTTP | the Tauri application launches `d2r-http` on `127.0.0.1` (free port), and the window loads the front end from this server | no change to the front end; the API remains available for a browser or scripts | a port open on the machine; two paths (window and browser) to keep consistent |
+  | B. Tauri commands (`invoke`) | each route becomes a Tauri command that calls the same `d2r-app` use case | no network port, Tauri security (capabilities); faster | `tauriTransport` transport to write on the front-end side; the REST API disappears, unless option A is kept too |
+
+  Recommendation: **A first**, which is immediate and changes nothing in the front end; **B** if the port is to be removed. The hexagonal architecture (§ 2 of the plan: no logic in the inbound adapters, API DTOs in `d2r-app`) allows both without touching the business logic.

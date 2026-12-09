@@ -4,26 +4,29 @@
 
 The detail of what the application does, from the user's point of view, is in the [functional specification](../functional/functional-specification.md).
 
-> Local save manager for **Diablo II: Resurrected**. A Java backend reads the game files, `.d2s` (characters) and `.d2i` (shared stashes), describes each item as the game does, in English or French, and indexes it for search. It also puts characters away in archive folders, invisible to the game. A Vue web application shows the characters, their items and their layout, the shared stashes, and lets you search for items.
+> Local save manager for **Diablo II: Resurrected**, on Windows. A Rust backend reads the game files, `.d2s` (characters) and `.d2i` (shared stashes), describes each item as the game does, in English or French, and indexes it for search. It also puts characters away in archive folders, invisible to the game, and backs up the saves. A Vue web application, served by the backend, shows the characters, their items and their layout, the shared stashes, and lets you search for items.
 
 | Element | Value |
 |---|---|
-| Backend | Java 27, Spring Boot 4.1 (Web MVC, Jackson 3, Data JPA), H2 2.4 file; Maven + `mvnw` wrapper |
+| Backend | Rust (stable toolchain pinned in `rust/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden), Cargo workspace `rust/`, hexagonal architecture (see [architecture.md](architecture.md)); HTTP with axum and tokio; Windows only (target `x86_64-pc-windows-msvc`) |
 | Front | Vue 3.5 (Composition API, `<script setup>`), TypeScript, Vite 8; a single runtime dependency: `vue` |
-| Listening | backend on `127.0.0.1:8080` only; front on `:5173`, with `/api` and `/h2-console` relayed by the Vite proxy |
-| Game data | D2R `.txt` tables and `.json` strings in `backend/src/main/resources/gamedata/` |
+| Listening | backend on `127.0.0.1:8080` only, serving the API and, when configured, the compiled front end; in development, the Vite server on `:5173` relays `/api` to the backend |
+| Storage | no database: settings in `settings.json`, scan and backup histories in `history/*.json`, logs in `logs/` of the data folder (see [storage.md](storage.md)); parsed saves cached in memory only |
+| Game data | D2R `.txt` tables and `.json` strings in `rust/crates/d2r-save/donnees/` and `rust/crates/d2r-core/donnees/`, embedded in the executable |
 | Formats read | `.d2s` v97 to v105 (D2R 1.0 to Reign of the Warlock), `.d2i` (shared stash, normal tabs and the modern materials tab) |
-| Language of the code | identifiers in English; comments in French in `backend/` and `frontend/`, in English elsewhere (the Rust in `rust/` is entirely in English); documentation in English, interface in English and French (en / fr) |
+| Language of the code | English in `rust/` (identifiers, comments, rustdoc, log messages); the front end (`frontend/`) keeps French comments for now; documentation in English, interface in English and French (en / fr) |
 | Application languages | two independent settings: `language` (interface, `fr` by default) and `itemLanguage` (item text, `en` by default) |
-| Launch | `./start.sh` (Linux/WSL) or `start.cmd` (Windows) |
+| Executables | `d2r-server.exe` (console) and `d2r-save-manager.exe` (no console, launch at logon); see [windows-installer.md](../installation/windows-installer.md) |
 
 Flow:
 
 ```
-Browser ──/api──▶ Vite proxy ──▶ ApiController ──▶ SaveLibrary (in-memory snapshot)
-                                                   ├─▶ ArchiveService (file moves)
-                                                   └─▶ AppSettings (settings.json)
-ScanScheduler ─▶ SaveLibrary.scan ─▶ D2sParser / D2iParser ─▶ ItemParser ─▶ ItemDescriber ─▶ index
-                                   └─▶ ScanStore ─▶ JDBC database (history + last scan)
-BackupScheduler ─▶ BackupService ─▶ <backup folder>/YYYYMMDD (new or modified files) ─▶ backup_run
+Browser ──/api──▶ d2r-server (axum) ──▶ d2r-http router ──▶ Application facade (d2r-server services)
+                                                              ├─▶ SaveLibrary: in-memory snapshot, search (d2r-app)
+                                                              ├─▶ ArchiveService: file moves (d2r-app → FsSaveStore)
+                                                              └─▶ AppSettings: settings.json (d2r-app → JsonSettingsStore)
+timers ─▶ ScanScheduler ─▶ SaveLibrary.refresh ─▶ d2r-save (read_d2s / read_d2i) ─▶ d2r-core (describe) ─▶ snapshot + index
+                                               └─▶ ScanHistory ─▶ history/scans.json
+timers ─▶ BackupScheduler ─▶ BackupService ─▶ <backup folder>/YYYYMMDD (new or modified files) ─▶ GitSync ─▶ history/backups.json
+notification-area icon ─▶ the same services (open, back up, rescan, status, quit)
 ```
