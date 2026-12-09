@@ -19,10 +19,12 @@ use tokio::task::JoinSet;
 use tracing::Dispatch;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
+use crate::browser::Browser;
 use crate::config::Config;
 use crate::logging::{self, LogClock, LogFile};
 use crate::server::{Server, app};
 use crate::services::{Probe, Services};
+use crate::single_instance::{self, interface_url};
 use crate::timer::{Job, repeat, run_start, startup_backup_failed, startup_scan_failed};
 
 /// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.
@@ -34,15 +36,18 @@ const LONGEST_SLEEP: Duration = Duration::from_secs(1);
 /// configuration is read), until the future
 /// given by `shutdown` for the address listened on completes. Failure if the configuration
 /// is invalid or if the address cannot be listened on, like Spring refusing to start.
+/// A backend already running on the same data folder is not started again: its interface
+/// is given to `browser` instead.
 pub fn run<F: Future + Send + 'static>(
     args: &[String],
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
     install_logs: fn(Dispatch),
+    browser: &dyn Browser,
     shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
 ) -> ExitCode {
     let shutdown: Shutdown = Box::new(move |listening| Box::pin(discard(shutdown(listening))));
-    start(args, env, probe, install_logs, shutdown)
+    start(args, env, probe, install_logs, browser, shutdown)
 }
 
 /// The shutdown of the server, given the address listened on.
@@ -55,6 +60,7 @@ fn start(
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
     install_logs: fn(Dispatch),
+    browser: &dyn Browser,
     shutdown: Shutdown,
 ) -> ExitCode {
     let home = std::env::home_dir().unwrap_or_default();
@@ -73,6 +79,21 @@ fn start(
         max_bytes: u64::from(config.log_max_size_mb) << 20,
     };
     install_logs(logging::dispatch(Some(file), console(), clock()));
+    // held until the end, after the work in progress
+    let _instance = match single_instance::lock(&data_dir) {
+        Ok(Some(instance)) => instance,
+        Ok(None) => {
+            let url = interface_url(&config.address, config.port);
+            tracing::info!("Already running on this data folder: opening {url}");
+            browser.open(&url);
+            return ExitCode::SUCCESS;
+        }
+        Err(error) => {
+            let folder = data_dir.display();
+            tracing::error!("Cannot lock the data folder {folder}: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
     let services = Arc::new(Services::new(&config, probe));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -152,6 +173,7 @@ mod tests {
     use std::net::SocketAddr;
     use std::path::PathBuf;
     use std::process::ExitCode;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex};
     use std::thread;
     use std::time::Duration;
@@ -160,6 +182,7 @@ mod tests {
     use tracing::Dispatch;
 
     use super::{run, until_ctrl_c};
+    use crate::browser::Browser;
     use crate::config::Config;
     use crate::http_client::{Response, request};
     use crate::temp_dir::TempDir;
@@ -201,12 +224,38 @@ mod tests {
         tracing::dispatcher::with_default(&logs, || tracing::info!("Probe"));
     }
 
+    /// The addresses given to the browser.
+    type Opened = Arc<Mutex<Vec<String>>>;
+
+    /// A browser that only notes the addresses it is given.
+    struct Recording(Opened);
+
+    impl Browser for Recording {
+        fn open(&self, url: &str) {
+            self.0.lock().unwrap().push(url.to_owned());
+        }
+    }
+
     /// Runs the backend with `variables` until `shutdown` completes, on a thread with the
     /// stack of the main thread of Windows. The port they give must be `port` (none if they
     /// are invalid), checked before: a test never listens on a port it did not choose.
+    /// The browser never opens: the addresses it is given are checked to be none.
     fn run_with<F: Future + Send + 'static>(
         variables: HashMap<String, String>,
         port: Option<u16>,
+        shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
+    ) -> ExitCode {
+        let opened = Opened::default();
+        let code = run_opening(variables, port, Arc::clone(&opened), shutdown);
+        assert_eq!(*opened.lock().unwrap(), Vec::<String>::new());
+        code
+    }
+
+    /// [`run_with`], the addresses given to the browser added to `opened`.
+    fn run_opening<F: Future + Send + 'static>(
+        variables: HashMap<String, String>,
+        port: Option<u16>,
+        opened: Opened,
         shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
     ) -> ExitCode {
         let read = Config::read(&[], &|name| variables.get(name).cloned(), PathBuf::new());
@@ -219,6 +268,7 @@ mod tests {
                     &|name| variables.get(name).cloned(),
                     Arc::new(NoGame),
                     log_probe,
+                    &Recording(opened),
                     shutdown,
                 )
             })
@@ -270,6 +320,74 @@ mod tests {
             future::ready,
         );
         assert_eq!(code, ExitCode::FAILURE);
+    }
+
+    /// A shutdown at once, noting in `listened` that the backend listened.
+    fn noting(
+        listened: &Arc<AtomicBool>,
+    ) -> impl FnOnce(SocketAddr) -> future::Ready<()> + Send + use<> {
+        let listened = Arc::clone(listened);
+        move |_| {
+            listened.store(true, Ordering::SeqCst);
+            future::ready(())
+        }
+    }
+
+    #[test]
+    fn a_second_backend_on_the_same_data_opens_the_interface_of_the_first_and_ends() {
+        let dir = TempDir::new();
+        // a port free when chosen, that the second backend would listen on
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let second = variables(&dir, &port.to_string());
+        let opened = Opened::default();
+        let listened = Arc::new(AtomicBool::new(false));
+        let (kept_opened, shutdown) = (Arc::clone(&opened), noting(&listened));
+        let answer = Arc::new(Mutex::new(None));
+        let kept = Arc::clone(&answer);
+
+        let first = run_with(variables(&dir, "0"), Some(0), move |_| async move {
+            let code = tokio::task::spawn_blocking(move || {
+                run_opening(second, Some(port), kept_opened, shutdown)
+            })
+            .await
+            .unwrap();
+            *kept.lock().unwrap() = Some(code);
+        });
+
+        assert_eq!(first, ExitCode::SUCCESS);
+        assert_eq!(answer.lock().unwrap().take(), Some(ExitCode::SUCCESS));
+        assert!(
+            !listened.load(Ordering::SeqCst),
+            "the second backend listened"
+        );
+        assert_eq!(
+            *opened.lock().unwrap(),
+            [format!("http://127.0.0.1:{port}/")]
+        );
+        // the first one ended: the data folder is free again
+        let code = run_with(variables(&dir, "0"), Some(0), noting(&listened));
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert!(
+            listened.load(Ordering::SeqCst),
+            "the third backend did not listen"
+        );
+    }
+
+    #[test]
+    fn a_data_folder_that_cannot_be_locked_refuses_to_start() {
+        let dir = TempDir::new();
+        // a folder where the lock file would be
+        fs::create_dir_all(dir.path().join("data/d2r-save-manager.lock")).unwrap();
+        let listened = Arc::new(AtomicBool::new(false));
+
+        let code = run_with(variables(&dir, "0"), Some(0), noting(&listened));
+
+        assert_eq!(code, ExitCode::FAILURE);
+        assert!(!listened.load(Ordering::SeqCst), "the backend listened");
     }
 
     #[tokio::test]

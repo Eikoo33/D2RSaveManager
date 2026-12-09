@@ -37,6 +37,8 @@ The Rust backend (`d2r-server.exe`, migration) reads the same properties: each o
 
 Logs of the Rust backend: written to the console and to `logs/d2r-save-manager.log` in the data folder (the folder of `settings.json`), at the INFO level, with the local time (`2026-12-09T22:01:35.823+01:00`) and messages in English. The file rolls by size, like the WinSW log of the Java service: beyond `d2r.log.max-size-mb` (variable `D2R_LOG_MAX_SIZE_MB`, an integer in MiB, at least 1, default 10; not in the Java) it becomes `d2r-save-manager.1.log`, the older ones shift up to `.5.log` and the oldest is lost. If the file cannot be opened, the logs stay on the console, with a warning. The level cannot be set.
 
+Only one Rust backend runs per data folder: it holds an exclusive lock on `d2r-save-manager.lock` of that folder (the file stays after the stop and can be deleted). A second launch on the same folder opens the interface of the running one in the default browser (`http://<server.address>:<server.port>/` of its own configuration, `127.0.0.1` / `::1` for a generic address) and ends.
+
 Settings editable in the interface, stored in `~/.d2r-save-manager/settings.json`:
 - ⚙ Settings: `savesDir`, `language`, `itemLanguage`, `muleRegex`;
 - **Scans** tab: `scanIntervalMinutes`, `liveScanSeconds`;

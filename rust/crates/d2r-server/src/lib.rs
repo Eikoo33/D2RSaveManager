@@ -1,6 +1,7 @@
 //! Assembly of the backend: configuration, adapters wired by constructor injection, timers
 //! of the schedulers and HTTP server.
 
+pub mod browser;
 pub mod config;
 #[cfg(test)]
 mod http_client;
@@ -8,6 +9,7 @@ pub mod logging;
 pub mod server;
 pub mod services;
 pub mod shared;
+pub mod single_instance;
 pub mod startup;
 #[cfg(test)]
 mod temp_dir;
