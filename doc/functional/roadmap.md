@@ -34,6 +34,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 ## Interface
 
 - [ ] **Ergonomics review of the Vue front end**, before the possible step 9 of the migration (Tauri thick client): journeys, readability, consistency of the views, with the `frontend-design` skill (user's idea, 2026-12-08). The findings become ideas to validate one by one before any development.
+- [ ] **Horadric Cube in the character layout**: show the content of the cube (3 × 4 grid, each item at its real size and place) in the in-game layout of a character's sheet, next to the inventory and the personal stash (user's idea, 2026-12-09). The cube items are already read and listed (`location: 'cube'`, `x/y` in the 3 × 4 grid); only the layout is missing.
 - [ ] Sheet of a played character: the item list drops to ~0 px high in a 900 px window; give it a minimum height.
 - [ ] Header: the "D2R Save Manager" title wraps onto two lines when the window is narrow (~1000 px).
 - [ ] Icon: simplified variant for 16 / 32 px (browser tab); `.ico` for the Windows setup and the service.
