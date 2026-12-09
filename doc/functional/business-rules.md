@@ -9,7 +9,7 @@ Rules the code must always respect: lossless archiving, hidden potions, mules, l
   - the `.fltr` files stay in place (`RG-ARC-01`) ;
   - no overwriting: a name conflict blocks the whole operation (`RG-ARC-02`) ;
   - all checks take place before the first move, with rollback on error (`RG-ARC-03`) ;
-  - the move is refused if D2R.exe is running (`GameProcess`, via tasklist), unless `force` is used (`RG-ARC-04`).
+  - the move is refused if D2R.exe is running (`GameProcess`: `tasklist` in Java; the Windows process list through `sysinfo` in the Rust backend), unless `force` is used (`RG-ARC-04`).
 - **Archive folders**: direct subfolders of the saves folder, with Windows-compatible names; only an empty folder can be deleted (`EF-ARC-01`, `RG-ARC-05`).
 - **Potions**: category `poti` (`HIDDEN_CATEGORIES`). They are never listed, searched or counted. Their occupied cells are exposed in `hiddenCells` so that the free-space calculation stays correct (`RG-OBJ-01`, `RG-MULE-01`).
 - **Mules**: a character whose name matches `muleRegex` (case-insensitive, `^(Mule|Toto)` by default; empty = no mules) (`EF-MULE-01`).

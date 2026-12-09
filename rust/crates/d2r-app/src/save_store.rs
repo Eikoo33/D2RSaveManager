@@ -1,5 +1,6 @@
-//! Port to the save files (folder listing, kind, date and size of an entry, content of a
-//! file); the file system adapter lives in `d2r-infra`.
+//! Ports to the save files: reading (folder listing, kind, date and size of an entry, content
+//! of a file) and writing (move of an entry, creation and deletion of a folder); the file
+//! system adapter lives in `d2r-infra`.
 
 use std::path::{Path, PathBuf};
 
@@ -20,6 +21,14 @@ pub enum SaveStoreError {
         /// Reason given by the system.
         reason: String,
     },
+    /// An entry could not be moved, or a folder created or deleted (target already there,
+    /// folder not empty, access denied…).
+    Unwritable {
+        /// Entry that was to be moved, created or deleted.
+        path: PathBuf,
+        /// Reason given by the system.
+        reason: String,
+    },
 }
 
 impl SaveStoreError {
@@ -27,7 +36,8 @@ impl SaveStoreError {
     pub fn reason(&self) -> &str {
         match self {
             SaveStoreError::Unlistable { reason, .. }
-            | SaveStoreError::Unreadable { reason, .. } => reason,
+            | SaveStoreError::Unreadable { reason, .. }
+            | SaveStoreError::Unwritable { reason, .. } => reason,
         }
     }
 }
@@ -59,6 +69,18 @@ pub trait SaveStore {
     fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError>;
 }
 
+/// Write access to the save files, never overwriting anything.
+pub trait SaveWriter: SaveStore {
+    /// Moves the file or folder `from` to `to`; refused if `to` already exists.
+    fn move_entry(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError>;
+
+    /// Creates the folder `folder`, whose parent exists; refused if `folder` already exists.
+    fn create_folder(&self, folder: &Path) -> Result<(), SaveStoreError>;
+
+    /// Deletes the folder `folder`; refused if it is not empty.
+    fn delete_folder(&self, folder: &Path) -> Result<(), SaveStoreError>;
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
@@ -75,9 +97,17 @@ mod tests {
             file: PathBuf::from("saves/Azula.d2s"),
             reason: "locked".to_owned(),
         };
+        let unwritable = SaveStoreError::Unwritable {
+            path: PathBuf::from("saves/Mules"),
+            reason: "not empty".to_owned(),
+        };
         assert_eq!(
-            (unlistable.reason(), unreadable.reason()),
-            ("absent", "locked")
+            (
+                unlistable.reason(),
+                unreadable.reason(),
+                unwritable.reason()
+            ),
+            ("absent", "locked", "not empty")
         );
     }
 }

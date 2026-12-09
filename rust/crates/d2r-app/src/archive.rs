@@ -1,0 +1,1081 @@
+//! Archiving of the characters (port of the Java `ArchiveService`): all the files of a
+//! character move together between the root of the saves (seen by the game) and the archive
+//! folders (ignored by the game), and the archive folders are created, renamed and deleted.
+//! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
+
+use std::path::{Path, PathBuf};
+
+use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
+
+use crate::clock::Clock;
+use crate::game_process::GameProbe;
+use crate::library::SaveLibrary;
+use crate::models::MoveResult;
+use crate::save_files::{character_files, equals_ignore_case, file_name, resolve_folder};
+use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
+
+/// A character to move: its folder (none or blank for the active characters) and its name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CharacterRef {
+    /// Archive folder, none or blank for the active characters.
+    pub folder: Option<String>,
+    /// Name of the character (base name of its files).
+    pub name: String,
+}
+
+/// Why an archiving operation was refused or failed. Each variant carries what the inbound
+/// adapters need to write the message in their own language.
+#[derive(Debug, PartialEq)]
+pub enum ArchiveError {
+    /// The game is running, and the operation was not forced.
+    GameRunning,
+    /// The folder of the saves is not a folder.
+    SavesDirNotFound {
+        /// Folder of the saves.
+        dir: PathBuf,
+    },
+    /// A folder name is invalid.
+    FolderName(FolderNameError),
+    /// The archive folder does not exist.
+    FolderNotFound {
+        /// Name of the folder, as given.
+        name: String,
+    },
+    /// The target folder of a move could not be created.
+    CannotCreateFolder(SaveStoreError),
+    /// The character is already in the target folder.
+    SameFolder {
+        /// Name of the character.
+        name: String,
+    },
+    /// The folder holds no save (`.d2s`) of the character.
+    CharacterNotFound {
+        /// Name of the character.
+        name: String,
+    },
+    /// The target folder already holds a file of the character.
+    FileExists {
+        /// Name of the file.
+        file: String,
+        /// Name of the character.
+        name: String,
+    },
+    /// An active character has the same name.
+    ActiveHomonym {
+        /// Name of the character.
+        name: String,
+    },
+    /// A move failed: the files already moved were put back.
+    MoveInterrupted(SaveStoreError),
+    /// The new archive folder already exists.
+    FolderExists {
+        /// Name of the folder, as given.
+        name: String,
+    },
+    /// Only an empty folder can be deleted.
+    FolderNotEmpty {
+        /// Name of the folder, as given.
+        name: String,
+    },
+    /// The store could not list, create, move or delete an entry.
+    Store(SaveStoreError),
+}
+
+/// What must forget its snapshot once the saves changed on the disk.
+pub trait Invalidate {
+    /// Forgets the snapshot: the next access scans again.
+    fn invalidate(&self);
+}
+
+impl<T: Invalidate + ?Sized> Invalidate for &T {
+    fn invalidate(&self) {
+        (**self).invalidate();
+    }
+}
+
+impl<S: SaveStore, C: Clock> Invalidate for SaveLibrary<S, C> {
+    fn invalidate(&self) {
+        SaveLibrary::invalidate(self);
+    }
+}
+
+/// Archiving through the store `store`, refused while the game seen by `game` runs, and
+/// invalidating `library` once the disk changed. Its operations take `&mut self`: one at a
+/// time, like the `synchronized` methods of the Java.
+pub struct ArchiveService<S, G, L> {
+    store: S,
+    game: G,
+    library: L,
+}
+
+impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
+    /// The archiving of the saves of `store`.
+    pub fn new(store: S, game: G, library: L) -> Self {
+        ArchiveService {
+            store,
+            game,
+            library,
+        }
+    }
+
+    /// Moves the files of `characters` to the folder `target` (blank for the active
+    /// characters) of the saves folder `saves_dir`, creating it if `create_target`. Refused
+    /// while the game runs unless `force`. Every character is checked before the first move.
+    pub fn move_characters(
+        &mut self,
+        saves_dir: &Path,
+        characters: &[CharacterRef],
+        target: &str,
+        create_target: bool,
+        force: bool,
+    ) -> Result<Vec<MoveResult>, ArchiveError> {
+        self.ensure_game_stopped(force)?;
+        let root = self.root(saves_dir)?;
+        let target_dir = resolve_folder(root, Some(target)).map_err(ArchiveError::FolderName)?;
+        if !self.store.is_directory(&target_dir) {
+            if !create_target {
+                return Err(ArchiveError::FolderNotFound {
+                    name: target.to_owned(),
+                });
+            }
+            self.store
+                .create_folder(&target_dir)
+                .map_err(ArchiveError::CannotCreateFolder)?;
+        }
+        // checks of every character, before any move
+        let plans = characters
+            .iter()
+            .map(|character| self.plan(root, character, &target_dir))
+            .collect::<Result<Vec<_>, _>>()?;
+        let moved = characters
+            .iter()
+            .zip(plans)
+            .map(|(character, files)| self.move_character(character, files, &target_dir, target))
+            .collect();
+        self.library.invalidate();
+        moved
+    }
+
+    /// Creates the archive folder `name` in the saves folder `saves_dir`.
+    pub fn create_folder(
+        &mut self,
+        saves_dir: &Path,
+        name: Option<&str>,
+    ) -> Result<(), ArchiveError> {
+        let dir = self.archive_folder(saves_dir, name)?;
+        if exists(&self.store, &dir) {
+            return Err(ArchiveError::FolderExists {
+                name: name.unwrap_or_default().to_owned(),
+            });
+        }
+        let created = self.store.create_folder(&dir).map_err(ArchiveError::Store);
+        self.library.invalidate();
+        created
+    }
+
+    /// Renames the archive folder `name` to `new_name`; refused while the game runs unless
+    /// `force`. A change of case only is allowed: it goes through a temporary hidden name,
+    /// as a Windows disk sees the new name as the folder itself.
+    pub fn rename_folder(
+        &mut self,
+        saves_dir: &Path,
+        name: &str,
+        new_name: Option<&str>,
+        force: bool,
+    ) -> Result<(), ArchiveError> {
+        self.ensure_game_stopped(force)?;
+        let root = self.root(saves_dir)?;
+        let old = validate_folder_name(Some(name)).map_err(ArchiveError::FolderName)?;
+        let new = validate_folder_name(new_name).map_err(ArchiveError::FolderName)?;
+        let (dir, target) = (root.join(&old), root.join(&new));
+        if !self.store.is_directory(&dir) {
+            return Err(ArchiveError::FolderNotFound {
+                name: name.to_owned(),
+            });
+        }
+        let case_only = old.to_lowercase() == new.to_lowercase();
+        if exists(&self.store, &target) && !case_only {
+            return Err(ArchiveError::FolderExists {
+                name: new_name.unwrap_or_default().to_owned(),
+            });
+        }
+        let renamed = if case_only {
+            let temporary = root.join(format!(".rename-{new}"));
+            self.store
+                .move_entry(&dir, &temporary)
+                .and_then(|()| self.store.move_entry(&temporary, &target))
+        } else {
+            self.store.move_entry(&dir, &target)
+        };
+        self.library.invalidate();
+        renamed.map_err(ArchiveError::Store)
+    }
+
+    /// Deletes the archive folder `name`, which must be empty.
+    pub fn delete_folder(&mut self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
+        let dir = self.archive_folder(saves_dir, Some(name))?;
+        if !self.store.is_directory(&dir) {
+            return Err(ArchiveError::FolderNotFound {
+                name: name.to_owned(),
+            });
+        }
+        if !self
+            .store
+            .list(&dir)
+            .map_err(ArchiveError::Store)?
+            .is_empty()
+        {
+            return Err(ArchiveError::FolderNotEmpty {
+                name: name.to_owned(),
+            });
+        }
+        let deleted = self.store.delete_folder(&dir).map_err(ArchiveError::Store);
+        self.library.invalidate();
+        deleted
+    }
+
+    /// The archive folder `name` of the saves folder `saves_dir`, its name validated.
+    fn archive_folder(
+        &self,
+        saves_dir: &Path,
+        name: Option<&str>,
+    ) -> Result<PathBuf, ArchiveError> {
+        let root = self.root(saves_dir)?;
+        let name = validate_folder_name(name).map_err(ArchiveError::FolderName)?;
+        Ok(root.join(name))
+    }
+
+    /// Refused while the game runs, unless `force`.
+    fn ensure_game_stopped(&self, force: bool) -> Result<(), ArchiveError> {
+        if !force && self.game.is_running() {
+            return Err(ArchiveError::GameRunning);
+        }
+        Ok(())
+    }
+
+    /// The folder of the saves, which must be a folder.
+    fn root<'a>(&self, saves_dir: &'a Path) -> Result<&'a Path, ArchiveError> {
+        if !self.store.is_directory(saves_dir) {
+            return Err(ArchiveError::SavesDirNotFound {
+                dir: saves_dir.to_path_buf(),
+            });
+        }
+        Ok(saves_dir)
+    }
+
+    /// The files of `character` to move into `target_dir`, once checked: another folder, a
+    /// save among them, none already in the target, no active homonym.
+    fn plan(
+        &self,
+        root: &Path,
+        character: &CharacterRef,
+        target_dir: &Path,
+    ) -> Result<Vec<PathBuf>, ArchiveError> {
+        let name = &character.name;
+        let source_dir =
+            resolve_folder(root, character.folder.as_deref()).map_err(ArchiveError::FolderName)?;
+        // folder names ignore case on Windows
+        if equals_ignore_case(&source_dir.to_string_lossy(), &target_dir.to_string_lossy()) {
+            return Err(ArchiveError::SameFolder { name: name.clone() });
+        }
+        let files = character_files(&self.store, &source_dir, name).map_err(ArchiveError::Store)?;
+        if !files.iter().any(|file| is_save(&file_name(file))) {
+            return Err(ArchiveError::CharacterNotFound { name: name.clone() });
+        }
+        if let Some(file) = files
+            .iter()
+            .map(|file| file_name(file))
+            .find(|file| exists(&self.store, &target_dir.join(file)))
+        {
+            return Err(ArchiveError::FileExists {
+                file,
+                name: name.clone(),
+            });
+        }
+        if target_dir == root {
+            self.check_no_active_homonym(root, name)?;
+        }
+        Ok(files)
+    }
+
+    /// Refused if a save of the active characters is named `name`, regardless of case.
+    fn check_no_active_homonym(&self, root: &Path, name: &str) -> Result<(), ArchiveError> {
+        let homonym = self
+            .store
+            .list(root)
+            .map_err(ArchiveError::Store)?
+            .iter()
+            .any(|path| {
+                let file = file_name(path);
+                equals_ignore_case(base_name(&file), name) && is_save(&file)
+            });
+        if homonym {
+            return Err(ArchiveError::ActiveHomonym {
+                name: name.to_owned(),
+            });
+        }
+        Ok(())
+    }
+
+    /// Moves the files `files` of `character` into `target_dir`, the folder `target`; if a
+    /// move fails, the files already moved are put back, the last one first.
+    fn move_character(
+        &self,
+        character: &CharacterRef,
+        files: Vec<PathBuf>,
+        target_dir: &Path,
+        target: &str,
+    ) -> Result<MoveResult, ArchiveError> {
+        let mut done: Vec<(&Path, PathBuf)> = Vec::new();
+        for file in &files {
+            let destination = target_dir.join(file_name(file));
+            if let Err(error) = self.store.move_entry(file, &destination) {
+                for (file, destination) in done.iter().rev() {
+                    if let Err(rollback) = self.store.move_entry(destination, file) {
+                        tracing::error!(
+                            "Cannot put back {}: {}",
+                            destination.display(),
+                            rollback.reason()
+                        );
+                    }
+                }
+                return Err(ArchiveError::MoveInterrupted(error));
+            }
+            done.push((file, destination));
+        }
+        let from = character.folder.clone().unwrap_or_default();
+        tracing::info!("{}: {} -> {}", character.name, label(&from), label(target));
+        Ok(MoveResult {
+            name: character.name.clone(),
+            from,
+            to: target.to_owned(),
+            files: files.iter().map(|file| file_name(file)).collect(),
+        })
+    }
+}
+
+/// Whether the file is a save of a character (`.d2s`, regardless of case).
+fn is_save(file_name: &str) -> bool {
+    equals_ignore_case(extension(file_name), "d2s")
+}
+
+/// Whether `path` exists, as a file or a folder.
+fn exists(store: &dyn SaveStore, path: &Path) -> bool {
+    store.is_regular_file(path) || store.is_directory(path)
+}
+
+/// Name of a folder in the logs: `(active)` for the active characters.
+fn label(folder: &str) -> &str {
+    if folder.is_empty() {
+        "(active)"
+    } else {
+        folder
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+    use d2r_core::save_files::FolderNameError;
+
+    use super::{ArchiveError, ArchiveService, CharacterRef, Invalidate};
+    use crate::fake_clock::FakeClock;
+    use crate::fake_disk::FakeDisk;
+    use crate::game_process::GameProbe;
+    use crate::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::models::MoveResult;
+    use crate::save_store::SaveStoreError;
+    use crate::scan::Languages;
+
+    /// Folder of the saves.
+    const SAVES: &str = "saves";
+
+    /// Game whose state is set by the test.
+    #[derive(Default)]
+    struct FakeGame(AtomicBool);
+
+    impl GameProbe for &FakeGame {
+        fn is_running(&self) -> bool {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    /// Library that counts its invalidations.
+    #[derive(Default)]
+    struct FakeLibrary(AtomicUsize);
+
+    impl Invalidate for FakeLibrary {
+        fn invalidate(&self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    /// A disk, the game and the library of a test.
+    struct Fixture {
+        disk: FakeDisk,
+        game: FakeGame,
+        library: FakeLibrary,
+    }
+
+    impl Fixture {
+        /// The disk `disk`, the game stopped.
+        fn new(disk: FakeDisk) -> Self {
+            Fixture {
+                disk,
+                game: FakeGame::default(),
+                library: FakeLibrary::default(),
+            }
+        }
+
+        fn archives(&self) -> ArchiveService<FakeDisk, &FakeGame, &FakeLibrary> {
+            ArchiveService::new(self.disk.clone(), &self.game, &self.library)
+        }
+
+        fn invalidations(&self) -> usize {
+            self.library.0.load(Ordering::SeqCst)
+        }
+
+        /// Moves `characters` (folder, name) to `target`.
+        fn move_characters(
+            &self,
+            characters: &[(Option<&str>, &str)],
+            target: &str,
+            create_target: bool,
+            force: bool,
+        ) -> Result<Vec<MoveResult>, ArchiveError> {
+            let characters: Vec<CharacterRef> = characters
+                .iter()
+                .map(|(folder, name)| CharacterRef {
+                    folder: folder.map(str::to_owned),
+                    name: (*name).to_owned(),
+                })
+                .collect();
+            self.archives().move_characters(
+                Path::new(SAVES),
+                &characters,
+                target,
+                create_target,
+                force,
+            )
+        }
+    }
+
+    /// The folder `folder` and the files of the character `name` in it, each holding the
+    /// name and its extension.
+    fn character(disk: FakeDisk, folder: &str, name: &str) -> FakeDisk {
+        ["d2s", "key", "ctl", "map", "ma0", "ma1"].iter().fold(
+            disk.with_folder(folder),
+            |disk, extension| {
+                disk.with_file(
+                    &format!("{folder}/{name}.{extension}"),
+                    &format!("{name}{extension}"),
+                )
+            },
+        )
+    }
+
+    /// The saves folder, empty.
+    fn saves() -> FakeDisk {
+        FakeDisk::default().with_folder(SAVES)
+    }
+
+    fn strings(texts: &[&str]) -> Vec<String> {
+        texts.iter().map(|text| (*text).to_owned()).collect()
+    }
+
+    /// Files of a character, in the order of the paths.
+    const FILES: [&str; 6] = [
+        "Azula.ctl",
+        "Azula.d2s",
+        "Azula.key",
+        "Azula.ma0",
+        "Azula.ma1",
+        "Azula.map",
+    ];
+
+    #[test]
+    fn all_the_files_of_a_character_move_into_a_new_folder() {
+        let disk = character(character(saves(), SAVES, "Azula"), SAVES, "Azulax")
+            .with_file("saves/default.fltr", "filter");
+        let fixture = Fixture::new(disk);
+        let moved = fixture.move_characters(&[(Some(""), "Azula")], "Mules", true, false);
+        assert_eq!(
+            moved,
+            Ok(vec![MoveResult {
+                name: "Azula".to_owned(),
+                from: String::new(),
+                to: "Mules".to_owned(),
+                files: strings(&FILES),
+            }])
+        );
+        assert_eq!(fixture.disk.names("saves/Mules"), FILES);
+        assert_eq!(fixture.disk.content("saves/Mules/Azula.d2s"), "Azulad2s");
+        // the other character and the shared filter stay
+        assert_eq!(
+            fixture.disk.names(SAVES),
+            [
+                "Azulax.ctl",
+                "Azulax.d2s",
+                "Azulax.key",
+                "Azulax.ma0",
+                "Azulax.ma1",
+                "Azulax.map",
+                "Mules",
+                "default.fltr"
+            ]
+        );
+        assert_eq!(fixture.invalidations(), 1);
+    }
+
+    #[test]
+    fn a_character_moves_back_to_the_active_characters() {
+        // other active characters, or a file of Ella that is not a save, are not homonyms
+        let disk = character(saves(), "saves/Mules", "Ella")
+            .with_file("saves/Azula.d2s", "other")
+            .with_file("saves/Ella.txt", "note");
+        let fixture = Fixture::new(disk);
+        let moved = fixture
+            .move_characters(&[(Some("Mules"), "Ella")], "", false, false)
+            .expect("moved");
+        assert_eq!(
+            (moved[0].from.as_str(), moved[0].to.as_str()),
+            ("Mules", "")
+        );
+        assert_eq!(fixture.disk.content("saves/Ella.d2s"), "Ellad2s");
+        assert_eq!(fixture.disk.names("saves/Mules"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn no_folder_is_the_active_characters_and_the_moves_are_logged() {
+        let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
+        let (results, logged) = crate::log_capture::captured(|| {
+            [
+                fixture.move_characters(&[(None, "Azula")], "Mules", true, false),
+                fixture.move_characters(&[(Some("Mules"), "Azula")], "", false, false),
+            ]
+        });
+        let [out, back] = results.map(|moved| moved.expect("moved").remove(0));
+        assert_eq!((out.from.as_str(), back.to.as_str()), ("", ""));
+        assert_eq!(fixture.disk.content("saves/Azula.d2s"), "Azulad2s");
+        assert_eq!(
+            logged,
+            [
+                (tracing::Level::INFO, "Azula: (active) -> Mules".to_owned()),
+                (tracing::Level::INFO, "Azula: Mules -> (active)".to_owned())
+            ]
+        );
+    }
+
+    /// The move of Azula from the active characters to `Mules`, which may be created.
+    fn move_azula(fixture: &Fixture) -> Result<Vec<MoveResult>, ArchiveError> {
+        fixture.move_characters(&[(Some(""), "Azula")], "Mules", true, false)
+    }
+
+    #[test]
+    fn a_missing_saves_folder_is_refused() {
+        let fixture = Fixture::new(FakeDisk::default());
+        assert_eq!(
+            move_azula(&fixture),
+            Err(ArchiveError::SavesDirNotFound {
+                dir: PathBuf::from(SAVES)
+            })
+        );
+        assert_eq!(fixture.disk.names(""), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_target_that_cannot_be_created_is_reported_and_nothing_moves() {
+        // a file already has the name of the target folder
+        let fixture =
+            Fixture::new(character(saves(), SAVES, "Azula").with_file("saves/Mules", "file"));
+        assert_eq!(
+            move_azula(&fixture),
+            Err(ArchiveError::CannotCreateFolder(
+                SaveStoreError::Unwritable {
+                    path: PathBuf::from("saves/Mules"),
+                    reason: "refused".to_owned()
+                }
+            ))
+        );
+        assert_eq!(fixture.disk.content("saves/Azula.d2s"), "Azulad2s");
+    }
+
+    #[test]
+    fn a_missing_target_is_refused_unless_it_may_be_created() {
+        let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
+        assert_eq!(
+            fixture.move_characters(&[(Some(""), "Azula")], "Absent", false, false),
+            Err(ArchiveError::FolderNotFound {
+                name: "Absent".to_owned()
+            })
+        );
+        assert!(!fixture.disk.names(SAVES).contains(&"Absent".to_owned()));
+    }
+
+    #[test]
+    fn an_invalid_target_or_source_folder_name_is_refused() {
+        let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
+        assert_eq!(
+            fixture.move_characters(&[(Some(""), "Azula")], "../out", true, false),
+            Err(ArchiveError::FolderName(FolderNameError::Invalid {
+                name: "../out".to_owned()
+            }))
+        );
+        assert_eq!(
+            fixture.move_characters(&[(Some("CON"), "Azula")], "Mules", true, false),
+            Err(ArchiveError::FolderName(FolderNameError::Reserved {
+                name: "CON".to_owned()
+            }))
+        );
+        assert_eq!(fixture.disk.names(""), [SAVES]);
+        assert_eq!(fixture.disk.content("saves/Azula.d2s"), "Azulad2s");
+    }
+
+    #[test]
+    fn a_missing_source_folder_is_the_store_error() {
+        let fixture = Fixture::new(saves().with_folder("saves/Mules"));
+        assert_eq!(
+            fixture.move_characters(&[(Some("Absent"), "Azula")], "Mules", false, false),
+            Err(ArchiveError::Store(SaveStoreError::Unlistable {
+                folder: PathBuf::from("saves/Absent"),
+                reason: "unlistable".to_owned()
+            }))
+        );
+    }
+
+    #[test]
+    fn a_character_without_its_save_file_or_unknown_is_not_found() {
+        // a key without a `.d2s` is not a character
+        let fixture = Fixture::new(saves().with_file("saves/Azula.key", "key"));
+        for name in ["Azula", "Nobody"] {
+            assert_eq!(
+                fixture.move_characters(&[(Some(""), name)], "Mules", true, false),
+                Err(ArchiveError::CharacterNotFound {
+                    name: name.to_owned()
+                })
+            );
+        }
+        assert_eq!(fixture.disk.content("saves/Azula.key"), "key");
+        assert_eq!(fixture.invalidations(), 0);
+    }
+
+    #[test]
+    fn a_save_file_whose_extension_differs_by_case_is_a_character() {
+        let fixture = Fixture::new(saves().with_file("saves/Azula.D2S", "save"));
+        assert!(move_azula(&fixture).is_ok());
+        assert_eq!(fixture.disk.names("saves/Mules"), ["Azula.D2S"]);
+    }
+
+    #[test]
+    fn a_conflict_moves_nothing_at_all() {
+        // the target already holds a file of Ella: neither Azula nor Ella moves
+        let disk = character(character(saves(), SAVES, "Azula"), SAVES, "Ella")
+            .with_folder("saves/Mules")
+            .with_file("saves/Mules/Ella.key", "old");
+        let fixture = Fixture::new(disk);
+        assert_eq!(
+            fixture.move_characters(
+                &[(Some(""), "Azula"), (Some(""), "Ella")],
+                "Mules",
+                false,
+                false
+            ),
+            Err(ArchiveError::FileExists {
+                file: "Ella.key".to_owned(),
+                name: "Ella".to_owned()
+            })
+        );
+        assert_eq!(fixture.disk.names("saves/Mules"), ["Ella.key"]);
+        assert_eq!(fixture.disk.content("saves/Mules/Ella.key"), "old");
+        assert_eq!(fixture.disk.names(SAVES).len(), 13);
+        assert_eq!(fixture.invalidations(), 0);
+    }
+
+    #[test]
+    fn an_active_homonym_is_refused() {
+        let disk = character(saves(), SAVES, "Ella")
+            .with_folder("saves/Mules")
+            .with_file("saves/Mules/ella.d2s", "save");
+        let fixture = Fixture::new(disk);
+        assert_eq!(
+            fixture.move_characters(&[(Some("Mules"), "ella")], "", false, false),
+            Err(ArchiveError::ActiveHomonym {
+                name: "ella".to_owned()
+            })
+        );
+        assert_eq!(fixture.disk.names("saves/Mules"), ["ella.d2s"]);
+    }
+
+    #[test]
+    fn an_unlistable_saves_folder_is_reported_when_moving_back() {
+        let disk = character(saves(), "saves/Mules", "Ella").with_unlistable(SAVES);
+        let fixture = Fixture::new(disk);
+        assert_eq!(
+            fixture.move_characters(&[(Some("Mules"), "Ella")], "", false, false),
+            Err(ArchiveError::Store(SaveStoreError::Unlistable {
+                folder: PathBuf::from(SAVES),
+                reason: "unlistable".to_owned()
+            }))
+        );
+        assert_eq!(fixture.disk.content("saves/Mules/Ella.d2s"), "Ellad2s");
+    }
+
+    #[test]
+    fn a_character_already_in_the_target_folder_is_refused() {
+        let fixture = Fixture::new(character(saves(), "saves/Mules", "Azula"));
+        // on Windows, folder names ignore case
+        for (folder, target) in [("", ""), ("Mules", "Mules"), ("mules", " Mules ")] {
+            assert_eq!(
+                fixture.move_characters(&[(Some(folder), "Azula")], target, false, false),
+                Err(ArchiveError::SameFolder {
+                    name: "Azula".to_owned()
+                }),
+                "{folder:?} -> {target:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_move_is_refused_while_the_game_runs_unless_forced() {
+        let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
+        fixture.game.0.store(true, Ordering::SeqCst);
+        assert_eq!(move_azula(&fixture), Err(ArchiveError::GameRunning));
+        assert_eq!(fixture.disk.content("saves/Azula.d2s"), "Azulad2s");
+        assert_eq!(fixture.disk.names(SAVES).len(), 6);
+        let forced = fixture.move_characters(&[(Some(""), "Azula")], "Mules", true, true);
+        assert!(forced.is_ok());
+        assert_eq!(fixture.disk.content("saves/Mules/Azula.d2s"), "Azulad2s");
+    }
+
+    #[test]
+    fn an_interrupted_move_puts_the_files_of_the_character_back() {
+        // the checks pass (Mules is empty), but the first character puts Azula.d2s there: the
+        // second one moves Azula.ctl, then stumbles on Azula.d2s
+        let disk = saves()
+            .with_file("saves/Azula.d2s", "active")
+            .with_folder("saves/Others")
+            .with_file("saves/Others/Azula.ctl", "ctl")
+            .with_file("saves/Others/Azula.d2s", "archived");
+        let fixture = Fixture::new(disk);
+        assert_eq!(
+            fixture.move_characters(
+                &[(Some(""), "Azula"), (Some("Others"), "Azula")],
+                "Mules",
+                true,
+                false
+            ),
+            Err(ArchiveError::MoveInterrupted(SaveStoreError::Unwritable {
+                path: PathBuf::from("saves/Others/Azula.d2s"),
+                reason: "already exists".to_owned()
+            }))
+        );
+        assert_eq!(
+            fixture.disk.names("saves/Others"),
+            ["Azula.ctl", "Azula.d2s"]
+        );
+        assert_eq!(fixture.disk.content("saves/Others/Azula.d2s"), "archived");
+        // the first character stays moved
+        assert_eq!(fixture.disk.names("saves/Mules"), ["Azula.d2s"]);
+        assert_eq!(fixture.disk.content("saves/Mules/Azula.d2s"), "active");
+        assert_eq!(fixture.invalidations(), 1);
+    }
+
+    #[test]
+    fn a_failed_put_back_leaves_the_file_where_it_is_and_is_logged() {
+        // a disk that accepts the first move, then refuses everything
+        let disk = saves()
+            .with_folder("saves/Others")
+            .with_file("saves/Others/Azula.ctl", "ctl")
+            .with_file("saves/Others/Azula.d2s", "archived")
+            .with_moves_left(1);
+        let fixture = Fixture::new(disk);
+        let (moved, logged) = crate::log_capture::captured(|| {
+            fixture.move_characters(&[(Some("Others"), "Azula")], "Mules", true, false)
+        });
+        assert_eq!(
+            moved,
+            Err(ArchiveError::MoveInterrupted(SaveStoreError::Unwritable {
+                path: PathBuf::from("saves/Others/Azula.d2s"),
+                reason: "disk full".to_owned()
+            }))
+        );
+        assert_eq!(fixture.disk.names("saves/Mules"), ["Azula.ctl"]);
+        assert_eq!(fixture.disk.names("saves/Others"), ["Azula.d2s"]);
+        assert_eq!(
+            logged,
+            [(
+                tracing::Level::ERROR,
+                format!(
+                    "Cannot put back {}: disk full",
+                    Path::new(SAVES).join("Mules").join("Azula.ctl").display()
+                )
+            )]
+        );
+        assert_eq!(fixture.invalidations(), 1);
+    }
+
+    #[test]
+    fn every_file_already_moved_is_put_back() {
+        let disk =
+            character(saves(), "saves/Others", "Azula").with_refused("saves/Others/Azula.ma1");
+        let fixture = Fixture::new(disk);
+        assert_eq!(
+            fixture.move_characters(&[(Some("Others"), "Azula")], "Mules", true, false),
+            Err(ArchiveError::MoveInterrupted(SaveStoreError::Unwritable {
+                path: PathBuf::from("saves/Others/Azula.ma1"),
+                reason: "refused".to_owned()
+            }))
+        );
+        assert_eq!(fixture.disk.names("saves/Others"), FILES);
+        assert_eq!(fixture.disk.content("saves/Others/Azula.ma0"), "Azulama0");
+        assert_eq!(fixture.disk.names("saves/Mules"), Vec::<String>::new());
+    }
+
+    impl Fixture {
+        fn create_folder(&self, name: Option<&str>) -> Result<(), ArchiveError> {
+            self.archives().create_folder(Path::new(SAVES), name)
+        }
+
+        fn rename_folder(
+            &self,
+            name: &str,
+            new_name: &str,
+            force: bool,
+        ) -> Result<(), ArchiveError> {
+            self.archives()
+                .rename_folder(Path::new(SAVES), name, Some(new_name), force)
+        }
+
+        fn delete_folder(&self, name: &str) -> Result<(), ArchiveError> {
+            self.archives().delete_folder(Path::new(SAVES), name)
+        }
+    }
+
+    #[test]
+    fn folders_are_created_renamed_and_deleted() {
+        let fixture = Fixture::new(saves());
+        assert_eq!(fixture.create_folder(Some(" Mules ")), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), ["Mules"]);
+        assert_eq!(fixture.invalidations(), 1);
+        assert_eq!(fixture.rename_folder("Mules", "Runes", false), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), ["Runes"]);
+        assert_eq!(fixture.invalidations(), 2);
+        assert_eq!(fixture.delete_folder(" Runes "), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), Vec::<String>::new());
+        assert_eq!(fixture.invalidations(), 3);
+    }
+
+    #[test]
+    fn a_folder_operation_without_the_saves_folder_is_refused() {
+        let fixture = Fixture::new(FakeDisk::default());
+        let refused = Err(ArchiveError::SavesDirNotFound {
+            dir: PathBuf::from(SAVES),
+        });
+        assert_eq!(fixture.create_folder(Some("Mules")), refused);
+        assert_eq!(fixture.rename_folder("Mules", "Runes", false), refused);
+        assert_eq!(fixture.delete_folder("Mules"), refused);
+    }
+
+    #[test]
+    fn an_existing_or_invalid_folder_is_not_created() {
+        let fixture = Fixture::new(
+            saves()
+                .with_folder("saves/Mules")
+                .with_file("saves/Notes", "x"),
+        );
+        for name in ["Mules", "Notes"] {
+            assert_eq!(
+                fixture.create_folder(Some(name)),
+                Err(ArchiveError::FolderExists {
+                    name: name.to_owned()
+                })
+            );
+        }
+        assert_eq!(
+            fixture.create_folder(None),
+            Err(ArchiveError::FolderName(FolderNameError::Missing))
+        );
+        assert_eq!(fixture.invalidations(), 0);
+    }
+
+    #[test]
+    fn a_rename_refuses_an_existing_target_a_missing_folder_and_the_running_game() {
+        let fixture = Fixture::new(saves().with_folder("saves/A").with_folder("saves/B"));
+        assert_eq!(
+            fixture.rename_folder("A", "B", false),
+            Err(ArchiveError::FolderExists {
+                name: "B".to_owned()
+            })
+        );
+        assert_eq!(
+            fixture.rename_folder("Absent", "C", false),
+            Err(ArchiveError::FolderNotFound {
+                name: "Absent".to_owned()
+            })
+        );
+        assert_eq!(
+            fixture
+                .archives()
+                .rename_folder(Path::new(SAVES), "A", None, false),
+            Err(ArchiveError::FolderName(FolderNameError::Missing))
+        );
+        assert_eq!(
+            fixture.rename_folder("..", "C", false),
+            Err(ArchiveError::FolderName(FolderNameError::Invalid {
+                name: "..".to_owned()
+            }))
+        );
+        fixture.game.0.store(true, Ordering::SeqCst);
+        assert_eq!(
+            fixture.rename_folder("A", "C", false),
+            Err(ArchiveError::GameRunning)
+        );
+        assert_eq!(fixture.disk.names(SAVES), ["A", "B"]);
+        assert_eq!(fixture.invalidations(), 0);
+        assert_eq!(fixture.rename_folder("A", "C", true), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), ["B", "C"]);
+    }
+
+    #[test]
+    fn a_rename_to_the_same_name_or_another_case_keeps_the_content() {
+        // the disk, like Windows, refuses a direct move to the same name in another case:
+        // the folder goes through a temporary name
+        let fixture = Fixture::new(
+            saves()
+                .with_folder("saves/Runes")
+                .with_file("saves/Runes/Ella.d2s", "x"),
+        );
+        assert_eq!(fixture.rename_folder("Runes", "Runes", false), Ok(()));
+        assert_eq!(fixture.rename_folder("Runes", "RUNES", false), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), ["RUNES"]);
+        assert_eq!(fixture.disk.content("saves/RUNES/Ella.d2s"), "x");
+        assert_eq!(fixture.invalidations(), 2);
+    }
+
+    #[test]
+    fn a_case_rename_stopped_at_the_temporary_name_is_reported() {
+        let fixture = Fixture::new(
+            saves()
+                .with_folder("saves/Runes")
+                .with_refused("saves/.rename-RUNES"),
+        );
+        assert_eq!(
+            fixture.rename_folder("Runes", "RUNES", false),
+            Err(ArchiveError::Store(SaveStoreError::Unwritable {
+                path: PathBuf::from("saves/.rename-RUNES"),
+                reason: "refused".to_owned()
+            }))
+        );
+        // like the Java, the folder stays under its temporary name
+        assert_eq!(fixture.disk.names(SAVES), [".rename-RUNES"]);
+        assert_eq!(fixture.invalidations(), 1);
+    }
+
+    #[test]
+    fn only_an_existing_empty_folder_is_deleted() {
+        let fixture = Fixture::new(
+            saves()
+                .with_folder("saves/Runes")
+                .with_file("saves/Runes/Ella.d2s", "x"),
+        );
+        assert_eq!(
+            fixture.delete_folder("Runes"),
+            Err(ArchiveError::FolderNotEmpty {
+                name: "Runes".to_owned()
+            })
+        );
+        assert_eq!(
+            fixture.delete_folder("Absent"),
+            Err(ArchiveError::FolderNotFound {
+                name: "Absent".to_owned()
+            })
+        );
+        assert_eq!(
+            fixture.delete_folder("a|b"),
+            Err(ArchiveError::FolderName(FolderNameError::Invalid {
+                name: "a|b".to_owned()
+            }))
+        );
+        assert_eq!(fixture.disk.names("saves/Runes"), ["Ella.d2s"]);
+        assert_eq!(fixture.invalidations(), 0);
+    }
+
+    #[test]
+    fn folder_operations_refused_by_the_disk_are_reported() {
+        let fixture = Fixture::new(
+            saves()
+                .with_folder("saves/Empty")
+                .with_folder("saves/Unlistable")
+                .with_unlistable("saves/Unlistable")
+                .with_refused("saves/Mules")
+                .with_refused("saves/Empty"),
+        );
+        assert_eq!(
+            fixture.delete_folder("Unlistable"),
+            Err(ArchiveError::Store(SaveStoreError::Unlistable {
+                folder: PathBuf::from("saves/Unlistable"),
+                reason: "unlistable".to_owned()
+            }))
+        );
+        assert_eq!(fixture.invalidations(), 0);
+        let refused = |path: &str| {
+            Err(ArchiveError::Store(SaveStoreError::Unwritable {
+                path: PathBuf::from(path),
+                reason: "refused".to_owned(),
+            }))
+        };
+        assert_eq!(fixture.create_folder(Some("Mules")), refused("saves/Mules"));
+        assert_eq!(
+            fixture.rename_folder("Empty", "Other", false),
+            refused("saves/Empty")
+        );
+        assert_eq!(fixture.delete_folder("Empty"), refused("saves/Empty"));
+        // the snapshot is invalidated even after a failure
+        assert_eq!(fixture.invalidations(), 3);
+        assert_eq!(fixture.disk.names(SAVES), ["Empty", "Unlistable"]);
+    }
+
+    #[test]
+    fn after_a_move_the_library_scans_again_and_sees_the_character_in_its_new_folder() {
+        let disk = saves().with_file("saves/Azula.d2s", "not a save");
+        let library = SaveLibrary::new(
+            disk.clone(),
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+        );
+        let settings = ScanSettings {
+            saves_dir: PathBuf::from(SAVES),
+            languages: Languages {
+                ui: Language::En,
+                items: Language::En,
+            },
+        };
+        let folders = |library: &SaveLibrary<FakeDisk, FakeClock>| {
+            let snapshot = library.current(&settings);
+            snapshot
+                .characters
+                .iter()
+                .map(|character| format!("{}/{}", character.folder, character.name))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(folders(&library), ["/Azula"]);
+        let game = FakeGame::default();
+        let moved = ArchiveService::new(disk, &game, &library).move_characters(
+            Path::new(SAVES),
+            &[CharacterRef {
+                folder: None,
+                name: "Azula".to_owned(),
+            }],
+            "Mules",
+            true,
+            false,
+        );
+        assert!(moved.is_ok());
+        assert_eq!(folders(&library), ["Mules/Azula"]);
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Change));
+    }
+}

@@ -1,14 +1,14 @@
-//! The save files on the file system (`SaveStore` port).
+//! The save files on the file system (`SaveStore` and `SaveWriter` ports).
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
 
 use crate::system_clock::epoch_millis;
 
-/// Save files read with `std::fs`.
+/// Save files read and written with `std::fs`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FsSaveStore;
 
@@ -46,6 +46,33 @@ impl SaveStore for FsSaveStore {
     }
 }
 
+impl SaveWriter for FsSaveStore {
+    /// `fs::rename` replaces an existing file: the target is checked first (on a disk that
+    /// ignores case, a name differing only by case is the entry itself, and is refused too).
+    fn move_entry(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        if fs::symlink_metadata(to).is_ok() {
+            return Err(unwritable(from, &io::ErrorKind::AlreadyExists.into()));
+        }
+        fs::rename(from, to).map_err(|error| unwritable(from, &error))
+    }
+
+    fn create_folder(&self, folder: &Path) -> Result<(), SaveStoreError> {
+        fs::create_dir(folder).map_err(|error| unwritable(folder, &error))
+    }
+
+    fn delete_folder(&self, folder: &Path) -> Result<(), SaveStoreError> {
+        fs::remove_dir(folder).map_err(|error| unwritable(folder, &error))
+    }
+}
+
+/// `path` could not be moved, created or deleted, for `error`.
+fn unwritable(path: &Path, error: &io::Error) -> SaveStoreError {
+    SaveStoreError::Unwritable {
+        path: path.to_path_buf(),
+        reason: error.to_string(),
+    }
+}
+
 /// `file` could not be read, for `error`.
 fn unreadable(file: &Path, error: &io::Error) -> SaveStoreError {
     SaveStoreError::Unreadable {
@@ -61,7 +88,7 @@ mod tests {
     use std::path::Path;
     use std::time::{Duration, UNIX_EPOCH};
 
-    use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError};
+    use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
 
     use super::FsSaveStore;
     use crate::temp_dir::TempDir;
@@ -169,5 +196,128 @@ mod tests {
         let file = dir.path().join("Azula.d2s");
         write(&file, b"\x55\xAA\x55\xAA", 0);
         assert_eq!(FsSaveStore.read(&file), Ok(vec![0x55, 0xAA, 0x55, 0xAA]));
+    }
+
+    /// Names of the entries of `folder`, sorted.
+    fn names(folder: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(folder)
+            .expect("listed")
+            .map(|entry| {
+                entry
+                    .expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// The store could not write `path`, for the reason of the system for `action`.
+    fn unwritable<T>(path: &Path, action: io::Result<T>) -> SaveStoreError {
+        SaveStoreError::Unwritable {
+            path: path.to_path_buf(),
+            reason: reason(action),
+        }
+    }
+
+    #[test]
+    fn a_file_or_a_folder_is_moved_with_its_content() {
+        let dir = TempDir::new();
+        write(&dir.path().join("Azula.d2s"), b"save", 0);
+        fs::create_dir_all(dir.path().join("Old/Inner")).expect("folders");
+        fs::create_dir(dir.path().join("Mules")).expect("folder");
+        FsSaveStore
+            .move_entry(
+                &dir.path().join("Azula.d2s"),
+                &dir.path().join("Mules/Azula.d2s"),
+            )
+            .expect("file moved");
+        FsSaveStore
+            .move_entry(&dir.path().join("Old"), &dir.path().join("Runes"))
+            .expect("folder moved");
+        assert_eq!(names(dir.path()), ["Mules", "Runes"]);
+        assert_eq!(
+            fs::read(dir.path().join("Mules/Azula.d2s")).expect("read"),
+            b"save"
+        );
+        assert_eq!(names(&dir.path().join("Runes")), ["Inner"]);
+    }
+
+    #[test]
+    fn a_move_onto_an_existing_entry_is_refused_and_changes_nothing() {
+        let dir = TempDir::new();
+        let from = dir.path().join("Azula.d2s");
+        let to = dir.path().join("Mules/Azula.d2s");
+        write(&from, b"new", 0);
+        fs::create_dir(dir.path().join("Mules")).expect("folder");
+        write(&to, b"old", 0);
+        let already_there = io::Result::<()>::Err(io::ErrorKind::AlreadyExists.into());
+        assert_eq!(
+            FsSaveStore.move_entry(&from, &to),
+            Err(unwritable(&from, already_there))
+        );
+        assert_eq!(fs::read(&from).expect("read"), b"new");
+        assert_eq!(fs::read(&to).expect("read"), b"old");
+    }
+
+    #[test]
+    fn a_folder_cannot_be_moved_to_its_own_name_in_another_case() {
+        // Windows file names ignore case: `RUNES` is the folder `Runes` itself
+        let dir = TempDir::new();
+        let from = dir.path().join("Runes");
+        fs::create_dir(&from).expect("folder");
+        let already_there = io::Result::<()>::Err(io::ErrorKind::AlreadyExists.into());
+        assert_eq!(
+            FsSaveStore.move_entry(&from, &dir.path().join("RUNES")),
+            Err(unwritable(&from, already_there))
+        );
+        assert_eq!(names(dir.path()), ["Runes"]);
+    }
+
+    #[test]
+    fn an_absent_entry_cannot_be_moved() {
+        let dir = TempDir::new();
+        let from = dir.path().join("Absent.d2s");
+        let to = dir.path().join("Azula.d2s");
+        assert_eq!(
+            FsSaveStore.move_entry(&from, &to),
+            Err(unwritable(&from, fs::rename(&from, &to)))
+        );
+    }
+
+    #[test]
+    fn a_folder_is_created_once() {
+        let dir = TempDir::new();
+        let folder = dir.path().join("Mules");
+        FsSaveStore.create_folder(&folder).expect("created");
+        assert!(folder.is_dir());
+        assert_eq!(
+            FsSaveStore.create_folder(&folder),
+            Err(unwritable(&folder, fs::create_dir(&folder)))
+        );
+    }
+
+    #[test]
+    fn only_an_existing_empty_folder_is_deleted() {
+        let dir = TempDir::new();
+        let full = dir.path().join("Full");
+        fs::create_dir(&full).expect("folder");
+        write(&full.join("Azula.d2s"), b"", 0);
+        let empty = dir.path().join("Empty");
+        fs::create_dir(&empty).expect("folder");
+        let absent = dir.path().join("Absent");
+        assert_eq!(
+            FsSaveStore.delete_folder(&full),
+            Err(unwritable(&full, fs::remove_dir(&full)))
+        );
+        assert_eq!(
+            FsSaveStore.delete_folder(&absent),
+            Err(unwritable(&absent, fs::remove_dir(&absent)))
+        );
+        FsSaveStore.delete_folder(&empty).expect("deleted");
+        assert_eq!(names(dir.path()), ["Full"]);
+        assert_eq!(names(&full), ["Azula.d2s"]);
     }
 }
