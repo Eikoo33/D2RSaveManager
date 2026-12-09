@@ -1,8 +1,8 @@
 //! The router answers requests sent without network (`tower::ServiceExt::oneshot`), its
-//! ports being hand-written fakes ([`FakeApp`]). The `timestamp` of the errors that Spring
-//! handled itself comes from the clock of the state: the fake one is stopped at
-//! 2026-01-01T00:00:00Z (one hour ahead of UTC, which the timestamp ignores), so the bodies
-//! are compared whole, character for character, fields in their order.
+//! application being a hand-written fake ([`FakeApp`]). The `timestamp` of the errors that
+//! Spring handled itself comes from the clock of the application: the fake one is stopped at
+//! 2026-01-01T00:00:00Z, so the bodies are compared whole, character for character, fields
+//! in their order.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -48,7 +48,7 @@ impl Answer {
     }
 }
 
-/// The answer of the router on the ports of `app` to `method uri`.
+/// The answer of the router on the application `app` to `method uri`.
 async fn call(app: &Arc<FakeApp>, method: &str, uri: &str) -> Answer {
     let request = Request::builder()
         .method(method)

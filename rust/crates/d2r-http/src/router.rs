@@ -76,7 +76,7 @@ pub(crate) fn routes() -> Vec<Route> {
     ]
 }
 
-/// The router of the API, on the ports of `state`.
+/// The router of the API, on the application of `state`.
 pub fn router(state: ApiState) -> Router {
     let mut router = Router::new();
     for route in routes() {
@@ -115,7 +115,7 @@ fn serve(method: MethodFilter, handler: Read) -> MethodRouter<ApiState> {
 
 /// `GET /api/status`.
 fn status(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
-    let settings = state.settings.current();
+    let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let archived = snapshot.characters.iter().filter(|c| c.archived).count();
     Ok(to_json(Status {
@@ -123,23 +123,23 @@ fn status(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
         saves_dir_exists: snapshot.root_exists,
         language: settings.language,
         item_language: settings.item_language,
-        game_running: state.game.is_running(),
+        game_running: state.app.is_game_running(),
         character_count: snapshot.characters.len() - archived,
         archived_count: archived,
         item_count: snapshot.items.len(),
         scanned_at: snapshot.scanned_at,
         revision: format!("{:x}", snapshot.fingerprint),
-        last_scan_trigger: state.library.last_trigger(),
+        last_scan_trigger: state.app.last_scan_trigger(),
         scan_interval_minutes: settings.scan_interval_minutes,
-        next_scan_at: state.scan_schedule.next_run().unwrap_or(0),
+        next_scan_at: state.app.next_scan_at().unwrap_or(0),
         mule_regex: settings.mule_regex,
-        live_scan: state.scan_schedule.is_live(),
+        live_scan: state.app.is_live_scan(),
     }))
 }
 
 /// `GET /api/settings`.
 fn settings(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
-    let settings = state.settings.current();
+    let settings = state.app.settings();
     Ok(to_json(SettingsView {
         saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
         language: settings.language,
@@ -154,8 +154,8 @@ fn settings(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
 /// interface language.
 fn scans(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     let (page, size) = (params.int_or("page", 0)?, params.int_or("size", 20)?);
-    let language = state.settings.current().language;
-    let runs = state.scan_runs.page(page, size);
+    let language = state.app.settings().language;
+    let runs = state.app.scan_page(page, size);
     Ok(to_json(RunPage {
         items: runs
             .items
@@ -170,7 +170,7 @@ fn scans(state: &ApiState, params: &Params) -> Result<Value, Failure> {
 
 /// `GET /api/backup`.
 fn backup(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
-    let settings = state.settings.current();
+    let settings = state.app.settings();
     let saves_dir = std::path::absolute(&settings.saves_dir).unwrap_or(settings.saves_dir);
     let backup = settings.backup;
     Ok(to_json(BackupOverview {
@@ -182,19 +182,19 @@ fn backup(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
         git: backup.git,
         git_message: backup.git_message,
         git_ssh_key: backup.git_ssh_key,
-        running: state.backup_state.is_running(),
-        game_running: state.game.is_running(),
-        next_daily_at: state.backup_schedule.next_daily_at().unwrap_or(0),
-        next_game_at: state.backup_schedule.next_game_at().unwrap_or(0),
-        last_run: state.backup_runs.last().as_ref().map(BackupRunRow::of),
-        git_repo: state.git.detect_cached(&saves_dir),
+        running: state.app.is_backup_running(),
+        game_running: state.app.is_game_running(),
+        next_daily_at: state.app.next_daily_backup_at().unwrap_or(0),
+        next_game_at: state.app.next_game_backup_at().unwrap_or(0),
+        last_run: state.app.last_backup().as_ref().map(BackupRunRow::of),
+        git_repo: state.app.git_repo(&saves_dir),
     }))
 }
 
 /// `GET /api/backup/runs?page=&size=`: a page of the history of the copies.
 fn backup_runs(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     let (page, size) = (params.int_or("page", 0)?, params.int_or("size", 20)?);
-    let runs = state.backup_runs.page(page, size);
+    let runs = state.app.backup_page(page, size);
     Ok(to_json(RunPage {
         items: runs.items.iter().map(BackupRunRow::of).collect(),
         total: runs.total,
@@ -222,7 +222,7 @@ fn characters(state: &ApiState, params: &Params) -> Result<Value, Failure> {
 fn character(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     let folder = params.text_or("folder", "");
     let name = params.required_text("name")?;
-    let settings = state.settings.current();
+    let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let detail = read_queries::character(&snapshot, &folder, &name)
         .map_err(|error| app_error(&error, &settings))?;
@@ -254,7 +254,7 @@ fn stash(state: &ApiState, params: &Params) -> Result<Value, Failure> {
 /// `GET /api/unique?id=`.
 fn unique(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     let id = params.required_int("id")?;
-    let settings = state.settings.current();
+    let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let unique = read_queries::unique_info(&snapshot, id).map_err(|e| app_error(&e, &settings))?;
     Ok(to_json(unique))
@@ -263,7 +263,7 @@ fn unique(state: &ApiState, params: &Params) -> Result<Value, Failure> {
 /// `GET /api/set?key=`.
 fn set(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     let key = params.required_text("key")?;
-    let settings = state.settings.current();
+    let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let set = read_queries::set_info(&snapshot, &state.describer, &key)
         .map_err(|error| app_error(&error, &settings))?;
@@ -317,7 +317,7 @@ fn with_error_text(mut body: Value, error: Option<&SaveError>, language: Languag
 
 /// The snapshot of the saves for the current settings.
 fn current_snapshot(state: &ApiState) -> Arc<Snapshot> {
-    snapshot(state, &state.settings.current())
+    snapshot(state, &state.app.settings())
 }
 
 /// The application error `error`, its message in the interface language.
@@ -327,7 +327,7 @@ fn app_error(error: &impl ToErrorReport, settings: &Settings) -> Failure {
 
 /// The snapshot of the saves for `settings`.
 fn snapshot(state: &ApiState, settings: &Settings) -> Arc<Snapshot> {
-    state.library.current(&ScanSettings {
+    state.app.snapshot(&ScanSettings {
         saves_dir: settings.saves_dir.clone(),
         languages: Languages {
             ui: settings.language,
@@ -370,7 +370,7 @@ fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
 /// `status`, `error` (its reason phrase), `path` (without the query string).
 fn spring_error(state: &ApiState, status: StatusCode, uri: &Uri) -> Response {
     let body = json!({
-        "timestamp": java_date(state.clock.now_millis()),
+        "timestamp": java_date(state.app.now_millis()),
         "status": status.as_u16(),
         "error": status.canonical_reason(),
         "path": uri.path(),
