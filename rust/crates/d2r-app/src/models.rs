@@ -153,6 +153,20 @@ pub struct OccupiedCells {
     pub height: i32,
 }
 
+/// A save folder: the root (active characters) or an archive folder.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FolderInfo {
+    /// Name of the archive folder, empty for the root.
+    pub name: String,
+    /// Label: the name of the folder, or « active characters » in the interface language.
+    pub label: String,
+    /// The folder is the root.
+    pub active: bool,
+    /// Number of characters (`.d2s` files) of the folder.
+    pub character_count: usize,
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
@@ -162,7 +176,7 @@ mod tests {
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
 
-    use super::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells, StashInfo};
+    use super::{CharacterDetail, CharacterInfo, FolderInfo, ItemRecord, OccupiedCells, StashInfo};
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
 
@@ -323,6 +337,21 @@ mod tests {
         assert_eq!(
             serde_json::to_value(stash(Some(error))).expect("serializable")["error"],
             "format"
+        );
+    }
+
+    #[test]
+    fn a_folder_is_written_with_the_names_of_the_api() {
+        // golden `api/en/folders.json`
+        let folder = FolderInfo {
+            name: "Archive".to_owned(),
+            label: "Archive".to_owned(),
+            active: false,
+            character_count: 1,
+        };
+        assert_eq!(
+            serde_json::to_string(&folder).expect("serializable"),
+            r#"{"name":"Archive","label":"Archive","active":false,"characterCount":1}"#
         );
     }
 }

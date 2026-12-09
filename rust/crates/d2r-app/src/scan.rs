@@ -13,7 +13,7 @@ use crate::models::ItemRecord;
 use crate::save_store::SaveStoreError;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Languages {
     /// Language of the interface.
     pub ui: Language,

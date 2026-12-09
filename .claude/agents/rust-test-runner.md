@@ -37,7 +37,7 @@ env PATH="/mnt/c/Users/Alexandre/.cargo/bin:/mnt/c/Program Files/Git/cmd:$WINPAT
      ```
      (les fichiers nouveaux sont dans le diff si l'orchestrateur les a marqués `git add -N`). Succès = aucun mutant manqué ni en délai dépassé absent de `rust/quality/mutants-survivors.txt` (lis `$T/mutants.out/outcomes.json` ou la sortie : `missed`, `timeout`).
   Verdict : `BARRIÈRES OK` si les deux réussissent.
-- **Vérification complète** (seulement si l'orchestrateur la demande, avant un push) : `cargo.exe xtask verify`, mutations de tout le périmètre comprises. Succès = code de sortie 0 et `GATES OK`.
+- **Vérification complète** (seulement si l'orchestrateur la demande explicitement ; le passage complet des mutations est normalement laissé à la CI) : `cargo.exe xtask verify`, mutations de tout le périmètre comprises. Succès = code de sortie 0 et `GATES OK`.
 
 ## Rapport (court, factuel)
 

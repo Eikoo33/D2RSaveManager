@@ -1,7 +1,7 @@
 //! Hand-written save store for the tests: files and folders under `saves`, held in memory.
 
-use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 
@@ -20,11 +20,14 @@ struct FakeFile {
     metadata: FileMetadata,
 }
 
-/// Regular files and folders, and the paths whose kind was asked.
+/// Regular files and folders, and the paths whose kind was asked. Folders may be unlistable,
+/// and entries broken (listed, but neither a file nor a folder, and without metadata).
 pub struct FakeStore {
     files: Vec<FakeFile>,
     directories: Vec<PathBuf>,
-    queries: RefCell<Vec<PathBuf>>,
+    unlistable: Vec<PathBuf>,
+    broken: Vec<PathBuf>,
+    queries: Mutex<Vec<PathBuf>>,
 }
 
 impl FakeStore {
@@ -35,7 +38,9 @@ impl FakeStore {
         let store = FakeStore {
             files: Vec::new(),
             directories: all_directories,
-            queries: RefCell::new(Vec::new()),
+            unlistable: Vec::new(),
+            broken: Vec::new(),
+            queries: Mutex::new(Vec::new()),
         };
         files.iter().fold(store, |store, file| {
             store.with_file(file, Ok(Vec::new()), 0)
@@ -54,9 +59,29 @@ impl FakeStore {
         self
     }
 
+    /// Makes the folder `directory`, relative to `saves` (empty for the root), unlistable.
+    pub fn with_unlistable(mut self, directory: &str) -> Self {
+        self.unlistable.push(saves(directory));
+        self
+    }
+
+    /// Adds a broken entry, relative to `saves`: listed, but neither a file nor a folder, and
+    /// without metadata (a file deleted after the listing, a dangling link).
+    pub fn with_broken(mut self, entry: &str) -> Self {
+        self.broken.push(saves(entry));
+        self
+    }
+
     /// Paths whose kind was asked, in order.
     pub fn queries(&self) -> Vec<PathBuf> {
-        self.queries.borrow().clone()
+        self.queries.lock().expect("queries").clone()
+    }
+
+    fn ask(&self, path: &Path) {
+        self.queries
+            .lock()
+            .expect("queries")
+            .push(path.to_path_buf());
     }
 
     fn file(&self, path: &Path) -> &FakeFile {
@@ -69,7 +94,9 @@ impl FakeStore {
 
 impl SaveStore for FakeStore {
     fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
-        if !self.directories.iter().any(|d| d == folder) {
+        if !self.directories.iter().any(|d| d == folder)
+            || self.unlistable.iter().any(|d| d == folder)
+        {
             return Err(SaveStoreError::Unlistable {
                 folder: folder.to_path_buf(),
                 reason: "absent".to_string(),
@@ -80,22 +107,36 @@ impl SaveStore for FakeStore {
             .iter()
             .map(|f| &f.path)
             .chain(&self.directories)
+            .chain(&self.broken)
             .filter(|p| p.parent() == Some(folder))
             .cloned()
             .collect())
     }
 
     fn is_regular_file(&self, path: &Path) -> bool {
-        self.queries.borrow_mut().push(path.to_path_buf());
+        self.ask(path);
         self.files.iter().any(|f| f.path == path)
     }
 
     fn is_directory(&self, path: &Path) -> bool {
-        self.queries.borrow_mut().push(path.to_path_buf());
+        self.ask(path);
         self.directories.iter().any(|d| d == path)
     }
 
+    /// Metadata of a file, or of a folder (date 0, size 0); a broken entry has none.
     fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
+        if self.broken.iter().any(|b| b == path) {
+            return Err(SaveStoreError::Unreadable {
+                file: path.to_path_buf(),
+                reason: "vanished".to_string(),
+            });
+        }
+        if self.directories.iter().any(|d| d == path) {
+            return Ok(FileMetadata {
+                modified: 0,
+                size: 0,
+            });
+        }
         Ok(self.file(path).metadata)
     }
 

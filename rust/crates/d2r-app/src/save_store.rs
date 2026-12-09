@@ -22,6 +22,16 @@ pub enum SaveStoreError {
     },
 }
 
+impl SaveStoreError {
+    /// Reason given by the system.
+    pub fn reason(&self) -> &str {
+        match self {
+            SaveStoreError::Unlistable { reason, .. }
+            | SaveStoreError::Unreadable { reason, .. } => reason,
+        }
+    }
+}
+
 /// Date and size of a file.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FileMetadata {
@@ -47,4 +57,27 @@ pub trait SaveStore {
 
     /// Whole content of the file `path`.
     fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError>;
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use super::SaveStoreError;
+
+    #[test]
+    fn the_reason_of_an_error_is_that_of_the_system() {
+        let unlistable = SaveStoreError::Unlistable {
+            folder: PathBuf::from("saves"),
+            reason: "absent".to_owned(),
+        };
+        let unreadable = SaveStoreError::Unreadable {
+            file: PathBuf::from("saves/Azula.d2s"),
+            reason: "locked".to_owned(),
+        };
+        assert_eq!(
+            (unlistable.reason(), unreadable.reason()),
+            ("absent", "locked")
+        );
+    }
 }

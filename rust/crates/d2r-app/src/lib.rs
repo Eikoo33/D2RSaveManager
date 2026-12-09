@@ -4,10 +4,17 @@
 //! business errors.
 
 pub mod character_scan;
+pub mod clock;
+#[cfg(test)]
+mod fake_clock;
 #[cfg(test)]
 mod fake_store;
+pub mod library;
+#[cfg(test)]
+mod log_capture;
 pub mod models;
 pub mod save_files;
 pub mod save_store;
 pub mod scan;
+pub mod snapshot;
 pub mod stash_scan;

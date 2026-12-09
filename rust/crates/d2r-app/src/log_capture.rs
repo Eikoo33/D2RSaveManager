@@ -1,0 +1,89 @@
+//! Hand-written `tracing` subscriber for the tests: records the level and the message of each
+//! event logged by a closure on the current thread.
+
+use std::fmt::Debug;
+use std::sync::{Arc, Mutex};
+
+use tracing::field::{Field, Visit};
+use tracing::span::{Attributes, Id, Record};
+use tracing::{Event, Level, Metadata, Subscriber};
+
+/// Level and message of a logged event.
+pub type Logged = (Level, String);
+
+/// Subscriber that keeps every event.
+struct Capture {
+    events: Arc<Mutex<Vec<Logged>>>,
+}
+
+impl Subscriber for Capture {
+    fn enabled(&self, _: &Metadata<'_>) -> bool {
+        true
+    }
+
+    fn new_span(&self, _: &Attributes<'_>) -> Id {
+        Id::from_u64(1)
+    }
+
+    fn record(&self, _: &Id, _: &Record<'_>) {}
+
+    fn record_follows_from(&self, _: &Id, _: &Id) {}
+
+    fn event(&self, event: &Event<'_>) {
+        let mut message = Message(String::new());
+        event.record(&mut message);
+        self.events
+            .lock()
+            .expect("events")
+            .push((*event.metadata().level(), message.0));
+    }
+
+    fn enter(&self, _: &Id) {}
+
+    fn exit(&self, _: &Id) {}
+}
+
+/// Text of the fields of an event: its message only, as the scan logs no other field.
+struct Message(String);
+
+impl Visit for Message {
+    fn record_debug(&mut self, _: &Field, value: &dyn Debug) {
+        self.0 = format!("{value:?}");
+    }
+}
+
+/// Runs `action` and returns its result with the events it logged, in order.
+pub fn captured<T>(action: impl FnOnce() -> T) -> (T, Vec<Logged>) {
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let capture = Capture {
+        events: Arc::clone(&events),
+    };
+    let result = tracing::subscriber::with_default(capture, action);
+    let events = events.lock().expect("events").clone();
+    (result, events)
+}
+
+#[cfg(test)]
+mod tests {
+    use tracing::Level;
+
+    use super::captured;
+
+    #[test]
+    fn the_events_are_captured_in_order_and_the_spans_ignored() {
+        let ((), events) = captured(|| {
+            let span = tracing::info_span!("scan", folder = tracing::field::Empty);
+            span.record("folder", "Mules");
+            span.follows_from(&tracing::info_span!("previous"));
+            span.in_scope(|| tracing::warn!("first {}", 1));
+            tracing::debug!("second");
+        });
+        assert_eq!(
+            events,
+            [
+                (Level::WARN, "first 1".to_owned()),
+                (Level::DEBUG, "second".to_owned())
+            ]
+        );
+    }
+}
