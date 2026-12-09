@@ -4,6 +4,7 @@ pub mod cli;
 pub mod command;
 pub mod coverage;
 pub mod ledger;
+pub mod measure;
 pub mod mutations;
 pub mod shards;
 pub mod verify;

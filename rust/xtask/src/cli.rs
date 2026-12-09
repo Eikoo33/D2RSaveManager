@@ -5,6 +5,7 @@ use std::path::Path;
 
 use clap::{Parser, Subcommand};
 
+use crate::measure;
 use crate::shards::{self, Shard};
 use crate::verify::{Runner, Scope, verify};
 
@@ -42,6 +43,8 @@ enum Command {
         #[arg(value_name = "outcomes.json", required = true)]
         reports: Vec<String>,
     },
+    /// Start-up time, scan duration and peak memory of a server command
+    Measure(measure::Arguments),
 }
 
 fn parse_shard(text: &str) -> Result<Shard, String> {
@@ -84,6 +87,7 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
             }
             (gaps, GATES_OK.to_string())
         }
+        Command::Measure(arguments) => return measure::run(&arguments, output),
     };
     for gap in &gaps {
         let _ = writeln!(output, "{gap}");
@@ -142,6 +146,7 @@ Commands:
   verify         Every quality gate
   mutants        Mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
   mutants-check  Survivors of the shard reports compared to quality/mutants-survivors.txt
+  measure        Start-up time, scan duration and peak memory of a server command
 
 Options:
   -h, --help  Print help
@@ -352,6 +357,85 @@ Options:
                 "mutants: 0 caught, 0 unviable, 1 missed\n\
                  mutations: gap missing from the ledger: xtask/src/a.rs: replace > with >= in f\n\
                  1 gap(s)\n"
+                    .to_string()
+            )
+        );
+    }
+
+    #[test]
+    fn measure_reports_a_server_that_cannot_be_launched() {
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port()
+            .to_string();
+        let mut workspace = Workspace::new();
+        let (code, text) = invoke(
+            &mut workspace,
+            &[
+                "measure",
+                "--port",
+                &port,
+                "--",
+                "missing-program-d2r",
+                "-jar",
+            ],
+        );
+        assert_eq!(code, 1);
+        assert!(
+            text.starts_with("measure failed: missing-program-d2r: cannot be launched ("),
+            "{text}"
+        );
+        assert!(workspace.runner.calls.is_empty());
+    }
+
+    #[test]
+    fn measure_refuses_port_8080_an_invalid_variable_or_a_missing_command() {
+        for (args, error) in [
+            (
+                &["measure", "--port", "8080", "--", "java"][..],
+                "invalid value '8080' for '--port <PORT>': \
+                 8080 is the port of the installed application",
+            ),
+            (
+                &["measure", "--port", "18191", "--env", "NAME", "--", "java"][..],
+                "invalid value 'NAME' for '--env <NAME=VALUE>': expected NAME=VALUE",
+            ),
+            (
+                &["measure", "--port", "18191"][..],
+                "the following required arguments were not provided:",
+            ),
+            (
+                &["measure", "--", "java"][..],
+                "the following required arguments were not provided:",
+            ),
+        ] {
+            let mut workspace = Workspace::new();
+            let (code, text) = invoke(&mut workspace, args);
+            assert_eq!(code, 2, "{args:?}: {text}");
+            assert!(
+                text.starts_with(&format!("error: {error}")),
+                "{args:?}: {text}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_help_of_measure_describes_its_options() {
+        let mut workspace = Workspace::new();
+        assert_eq!(
+            invoke(&mut workspace, &["measure", "--help"]),
+            (
+                0,
+                "Start-up time, scan duration and peak memory of a server command\n\n\
+                 Usage: cargo xtask measure [OPTIONS] --port <PORT> -- <COMMAND>...\n\n\
+                 Arguments:\n  \
+                 <COMMAND>...  Server command and its arguments\n\n\
+                 Options:\n      \
+                 --port <PORT>       Port the server listens on (PORT is set to it), 8080 refused\n      \
+                 --env <NAME=VALUE>  Variable added to the environment of the server\n  \
+                 -h, --help              Print help\n"
                     .to_string()
             )
         );

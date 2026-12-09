@@ -26,6 +26,7 @@ cd frontend && npm run build                 # vue-tsc --noEmit + vite build (th
 installer/windows/build.sh                   # Windows setup: installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 required)
 cd rust && cargo.exe test --workspace        # Rust (PATH with /mnt/c/Users/Alexandre/.cargo/bin)
 cd rust && cargo.exe xtask verify            # Rust: fmt, clippy, tests, coverage, mutations, cargo deny: the authoritative check
+cd rust && cargo.exe xtask measure --port <p> -- <server command>  # step 7: start-up, scans, memory of a server on a copy (never 8080)
 ```
 
 GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on every push to `main` or `migration-langage` / PR, and, on `windows-latest`, `cargo xtask verify --without-mutants`; the full Rust mutation run, in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`, only runs for a release, when `release.yml` calls `ci.yml` with `mutations: true`) and `release.yml` (on a tag push: the tag must match the pom version, `0.15` ↔ `0.15.0`; builds the Windows setup and publishes the release; Linux delivery was removed on the `migration-langage` branch). Pushing a tag therefore publishes a release: bump every `pom`/`package.json` first. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/development/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.

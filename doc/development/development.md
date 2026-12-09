@@ -43,6 +43,8 @@ cargo.exe xtask verify                # all the gates, slow (coverage and mutati
 cargo.exe xtask verify --without-mutants  # all the gates except mutations
 cargo.exe xtask mutants --shard 0/40  # one share of the mutations (report: target/mutants-0/mutants.out/)
 cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledger of survivors
+cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
+                                      # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 ```
 
 Measuring a real scan (test ignored by default, `rust/crates/d2r-infra/tests/measure_scan.rs`, read-only): it loads the game tables, does a cold scan then a warm scan of the given folder, and prints the durations, the numbers of characters, stashes and items, and the "re-read / taken from the cache" summary. Run it on a **copy** of the saves, never on the real ones:
