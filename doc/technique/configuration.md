@@ -38,7 +38,7 @@ Réglages modifiables dans l'interface, enregistrés dans `~/.d2r-save-manager/s
 - onglet **Scans** : `scanIntervalMinutes`, `liveScanSeconds` ;
 - onglet **Sauvegardes** : `backupEnabled`, `backupDir`, `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime`, `backupGit`, `backupGitMessage`, `backupGitSshKey` (clé privée SSH du push, chemin saisi converti par `AppSettings.localPath` ; vide = le ssh de la machine ; pas de variable d'environnement).
 
-Les variables d'environnement ne donnent que les valeurs par défaut : une clé présente dans `settings.json` l'emporte. Le fichier est écrit par Jackson, une clé par ligne, caractères non ASCII échappés (`\u00E9`) : le setup Windows le relit ligne à ligne pour garder les clés qu'il ne gère pas (voir [windows-service.md](../installation/windows-service.md)).
+Les variables d'environnement ne donnent que les valeurs par défaut : une clé présente dans `settings.json` l'emporte. Le fichier est écrit par Jackson, une clé par ligne, caractères non ASCII échappés (`\u00E9`) : le setup Windows le relit ligne à ligne pour garder les clés qu'il ne gère pas (voir [windows-service.md](../installation/windows-service.md)). Les fins de ligne sont celles du système (`\r\n` sous Windows). Le backend Rust (migration) écrit le même format, mais passe par un fichier temporaire (`settings.json.tmp`) renommé ensuite ; il ne garde pas non plus les clés inconnues, et refuse un motif des mules avec lookaround ou référence arrière (validation par la crate `regex`).
 
 Service Windows : `settings.json` est dans `C:\ProgramData\D2RSaveManager`, écrit par le setup, et les variables sont dans `D2RSaveManagerService.xml` (voir [windows-service.md](../installation/windows-service.md)).
 

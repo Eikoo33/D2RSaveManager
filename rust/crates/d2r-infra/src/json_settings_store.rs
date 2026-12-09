@@ -1,0 +1,439 @@
+//! The file of the settings, `settings.json` (`SettingsStore` port).
+
+use std::fmt::Write as _;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use d2r_app::settings::Settings;
+use d2r_app::settings_store::{SettingsStore, StoredSettings};
+use serde_json::{Map, Value};
+
+/// Line separator of the system, like Jackson's pretty printer in Java.
+#[cfg(windows)]
+const LINE_SEPARATOR: &str = "\r\n";
+/// Line separator of the system, like Jackson's pretty printer in Java.
+#[cfg(not(windows))]
+const LINE_SEPARATOR: &str = "\n";
+
+/// `settings.json`, written like Jackson did in Java.
+#[derive(Clone, Debug)]
+pub struct JsonSettingsStore {
+    file: PathBuf,
+}
+
+impl JsonSettingsStore {
+    /// The settings in `file`.
+    pub fn new(file: PathBuf) -> Self {
+        JsonSettingsStore { file }
+    }
+
+    /// Folder of the data of the application: the one of the file of the settings, or the
+    /// current folder if it has none (the file is a root).
+    pub fn data_dir(&self) -> PathBuf {
+        std::path::absolute(&self.file)
+            .ok()
+            .and_then(|file| file.parent().map(Path::to_path_buf))
+            .unwrap_or_else(|| PathBuf::from("."))
+    }
+}
+
+impl SettingsStore for JsonSettingsStore {
+    fn load(&self) -> Result<Option<StoredSettings>, String> {
+        if !self.file.is_file() {
+            return Ok(None);
+        }
+        let unreadable = |reason: String| format!("{}: {reason}", self.file.display());
+        let text = fs::read_to_string(&self.file).map_err(|e| unreadable(e.to_string()))?;
+        let value: Value = serde_json::from_str(text.strip_prefix('\u{feff}').unwrap_or(&text))
+            .map_err(|e| unreadable(e.to_string()))?;
+        let Value::Object(map) = value else {
+            return Err(unreadable("not a JSON object".to_owned()));
+        };
+        Ok(Some(StoredSettings {
+            saves_dir: string(&map, "savesDir"),
+            language: string(&map, "language"),
+            item_language: string(&map, "itemLanguage"),
+            scan_interval_minutes: int(&map, "scanIntervalMinutes"),
+            live_scan_seconds: int(&map, "liveScanSeconds"),
+            mule_regex: string(&map, "muleRegex"),
+            backup_enabled: boolean(&map, "backupEnabled"),
+            backup_dir: string(&map, "backupDir"),
+            backup_on_startup: boolean(&map, "backupOnStartup"),
+            backup_game_interval_minutes: int(&map, "backupGameIntervalMinutes"),
+            backup_daily_time: string(&map, "backupDailyTime"),
+            backup_git: boolean(&map, "backupGit"),
+            backup_git_message: string(&map, "backupGitMessage"),
+            backup_git_ssh_key: string(&map, "backupGitSshKey"),
+        }))
+    }
+
+    /// Writes into a temporary file of the same folder, then renames it over the file.
+    fn save(&self, settings: &Settings) -> io::Result<()> {
+        // a root has no folder: its write fails
+        fs::create_dir_all(self.file.parent().unwrap_or(Path::new("")))?;
+        let mut temporary = self.file.clone().into_os_string();
+        temporary.push(".tmp");
+        fs::write(&temporary, json(settings))?;
+        fs::rename(&temporary, &self.file).inspect_err(|_| {
+            let _ = fs::remove_file(&temporary);
+        })
+    }
+}
+
+/// The string value of `key`, none if absent or of another type.
+fn string(map: &Map<String, Value>, key: &str) -> Option<String> {
+    map.get(key).and_then(Value::as_str).map(str::to_owned)
+}
+
+/// The boolean value of `key`, none if absent or of another type.
+fn boolean(map: &Map<String, Value>, key: &str) -> Option<bool> {
+    map.get(key).and_then(Value::as_bool)
+}
+
+/// The number of `key` brought to an `int` like `Number.intValue` in Java (low 32 bits of an
+/// integer, a decimal truncated within the limits of an `int`), none if absent or of another
+/// type.
+fn int(map: &Map<String, Value>, key: &str) -> Option<i32> {
+    let number = map.get(key)?.as_number()?;
+    Some(match (number.as_i64(), number.as_u64()) {
+        (Some(integer), _) => integer as i32,
+        (None, Some(integer)) => integer as i32,
+        _ => number.as_f64().unwrap_or_default() as i32,
+    })
+}
+
+/// The settings in JSON like Jackson's pretty printer with `ESCAPE_NON_ASCII`: one key per
+/// line, in the order of Java, the characters beyond ASCII escaped (the installers read the
+/// file line by line, and the Windows setup reads only ASCII without loss).
+fn json(settings: &Settings) -> String {
+    let backup = &settings.backup;
+    let saves_dir = settings.saves_dir.to_string_lossy();
+    let fields = [
+        ("savesDir", quoted(&saves_dir)),
+        ("language", quoted(settings.language.key())),
+        ("itemLanguage", quoted(settings.item_language.key())),
+        (
+            "scanIntervalMinutes",
+            settings.scan_interval_minutes.to_string(),
+        ),
+        ("liveScanSeconds", settings.live_scan_seconds.to_string()),
+        ("muleRegex", quoted(&settings.mule_regex)),
+        ("backupEnabled", backup.enabled.to_string()),
+        ("backupDir", quoted(&backup.dir)),
+        ("backupOnStartup", backup.on_startup.to_string()),
+        (
+            "backupGameIntervalMinutes",
+            backup.game_interval_minutes.to_string(),
+        ),
+        ("backupDailyTime", quoted(&backup.daily_time)),
+        ("backupGit", backup.git.to_string()),
+        ("backupGitMessage", quoted(&backup.git_message)),
+        ("backupGitSshKey", quoted(&backup.git_ssh_key)),
+    ];
+    let lines: Vec<String> = fields
+        .iter()
+        .map(|(key, value)| format!("  \"{key}\" : {value}"))
+        .collect();
+    let separator = format!(",{LINE_SEPARATOR}");
+    format!(
+        "{{{LINE_SEPARATOR}{}{LINE_SEPARATOR}}}",
+        lines.join(&separator)
+    )
+}
+
+/// A JSON string escaped like Jackson with `ESCAPE_NON_ASCII`: short escapes for the quote,
+/// the backslash and the usual controls, `\u00XX` for the other controls, and `\uXXXX`
+/// (upper case) for each UTF-16 unit beyond ASCII; DEL stays as it is.
+fn quoted(text: &str) -> String {
+    let mut quoted = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => quoted.push_str("\\\""),
+            '\\' => quoted.push_str("\\\\"),
+            '\n' => quoted.push_str("\\n"),
+            '\t' => quoted.push_str("\\t"),
+            '\r' => quoted.push_str("\\r"),
+            '\u{8}' => quoted.push_str("\\b"),
+            '\u{c}' => quoted.push_str("\\f"),
+            ' '..='\u{7f}' => quoted.push(c),
+            _ => {
+                for unit in c.encode_utf16(&mut [0; 2]) {
+                    let _ = write!(quoted, "\\u{unit:04X}");
+                }
+            }
+        }
+    }
+    quoted.push('"');
+    quoted
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    use d2r_app::settings::{Backup, Settings};
+    use d2r_app::settings_store::{SettingsStore, StoredSettings};
+    use d2r_core::language::Language::{En, Fr};
+
+    use super::JsonSettingsStore;
+    use crate::temp_dir::TempDir;
+
+    /// The store of `settings.json` in `dir`.
+    fn store(dir: &TempDir) -> JsonSettingsStore {
+        JsonSettingsStore::new(dir.path().join("settings.json"))
+    }
+
+    /// The store of a `settings.json` holding `content`.
+    fn holding(dir: &TempDir, content: &str) -> JsonSettingsStore {
+        fs::write(dir.path().join("settings.json"), content).expect("written");
+        store(dir)
+    }
+
+    fn settings() -> Settings {
+        Settings {
+            saves_dir: PathBuf::from("C:\\Users\\Me\\Saved Games\\Diablo II Resurrected"),
+            language: Fr,
+            item_language: En,
+            scan_interval_minutes: 15,
+            live_scan_seconds: 2,
+            mule_regex: "^(Mulé|Toto)".to_owned(),
+            backup: Backup {
+                enabled: true,
+                dir: "D:\\Copies".to_owned(),
+                on_startup: false,
+                game_interval_minutes: 30,
+                daily_time: "22:00".to_owned(),
+                git: true,
+                git_message: "Sauvegarde D2R du {date} à {time} ({trigger})".to_owned(),
+                git_ssh_key: String::new(),
+            },
+        }
+    }
+
+    /// The lines of a file written by Jackson, separated like on the system (`\r\n` on
+    /// Windows, `\n` elsewhere), without line break at the end.
+    fn jackson(lines: &[&str]) -> String {
+        lines.join(if cfg!(windows) { "\r\n" } else { "\n" })
+    }
+
+    #[test]
+    fn the_settings_are_written_one_key_per_line_in_the_order_of_java_with_escaped_non_ascii() {
+        let dir = TempDir::new();
+        assert!(store(&dir).save(&settings()).is_ok());
+        let written = fs::read_to_string(dir.path().join("settings.json")).expect("read");
+        assert_eq!(
+            written,
+            jackson(&[
+                "{",
+                "  \"savesDir\" : \"C:\\\\Users\\\\Me\\\\Saved Games\\\\Diablo II Resurrected\",",
+                "  \"language\" : \"fr\",",
+                "  \"itemLanguage\" : \"en\",",
+                "  \"scanIntervalMinutes\" : 15,",
+                "  \"liveScanSeconds\" : 2,",
+                "  \"muleRegex\" : \"^(Mul\\u00E9|Toto)\",",
+                "  \"backupEnabled\" : true,",
+                "  \"backupDir\" : \"D:\\\\Copies\",",
+                "  \"backupOnStartup\" : false,",
+                "  \"backupGameIntervalMinutes\" : 30,",
+                "  \"backupDailyTime\" : \"22:00\",",
+                "  \"backupGit\" : true,",
+                "  \"backupGitMessage\" : \"Sauvegarde D2R du {date} \\u00E0 {time} ({trigger})\",",
+                "  \"backupGitSshKey\" : \"\"",
+                "}",
+            ])
+        );
+    }
+
+    #[test]
+    fn the_strings_are_escaped_like_jackson() {
+        let dir = TempDir::new();
+        let mut settings = settings();
+        settings.mule_regex = "\"\\/\n\t\r\u{8}\u{c}\u{1}\u{1f}\u{7f}😀<>&'~ ".to_owned();
+        settings.scan_interval_minutes = -7;
+        assert!(store(&dir).save(&settings).is_ok());
+        let written = fs::read_to_string(dir.path().join("settings.json")).expect("read");
+        let expected = "  \"muleRegex\" : \"\\\"\\\\/\\n\\t\\r\\b\\f\\u0001\\u001F\u{7f}\\uD83D\\uDE00<>&'~ \",";
+        assert!(written.lines().any(|line| line == expected), "{written}");
+        assert!(
+            written
+                .lines()
+                .any(|line| line == "  \"scanIntervalMinutes\" : -7,"),
+            "{written}"
+        );
+    }
+
+    #[test]
+    fn written_settings_are_read_back() {
+        let dir = TempDir::new();
+        let store = store(&dir);
+        assert!(store.save(&settings()).is_ok());
+        assert_eq!(
+            store.load(),
+            Ok(Some(StoredSettings {
+                saves_dir: Some("C:\\Users\\Me\\Saved Games\\Diablo II Resurrected".to_owned()),
+                language: Some("fr".to_owned()),
+                item_language: Some("en".to_owned()),
+                scan_interval_minutes: Some(15),
+                live_scan_seconds: Some(2),
+                mule_regex: Some("^(Mulé|Toto)".to_owned()),
+                backup_enabled: Some(true),
+                backup_dir: Some("D:\\Copies".to_owned()),
+                backup_on_startup: Some(false),
+                backup_game_interval_minutes: Some(30),
+                backup_daily_time: Some("22:00".to_owned()),
+                backup_git: Some(true),
+                backup_git_message: Some(
+                    "Sauvegarde D2R du {date} à {time} ({trigger})".to_owned()
+                ),
+                backup_git_ssh_key: Some(String::new()),
+            }))
+        );
+    }
+
+    #[test]
+    fn a_write_creates_the_folder_and_replaces_the_file_without_leaving_a_temporary_one() {
+        let dir = TempDir::new();
+        let file = dir.path().join("data").join("settings.json");
+        let store = JsonSettingsStore::new(file.clone());
+        assert!(store.save(&settings()).is_ok());
+        let mut changed = settings();
+        changed.scan_interval_minutes = 20;
+        assert!(store.save(&changed).is_ok());
+        assert_eq!(
+            store
+                .load()
+                .map(|s| s.and_then(|s| s.scan_interval_minutes)),
+            Ok(Some(20))
+        );
+        assert_eq!(entries(&dir.path().join("data")), ["settings.json"]);
+    }
+
+    /// Names of the entries of `dir`, sorted.
+    fn entries(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir)
+            .expect("listed")
+            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn a_folder_that_cannot_be_created_fails_the_write_and_changes_nothing() {
+        let dir = TempDir::new();
+        let blocking = dir.path().join("file");
+        fs::write(&blocking, "not a folder").expect("written");
+        let store = JsonSettingsStore::new(blocking.join("settings.json"));
+        assert!(store.save(&settings()).is_err());
+        assert_eq!(fs::read_to_string(&blocking).expect("read"), "not a folder");
+        assert_eq!(entries(dir.path()), ["file"]);
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
+        let dir = TempDir::new();
+        fs::create_dir(dir.path().join("settings.json")).expect("folder");
+        assert!(store(&dir).save(&settings()).is_err());
+        assert_eq!(entries(dir.path()), ["settings.json"]);
+        assert!(dir.path().join("settings.json").is_dir());
+    }
+
+    #[test]
+    fn without_file_or_with_a_folder_in_its_place_there_are_no_settings() {
+        let dir = TempDir::new();
+        assert_eq!(store(&dir).load(), Ok(None));
+        fs::create_dir(dir.path().join("settings.json")).expect("folder");
+        assert_eq!(store(&dir).load(), Ok(None));
+    }
+
+    #[test]
+    fn a_file_that_is_not_a_json_object_is_unreadable() {
+        let dir = TempDir::new();
+        for content in ["{ not json", "", "null", "[1]", "\"text\""] {
+            let error = holding(&dir, content).load().unwrap_err();
+            assert!(
+                error.starts_with(&dir.path().join("settings.json").display().to_string()),
+                "{content}: {error}"
+            );
+        }
+        fs::write(dir.path().join("settings.json"), [b'{', 0xFF, b'}']).expect("written");
+        assert!(store(&dir).load().is_err());
+    }
+
+    #[test]
+    fn a_leading_byte_order_mark_is_skipped() {
+        let dir = TempDir::new();
+        let store = holding(&dir, "\u{feff}{ \"language\" : \"en\" }");
+        assert_eq!(
+            store.load(),
+            Ok(Some(StoredSettings {
+                language: Some("en".to_owned()),
+                ..StoredSettings::default()
+            }))
+        );
+    }
+
+    #[test]
+    fn values_of_the_wrong_type_and_unknown_keys_are_ignored() {
+        let dir = TempDir::new();
+        let store = holding(
+            &dir,
+            r#"{
+              "savesDir" : 5,
+              "language" : 3,
+              "itemLanguage" : null,
+              "scanIntervalMinutes" : "15",
+              "liveScanSeconds" : true,
+              "backupEnabled" : "true",
+              "backupDir" : 1,
+              "backupOnStartup" : 0,
+              "backupGameIntervalMinutes" : "45",
+              "backupDailyTime" : 7,
+              "backupGit" : "true",
+              "backupGitMessage" : 8,
+              "backupGitSshKey" : [],
+              "muleRegex" : {},
+              "unknown" : true
+            }"#,
+        );
+        assert_eq!(store.load(), Ok(Some(StoredSettings::default())));
+    }
+
+    #[test]
+    fn numbers_become_ints_like_number_int_value_in_java_and_the_last_key_wins() {
+        let dir = TempDir::new();
+        let read = |value: &str| {
+            holding(
+                &dir,
+                &format!("{{ \"scanIntervalMinutes\" : 1, \"scanIntervalMinutes\" : {value} }}"),
+            )
+            .load()
+            .map(|s| s.and_then(|s| s.scan_interval_minutes))
+        };
+        assert_eq!(read("15"), Ok(Some(15)));
+        // a long keeps its low 32 bits
+        assert_eq!(read("4294967306"), Ok(Some(10)));
+        assert_eq!(read("-4294967306"), Ok(Some(-10)));
+        // beyond a long, a BigInteger, also its low 32 bits
+        assert_eq!(read("18446744073709551615"), Ok(Some(-1)));
+        // a double is truncated toward zero, within the limits of an int
+        assert_eq!(read("1.9"), Ok(Some(1)));
+        assert_eq!(read("-1.9"), Ok(Some(-1)));
+        assert_eq!(read("1e300"), Ok(Some(i32::MAX)));
+        assert_eq!(read("-1e300"), Ok(Some(i32::MIN)));
+    }
+
+    #[test]
+    fn the_data_folder_is_that_of_the_file_or_the_current_one_for_a_root() {
+        let dir = TempDir::new();
+        assert_eq!(store(&dir).data_dir(), dir.path());
+        assert_eq!(
+            JsonSettingsStore::new(PathBuf::from("/")).data_dir(),
+            PathBuf::from(".")
+        );
+        let relative = JsonSettingsStore::new(PathBuf::from("settings.json")).data_dir();
+        assert_eq!(relative, std::env::current_dir().expect("current folder"));
+    }
+}

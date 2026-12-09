@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 d2r-core = { path = "../d2r-core" }
 d2r-save = { path = "../d2r-save" }
+regex = "1"
 serde = { version = "1.0.230", features = ["derive"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 
