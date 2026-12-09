@@ -2,7 +2,7 @@
 //! adapters can write the message in their own language.
 
 /// Error while reading a save.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum ReadError {
     /// Reading more than 32 bits at once.
     InvalidBitCount {

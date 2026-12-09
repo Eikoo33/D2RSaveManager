@@ -11,3 +11,7 @@ workspace = true
 
 [dependencies]
 d2r-app = { path = "../d2r-app" }
+
+[dev-dependencies]
+d2r-core = { path = "../d2r-core" }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }

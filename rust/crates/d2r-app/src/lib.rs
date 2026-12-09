@@ -3,6 +3,7 @@
 //! `GitClient`, `SettingsStore`, `BackupTarget`. Also holds the API DTOs and the typed
 //! business errors.
 
+pub(crate) mod cached_read;
 pub mod character_scan;
 pub mod clock;
 #[cfg(test)]
@@ -13,6 +14,7 @@ pub mod library;
 #[cfg(test)]
 mod log_capture;
 pub mod models;
+pub mod parse_cache;
 pub mod save_files;
 pub mod save_store;
 pub mod scan;

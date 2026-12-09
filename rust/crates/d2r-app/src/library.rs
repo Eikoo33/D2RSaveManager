@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use d2r_core::describe::item_describer::ItemDescriber;
 
 use crate::clock::Clock;
+use crate::parse_cache::SaveCache;
 use crate::save_store::SaveStore;
 use crate::scan::Languages;
 use crate::snapshot::{Snapshot, scan_saves};
@@ -53,11 +54,12 @@ pub struct SaveLibrary<S, C> {
     state: Mutex<State>,
 }
 
-/// The last snapshot and the trigger of the last scan.
+/// The last snapshot, the trigger of the last scan and the analyses of the save files.
 #[derive(Default)]
 struct State {
     snapshot: Option<Arc<Snapshot>>,
     last_trigger: Option<ScanTrigger>,
+    cache: SaveCache,
 }
 
 impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
@@ -122,17 +124,19 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             &self.clock,
             &settings.saves_dir,
             settings.languages,
+            &mut state.cache,
         ));
         state.snapshot = Some(Arc::clone(&snapshot));
         state.last_trigger = Some(trigger);
-        // without a cache of the analysed files yet, every save is read again
+        let stats = state.cache.take_stats();
         tracing::info!(
-            "Scan ({}) : {} personnages, {} objets en {} ms ({} fichiers relus, 0 repris du cache)",
+            "Scan ({}) : {} personnages, {} objets en {} ms ({} fichiers relus, {} repris du cache)",
             trigger.name(),
             snapshot.characters.len(),
             snapshot.items.len(),
             snapshot.scanned_at - start,
-            snapshot.characters.len() + snapshot.stashes.len()
+            stats.reread,
+            stats.from_cache
         );
         snapshot
     }
@@ -251,18 +255,30 @@ mod tests {
             0,
         );
         let library = library(store);
-        let first = library.current(&settings());
-        let ((), logged) = captured(|| library.refresh(&settings(), ScanTrigger::Manual));
-        let next = library.current(&settings());
-        assert!(next.scanned_at > first.scanned_at);
-        assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
-        // read at 1075, the scan starting at 1100 and ending at 1125
+        let (first, logged) = captured(|| library.current(&settings()));
+        // the three saves read, each in two readings of the clock
         assert_eq!(
             logged.last(),
             Some(&(
                 Level::INFO,
                 format!(
-                    "Scan (MANUAL) : 2 personnages, {} objets en 50 ms (3 fichiers relus, 0 repris du cache)",
+                    "Scan (STARTUP) : 2 personnages, {} objets en 200 ms (3 fichiers relus, 0 repris du cache)",
+                    first.items.len()
+                )
+            ))
+        );
+        let ((), logged) = captured(|| library.refresh(&settings(), ScanTrigger::Manual));
+        let next = library.current(&settings());
+        assert!(next.scanned_at > first.scanned_at);
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
+        // the saves taken from the cache: the scan starts at 1225, the walk at 1250 and ends
+        // at 1275
+        assert_eq!(
+            logged.last(),
+            Some(&(
+                Level::INFO,
+                format!(
+                    "Scan (MANUAL) : 2 personnages, {} objets en 50 ms (0 fichiers relus, 3 repris du cache)",
                     next.items.len()
                 )
             ))

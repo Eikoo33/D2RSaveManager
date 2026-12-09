@@ -47,6 +47,8 @@ name = "d2r-infra"
 version = "0.17.0"
 dependencies = [
  "d2r-app",
+ "d2r-core",
+ "tracing",
 ]
 
 [[package]]

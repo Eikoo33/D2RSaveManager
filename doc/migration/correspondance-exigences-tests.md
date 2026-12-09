@@ -190,7 +190,7 @@ ENF-07 relève de l'étape 1 du plan (barrières du squelette Rust), avant les �
 
 | Exigence | Pourquoi | Décision |
 |---|---|---|
-| EF-BD-02 | la console H2 est une propriété Spring (`spring.h2.console.enabled=${D2R_H2_CONSOLE:false}`), sans test ; SQLite, choisi pour le Rust (décision 3), n'a pas de console | abandonnée pour le Rust (décision de l'utilisateur, 2026-12-08) : la base SQLite s'ouvre avec un outil externe ; rien à tester ni à transposer |
+| EF-BD-02 | la console H2 est une propriété Spring (`spring.h2.console.enabled=${D2R_H2_CONSOLE:false}`), sans test ; le Rust n'a plus de base (décision 3, 2026-12-09) | abandonnée pour le Rust (décision de l'utilisateur, 2026-12-08), sans objet depuis l'abandon de la base ; rien à tester ni à transposer |
 
 ### Partiellement couvertes
 
@@ -198,7 +198,7 @@ ENF-07 relève de l'étape 1 du plan (barrières du squelette Rust), avant les �
 |---|---|---|
 | RG-COP-04 | « deux copies ne se chevauchent jamais » : seul l'état `isRunning` est testé, pas deux copies simultanées | test Rust à l'étape 5 : deux copies lancées ensemble, la seconde attend ou est refusée |
 | RG-REG-02 | « le réglage garde le texte saisi » : la conversion est testée, pas la valeur relue après enregistrement d'un chemin `F:\…` | test Rust à l'étape 5 : un chemin Windows enregistré est relu tel quel, et utilisé converti |
-| EF-BD-01 | PostgreSQL, MariaDB / MySQL et SQL Server ne sont pas testés (la spécification le dit) | SQLite testé à l'étape 5 ; test d'intégration facultatif sur PostgreSQL en CI (§ 6 du plan) ; SQL Server abandonné (décision 3) |
+| EF-BD-01 | PostgreSQL, MariaDB / MySQL et SQL Server ne sont pas testés (la spécification le dit) | abandonnée pour le Rust (décision de l'utilisateur, 2026-12-09) : plus de base, la recopie des scans n'étant relue nulle part ; seuls les historiques des scans et des copies sont gardés, dans `history/` (§ 6 du plan, RG-BD-02) |
 | ENF-01 | aucun test ne compare les octets des sauvegardes avant et après un scan, un archivage ou une copie | test Rust à l'étape 5 : empreinte de chaque fichier des sauvegardes identique après scan, déplacement et copie |
 | ENF-03 | le délai de 2 à 4 s n'est pas mesuré (les intervalles le sont) | mesure à l'étape 7, pendant le fonctionnement en parallèle |
 | ENF-06 | le contraste de `.error-text` (5,7:1) n'est vérifié par aucun test | test front facultatif sur les couleurs de `style.css`, ou vérification manuelle ; rien à faire côté Rust |

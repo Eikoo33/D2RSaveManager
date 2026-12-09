@@ -2,5 +2,7 @@
 //! temporary file then rename), database, disk cache, `git` process, `D2R.exe` detection,
 //! system clock and `settings.json`.
 
-// Dependency declared by the architecture (§ 2 of the plan), used in later steps.
-use d2r_app as _;
+pub mod fs_save_store;
+pub mod system_clock;
+#[cfg(test)]
+mod temp_dir;

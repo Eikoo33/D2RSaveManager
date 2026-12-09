@@ -178,9 +178,9 @@ Modes de livraison : setup Windows (service, Java embarqué), ou lancement depui
 
 ### 4.12 Historique en base de données
 
-- **EF-BD-01** Chaque scan est recopié en base (H2 embarquée par défaut ; PostgreSQL, MariaDB / MySQL et SQL Server configurables, non testés) : personnages, coffres et onglets, tous les objets (potions, piles vides et objets sertis compris) avec leur description et leur lecture brute.
-- **RG-BD-01** Seuls les fichiers nouveaux ou modifiés sont réécrits, et les fichiers disparus sont retirés. Tout est réécrit quand le dossier, une langue ou la version du format change.
-- **RG-BD-02** Seuls les 2 000 derniers scans sans changement sont conservés dans l'historique.
+- **EF-BD-01** Chaque scan est recopié en base (H2 embarquée par défaut ; PostgreSQL, MariaDB / MySQL et SQL Server configurables, non testés) : personnages, coffres et onglets, tous les objets (potions, piles vides et objets sertis compris) avec leur description et leur lecture brute. Exigence abandonnée pour le backend Rust (décision de l'utilisateur, 2026-12-09) : plus de base, la recopie des scans n'étant relue nulle part.
+- **RG-BD-01** Seuls les fichiers nouveaux ou modifiés sont réécrits, et les fichiers disparus sont retirés. Tout est réécrit quand le dossier, une langue ou la version du format change. Exigence abandonnée pour le backend Rust (décision de l'utilisateur, 2026-12-09) : plus de base, la recopie des scans n'étant relue nulle part.
+- **RG-BD-02** Seuls les 2 000 derniers scans sans changement sont conservés dans l'historique. Gardée pour le backend Rust, dans le fichier des historiques (décision de l'utilisateur, 2026-12-09).
 - **EF-BD-02** La console H2 est désactivable (désactivée par défaut). Exigence abandonnée pour le backend Rust (décision de l'utilisateur, 2026-12-08) : SQLite n'a pas de console, et la base s'ouvre avec un outil externe ; le Java la garde jusqu'à la bascule.
 
 ## 5. Interface : écrans

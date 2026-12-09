@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 /// Error of the save files port.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum SaveStoreError {
     /// A folder could not be listed (absent, not a folder, access denied…).
     Unlistable {

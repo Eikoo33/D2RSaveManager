@@ -6,14 +6,16 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
-use d2r_core::save_files::extension;
+use d2r_core::save_files::{base_name, extension};
 
+use crate::cached_read::Reader;
 use crate::character_scan::scan_character;
 use crate::clock::Clock;
 use crate::models::{CharacterInfo, FolderInfo, ItemRecord, OccupiedCells, StashInfo};
+use crate::parse_cache::SaveCache;
 use crate::save_files::{file_name, is_archive_folder};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
-use crate::scan::Languages;
+use crate::scan::{Languages, SaveError};
 use crate::stash_scan::scan_stash;
 
 /// What a scan of the save folder found; never changed once built.
@@ -43,17 +45,25 @@ pub struct Snapshot {
 
 /// Scans the save folder `root` through `store`: the root, then its archive folders sorted by
 /// lower case name; in each folder, its `.d2s` (characters) and `.d2i` (shared stashes) regular
-/// files, sorted like Java paths.
+/// files, sorted like Java paths. Only the saves missing from `cache`, or changed since, are
+/// read; the files not seen are forgotten from it.
 pub fn scan_saves(
     store: &dyn SaveStore,
     describer: &ItemDescriber<'_>,
     clock: &dyn Clock,
     root: &Path,
     languages: Languages,
+    cache: &mut SaveCache,
 ) -> Snapshot {
     let start = clock.now_millis();
     let mut walk = Walk {
         store,
+        reader: Reader {
+            store,
+            clock,
+            cold: false,
+        },
+        cache,
         describer,
         languages,
         snapshot: Snapshot {
@@ -75,7 +85,9 @@ pub fn scan_saves(
     walk.snapshot.root_exists = true;
     walk.snapshot.fingerprint =
         (i64::from(java_path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64;
-    for dir in folders(store, root) {
+    let dirs = folders(store, root);
+    walk.reader.cold = walk.cache.begin_scan();
+    for dir in dirs {
         let folder = if dir == root {
             String::new()
         } else {
@@ -83,6 +95,7 @@ pub fn scan_saves(
         };
         walk.folder(&dir, folder);
     }
+    walk.cache.end_scan();
     let mut snapshot = walk.snapshot;
     snapshot.scanned_at = clock.now_millis();
     tracing::debug!(
@@ -98,6 +111,8 @@ pub fn scan_saves(
 /// A scan in progress: what it reads with, and the snapshot it fills.
 struct Walk<'a> {
     store: &'a dyn SaveStore,
+    reader: Reader<'a>,
+    cache: &'a mut SaveCache,
     describer: &'a ItemDescriber<'a>,
     languages: Languages,
     snapshot: Snapshot,
@@ -158,8 +173,23 @@ impl Walk<'_> {
 
     /// Scans the character saved in `file`, among the `files` of its `folder`.
     fn character(&mut self, file: &Path, metadata: FileMetadata, folder: &str, files: &[PathBuf]) {
+        let what = format!(
+            "Personnage {}{}",
+            folder_prefix(folder),
+            base_name(&file_name(file))
+        );
+        let analysis = self
+            .reader
+            .read(&mut self.cache.characters, file, metadata, &what);
+        let read = match &analysis {
+            Ok(analysis) => analysis
+                .as_ref()
+                .as_ref()
+                .map_err(|error| SaveError::Format(error.clone())),
+            Err(error) => Err(SaveError::Store(error.clone())),
+        };
         let detail = scan_character(
-            self.store,
+            read,
             self.describer,
             file,
             metadata,
@@ -177,8 +207,16 @@ impl Walk<'_> {
 
     /// Scans the shared stash saved in `file`, of the folder `folder`.
     fn stash(&mut self, file: &Path, metadata: FileMetadata, folder: &str) {
+        let what = format!(
+            "Coffre partagé {}{}",
+            folder_prefix(folder),
+            file_name(file)
+        );
+        let analysis = self
+            .reader
+            .read(&mut self.cache.stashes, file, metadata, &what);
         let scanned = scan_stash(
-            self.store,
+            analysis.as_deref().map(Vec::as_slice).map_err(Clone::clone),
             self.describer,
             file,
             metadata,
@@ -187,6 +225,15 @@ impl Walk<'_> {
         );
         self.snapshot.items.extend(scanned.items);
         self.snapshot.stashes.push(scanned.stash);
+    }
+}
+
+/// The folder of a save in the logs: `<folder>/`, nothing for the root.
+fn folder_prefix(folder: &str) -> String {
+    if folder.is_empty() {
+        String::new()
+    } else {
+        format!("{folder}/")
     }
 }
 
@@ -244,6 +291,8 @@ mod tests {
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_save::character::read_d2s;
+    use d2r_save::stash::read_d2i;
     use tracing::Level;
 
     use super::{Snapshot, java_path_hash, scan_saves};
@@ -252,8 +301,9 @@ mod tests {
     use crate::fake_store::{FakeStore, SAVES, saves};
     use crate::log_capture::captured;
     use crate::models::FolderInfo;
+    use crate::parse_cache::{CacheStats, SaveCache};
     use crate::save_store::SaveStore;
-    use crate::scan::Languages;
+    use crate::scan::{Languages, SaveError};
     use crate::stash_scan::scan_stash;
 
     const ENGLISH: Languages = Languages {
@@ -261,14 +311,26 @@ mod tests {
         items: Language::En,
     };
 
-    /// Scans `root` of `store`, the clock starting at 1000 and advancing by 25 ms.
+    /// Scans `root` of `store` with an empty cache, the clock starting at 1000 and advancing
+    /// by 25 ms.
     fn scan(store: &FakeStore, root: &Path, languages: Languages) -> Snapshot {
+        cached_scan(store, root, languages, &mut SaveCache::default())
+    }
+
+    /// Scans `root` of `store` with `cache`, the clock starting at 1000 and advancing by 25 ms.
+    fn cached_scan(
+        store: &FakeStore,
+        root: &Path,
+        languages: Languages,
+        cache: &mut SaveCache,
+    ) -> Snapshot {
         scan_saves(
             store,
             &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
             root,
             languages,
+            cache,
         )
     }
 
@@ -362,7 +424,8 @@ mod tests {
     #[test]
     fn a_scan_of_an_existing_folder_is_dated_at_its_end() {
         let store = FakeStore::new(&["Azula.d2s"], &[]);
-        assert_eq!(scan(&store, &saves(""), ENGLISH).scanned_at, 1025);
+        // started at 1000, the save read from 1025 to 1050
+        assert_eq!(scan(&store, &saves(""), ENGLISH).scanned_at, 1075);
     }
 
     #[test]
@@ -393,7 +456,7 @@ mod tests {
         let files = store.list(&saves("Archive")).expect("listable");
         let file = saves("Archive/Eikar.d2s");
         let eikar = scan_character(
-            &store,
+            Ok(&read_d2s(EIKAR).expect("readable")),
             &describer,
             &file,
             store.metadata(&file).expect("metadata"),
@@ -403,7 +466,7 @@ mod tests {
         );
         let file = saves("Shared.d2i");
         let stash = scan_stash(
-            &store,
+            Ok(&read_d2i(MODERN)),
             &describer,
             &file,
             store.metadata(&file).expect("metadata"),
@@ -529,15 +592,124 @@ mod tests {
             0,
         );
         let (snapshot, logged) = captured(|| scan(&store, Path::new(SAVES), ENGLISH));
+        // three saves read, each in two readings of the clock
         assert_eq!(
-            logged,
-            [(
+            logged.last(),
+            Some(&(
                 Level::DEBUG,
                 format!(
-                    "Analyse de saves en 25 ms : 2 personnages, {} objets",
+                    "Analyse de saves en 175 ms : 2 personnages, {} objets",
                     snapshot.items.len()
                 )
-            )]
+            ))
         );
+    }
+
+    /// Store of the reference character Eikar, archived in `Archive`, and of a shared stash.
+    fn eikar_and_stash() -> FakeStore {
+        FakeStore::new(&[], &["Archive"])
+            .with_file("Archive/Eikar.d2s", Ok(EIKAR.to_vec()), 1)
+            .with_file("Shared.d2i", Ok(MODERN.to_vec()), 2)
+    }
+
+    #[test]
+    fn a_cold_scan_reads_every_save_and_logs_each_in_debug() {
+        let mut cache = SaveCache::default();
+        let (_, logged) =
+            captured(|| cached_scan(&eikar_and_stash(), Path::new(SAVES), ENGLISH, &mut cache));
+        assert_eq!(
+            logged[..2],
+            [
+                (
+                    Level::DEBUG,
+                    "Coffre partagé Shared.d2i lu en 25 ms (cache vide)".to_owned()
+                ),
+                (
+                    Level::DEBUG,
+                    "Personnage Archive/Eikar lu en 25 ms (cache vide)".to_owned()
+                )
+            ]
+        );
+        assert_eq!(
+            cache.take_stats(),
+            CacheStats {
+                reread: 2,
+                from_cache: 0
+            }
+        );
+    }
+
+    #[test]
+    fn a_second_scan_takes_the_unchanged_saves_from_the_cache() {
+        let store = eikar_and_stash();
+        let mut cache = SaveCache::default();
+        let first = cached_scan(&store, Path::new(SAVES), ENGLISH, &mut cache);
+        cache.take_stats();
+        let (second, logged) =
+            captured(|| cached_scan(&store, Path::new(SAVES), ENGLISH, &mut cache));
+        assert_eq!(logged.len(), 1);
+        assert_eq!(
+            cache.take_stats(),
+            CacheStats {
+                reread: 0,
+                from_cache: 2
+            }
+        );
+        assert_eq!(
+            (second.characters, second.stashes, second.items),
+            (first.characters, first.stashes, first.items)
+        );
+    }
+
+    #[test]
+    fn a_save_moved_between_two_scans_is_taken_from_the_cache_and_a_deleted_one_forgotten() {
+        let mut cache = SaveCache::default();
+        let before = FakeStore::new(&[], &["Mules"])
+            .with_file("Toto.d2s", Ok(vec![0; 8]), 1)
+            .with_file("Lea.d2s", Ok(vec![0; 8]), 1);
+        cached_scan(&before, Path::new(SAVES), ENGLISH, &mut cache);
+        let moved = FakeStore::new(&[], &["Mules"]).with_file("Mules/Toto.d2s", Ok(vec![0; 8]), 1);
+        let (_, logged) = captured(|| cached_scan(&moved, Path::new(SAVES), ENGLISH, &mut cache));
+        assert_eq!(logged.len(), 1);
+        cache.take_stats();
+        // Lea, deleted, was forgotten: back, it is a new save; Toto, moved back, is found again
+        let (_, logged) = captured(|| cached_scan(&before, Path::new(SAVES), ENGLISH, &mut cache));
+        assert_eq!(
+            logged[..2],
+            [
+                (
+                    Level::WARN,
+                    "Personnage Lea relu (nouveau) en 25 ms : illisible (InvalidSignature { found: 0 })"
+                        .to_owned()
+                ),
+                (
+                    Level::DEBUG,
+                    "Analyse de saves en 75 ms : 2 personnages, 0 objets".to_owned()
+                )
+            ]
+        );
+        assert_eq!(
+            cache.take_stats(),
+            CacheStats {
+                reread: 1,
+                from_cache: 1
+            }
+        );
+    }
+
+    #[test]
+    fn a_save_that_cannot_be_read_is_a_store_error_read_again_at_each_scan() {
+        let mut cache = SaveCache::default();
+        let store = FakeStore::new(&[], &[])
+            .with_file("Azula.d2s", Err("locked"), 1)
+            .with_file("Shared.d2i", Err("locked"), 1);
+        for _ in 0..2 {
+            let snapshot = cached_scan(&store, Path::new(SAVES), ENGLISH, &mut cache);
+            assert!(matches!(
+                (&snapshot.characters[0].error, &snapshot.stashes[0].error),
+                (Some(SaveError::Store(_)), Some(SaveError::Store(_)))
+            ));
+        }
+        assert!(cache.begin_scan());
     }
 }

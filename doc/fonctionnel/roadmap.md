@@ -6,6 +6,7 @@ Liste des évolutions envisagées (établie le 2026-12-08). Coche une case quand
 
 - [ ] **Restaurer depuis une copie** : parcourir une copie datée (`AAAAMMJJ`), voir ses personnages et objets, restaurer un personnage avec le déplacement sécurisé de l'archivage (rien d'écrasé, retour arrière en cas d'erreur).
 - [ ] **Historique d'un objet ou d'un personnage** à partir de la base (un enregistrement par scan) : où était cet objet hier, quand un objet a été gagné ou perdu, évolution de l'or au fil des scans.
+- [ ] **Nettoyage paramétrable des historiques** (idée de l'utilisateur, 2026-12-09) : purge des historiques des scans et des copies (`history/scans.json`, `history/backups.json` du backend Rust, voir le [plan de migration](../migration/plan-migration.md), § 6) selon des réglages modifiables dans l'interface, par exemple une durée de conservation ou un nombre d'entrées par historique, à la place des bornes fixes d'aujourd'hui (RG-BD-02 pour les scans, `HISTORY` pour les copies). Réglages exacts et valeurs par défaut à décider avec l'utilisateur.
 - [ ] **Comparer deux états** (deux copies ou deux scans) : objets apparus, disparus ou déplacés (vérifier un échange entre mules).
 - [ ] **Bonus des gemmes et runes serties** ajoutés aux propriétés de l'objet parent (limite actuelle, voir [business-rules.md](business-rules.md)).
 - [ ] **Niveau requis** tenant compte des affixes magiques et rares (limite actuelle).

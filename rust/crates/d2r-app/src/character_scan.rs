@@ -8,18 +8,19 @@ use d2r_core::language::Language;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::string_table::StringTable;
-use d2r_save::character::{Character, read_d2s};
+use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
 use crate::save_files::{equals_ignore_case, file_name};
-use crate::save_store::{FileMetadata, SaveStore};
+use crate::save_store::FileMetadata;
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
-/// characters); `metadata` are those of the file, `folder_files` all the files of its folder.
+/// characters), as read from its file (`read`); `metadata` are those of the file,
+/// `folder_files` all the files of its folder.
 pub fn scan_character(
-    store: &dyn SaveStore,
+    read: Result<&Character, SaveError>,
     describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
@@ -44,10 +45,6 @@ pub fn scan_character(
         files,
         last_modified: metadata.modified,
     };
-    let read = store
-        .read(file)
-        .map_err(SaveError::Store)
-        .and_then(|bytes| read_d2s(&bytes).map_err(SaveError::Format));
     match read {
         Ok(character) => readable(describer, source, character, languages),
         Err(error) => unreadable(source, error),
@@ -101,7 +98,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
 fn readable(
     describer: &ItemDescriber<'_>,
     source: Source,
-    character: Character,
+    character: &Character,
     languages: Languages,
 ) -> CharacterDetail {
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
@@ -162,7 +159,7 @@ fn readable(
         stash_gold: character.stash_gold,
         item_count: items.len(),
         files: source.files,
-        error: character.item_error.map(SaveError::Format),
+        error: character.item_error.clone().map(SaveError::Format),
         has_mercenary: character.has_mercenary,
     };
     CharacterDetail {
@@ -203,7 +200,7 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_save::error::ReadError;
 
-    use d2r_save::character::Character;
+    use d2r_save::character::{Character, read_d2s};
     use d2r_save::item::{Item, ItemStat};
 
     use super::{Source, readable, scan_character};
@@ -226,8 +223,12 @@ mod tests {
         let folder_files = store
             .list(path.parent().expect("folder of the file"))
             .expect("listable folder");
+        let read = store
+            .read(&path)
+            .map_err(SaveError::Store)
+            .and_then(|bytes| read_d2s(&bytes).map_err(SaveError::Format));
         scan_character(
-            store,
+            read.as_ref().map_err(Clone::clone),
             &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
@@ -684,7 +685,7 @@ mod tests {
             files: vec!["Azula.d2s".to_owned()],
             last_modified: 0,
         };
-        readable(&ItemDescriber::game(), source, character, languages)
+        readable(&ItemDescriber::game(), source, &character, languages)
     }
 
     /// Item `code` in `mode` (0 stored, 1 equipped…), body slot, column, row and store page.

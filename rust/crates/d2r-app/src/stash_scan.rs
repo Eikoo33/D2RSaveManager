@@ -1,5 +1,5 @@
-//! Scan of a shared stash (port of `SaveLibrary.scanStash`): its `.d2i` read through the
-//! `SaveStore` port, its information and counters, and its items described and located.
+//! Scan of a shared stash (port of `SaveLibrary.scanStash`): its `.d2i` as read, its
+//! information and counters, and its items described and located.
 
 use std::path::Path;
 
@@ -8,11 +8,11 @@ use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::scan_labels::{Location, materials_location, stash_name};
 use d2r_save::item::Item;
-use d2r_save::stash::{StashTab, TAB_MATERIALS, TAB_NORMAL, read_d2i};
+use d2r_save::stash::{StashTab, TAB_MATERIALS, TAB_NORMAL};
 
 use crate::models::{ItemRecord, StashInfo};
 use crate::save_files::file_name;
-use crate::save_store::{FileMetadata, SaveStore};
+use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
 
 /// A scanned shared stash.
@@ -27,9 +27,9 @@ pub struct ScannedStash {
 }
 
 /// Scans the shared stash saved in `file`, of the archive `folder` (empty for the active
-/// stashes); `metadata` are those of the file.
+/// stashes), as read from its file (`read`); `metadata` are those of the file.
 pub fn scan_stash(
-    store: &dyn SaveStore,
+    read: Result<&[StashTab], SaveStoreError>,
     describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
@@ -44,8 +44,8 @@ pub fn scan_stash(
         file: file_name,
         last_modified: metadata.modified,
     };
-    match store.read(file) {
-        Ok(bytes) => readable(describer, source, read_d2i(&bytes), languages),
+    match read {
+        Ok(tabs) => readable(describer, source, tabs, languages),
         Err(error) => unreadable(source, SaveError::Store(error)),
     }
 }
@@ -54,7 +54,7 @@ pub fn scan_stash(
 fn readable(
     describer: &ItemDescriber<'_>,
     source: Source,
-    tabs: Vec<StashTab>,
+    tabs: &[StashTab],
     languages: Languages,
 ) -> ScannedStash {
     let owner = Owner {
@@ -105,8 +105,8 @@ fn readable(
             // a chronicle tab has no item
             _ => continue,
         }
-        if let Some(tab_error) = tab.error {
-            error = Some(tab_error);
+        if let Some(tab_error) = &tab.error {
+            error = Some(tab_error.clone());
         }
     }
     items.retain(|record| !is_hidden(record));
@@ -233,7 +233,7 @@ mod tests {
 
     use d2r_save::error::ReadError;
     use d2r_save::item::{FLAG_RUNEWORD, Item, QUALITY_NORMAL, QUALITY_SET, QUALITY_UNIQUE};
-    use d2r_save::stash::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL};
+    use d2r_save::stash::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
     use crate::fake_store::{FakeStore, saves};
@@ -249,8 +249,9 @@ mod tests {
     /// Scans the stash `file` of the fake store, its folder being `folder`.
     fn scan(store: &FakeStore, file: &str, folder: &str, languages: Languages) -> ScannedStash {
         let path = saves(file);
+        let tabs = store.read(&path).map(|bytes| read_d2i(&bytes));
         scan_stash(
-            store,
+            tabs.as_deref().map_err(Clone::clone),
             &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
@@ -307,7 +308,7 @@ mod tests {
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
             last_modified: 0,
         };
-        readable(&ItemDescriber::game(), source, tabs, languages)
+        readable(&ItemDescriber::game(), source, &tabs, languages)
     }
 
     /// Tab of type `kind` with its gold and items.

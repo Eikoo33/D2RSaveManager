@@ -22,7 +22,7 @@ pub struct Languages {
 }
 
 /// Why a save (character or shared stash), or its items, could not be read.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum SaveError {
     /// The file could not be read.
     Store(SaveStoreError),
