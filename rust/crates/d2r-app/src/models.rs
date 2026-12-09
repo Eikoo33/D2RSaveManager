@@ -1,12 +1,13 @@
 //! Data of the API (port of the Java `Models`), without logic.
 
+use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
 use serde::Serialize;
 
 use crate::scan::SaveError;
 
 /// A character, as listed.
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterInfo {
     /// `<folder>/<name>`, the folder empty for the active characters.
@@ -96,7 +97,7 @@ pub struct StashInfo {
 }
 
 /// An item and where it lies.
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ItemRecord {
     /// `<owner id>#<number of the item in its file>`.
@@ -139,7 +140,7 @@ pub struct CharacterDetail {
 }
 
 /// Rectangle of cells taken in a grid (`location`: inventory, stash, cube).
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct OccupiedCells {
     /// Key of the grid.
     pub location: String,
@@ -151,6 +152,119 @@ pub struct OccupiedCells {
     pub width: i32,
     /// Height, in cells.
     pub height: i32,
+}
+
+/// A page of an item search, with the facets of the items found.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemPage {
+    /// Number of items found.
+    pub total: usize,
+    /// Number of entries (groups of copies) found.
+    pub entry_total: usize,
+    /// Number of the page, from 0.
+    pub page: i32,
+    /// Entries per page.
+    pub size: i32,
+    /// Entries of the page.
+    pub entries: Vec<ItemGroup>,
+    /// Categories of the items found, whatever the category asked.
+    pub categories: Vec<Facet>,
+    /// Qualities of the items found, whatever the quality asked.
+    pub qualities: Vec<Facet>,
+    /// Owners of the items found.
+    pub owners: Vec<Facet>,
+    /// Base types of the category asked, whatever the codes asked; empty without a category.
+    pub codes: Vec<Facet>,
+}
+
+/// A row of results: an item, or all the copies of a same unique, set item or runeword.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct ItemGroup {
+    /// `unique:<id>`, `set:<id>`, `runeword:<normalized name>` or `item:<item id>`.
+    pub key: String,
+    /// The copies.
+    pub items: Vec<ItemRecord>,
+}
+
+/// A value of a facet, with its number of items.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Facet {
+    /// Value to filter with.
+    pub key: String,
+    /// Label of the value.
+    pub label: String,
+    /// Number of items.
+    pub count: usize,
+}
+
+/// A set, its items and, for each one, the copies owned.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct SetInfo {
+    /// Key of the set (`set` of the set items table).
+    pub key: String,
+    /// Name of the set, in the language of the items.
+    pub name: String,
+    /// Its items, in the order of the table.
+    pub members: Vec<SetMember>,
+}
+
+/// An item of a set and its copies owned.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetMember {
+    /// Identifier of the set item.
+    pub id: i32,
+    /// Its name, in the language of the items.
+    pub name: String,
+    /// Name of its base.
+    pub base_name: String,
+    /// Code of its base.
+    pub code: String,
+    /// Category of its base.
+    pub category: Category,
+    /// Label of the category.
+    pub category_label: &'static str,
+    /// Copies owned: active owners first, then by owner name.
+    pub owners: Vec<SetOwner>,
+}
+
+/// A unique item and all its copies owned.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UniqueInfo {
+    /// Identifier of the unique item.
+    pub id: i32,
+    /// Its name, that of its first copy.
+    pub name: String,
+    /// Name of the base of its first copy.
+    pub base_name: String,
+    /// Copies owned: active owners first, then by normalized owner name.
+    pub owners: Vec<SetOwner>,
+}
+
+/// A copy of a set item or of a unique: its owner (character or stash) and where it lies.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetOwner {
+    /// Identifier of the item.
+    pub item_id: String,
+    /// `character` or `stash`.
+    pub owner_type: String,
+    /// Identifier of the owner.
+    pub owner_id: String,
+    /// Name of the owner.
+    pub owner_name: String,
+    /// Class of the owner, none for a stash.
+    pub owner_class: Option<String>,
+    /// Archive folder of the owner, empty for the active ones.
+    pub folder: String,
+    /// The owner lies in an archive folder.
+    pub archived: bool,
+    /// Key of the location.
+    pub location: String,
+    /// Label of the location, in the interface language.
+    pub location_label: String,
 }
 
 /// A save folder: the root (active characters) or an archive folder.

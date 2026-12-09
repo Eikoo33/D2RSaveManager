@@ -37,11 +37,32 @@ pub enum Scope {
     Archived,
 }
 
-/// Filters of an item search (port of the filters of `ItemQuery`, before the facets).
+/// Order of the results of an item search.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Sort {
+    /// By normalized name.
+    #[default]
+    Name,
+    /// By normalized owner name, then by name.
+    Owner,
+    /// By quality (unique, set, runeword, rare, crafted, magic, tempered, superior, normal,
+    /// inferior, then the others), then by name.
+    Quality,
+    /// By required level, highest first (none counts as 0), then by name.
+    Level,
+}
+
+/// An item search (port of `ItemQuery`): its filters, its order and its page.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ItemQuery {
     /// Searched text, in the syntax of `parse_query`; none or blank for all.
     pub q: Option<String>,
+    /// Key of the only category, none or blank for all.
+    pub category: Option<String>,
+    /// Codes of the only bases, separated by commas (`cm3,cs2`), none or blank for all.
+    pub code: Option<String>,
+    /// Key of the only quality (`runeword` for the runewords), none or blank for all.
+    pub quality: Option<String>,
     /// Active or archived owners only.
     pub scope: Scope,
     /// Identifier of the only owner, none or blank for all.
@@ -50,6 +71,12 @@ pub struct ItemQuery {
     pub ethereal: Option<bool>,
     /// Minimum number of sockets.
     pub min_sockets: Option<i32>,
+    /// Order of the results.
+    pub sort: Sort,
+    /// Number of the page, from 0 (a negative one is the first).
+    pub page: i32,
+    /// Entries per page, from 1 to 1000 (0 or less: 100).
+    pub size: i32,
 }
 
 /// The items of `items` kept by the filters of `query`, in their order.

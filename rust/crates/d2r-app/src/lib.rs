@@ -10,11 +10,13 @@ pub mod clock;
 mod fake_clock;
 #[cfg(test)]
 mod fake_store;
+pub mod item_search;
 pub mod library;
 #[cfg(test)]
 mod log_capture;
 pub mod models;
 pub mod parse_cache;
+pub mod read_queries;
 pub mod save_files;
 pub mod save_store;
 pub mod scan;

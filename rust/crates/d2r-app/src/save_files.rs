@@ -57,6 +57,12 @@ pub(crate) fn file_name(path: &Path) -> String {
         .into_owned()
 }
 
+/// Sort key of a text, like `String.compareTo` in Java: its UTF-16 units (a character beyond
+/// U+FFFF, a surrogate pair from U+D800, comes before U+FF5E, unlike in the order of `str`).
+pub(crate) fn java_key(text: &str) -> Vec<u16> {
+    text.encode_utf16().collect()
+}
+
 /// Equality regardless of case, like `String.equalsIgnoreCase` in Java: character by
 /// character, on the lower case of the simple upper case.
 pub(crate) fn equals_ignore_case(a: &str, b: &str) -> bool {

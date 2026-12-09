@@ -1,0 +1,509 @@
+//! Read queries on a snapshot (port of the read methods of the Java `SaveLibrary`): the
+//! characters, the detail of one, the items of an owner, the copies of a unique or of a set,
+//! the number of characters of each folder.
+
+use std::collections::HashMap;
+
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::search::normalize;
+
+use crate::models::{
+    CharacterDetail, CharacterInfo, ItemRecord, SetInfo, SetMember, SetOwner, UniqueInfo,
+};
+use crate::save_files::{equals_ignore_case, java_key};
+use crate::snapshot::Snapshot;
+
+/// What a read query did not find.
+#[derive(Debug, PartialEq, Eq)]
+pub enum NotFound {
+    /// No character of this name in the folder asked.
+    Character {
+        /// The name asked.
+        name: String,
+    },
+    /// No copy of this unique item.
+    Unique {
+        /// The identifier asked.
+        id: i32,
+    },
+    /// No set of this key.
+    Set {
+        /// The key asked.
+        key: String,
+    },
+}
+
+/// The characters of `snapshot`, only those of `folder` if one is given (the root being the
+/// empty folder).
+pub fn characters<'a>(snapshot: &'a Snapshot, folder: Option<&str>) -> Vec<&'a CharacterInfo> {
+    snapshot
+        .characters
+        .iter()
+        .filter(|character| folder.is_none_or(|folder| character.folder == folder))
+        .collect()
+}
+
+/// The character `name` of `folder` (the root if empty), the identifier compared regardless
+/// of case, with its items and the cells of its hidden items.
+pub fn character(
+    snapshot: &Snapshot,
+    folder: &str,
+    name: &str,
+) -> Result<CharacterDetail, NotFound> {
+    let id = format!("{folder}/{name}");
+    let info = snapshot
+        .characters
+        .iter()
+        .find(|character| equals_ignore_case(&character.id, &id))
+        .ok_or_else(|| NotFound::Character {
+            name: name.to_owned(),
+        })?;
+    Ok(CharacterDetail {
+        character: info.clone(),
+        items: owner_items(snapshot, &info.id)
+            .into_iter()
+            .cloned()
+            .collect(),
+        hidden_cells: snapshot
+            .hidden_cells
+            .get(&info.id)
+            .cloned()
+            .unwrap_or_default(),
+    })
+}
+
+/// The items of the owner (character or stash) `owner_id`, none if it is unknown.
+pub fn owner_items<'a>(snapshot: &'a Snapshot, owner_id: &str) -> Vec<&'a ItemRecord> {
+    snapshot
+        .items
+        .iter()
+        .map(|item| &item.record)
+        .filter(|record| record.owner_id == owner_id)
+        .collect()
+}
+
+/// The unique item `id` and its copies, the first one giving its name and base: active owners
+/// first, then by normalized owner name.
+pub fn unique_info(snapshot: &Snapshot, id: i32) -> Result<UniqueInfo, NotFound> {
+    let copies: Vec<&ItemRecord> = snapshot
+        .items
+        .iter()
+        .map(|item| &item.record)
+        .filter(|record| record.item.unique_id == Some(id))
+        .collect();
+    let first = copies.first().ok_or(NotFound::Unique { id })?;
+    let mut owners: Vec<SetOwner> = copies.iter().map(|record| set_owner(record)).collect();
+    owners.sort_by_cached_key(|owner| (owner.archived, java_key(&normalize(&owner.owner_name))));
+    Ok(UniqueInfo {
+        id,
+        name: first.item.name.clone(),
+        base_name: first.item.base_name.clone(),
+        owners,
+    })
+}
+
+/// The set `key` and its items, each with its copies (active owners first, then by owner
+/// name), named in the language of the items of `snapshot`.
+pub fn set_info(
+    snapshot: &Snapshot,
+    describer: &ItemDescriber<'_>,
+    key: &str,
+) -> Result<SetInfo, NotFound> {
+    let mut owners: HashMap<i32, Vec<SetOwner>> = HashMap::new();
+    for record in snapshot.items.iter().map(|item| &item.record) {
+        // the set key and the set item come from the same row of the table
+        if let (Some(set_key), Some(set_item_id)) = (&record.item.set_key, record.item.set_item_id)
+            && set_key == key
+        {
+            owners
+                .entry(set_item_id)
+                .or_default()
+                .push(set_owner(record));
+        }
+    }
+    let language = snapshot.languages.items;
+    let members: Vec<SetMember> = describer
+        .set_members(key, language)
+        .into_iter()
+        .map(|member| {
+            let mut owners = owners.remove(&member.id).unwrap_or_default();
+            owners.sort_by_cached_key(|owner| (owner.archived, java_key(&owner.owner_name)));
+            SetMember {
+                id: member.id,
+                name: member.name,
+                base_name: member.base_name,
+                code: member.code,
+                category: member.category,
+                category_label: member.category_label,
+                owners,
+            }
+        })
+        .collect();
+    if members.is_empty() {
+        return Err(NotFound::Set {
+            key: key.to_owned(),
+        });
+    }
+    Ok(SetInfo {
+        key: key.to_owned(),
+        name: describer.set_name(key, language),
+        members,
+    })
+}
+
+/// The copy `record`: its owner and where it lies.
+fn set_owner(record: &ItemRecord) -> SetOwner {
+    SetOwner {
+        item_id: record.id.clone(),
+        owner_type: record.owner_type.clone(),
+        owner_id: record.owner_id.clone(),
+        owner_name: record.owner_name.clone(),
+        owner_class: record.owner_class.clone(),
+        folder: record.folder.clone(),
+        archived: record.archived,
+        location: record.location.clone(),
+        location_label: record.location_label.clone(),
+    }
+}
+
+/// Number of characters of each folder that has some, the root being the empty folder.
+pub fn character_counts(snapshot: &Snapshot) -> HashMap<String, usize> {
+    let mut counts = HashMap::new();
+    for character in &snapshot.characters {
+        *counts.entry(character.folder.clone()).or_default() += 1;
+    }
+    counts
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+    use std::path::PathBuf;
+
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+    use d2r_save::item::Item;
+
+    use super::{
+        NotFound, character, character_counts, characters, owner_items, set_info, unique_info,
+    };
+    use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells, SetOwner};
+    use crate::scan::Languages;
+    use crate::search_index::IndexedItem;
+    use crate::snapshot::Snapshot;
+
+    /// The character `name` of `folder`.
+    fn info(folder: &str, name: &str) -> CharacterInfo {
+        CharacterInfo {
+            id: format!("{folder}/{name}"),
+            name: name.to_owned(),
+            folder: folder.to_owned(),
+            archived: !folder.is_empty(),
+            class_id: 7,
+            class_name: "Warlock".to_owned(),
+            level: 95,
+            hardcore: false,
+            dead: false,
+            ladder: false,
+            expansion: true,
+            game_version: 3,
+            game_version_label: "Reign of the Warlock".to_owned(),
+            save_version: 105,
+            last_modified: 0,
+            gold: 0,
+            stash_gold: 0,
+            item_count: 0,
+            files: Vec::new(),
+            error: None,
+            has_mercenary: false,
+        }
+    }
+
+    /// The item number `n` of the owner `owner_id`, changed by `change`.
+    fn record(owner_id: &str, n: usize, change: impl FnOnce(&mut ItemRecord)) -> IndexedItem {
+        let (folder, owner_name) = owner_id.split_once('/').expect("an owner identifier");
+        let mut record = ItemRecord {
+            id: format!("{owner_id}#{n}"),
+            item: ItemDescriber::game().describe_item(
+                &Item {
+                    code: "r08".to_owned(),
+                    ..Item::new(0)
+                },
+                1,
+                Language::En,
+            ),
+            owner_type: "character".to_owned(),
+            owner_id: owner_id.to_owned(),
+            owner_name: owner_name.to_owned(),
+            owner_class: Some("Warlock".to_owned()),
+            folder: folder.to_owned(),
+            archived: !folder.is_empty(),
+            location: "inventory".to_owned(),
+            location_label: "Inventory".to_owned(),
+            x: 0,
+            y: 0,
+        };
+        change(&mut record);
+        IndexedItem::new(record)
+    }
+
+    /// The item number `n` of `owner_id`, as it is.
+    fn plain(owner_id: &str, n: usize) -> IndexedItem {
+        record(owner_id, n, |_| {})
+    }
+
+    fn cells(x: i32) -> OccupiedCells {
+        OccupiedCells {
+            location: "inventory".to_owned(),
+            x,
+            y: 0,
+            width: 1,
+            height: 1,
+        }
+    }
+
+    /// A snapshot of `characters` and of `items`.
+    fn snapshot(characters: Vec<CharacterInfo>, items: Vec<IndexedItem>) -> Snapshot {
+        Snapshot {
+            scanned_at: 0,
+            fingerprint: 0,
+            root: PathBuf::from("saves"),
+            languages: Languages {
+                ui: Language::En,
+                items: Language::En,
+            },
+            root_exists: true,
+            folders: Vec::new(),
+            characters,
+            stashes: Vec::new(),
+            items,
+            hidden_cells: HashMap::from([("/Azula".to_owned(), vec![cells(3)])]),
+        }
+    }
+
+    /// Characters of two folders, items of some of them and of a stash.
+    fn library() -> Snapshot {
+        snapshot(
+            vec![
+                info("", "Azula"),
+                info("Mules", "Lydia"),
+                info("", "Eikar"),
+                info("Mules", "Toto"),
+                info("Old", "Zed"),
+            ],
+            vec![
+                plain("/Azula", 0),
+                plain("/Azula", 1),
+                plain("/Shared.d2i", 0),
+                plain("Mules/Lydia", 0),
+            ],
+        )
+    }
+
+    /// Identifiers of `characters`.
+    fn ids(characters: Vec<&CharacterInfo>) -> Vec<&str> {
+        characters.into_iter().map(|c| c.id.as_str()).collect()
+    }
+
+    #[test]
+    fn the_characters_are_all_or_those_of_a_folder() {
+        let library = library();
+        assert_eq!(
+            ids(characters(&library, None)),
+            ["/Azula", "Mules/Lydia", "/Eikar", "Mules/Toto", "Old/Zed"]
+        );
+        assert_eq!(ids(characters(&library, Some(""))), ["/Azula", "/Eikar"]);
+        assert_eq!(
+            ids(characters(&library, Some("Mules"))),
+            ["Mules/Lydia", "Mules/Toto"]
+        );
+        assert!(characters(&library, Some("mules")).is_empty());
+    }
+
+    #[test]
+    fn the_characters_are_counted_by_folder() {
+        assert_eq!(
+            character_counts(&library()),
+            HashMap::from([
+                (String::new(), 2),
+                ("Mules".to_owned(), 2),
+                ("Old".to_owned(), 1)
+            ])
+        );
+    }
+
+    #[test]
+    fn the_items_of_an_owner_are_those_it_holds_in_their_order() {
+        let library = library();
+        let ids = |owner_id| -> Vec<String> {
+            owner_items(&library, owner_id)
+                .into_iter()
+                .map(|record| record.id.clone())
+                .collect()
+        };
+        assert_eq!(ids("/Azula"), ["/Azula#0", "/Azula#1"]);
+        assert_eq!(ids("/Shared.d2i"), ["/Shared.d2i#0"]);
+        assert!(ids("/azula").is_empty());
+    }
+
+    #[test]
+    fn a_character_is_found_regardless_of_case_with_its_items_and_hidden_cells() {
+        let library = library();
+        let azula = character(&library, "", "AZULA").expect("found");
+        assert_eq!(
+            azula,
+            CharacterDetail {
+                character: info("", "Azula"),
+                items: vec![plain("/Azula", 0).record, plain("/Azula", 1).record],
+                hidden_cells: vec![cells(3)],
+            }
+        );
+        let lydia = character(&library, "mULES", "lydia").expect("found");
+        assert_eq!(lydia.character.id, "Mules/Lydia");
+        assert_eq!(lydia.items.len(), 1);
+        assert!(lydia.hidden_cells.is_empty());
+        assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
+    }
+
+    #[test]
+    fn an_unknown_character_is_not_found_by_its_name() {
+        let library = library();
+        assert_eq!(
+            character(&library, "Mules", "Azula"),
+            Err(NotFound::Character {
+                name: "Azula".to_owned()
+            })
+        );
+        assert_eq!(
+            character(&library, "", "Azul"),
+            Err(NotFound::Character {
+                name: "Azul".to_owned()
+            })
+        );
+    }
+
+    /// The copy owned by `record`.
+    fn copy(indexed: &IndexedItem) -> SetOwner {
+        let record = &indexed.record;
+        SetOwner {
+            item_id: record.id.clone(),
+            owner_type: record.owner_type.clone(),
+            owner_id: record.owner_id.clone(),
+            owner_name: record.owner_name.clone(),
+            owner_class: record.owner_class.clone(),
+            folder: record.folder.clone(),
+            archived: record.archived,
+            location: record.location.clone(),
+            location_label: record.location_label.clone(),
+        }
+    }
+
+    #[test]
+    fn a_unique_item_gathers_its_copies_active_first_then_by_normalized_owner_name() {
+        let unique = |owner_id: &str, n, name: &str| {
+            record(owner_id, n, |record| {
+                record.item.unique_id = Some(10);
+                record.item.name = name.to_owned();
+                record.item.base_name = format!("{name} base");
+            })
+        };
+        let lydia = unique("Mules/Lydia", 0, "Shako");
+        let fred = unique("/Fred", 1, "Shako (2)");
+        let eva = unique("/éva", 2, "Shako (3)");
+        let stash = record("/Shared.d2i", 3, |record| {
+            record.item.unique_id = Some(10);
+            record.owner_type = "stash".to_owned();
+            record.owner_class = None;
+            record.location = "stash-1".to_owned();
+            record.location_label = "Tab 1".to_owned();
+        });
+        let other = record("/Fred", 4, |record| record.item.unique_id = Some(11));
+        let owners = [&eva, &fred, &stash, &lydia].map(copy).into();
+        let library = snapshot(
+            Vec::new(),
+            vec![plain("/Fred", 5), lydia, fred, other, eva, stash],
+        );
+        let shako = unique_info(&library, 10).expect("found");
+        assert_eq!(
+            shako,
+            super::UniqueInfo {
+                id: 10,
+                name: "Shako".to_owned(),
+                base_name: "Shako base".to_owned(),
+                owners,
+            }
+        );
+        assert_eq!(unique_info(&library, 12), Err(NotFound::Unique { id: 12 }));
+    }
+
+    const MAVINAS_BATTLE_HYMN: &str = "M'avina's Battle Hymn";
+
+    #[test]
+    fn a_set_lists_its_items_with_their_copies_active_first_then_by_owner_name() {
+        let set_item = |owner_id: &str, n, set_key: &str, set_item_id| {
+            record(owner_id, n, |record| {
+                record.item.set_key = Some(set_key.to_owned());
+                record.item.set_item_id = Some(set_item_id);
+            })
+        };
+        let lydia = set_item("Mules/Lydia", 0, MAVINAS_BATTLE_HYMN, 91);
+        let eva = set_item("/éva", 1, MAVINAS_BATTLE_HYMN, 91);
+        let fred = set_item("/Fred", 2, MAVINAS_BATTLE_HYMN, 91);
+        let helm = set_item("/Fred", 3, MAVINAS_BATTLE_HYMN, 90);
+        let elsewhere = set_item("/Fred", 4, "Tal Rasha's Wrappings", 91);
+        let embrace = [&fred, &eva, &lydia].map(copy);
+        let vision = [copy(&helm)];
+        let mut library = snapshot(
+            Vec::new(),
+            vec![lydia, eva, plain("/Fred", 5), elsewhere, fred, helm],
+        );
+        library.languages.items = Language::Fr;
+        let describer = ItemDescriber::game();
+        let set = set_info(&library, &describer, MAVINAS_BATTLE_HYMN).expect("found");
+        assert_eq!(set.key, MAVINAS_BATTLE_HYMN);
+        assert_eq!(
+            set.name,
+            describer.set_name(MAVINAS_BATTLE_HYMN, Language::Fr)
+        );
+        assert_ne!(
+            set.name,
+            describer.set_name(MAVINAS_BATTLE_HYMN, Language::En)
+        );
+        let members: Vec<(i32, &str, &str, &str, &str)> = set
+            .members
+            .iter()
+            .map(|member| {
+                (
+                    member.id,
+                    member.name.as_str(),
+                    member.base_name.as_str(),
+                    member.code.as_str(),
+                    member.category_label,
+                )
+            })
+            .collect();
+        assert_eq!(
+            members[..2],
+            [
+                (90, "Vision de M’avina", "Diadème", "ci3", "Casques"),
+                (
+                    91,
+                    "Étreinte de M’avina",
+                    "Carapace de kraken",
+                    "uld",
+                    "Armures"
+                ),
+            ]
+        );
+        assert_eq!(members.len(), 5);
+        assert_eq!(set.members[0].owners, vision);
+        assert_eq!(set.members[1].owners, embrace);
+        assert!(set.members[2].owners.is_empty());
+        assert_eq!(
+            set_info(&library, &describer, "Unknown set"),
+            Err(NotFound::Set {
+                key: "Unknown set".to_owned()
+            })
+        );
+    }
+}

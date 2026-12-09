@@ -13,7 +13,7 @@ use crate::character_scan::scan_character;
 use crate::clock::Clock;
 use crate::models::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
 use crate::parse_cache::SaveCache;
-use crate::save_files::{file_name, is_archive_folder};
+use crate::save_files::{file_name, is_archive_folder, java_key};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::{Languages, SaveError};
 use crate::search_index::IndexedItem;
@@ -260,13 +260,7 @@ fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
         .into_iter()
         .filter(|dir| is_archive_folder(store, dir))
         .collect();
-    // like `String.compareTo` in Java: by UTF-16 units
-    archives.sort_by_cached_key(|dir| {
-        file_name(dir)
-            .to_lowercase()
-            .encode_utf16()
-            .collect::<Vec<u16>>()
-    });
+    archives.sort_by_cached_key(|dir| java_key(&file_name(dir).to_lowercase()));
     let mut dirs = vec![root.to_path_buf()];
     dirs.extend(archives);
     dirs
