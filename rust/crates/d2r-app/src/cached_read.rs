@@ -76,18 +76,18 @@ impl Reader<'_> {
         let analysis = cache.put(file, metadata, T::analyse(&bytes));
         let millis = self.clock.now_millis() - start;
         let why = if modified_file {
-            format!("modifié le {}", self.local_date_time(metadata.modified))
+            format!("modified on {}", self.local_date_time(metadata.modified))
         } else {
-            "nouveau".to_owned()
+            "new".to_owned()
         };
         match analysis.failure() {
             Some(reason) => {
-                tracing::warn!("{what} relu ({why}) en {millis} ms : illisible ({reason})")
+                tracing::warn!("{what} read again ({why}) in {millis} ms: unreadable ({reason})")
             }
             None if self.cold && !modified_file => {
-                tracing::debug!("{what} lu en {millis} ms (cache vide)");
+                tracing::debug!("{what} read in {millis} ms (empty cache)");
             }
-            None => tracing::info!("{what} relu ({why}) en {millis} ms"),
+            None => tracing::info!("{what} read again ({why}) in {millis} ms"),
         }
         Ok(analysis)
     }
@@ -181,7 +181,7 @@ mod tests {
             clock: &FakeClock::new(1000, 25).in_zone(zone),
             cold,
         };
-        captured(|| reader.read(cache, &path, metadata, "Personnage Eikar"))
+        captured(|| reader.read(cache, &path, metadata, "Character Eikar"))
     }
 
     /// Offset of the time of Paris in 2026: UTC+2 in summer (from March 29 to October 25,
@@ -205,7 +205,7 @@ mod tests {
             logged,
             [(
                 Level::INFO,
-                "Personnage Eikar relu (nouveau) en 25 ms".to_owned()
+                "Character Eikar read again (new) in 25 ms".to_owned()
             )]
         );
         let (second, logged) = read(&store, &mut cache, "Eikar.d2s", false);
@@ -239,7 +239,8 @@ mod tests {
                 logged,
                 [(
                     Level::INFO,
-                    "Personnage Eikar relu (modifié le 2026-01-01 00:00:00) en 25 ms".to_owned()
+                    "Character Eikar read again (modified on 2026-01-01 00:00:00) in 25 ms"
+                        .to_owned()
                 )]
             );
         }
@@ -267,7 +268,7 @@ mod tests {
                 logged,
                 [(
                     Level::INFO,
-                    format!("Personnage Eikar relu (modifié le {local}) en 25 ms")
+                    format!("Character Eikar read again (modified on {local}) in 25 ms")
                 )]
             );
         }
@@ -281,7 +282,7 @@ mod tests {
             logged,
             [(
                 Level::DEBUG,
-                "Personnage Eikar lu en 25 ms (cache vide)".to_owned()
+                "Character Eikar read in 25 ms (empty cache)".to_owned()
             )]
         );
     }
@@ -301,7 +302,7 @@ mod tests {
                 logged,
                 [(
                     Level::WARN,
-                    "Personnage Eikar relu (nouveau) en 25 ms : illisible (InvalidSignature { found: 0 })"
+                    "Character Eikar read again (new) in 25 ms: unreadable (InvalidSignature { found: 0 })"
                         .to_owned()
                 )]
             );

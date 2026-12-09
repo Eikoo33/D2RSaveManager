@@ -12,6 +12,7 @@ mod fake_clock;
 mod fake_settings_store;
 #[cfg(test)]
 mod fake_store;
+pub mod game_process;
 pub mod item_search;
 mod java_text;
 pub mod library;
@@ -23,6 +24,7 @@ pub mod read_queries;
 pub mod save_files;
 pub mod save_store;
 pub mod scan;
+pub mod scan_scheduler;
 pub mod search_index;
 pub mod settings;
 pub mod settings_store;

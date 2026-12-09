@@ -284,58 +284,30 @@ pub enum SettingsError {
 /// Folder of the saves of the game in `Saved Games`.
 const GAME_FOLDER: &str = "Diablo II Resurrected";
 
-/// Looks for the folder of the saves of the game (Windows or WSL): in the Windows profile
-/// (`USERPROFILE`, absent outside Windows), in the home folder, then in the folders of the
-/// Windows users seen from WSL (`wsl_users`, none if it cannot be listed); failing that, the
-/// one of the home folder.
+/// Looks for the folder of the saves of the game: in the Windows profile (`USERPROFILE`,
+/// if set), then in the home folder; failing that, the one of the home folder. Unlike the
+/// Java, which also ran under WSL, the folders of the Windows users seen from WSL
+/// (`/mnt/c/Users`) are not looked at: the backend runs on Windows only.
 pub fn detect_saves_dir(
     store: &dyn SaveStore,
     user_profile: Option<&Path>,
     user_home: &Path,
-    wsl_users: &Path,
 ) -> PathBuf {
     let game = |user: &Path| user.join("Saved Games").join(GAME_FOLDER);
     let home = game(user_home);
-    // the Windows users are listed only if needed
-    let users = std::iter::once_with(|| store.list(wsl_users).unwrap_or_default()).flatten();
     user_profile
         .map(game)
         .into_iter()
         .chain([home.clone()])
-        .chain(users.map(|user| game(&user)))
         .find(|dir| store.is_directory(dir))
         .unwrap_or(home)
 }
 
-/// A path typed by the user. Outside Windows (WSL), a Windows path `F:\folder` becomes
-/// `/mnt/f/folder`, where WSL mounts the drives: otherwise it would not be absolute
-/// (`RG-REG-02`).
+/// A path typed by the user, trimmed (`RG-REG-02`). Unlike the Java, which also ran under
+/// WSL and turned a Windows path `F:\folder` into `/mnt/f/folder`, the backend runs on
+/// Windows only: the path is kept as typed.
 pub fn local_path(path: &str) -> PathBuf {
-    local_path_on(path, cfg!(windows))
-}
-
-/// [`local_path`] on Windows (`windows`) or elsewhere.
-fn local_path_on(path: &str, windows: bool) -> PathBuf {
-    let path = java_trim(path);
-    if !windows && let Some((drive, rest)) = windows_drive(path) {
-        let rest = rest.replace('\\', "/");
-        return path_of(&format!("/mnt/{}/{rest}", drive.to_ascii_lowercase()));
-    }
-    path_of(path)
-}
-
-/// The drive letter of a Windows path `F:`, `F:\…` or `F:/…`, and what follows the
-/// separator.
-fn windows_drive(path: &str) -> Option<(char, &str)> {
-    let mut chars = path.chars();
-    let drive = chars.next().filter(char::is_ascii_alphabetic)?;
-    let after_colon = chars.as_str().strip_prefix(':')?;
-    if after_colon.is_empty() {
-        return Some((drive, ""));
-    }
-    after_colon
-        .strip_prefix(['\\', '/'])
-        .map(|rest| (drive, rest))
+    path_of(java_trim(path))
 }
 
 /// Applies the valid values of the file to `settings`, and returns its non-blank folder of
@@ -455,7 +427,7 @@ mod tests {
     use super::{
         AppSettings, Backup, ConfiguredSettings, DEFAULT_GIT_MESSAGE, DEFAULT_MULE_REGEX,
         MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError,
-        SettingsUpdate, detect_saves_dir, is_valid_git_message, local_path, local_path_on,
+        SettingsUpdate, detect_saves_dir, is_valid_git_message, local_path,
     };
     use crate::fake_settings_store::FakeSettingsStore;
     use crate::fake_store::{FakeStore, saves};
@@ -960,36 +932,10 @@ mod tests {
     }
 
     #[test]
-    fn a_folder_typed_as_a_windows_path_is_a_wsl_mount_outside_windows() {
+    fn a_folder_typed_stays_as_it_is_trimmed() {
         assert_eq!(
-            local_path_on("F:\\OneDrive\\D2", false),
-            PathBuf::from("/mnt/f/OneDrive/D2")
-        );
-        assert_eq!(
-            local_path_on(" c:/Users/x ", false),
-            PathBuf::from("/mnt/c/Users/x")
-        );
-        assert_eq!(local_path_on("D:", false), PathBuf::from("/mnt/d"));
-        assert_eq!(local_path_on("D:\\", false), PathBuf::from("/mnt/d"));
-        assert_eq!(local_path_on("/home/a", false), PathBuf::from("/home/a"));
-        assert_eq!(local_path_on("relative", false), PathBuf::from("relative"));
-        // neither a drive letter nor a separator after the colon
-        assert_eq!(local_path_on("1:/x", false), PathBuf::from("1:/x"));
-        assert_eq!(local_path_on("é:/x", false), PathBuf::from("é:/x"));
-        assert_eq!(local_path_on("F:x", false), PathBuf::from("F:x"));
-        assert_eq!(local_path_on("F", false), PathBuf::from("F"));
-        assert_eq!(local_path_on("Fx/y", false), PathBuf::from("Fx/y"));
-    }
-
-    #[test]
-    fn a_folder_typed_on_windows_stays_as_it_is_trimmed() {
-        assert_eq!(
-            local_path_on(" F:\\OneDrive ", true).as_os_str(),
+            local_path(" F:\\OneDrive ").as_os_str(),
             PathBuf::from("F:\\OneDrive").as_os_str()
-        );
-        assert_eq!(
-            local_path("F:\\OneDrive"),
-            local_path_on("F:\\OneDrive", cfg!(windows))
         );
     }
 
@@ -1016,7 +962,7 @@ mod tests {
         let store = users(&["profile", "home"], &["profile", "home"]);
         let profile = saves("profile");
         assert_eq!(
-            detect_saves_dir(&store, Some(&profile), &saves("home"), &saves("users")),
+            detect_saves_dir(&store, Some(&profile), &saves("home")),
             game("profile")
         );
     }
@@ -1027,33 +973,20 @@ mod tests {
         let profile = saves("profile");
         for user_profile in [Some(profile.as_path()), None] {
             assert_eq!(
-                detect_saves_dir(&store, user_profile, &saves("home"), &saves("users")),
+                detect_saves_dir(&store, user_profile, &saves("home")),
                 game("home")
             );
         }
-    }
-
-    #[test]
-    fn the_first_windows_user_with_saves_is_found_under_wsl() {
-        let store = users(&["users", "users/Public", "users/alex"], &["users/alex"]);
-        assert_eq!(
-            detect_saves_dir(&store, None, &saves("home"), &saves("users")),
-            game("users/alex")
-        );
     }
 
     #[test]
     fn the_home_folder_is_the_fallback_when_nothing_is_found() {
-        // no folder of the Windows users, an unlistable one, users without saves
-        let absent = users(&[], &[]);
-        let unlistable = users(&["users"], &["users/alex"]).with_unlistable("users");
-        let without_saves = users(&["users", "users/Public"], &[]);
-        for store in [absent, unlistable, without_saves] {
-            assert_eq!(
-                detect_saves_dir(&store, None, &saves("home"), &saves("users")),
-                game("home")
-            );
-        }
+        let store = users(&["profile", "home"], &[]);
+        let profile = saves("profile");
+        assert_eq!(
+            detect_saves_dir(&store, Some(&profile), &saves("home")),
+            game("home")
+        );
     }
 
     #[test]

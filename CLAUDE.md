@@ -136,6 +136,7 @@ GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on ev
   - a Windows tool installed after WSL started (Git for Windows, which `cargo deny` needs) is not in the forwarded PATH until WSL restarts: pass `env PATH="<only /mnt/c/… folders, Git included>" WSLENV="PATH/l:$WSLENV" cargo.exe …`;
   - if `cargo deny` still cannot find `git` with this PATH, run `cargo.exe xtask verify` through `cmd.exe /c` with a Windows-only `set PATH=` (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`);
   - cargo-mutants outside `xtask verify`: never `--in-place`, and `--output` to a Windows temporary folder outside the repository (`%TEMP%`, e.g. `C:\Users\Alexandre\AppData\Local\Temp\…`): a WSL folder (`\\wsl.localhost\…`) blocks cargo-mutants on its `lock.json`;
+  - the Rust backend is **Windows only** (user decision, 2026-12-09): no `cfg(not(windows))` fallback and no WSL path handling; `unsafe_code` stays `forbid` (the D2R process detection goes through the `sysinfo` crate); log messages are in English;
   - a Rust `main` returns an `ExitCode` (`std::process::exit` loses coverage data under Windows);
   - `\n` line endings in `rust/` (`rustfmt.toml`, `rust/.gitattributes`), except game data (`crates/*/donnees/**`) and test files (`testdata/**`), as `-text`;
   - game data **copied** into `rust/crates/d2r-save/donnees/` and `rust/crates/d2r-core/donnees/` (byte for byte, see step 2 of the migration plan): until the switch-over, a change to `backend/src/main/resources/gamedata/` is carried over into these copies (check with `cmp`);

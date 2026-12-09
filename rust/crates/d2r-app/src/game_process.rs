@@ -1,0 +1,108 @@
+//! Whether Diablo II: Resurrected is running (port of the Java `GameProcess`): the archiving
+//! refuses to move files the game could write, and the schedulers scan and copy the saves
+//! while it runs. The `GameProbe` port looks for the process; its adapter lives in
+//! `d2r-infra`.
+
+use std::sync::{Mutex, PoisonError};
+
+use crate::clock::Clock;
+
+/// How long an answer of the probe is reused, in milliseconds.
+const CACHE_MILLIS: i64 = 3000;
+
+/// Port to the processes of the system.
+pub trait GameProbe {
+    /// Whether the game is running.
+    fn is_running(&self) -> bool;
+}
+
+/// The game probe `probe`, whose answer is reused for 3 seconds, by the clock `clock`.
+pub struct GameProcess<P, C> {
+    probe: P,
+    clock: C,
+    /// Time of the last probe and its answer, none before the first one.
+    checked: Mutex<Option<(i64, bool)>>,
+}
+
+impl<P: GameProbe, C: Clock> GameProcess<P, C> {
+    /// The game looked for by `probe`, at most once every 3 seconds.
+    pub fn new(probe: P, clock: C) -> Self {
+        GameProcess {
+            probe,
+            clock,
+            checked: Mutex::new(None),
+        }
+    }
+}
+
+impl<P: GameProbe, C: Clock> GameProbe for GameProcess<P, C> {
+    /// The answer of the probe, asked again if the last one is 3 seconds old or more.
+    fn is_running(&self) -> bool {
+        let mut checked = self.checked.lock().unwrap_or_else(PoisonError::into_inner);
+        let now = self.clock.now_millis();
+        if let Some((at, running)) = *checked
+            && now - at < CACHE_MILLIS
+        {
+            return running;
+        }
+        let running = self.probe.is_running();
+        // like the Java, the answer is dated at the end of the probe
+        *checked = Some((self.clock.now_millis(), running));
+        running
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    use super::{GameProbe, GameProcess};
+    use crate::fake_clock::FakeClock;
+
+    /// Probe whose answer is set by the test, and which counts the times it is asked.
+    #[derive(Default)]
+    struct FakeProbe {
+        running: AtomicBool,
+        asked: AtomicUsize,
+    }
+
+    impl GameProbe for &FakeProbe {
+        fn is_running(&self) -> bool {
+            self.asked.fetch_add(1, Ordering::SeqCst);
+            self.running.load(Ordering::SeqCst)
+        }
+    }
+
+    #[test]
+    fn the_answer_of_the_probe_is_reused_for_3_seconds() {
+        let probe = FakeProbe::default();
+        probe.running.store(true, Ordering::SeqCst);
+        // the clock does not move by itself: the test sets each reading
+        let clock = FakeClock::new(10_000, 0);
+        let game = GameProcess::new(&probe, clock.clone());
+        assert!(game.is_running());
+        // the game is closed, but the previous answer still holds
+        probe.running.store(false, Ordering::SeqCst);
+        clock.set(12_999);
+        assert!(game.is_running());
+        assert_eq!(probe.asked.load(Ordering::SeqCst), 1);
+        clock.set(13_000);
+        assert!(!game.is_running());
+        assert_eq!(probe.asked.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn the_answer_is_dated_at_the_end_of_the_probe() {
+        let probe = FakeProbe::default();
+        // each reading of the clock is 500 ms after the previous one: the probe ends at 10.5 s
+        let clock = FakeClock::new(10_000, 500);
+        let game = GameProcess::new(&probe, clock.clone());
+        assert!(!game.is_running());
+        clock.set(13_000);
+        probe.running.store(true, Ordering::SeqCst);
+        assert!(!game.is_running());
+        // 13.5 s: 3 s after the end of the first probe
+        assert!(game.is_running());
+        assert_eq!(probe.asked.load(Ordering::SeqCst), 2);
+    }
+}

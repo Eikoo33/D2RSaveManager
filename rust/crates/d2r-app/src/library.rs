@@ -10,7 +10,7 @@ use crate::clock::Clock;
 use crate::parse_cache::SaveCache;
 use crate::save_store::SaveStore;
 use crate::scan::Languages;
-use crate::snapshot::{Snapshot, scan_saves};
+use crate::snapshot::{Snapshot, quick_fingerprint, scan_saves};
 
 /// What started a scan.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -23,6 +23,8 @@ pub enum ScanTrigger {
     Manual,
     /// Access after a change (settings, moved character) that invalidated the snapshot.
     Change,
+    /// Check of the saves while the game runs.
+    Live,
 }
 
 impl ScanTrigger {
@@ -33,6 +35,7 @@ impl ScanTrigger {
             ScanTrigger::Scheduled => "SCHEDULED",
             ScanTrigger::Manual => "MANUAL",
             ScanTrigger::Change => "CHANGE",
+            ScanTrigger::Live => "LIVE",
         }
     }
 }
@@ -99,6 +102,23 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         self.refresh_locked(&mut self.state(), settings, trigger);
     }
 
+    /// Scans with the trigger `trigger` only if the saves changed since the last scan (added,
+    /// modified, moved or deleted), or if there is no snapshot for `settings`; the check
+    /// only lists the folders and reads the date and size of the saves, it can run every
+    /// two seconds. Whether a scan took place.
+    pub fn refresh_if_changed(&self, settings: &ScanSettings, trigger: ScanTrigger) -> bool {
+        let mut state = self.state();
+        if let Some(snapshot) = &state.snapshot
+            && is_fresh(snapshot, settings)
+            && quick_fingerprint(&self.store, &settings.saves_dir, settings.languages)
+                == snapshot.fingerprint
+        {
+            return false;
+        }
+        self.refresh_locked(&mut state, settings, trigger);
+        true
+    }
+
     /// Trigger of the last scan, none before the first one.
     pub fn last_trigger(&self) -> Option<ScanTrigger> {
         self.state().last_trigger
@@ -130,7 +150,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         state.last_trigger = Some(trigger);
         let stats = state.cache.take_stats();
         tracing::info!(
-            "Scan ({}) : {} personnages, {} objets en {} ms ({} fichiers relus, {} repris du cache)",
+            "Scan ({}): {} characters, {} items in {} ms ({} files read again, {} taken from the cache)",
             trigger.name(),
             snapshot.characters.len(),
             snapshot.items.len(),
@@ -149,8 +169,8 @@ fn is_fresh(snapshot: &Snapshot, settings: &ScanSettings) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
-    use std::sync::Arc;
+    use std::path::{Path, PathBuf};
+    use std::sync::{Arc, Mutex};
     use std::thread;
 
     use d2r_core::describe::item_describer::ItemDescriber;
@@ -161,6 +181,7 @@ mod tests {
     use crate::fake_clock::FakeClock;
     use crate::fake_store::{FakeStore, SAVES, saves};
     use crate::log_capture::captured;
+    use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
     use crate::scan::Languages;
 
     const ENGLISH: Languages = Languages {
@@ -262,7 +283,7 @@ mod tests {
             Some(&(
                 Level::INFO,
                 format!(
-                    "Scan (STARTUP) : 2 personnages, {} objets en 200 ms (3 fichiers relus, 0 repris du cache)",
+                    "Scan (STARTUP): 2 characters, {} items in 200 ms (3 files read again, 0 taken from the cache)",
                     first.items.len()
                 )
             ))
@@ -278,7 +299,7 @@ mod tests {
             Some(&(
                 Level::INFO,
                 format!(
-                    "Scan (MANUAL) : 2 personnages, {} objets en 50 ms (0 fichiers relus, 3 repris du cache)",
+                    "Scan (MANUAL): 2 characters, {} items in 50 ms (0 files read again, 3 taken from the cache)",
                     next.items.len()
                 )
             ))
@@ -292,9 +313,103 @@ mod tests {
             ScanTrigger::Scheduled,
             ScanTrigger::Manual,
             ScanTrigger::Change,
+            ScanTrigger::Live,
         ]
         .map(ScanTrigger::name);
-        assert_eq!(names, ["STARTUP", "SCHEDULED", "MANUAL", "CHANGE"]);
+        assert_eq!(names, ["STARTUP", "SCHEDULED", "MANUAL", "CHANGE", "LIVE"]);
+    }
+
+    /// Fake store that the test replaces while the library reads it.
+    #[derive(Clone)]
+    struct Changing(Arc<Mutex<FakeStore>>);
+
+    impl Changing {
+        fn new(store: FakeStore) -> Self {
+            Changing(Arc::new(Mutex::new(store)))
+        }
+
+        fn replace(&self, store: FakeStore) {
+            *self.0.lock().expect("store") = store;
+        }
+    }
+
+    impl SaveStore for Changing {
+        fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
+            self.0.lock().expect("store").list(folder)
+        }
+
+        fn is_regular_file(&self, path: &Path) -> bool {
+            self.0.lock().expect("store").is_regular_file(path)
+        }
+
+        fn is_directory(&self, path: &Path) -> bool {
+            self.0.lock().expect("store").is_directory(path)
+        }
+
+        fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
+            self.0.lock().expect("store").metadata(path)
+        }
+
+        fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
+            self.0.lock().expect("store").read(path)
+        }
+    }
+
+    #[test]
+    fn a_check_scans_without_snapshot_with_other_settings_or_when_a_save_changed() {
+        let store = Changing::new(FakeStore::new(&["Azula.d2s"], &[]));
+        let library = SaveLibrary::new(
+            store.clone(),
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+        );
+        assert!(library.refresh_if_changed(&settings(), ScanTrigger::Live));
+        let first = library.current(&settings());
+        assert!(!library.refresh_if_changed(&settings(), ScanTrigger::Manual));
+        assert!(Arc::ptr_eq(&first, &library.current(&settings())));
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
+        // the game rewrote the save
+        store.replace(FakeStore::new(&[], &[]).with_file("Azula.d2s", Ok(Vec::new()), 5));
+        assert!(library.refresh_if_changed(&settings(), ScanTrigger::Manual));
+        let second = library.current(&settings());
+        assert!(!Arc::ptr_eq(&first, &second));
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
+        let french = ScanSettings {
+            languages: Languages {
+                ui: Language::Fr,
+                items: Language::En,
+            },
+            ..settings()
+        };
+        assert!(library.refresh_if_changed(&french, ScanTrigger::Live));
+        assert_eq!(library.current(&french).languages.ui, Language::Fr);
+    }
+
+    #[test]
+    fn a_check_with_other_settings_scans_even_if_the_fingerprint_is_the_same() {
+        let library = library(FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]));
+        library.current(&settings());
+        let mules = ScanSettings {
+            saves_dir: saves("Mules"),
+            languages: ENGLISH,
+        };
+        assert!(library.refresh_if_changed(&mules, ScanTrigger::Live));
+        assert_eq!(library.current(&mules).root, saves("Mules"));
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
+        // an absent folder has the fingerprint 0 in every language
+        let absent = |ui| ScanSettings {
+            saves_dir: saves("Absent"),
+            languages: Languages {
+                ui,
+                items: Language::En,
+            },
+        };
+        library.refresh(&absent(Language::En), ScanTrigger::Manual);
+        assert!(library.refresh_if_changed(&absent(Language::Fr), ScanTrigger::Live));
+        assert_eq!(
+            library.current(&absent(Language::Fr)).languages.ui,
+            Language::Fr
+        );
     }
 
     #[test]

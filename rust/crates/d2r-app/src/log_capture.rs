@@ -2,11 +2,12 @@
 //! event logged by a closure on the current thread.
 
 use std::fmt::Debug;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use tracing::field::{Field, Visit};
 use tracing::span::{Attributes, Id, Record};
-use tracing::{Event, Level, Metadata, Subscriber};
+use tracing::subscriber::NoSubscriber;
+use tracing::{Dispatch, Event, Level, Metadata, Subscriber};
 
 /// Level and message of a logged event.
 pub type Logged = (Level, String);
@@ -52,8 +53,16 @@ impl Visit for Message {
     }
 }
 
+/// A dispatcher alive for the whole run of the tests. With a single live dispatcher,
+/// `tracing` computes the interest of a callsite first reached by a thread from the dispatcher
+/// of that thread alone: reached by a test without capture while another test captures, the
+/// callsite would be disabled for good, and the event lost by the capture.
+static SECOND_DISPATCHER: LazyLock<Dispatch> =
+    LazyLock::new(|| Dispatch::new(NoSubscriber::default()));
+
 /// Runs `action` and returns its result with the events it logged, in order.
 pub fn captured<T>(action: impl FnOnce() -> T) -> (T, Vec<Logged>) {
+    LazyLock::force(&SECOND_DISPATCHER);
     let events = Arc::new(Mutex::new(Vec::new()));
     let capture = Capture {
         events: Arc::clone(&events),

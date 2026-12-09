@@ -84,8 +84,7 @@ pub fn scan_saves(
         return walk.snapshot;
     }
     walk.snapshot.root_exists = true;
-    walk.snapshot.fingerprint =
-        (i64::from(java_path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64;
+    walk.snapshot.fingerprint = root_fingerprint(root, languages);
     let dirs = folders(store, root);
     walk.reader.cold = walk.cache.begin_scan();
     for dir in dirs {
@@ -100,7 +99,7 @@ pub fn scan_saves(
     let mut snapshot = walk.snapshot;
     snapshot.scanned_at = clock.now_millis();
     tracing::debug!(
-        "Analyse de {} en {} ms : {} personnages, {} objets",
+        "Analysis of {} in {} ms: {} characters, {} items",
         root.display(),
         snapshot.scanned_at - start,
         snapshot.characters.len(),
@@ -133,10 +132,9 @@ impl Walk<'_> {
         files.sort();
         let mut character_count = 0;
         for file in &files {
-            let kind = extension(&file_name(file)).to_lowercase();
-            if kind != "d2s" && kind != "d2i" {
+            let Some(kind) = save_kind(file) else {
                 continue;
-            }
+            };
             // like the Java attributes: an entry without metadata or which is not a regular
             // file (a folder named like a save) is not a save
             let Ok(metadata) = self.store.metadata(file) else {
@@ -145,14 +143,9 @@ impl Walk<'_> {
             if !self.store.is_regular_file(file) {
                 continue;
             }
-            self.snapshot.fingerprint = self
-                .snapshot
-                .fingerprint
-                .wrapping_mul(31)
-                .wrapping_add(i64::from(java_path_hash(file)) * 31)
-                .wrapping_add(metadata.modified.wrapping_mul(17))
-                .wrapping_add(metadata.size as i64);
-            if kind == "d2s" {
+            self.snapshot.fingerprint =
+                add_to_fingerprint(self.snapshot.fingerprint, file, metadata);
+            if kind == SaveKind::Character {
                 character_count += 1;
                 self.character(file, metadata, &folder, &files);
             } else {
@@ -175,7 +168,7 @@ impl Walk<'_> {
     /// Scans the character saved in `file`, among the `files` of its `folder`.
     fn character(&mut self, file: &Path, metadata: FileMetadata, folder: &str, files: &[PathBuf]) {
         let what = format!(
-            "Personnage {}{}",
+            "Character {}{}",
             folder_prefix(folder),
             base_name(&file_name(file))
         );
@@ -210,11 +203,7 @@ impl Walk<'_> {
 
     /// Scans the shared stash saved in `file`, of the folder `folder`.
     fn stash(&mut self, file: &Path, metadata: FileMetadata, folder: &str) {
-        let what = format!(
-            "Coffre partagé {}{}",
-            folder_prefix(folder),
-            file_name(file)
-        );
+        let what = format!("Shared stash {}{}", folder_prefix(folder), file_name(file));
         let analysis = self
             .reader
             .read(&mut self.cache.stashes, file, metadata, &what);
@@ -233,6 +222,36 @@ impl Walk<'_> {
     }
 }
 
+/// The fingerprint that `scan_saves` would give `root` of `store`, computed from the listing
+/// and the metadata of the saves only, without reading them nor logging: -1 if `root` cannot
+/// be listed (port of `quickFingerprint`).
+pub(crate) fn quick_fingerprint(store: &dyn SaveStore, root: &Path, languages: Languages) -> i64 {
+    if !store.is_directory(root) {
+        return 0;
+    }
+    let Ok(entries) = store.list(root) else {
+        return -1;
+    };
+    let mut fingerprint = root_fingerprint(root, languages);
+    for dir in with_archive_folders(store, root, entries) {
+        let Ok(mut files) = store.list(&dir) else {
+            continue;
+        };
+        files.sort();
+        for file in &files {
+            if save_kind(file).is_none() {
+                continue;
+            }
+            if let Ok(metadata) = store.metadata(file)
+                && store.is_regular_file(file)
+            {
+                fingerprint = add_to_fingerprint(fingerprint, file, metadata);
+            }
+        }
+    }
+    fingerprint
+}
+
 /// The folder of a save in the logs: `<folder>/`, nothing for the root.
 fn folder_prefix(folder: &str) -> String {
     if folder.is_empty() {
@@ -249,6 +268,39 @@ pub(crate) fn java_path_hash(path: &Path) -> i32 {
     })
 }
 
+/// Kind of a save file.
+#[derive(Clone, Copy, PartialEq)]
+enum SaveKind {
+    /// A `.d2s`.
+    Character,
+    /// A `.d2i`.
+    Stash,
+}
+
+/// Kind of the save `file` by its extension, whatever its case; none if it is not a save.
+fn save_kind(file: &Path) -> Option<SaveKind> {
+    match extension(&file_name(file)).to_lowercase().as_str() {
+        "d2s" => Some(SaveKind::Character),
+        "d2i" => Some(SaveKind::Stash),
+        _ => None,
+    }
+}
+
+/// Fingerprint of the save folder `root` scanned in `languages`, before its files.
+fn root_fingerprint(root: &Path, languages: Languages) -> i64 {
+    (i64::from(java_path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64
+}
+
+/// `fingerprint` with the path, date and size of the save `file` added, with the overflows
+/// of a Java `long`.
+fn add_to_fingerprint(fingerprint: i64, file: &Path, metadata: FileMetadata) -> i64 {
+    fingerprint
+        .wrapping_mul(31)
+        .wrapping_add(i64::from(java_path_hash(file)) * 31)
+        .wrapping_add(metadata.modified.wrapping_mul(17))
+        .wrapping_add(metadata.size as i64)
+}
+
 /// The folders to walk: the root, then its archive folders sorted by lower case name, like
 /// Java strings.
 fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
@@ -256,6 +308,11 @@ fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
         warn_unlistable(root, &error);
         Vec::new()
     });
+    with_archive_folders(store, root, entries)
+}
+
+/// The root, then the archive folders among its `entries`, sorted by lower case name.
+fn with_archive_folders(store: &dyn SaveStore, root: &Path, entries: Vec<PathBuf>) -> Vec<PathBuf> {
     let mut archives: Vec<PathBuf> = entries
         .into_iter()
         .filter(|dir| is_archive_folder(store, dir))
@@ -268,11 +325,7 @@ fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
 
 /// Logs a folder that could not be listed.
 fn warn_unlistable(folder: &Path, error: &SaveStoreError) {
-    tracing::warn!(
-        "Lecture impossible de {} : {}",
-        folder.display(),
-        error.reason()
-    );
+    tracing::warn!("Cannot read {}: {}", folder.display(), error.reason());
 }
 
 /// Label of the root folder.
@@ -294,7 +347,7 @@ mod tests {
     use d2r_save::stash::read_d2i;
     use tracing::Level;
 
-    use super::{Snapshot, java_path_hash, scan_saves};
+    use super::{Snapshot, java_path_hash, quick_fingerprint, scan_saves};
     use crate::character_scan::scan_character;
     use crate::fake_clock::FakeClock;
     use crate::fake_store::{FakeStore, SAVES, saves};
@@ -557,14 +610,39 @@ mod tests {
     }
 
     #[test]
+    fn the_quick_fingerprint_is_that_of_the_scan_and_logs_nothing() {
+        let store = FakeStore::new(
+            &["Notes.txt", "Mules/Notes.d2", "Old/Azula.d2s"],
+            &["Mules", "Old.d2s", "Old", ".git"],
+        )
+        .with_file("Shared.d2i", Ok(vec![0; 5]), -7)
+        .with_file("Azula.d2s", Ok(vec![0; 3]), 1_767_225_600_000)
+        .with_file("Mules/Toto.D2S", Ok(Vec::new()), i64::MAX)
+        .with_broken("Gone.d2s")
+        .with_unlistable("Old");
+        let root = Path::new(SAVES);
+        let (quick, logged) = captured(|| quick_fingerprint(&store, root, ENGLISH));
+        assert_eq!(logged, []);
+        assert_eq!(quick, scan(&store, root, ENGLISH).fingerprint);
+    }
+
+    #[test]
+    fn the_quick_fingerprint_of_an_absent_folder_is_zero_and_of_an_unlistable_one_minus_one() {
+        let absent = FakeStore::new(&["Absent/Azula.d2s"], &[]);
+        let unlistable = FakeStore::new(&["Azula.d2s"], &[]).with_unlistable("");
+        assert_eq!(quick_fingerprint(&absent, &saves("Absent"), ENGLISH), 0);
+        assert_eq!(
+            quick_fingerprint(&unlistable, Path::new(SAVES), ENGLISH),
+            -1
+        );
+    }
+
+    #[test]
     fn an_unlistable_save_folder_is_logged_twice_and_has_no_folder() {
         let store = FakeStore::new(&["Azula.d2s"], &["Mules"]).with_unlistable("");
         let root = Path::new(SAVES);
         let (snapshot, logged) = captured(|| scan(&store, root, ENGLISH));
-        let warning = (
-            Level::WARN,
-            "Lecture impossible de saves : absent".to_owned(),
-        );
+        let warning = (Level::WARN, "Cannot read saves: absent".to_owned());
         assert_eq!(logged[..2], [warning.clone(), warning]);
         assert_eq!(
             (snapshot.root_exists, snapshot.folders, snapshot.fingerprint),
@@ -581,10 +659,7 @@ mod tests {
             logged[0],
             (
                 Level::WARN,
-                format!(
-                    "Lecture impossible de {} : absent",
-                    saves("Mules").display()
-                )
+                format!("Cannot read {}: absent", saves("Mules").display())
             )
         );
         assert_eq!(
@@ -607,7 +682,7 @@ mod tests {
             Some(&(
                 Level::DEBUG,
                 format!(
-                    "Analyse de saves en 175 ms : 2 personnages, {} objets",
+                    "Analysis of saves in 175 ms: 2 characters, {} items",
                     snapshot.items.len()
                 )
             ))
@@ -631,11 +706,11 @@ mod tests {
             [
                 (
                     Level::DEBUG,
-                    "Coffre partagé Shared.d2i lu en 25 ms (cache vide)".to_owned()
+                    "Shared stash Shared.d2i read in 25 ms (empty cache)".to_owned()
                 ),
                 (
                     Level::DEBUG,
-                    "Personnage Archive/Eikar lu en 25 ms (cache vide)".to_owned()
+                    "Character Archive/Eikar read in 25 ms (empty cache)".to_owned()
                 )
             ]
         );
@@ -688,12 +763,12 @@ mod tests {
             [
                 (
                     Level::WARN,
-                    "Personnage Lea relu (nouveau) en 25 ms : illisible (InvalidSignature { found: 0 })"
+                    "Character Lea read again (new) in 25 ms: unreadable (InvalidSignature { found: 0 })"
                         .to_owned()
                 ),
                 (
                     Level::DEBUG,
-                    "Analyse de saves en 75 ms : 2 personnages, 0 objets".to_owned()
+                    "Analysis of saves in 75 ms: 2 characters, 0 items".to_owned()
                 )
             ]
         );

@@ -9,12 +9,9 @@ use d2r_app::settings::Settings;
 use d2r_app::settings_store::{SettingsStore, StoredSettings};
 use serde_json::{Map, Value};
 
-/// Line separator of the system, like Jackson's pretty printer in Java.
-#[cfg(windows)]
+/// Line separator of Windows, like Jackson's pretty printer in Java there (the backend runs
+/// on Windows only).
 const LINE_SEPARATOR: &str = "\r\n";
-/// Line separator of the system, like Jackson's pretty printer in Java.
-#[cfg(not(windows))]
-const LINE_SEPARATOR: &str = "\n";
 
 /// `settings.json`, written like Jackson did in Java.
 #[derive(Clone, Debug)]
@@ -212,10 +209,10 @@ mod tests {
         }
     }
 
-    /// The lines of a file written by Jackson, separated like on the system (`\r\n` on
-    /// Windows, `\n` elsewhere), without line break at the end.
+    /// The lines of a file written by Jackson on Windows, separated by `\r\n`, without line
+    /// break at the end.
     fn jackson(lines: &[&str]) -> String {
-        lines.join(if cfg!(windows) { "\r\n" } else { "\n" })
+        lines.join("\r\n")
     }
 
     #[test]
