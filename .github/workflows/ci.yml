@@ -1,8 +1,11 @@
 # Continuous integration: builds and checks the backend and the front on every push to main and every pull request.
 # The gates are those of doc/development/testing.md: `mvn -B clean verify` (tests, JaCoCo, PIT, quality/ ledgers)
 # and `npm run test:coverage` (Vitest + coverage-ledger.txt ledger), then `npm run build` (vue-tsc + Vite).
-# Migration (migration-langage branch): the Rust backend runs `cargo xtask verify` on Windows (format, clippy,
-# tests, line and branch coverage, mutations, cargo deny; see doc/development/testing.md).
+# Migration (migration-langage branch): the Rust backend runs `cargo xtask verify --without-mutants` on Windows
+# (format, clippy, tests, line and branch coverage, cargo deny; see doc/development/testing.md) on every push.
+# The full mutation run (four shards) only runs when release.yml calls this workflow with `mutations: true`
+# (user decision, 2026-12-09: about 40 min per shard, Windows minutes of a private repository); during
+# development, the mutations of each increment's diff are run locally.
 # Also called by release.yml before building the installers.
 name: CI
 
@@ -11,6 +14,11 @@ on:
     branches: [main, migration-langage]
   pull_request:
   workflow_call:
+    inputs:
+      mutations:
+        description: Run the full mutation run of the Rust backend (four shards).
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -126,6 +134,8 @@ jobs:
   # reports and compares the survivors to the ledger (2026-12-09).
   rust-mutants:
     name: Backend Rust (mutations, shard ${{ matrix.shard }}/4, Windows)
+    # Releases only: `inputs` is empty on a push or a pull request, so the condition is false there.
+    if: ${{ inputs.mutations }}
     runs-on: windows-latest
     strategy:
       fail-fast: false

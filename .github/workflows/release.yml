@@ -56,6 +56,8 @@ jobs:
     name: CI
     needs: version
     uses: ./.github/workflows/ci.yml
+    with:
+      mutations: true
 
   windows:
     name: Setup Windows (Inno Setup)
