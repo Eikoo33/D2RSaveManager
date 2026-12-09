@@ -292,7 +292,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
 
 ### Step 8: switch-over and Windows delivery: **in progress**
 
-**State**: 1 to 5, 7 and 13 delivered; 6 (installer) built, waiting for 8 and 9.
+**State**: 1 to 5, 7, 8 and 13 delivered; 6 (installer) built, waiting for 9.
 
 - **Increments** (same cycle and same verifications as in step 2; details of the delivered ones below the table):
 
@@ -305,7 +305,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
   | 5 | Two executables (user decision, 2026-12-10): `d2r-server.exe` stays a console program (development, tests, `measure`, `compare`, Ctrl+C), `d2r-save-manager.exe` has no console (`windows` subsystem) for the launch at logon; both call `startup::launch` (`src/main.rs`, `src/bin/d2r-save-manager.rs`); covered by a test that reads the subsystem in the PE header of each executable | `d2r-server` | done (2026-12-10) |
   | 6 | Windows installer of the Rust binary: per user without admin rights, `Run` key of `HKCU`, Start menu shortcut, MinGit, licences, project icon; Java ignored entirely (user decision, 2026-12-10: no detection, no WinSW removal, no carrying over of its settings) | `installer` | built, waiting for 7 to 9 |
   | 7 | `--quit`: the installer asks the running instance to stop cleanly before an update or an uninstallation (forced after 10 s). Delivered: `d2r-server` `quit` (named pipe through `tokio::net::windows::named_pipe`, no `unsafe`, no new crate; name derived from the canonical data folder by a hand-written FNV-1a, stable across compiler versions; created after the lock with `first_pipe_instance`; the lock, read by `single_instance::held` without creating anything, tells whether an instance runs; `ERROR_PIPE_BUSY` counts as already asked) | `d2r-server` | done (2026-12-10) |
-  | 8 | `--open`: the Start menu shortcut and the end of the installation also open the interface (the launch at logon stays silent) | `d2r-server` | to do |
+  | 8 | `--open`: the Start menu shortcut and the end of the installation also open the interface (the launch at logon stays silent). Delivered: `--open` read from the arguments like `--quit` (a launch action, not a setting); once the server listens, the interface of the address actually listened on is opened through the `Browser` port; on a second launch, the existing path opens the running instance's interface once | `d2r-server` | done (2026-12-10) |
   | 9 | Project icon embedded in the executables (`embed-resource`, build dependency, MIT) | `d2r-server` | to do |
   | 10 | Tray loop on winit's `run_app` instead of the deprecated `EventLoop::run` (user decision, 2026-12-10: stay on winit 0.30) | `d2r-server` | to do |
   | 11 | Release CI: `release.yml` builds the setup of the Rust binary (`cargo-about`, Node, Inno Setup) | CI | to do |

@@ -70,7 +70,8 @@ pub fn launch() -> ExitCode {
 /// given by `shutdown` for the address listened on completes. Failure if the configuration
 /// is invalid or if the address cannot be listened on, like Spring refusing to start.
 /// A backend already running on the same data folder is not started again: its interface
-/// is given to `browser` instead.
+/// is given to `browser` instead. With `--open`, the interface of the backend started is
+/// given to `browser` once it listens.
 pub fn run<F: Future + Send + 'static>(
     args: &[String],
     env: &dyn Fn(&str) -> Option<String>,
@@ -140,7 +141,10 @@ fn start(
         .build()
         .expect("the runtime of the server");
     // dropping the runtime waits for the scan or the copy in progress
-    runtime.block_on(serve(&config, &data_dir, services, browser, tray, shutdown))
+    let open = args.iter().any(|arg| arg == "--open");
+    runtime.block_on(serve(
+        &config, &data_dir, open, services, browser, tray, shutdown,
+    ))
 }
 
 /// The console of the logs: the standard output.
@@ -153,13 +157,14 @@ fn clock() -> LogClock {
     Arc::new(SystemClock::local())
 }
 
-/// Listens following `config`, starts the schedulers of `services` and their timers, shows
-/// the icon of `tray` if the configuration asks for it, then serves until the future given by
-/// `shutdown` completes, the icon asks to quit or `--quit` connects to the pipe of
-/// `data_dir`.
+/// Listens following `config`, opens the interface in `browser` if `open`, starts the
+/// schedulers of `services` and their timers, shows the icon of `tray` if the configuration
+/// asks for it, then serves until the future given by `shutdown` completes, the icon asks to
+/// quit or `--quit` connects to the pipe of `data_dir`.
 async fn serve(
     config: &Config,
     data_dir: &Path,
+    open: bool,
     services: Arc<Services>,
     browser: Arc<dyn Browser + Send + Sync>,
     tray: ShowTray,
@@ -175,6 +180,12 @@ async fn serve(
     };
     let listening = server.local_addr();
     tracing::info!("Listening on http://{listening}");
+    if open {
+        browser.open(&interface_url(
+            &listening.ip().to_string(),
+            listening.port(),
+        ));
+    }
     // like the Java, the first scan and copy run once the server listens
     let mut tasks = JoinSet::new();
     let starting = Arc::clone(&services);
@@ -613,5 +624,71 @@ mod tests {
         assert!(start.elapsed() < Duration::from_secs(10));
         // --quit saw it stop
         assert_eq!(received.recv_timeout(LIMIT), Ok(ExitCode::SUCCESS));
+    }
+    #[test]
+    fn open_shows_the_interface_once_the_backend_listens() {
+        let dir = TempDir::new();
+        let opened = Opened::default();
+        let seen = Arc::clone(&opened);
+        let while_serving = Arc::new(Mutex::new(None));
+        let kept = Arc::clone(&while_serving);
+        let show = icon(TrayAction::Open, &Arc::default());
+
+        let code = run_args(
+            &["--open"],
+            variables(&dir, "0"),
+            Some(0),
+            Arc::clone(&opened),
+            show,
+            move |addr| async move {
+                // already opened while it serves, on the address it listens on
+                *kept.lock().unwrap() = Some((addr, seen.lock().unwrap().clone()));
+            },
+        );
+
+        assert_eq!(code, ExitCode::SUCCESS);
+        let (addr, opened_while_serving) = while_serving.lock().unwrap().take().unwrap();
+        assert_eq!(opened_while_serving, [format!("http://{addr}/")]);
+        // once only
+        assert_eq!(*opened.lock().unwrap(), [format!("http://{addr}/")]);
+    }
+
+    #[test]
+    fn open_on_a_second_launch_only_opens_the_interface_of_the_first_once() {
+        let dir = TempDir::new();
+        // a port free when chosen, that the second backend would listen on
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let second = variables(&dir, &port.to_string());
+        let opened = Opened::default();
+        let listened = Arc::new(AtomicBool::new(false));
+        let (kept_opened, shutdown) = (Arc::clone(&opened), noting(&listened));
+        let answer = Arc::new(Mutex::new(None));
+        let kept = Arc::clone(&answer);
+
+        let first = run_with(variables(&dir, "0"), Some(0), move |_| async move {
+            let code = tokio::task::spawn_blocking(move || {
+                let show = icon(TrayAction::Open, &Arc::default());
+                run_args(&["--open"], second, Some(port), kept_opened, show, shutdown)
+            })
+            .await
+            .unwrap();
+            *kept.lock().unwrap() = Some(code);
+        });
+
+        assert_eq!(first, ExitCode::SUCCESS);
+        assert_eq!(answer.lock().unwrap().take(), Some(ExitCode::SUCCESS));
+        assert!(
+            !listened.load(Ordering::SeqCst),
+            "the second backend listened"
+        );
+        // like without --open: the interface of the first one, once
+        assert_eq!(
+            *opened.lock().unwrap(),
+            [format!("http://127.0.0.1:{port}/")]
+        );
     }
 }
