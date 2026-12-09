@@ -5,14 +5,22 @@
 
 [licenses]
 # Permissive licenses allowed by the user (all compatible with Apache-2.0): MIT and Apache-2.0
-# (2026-12-08); Unicode-3.0, then Zlib, ISC, BSD-3-Clause and CDLA-Permissive-2.0 (2026-12-09),
-# the last four for sqlx and TLS (step 5 of the migration plan).
-allow = ["Apache-2.0", "BSD-3-Clause", "CDLA-Permissive-2.0", "ISC", "MIT", "Unicode-3.0", "Zlib"]
+# (2026-12-08); Unicode-3.0 (unicode-normalization, unicode-ident), Zlib (foldhash) and
+# BSD-3-Clause (matchit, encoding_rs) on 2026-12-09. ISC and CDLA-Permissive-2.0, allowed for
+# sqlx and TLS, were removed on 2026-12-09 once unused. Keep identical to `accepted` of about.toml.
+allow = ["Apache-2.0", "BSD-3-Clause", "MIT", "Unicode-3.0", "Zlib"]
 # The workspace crates are not published (Apache-2.0 license of the project).
 private = { ignore = true }
 
 [bans]
 multiple-versions = "warn"
+skip = [
+    # syn 2 is only used by the procedural macros of windows 0.62 (windows-implement,
+    # windows-interface), pulled by sysinfo 0.40 (latest release); everything else uses syn 3.
+    # Build-time only: nothing of it is embedded in the executable. Remove when sysinfo moves
+    # to a windows release built on syn 3 (cargo deny then reports this entry as unused).
+    { crate = "syn@2", reason = "windows 0.62 macros, via sysinfo; build-time only" },
+]
 
 [sources]
 unknown-registry = "deny"

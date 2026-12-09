@@ -3,7 +3,7 @@
 #   cargo about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail
 #     about.hbs -o THIRD-PARTY-LICENSES.html
 # The accepted licenses are exactly those allowed by deny.toml: keep both lists in sync.
-accepted = ["Apache-2.0", "BSD-3-Clause", "CDLA-Permissive-2.0", "ISC", "MIT", "Unicode-3.0", "Zlib"]
+accepted = ["Apache-2.0", "BSD-3-Clause", "MIT", "Unicode-3.0", "Zlib"]
 # The executable is built for Windows only: crates of other targets are not embedded.
 targets = ["x86_64-pc-windows-msvc"]
 # Test-only crates are not delivered.
