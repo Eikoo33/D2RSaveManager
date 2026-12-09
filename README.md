@@ -235,7 +235,7 @@ Decisions already made:
 
 **Status:**
 - steps 0 to 5 done: golden files, skeleton and gates, save reading, item description, scan, cache, search and read queries (the responses of the read routes match the Java ones character for character), then settings, writes and system (archiving, backups, git, schedulers, histories);
-- step 6 in progress (HTTP API): the OpenAPI contract is checked against the golden files and the errors are translated like the Java; the axum server comes next.
+- step 6 in progress (HTTP API): the OpenAPI contract is checked against the golden files, the errors are translated like the Java and the read routes are served by an axum router; the write routes and the real server come next.
 
 Details, steps and decisions: [migration plan](doc/migration/migration-plan.md).
 

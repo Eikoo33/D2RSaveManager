@@ -1,0 +1,390 @@
+//! The axum router of the API (port of `ApiController`): the read routes, their parameters
+//! read like Spring, the application errors written `{ code, message }` and the errors that
+//! Spring handled itself (unknown route, method not allowed, required parameter missing)
+//! written `{ timestamp, status, error, path }`.
+
+use std::sync::Arc;
+
+use axum::Router;
+use axum::extract::State;
+use axum::http::header::CONTENT_TYPE;
+use axum::http::{Method, StatusCode, Uri};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{MethodFilter, MethodRouter, on};
+use d2r_app::api_views::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
+use d2r_app::error_messages::{ApiError, ErrorBody, ToApiError, save_error_message};
+use d2r_app::history_store::RunPage;
+use d2r_app::item_search::search_items;
+use d2r_app::json_time::java_date;
+use d2r_app::library::ScanSettings;
+use d2r_app::models::CharacterInfo;
+use d2r_app::read_queries;
+use d2r_app::scan::{Languages, SaveError};
+use d2r_app::search_index::{ItemQuery, Scope, Sort};
+use d2r_app::settings::Settings;
+use d2r_app::snapshot::Snapshot;
+use d2r_core::language::Language;
+use serde::Serialize;
+use serde_json::{Value, json};
+
+use crate::params::{ParamError, Params};
+use crate::ports::ApiState;
+
+/// A route of the router: its method and path, as written in the contract, and its handler.
+pub(crate) struct Route {
+    /// `GET`.
+    pub method: Method,
+    /// `/api/status`.
+    pub path: &'static str,
+    handler: Read,
+}
+
+/// Why a request was refused.
+enum Failure {
+    /// A parameter is missing or wrongly typed.
+    Param(ParamError),
+    /// The application refused it.
+    App(ApiError),
+}
+
+impl From<ParamError> for Failure {
+    fn from(error: ParamError) -> Self {
+        Failure::Param(error)
+    }
+}
+
+/// A read route: its answer to the parameters of the request, as a JSON body.
+type Read = fn(&ApiState, &Params) -> Result<Value, Failure>;
+
+/// The routes of the router.
+pub(crate) fn routes() -> Vec<Route> {
+    vec![
+        read("/api/status", status),
+        read("/api/settings", settings),
+        read("/api/scans", scans),
+        read("/api/backup", backup),
+        read("/api/backup/runs", backup_runs),
+        read("/api/folders", folders),
+        read("/api/characters", characters),
+        read("/api/character", character),
+        read("/api/stashes", stashes),
+        read("/api/stash", stash),
+        read("/api/unique", unique),
+        read("/api/set", set),
+        read("/api/items", items),
+    ]
+}
+
+/// The router of the API, on the ports of `state`.
+pub fn router(state: ApiState) -> Router {
+    let mut router = Router::new();
+    for route in routes() {
+        let method = MethodFilter::try_from(route.method).expect("a method of the API");
+        router = router.route(route.path, serve(method, route.handler));
+    }
+    router
+        .fallback(unknown_route)
+        .method_not_allowed_fallback(method_not_allowed)
+        .with_state(state)
+}
+
+/// The `GET` route `path`, answered by `handler`.
+fn read(path: &'static str, handler: Read) -> Route {
+    Route {
+        method: Method::GET,
+        path,
+        handler,
+    }
+}
+
+/// The requests of `method` answered by `handler`: its answer to the parameters of the
+/// request, or the answer to its refusal.
+fn serve(method: MethodFilter, handler: Read) -> MethodRouter<ApiState> {
+    on(
+        method,
+        move |State(state): State<ApiState>, uri: Uri| async move {
+            let params = Params::parse(uri.query());
+            match handler(&state, &params) {
+                Ok(body) => json(StatusCode::OK, &body),
+                Err(failure) => refusal(&state, &uri, failure),
+            }
+        },
+    )
+}
+
+/// `GET /api/status`.
+fn status(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+    let settings = state.settings.current();
+    let snapshot = snapshot(state, &settings);
+    let archived = snapshot.characters.iter().filter(|c| c.archived).count();
+    Ok(to_json(Status {
+        saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
+        saves_dir_exists: snapshot.root_exists,
+        language: settings.language,
+        item_language: settings.item_language,
+        game_running: state.game.is_running(),
+        character_count: snapshot.characters.len() - archived,
+        archived_count: archived,
+        item_count: snapshot.items.len(),
+        scanned_at: snapshot.scanned_at,
+        revision: format!("{:x}", snapshot.fingerprint),
+        last_scan_trigger: state.library.last_trigger(),
+        scan_interval_minutes: settings.scan_interval_minutes,
+        next_scan_at: state.scan_schedule.next_run().unwrap_or(0),
+        mule_regex: settings.mule_regex,
+        live_scan: state.scan_schedule.is_live(),
+    }))
+}
+
+/// `GET /api/settings`.
+fn settings(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+    let settings = state.settings.current();
+    Ok(to_json(SettingsView {
+        saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
+        language: settings.language,
+        item_language: settings.item_language,
+        scan_interval_minutes: settings.scan_interval_minutes,
+        mule_regex: settings.mule_regex,
+        live_scan_seconds: settings.live_scan_seconds,
+    }))
+}
+
+/// `GET /api/scans?page=&size=`: a page of the history of the scans, their read errors in the
+/// interface language.
+fn scans(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let (page, size) = (params.int_or("page", 0)?, params.int_or("size", 20)?);
+    let language = state.settings.current().language;
+    let runs = state.scan_runs.page(page, size);
+    Ok(to_json(RunPage {
+        items: runs
+            .items
+            .iter()
+            .map(|run| ScanRun::of(run, language))
+            .collect(),
+        total: runs.total,
+        page: runs.page,
+        size: runs.size,
+    }))
+}
+
+/// `GET /api/backup`.
+fn backup(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+    let settings = state.settings.current();
+    let saves_dir = std::path::absolute(&settings.saves_dir).unwrap_or(settings.saves_dir);
+    let backup = settings.backup;
+    Ok(to_json(BackupOverview {
+        enabled: backup.enabled,
+        dir: backup.dir,
+        on_startup: backup.on_startup,
+        game_interval_minutes: backup.game_interval_minutes,
+        daily_time: backup.daily_time,
+        git: backup.git,
+        git_message: backup.git_message,
+        git_ssh_key: backup.git_ssh_key,
+        running: state.backup_state.is_running(),
+        game_running: state.game.is_running(),
+        next_daily_at: state.backup_schedule.next_daily_at().unwrap_or(0),
+        next_game_at: state.backup_schedule.next_game_at().unwrap_or(0),
+        last_run: state.backup_runs.last().as_ref().map(BackupRunRow::of),
+        git_repo: state.git.detect_cached(&saves_dir),
+    }))
+}
+
+/// `GET /api/backup/runs?page=&size=`: a page of the history of the copies.
+fn backup_runs(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let (page, size) = (params.int_or("page", 0)?, params.int_or("size", 20)?);
+    let runs = state.backup_runs.page(page, size);
+    Ok(to_json(RunPage {
+        items: runs.items.iter().map(BackupRunRow::of).collect(),
+        total: runs.total,
+        page: runs.page,
+        size: runs.size,
+    }))
+}
+
+/// `GET /api/folders`.
+fn folders(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+    Ok(to_json(&current_snapshot(state).folders))
+}
+
+/// `GET /api/characters?folder=`: all of them, or those of `folder` (empty: the root).
+fn characters(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let folder = params.text("folder");
+    let snapshot = current_snapshot(state);
+    let language = snapshot.languages.ui;
+    let characters = read_queries::characters(&snapshot, folder.as_deref());
+    let characters = characters.into_iter().map(|c| character_json(c, language));
+    Ok(Value::Array(characters.collect()))
+}
+
+/// `GET /api/character?folder=&name=`.
+fn character(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let folder = params.text_or("folder", "");
+    let name = params.required_text("name")?;
+    let settings = state.settings.current();
+    let snapshot = snapshot(state, &settings);
+    let detail = read_queries::character(&snapshot, &folder, &name)
+        .map_err(|error| app_error(&error, &settings))?;
+    let mut body = to_json(&detail);
+    body["character"] = character_json(&detail.character, snapshot.languages.ui);
+    Ok(body)
+}
+
+/// `GET /api/stashes`.
+fn stashes(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+    let snapshot = current_snapshot(state);
+    let language = snapshot.languages.ui;
+    let stashes = snapshot
+        .stashes
+        .iter()
+        .map(|stash| with_error_text(to_json(stash), stash.error.as_ref(), language));
+    Ok(Value::Array(stashes.collect()))
+}
+
+/// `GET /api/stash?id=`: the items of a stash, none if it is unknown.
+fn stash(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let id = params.required_text("id")?;
+    Ok(to_json(read_queries::owner_items(
+        &current_snapshot(state),
+        &id,
+    )))
+}
+
+/// `GET /api/unique?id=`.
+fn unique(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let id = params.required_int("id")?;
+    let settings = state.settings.current();
+    let snapshot = snapshot(state, &settings);
+    let unique = read_queries::unique_info(&snapshot, id).map_err(|e| app_error(&e, &settings))?;
+    Ok(to_json(unique))
+}
+
+/// `GET /api/set?key=`.
+fn set(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let key = params.required_text("key")?;
+    let settings = state.settings.current();
+    let snapshot = snapshot(state, &settings);
+    let set = read_queries::set_info(&snapshot, &state.describer, &key)
+        .map_err(|error| app_error(&error, &settings))?;
+    Ok(to_json(set))
+}
+
+/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=`,
+/// the parameters read in their Java order (the first wrongly typed one is refused).
+fn items(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+    let query = ItemQuery {
+        q: params.text("q"),
+        category: params.text("category"),
+        code: params.text("code"),
+        quality: params.text("quality"),
+        scope: match params.text("scope").as_deref() {
+            Some("active") => Scope::Active,
+            Some("archived") => Scope::Archived,
+            _ => Scope::All,
+        },
+        owner: params.text("owner"),
+        ethereal: params.optional_bool("ethereal")?,
+        min_sockets: params.optional_int("minSockets")?,
+        sort: match params.text("sort").as_deref() {
+            Some("owner") => Sort::Owner,
+            Some("quality") => Sort::Quality,
+            Some("level") => Sort::Level,
+            _ => Sort::Name,
+        },
+        page: params.int_or("page", 0)?,
+        size: params.int_or("size", 100)?,
+    };
+    Ok(to_json(search_items(
+        &current_snapshot(state).items,
+        &query,
+    )))
+}
+
+/// A character, the message of its error (if any) in `language`.
+fn character_json(character: &CharacterInfo, language: Language) -> Value {
+    with_error_text(to_json(character), character.error.as_ref(), language)
+}
+
+/// `body` (a character or a stash), its `error` written as the message of `error` in
+/// `language`, like the Java (which kept the text of the exception).
+fn with_error_text(mut body: Value, error: Option<&SaveError>, language: Language) -> Value {
+    if let Some(error) = error {
+        body["error"] = save_error_message(error, language).into();
+    }
+    body
+}
+
+/// The snapshot of the saves for the current settings.
+fn current_snapshot(state: &ApiState) -> Arc<Snapshot> {
+    snapshot(state, &state.settings.current())
+}
+
+/// The application error `error`, its message in the interface language.
+fn app_error(error: &impl ToApiError, settings: &Settings) -> Failure {
+    Failure::App(error.to_api_error(settings.language))
+}
+
+/// The snapshot of the saves for `settings`.
+fn snapshot(state: &ApiState, settings: &Settings) -> Arc<Snapshot> {
+    state.library.current(&ScanSettings {
+        saves_dir: settings.saves_dir.clone(),
+        languages: Languages {
+            ui: settings.language,
+            items: settings.item_language,
+        },
+    })
+}
+
+/// `body` as a JSON value.
+fn to_json(body: impl Serialize) -> Value {
+    serde_json::to_value(body).expect("a JSON value")
+}
+
+/// A path that no route serves.
+async fn unknown_route(State(state): State<ApiState>, uri: Uri) -> Response {
+    spring_error(&state, StatusCode::NOT_FOUND, &uri)
+}
+
+/// A method that the route of the path does not serve.
+async fn method_not_allowed(State(state): State<ApiState>, uri: Uri) -> Response {
+    spring_error(&state, StatusCode::METHOD_NOT_ALLOWED, &uri)
+}
+
+/// The answer to a refused request.
+fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
+    match failure {
+        Failure::Param(ParamError::Missing) => spring_error(state, StatusCode::BAD_REQUEST, uri),
+        Failure::Param(ParamError::Invalid(message)) => {
+            let body = ErrorBody {
+                code: "BAD_REQUEST",
+                message,
+            };
+            json(StatusCode::BAD_REQUEST, &body)
+        }
+        Failure::App(error) => {
+            let status = StatusCode::from_u16(error.status).expect("an HTTP status");
+            json(status, &error.body)
+        }
+    }
+}
+
+/// An error that Spring handled itself (`DefaultErrorAttributes`): `timestamp` (now, in UTC),
+/// `status`, `error` (its reason phrase), `path` (without the query string).
+fn spring_error(state: &ApiState, status: StatusCode, uri: &Uri) -> Response {
+    let body = json!({
+        "timestamp": java_date(state.clock.now_millis()),
+        "status": status.as_u16(),
+        "error": status.canonical_reason(),
+        "path": uri.path(),
+    });
+    json(status, &body)
+}
+
+/// A JSON answer.
+fn json(status: StatusCode, body: &impl Serialize) -> Response {
+    let body = serde_json::to_vec(body).expect("a JSON value");
+    (status, [(CONTENT_TYPE, "application/json")], body).into_response()
+}
+
+#[cfg(test)]
+mod tests;

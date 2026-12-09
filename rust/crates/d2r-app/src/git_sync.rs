@@ -123,7 +123,8 @@ pub trait GitClient {
 }
 
 /// The git repository that holds a folder.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GitRepo {
     /// git answered.
     pub git_found: bool,

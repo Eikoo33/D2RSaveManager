@@ -3,6 +3,7 @@
 //! `GameProcess`, `Clock`, `GitClient`, `SettingsStore`, `BackupTarget`. Also holds the API
 //! DTOs and the typed business errors.
 
+pub mod api_views;
 pub mod archive;
 pub mod backup;
 pub mod backup_history;
@@ -25,7 +26,8 @@ pub mod game_process;
 pub mod git_sync;
 pub mod history_store;
 pub mod item_search;
-mod java_text;
+pub mod java_text;
+pub mod json_time;
 pub mod library;
 mod local_time;
 #[cfg(test)]
