@@ -17,3 +17,5 @@ examine_globs = [
 # d2r-http (only d2r-app and d2r-infra selected) then fails on its baseline.
 # The entry point has a single expression, covered by the binary's integration test.
 exclude_globs = ["xtask/src/main.rs"]
+# Lighter build profile, defined in Cargo.toml.
+profile = "mutants"
