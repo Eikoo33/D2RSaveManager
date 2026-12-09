@@ -1,6 +1,6 @@
 //! Outbound adapters, implementing the ports of `d2r-app`: file system (atomic move,
-//! temporary file then rename), database, disk cache, `git` process, `D2R.exe` detection,
-//! system clock and `settings.json`.
+//! temporary file then rename), history files, `git` process, `D2R.exe` detection, system
+//! clock and time zone, and `settings.json`.
 
 pub mod fs_save_store;
 pub mod system_clock;

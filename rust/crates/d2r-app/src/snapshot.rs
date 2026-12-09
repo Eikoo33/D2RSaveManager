@@ -11,11 +11,12 @@ use d2r_core::save_files::{base_name, extension};
 use crate::cached_read::Reader;
 use crate::character_scan::scan_character;
 use crate::clock::Clock;
-use crate::models::{CharacterInfo, FolderInfo, ItemRecord, OccupiedCells, StashInfo};
+use crate::models::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
 use crate::parse_cache::SaveCache;
 use crate::save_files::{file_name, is_archive_folder};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::{Languages, SaveError};
+use crate::search_index::IndexedItem;
 use crate::stash_scan::scan_stash;
 
 /// What a scan of the save folder found; never changed once built.
@@ -37,8 +38,8 @@ pub struct Snapshot {
     pub characters: Vec<CharacterInfo>,
     /// The shared stashes, folder by folder.
     pub stashes: Vec<StashInfo>,
-    /// The listed items of all the owners, owner by owner.
-    pub items: Vec<ItemRecord>,
+    /// The listed items of all the owners, owner by owner, with their searched text.
+    pub items: Vec<IndexedItem>,
     /// Cells taken by the hidden items (potions) of each character, by its identifier.
     pub hidden_cells: HashMap<String, Vec<OccupiedCells>>,
 }
@@ -198,7 +199,9 @@ impl Walk<'_> {
             self.languages,
         );
         let snapshot = &mut self.snapshot;
-        snapshot.items.extend(detail.items);
+        snapshot
+            .items
+            .extend(detail.items.into_iter().map(IndexedItem::new));
         snapshot
             .hidden_cells
             .insert(detail.character.id.clone(), detail.hidden_cells);
@@ -223,7 +226,9 @@ impl Walk<'_> {
             folder,
             self.languages,
         );
-        self.snapshot.items.extend(scanned.items);
+        self.snapshot
+            .items
+            .extend(scanned.items.into_iter().map(IndexedItem::new));
         self.snapshot.stashes.push(scanned.stash);
     }
 }
@@ -304,6 +309,7 @@ mod tests {
     use crate::parse_cache::{CacheStats, SaveCache};
     use crate::save_store::SaveStore;
     use crate::scan::{Languages, SaveError};
+    use crate::search_index::search_text;
     use crate::stash_scan::scan_stash;
 
     const ENGLISH: Languages = Languages {
@@ -478,9 +484,18 @@ mod tests {
         assert_ne!(stash.items, []);
 
         let snapshot = scan(&store, &saves(""), ENGLISH);
-        let mut items = stash.items;
-        items.extend(eikar.items);
-        assert_eq!(snapshot.items, items);
+        let mut records = stash.items;
+        records.extend(eikar.items);
+        let indexed: Vec<_> = records
+            .into_iter()
+            .map(|record| (search_text(&record), record))
+            .collect();
+        let items: Vec<_> = snapshot
+            .items
+            .into_iter()
+            .map(|item| (item.search_text, item.record))
+            .collect();
+        assert_eq!(items, indexed);
         assert_eq!(
             snapshot.hidden_cells,
             HashMap::from([("Archive/Eikar".to_owned(), eikar.hidden_cells)])

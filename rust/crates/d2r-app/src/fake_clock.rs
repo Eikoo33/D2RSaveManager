@@ -4,10 +4,12 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use crate::clock::Clock;
 
-/// Clock whose readings start at `start` and advance by `step`.
+/// Clock whose readings start at `start` and advance by `step`, in a time zone given by a
+/// function (UTC by default).
 pub struct FakeClock {
     next: AtomicI64,
     step: i64,
+    zone: fn(i64) -> i32,
 }
 
 impl FakeClock {
@@ -16,12 +18,22 @@ impl FakeClock {
         FakeClock {
             next: AtomicI64::new(start),
             step,
+            zone: |_| 0,
         }
+    }
+
+    /// The same clock in the time zone whose offset from UTC at an instant is `zone`.
+    pub fn in_zone(self, zone: fn(i64) -> i32) -> Self {
+        FakeClock { zone, ..self }
     }
 }
 
 impl Clock for FakeClock {
     fn now_millis(&self) -> i64 {
         self.next.fetch_add(self.step, Ordering::SeqCst)
+    }
+
+    fn utc_offset_seconds(&self, millis: i64) -> i32 {
+        (self.zone)(millis)
     }
 }

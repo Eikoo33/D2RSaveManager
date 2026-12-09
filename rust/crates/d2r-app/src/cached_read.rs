@@ -76,7 +76,7 @@ impl Reader<'_> {
         let analysis = cache.put(file, metadata, T::analyse(&bytes));
         let millis = self.clock.now_millis() - start;
         let why = if modified_file {
-            format!("modifié le {}", format_utc(metadata.modified))
+            format!("modifié le {}", self.local_date_time(metadata.modified))
         } else {
             "nouveau".to_owned()
         };
@@ -91,10 +91,17 @@ impl Reader<'_> {
         }
         Ok(analysis)
     }
+
+    /// `millis` since 1970 as `yyyy-MM-dd HH:mm:ss`, in the local time of the clock at that
+    /// instant (like `DateTimeFormatter.withZone(ZoneId.systemDefault())` in Java).
+    fn local_date_time(&self, millis: i64) -> String {
+        let offset = self.clock.utc_offset_seconds(millis);
+        format_date_time(millis + i64::from(offset) * 1000)
+    }
 }
 
-/// `millis` since 1970 as `yyyy-MM-dd HH:mm:ss`, in UTC.
-pub(crate) fn format_utc(millis: i64) -> String {
+/// `millis` since 1970 as `yyyy-MM-dd HH:mm:ss`, read on a clock at UTC.
+pub(crate) fn format_date_time(millis: i64) -> String {
     let seconds = millis.div_euclid(1000);
     let (days, time) = (seconds.div_euclid(86_400), seconds.rem_euclid(86_400));
     // civil date of a day number (Howard Hinnant's `civil_from_days`), in eras of 400 years
@@ -131,7 +138,7 @@ mod tests {
     use d2r_save::stash::StashTab;
     use tracing::Level;
 
-    use super::{Reader, format_utc};
+    use super::{Reader, format_date_time};
     use crate::fake_clock::FakeClock;
     use crate::fake_store::{FakeStore, saves};
     use crate::log_capture::{Logged, captured};
@@ -148,21 +155,43 @@ mod tests {
         FakeStore::new(&[], &[]).with_file(file, content, 1_767_225_600_000)
     }
 
-    /// Reads `file` of `store` through `cache` (the clock advancing by 25 ms), with its logs.
+    /// Reads `file` of `store` through `cache` (the clock advancing by 25 ms, in UTC), with
+    /// its logs.
     fn read<T: super::Analysis>(
         store: &FakeStore,
         cache: &mut ParseCache<T>,
         file: &str,
         cold: bool,
     ) -> (Result<Arc<T>, SaveStoreError>, Vec<Logged>) {
+        read_in_zone(store, cache, file, cold, |_| 0)
+    }
+
+    /// Like `read`, the clock being in the time zone `zone`.
+    fn read_in_zone<T: super::Analysis>(
+        store: &FakeStore,
+        cache: &mut ParseCache<T>,
+        file: &str,
+        cold: bool,
+        zone: fn(i64) -> i32,
+    ) -> (Result<Arc<T>, SaveStoreError>, Vec<Logged>) {
         let path = saves(file);
         let metadata = store.metadata(&path).expect("metadata");
         let reader = Reader {
             store,
-            clock: &FakeClock::new(1000, 25),
+            clock: &FakeClock::new(1000, 25).in_zone(zone),
             cold,
         };
         captured(|| reader.read(cache, &path, metadata, "Personnage Eikar"))
+    }
+
+    /// Offset of the time of Paris in 2026: UTC+2 in summer (from March 29 to October 25,
+    /// 1:00 UTC), UTC+1 otherwise.
+    fn paris(millis: i64) -> i32 {
+        if (1_774_746_000_000..1_792_890_000_000).contains(&millis) {
+            7200
+        } else {
+            3600
+        }
     }
 
     #[test]
@@ -211,6 +240,34 @@ mod tests {
                 [(
                     Level::INFO,
                     "Personnage Eikar relu (modifié le 2026-01-01 00:00:00) en 25 ms".to_owned()
+                )]
+            );
+        }
+    }
+
+    #[test]
+    fn the_date_of_a_modified_save_is_in_local_time_at_that_date() {
+        // the clock reads a time of winter: the offset is the one of the date of the file
+        let winter = 1_767_225_600_000; // 2026-01-01 00:00:00 UTC
+        let summer = 1_782_907_200_000; // 2026-07-01 12:00:00 UTC
+        for (modified, local) in [
+            (winter, "2026-01-01 01:00:00"),
+            (summer, "2026-07-01 14:00:00"),
+        ] {
+            let store =
+                FakeStore::new(&[], &[]).with_file("Eikar.d2s", Ok(EIKAR.to_vec()), modified);
+            let mut cache = Characters::default();
+            let old = FileMetadata {
+                modified: 0,
+                size: 0,
+            };
+            cache.put(&saves("Eikar.d2s"), old, Ok(Character::default()));
+            let (_, logged) = read_in_zone(&store, &mut cache, "Eikar.d2s", false, paris);
+            assert_eq!(
+                logged,
+                [(
+                    Level::INFO,
+                    format!("Personnage Eikar relu (modifié le {local}) en 25 ms")
                 )]
             );
         }
@@ -282,7 +339,7 @@ mod tests {
     }
 
     #[test]
-    fn a_date_is_written_in_utc_to_the_second() {
+    fn a_date_is_written_to_the_second() {
         let dates = [
             0,
             -1,
@@ -291,7 +348,7 @@ mod tests {
             1_767_225_599_000,
             4_107_542_400_000,
         ]
-        .map(format_utc);
+        .map(format_date_time);
         assert_eq!(
             dates,
             [

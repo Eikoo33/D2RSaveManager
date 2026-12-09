@@ -1,0 +1,399 @@
+//! Search index of the items (port of `IndexedItem` and `searchText` of the Java
+//! `SaveLibrary`): each listed item with the text the search looks into.
+
+use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::search::{matches, parse_query, words};
+
+use crate::models::ItemRecord;
+
+/// A listed item and the text the search looks into.
+#[derive(Debug, PartialEq)]
+pub struct IndexedItem {
+    /// The item and where it lies.
+    pub record: ItemRecord,
+    /// Its searched text, from [`search_text`].
+    pub search_text: String,
+}
+
+impl IndexedItem {
+    /// `record`, indexed.
+    pub fn new(record: ItemRecord) -> Self {
+        IndexedItem {
+            search_text: search_text(&record),
+            record,
+        }
+    }
+}
+
+/// Which owners the search looks into, by where they lie.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Scope {
+    /// Active and archived owners.
+    #[default]
+    All,
+    /// The owners of the save folder itself.
+    Active,
+    /// The owners of the archive folders.
+    Archived,
+}
+
+/// Filters of an item search (port of the filters of `ItemQuery`, before the facets).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ItemQuery {
+    /// Searched text, in the syntax of `parse_query`; none or blank for all.
+    pub q: Option<String>,
+    /// Active or archived owners only.
+    pub scope: Scope,
+    /// Identifier of the only owner, none or blank for all.
+    pub owner: Option<String>,
+    /// `Some(true)`: ethereal items only; otherwise, ethereal or not.
+    pub ethereal: Option<bool>,
+    /// Minimum number of sockets.
+    pub min_sockets: Option<i32>,
+}
+
+/// The items of `items` kept by the filters of `query`, in their order.
+pub fn matching<'a>(items: &'a [IndexedItem], query: &ItemQuery) -> Vec<&'a IndexedItem> {
+    let terms = parse_query(query.q.as_deref());
+    items
+        .iter()
+        .filter(|item| query.keeps(&item.record) && matches(&item.search_text, &terms))
+        .collect()
+}
+
+impl ItemQuery {
+    /// Whether `record` passes every filter.
+    fn keeps(&self, record: &ItemRecord) -> bool {
+        self.scope.holds(record)
+            && self.owns(record)
+            && (self.ethereal != Some(true) || record.item.ethereal)
+            && self
+                .min_sockets
+                .is_none_or(|min| record.item.sockets >= min)
+    }
+
+    /// Whether the owner of `record` is the one asked, if any (compared as given).
+    fn owns(&self, record: &ItemRecord) -> bool {
+        match self.owner.as_deref() {
+            Some(owner) if !owner.trim().is_empty() => record.owner_id == owner,
+            _ => true,
+        }
+    }
+}
+
+impl Scope {
+    /// Whether the owner of `record` is in the scope.
+    fn holds(self, record: &ItemRecord) -> bool {
+        match self {
+            Scope::All => true,
+            Scope::Active => !record.archived,
+            Scope::Archived => record.archived,
+        }
+    }
+}
+
+/// Searched text of an item, in the form of `words`: its description, its socketed items, then
+/// its owner, location, class and archive folder.
+pub fn search_text(record: &ItemRecord) -> String {
+    let mut text = String::new();
+    append_item(&mut text, &record.item);
+    text.push('\n');
+    text.push_str(&record.owner_name);
+    text.push('\n');
+    text.push_str(&record.location_label);
+    if let Some(class) = &record.owner_class {
+        text.push('\n');
+        text.push_str(class);
+    }
+    if record.archived {
+        text.push('\n');
+        text.push_str(&record.folder);
+    }
+    words(&text)
+}
+
+/// Appends to `text` one line per field of `item` searched, then its socketed items.
+fn append_item(text: &mut String, item: &DescribedItem) {
+    for field in [
+        item.name.as_str(),
+        &item.base_name,
+        &item.code,
+        item.category_label,
+        item.quality_label,
+    ] {
+        text.push_str(field);
+        text.push('\n');
+    }
+    if item.ethereal {
+        text.push_str("ethere ethereal\n");
+    }
+    if item.sockets > 0 {
+        text.push_str(&format!("serti socketed {} sockets\n", item.sockets));
+    }
+    for line in item.properties.iter().chain(&item.set_bonuses) {
+        text.push_str(line);
+        text.push('\n');
+    }
+    for child in &item.socketed {
+        append_item(text, child);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::describe::described_item::DescribedItem;
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+    use d2r_save::item::Item;
+
+    use super::{IndexedItem, ItemQuery, Scope, matching, search_text};
+    use crate::models::ItemRecord;
+
+    /// A described item: `name`, its base, code, category and quality labels, ethereal,
+    /// `sockets`, `properties`, set bonuses and socketed items.
+    fn described(
+        [name, base_name, code, category_label, quality_label]: [&'static str; 5],
+        ethereal: bool,
+        sockets: i32,
+        [properties, set_bonuses]: [&[&str]; 2],
+        socketed: Vec<DescribedItem>,
+    ) -> DescribedItem {
+        let strings = |lines: &[&str]| lines.iter().map(|line| (*line).to_owned()).collect();
+        DescribedItem {
+            name: name.to_owned(),
+            base_name: base_name.to_owned(),
+            code: code.to_owned(),
+            category_label,
+            quality_label,
+            ethereal,
+            sockets,
+            properties: strings(properties),
+            set_bonuses: strings(set_bonuses),
+            socketed,
+            ..ItemDescriber::game().describe_item(
+                &Item {
+                    code: "r08".to_owned(),
+                    ..Item::new(0)
+                },
+                1,
+                Language::En,
+            )
+        }
+    }
+
+    /// `item` held by the owner `owner_name` of class `owner_class`, in `folder`.
+    fn record(
+        item: DescribedItem,
+        owner_name: &str,
+        owner_class: Option<&str>,
+        folder: &str,
+        location_label: &str,
+    ) -> ItemRecord {
+        ItemRecord {
+            id: format!("{folder}/{owner_name}#0"),
+            item,
+            owner_type: "character".to_owned(),
+            owner_id: format!("{folder}/{owner_name}"),
+            owner_name: owner_name.to_owned(),
+            owner_class: owner_class.map(str::to_owned),
+            folder: folder.to_owned(),
+            archived: !folder.is_empty(),
+            location: "inventory".to_owned(),
+            location_label: location_label.to_owned(),
+            x: 0,
+            y: 0,
+        }
+    }
+
+    #[test]
+    fn the_searched_text_holds_the_item_its_socketed_items_then_where_it_lies() {
+        let tal = described(
+            ["Tal Rune", "Tal Rune", "r07", "Runes", "Normal"],
+            false,
+            0,
+            [&["Weapons: 75 Poison Damage"], &[]],
+            Vec::new(),
+        );
+        let spirit = described(
+            ["Spirit", "Crystal Sword", "crs", "Swords", "Runeword"],
+            true,
+            4,
+            [
+                &["+2 to All Skills", "+25-35% Faster Cast Rate"],
+                &["Bonus de l’Été"],
+            ],
+            vec![tal],
+        );
+        assert_eq!(
+            search_text(&record(
+                spirit,
+                "Azula",
+                Some("Warlock"),
+                "Mules",
+                "Inventory"
+            )),
+            " spirit crystal sword crs swords runeword ethere ethereal serti socketed 4 sockets \
+             2 to all skills 25 35 faster cast rate bonus de l ete \
+             tal rune tal rune r07 runes normal weapons 75 poison damage \
+             azula inventory warlock mules "
+        );
+    }
+
+    #[test]
+    fn an_active_stash_item_has_neither_class_nor_folder() {
+        let jewel = described(
+            ["Jewel", "Jewel", "jew", "Jewels", "Magic"],
+            false,
+            0,
+            [&[], &[]],
+            Vec::new(),
+        );
+        assert_eq!(
+            search_text(&record(jewel, "Shared", None, "", "Tab 1")),
+            " jewel jewel jew jewels magic shared tab 1 "
+        );
+    }
+
+    /// An item of no interest but where it lies: in `folder`, held by `owner_name`.
+    fn held(owner_name: &str, folder: &str) -> IndexedItem {
+        held_item(owner_name, folder, false, 0)
+    }
+
+    /// An item, `ethereal` or not, with `sockets`, held by `owner_name` in `folder`.
+    fn held_item(owner_name: &str, folder: &str, ethereal: bool, sockets: i32) -> IndexedItem {
+        let item = described(
+            ["Jewel", "Jewel", "jew", "Jewels", "Magic"],
+            ethereal,
+            sockets,
+            [&[], &[]],
+            Vec::new(),
+        );
+        IndexedItem::new(record(item, owner_name, None, folder, "Inventory"))
+    }
+
+    /// Identifiers of the items of `items` kept by `query`.
+    fn kept(items: &[IndexedItem], query: &ItemQuery) -> Vec<String> {
+        matching(items, query)
+            .into_iter()
+            .map(|item| item.record.id.clone())
+            .collect()
+    }
+
+    #[test]
+    fn the_scope_keeps_the_active_or_the_archived_owners() {
+        let items = [held("Azula", ""), held("Lydia", "Mules"), held("Eikar", "")];
+        let scoped = [Scope::All, Scope::Active, Scope::Archived].map(|scope| {
+            kept(
+                &items,
+                &ItemQuery {
+                    scope,
+                    ..ItemQuery::default()
+                },
+            )
+        });
+        assert_eq!(
+            scoped,
+            [
+                vec!["/Azula#0", "Mules/Lydia#0", "/Eikar#0"],
+                vec!["/Azula#0", "/Eikar#0"],
+                vec!["Mules/Lydia#0"],
+            ]
+        );
+    }
+
+    #[test]
+    fn an_owner_keeps_its_items_only_unless_blank() {
+        let items = [held("Azula", ""), held("Lydia", "Mules"), held("Azula", "")];
+        let owned = [
+            None,
+            Some(""),
+            Some(" \t"),
+            Some("/Azula"),
+            Some("Mules/Lydia"),
+            Some(" /Azula"),
+        ]
+        .map(|owner| {
+            kept(
+                &items,
+                &ItemQuery {
+                    owner: owner.map(str::to_owned),
+                    ..ItemQuery::default()
+                },
+            )
+            .len()
+        });
+        assert_eq!(owned, [3, 3, 3, 2, 1, 0]);
+    }
+
+    #[test]
+    fn ethereal_keeps_the_ethereal_items_only_when_true() {
+        let items = [
+            held_item("Azula", "", true, 0),
+            held_item("Lydia", "", false, 0),
+        ];
+        let kept = [None, Some(false), Some(true)].map(|ethereal| {
+            kept(
+                &items,
+                &ItemQuery {
+                    ethereal,
+                    ..ItemQuery::default()
+                },
+            )
+        });
+        assert_eq!(
+            kept,
+            [
+                vec!["/Azula#0", "/Lydia#0"],
+                vec!["/Azula#0", "/Lydia#0"],
+                vec!["/Azula#0"]
+            ]
+        );
+    }
+
+    #[test]
+    fn a_minimum_of_sockets_keeps_the_items_with_as_many_or_more() {
+        let items = [
+            held_item("Azula", "", false, 2),
+            held_item("Lydia", "", false, 3),
+            held_item("Eikar", "", false, 4),
+        ];
+        let kept = [None, Some(3)].map(|min_sockets| {
+            kept(
+                &items,
+                &ItemQuery {
+                    min_sockets,
+                    ..ItemQuery::default()
+                },
+            )
+        });
+        assert_eq!(
+            kept,
+            [
+                vec!["/Azula#0", "/Lydia#0", "/Eikar#0"],
+                vec!["/Lydia#0", "/Eikar#0"]
+            ]
+        );
+    }
+
+    #[test]
+    fn a_text_keeps_the_items_whose_searched_text_matches_it() {
+        let items = [held("Azula", ""), held("Lydia", "Mules"), held("Eikar", "")];
+        let found = [None, Some("azu|lyd -lydia"), Some("MULES jewel")].map(|q| {
+            kept(
+                &items,
+                &ItemQuery {
+                    q: q.map(str::to_owned),
+                    ..ItemQuery::default()
+                },
+            )
+        });
+        assert_eq!(
+            found,
+            [
+                vec!["/Azula#0", "Mules/Lydia#0", "/Eikar#0"],
+                vec!["/Azula#0"],
+                vec!["Mules/Lydia#0"]
+            ]
+        );
+    }
+}

@@ -11,6 +11,8 @@ workspace = true
 
 [dependencies]
 d2r-app = { path = "../d2r-app" }
+# time zone of the machine (Windows: name read from the system, bundled tz database)
+jiff = { version = "1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo"] }
 
 [dev-dependencies]
 d2r-core = { path = "../d2r-core" }
