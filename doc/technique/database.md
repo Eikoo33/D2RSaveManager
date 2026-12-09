@@ -2,6 +2,8 @@
 
 [← Index](../../llm.md)
 
+> **Backend Rust (migration)** : il n'aura plus de base de données (décision de l'utilisateur, 2026-12-09). La recopie des scans n'étant relue nulle part, seuls les historiques des scans et des copies sont gardés, dans `history/scans.json` et `history/backups.json` du dossier de données (voir le [plan de migration](../migration/plan-migration.md), § 6). Ce document décrit le backend Java.
+
 Persistance des scans (`persistence/`). L'API sert un instantané en mémoire. La base garde l'historique des scans et une copie de tout ce qui a été lu dans les sauvegardes, mise à jour fichier par fichier. Elle garde aussi l'historique des copies des sauvegardes (`backup/`).
 
 Par défaut, les données sont enregistrées dans une base **H2 embarquée** : `~/.d2r-save-manager/db/d2r.mv.db`. Le schéma est créé et mis à jour automatiquement par Hibernate.

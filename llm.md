@@ -24,7 +24,7 @@ Comment l'application est construite.
 - [API REST](doc/technique/api.md) : routes `/api/*` (dont copie des sauvegardes `/api/backup`), paramètres, syntaxe de recherche.
 - [Contrat OpenAPI](doc/technique/openapi.yaml) : contrat OpenAPI 3.1 de l'API (routes, paramètres, schémas des DTO, codes d'erreur), validé contre les golden de l'API ; référence du backend Rust.
 - [Front](doc/technique/frontend.md) : vues et composants Vue, fiche personnage (layout, place libre des mules), navigation, i18n.
-- [Base de données](doc/technique/database.md) : tables, écriture des scans, console H2, autre base JDBC.
+- [Base de données](doc/technique/database.md) : tables, écriture des scans, console H2, autre base JDBC (backend Java ; le backend Rust n'a plus de base).
 - [Configuration](doc/technique/configuration.md) : variables d'environnement, propriété JVM, `settings.json`.
 
 ### Développement ([doc/developpement/](doc/developpement/))
@@ -44,7 +44,7 @@ Livraison Windows (la livraison Linux a été supprimée, voir le plan de migrat
 
 Évolution de la plateforme.
 
-- [Plan de migration](doc/migration/plan-migration.md) : backend Rust (architecture hexagonale : domaine, cas d'usage et ports, adaptateurs entrants HTTP / Tauri et sortants fichiers / base / git ; bibliothèque `d2r-save` des sauvegardes, écriture conçue), étapes 0 à 9 avec golden et tests de contrat (0 à 3 faites, 4 en cours), front inchangé puis client lourd Tauri, données, décisions.
+- [Plan de migration](doc/migration/plan-migration.md) : backend Rust (architecture hexagonale : domaine, cas d'usage et ports, adaptateurs entrants HTTP / Tauri et sortants fichiers / historiques / git ; pas de base de données ; bibliothèque `d2r-save` des sauvegardes, écriture conçue), étapes 0 à 9 avec golden et tests de contrat (0 à 3 faites, 4 en cours), front inchangé puis client lourd Tauri, données, décisions.
 - [Correspondance exigences → tests](doc/migration/correspondance-exigences-tests.md) : pour chaque exigence `EF-` / `RG-` / `ENF-` de la spécification, les tests Java et front qui la vérifient, les golden qui la figent et l'étape Rust où elle sera transposée ; exigences sans test et synthèse.
 
 ## Autres documents

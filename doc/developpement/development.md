@@ -45,6 +45,13 @@ cargo.exe xtask mutants --shard 0/40  # une part des mutations (rapport : target
 cargo.exe xtask mutants-check <outcomes.json>...  # total des parts et registre des survivants
 ```
 
+Mesurer un scan réel (test ignoré par défaut, `rust/crates/d2r-infra/tests/measure_scan.rs`, en lecture seule) : il charge les tables du jeu, fait un scan à froid puis un scan à chaud du dossier donné, et affiche les durées, les nombres de personnages, de coffres et d'objets, et le bilan « relus / repris du cache ». Lancez-le sur une **copie** des sauvegardes, jamais sur les vraies :
+```bash
+D2R_SAVES_DIR='C:\chemin\vers\copie' WSLENV="D2R_SAVES_DIR:$WSLENV" \
+  cargo.exe test --release -p d2r-infra --test measure_scan -- --ignored --nocapture
+```
+Mesure du 2026-12-09 (91 fichiers, 2 939 objets) : tables en 26 ms, scan à froid en 40 ms, à chaud en 15 ms.
+
 Pièges :
 - une variable d'environnement de WSL n'arrive à un programme Windows que si elle est listée dans `WSLENV` ; un chemin en argument se convertit avec `wslpath -w` ;
 - un programme installé sous Windows après le démarrage de WSL (Git for Windows, par exemple) n'est pas dans le PATH que WSL transmet à `cargo.exe` avant un redémarrage de WSL. D'ici là, on lui passe un PATH fait des seuls dossiers Windows :

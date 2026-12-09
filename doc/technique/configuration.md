@@ -42,4 +42,4 @@ Les variables d'environnement ne donnent que les valeurs par défaut : une clé 
 
 Service Windows : `settings.json` est dans `C:\ProgramData\D2RSaveManager`, écrit par le setup, et les variables sont dans `D2RSaveManagerService.xml` (voir [windows-service.md](../installation/windows-service.md)).
 
-Dans le même dossier que `settings.json` (donc aussi avec `-Dd2r.settings-file`), `parse-cache.bin` garde les sauvegardes déjà analysées. On peut le supprimer sans risque : tout sera relu au lancement suivant. Avec une clé SSH (`backupGitSshKey`), `known_hosts` y garde l'empreinte des serveurs git, acceptée à la première connexion.
+Dans le même dossier que `settings.json` (donc aussi avec `-Dd2r.settings-file`), `parse-cache.bin` garde les sauvegardes déjà analysées. On peut le supprimer sans risque : tout sera relu au lancement suivant. Le backend Rust (migration) n'a pas ce fichier : son cache reste en mémoire et se reconstruit à chaque démarrage (voir le [plan de migration](../migration/plan-migration.md), § 6). Avec une clé SSH (`backupGitSshKey`), `known_hosts` y garde l'empreinte des serveurs git, acceptée à la première connexion.
