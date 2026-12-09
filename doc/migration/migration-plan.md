@@ -135,7 +135,7 @@ Each step ends with a verification by the runners and a documentation update. It
 - The `rust-developer` and `rust-test-runner` agents are created on the model of the current agents.
 - **Done on 2026-12-08**:
   - tools installed under Windows: rustup, stable 1.100.1 (`rust/rust-toolchain.toml`), nightly-2026-12-01 reserved for the measurement (`rust/rust-toolchain-coverage.toml`), Visual Studio Build Tools 2022 (MSVC 14.44), Git for Windows, cargo-llvm-cov 0.9.4, cargo-mutants 27.1.0, cargo-deny 0.22.3;
-  - Windows working clone `C:\dev\D2RSaveManager` (decision 6); the WSL clone is on the `legacy` branch, created from `main` and pushed to GitHub to keep the Java;
+  - Windows working clone `C:\dev\D2RSaveManager` (decision 6); the `legacy` branch, created from `main` and pushed to GitHub, keeps the Java (the WSL clone that held it was deleted on 2026-12-09);
   - `rust/` workspace (version 0.17.0, edition 2024, `unsafe_code` forbidden): empty crates `d2r-save` (added on 2026-12-08, § 2 bis), `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http` and `d2r-server` binary, with the dependencies of § 2;
   - gates in the `xtask` crate, written in TDD (`cargo xtask verify`, see [testing.md](../development/testing.md)): empty ledgers `rust/quality/coverage-ledger.txt` and `mutants-survivors.txt`, mutation scope `rust/.cargo/mutants.toml`, `rust/deny.toml`; 63 tests, 100% of lines and branches, 0 missed mutants;
   - `rust` CI job on `windows-latest` in `ci.yml`, which is also triggered on pushes to `migration-langage`.

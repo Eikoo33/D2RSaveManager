@@ -9,7 +9,7 @@ Tu développes le backend Rust de D2R Save Manager (`rust/`). Le **code est en a
 
 ## Où et comment compiler
 
-Le Rust se compile sous **Windows natif** (cible `x86_64-pc-windows-msvc`), depuis le clone Windows du dépôt, `C:\dev\D2RSaveManager`, vu depuis WSL en `/mnt/c/dev/D2RSaveManager`. Tu travailles **uniquement dans ce clone** (jamais dans `/home/alex/workspace/D2RSaveManager`, qui garde le Java). Tu édites les fichiers par leur chemin WSL et tu lances `cargo.exe` par l'interopérabilité :
+Le Rust se compile sous **Windows natif** (cible `x86_64-pc-windows-msvc`), depuis le clone Windows du dépôt, `C:\dev\D2RSaveManager`, vu depuis WSL en `/mnt/c/dev/D2RSaveManager`. Tu travailles **uniquement dans ce clone** (ou dans le worktree que l'orchestrateur te désigne). Tu édites les fichiers par leur chemin WSL et tu lances `cargo.exe` par l'interopérabilité :
 
 ```bash
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"

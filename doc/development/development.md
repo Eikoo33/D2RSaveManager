@@ -30,7 +30,7 @@ Reports: `backend/target/site/jacoco/index.html`, `backend/target/pit-reports/in
 
 ## Rust backend (migration, branch `migration-langage`)
 
-The Rust code is built on **native Windows** (target `x86_64-pc-windows-msvc`, decision 6 of the [migration plan](../migration/migration-plan.md)), from the Windows clone of the repository `C:\dev\D2RSaveManager`. This is the only working clone of the migration; the WSL clone `~/workspace/D2RSaveManager` is on the `legacy` branch (the Java of `main`, kept so it can be reused). Claude Code runs in WSL and launches `cargo.exe` through interoperability, working on `/mnt/c/dev/D2RSaveManager`.
+The Rust code is built on **native Windows** (target `x86_64-pc-windows-msvc`, decision 6 of the [migration plan](../migration/migration-plan.md)), from the Windows clone of the repository `C:\dev\D2RSaveManager`. This is the only clone (the old WSL clone was deleted on 2026-12-09); the Java of `main` is kept on the `legacy` branch of GitHub. Claude Code runs in WSL and launches `cargo.exe` through interoperability, working on `/mnt/c/dev/D2RSaveManager`.
 
 Tools installed under Windows: rustup (stable toolchain pinned in `rust/rust-toolchain.toml`, measurement nightly in `rust/rust-toolchain-coverage.toml`), Visual Studio Build Tools 2022 (C++), Git for Windows, and `cargo install --locked cargo-llvm-cov cargo-mutants cargo-deny`. For the licence notices of the delivered crates (step 8): `cargo install cargo-about --locked --features cli` (without `--features cli`, no executable is installed), then, from `rust/`, `cargo.exe about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html` (generated file, not versioned).
 
