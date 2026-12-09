@@ -1,4 +1,4 @@
-# Migration plan: Rust backend, then Tauri desktop client
+# Migration plan: Rust backend
 
 [← Index](../../llm.md)
 
@@ -292,7 +292,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
 
 ### Step 8: switch-over and Windows delivery: **in progress**
 
-**State**: 1 to 5, 7, 8 and 13 delivered; 6 (installer) built, waiting for 9.
+**State**: 1 to 5, 7, 8, 13 and 14 delivered; 6 (installer) built, waiting for 9.
 
 - **Increments** (same cycle and same verifications as in step 2; details of the delivered ones below the table):
 
@@ -311,6 +311,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
   | 11 | Release CI: `release.yml` builds the setup of the Rust binary (`cargo-about`, Node, Inno Setup) | CI | to do |
   | 12 | Global documentation pass: Java removed from the documentation, `CLAUDE.md`, the agents and `ci.yml` on 2026-12-10 (`openapi.yaml` left for step 9) | doc | in progress |
   | 13 | `DETTE` keyword in English: the Rust ledger gate refuses `DEBT`, and still `DETTE` so that a line copied from a Java ledger cannot slip through (to drop with the Java); headers of `rust/quality/*.txt` and of `frontend/coverage-ledger.txt` (not checked by `coverage-gate.mjs`); the Java keeps `DETTE` (user decision, 2026-12-10) | `xtask`, front end | done (2026-12-10) |
+  | 14 | Launch scripts from the sources (user's request, 2026-12-10, like the former `start.sh` of the Java): `start.sh` (WSL) and `start.cmd` (Windows) build what is missing or out of date (Rust release build, `npm ci`, `npm run build`), copy `d2r-server.exe` and `frontend/dist/` into `.run/`, then run the server in the foreground on the user's real data (port 8080 by default, interface served by the backend, no Vite); `D2R_SAVES_DIR`, `PORT`, `REBUILD=1`, extra arguments passed to the server. Checked by hand on a copy of the saves (port 18195, temporary data folder) | scripts | done (2026-12-10) |
 
 - **Details and decisions**:
   - **Installer**: Inno Setup kept, without an embedded Java.

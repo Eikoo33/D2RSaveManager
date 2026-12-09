@@ -84,10 +84,9 @@ The installer of the Rust backend is being finished (see the [migration plan](do
 Requirements, on Windows: the Rust toolchain (rustup; the version is pinned in `rust/rust-toolchain.toml`), Visual Studio Build Tools (C++), and **Node.js 20+**.
 
 ```bat
-cd frontend && npm ci && npm run build
-cd ..\rust && cargo build --release -p d2r-server
-target\release\d2r-server.exe --spring.web.resources.static-locations=file:C:/path/to/D2RSaveManager/frontend/dist/
+start.cmd
 ```
+or, from WSL, `./start.sh`. The script builds what is missing or out of date (the Rust release build, the front-end dependencies and `npm run build`), then starts the server in the console on your real data, on port 8080. Variables: `D2R_SAVES_DIR` (saves folder), `PORT`, `REBUILD=1` (rebuild the front end); extra arguments are passed to the server. `node_modules` is specific to the system that installed it: if you switch between `start.cmd` and `start.sh`, delete it first.
 
 Then open http://127.0.0.1:8080/. The backend serves the interface and the API on a single port, listening on `127.0.0.1` only, shows an icon in the notification area and stops with Ctrl+C or Quit in the icon menu. `d2r-save-manager.exe`, built alongside, is the same program without a console, for the launch at logon. A second launch only opens the interface of the running one.
 

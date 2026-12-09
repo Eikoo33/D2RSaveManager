@@ -18,6 +18,7 @@ D2R Save Manager is a local save manager for Diablo II: Resurrected, for Windows
 
 ```bash
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
+./start.sh                                  # builds if needed, then the server on the REAL data, port 8080 (start.cmd from Windows); never for tests
 cd rust && cargo.exe build --release -p d2r-server   # target/release/d2r-server.exe and d2r-save-manager.exe
 cd rust && cargo.exe test --workspace        # Rust tests
 cd rust && cargo.exe xtask verify            # Rust: fmt, clippy, tests, coverage, mutations, cargo deny: the authoritative check

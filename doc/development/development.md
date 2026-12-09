@@ -45,6 +45,10 @@ D2R_SAVES_DIR='C:\path\to\copy' WSLENV="D2R_SAVES_DIR:$WSLENV" \
 ```
 Measurement of 2026-12-09 (91 files, 2,939 items): tables in 26 ms, cold scan in 40 ms, warm scan in 15 ms.
 
+## Launch scripts
+
+`start.sh` (from WSL) and `start.cmd` (from a Windows terminal) build what is missing or out of date (`cargo build --release --locked -p d2r-server`, which is incremental; `npm ci` if `node_modules` is missing; `npm run build` if `frontend/dist/` is missing, older than the sources (`start.sh` only) or `REBUILD=1`), copy `d2r-server.exe` and `frontend/dist/` into `.run/` (ignored by git, so that a rebuild does not disturb the running server), then run the server in the foreground: on the **real data** (saves folder and data folder of the installed application), port `PORT` (8080 by default), interface served by the backend. Ctrl+C stops it; if the application already runs on the same data folder, its interface opens instead. `D2R_SAVES_DIR` sets the saves folder; extra arguments go to the server, for example `./start.sh --d2r.settings-file='C:\tmp\settings.json' --d2r.tray=false` with `PORT` and `D2R_SAVES_DIR` to run it on a copy. `start.sh` finds Node.js in `~/.local/opt/node-v*` and `cargo.exe` in the Windows profile; `node_modules` is platform-specific (Linux from WSL, Windows from `start.cmd`).
+
 ## Running without touching the real saves
 
 Run the server on a **copy** of the saves, with a temporary `settings.json` (its folder is the data folder: histories, logs, lock), a port other than 8080 and, to test the backups, a temporary backup folder outside the copy. The backend serves a **copy** of the compiled front end (`npm run build`, then copy `frontend/dist/`), so that a rebuild does not disturb it; Ctrl+C stops it:

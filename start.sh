@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Starts the Rust backend from WSL, on the user's real data (saves folder and data folder of the
+# installed application), and serves the built front end on http://127.0.0.1:$PORT.
+# Builds what is missing or out of date first: the Rust release build (cargo is incremental) and the
+# front end (npm ci if node_modules is missing, npm run build if dist is missing or older than the sources).
+# Variables: D2R_SAVES_DIR (saves folder, Windows path), PORT (default 8080), REBUILD=1 (rebuild the front end).
+# Extra arguments are passed to the server (for example --d2r.settings-file=C:\\tmp\\settings.json --d2r.tray=false).
+# The server runs in the foreground, in a console: Ctrl+C stops it cleanly.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+RUN="$ROOT/.run"
+mkdir -p "$RUN"
+
+# Tools: Node.js installed in ~/.local/opt first; cargo.exe from the Windows user's profile
+OPT="$HOME/.local/opt"
+for d in "$OPT"/node-v*; do [ -x "$d/bin/node" ] && PATH="$d/bin:$PATH"; done
+if ! command -v cargo.exe >/dev/null; then
+  PROFILE="$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")"
+  PATH="$PROFILE/.cargo/bin:$PATH"
+fi
+export PATH
+command -v cargo.exe >/dev/null || { echo "cargo.exe not found (install rustup under Windows)"; exit 1; }
+command -v npm >/dev/null || { echo "Node.js not found"; exit 1; }
+
+PORT="${PORT:-8080}"
+
+echo "▸ Building the backend (cargo build --release)…"
+(cd "$ROOT/rust" && cargo.exe build --release --locked -p d2r-server)
+
+DIST="$ROOT/frontend/dist"
+if [ ! -d "$ROOT/frontend/node_modules" ]; then
+  echo "▸ Installing the front-end dependencies…"
+  (cd "$ROOT/frontend" && npm ci --no-audit --no-fund)
+fi
+if [ "${REBUILD:-0}" = 1 ] || [ ! -f "$DIST/index.html" ] \
+  || [ -n "$(find "$ROOT/frontend/src" "$ROOT/frontend/public" "$ROOT/frontend/index.html" \
+    "$ROOT/frontend/package.json" "$ROOT/frontend/vite.config.ts" -newer "$DIST/index.html" -print -quit)" ]; then
+  echo "▸ Building the front end (npm run build)…"
+  (cd "$ROOT/frontend" && npm run build)
+fi
+
+# Run copies, so that a rebuild while the server runs does not disturb it
+cp "$ROOT/rust/target/release/d2r-server.exe" "$RUN/d2r-server.exe"
+rm -rf "$RUN/web"
+cp -r "$DIST" "$RUN/web"
+
+ARGS=(--server.port="$PORT" "--spring.web.resources.static-locations=file:$(wslpath -m "$RUN/web")/")
+[ -n "${D2R_SAVES_DIR:-}" ] && ARGS+=("--d2r.saves-dir=$D2R_SAVES_DIR")
+
+echo "▸ Starting the backend on http://127.0.0.1:$PORT (Ctrl+C to stop)"
+echo "  If the application already runs on the same data folder, its interface opens instead."
+cd "$RUN"
+exec ./d2r-server.exe "${ARGS[@]}" "$@"
