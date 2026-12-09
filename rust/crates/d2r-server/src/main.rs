@@ -1,6 +1,7 @@
 //! Backend executable: reads the configuration, wires the adapters (constructor
-//! injection), starts the schedulers and the HTTP server, until Ctrl+C. Launched again on
-//! the same data folder, it opens the interface of the running one in the browser.
+//! injection), starts the schedulers and the HTTP server, until Ctrl+C, Ctrl+Break or the
+//! console, the session or the system closing. Launched again on the same data folder, it
+//! opens the interface of the running one in the browser.
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -8,7 +9,8 @@ use std::sync::Arc;
 use d2r_infra::game_probe::ProcessProbe;
 use d2r_server::browser;
 use d2r_server::logging::install_globally;
-use d2r_server::startup::{run, until_ctrl_c};
+use d2r_server::startup::run;
+use d2r_server::stop_signal::until_console_stops;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args_os()
@@ -21,6 +23,6 @@ fn main() -> ExitCode {
         Arc::new(ProcessProbe::d2r()),
         install_globally,
         &browser::DEFAULT,
-        until_ctrl_c,
+        until_console_stops,
     )
 }

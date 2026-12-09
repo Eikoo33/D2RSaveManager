@@ -159,12 +159,6 @@ async fn discard(future: impl Future) {
     future.await;
 }
 
-/// Completes on Ctrl+C: the shutdown of the executable. An error of the signal (none is
-/// expected on Windows) completes it too.
-pub fn until_ctrl_c(_listening: SocketAddr) -> impl Future<Output = io::Result<()>> + Send {
-    tokio::signal::ctrl_c()
-}
-
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
@@ -176,12 +170,11 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex};
     use std::thread;
-    use std::time::Duration;
 
     use d2r_app::game_process::GameProbe;
     use tracing::Dispatch;
 
-    use super::{run, until_ctrl_c};
+    use super::run;
     use crate::browser::Browser;
     use crate::config::Config;
     use crate::http_client::{Response, request};
@@ -388,14 +381,5 @@ mod tests {
 
         assert_eq!(code, ExitCode::FAILURE);
         assert!(!listened.load(Ordering::SeqCst), "the backend listened");
-    }
-
-    #[tokio::test]
-    async fn the_shutdown_waits_for_ctrl_c() {
-        let waiting = tokio::time::timeout(
-            Duration::from_millis(50),
-            until_ctrl_c("127.0.0.1:8080".parse().unwrap()),
-        );
-        assert!(waiting.await.is_err());
     }
 }

@@ -11,6 +11,7 @@ pub mod services;
 pub mod shared;
 pub mod single_instance;
 pub mod startup;
+pub mod stop_signal;
 #[cfg(test)]
 mod temp_dir;
 pub mod timer;

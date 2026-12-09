@@ -237,7 +237,7 @@ Decisions already made:
 - steps 0 to 5 done: golden files, skeleton and gates, save reading, item description, scan, cache, search and read queries (the responses of the read routes match the Java ones character for character), then settings, writes and system (archiving, backups, git, schedulers, histories);
 - step 6 done (HTTP API): the OpenAPI contract is checked against the golden files, the errors are translated like the Java, all the routes are served by an axum router, and the `d2r-server` executable runs the API, the timers and the compiled front end; replayed on the assembled application, every golden exchange (en and fr) gets the Java's response;
 - step 7 started: `cargo xtask measure` measures the start-up, the scans and the memory of a server.
-- step 8 started: the Rust backend writes its logs to the console and to a file of the data folder that rolls by size (`logs/d2r-save-manager.log`); only one instance runs per data folder, a second launch opens the interface of the running one in the browser.
+- step 8 started: the Rust backend writes its logs to the console and to a file of the data folder that rolls by size (`logs/d2r-save-manager.log`); only one instance runs per data folder, a second launch opens the interface of the running one in the browser; closing the console or the session stops it cleanly (Windows leaves it about 5 s).
 
 Details, steps and decisions: [migration plan](doc/migration/migration-plan.md).
 

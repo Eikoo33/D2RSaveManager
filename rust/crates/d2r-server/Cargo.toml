@@ -16,7 +16,7 @@ d2r-infra = { path = "../d2r-infra" }
 d2r-http = { path = "../d2r-http" }
 # The server of the router: HTTP/1.1 over tokio (the router alone is in d2r-http).
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
-# Runtime of the server and of the timers of the schedulers, Ctrl+C.
+# Runtime of the server and of the timers of the schedulers, console events (Ctrl+C, closing).
 tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "net", "signal", "time"] }
 # The requests run on the blocking threads (`ServiceExt::oneshot`).
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
