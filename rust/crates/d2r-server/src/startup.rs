@@ -13,28 +13,36 @@ use std::time::Duration;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
+use d2r_infra::json_settings_store::JsonSettingsStore;
+use d2r_infra::system_clock::SystemClock;
 use tokio::task::JoinSet;
+use tracing::Dispatch;
+use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
 use crate::config::Config;
+use crate::logging::{self, LogClock, LogFile};
 use crate::server::{Server, app};
 use crate::services::{Probe, Services};
-use crate::timer::{Job, repeat};
+use crate::timer::{Job, repeat, run_start, startup_backup_failed, startup_scan_failed};
 
 /// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.
 const LONGEST_SLEEP: Duration = Duration::from_secs(1);
 
 /// Runs the backend configured by the arguments `args` (without the name of the program) and
-/// the environment variables read by `env`, the game looked for by `probe`, until the future
+/// the environment variables read by `env`, the game looked for by `probe`, its logs given to
+/// `install_logs` (to the console, and to the log file of the data folder once the
+/// configuration is read), until the future
 /// given by `shutdown` for the address listened on completes. Failure if the configuration
 /// is invalid or if the address cannot be listened on, like Spring refusing to start.
 pub fn run<F: Future + Send + 'static>(
     args: &[String],
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
+    install_logs: fn(Dispatch),
     shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
 ) -> ExitCode {
     let shutdown: Shutdown = Box::new(move |listening| Box::pin(discard(shutdown(listening))));
-    start(args, env, probe, shutdown)
+    start(args, env, probe, install_logs, shutdown)
 }
 
 /// The shutdown of the server, given the address listened on.
@@ -46,16 +54,25 @@ fn start(
     args: &[String],
     env: &dyn Fn(&str) -> Option<String>,
     probe: Probe,
+    install_logs: fn(Dispatch),
     shutdown: Shutdown,
 ) -> ExitCode {
     let home = std::env::home_dir().unwrap_or_default();
     let config = match Config::read(args, env, home) {
         Ok(config) => config,
         Err(error) => {
+            // no data folder yet: the console alone
+            install_logs(logging::dispatch(None, console(), clock()));
             tracing::error!("{error}");
             return ExitCode::FAILURE;
         }
     };
+    let data_dir = JsonSettingsStore::new(config.settings_file.clone()).data_dir();
+    let file = LogFile {
+        data_dir: &data_dir,
+        max_bytes: u64::from(config.log_max_size_mb) << 20,
+    };
+    install_logs(logging::dispatch(Some(file), console(), clock()));
     let services = Arc::new(Services::new(&config, probe));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -63,6 +80,16 @@ fn start(
         .expect("the runtime of the server");
     // dropping the runtime waits for the scan or the copy in progress
     runtime.block_on(serve(&config, services, shutdown))
+}
+
+/// The console of the logs: the standard output.
+fn console() -> BoxMakeWriter {
+    BoxMakeWriter::new(io::stdout)
+}
+
+/// The clock of the logs: the system's, in the time zone of the machine.
+fn clock() -> LogClock {
+    Arc::new(SystemClock::local())
 }
 
 /// Listens following `config`, starts the schedulers of `services` and their timers, then
@@ -81,9 +108,15 @@ async fn serve(config: &Config, services: Arc<Services>, shutdown: Shutdown) -> 
     // like the Java, the first scan and copy run once the server listens
     let mut tasks = JoinSet::new();
     let starting = Arc::clone(&services);
-    tasks.spawn_blocking(move || starting.start_scans());
+    tasks.spawn(run_start(
+        move || starting.start_scans(),
+        startup_scan_failed,
+    ));
     let starting = Arc::clone(&services);
-    tasks.spawn_blocking(move || starting.start_backups());
+    tasks.spawn(run_start(
+        move || starting.start_backups(),
+        startup_backup_failed,
+    ));
     for job in Job::ALL {
         tasks.spawn(repeat(Arc::clone(&services), job, LONGEST_SLEEP));
     }
@@ -124,6 +157,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_app::game_process::GameProbe;
+    use tracing::Dispatch;
 
     use super::{run, until_ctrl_c};
     use crate::config::Config;
@@ -161,6 +195,12 @@ mod tests {
     /// Stack of the main thread of a Windows program, the one that starts the executable.
     const MAIN_STACK: usize = 1 << 20;
 
+    /// Logs a probe line through the logs given by the backend (the subscriber of a test is
+    /// not installed for the whole process).
+    fn log_probe(logs: Dispatch) {
+        tracing::dispatcher::with_default(&logs, || tracing::info!("Probe"));
+    }
+
     /// Runs the backend with `variables` until `shutdown` completes, on a thread with the
     /// stack of the main thread of Windows. The port they give must be `port` (none if they
     /// are invalid), checked before: a test never listens on a port it did not choose.
@@ -178,6 +218,7 @@ mod tests {
                     &[],
                     &|name| variables.get(name).cloned(),
                     Arc::new(NoGame),
+                    log_probe,
                     shutdown,
                 )
             })
@@ -204,6 +245,9 @@ mod tests {
         assert!(body.contains(r#""itemCount":0"#), "{body}");
         // the scan of the start ended before the backend did
         assert!(dir.path().join("data/history/scans.json").is_file());
+        // the logs given went to the log file of the data folder
+        let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
+        assert!(logs.ends_with("Probe\n"), "{logs}");
     }
 
     #[test]

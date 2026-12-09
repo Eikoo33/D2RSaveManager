@@ -9,6 +9,11 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Capture of the logs (module `log_capture`), for the tests of the crates that depend on this
+# one (enabled by their dev-dependency).
+log-capture = []
+
 [dependencies]
 d2r-core = { path = "../d2r-core" }
 d2r-save = { path = "../d2r-save" }

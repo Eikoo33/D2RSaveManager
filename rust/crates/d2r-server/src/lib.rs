@@ -4,6 +4,7 @@
 pub mod config;
 #[cfg(test)]
 mod http_client;
+pub mod logging;
 pub mod server;
 pub mod services;
 pub mod shared;

@@ -2,8 +2,12 @@
 //! sleeps until the job is due, then runs it on a blocking thread (a scan or a copy reads and
 //! writes files for a while), like the pools of the Java `ThreadPoolTaskScheduler`.
 
+use std::fmt::Display;
 use std::sync::Arc;
 use std::time::Duration;
+
+use d2r_app::backup::BackupTrigger;
+use d2r_app::library::ScanTrigger;
 
 /// A job the schedulers run on their own time.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -48,11 +52,52 @@ pub async fn repeat<J: Jobs>(jobs: Arc<J>, job: Job, longest_sleep: Duration) {
         tokio::time::sleep(Duration::from_millis(wait as u64)).await;
         let runner = Arc::clone(&jobs);
         if let Err(error) = tokio::task::spawn_blocking(move || runner.run_if_due(job)).await {
-            tracing::error!("The job {job:?} failed: {error}");
+            log_failure(job, &error);
             // a job that panicked may still be due: it is not run again at once
             tokio::time::sleep(longest_sleep).await;
         }
     }
+}
+
+/// Logs the failure of `job` (it panicked, with `error`) like the Java logged the failure of
+/// its task.
+fn log_failure(job: Job, error: &dyn Display) {
+    match job {
+        Job::Scan => scan_failed(ScanTrigger::Scheduled, error),
+        Job::LiveScan => tracing::warn!("Live scan failed: {error}"),
+        Job::DailyBackup => backup_failed(BackupTrigger::Daily, error),
+        Job::GameBackup => tracing::warn!("Check of the game for the backups failed: {error}"),
+    }
+}
+
+/// Logs the failure of the scan of `trigger`.
+fn scan_failed(trigger: ScanTrigger, error: &dyn Display) {
+    tracing::error!("Scan {} failed: {error}", trigger.name());
+}
+
+/// Logs the failure of the copy of `trigger`.
+fn backup_failed(trigger: BackupTrigger, error: &dyn Display) {
+    tracing::error!("Backup of the saves failed ({}): {error}", trigger.name());
+}
+
+/// What logs the failure of a start: given the error of its panic.
+pub type StartFailure = fn(&dyn Display);
+
+/// Runs `start` on a blocking thread; if it panics, `failed` logs it.
+pub async fn run_start(start: impl FnOnce() + Send + 'static, failed: StartFailure) {
+    if let Err(error) = tokio::task::spawn_blocking(start).await {
+        failed(&error);
+    }
+}
+
+/// Logs the failure of the scan at startup.
+pub fn startup_scan_failed(error: &dyn Display) {
+    scan_failed(ScanTrigger::Startup, error);
+}
+
+/// Logs the failure of the copy at startup.
+pub fn startup_backup_failed(error: &dyn Display) {
+    backup_failed(BackupTrigger::Startup, error);
 }
 
 #[cfg(test)]
@@ -61,7 +106,12 @@ mod tests {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
-    use super::{Job, Jobs, repeat};
+    use d2r_app::log_capture::captured;
+    use tracing::Level;
+
+    use super::{
+        Job, Jobs, log_failure, repeat, run_start, startup_backup_failed, startup_scan_failed,
+    };
 
     /// Jobs on a clock stopped at `now`; the scan is due from `due`, the other jobs never;
     /// the first run of the scan panics if `panic_first`.
@@ -163,5 +213,74 @@ mod tests {
 
         wait_for(|| jobs.runs() >= 2).await;
         timer.abort();
+    }
+
+    #[test]
+    fn the_failure_of_a_job_is_logged_like_the_java() {
+        let logged = |job| captured(|| log_failure(job, &"first run")).1;
+
+        assert_eq!(
+            logged(Job::Scan),
+            [(Level::ERROR, "Scan SCHEDULED failed: first run".to_owned())]
+        );
+        assert_eq!(
+            logged(Job::LiveScan),
+            [(Level::WARN, "Live scan failed: first run".to_owned())]
+        );
+        assert_eq!(
+            logged(Job::DailyBackup),
+            [(
+                Level::ERROR,
+                "Backup of the saves failed (DAILY): first run".to_owned()
+            )]
+        );
+        assert_eq!(
+            logged(Job::GameBackup),
+            [(
+                Level::WARN,
+                "Check of the game for the backups failed: first run".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn the_failure_of_a_start_is_logged_like_the_java() {
+        assert_eq!(
+            captured(|| startup_scan_failed(&"boom")).1,
+            [(Level::ERROR, "Scan STARTUP failed: boom".to_owned())]
+        );
+        assert_eq!(
+            captured(|| startup_backup_failed(&"boom")).1,
+            [(
+                Level::ERROR,
+                "Backup of the saves failed (STARTUP): boom".to_owned()
+            )]
+        );
+    }
+
+    /// Runs `start` to its end through `run_start`, the failures logged as the scan's; the
+    /// events logged.
+    fn start_logs(start: fn()) -> Vec<(Level, String)> {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
+        captured(|| runtime.block_on(run_start(start, startup_scan_failed))).1
+    }
+
+    #[test]
+    fn a_start_that_panics_is_logged_with_its_panic() {
+        let logged = start_logs(|| panic!("boom"));
+        assert_eq!(logged.len(), 1, "{logged:?}");
+        assert_eq!(logged[0].0, Level::ERROR);
+        assert!(
+            logged[0].1.starts_with("Scan STARTUP failed: "),
+            "{logged:?}"
+        );
+        assert!(logged[0].1.contains("boom"), "{logged:?}");
+    }
+
+    #[test]
+    fn a_start_that_ends_logs_nothing() {
+        assert_eq!(start_logs(|| ()), []);
     }
 }

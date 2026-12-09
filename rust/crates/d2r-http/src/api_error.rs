@@ -25,9 +25,12 @@ pub(crate) struct ApiError {
 }
 
 impl ApiError {
-    /// The answer to `error`, its message in `language`.
+    /// The answer to `error`, its message in `language`; an input/output error is logged.
     pub(crate) fn of(error: &impl ToErrorReport, language: Language) -> Self {
         let ErrorReport { code, message } = error.to_error_report(language);
+        if code == ErrorCode::IoError {
+            tracing::error!("Input/output error: {message}");
+        }
         ApiError {
             status: status(code),
             body: ErrorBody { code, message },
@@ -53,10 +56,15 @@ fn status(code: ErrorCode) -> StatusCode {
 mod tests {
     use std::path::Path;
 
+    use std::path::PathBuf;
+
     use d2r_app::archive::ArchiveError;
     use d2r_app::error_messages::ErrorCode;
+    use d2r_app::log_capture::captured;
+    use d2r_app::save_store::SaveStoreError;
     use d2r_core::language::Language;
     use serde_json::Value;
+    use tracing::Level;
 
     use super::{ApiError, ErrorBody, status};
 
@@ -135,5 +143,29 @@ mod tests {
                 },
             }
         );
+    }
+
+    #[test]
+    fn an_input_output_error_is_logged_like_the_java() {
+        let error = ArchiveError::CannotCreateFolder(SaveStoreError::Unlistable {
+            folder: PathBuf::from(r"C:\saves\New"),
+            reason: "denied".to_owned(),
+        });
+        let (answer, logged) = captured(|| ApiError::of(&error, Language::En));
+
+        assert_eq!(answer.status.as_u16(), 500);
+        assert_eq!(
+            logged,
+            [(
+                Level::ERROR,
+                format!("Input/output error: {}", answer.body.message)
+            )]
+        );
+    }
+
+    #[test]
+    fn a_refusal_is_not_logged() {
+        let (_, logged) = captured(|| ApiError::of(&ArchiveError::GameRunning, Language::En));
+        assert!(logged.is_empty(), "{logged:?}");
     }
 }

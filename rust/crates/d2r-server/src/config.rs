@@ -28,6 +28,8 @@ pub struct Config {
     pub user_profile: Option<PathBuf>,
     /// Home folder of the user: default folder of the settings, and of the saves failing all.
     pub user_home: PathBuf,
+    /// Size beyond which the log file rolls, in MiB, at least 1 (`d2r.log.max-size-mb`).
+    pub log_max_size_mb: u32,
 }
 
 /// A property whose value cannot be converted, like Spring refusing to start.
@@ -78,6 +80,16 @@ impl Config {
                 })?
             }
         };
+        let log_max_size_mb = match source.value(&LOG_MAX_SIZE) {
+            None => LOG_MAX_SIZE.default.parse().expect("an integer default"),
+            Some(value) => parse_int(&value)
+                .and_then(|mb| u32::try_from(mb).ok())
+                .filter(|mb| *mb >= 1)
+                .ok_or(ConfigError {
+                    property: LOG_MAX_SIZE.name,
+                    value,
+                })?,
+        };
         Ok(Config {
             configured: ConfiguredSettings {
                 saves_dir: text(&SAVES_DIR).unwrap_or_default(),
@@ -108,6 +120,7 @@ impl Config {
                 .map(|location| PathBuf::from(location.strip_prefix("file:").unwrap_or(&location))),
             user_profile: env("USERPROFILE").map(PathBuf::from),
             user_home,
+            log_max_size_mb,
         })
     }
 }
@@ -193,6 +206,12 @@ const SETTINGS_FILE: Property = Property {
     name: "d2r.settings-file",
     env: &["D2R_SETTINGS_FILE"],
     default: "",
+};
+// not in the Java: the size of the log file, whose rolling the Windows service did
+const LOG_MAX_SIZE: Property = Property {
+    name: "d2r.log.max-size-mb",
+    env: &["D2R_LOG_MAX_SIZE_MB"],
+    default: "10",
 };
 // `SERVER_*`: the relaxed binding of Spring, which wins over `application.properties`
 const PORT: Property = Property {
@@ -285,6 +304,7 @@ mod tests {
                 web_dir: None,
                 user_profile: None,
                 user_home: PathBuf::from(HOME),
+                log_max_size_mb: 10,
             })
         );
     }
@@ -313,6 +333,7 @@ mod tests {
                 ("SERVER_ADDRESS", "::1"),
                 ("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", r"C:\app\web"),
                 ("USERPROFILE", r"C:\Users\profile"),
+                ("D2R_LOG_MAX_SIZE_MB", "25"),
             ],
         )
         .unwrap();
@@ -341,6 +362,7 @@ mod tests {
                 web_dir: Some(PathBuf::from(r"C:\app\web")),
                 user_profile: Some(PathBuf::from(r"C:\Users\profile")),
                 user_home: PathBuf::from(HOME),
+                log_max_size_mb: 25,
             }
         );
     }
@@ -373,6 +395,18 @@ mod tests {
         assert_eq!(both.port, 1);
         let jvm = read(&["-Dserver.port=2"], &[("PORT", "3")]).unwrap();
         assert_eq!(jvm.port, 2);
+    }
+
+    #[test]
+    fn the_size_of_the_log_file_is_read_like_the_other_properties() {
+        let config = read(
+            &["--d2r.log.max-size-mb=1", "-Dd2r.log.max-size-mb=2"],
+            &[("D2R_LOG_MAX_SIZE_MB", "3")],
+        )
+        .unwrap();
+        assert_eq!(config.log_max_size_mb, 1);
+        let config = read(&["-Dd2r.log.max-size-mb=2"], &[]).unwrap();
+        assert_eq!(config.log_max_size_mb, 2);
     }
 
     #[test]
@@ -442,6 +476,8 @@ mod tests {
             ("PORT", "server.port", "abc"),
             ("PORT", "server.port", "65536"),
             ("PORT", "server.port", "-1"),
+            ("D2R_LOG_MAX_SIZE_MB", "d2r.log.max-size-mb", "0"),
+            ("D2R_LOG_MAX_SIZE_MB", "d2r.log.max-size-mb", "ten"),
         ] {
             assert_eq!(
                 read(&[], &[(name, value)]),

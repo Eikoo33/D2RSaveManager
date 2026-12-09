@@ -367,6 +367,7 @@ mod tests {
                 web_dir: None,
                 user_profile: None,
                 user_home: dir.path().join("home"),
+                log_max_size_mb: 10,
             };
             Fixture {
                 dir,

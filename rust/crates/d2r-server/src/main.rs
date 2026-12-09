@@ -5,10 +5,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use d2r_infra::game_probe::ProcessProbe;
+use d2r_server::logging::install_globally;
 use d2r_server::startup::{run, until_ctrl_c};
 
 fn main() -> ExitCode {
-    tracing_subscriber::fmt().init();
     let args: Vec<String> = std::env::args_os()
         .skip(1)
         .map(|arg| arg.to_string_lossy().into_owned())
@@ -17,6 +17,7 @@ fn main() -> ExitCode {
         &args,
         &|name| std::env::var(name).ok(),
         Arc::new(ProcessProbe::d2r()),
+        install_globally,
         until_ctrl_c,
     )
 }

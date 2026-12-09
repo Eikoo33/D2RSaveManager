@@ -134,7 +134,7 @@ GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on ev
   - from WSL, `curl` cannot reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.
 - **Rust from WSL** (`cargo.exe`, see `doc/development/development.md`):
   - a WSL variable only reaches the Windows process through `WSLENV`; a path passed as an argument goes through `wslpath -w`;
-  - a Windows tool installed after WSL started (Git for Windows, which `cargo deny` needs) is not in the forwarded PATH until WSL restarts: pass `env PATH="<only /mnt/c/… folders, Git included>" WSLENV="PATH/l:$WSLENV" cargo.exe …`;
+  - a Windows tool installed after WSL started (Git for Windows, which `cargo deny` needs) is not in the forwarded PATH until WSL restarts: pass `env PATH="<only /mnt/c/… folders, Git included>" WSLENV="PATH/l:$WSLENV" cargo.exe …`; this PATH must also hold `Windows/System32/WindowsPowerShell/v1.0`, otherwise the `measure::system` tests of `xtask` fail (`powershell: cannot be launched`);
   - if `cargo deny` still cannot find `git` with this PATH, run `cargo.exe xtask verify` through `cmd.exe /c` with a Windows-only `set PATH=` (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`);
   - cargo-mutants outside `xtask verify`: never `--in-place`, and `--output` to a Windows temporary folder outside the repository (`%TEMP%`, e.g. `C:\Users\Alexandre\AppData\Local\Temp\…`): a WSL folder (`\\wsl.localhost\…`) blocks cargo-mutants on its `lock.json`;
   - the Rust backend is **Windows only** (user decision, 2026-12-09): no `cfg(not(windows))` fallback and no WSL path handling; `unsafe_code` stays `forbid` (the D2R process detection goes through the `sysinfo` crate); log messages are in English;

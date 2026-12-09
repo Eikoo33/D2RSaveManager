@@ -29,8 +29,8 @@ pub mod item_search;
 pub mod java_text;
 pub mod library;
 pub mod local_time;
-#[cfg(test)]
-mod log_capture;
+#[cfg(any(test, feature = "log-capture"))]
+pub mod log_capture;
 pub mod models;
 pub mod parse_cache;
 pub mod read_queries;

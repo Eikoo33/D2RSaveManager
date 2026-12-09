@@ -139,6 +139,7 @@ fn the_executable_listens_and_answers_the_api() {
     // the coverage of this run is lost: the other tests cover the same code
     let _ = server.kill();
     let output = server.wait_with_output().unwrap();
+    let log_file = fs::read_to_string(dir.join("data/logs/d2r-save-manager.log"));
     let _ = fs::remove_dir_all(&dir);
     let response = status.unwrap_or_else(|| {
         panic!(
@@ -148,4 +149,7 @@ fn the_executable_listens_and_answers_the_api() {
     });
     assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
     assert!(response.contains(r#""savesDirExists":true"#), "{response}");
+    // the logs also go to the log file of the data folder
+    let log_file = log_file.expect("the log file");
+    assert!(log_file.contains("Listening on http://"), "{log_file}");
 }

@@ -27,8 +27,10 @@ serde = { version = "1.0.230", features = ["derive"] }
 # `preserve_order`: the fields of a body are served in the order of the Java server.
 serde_json = { version = "1.0.157", default-features = false, features = ["std", "preserve_order"] }
 serde-saphyr = { version = "3.0.0", default-features = false, features = ["deserialize"], optional = true }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+d2r-app = { path = "../d2r-app", features = ["log-capture"] }
 d2r-http = { path = ".", features = ["contract"] }
 d2r-save = { path = "../d2r-save" }
 tokio = { version = "1.54.1", default-features = false, features = ["rt", "macros"] }

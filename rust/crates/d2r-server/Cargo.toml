@@ -23,11 +23,12 @@ tower = { version = "0.5.3", default-features = false, features = ["util"] }
 # Files of the compiled front end.
 tower-http = { version = "0.6", default-features = false, features = ["fs"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
-# Logs written to the console.
+# Logs written to the console and to the log file of the data folder.
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 
 [dev-dependencies]
 # Replay of the API golden files against the assembled application (`tests/golden_replay.rs`).
 d2r-replay = { path = "../d2r-replay" }
 tempfile = "3.27.0"
+d2r-app = { path = "../d2r-app", features = ["log-capture"] }
 tokio = { version = "1.54.1", default-features = false, features = ["macros", "sync"] }
