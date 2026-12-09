@@ -6,13 +6,14 @@
 use d2r_core::language::Language;
 use serde::Serialize;
 
-use crate::backup::BackupTrigger;
-use crate::backup_history::BackupRecord;
-use crate::error_messages::save_error_message;
-use crate::git_sync::{GitRepo, GitStatus};
+use d2r_app::backup::BackupTrigger;
+use d2r_app::backup_history::BackupRecord;
+use d2r_app::error_messages::save_error_message;
+use d2r_app::git_sync::{GitRepo, GitStatus};
+use d2r_app::library::ScanTrigger;
+use d2r_app::scan_history::{FileChange, ScanDetail, ScanRecord};
+
 use crate::json_time::iso_instant;
-use crate::library::ScanTrigger;
-use crate::scan_history::{FileChange, ScanDetail, ScanRecord};
 
 /// State of the manager (`GET /api/status`, port of `Status`).
 #[derive(Debug, PartialEq, Serialize)]
@@ -292,14 +293,15 @@ mod tests {
 
     use d2r_save::error::ReadError;
 
+    use d2r_app::backup::{BackupRun, BackupTrigger};
+    use d2r_app::backup_history::BackupRecord;
+    use d2r_app::git_sync::{GitRepo, GitResult, GitStatus};
+    use d2r_app::library::ScanTrigger;
+    use d2r_app::save_store::SaveStoreError;
+    use d2r_app::scan::SaveError;
+    use d2r_app::scan_history::{FileChange, ScanDetail, ScanRecord};
+
     use super::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
-    use crate::backup::{BackupRun, BackupTrigger};
-    use crate::backup_history::BackupRecord;
-    use crate::git_sync::{GitRepo, GitResult, GitStatus};
-    use crate::library::ScanTrigger;
-    use crate::save_store::SaveStoreError;
-    use crate::scan::SaveError;
-    use crate::scan_history::{FileChange, ScanDetail, ScanRecord};
 
     /// 2026-01-01T00:00:00Z.
     const NEW_YEAR: i64 = 1_767_225_600_000;

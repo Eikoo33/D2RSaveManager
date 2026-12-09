@@ -1,6 +1,7 @@
-//! Translation of the typed errors into what the inbound adapters return (port of the Java
-//! `ApiExceptionHandler` and of the messages of the exceptions): a `{ code, message }` body,
-//! the message in the interface language, and the HTTP status the Java answered with.
+//! Messages of the typed errors, in the interface language (port of the messages of the Java
+//! exceptions and of the codes of `ApiExceptionHandler`): each refusal of a use case is
+//! reported as a code (`NOT_FOUND`, `FILE_EXISTS`…) and a message; the inbound adapters choose
+//! how to answer it (the HTTP status is chosen by `d2r-http`).
 
 use std::path::Path;
 
@@ -16,32 +17,45 @@ use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
 use crate::settings::SettingsError;
 
-/// Body of an application error, written `code` then `message`.
-#[derive(Debug, PartialEq, Serialize)]
-pub struct ErrorBody {
-    /// Code of the error (`NOT_FOUND`, `BAD_REQUEST`, `FILE_EXISTS`…).
-    pub code: &'static str,
+/// Code of a refusal, written like the Java (`NOT_FOUND`, `FILE_EXISTS`…).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ErrorCode {
+    /// The request is invalid.
+    BadRequest,
+    /// What the request names does not exist.
+    NotFound,
+    /// The disk refused an operation.
+    IoError,
+    /// The game is running.
+    GameRunning,
+    /// The character is already in the target folder.
+    SameFolder,
+    /// A file of the target folder, or an active character, has the same name.
+    FileExists,
+    /// The folder already exists.
+    FolderExists,
+    /// The folder still holds something.
+    FolderNotEmpty,
+}
+
+/// A refusal reported to the user: its code and its message in the interface language.
+#[derive(Debug, PartialEq)]
+pub struct ErrorReport {
+    /// Code of the refusal.
+    pub code: ErrorCode,
     /// Message in the interface language.
     pub message: String,
 }
 
-/// An error translated for an inbound adapter: its HTTP status and its body.
-#[derive(Debug, PartialEq)]
-pub struct ApiError {
-    /// HTTP status answered by the Java.
-    pub status: u16,
-    /// Body of the answer.
-    pub body: ErrorBody,
-}
-
-/// An error that an inbound adapter can return.
-pub trait ToApiError {
+/// An error that can be reported to the user.
+pub trait ToErrorReport {
     /// The error, its message in `language`.
-    fn to_api_error(&self, language: Language) -> ApiError;
+    fn to_error_report(&self, language: Language) -> ErrorReport;
 }
 
-impl ToApiError for NotFound {
-    fn to_api_error(&self, language: Language) -> ApiError {
+impl ToErrorReport for NotFound {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
         let message = match self {
             NotFound::Character { name } => prefixed(
                 language,
@@ -61,8 +75,8 @@ impl ToApiError for NotFound {
     }
 }
 
-impl ToApiError for SettingsError {
-    fn to_api_error(&self, language: Language) -> ApiError {
+impl ToErrorReport for SettingsError {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
         let message = match (self, language) {
             (SettingsError::LiveScanOutOfRange { max }, Language::En) => {
                 format!("Continuous scan must be between 0 and {max} seconds")
@@ -120,8 +134,8 @@ impl ToApiError for SettingsError {
     }
 }
 
-impl ToApiError for BackupError {
-    fn to_api_error(&self, language: Language) -> ApiError {
+impl ToErrorReport for BackupError {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
         match self {
             BackupError::NoBackupFolder => bad_request(text(
                 language,
@@ -136,8 +150,8 @@ impl ToApiError for BackupError {
 #[derive(Debug, PartialEq)]
 pub struct NoCharacterSelected;
 
-impl ToApiError for NoCharacterSelected {
-    fn to_api_error(&self, language: Language) -> ApiError {
+impl ToErrorReport for NoCharacterSelected {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
         bad_request(text(
             language,
             "No character selected",
@@ -146,13 +160,12 @@ impl ToApiError for NoCharacterSelected {
     }
 }
 
-impl ToApiError for ArchiveError {
-    fn to_api_error(&self, language: Language) -> ApiError {
+impl ToErrorReport for ArchiveError {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
         let fr = language == Language::Fr;
         match self {
             ArchiveError::GameRunning => error(
-                409,
-                "GAME_RUNNING",
+                ErrorCode::GameRunning,
                 text(
                     language,
                     "Diablo II: Resurrected is running. Quit the game before moving characters \
@@ -181,8 +194,7 @@ impl ToApiError for ArchiveError {
                 store_path(failure).display(),
             )),
             ArchiveError::SameFolder { name } => error(
-                409,
-                "SAME_FOLDER",
+                ErrorCode::SameFolder,
                 format!(
                     "{name}{}",
                     pick(
@@ -199,8 +211,7 @@ impl ToApiError for ArchiveError {
                 name,
             )),
             ArchiveError::FileExists { file, name } => error(
-                409,
-                "FILE_EXISTS",
+                ErrorCode::FileExists,
                 if fr {
                     format!("Le dossier cible contient déjà {file} : déplacement de {name} annulé.")
                 } else {
@@ -208,8 +219,7 @@ impl ToApiError for ArchiveError {
                 },
             ),
             ArchiveError::ActiveHomonym { name } => error(
-                409,
-                "FILE_EXISTS",
+                ErrorCode::FileExists,
                 if fr {
                     format!("Un personnage actif s'appelle déjà {name}.")
                 } else {
@@ -228,8 +238,7 @@ impl ToApiError for ArchiveError {
                 )
             }),
             ArchiveError::FolderExists { name } => error(
-                409,
-                "FOLDER_EXISTS",
+                ErrorCode::FolderExists,
                 if fr {
                     format!("Le dossier « {name} » existe déjà.")
                 } else {
@@ -237,8 +246,7 @@ impl ToApiError for ArchiveError {
                 },
             ),
             ArchiveError::FolderNotEmpty { name } => error(
-                409,
-                "FOLDER_NOT_EMPTY",
+                ErrorCode::FolderNotEmpty,
                 if fr {
                     format!(
                         "Le dossier « {name} » n'est pas vide : seuls les dossiers vides peuvent \
@@ -344,27 +352,24 @@ fn store_path(failure: &SaveStoreError) -> &Path {
     }
 }
 
-/// `400 BAD_REQUEST` with `message`.
-fn bad_request(message: String) -> ApiError {
-    error(400, "BAD_REQUEST", message)
+/// `BAD_REQUEST` with `message`.
+fn bad_request(message: String) -> ErrorReport {
+    error(ErrorCode::BadRequest, message)
 }
 
-/// `500 IO_ERROR` with `message`.
-fn io_error(message: String) -> ApiError {
-    error(500, "IO_ERROR", message)
+/// `IO_ERROR` with `message`.
+fn io_error(message: String) -> ErrorReport {
+    error(ErrorCode::IoError, message)
 }
 
-/// Error of HTTP status `status`, with `code` and `message`.
-fn error(status: u16, code: &'static str, message: String) -> ApiError {
-    ApiError {
-        status,
-        body: ErrorBody { code, message },
-    }
+/// Refusal of code `code`, with `message`.
+fn error(code: ErrorCode, message: String) -> ErrorReport {
+    ErrorReport { code, message }
 }
 
-/// `404 NOT_FOUND` with `message`.
-fn not_found(message: String) -> ApiError {
-    error(404, "NOT_FOUND", message)
+/// `NOT_FOUND` with `message`.
+fn not_found(message: String) -> ErrorReport {
+    error(ErrorCode::NotFound, message)
 }
 
 /// The English or the French prefix, following `language`, followed by `value`.
@@ -396,7 +401,7 @@ mod tests {
     use serde_json::Value;
 
     use super::{
-        ApiError, ErrorBody, NoCharacterSelected, ToApiError, read_error_message,
+        ErrorCode, ErrorReport, NoCharacterSelected, ToErrorReport, read_error_message,
         save_error_message,
     };
     use std::path::PathBuf;
@@ -427,40 +432,34 @@ mod tests {
         };
     }
 
-    /// Checks that `error` answers, in each language, the status and the body of the golden
-    /// file, the body written as in the golden files (two spaces, `code` then `message`).
-    fn assert_golden(error: &impl ToApiError, files: [(Language, &str); 2]) {
+    /// Checks that `error` reports, in each language, the code and the message of the body
+    /// of the golden file (its HTTP status is checked by `d2r-http`).
+    fn assert_golden(error: &impl ToErrorReport, files: [(Language, &str); 2]) {
         for (language, text) in files {
             let golden: Value = serde_json::from_str(text).expect("golden file");
-            let response = &golden["response"];
-            let error = error.to_api_error(language);
+            let body = &golden["response"]["body"];
+            let report = error.to_error_report(language);
             assert_eq!(
                 (
-                    Value::from(error.status),
-                    serde_json::to_string_pretty(&error.body).expect("serializable"),
+                    serde_json::to_value(report.code).expect("serializable"),
+                    Value::from(report.message),
                 ),
-                (
-                    response["status"].clone(),
-                    serde_json::to_string_pretty(&response["body"]).expect("serializable"),
-                ),
+                (body["code"].clone(), body["message"].clone()),
                 "{language:?}"
             );
         }
     }
 
     /// The error in English and in French.
-    fn both(error: &impl ToApiError) -> [ApiError; 2] {
-        [En, Fr].map(|language| error.to_api_error(language))
+    fn both(error: &impl ToErrorReport) -> [ErrorReport; 2] {
+        [En, Fr].map(|language| error.to_error_report(language))
     }
 
-    /// `status` and `code` with the English then the French message.
-    fn expected(status: u16, code: &'static str, english: &str, french: &str) -> [ApiError; 2] {
-        [english, french].map(|message| ApiError {
-            status,
-            body: ErrorBody {
-                code,
-                message: message.to_owned(),
-            },
+    /// `code` with the English then the French message.
+    fn expected(code: ErrorCode, english: &str, french: &str) -> [ErrorReport; 2] {
+        [english, french].map(|message| ErrorReport {
+            code,
+            message: message.to_owned(),
         })
     }
 
@@ -548,8 +547,7 @@ mod tests {
         assert_eq!(
             both(&error),
             expected(
-                400,
-                "BAD_REQUEST",
+                ErrorCode::BadRequest,
                 "Invalid mule pattern: regex parse error",
                 "Motif des mules invalide : regex parse error",
             )
@@ -653,8 +651,7 @@ mod tests {
         assert_eq!(
             both(&ArchiveError::GameRunning),
             expected(
-                409,
-                "GAME_RUNNING",
+                ErrorCode::GameRunning,
                 "Diablo II: Resurrected is running. Quit the game before moving characters \
                  (otherwise it may overwrite the files).",
                 "Diablo II: Resurrected est lancé. Quittez le jeu avant de déplacer des \
@@ -671,8 +668,7 @@ mod tests {
         assert_eq!(
             both(&error),
             expected(
-                404,
-                "NOT_FOUND",
+                ErrorCode::NotFound,
                 r"Saves folder not found: C:\saves",
                 r"Dossier des sauvegardes introuvable : C:\saves",
             )
@@ -684,8 +680,7 @@ mod tests {
         assert_eq!(
             both(&ArchiveError::FolderName(FolderNameError::Empty)),
             expected(
-                400,
-                "BAD_REQUEST",
+                ErrorCode::BadRequest,
                 "Empty folder name",
                 "Nom de dossier vide"
             )
@@ -700,8 +695,7 @@ mod tests {
         assert_eq!(
             both(&error),
             expected(
-                409,
-                "FILE_EXISTS",
+                ErrorCode::FileExists,
                 "An active character is already named Lydia.",
                 "Un personnage actif s'appelle déjà Lydia.",
             )
@@ -714,8 +708,7 @@ mod tests {
         assert_eq!(
             both(&error),
             expected(
-                500,
-                "IO_ERROR",
+                ErrorCode::IoError,
                 r"Cannot create folder: C:\saves\New",
                 r"Création du dossier impossible : C:\saves\New",
             )
@@ -728,8 +721,7 @@ mod tests {
         assert_eq!(
             both(&error),
             expected(
-                500,
-                "IO_ERROR",
+                ErrorCode::IoError,
                 r"Move interrupted (C:\saves\Lydia.key: Access is denied. (os error 5)), files put back",
                 r"Déplacement interrompu (C:\saves\Lydia.key: Access is denied. (os error 5)), fichiers remis en place",
             )
@@ -746,7 +738,7 @@ mod tests {
             file: PathBuf::from(r"C:\saves\Lydia.d2s"),
             reason: "locked".to_owned(),
         });
-        let message = |text: &str| expected(500, "IO_ERROR", text, text);
+        let message = |text: &str| expected(ErrorCode::IoError, text, text);
         assert_eq!(both(&listing), message(r"C:\saves: gone"));
         assert_eq!(both(&reading), message(r"C:\saves\Lydia.d2s: locked"));
         assert_eq!(

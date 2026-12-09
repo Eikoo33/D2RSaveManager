@@ -11,11 +11,9 @@ use axum::http::header::CONTENT_TYPE;
 use axum::http::{Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
-use d2r_app::api_views::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
-use d2r_app::error_messages::{ApiError, ErrorBody, ToApiError, save_error_message};
+use d2r_app::error_messages::{ErrorCode, ToErrorReport, save_error_message};
 use d2r_app::history_store::RunPage;
 use d2r_app::item_search::search_items;
-use d2r_app::json_time::java_date;
 use d2r_app::library::ScanSettings;
 use d2r_app::models::CharacterInfo;
 use d2r_app::read_queries;
@@ -27,8 +25,11 @@ use d2r_core::language::Language;
 use serde::Serialize;
 use serde_json::{Value, json};
 
+use crate::api_error::{ApiError, ErrorBody};
+use crate::json_time::java_date;
 use crate::params::{ParamError, Params};
 use crate::ports::ApiState;
+use crate::views::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
 
 /// A route of the router: its method and path, as written in the contract, and its handler.
 pub(crate) struct Route {
@@ -320,8 +321,8 @@ fn current_snapshot(state: &ApiState) -> Arc<Snapshot> {
 }
 
 /// The application error `error`, its message in the interface language.
-fn app_error(error: &impl ToApiError, settings: &Settings) -> Failure {
-    Failure::App(error.to_api_error(settings.language))
+fn app_error(error: &impl ToErrorReport, settings: &Settings) -> Failure {
+    Failure::App(ApiError::of(error, settings.language))
 }
 
 /// The snapshot of the saves for `settings`.
@@ -356,15 +357,12 @@ fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
         Failure::Param(ParamError::Missing) => spring_error(state, StatusCode::BAD_REQUEST, uri),
         Failure::Param(ParamError::Invalid(message)) => {
             let body = ErrorBody {
-                code: "BAD_REQUEST",
+                code: ErrorCode::BadRequest,
                 message,
             };
             json(StatusCode::BAD_REQUEST, &body)
         }
-        Failure::App(error) => {
-            let status = StatusCode::from_u16(error.status).expect("an HTTP status");
-            json(status, &error.body)
-        }
+        Failure::App(error) => json(error.status, &error.body),
     }
 }
 

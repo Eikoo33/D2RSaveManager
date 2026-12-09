@@ -3,7 +3,7 @@
 
 /// Date and time of the day of an instant.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct DateTime {
+pub struct DateTime {
     pub year: i64,
     pub month: i64,
     pub day: i64,
@@ -17,7 +17,7 @@ pub(crate) const DAY_MILLIS: i64 = 86_400_000;
 
 impl DateTime {
     /// Date and time of `millis` since 1970.
-    pub(crate) fn of(millis: i64) -> Self {
+    pub fn of(millis: i64) -> Self {
         let seconds = millis.div_euclid(1000);
         let (days, time) = (seconds.div_euclid(86_400), seconds.rem_euclid(86_400));
         // civil date of a day number (Howard Hinnant's `civil_from_days`), in eras of 400 years

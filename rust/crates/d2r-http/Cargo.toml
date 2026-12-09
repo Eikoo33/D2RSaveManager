@@ -23,7 +23,7 @@ axum = { version = "0.8.9", default-features = false }
 # Query strings decoded like the Java server (repeated parameters kept).
 form_urlencoded = "1.2.3"
 regex = { version = "1", optional = true }
-serde = "1.0.230"
+serde = { version = "1.0.230", features = ["derive"] }
 # `preserve_order`: the fields of a body are served in the order of the Java server.
 serde_json = { version = "1.0.157", default-features = false, features = ["std", "preserve_order"] }
 serde-saphyr = { version = "3.0.0", default-features = false, features = ["deserialize"], optional = true }

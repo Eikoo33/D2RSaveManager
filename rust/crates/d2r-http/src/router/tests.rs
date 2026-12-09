@@ -11,7 +11,6 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
-use d2r_app::api_views::{BackupRunRow, ScanRun};
 use d2r_app::backup::{BackupRun, BackupTrigger};
 use d2r_app::backup_history::BackupRecord;
 use d2r_app::item_search::search_items;
@@ -33,6 +32,7 @@ use tower::ServiceExt;
 use super::{router, routes};
 use crate::contract::Contract;
 use crate::fakes::{FakeApp, NEW_YEAR, empty_snapshot};
+use crate::views::{BackupRunRow, ScanRun};
 
 /// An answer: HTTP status, Content-Type and body (`null` if empty).
 struct Answer {
