@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>D2R Save Manager: third-party licenses</title>
+<style>
+body { font-family: sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em; }
+pre { white-space: pre-wrap; background: #f4f4f4; padding: 1em; }
+li { margin: 0.2em 0; }
+</style>
+</head>
+<body>
+<h1>Third-party licenses</h1>
+<p>D2R Save Manager is distributed under the Apache License 2.0. Its executable embeds the
+following Rust crates, distributed under the licenses below.</p>
+<h2>Overview</h2>
+<ul>
+{{#each overview}}
+<li>{{name}}: {{count}} crate(s)</li>
+{{/each}}
+</ul>
+<h2>License texts</h2>
+<p>Each license is followed by the crates that use it, then by its text as found in these crates (copyright lines included).</p>
+{{#each licenses}}
+<section>
+<h3>{{name}}</h3>
+<p>Used by:</p>
+<ul>
+{{#each used_by}}
+<li>{{crate.name}} {{crate.version}}{{#if crate.repository}} (<a href="{{crate.repository}}">{{crate.repository}}</a>){{/if}}</li>
+{{/each}}
+</ul>
+<pre>{{text}}</pre>
+</section>
+{{/each}}
+</body>
+</html>
