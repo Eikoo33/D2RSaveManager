@@ -53,10 +53,15 @@ fn port_read(variables: &[(String, String)]) -> Option<u16> {
         .map(|config| config.port)
 }
 
-/// The executable, its configuration given by `variables` only (the others are kept:
+/// The console executable.
+const SERVER: &str = env!("CARGO_BIN_EXE_d2r-server");
+/// The executable without a console, launched at logon.
+const AT_LOGON: &str = env!("CARGO_BIN_EXE_d2r-save-manager");
+
+/// The executable `program`, its configuration given by `variables` only (the others are kept:
 /// `LLVM_PROFILE_FILE` gathers its coverage), its output piped.
-fn executable(variables: &[(String, String)]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_d2r-server"));
+fn executable(program: &str, variables: &[(String, String)]) -> Command {
+    let mut command = Command::new(program);
     for (name, _) in std::env::vars_os() {
         let name = name.to_string_lossy().to_uppercase();
         if ["D2R_", "SERVER_", "SPRING_", "PORT"]
@@ -88,24 +93,27 @@ fn output_within_limit(mut child: Child) -> (bool, Output) {
 }
 
 #[test]
-fn an_invalid_configuration_stops_the_executable_with_a_failure() {
-    let dir = temporary_folder("invalid");
-    let variables = variables(&dir, "abc");
-    assert_eq!(port_read(&variables), None);
-    let server = executable(&variables)
-        // ignored, like Spring ignores an unknown property
-        .arg("--unknown=1")
-        .spawn()
-        .expect("launching d2r-server");
-    let (ended, output) = output_within_limit(server);
-    let _ = fs::remove_dir_all(&dir);
-    assert!(ended, "still running after {LIMIT:?}");
-    assert!(!output.status.success(), "exit status: {}", output.status);
-    let logs = String::from_utf8_lossy(&output.stdout);
-    assert!(
-        logs.contains("Invalid value of server.port: 'abc'"),
-        "{logs}"
-    );
+fn an_invalid_configuration_stops_either_executable_with_a_failure() {
+    // the output of the executable without a console is read once redirected
+    for program in [SERVER, AT_LOGON] {
+        let dir = temporary_folder("invalid");
+        let variables = variables(&dir, "abc");
+        assert_eq!(port_read(&variables), None);
+        let server = executable(program, &variables)
+            // ignored, like Spring ignores an unknown property
+            .arg("--unknown=1")
+            .spawn()
+            .expect("launching the executable");
+        let (ended, output) = output_within_limit(server);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(ended, "{program} still running after {LIMIT:?}");
+        assert!(!output.status.success(), "exit status: {}", output.status);
+        let logs = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            logs.contains("Invalid value of server.port: 'abc'"),
+            "{program}: {logs}"
+        );
+    }
 }
 
 #[test]
@@ -113,7 +121,7 @@ fn the_executable_listens_and_answers_the_api() {
     let dir = temporary_folder("listening");
     let variables = variables(&dir, "0");
     assert_eq!(port_read(&variables), Some(0));
-    let mut server = executable(&variables)
+    let mut server = executable(SERVER, &variables)
         .spawn()
         .expect("launching d2r-server");
     let logs = server.stdout.take().unwrap();
@@ -155,4 +163,31 @@ fn the_executable_listens_and_answers_the_api() {
     // the logs also go to the log file of the data folder
     let log_file = log_file.expect("the log file");
     assert!(log_file.contains("Listening on http://"), "{log_file}");
+}
+
+/// The subsystem of the Windows executable at `path`, read from its PE header.
+fn subsystem(path: &str) -> u16 {
+    let image = fs::read(path).unwrap();
+    let word = |at: usize| u16::from_le_bytes([image[at], image[at + 1]]);
+    let pe = usize::from(word(0x3c)) | usize::from(word(0x3e)) << 16;
+    assert_eq!(&image[pe..pe + 4], b"PE\0\0");
+    // after the signature, the file header (20 bytes), then the optional header, whose
+    // subsystem is at 68 bytes for PE32 and PE32+ alike
+    word(pe + 4 + 20 + 68)
+}
+
+/// Subsystem of a program that runs in a console.
+const WINDOWS_CUI: u16 = 3;
+
+#[test]
+fn the_server_runs_in_a_console() {
+    // launched from a terminal, its logs show and Ctrl+C stops it
+    assert_eq!(subsystem(SERVER), WINDOWS_CUI);
+}
+
+#[test]
+fn the_backend_launched_at_logon_opens_no_console() {
+    // only the icon of the notification area shows
+    const WINDOWS_GUI: u16 = 2;
+    assert_eq!(subsystem(AT_LOGON), WINDOWS_GUI);
 }

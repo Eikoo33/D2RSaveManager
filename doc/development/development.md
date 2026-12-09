@@ -67,6 +67,8 @@ cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
   --spring.web.resources.static-locations='file:C:/path/to/copy-of-dist/'
 ```
 
+The crate `d2r-server` builds **two executables** with the same code (`startup::launch`): `d2r-server.exe`, a console program, for development, the tests, `cargo xtask measure` and `cargo xtask compare` (logs in the console, Ctrl+C stops it); `d2r-save-manager.exe`, without a console (`windows` subsystem), for the launch at logon by the installer. Started from a terminal, `d2r-save-manager.exe` gives the prompt back at once, shows its logs only if its output is redirected (they are always in `logs/d2r-save-manager.log` of the data folder) and ignores Ctrl+C: stop it with Quit in the menu of its icon, or `taskkill`.
+
 Pitfalls:
 - an environment variable from WSL only reaches a Windows program if it is listed in `WSLENV`; a path given as an argument is converted with `wslpath -w`;
 - a program installed under Windows after WSL started (Git for Windows, for example) is not in the PATH that WSL passes to `cargo.exe` until WSL is restarted. Until then, give it a PATH made only of Windows folders:

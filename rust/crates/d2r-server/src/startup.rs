@@ -14,6 +14,7 @@ use std::time::Duration;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
+use d2r_infra::game_probe::ProcessProbe;
 use d2r_infra::json_settings_store::JsonSettingsStore;
 use d2r_infra::system_clock::SystemClock;
 use tokio::sync::Notify;
@@ -21,17 +22,37 @@ use tokio::task::JoinSet;
 use tracing::Dispatch;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
-use crate::browser::Browser;
+use crate::browser::{self, Browser};
 use crate::config::Config;
-use crate::logging::{self, LogClock, LogFile};
+use crate::logging::{self, LogClock, LogFile, install_globally};
+use crate::notification_area;
 use crate::server::{Server, app};
 use crate::services::{Probe, Services};
 use crate::single_instance::{self, interface_url};
+use crate::stop_signal::until_console_stops;
 use crate::timer::{Job, repeat, run_start, startup_backup_failed, startup_scan_failed};
 use crate::tray::{ShowTray, Tray};
 
 /// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.
 const LONGEST_SLEEP: Duration = Duration::from_secs(1);
+
+/// Runs the backend of an executable: configured by its arguments and its environment, the
+/// real game, logs, browser, notification area and console, until it stops.
+pub fn launch() -> ExitCode {
+    let args: Vec<String> = std::env::args_os()
+        .skip(1)
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect();
+    run(
+        &args,
+        &|name| std::env::var(name).ok(),
+        Arc::new(ProcessProbe::d2r()),
+        install_globally,
+        Arc::new(browser::DEFAULT),
+        Box::new(notification_area::show),
+        until_console_stops,
+    )
+}
 
 /// Runs the backend configured by the arguments `args` (without the name of the program) and
 /// the environment variables read by `env`, the game looked for by `probe`, its logs given to
