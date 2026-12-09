@@ -17,6 +17,9 @@ use d2r_core::language::Language;
 
 use crate::ports::{ApiState, Application};
 
+mod settings_commands;
+pub(crate) use settings_commands::{FakeSettingsCommands, SettingsCommand};
+
 /// 2026-01-01T00:00:00Z, the time of the fake clock.
 pub(crate) const NEW_YEAR: i64 = 1_767_225_600_000;
 
@@ -38,6 +41,8 @@ pub(crate) struct FakeApp {
     pub scanned_with: Mutex<Vec<ScanSettings>>,
     /// Folder of each git detection.
     pub git_asked: Mutex<Vec<PathBuf>>,
+    /// Commands of the settings.
+    pub settings_commands: FakeSettingsCommands,
 }
 
 impl FakeApp {
@@ -82,6 +87,7 @@ impl FakeApp {
             },
             scanned_with: Mutex::default(),
             git_asked: Mutex::default(),
+            settings_commands: FakeSettingsCommands::default(),
         }
     }
 

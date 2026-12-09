@@ -3,7 +3,8 @@
 //! the assembly wires a single adapter over the services of `d2r-app` (`AppSettings`,
 //! `SaveLibrary`, `ScanScheduler`, `ScanHistory`, `BackupService`, `BackupHistory`,
 //! `BackupScheduler`, `GitSync`, the game probe and the clock). The facade only gives
-//! elementary reads: the bodies of the routes are built by the router.
+//! elementary reads, and the commands of the writes through the traits it requires
+//! ([`SettingsCommands`]): the bodies of the routes are built by the router.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -17,8 +18,11 @@ use d2r_app::settings::Settings;
 use d2r_app::snapshot::Snapshot;
 use d2r_core::describe::item_describer::ItemDescriber;
 
+mod settings_commands;
+pub use settings_commands::SettingsCommands;
+
 /// The application, as the routes read it.
-pub trait Application: Send + Sync {
+pub trait Application: SettingsCommands + Send + Sync {
     /// Values of the settings (`AppSettings`).
     fn settings(&self) -> Settings;
 

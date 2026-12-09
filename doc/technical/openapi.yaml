@@ -77,6 +77,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Settings' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
 
   /rescan:
     post:
@@ -138,6 +139,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BackupOverview' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
 
   /backup/run:
     post:
@@ -196,6 +198,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: The folder already exists
@@ -230,6 +233,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: Game running, or a folder already has this name
@@ -328,6 +332,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MoveResponse' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: Game running, character already in the target folder, or file already present
@@ -551,6 +556,14 @@ components:
             allOf:
               - $ref: '#/components/schemas/SpringError'
               - properties: { status: { const: 405 }, error: { const: Method Not Allowed } }
+    UnsupportedMediaType:
+      description: Body sent without Content-Type or with a type other than JSON (Spring's 415, with an `Accept` header listing `application/json, application/*+json`)
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SpringError'
+              - properties: { status: { const: 415 }, error: { const: Unsupported Media Type } }
 
   schemas:
     # ---------------------------------------------------------------- errors

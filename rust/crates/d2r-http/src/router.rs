@@ -1,14 +1,15 @@
-//! The axum router of the API (port of `ApiController`): the read routes, their parameters
-//! read like Spring, the application errors written `{ code, message }` and the errors that
-//! Spring handled itself (unknown route, method not allowed, required parameter missing)
-//! written `{ timestamp, status, error, path }`.
+//! The axum router of the API (port of `ApiController`): the routes, their parameters and
+//! bodies read like Spring, the application errors written `{ code, message }` and the errors
+//! that Spring handled itself (unknown route, method not allowed, required parameter missing,
+//! body missing, malformed or not JSON) written `{ timestamp, status, error, path }`.
 
 use std::sync::Arc;
 
 use axum::Router;
+use axum::body::Bytes;
 use axum::extract::State;
-use axum::http::header::CONTENT_TYPE;
-use axum::http::{Method, StatusCode, Uri};
+use axum::http::header::{ACCEPT, CONTENT_TYPE};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::{ErrorCode, ToErrorReport, save_error_message};
@@ -30,6 +31,8 @@ use crate::json_time::java_date;
 use crate::params::{ParamError, Params};
 use crate::ports::ApiState;
 use crate::views::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
+use body::{BodyError, RequestBody};
+use settings_update::{rescan, update_settings};
 
 /// A route of the router: its method and path, as written in the contract, and its handler.
 pub(crate) struct Route {
@@ -37,7 +40,16 @@ pub(crate) struct Route {
     pub method: Method,
     /// `/api/status`.
     pub path: &'static str,
-    handler: Read,
+    handler: Handler,
+}
+
+/// How a route answers.
+#[derive(Clone, Copy)]
+enum Handler {
+    /// From the parameters of the request alone, its body ignored.
+    Query(Read),
+    /// From the parameters and the body of the request (see [`body`]).
+    Body(Write),
 }
 
 /// Why a request was refused.
@@ -46,6 +58,14 @@ enum Failure {
     Param(ParamError),
     /// The application refused it.
     App(ApiError),
+    /// The body is missing, malformed or not JSON.
+    Body(BodyError),
+}
+
+impl From<BodyError> for Failure {
+    fn from(error: BodyError) -> Self {
+        Failure::Body(error)
+    }
 }
 
 impl From<ParamError> for Failure {
@@ -56,6 +76,10 @@ impl From<ParamError> for Failure {
 
 /// A read route: its answer to the parameters of the request, as a JSON body.
 type Read = fn(&ApiState, &Params) -> Result<Value, Failure>;
+
+/// A route that reads the body of the request: its answer to the parameters and the body, as
+/// a JSON body.
+type Write = fn(&ApiState, &Params, &RequestBody) -> Result<Value, Failure>;
 
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
@@ -73,6 +97,8 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/unique", unique),
         read("/api/set", set),
         read("/api/items", items),
+        route(Method::PUT, "/api/settings", Handler::Body(update_settings)),
+        route(Method::POST, "/api/rescan", Handler::Query(rescan)),
     ]
 }
 
@@ -91,21 +117,30 @@ pub fn router(state: ApiState) -> Router {
 
 /// The `GET` route `path`, answered by `handler`.
 fn read(path: &'static str, handler: Read) -> Route {
+    route(Method::GET, path, Handler::Query(handler))
+}
+
+/// The route `method path`, answered by `handler`.
+fn route(method: Method, path: &'static str, handler: Handler) -> Route {
     Route {
-        method: Method::GET,
+        method,
         path,
         handler,
     }
 }
 
-/// The requests of `method` answered by `handler`: its answer to the parameters of the
-/// request, or the answer to its refusal.
-fn serve(method: MethodFilter, handler: Read) -> MethodRouter<ApiState> {
+/// The requests of `method` answered by `handler`: its answer to the parameters (and the
+/// body) of the request, or the answer to its refusal.
+fn serve(method: MethodFilter, handler: Handler) -> MethodRouter<ApiState> {
     on(
         method,
-        move |State(state): State<ApiState>, uri: Uri| async move {
+        move |State(state): State<ApiState>, uri: Uri, headers: HeaderMap, bytes: Bytes| async move {
             let params = Params::parse(uri.query());
-            match handler(&state, &params) {
+            let answer = match handler {
+                Handler::Query(handler) => handler(&state, &params),
+                Handler::Body(handler) => handler(&state, &params, &RequestBody { headers, bytes }),
+            };
+            match answer {
                 Ok(body) => json(StatusCode::OK, &body),
                 Err(failure) => refusal(&state, &uri, failure),
             }
@@ -139,15 +174,19 @@ fn status(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
 
 /// `GET /api/settings`.
 fn settings(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
-    let settings = state.app.settings();
-    Ok(to_json(SettingsView {
+    Ok(settings_view(state.app.settings()))
+}
+
+/// The settings as served.
+fn settings_view(settings: Settings) -> Value {
+    to_json(SettingsView {
         saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
         language: settings.language,
         item_language: settings.item_language,
         scan_interval_minutes: settings.scan_interval_minutes,
         mule_regex: settings.mule_regex,
         live_scan_seconds: settings.live_scan_seconds,
-    }))
+    })
 }
 
 /// `GET /api/scans?page=&size=`: a page of the history of the scans, their read errors in the
@@ -327,13 +366,18 @@ fn app_error(error: &impl ToErrorReport, settings: &Settings) -> Failure {
 
 /// The snapshot of the saves for `settings`.
 fn snapshot(state: &ApiState, settings: &Settings) -> Arc<Snapshot> {
-    state.app.snapshot(&ScanSettings {
+    state.app.snapshot(&scan_settings(settings))
+}
+
+/// What a scan depends on in `settings`.
+fn scan_settings(settings: &Settings) -> ScanSettings {
+    ScanSettings {
         saves_dir: settings.saves_dir.clone(),
         languages: Languages {
             ui: settings.language,
             items: settings.item_language,
         },
-    })
+    }
 }
 
 /// `body` as a JSON value.
@@ -363,6 +407,13 @@ fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
             json(StatusCode::BAD_REQUEST, &body)
         }
         Failure::App(error) => json(error.status, &error.body),
+        Failure::Body(BodyError::Unreadable) => spring_error(state, StatusCode::BAD_REQUEST, uri),
+        Failure::Body(BodyError::UnsupportedMediaType) => {
+            let mut answer = spring_error(state, StatusCode::UNSUPPORTED_MEDIA_TYPE, uri);
+            let accept = HeaderValue::from_static("application/json, application/*+json");
+            answer.headers_mut().insert(ACCEPT, accept);
+            answer
+        }
     }
 }
 
@@ -384,5 +435,7 @@ fn json(status: StatusCode, body: &impl Serialize) -> Response {
     (status, [(CONTENT_TYPE, "application/json")], body).into_response()
 }
 
+mod body;
+mod settings_update;
 #[cfg(test)]
 mod tests;

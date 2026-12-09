@@ -867,21 +867,19 @@ async fn without_copy_nor_schedule_the_backup_overview_says_0_and_null() {
 // ------------------------------------------------------------------ contract
 
 /// The contract `rust/testdata/openapi.yaml`.
-fn contract() -> Contract {
+pub(super) fn contract() -> Contract {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/openapi.yaml");
     Contract::parse(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
 /// Operations of the contract that the write routes (increment 6.3) will serve.
-const WRITES: [&str; 8] = [
+const WRITES: [&str; 6] = [
     "DELETE /api/folders/{name}",
     "PATCH /api/folders/{name}",
     "POST /api/backup/run",
     "POST /api/characters/move",
     "POST /api/folders",
-    "POST /api/rescan",
     "PUT /api/backup",
-    "PUT /api/settings",
 ];
 
 #[tokio::test]
