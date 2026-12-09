@@ -31,6 +31,7 @@ use crate::json_time::java_date;
 use crate::params::{ParamError, Params};
 use crate::ports::ApiState;
 use crate::views::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
+use backup_writes::{run_backup, update_backup};
 use body::{BodyError, RequestBody};
 use settings_update::{rescan, update_settings};
 
@@ -99,6 +100,8 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/items", items),
         route(Method::PUT, "/api/settings", Handler::Body(update_settings)),
         route(Method::POST, "/api/rescan", Handler::Query(rescan)),
+        route(Method::PUT, "/api/backup", Handler::Body(update_backup)),
+        route(Method::POST, "/api/backup/run", Handler::Query(run_backup)),
     ]
 }
 
@@ -435,7 +438,9 @@ fn json(status: StatusCode, body: &impl Serialize) -> Response {
     (status, [(CONTENT_TYPE, "application/json")], body).into_response()
 }
 
+mod backup_writes;
 mod body;
 mod settings_update;
+
 #[cfg(test)]
 mod tests;

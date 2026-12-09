@@ -19,6 +19,8 @@ use crate::ports::{ApiState, Application};
 
 mod settings_commands;
 pub(crate) use settings_commands::{FakeSettingsCommands, SettingsCommand};
+mod backup_commands;
+pub(crate) use backup_commands::{BackupCommand, FakeBackupCommands};
 
 /// 2026-01-01T00:00:00Z, the time of the fake clock.
 pub(crate) const NEW_YEAR: i64 = 1_767_225_600_000;
@@ -43,6 +45,8 @@ pub(crate) struct FakeApp {
     pub git_asked: Mutex<Vec<PathBuf>>,
     /// Commands of the settings.
     pub settings_commands: FakeSettingsCommands,
+    /// Commands of the copy.
+    pub backup_commands: FakeBackupCommands,
 }
 
 impl FakeApp {
@@ -88,6 +92,7 @@ impl FakeApp {
             scanned_with: Mutex::default(),
             git_asked: Mutex::default(),
             settings_commands: FakeSettingsCommands::default(),
+            backup_commands: FakeBackupCommands::default(),
         }
     }
 

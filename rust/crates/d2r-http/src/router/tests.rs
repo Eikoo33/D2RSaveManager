@@ -873,13 +873,11 @@ pub(super) fn contract() -> Contract {
 }
 
 /// Operations of the contract that the write routes (increment 6.3) will serve.
-const WRITES: [&str; 6] = [
+const WRITES: [&str; 4] = [
     "DELETE /api/folders/{name}",
     "PATCH /api/folders/{name}",
-    "POST /api/backup/run",
     "POST /api/characters/move",
     "POST /api/folders",
-    "PUT /api/backup",
 ];
 
 #[tokio::test]
