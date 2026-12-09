@@ -8,6 +8,7 @@ examine_globs = [
     "crates/d2r-app/src/**/*.rs",
     "crates/d2r-infra/src/**/*.rs",
     "crates/d2r-http/src/**/*.rs",
+    "crates/d2r-replay/src/**/*.rs",
     "xtask/src/**/*.rs",
 ]
 # The validator of the API contract (d2r-http, module `contract`) is behind a feature that the

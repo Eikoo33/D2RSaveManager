@@ -1,0 +1,28 @@
+[package]
+name = "d2r-replay"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# Test bench of the API golden files (step 6.5 of the migration plan): replays the exchanges
+# of `golden/api/<language>/` against an axum router, without network. A dev-dependency of the
+# crates whose tests replay them (d2r-server): the delivered server never compiles it.
+
+[lints]
+workspace = true
+
+[dependencies]
+d2r-http = { path = "../d2r-http", features = ["contract"] }
+axum = { version = "0.8.9", default-features = false }
+# Query strings encoded like Java's `URLEncoder`.
+form_urlencoded = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+# `preserve_order`: the fields of a body are compared in the order served.
+serde_json = { version = "1.0.157", default-features = false, features = ["std", "preserve_order"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", default-features = false, features = ["rt", "macros"] }

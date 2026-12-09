@@ -161,6 +161,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "d2r-replay"
+version = "0.17.0"
+dependencies = [
+ "axum",
+ "d2r-http",
+ "form_urlencoded",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tower",
+]
+
+[[package]]
 name = "d2r-save"
 version = "0.17.0"
 dependencies = [

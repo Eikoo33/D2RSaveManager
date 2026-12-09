@@ -1,0 +1,514 @@
+//! The bench replays golden files written by each test in a temporary folder against small
+//! hand-written routers, and checks them against a small contract.
+
+use std::path::Path;
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::header::CONTENT_TYPE;
+use axum::response::Response;
+use d2r_http::contract::Contract;
+use serde_json::{Value, json};
+use tempfile::TempDir;
+
+use super::{Failure, Replay, replay};
+
+/// A small contract: `/api/value` answers a JSON object, whose `scannedAt` is an integer.
+const YAML: &str = r#"
+openapi: 3.1.0
+servers:
+  - url: /api
+paths:
+  /value:
+    get:
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: folder, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { $ref: '#/components/responses/Ok' }
+    put:
+      requestBody: { content: { application/json: { schema: true } } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+    post:
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+    delete:
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+components:
+  responses:
+    Ok:
+      description: an object
+      content:
+        application/json:
+          schema: { type: object, properties: { scannedAt: { type: integer } } }
+    UnknownRoute:
+      description: Spring's 404
+      content:
+        application/json:
+          schema: true
+    MethodNotAllowed:
+      description: Spring's 405
+      content:
+        application/json:
+          schema: true
+"#;
+
+const SAVES_DIR: &str = r"C:\Users\player\saves";
+const BUILD: &str = "1-0.17.0";
+
+/// A router that answers every request with `status`, `content_type` and `body`.
+fn serving(status: u16, content_type: Option<&'static str>, body: &'static str) -> Router {
+    Router::new().fallback(move || async move {
+        let mut response = Response::builder().status(status);
+        if let Some(content_type) = content_type {
+            response = response.header(CONTENT_TYPE, content_type);
+        }
+        response.body(Body::from(body)).unwrap()
+    })
+}
+
+/// Text of a golden file, as the Java test writes it.
+fn golden(request: Value, status: u16, body: Value) -> String {
+    let exchange = json!({
+        "request": request,
+        "response": { "status": status, "contentType": "application/json", "body": body }
+    });
+    serde_json::to_string_pretty(&exchange).unwrap() + "\n"
+}
+
+/// `GET path`, without parameters nor body.
+fn get(path: &str) -> Value {
+    json!({ "method": "GET", "path": path, "params": {}, "body": null })
+}
+
+/// A folder of golden files.
+struct Goldens(TempDir);
+
+impl Goldens {
+    fn new(files: &[(&str, &str)]) -> Self {
+        let dir = TempDir::new().unwrap();
+        for (name, text) in files {
+            std::fs::write(dir.path().join(format!("{name}.json")), text).unwrap();
+        }
+        Goldens(dir)
+    }
+
+    fn path(&self) -> &Path {
+        self.0.path()
+    }
+}
+
+/// The failures of the replay of `requests` from `goldens` against `router`, on the contract
+/// `yaml`.
+async fn run_on(yaml: &str, router: Router, goldens: &Goldens, requests: &[&str]) -> Vec<Failure> {
+    let contract = Contract::parse(yaml).unwrap();
+    let setup = Replay {
+        golden_dir: goldens.path(),
+        requests,
+        saves_dir: SAVES_DIR,
+        build: BUILD,
+        contract: &contract,
+    };
+    replay(router, &setup).await
+}
+
+async fn run(router: Router, goldens: &Goldens, requests: &[&str]) -> Vec<Failure> {
+    run_on(YAML, router, goldens, requests).await
+}
+
+#[tokio::test]
+async fn a_different_body_is_reported_at_its_first_different_line() {
+    let goldens = Goldens::new(&[(
+        "value",
+        &golden(get("/api/value"), 200, json!({ "a": 1, "b": 2 })),
+    )]);
+    let router = serving(200, Some("application/json"), r#"{"a":1,"b":3}"#);
+    assert_eq!(
+        run(router, &goldens, &["value"]).await,
+        [Failure::Different {
+            name: "value".to_owned(),
+            line: 13,
+            expected: r#"      "b": 2"#.to_owned(),
+            actual: r#"      "b": 3"#.to_owned(),
+        }]
+    );
+}
+
+#[tokio::test]
+async fn an_exchange_served_as_recorded_passes() {
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({ "a": 1 })))]);
+    let router = serving(200, Some("application/json"), r#"{"a":1}"#);
+    assert_eq!(run(router, &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn a_golden_file_longer_than_the_exchange_is_reported_at_its_end() {
+    let text = golden(get("/api/value"), 200, json!({ "a": 1 })) + "\n";
+    let goldens = Goldens::new(&[("value", &text)]);
+    let router = serving(200, Some("application/json"), r#"{"a":1}"#);
+    assert_eq!(
+        run(router, &goldens, &["value"]).await,
+        [Failure::Different {
+            name: "value".to_owned(),
+            line: 17,
+            expected: String::new(),
+            actual: "<end of file>".to_owned(),
+        }]
+    );
+}
+
+#[tokio::test]
+async fn a_golden_file_without_final_line_feed_is_reported_at_its_end() {
+    let text = golden(get("/api/value"), 200, json!({ "a": 1 }));
+    let goldens = Goldens::new(&[("value", text.trim_end())]);
+    let router = serving(200, Some("application/json"), r#"{"a":1}"#);
+    assert_eq!(
+        run(router, &goldens, &["value"]).await,
+        [Failure::Different {
+            name: "value".to_owned(),
+            line: 16,
+            expected: "<end of file>".to_owned(),
+            actual: String::new(),
+        }]
+    );
+}
+
+/// A router that answers every request with its query string: `{ "query": <query> }`.
+fn echoing_query() -> Router {
+    Router::new().fallback(|uri: axum::http::Uri| async move {
+        let body = json!({ "query": uri.query() }).to_string();
+        Response::builder()
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from(body))
+            .unwrap()
+    })
+}
+
+#[tokio::test]
+async fn the_parameters_are_sent_encoded_like_java_in_their_order() {
+    let request = json!({
+        "method": "GET",
+        "path": "/api/value",
+        "params": { "q": "\"a b\"/É|+*-._~", "folder": "" },
+        "body": null
+    });
+    let query = "q=%22a%20b%22%2F%C3%89%7C%2B*-._%7E&folder=";
+    let goldens = Goldens::new(&[("value", &golden(request, 200, json!({ "query": query })))]);
+    assert_eq!(run(echoing_query(), &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn without_parameters_no_query_is_sent() {
+    let goldens = Goldens::new(&[(
+        "value",
+        &golden(get("/api/value"), 200, json!({ "query": null })),
+    )]);
+    assert_eq!(run(echoing_query(), &goldens, &["value"]).await, []);
+}
+
+/// A router that answers every request with its method, Content-Type and body:
+/// `{ "method": …, "contentType": …, "body": … }`.
+fn echoing_body() -> Router {
+    Router::new().fallback(|request: axum::extract::Request| async move {
+        let method = request.method().to_string();
+        let content_type = request
+            .headers()
+            .get(CONTENT_TYPE)
+            .map(|value| value.to_str().unwrap().to_owned());
+        let bytes = axum::body::to_bytes(request.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let body = String::from_utf8(bytes.to_vec()).unwrap();
+        let text = json!({ "method": method, "contentType": content_type, "body": body });
+        Response::builder()
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from(text.to_string()))
+            .unwrap()
+    })
+}
+
+/// `method path` with the JSON text `body`.
+fn send(method: &str, path: &str, body: &str) -> Value {
+    json!({ "method": method, "path": path, "params": {}, "body": body })
+}
+
+#[tokio::test]
+async fn a_body_is_sent_as_json_the_saves_folder_in_place_of_its_marker() {
+    let request = send("PUT", "/api/value", r#"{"dir":"<SAVES_DIR>/copies"}"#);
+    let expected = json!({
+        "method": "PUT",
+        "contentType": "application/json",
+        "body": r#"{"dir":"C:\\Users\\player\\saves/copies"}"#
+    });
+    let goldens = Goldens::new(&[("value", &golden(request, 200, expected))]);
+    assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn without_body_nothing_is_sent() {
+    let request = json!({ "method": "DELETE", "path": "/api/value", "params": {}, "body": null });
+    let expected = json!({ "method": "DELETE", "contentType": null, "body": "" });
+    let goldens = Goldens::new(&[("value", &golden(request, 200, expected))]);
+    assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn the_values_of_the_time_and_the_machine_are_normalised_at_any_depth() {
+    let served = r#"{
+        "scannedAt": 1767225600123,
+        "revision": "13a495f17d0471ce",
+        "timestamp": null,
+        "runs": [{
+            "startedAt": "2026-12-09T10:00:00.000Z",
+            "durationMs": 136,
+            "fingerprint": "ff",
+            "build": "1-0.17.0",
+            "savesDir": "C:\\Users\\player\\saves",
+            "message": "C:\\Users\\player\\saves\\Archive: C:\\Users\\player\\saves"
+        }],
+        "build": "2-0.17.0",
+        "other": "C:\\Users\\player"
+    }"#;
+    let expected = json!({
+        "scannedAt": "<TIMESTAMP>",
+        "revision": "<REVISION>",
+        "timestamp": "<TIMESTAMP>",
+        "runs": [{
+            "startedAt": "<TIMESTAMP>",
+            "durationMs": "<DURATION>",
+            "fingerprint": "<REVISION>",
+            "build": "1-dev",
+            "savesDir": "<SAVES_DIR>",
+            "message": r"<SAVES_DIR>\Archive: <SAVES_DIR>"
+        }],
+        "build": "2-0.17.0",
+        "other": r"C:\Users\player"
+    });
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, expected))]);
+    let router = serving(200, Some("application/json"), served);
+    assert_eq!(run(router, &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn a_wrong_status_is_reported_at_its_line() {
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({ "a": 1 })))]);
+    let router = serving(404, Some("application/json"), r#"{"a":1}"#);
+    assert_eq!(
+        run(router, &goldens, &["value"]).await,
+        [Failure::Different {
+            name: "value".to_owned(),
+            line: 9,
+            expected: r#"    "status": 200,"#.to_owned(),
+            actual: r#"    "status": 404,"#.to_owned(),
+        }]
+    );
+}
+
+/// A router that counts the `POST` requests and answers each request with the count:
+/// `{ "count": … }`.
+fn counting() -> Router {
+    let count = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    Router::new().fallback(move |method: axum::http::Method| async move {
+        if method == axum::http::Method::POST {
+            count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }
+        let body = json!({ "count": count.load(std::sync::atomic::Ordering::SeqCst) });
+        Response::builder()
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    })
+}
+
+#[tokio::test]
+async fn the_exchanges_are_sent_in_order_to_the_same_application() {
+    let post = json!({ "method": "POST", "path": "/api/value", "params": {}, "body": null });
+    let goldens = Goldens::new(&[
+        (
+            "before",
+            &golden(get("/api/value"), 200, json!({ "count": 0 })),
+        ),
+        ("write", &golden(post, 200, json!({ "count": 1 }))),
+        (
+            "after",
+            &golden(get("/api/value"), 200, json!({ "count": 1 })),
+        ),
+    ]);
+    let failures = run(counting(), &goldens, &["before", "write", "after"]).await;
+    assert_eq!(failures, []);
+}
+
+#[tokio::test]
+async fn a_request_without_golden_file_is_reported_and_not_sent() {
+    let post = json!({ "method": "POST", "path": "/api/value", "params": {}, "body": null });
+    let goldens = Goldens::new(&[
+        ("write", &golden(post, 200, json!({ "count": 1 }))),
+        (
+            "after",
+            &golden(get("/api/value"), 200, json!({ "count": 1 })),
+        ),
+    ]);
+    let failures = run(counting(), &goldens, &["missing", "write", "after"]).await;
+    assert_eq!(
+        failures,
+        [Failure::Missing {
+            name: "missing".to_owned()
+        }]
+    );
+}
+
+#[tokio::test]
+async fn a_golden_file_without_request_is_reported() {
+    let goldens = Goldens::new(&[
+        (
+            "value",
+            &golden(get("/api/value"), 200, json!({ "count": 0 })),
+        ),
+        ("stale", "{}"),
+    ]);
+    std::fs::write(goldens.path().join("notes.txt"), "not a golden file").unwrap();
+    std::fs::create_dir(goldens.path().join("folder.json")).unwrap();
+    let failures = run(counting(), &goldens, &["value"]).await;
+    assert_eq!(
+        failures,
+        [Failure::Stale {
+            name: "stale".to_owned()
+        }]
+    );
+}
+
+#[tokio::test]
+async fn a_body_that_is_not_json_is_reported_with_its_status() {
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({ "a": 1 })))]);
+    let router = serving(500, None, "Internal error");
+    assert_eq!(
+        run(router, &goldens, &["value"]).await,
+        [Failure::NotJson {
+            name: "value".to_owned(),
+            status: 500,
+            body: "Internal error".to_owned(),
+        }]
+    );
+}
+
+#[tokio::test]
+async fn a_response_outside_the_contract_is_reported_as_served() {
+    let goldens = Goldens::new(&[(
+        "value",
+        &golden(
+            get("/api/value"),
+            200,
+            json!({ "scannedAt": "<TIMESTAMP>" }),
+        ),
+    )]);
+    let router = serving(
+        200,
+        Some("application/json"),
+        r#"{"scannedAt":"yesterday"}"#,
+    );
+    assert_eq!(
+        run(router, &goldens, &["value"]).await,
+        [Failure::Contract {
+            name: "value".to_owned(),
+            errors: vec!["/scannedAt: string instead of integer".to_owned()],
+        }]
+    );
+}
+
+#[tokio::test]
+async fn a_golden_file_that_is_not_an_exchange_is_reported() {
+    let goldens = Goldens::new(&[("broken", "{"), ("empty", "{}")]);
+    assert_eq!(
+        run(counting(), &goldens, &["broken", "empty"]).await,
+        [
+            Failure::Unreadable {
+                name: "broken".to_owned(),
+                reason: "EOF while parsing an object at line 1 column 1".to_owned(),
+            },
+            Failure::Unreadable {
+                name: "empty".to_owned(),
+                reason: "missing field `request`".to_owned(),
+            }
+        ]
+    );
+}
+
+#[tokio::test]
+async fn a_golden_parameter_that_is_not_text_is_reported() {
+    let request =
+        json!({ "method": "GET", "path": "/api/value", "params": { "page": 1 }, "body": null });
+    let goldens = Goldens::new(&[("value", &golden(request, 200, json!({ "count": 0 })))]);
+    assert_eq!(
+        run(counting(), &goldens, &["value"]).await,
+        [Failure::Unreadable {
+            name: "value".to_owned(),
+            reason: "parameter page is not text".to_owned(),
+        }]
+    );
+}
+
+#[tokio::test]
+async fn a_defective_contract_is_reported() {
+    let yaml = YAML.replace(
+        "schema: { type: object, properties: { scannedAt: { type: integer } } }",
+        "schema: { $ref: '#/components/schemas/Nope' }",
+    );
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({ "a": 1 })))]);
+    let router = serving(200, Some("application/json"), r#"{"a":1}"#);
+    assert_eq!(
+        run_on(&yaml, router, &goldens, &["value"]).await,
+        [Failure::Contract {
+            name: "value".to_owned(),
+            errors: vec![
+                "no schema at #/components/schemas/Nope ($ref of \
+                 #/components/responses/Ok/content/application~1json/schema)"
+                    .to_owned()
+            ],
+        }]
+    );
+}
+
+#[test]
+fn each_failure_tells_the_exchange_and_what_differs() {
+    let name = || "status".to_owned();
+    let texts: Vec<String> = [
+        Failure::Missing { name: name() },
+        Failure::Stale { name: name() },
+        Failure::Unreadable {
+            name: name(),
+            reason: "missing field `request`".to_owned(),
+        },
+        Failure::NotJson {
+            name: name(),
+            status: 500,
+            body: "Internal error".to_owned(),
+        },
+        Failure::Contract {
+            name: name(),
+            errors: vec![
+                "/a: string instead of integer".to_owned(),
+                "/b: missing".to_owned(),
+            ],
+        },
+        Failure::Different {
+            name: name(),
+            line: 9,
+            expected: r#"    "status": 200,"#.to_owned(),
+            actual: r#"    "status": 404,"#.to_owned(),
+        },
+    ]
+    .iter()
+    .map(ToString::to_string)
+    .collect();
+    assert_eq!(
+        texts,
+        [
+            "status: no golden file for this request",
+            "status.json: golden file without request in the index",
+            "status.json: not a golden exchange: missing field `request`",
+            "status: HTTP status 500, body not JSON: Internal error",
+            "status: outside the contract:\n  /a: string instead of integer\n  /b: missing",
+            "status.json, line 9:\n  expected:     \"status\": 200,\n  actual:       \"status\": 404,",
+        ]
+    );
+}

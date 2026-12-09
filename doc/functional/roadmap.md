@@ -73,7 +73,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - [ ] step 8: switch-over and Windows delivery;
   - [ ] step 9 (optional): Tauri thick client.
   - **Chosen language**: **Rust + Tauri** (a single lightweight executable, without embedded Java; the Vue front end is kept in a native WebView2 window). C# / .NET was ruled out (Vue interface to redo or kept in a WebView2).
-  - **Thick client and notification area**, interface to design:
+  - **Thick client and notification area**, interface to design (the notification-area icon and its menu come earlier, at step 8 of the migration, without Tauri: user decision, 2026-12-09):
     - a native window instead of the browser;
     - a notification-area icon with a menu: open the application, back up now, rescan, status (game running, last backup), quit;
     - Windows notifications (backup done or failed, game detected);
