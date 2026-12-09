@@ -2,6 +2,7 @@
 //! machine, or the one of `D2R_GIT` (the Windows setup puts the MinGit it embeds there).
 
 use std::io::{self, Read};
+use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
@@ -17,6 +18,10 @@ const MAX_OUTPUT: u64 = 8000;
 const OUTPUT_WAIT: Duration = Duration::from_secs(5);
 /// Delay between two checks of the end of git.
 const POLL: Duration = Duration::from_millis(10);
+/// `CREATE_NO_WINDOW`: git gets a console of its own, without window, which its children
+/// share; the Ctrl+C and the closing of the console of the backend do not reach them, so a
+/// clean stop lets them end.
+const OWN_HIDDEN_CONSOLE: u32 = 0x0800_0000;
 
 /// Runs a git executable.
 #[derive(Clone, Debug)]
@@ -55,8 +60,8 @@ impl ProcessGit {
 
 impl GitClient for ProcessGit {
     /// Runs git in the folder of the call (also its current folder, so that git never works
-    /// elsewhere), without input, output and errors in the same pipe, read apart so that a
-    /// git that writes a lot is not blocked on a full pipe.
+    /// elsewhere), in a console of its own, without input, output and errors in the same pipe,
+    /// read apart so that a git that writes a lot is not blocked on a full pipe.
     fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
         let (mut reader, writer) = io::pipe().map_err(not_started)?;
         let mut child = Command::new(&self.program)
@@ -71,6 +76,7 @@ impl GitClient for ProcessGit {
             .stdin(Stdio::null())
             .stdout(writer.try_clone().map_err(not_started)?)
             .stderr(writer)
+            .creation_flags(OWN_HIDDEN_CONSOLE)
             .spawn()
             .map_err(not_started)?;
         let (sender, receiver) = mpsc::channel();
@@ -265,6 +271,39 @@ mod tests {
         assert_eq!(git(&dir).run(&read).expect("run").code, 0);
     }
 
+    /// Prints the identifiers of the processes attached to the console of the script, nothing
+    /// without console.
+    const CONSOLE_PROCESSES: &str = r#"
+Add-Type -Namespace Probe -Name Console -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint GetConsoleProcessList(uint[] list, uint count);'
+$list = New-Object uint32[] 256
+$count = [Probe.Console]::GetConsoleProcessList($list, 256)
+if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
+"#;
+
+    #[test]
+    fn git_and_its_children_have_their_own_console() {
+        let dir = TempDir::new();
+        fs::write(dir.path().join("console.ps1"), CONSOLE_PROCESSES).expect("script");
+        let listed = GitCall {
+            timeout_seconds: 60,
+            ..shell(
+                dir.path(),
+                "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File console.ps1",
+            )
+        };
+        let output = git(&dir).run(&listed).expect("run");
+        assert_eq!(output.code, 0, "{output:?}");
+        let attached: Vec<u32> = output
+            .output
+            .split_whitespace()
+            .map(|pid| pid.parse().expect("process identifier"))
+            .collect();
+        // a console of their own: the Ctrl+C and the closing of the console of the backend
+        // do not reach them
+        assert!(!attached.is_empty(), "{output:?}");
+        assert!(!attached.contains(&std::process::id()), "{output:?}");
+    }
+
     #[test]
     fn only_the_first_8000_bytes_of_the_output_are_kept() {
         let dir = TempDir::new();
@@ -316,6 +355,14 @@ mod tests {
     /// Commits and pushes in English with the git of the `PATH`, isolated in `dir`, with the
     /// files, the clock and the settings of the machine kept in `dir`.
     fn sync(dir: &TempDir) -> GitSync<ProcessGit, FsSaveStore, SystemClock, JsonSettingsStore> {
+        sync_with(dir, git(dir))
+    }
+
+    /// Like [`sync`], through `git`.
+    fn sync_with(
+        dir: &TempDir,
+        git: ProcessGit,
+    ) -> GitSync<ProcessGit, FsSaveStore, SystemClock, JsonSettingsStore> {
         let store = JsonSettingsStore::new(dir.path().join("settings.json"));
         let configured = ConfiguredSettings {
             saves_dir: dir.path().join("saves").display().to_string(),
@@ -324,7 +371,14 @@ mod tests {
         };
         let data = store.data_dir();
         let settings = Arc::new(AppSettings::new(&configured, store, PathBuf::new));
-        GitSync::new(settings, git(dir), FsSaveStore, SystemClock::local(), data)
+        GitSync::new(
+            settings,
+            git,
+            FsSaveStore,
+            SystemClock::local(),
+            data,
+            false,
+        )
     }
 
     /// A repository `repo` with an identity or not, and its folder `saves` holding a save.
@@ -409,6 +463,46 @@ mod tests {
             setup(&temp, &repo, &["log", "-1", "--skip=1", "--format=%s"]),
             "Copie Manual"
         );
+    }
+
+    #[test]
+    fn without_key_the_push_runs_ssh_without_question() {
+        let temp = TempDir::new();
+        let (repo, saves) = repository(&temp, true);
+        setup(
+            &temp,
+            &repo,
+            &["commit", "--quiet", "--allow-empty", "-m", "init"],
+        );
+        setup(
+            &temp,
+            &repo,
+            &["remote", "add", "origin", "ssh://git@d2r.invalid/saves.git"],
+        );
+        setup(
+            &temp,
+            &repo,
+            &["update-ref", "refs/remotes/origin/main", "HEAD"],
+        );
+        setup(&temp, &repo, &["branch", "--quiet", "-u", "origin/main"]);
+        // a fake ssh, a function exported to the shell that runs GIT_SSH_COMMAND (git puts its
+        // own ssh first in the PATH; a command with spaces goes through this shell): it writes
+        // its arguments and refuses, without network
+        let arguments = temp.path().join("ssh-arguments.txt");
+        let target = arguments.display().to_string().replace('\\', "/");
+        let mut env = isolation(&temp);
+        env.push((
+            "BASH_FUNC_ssh%%".to_owned(),
+            format!("() {{ echo \"$@\" > '{target}'; return 255; }}"),
+        ));
+        let git = ProcessGit::new(" ").with_env(env);
+
+        let pushed = sync_with(&temp, git).commit_and_push(&saves, BackupTrigger::Manual, "");
+        assert_eq!(pushed.status, GitStatus::Error, "{pushed:?}");
+        // empty if the fake ssh was not launched
+        let ssh = fs::read_to_string(&arguments).unwrap_or_default();
+        assert!(ssh.starts_with("-o BatchMode=yes "), "{ssh:?} {pushed:?}");
+        assert!(ssh.contains("git@d2r.invalid"), "{ssh}");
     }
 
     #[test]

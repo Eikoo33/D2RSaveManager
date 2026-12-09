@@ -19,6 +19,7 @@ Environment variables, JVM properties and `settings.json`. The order of preceden
 | `D2R_BACKUP_DAILY_TIME` | `22:00` (local time; empty = none) |
 | `D2R_BACKUP_GIT` | `false` (commit and push of the saves folder after each backup, if it is in a git repository; only if automatic backup is enabled) |
 | `D2R_BACKUP_GIT_MESSAGE` | `Sauvegarde D2R du {date} à {time} ({trigger})` (template of the commit message; empty = default) |
+| `GIT_SSH_COMMAND` | Rust backend only: if present (even empty), the push without SSH key keeps it and does not add `BatchMode=yes` (see `business-rules.md`) |
 | `D2R_GIT` | empty = `git` from the `PATH` (git executable for the commit / push; the Windows service sets the embedded MinGit here, `{app}\git\cmd\git.exe`) |
 | `TZ` | the machine's time zone (the time of the daily backup is the JVM's local time) |
 | `D2R_DB_URL` | `jdbc:h2:file:~/.d2r-save-manager/db/d2r` |

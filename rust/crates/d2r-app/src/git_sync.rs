@@ -8,7 +8,9 @@
 //! The Windows service runs under the system account, which has neither the SSH key nor the
 //! git identity of the user: without an identity in the repository, the commit takes a
 //! fallback one, and the setting `backupGitSshKey` gives the key of the push
-//! (`GIT_SSH_COMMAND`); without it, the ssh of the machine is used. The git processes are run
+//! (`GIT_SSH_COMMAND`); without it, the ssh chosen by the user (`GIT_SSH_COMMAND` of the
+//! environment of the backend, `core.sshCommand`) or else `ssh -o BatchMode=yes` pushes, so
+//! that a passphrase or an unknown host key fails at once. The git processes are run
 //! by the `GitClient` port, whose adapter lives in `d2r-infra`.
 
 use std::path::{Path, PathBuf};
@@ -29,6 +31,9 @@ use crate::settings_store::SettingsStore;
 const TIMEOUT_SECONDS: u64 = 60;
 /// Time limit of a push, in seconds.
 const PUSH_TIMEOUT_SECONDS: u64 = 180;
+/// ssh of the machine without question: a passphrase or an unknown host key makes the push
+/// fail at once instead of waiting for the time limit.
+const BATCH_SSH_COMMAND: &str = "ssh -o BatchMode=yes";
 /// How long a detection is reused for the same folder, in milliseconds (the **Backups** tab
 /// asks every 5 seconds).
 const CACHE_MILLIS: i64 = 30_000;
@@ -156,18 +161,22 @@ pub struct GitSync<G, F, C, S> {
     clock: C,
     settings: Arc<AppSettings<S>>,
     data_dir: PathBuf,
+    ssh_command_in_environment: bool,
     cached: Mutex<Option<Cached>>,
 }
 
 impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S> {
     /// Commits and pushes through `client`; `data_dir` is the folder of the data of the
-    /// application, where `known_hosts` keeps the fingerprints of the git servers.
+    /// application, where `known_hosts` keeps the fingerprints of the git servers;
+    /// `ssh_command_in_environment` tells that `GIT_SSH_COMMAND` is in the environment of the
+    /// backend (the ssh chosen by the user, kept for the push).
     pub fn new(
         settings: Arc<AppSettings<S>>,
         client: G,
         files: F,
         clock: C,
         data_dir: PathBuf,
+        ssh_command_in_environment: bool,
     ) -> Self {
         GitSync {
             client,
@@ -175,6 +184,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             clock,
             settings,
             data_dir,
+            ssh_command_in_environment,
             cached: Mutex::new(None),
         }
     }
@@ -318,6 +328,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
                 &[
                     "commit", "--quiet", "-m", &message, "-m", &origin, "--", ".",
                 ],
+                None,
             )?;
             if committed.code != 0 {
                 return Ok(failed("git commit", &committed));
@@ -352,7 +363,14 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
                 message: None,
             });
         }
-        let push = self.run(dir, PUSH_TIMEOUT_SECONDS, &[], &["push", "--quiet"])?;
+        let machine_ssh = self.machine_ssh(dir)?;
+        let push = self.run(
+            dir,
+            PUSH_TIMEOUT_SECONDS,
+            &[],
+            &["push", "--quiet"],
+            machine_ssh,
+        )?;
         if push.code != 0 {
             return Ok(GitResult {
                 commit,
@@ -366,19 +384,33 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         })
     }
 
+    /// The ssh command of the push without SSH key: none if there is a key (its command
+    /// wins) or if the user chose one (`GIT_SSH_COMMAND` of the environment of the backend,
+    /// `core.sshCommand`), else ssh without question.
+    fn machine_ssh(&self, dir: &Path) -> Result<Option<&'static str>, Failure> {
+        if self.ssh_command_in_environment || !self.settings.current().backup.git_ssh_key.is_empty()
+        {
+            return Ok(None);
+        }
+        let configured = self.git(dir, &["config", "--get", "core.sshCommand"])?;
+        Ok((configured.code != 0).then_some(BATCH_SSH_COMMAND))
+    }
+
     /// Runs `git <args>` in `dir` with the time limit of a command.
     fn git(&self, dir: &Path, args: &[&str]) -> Result<GitOutput, Failure> {
-        self.run(dir, TIMEOUT_SECONDS, &[], args)
+        self.run(dir, TIMEOUT_SECONDS, &[], args, None)
     }
 
     /// Runs `git <options> <args>` in `dir`, stopped after `timeout_seconds`, with the SSH
-    /// key of the settings if there is one; `args` starts with the command.
+    /// key of the settings if there is one, else with `machine_ssh` (none: the ssh chosen
+    /// by the machine); `args` starts with the command.
     fn run(
         &self,
         dir: &Path,
         timeout_seconds: u64,
         options: &[&str],
         args: &[&str],
+        machine_ssh: Option<&str>,
     ) -> Result<GitOutput, Failure> {
         let key = self.settings.current().backup.git_ssh_key;
         let call = GitCall {
@@ -388,8 +420,14 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
                 .chain(args)
                 .map(|&arg| arg.to_owned())
                 .collect(),
-            ssh_command: (!key.is_empty())
-                .then(|| ssh_command(&local_path(&key), &self.data_dir.join("known_hosts"))),
+            ssh_command: if key.is_empty() {
+                machine_ssh.map(str::to_owned)
+            } else {
+                Some(ssh_command(
+                    &local_path(&key),
+                    &self.data_dir.join("known_hosts"),
+                ))
+            },
             timeout_seconds,
         };
         self.client.run(&call).map_err(|error| Failure {
@@ -661,6 +699,7 @@ mod tests {
             FakeStore::new(&["key"], &[]),
             clock.in_zone(|_| 3600),
             PathBuf::from(DATA),
+            false,
         )
     }
 
@@ -887,12 +926,9 @@ mod tests {
         assert_eq!(commands.last().map(String::as_str), Some("push --quiet"));
         // the repository has an identity: none is given
         assert!(git.calls().iter().all(|call| call.args[0] != "-c"));
-        // each call: in the folder, without SSH key, 60 s except the push
+        // each call: in the folder, 60 s except the push
         for call in git.calls() {
-            assert_eq!(
-                (call.dir.as_path(), &call.ssh_command),
-                (dir().as_path(), &None)
-            );
+            assert_eq!(call.dir, dir());
             let push = call.args == ["push", "--quiet"];
             assert_eq!(call.timeout_seconds, if push { 180 } else { 60 });
         }
@@ -1105,6 +1141,61 @@ mod tests {
     }
 
     #[test]
+    fn without_key_nor_ssh_command_of_the_user_the_push_asks_no_question() {
+        let git = FakeGit::flow(vec![("config --get core.sshCommand", out(1, ""))]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Manual, "").status,
+            GitStatus::Pushed
+        );
+        let calls = git.calls();
+        let (push, others) = calls.split_last().expect("calls");
+        assert_eq!(push.args, ["push", "--quiet"]);
+        assert_eq!(push.ssh_command.as_deref(), Some("ssh -o BatchMode=yes"));
+        assert!(others.iter().all(|call| call.ssh_command.is_none()));
+    }
+
+    #[test]
+    fn the_ssh_command_configured_by_the_user_is_kept() {
+        let git = FakeGit::flow(vec![(
+            "config --get core.sshCommand",
+            out(0, "plink -batch\n"),
+        )]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Manual, "").status,
+            GitStatus::Pushed
+        );
+        let calls = git.calls();
+        let asked = calls
+            .iter()
+            .position(|call| call.args == ["config", "--get", "core.sshCommand"])
+            .expect("asked");
+        assert_eq!(asked, calls.len() - 2, "{calls:?}");
+        assert!(calls.iter().all(|call| call.ssh_command.is_none()));
+    }
+
+    #[test]
+    fn the_ssh_command_of_the_environment_is_kept() {
+        let git = FakeGit::flow(vec![("config --get core.sshCommand", out(1, ""))]);
+        let sync = GitSync::new(
+            settings("en", ""),
+            git.clone(),
+            FakeStore::new(&[], &[]),
+            FakeClock::new(T0, 0),
+            PathBuf::from(DATA),
+            true,
+        );
+        assert_eq!(
+            sync.commit_and_push(&dir(), Manual, "").status,
+            GitStatus::Pushed
+        );
+        assert!(git.calls().iter().all(|call| call.ssh_command.is_none()));
+        assert!(
+            !git.commands()
+                .contains(&"config --get core.sshCommand".to_owned())
+        );
+    }
+
+    #[test]
     fn the_ssh_key_is_given_to_every_call() {
         let git = FakeGit::flow(vec![]);
         let sync = sync_with(&git, settings("en", " saves\\key "), FakeClock::new(T0, 0));
@@ -1120,6 +1211,10 @@ mod tests {
             git.calls()
                 .iter()
                 .all(|call| call.ssh_command.as_deref() == Some(expected))
+        ); // the key wins: the ssh command of the user is not asked
+        assert!(
+            !git.commands()
+                .contains(&"config --get core.sshCommand".to_owned())
         );
     }
 

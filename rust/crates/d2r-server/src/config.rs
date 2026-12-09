@@ -17,6 +17,8 @@ pub struct Config {
     pub settings_file: PathBuf,
     /// git executable, blank = `git` of the `PATH` (`d2r.git`).
     pub git: String,
+    /// `GIT_SSH_COMMAND` is in the environment: the ssh chosen by the user, kept for the push.
+    pub git_ssh_command: bool,
     /// Address the server listens on (`server.address`).
     pub address: String,
     /// Port the server listens on, 0 = any free port (`server.port`).
@@ -115,6 +117,7 @@ impl Config {
                 PathBuf::from,
             ),
             git: text(&GIT).unwrap_or_default(),
+            git_ssh_command: env("GIT_SSH_COMMAND").is_some(),
             address: text(&ADDRESS).unwrap_or_else(|| ADDRESS.default.to_owned()),
             port,
             web_dir: text(&STATIC_LOCATIONS)
@@ -308,6 +311,7 @@ mod tests {
                     .join(".d2r-save-manager")
                     .join("settings.json"),
                 git: String::new(),
+                git_ssh_command: false,
                 address: "127.0.0.1".to_owned(),
                 port: 8080,
                 web_dir: None,
@@ -338,6 +342,7 @@ mod tests {
                 ("D2R_BACKUP_GIT", "true"),
                 ("D2R_BACKUP_GIT_MESSAGE", "{date}"),
                 ("D2R_GIT", r"C:\git\git.exe"),
+                ("GIT_SSH_COMMAND", "ssh -v"),
                 ("D2R_SETTINGS_FILE", r"C:\data\settings.json"),
                 ("PORT", "18191"),
                 ("SERVER_ADDRESS", "::1"),
@@ -368,6 +373,7 @@ mod tests {
                 },
                 settings_file: PathBuf::from(r"C:\data\settings.json"),
                 git: r"C:\git\git.exe".to_owned(),
+                git_ssh_command: true,
                 address: "::1".to_owned(),
                 port: 18191,
                 web_dir: Some(PathBuf::from(r"C:\app\web")),

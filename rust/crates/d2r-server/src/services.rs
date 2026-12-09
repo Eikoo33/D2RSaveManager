@@ -102,6 +102,7 @@ impl Services {
             FsSaveStore,
             clock.clone(),
             data_dir,
+            config.git_ssh_command,
         ));
         let copy_history = Arc::new(BackupHistory::new(histories));
         let copies = Arc::new(
@@ -403,6 +404,7 @@ mod tests {
                 },
                 settings_file: dir.path().join("data").join("settings.json"),
                 git: dir.path().join("no-git.exe").display().to_string(),
+                git_ssh_command: false,
                 address: "127.0.0.1".to_owned(),
                 port: 0,
                 web_dir: None,

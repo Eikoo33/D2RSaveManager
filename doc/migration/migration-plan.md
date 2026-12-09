@@ -292,7 +292,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
 
 ### Step 8: switch-over and Windows delivery: **in progress**
 
-**State**: 1 to 3 and 5 delivered; 4 in verification; 6 (installer) built, waiting for 7 to 9.
+**State**: 1 to 5 delivered; 6 (installer) built, waiting for 7 to 9.
 
 - **Increments** (same cycle and same verifications as in step 2; details of the delivered ones below the table):
 
@@ -301,7 +301,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
   | 1 | Single instance: lock of the data folder, a second launch opens the interface | `d2r-server` | done (2026-12-09) |
   | 2 | Clean stop on the console events (Ctrl+C, Ctrl+Break, console closing) | `d2r-server` | done (2026-12-09) |
   | 3 | Notification-area icon (tray): open, back up now, rescan, status, quit | `d2r-server` | done (2026-12-09) |
-  | 4 | Git processes detached from the console (`CREATE_NO_WINDOW`), so that a clean stop does not kill them; ssh in `BatchMode=yes` when no key is set and the user has no ssh command of their own (`core.sshCommand`, `GIT_SSH_COMMAND`; user decision, 2026-12-10, a deviation from the Java, which leaves the machine's ssh as it is) | `d2r-infra`, `d2r-app`, `d2r-server` | in progress |
+  | 4 | Git processes detached from the console (`CREATE_NO_WINDOW`), so that a clean stop does not kill them; ssh in `BatchMode=yes` when no key is set and the user has no ssh command of their own (`core.sshCommand`, `GIT_SSH_COMMAND`; user decision, 2026-12-10, a deviation from the Java, which leaves the machine's ssh as it is) | `d2r-infra`, `d2r-app`, `d2r-server` | done (2026-12-10) |
   | 5 | Two executables (user decision, 2026-12-10): `d2r-server.exe` stays a console program (development, tests, `measure`, `compare`, Ctrl+C), `d2r-save-manager.exe` has no console (`windows` subsystem) for the launch at logon; both call `startup::launch` (`src/main.rs`, `src/bin/d2r-save-manager.rs`); covered by a test that reads the subsystem in the PE header of each executable | `d2r-server` | done (2026-12-10) |
   | 6 | Windows installer of the Rust binary: per user without admin rights, `Run` key of `HKCU`, Start menu shortcut, MinGit, licences, project icon; Java ignored entirely (user decision, 2026-12-10: no detection, no WinSW removal, no carrying over of its settings) | `installer` | built, waiting for 7 to 9 |
   | 7 | `--quit`: the installer asks the running instance to stop cleanly before an update or an uninstallation (forced after 10 s) | `d2r-server` | to do |
