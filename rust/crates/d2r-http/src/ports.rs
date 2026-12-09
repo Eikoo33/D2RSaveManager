@@ -18,13 +18,15 @@ use d2r_app::settings::Settings;
 use d2r_app::snapshot::Snapshot;
 use d2r_core::describe::item_describer::ItemDescriber;
 
+mod archive_commands;
 mod backup_commands;
 mod settings_commands;
+pub use archive_commands::ArchiveCommands;
 pub use backup_commands::BackupCommands;
 pub use settings_commands::SettingsCommands;
 
 /// The application, as the routes read it.
-pub trait Application: SettingsCommands + BackupCommands + Send + Sync {
+pub trait Application: ArchiveCommands + SettingsCommands + BackupCommands + Send + Sync {
     /// Values of the settings (`AppSettings`).
     fn settings(&self) -> Settings;
 

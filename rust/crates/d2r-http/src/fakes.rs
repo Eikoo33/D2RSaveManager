@@ -19,6 +19,9 @@ use crate::ports::{ApiState, Application};
 
 mod settings_commands;
 pub(crate) use settings_commands::{FakeSettingsCommands, SettingsCommand};
+mod archive_commands;
+pub(crate) use archive_commands::ArchiveCommand;
+use archive_commands::FakeArchive;
 mod backup_commands;
 pub(crate) use backup_commands::{BackupCommand, FakeBackupCommands};
 
@@ -47,6 +50,8 @@ pub(crate) struct FakeApp {
     pub settings_commands: FakeSettingsCommands,
     /// Commands of the copy.
     pub backup_commands: FakeBackupCommands,
+    /// The archiving.
+    pub archive: FakeArchive,
 }
 
 impl FakeApp {
@@ -93,6 +98,7 @@ impl FakeApp {
             git_asked: Mutex::default(),
             settings_commands: FakeSettingsCommands::default(),
             backup_commands: FakeBackupCommands::default(),
+            archive: FakeArchive::default(),
         }
     }
 

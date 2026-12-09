@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::State;
+use axum::extract::{RawPathParams, State};
 use axum::http::header::{ACCEPT, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
@@ -42,12 +42,14 @@ pub(crate) struct Route {
     /// `/api/status`.
     pub path: &'static str,
     handler: Handler,
+    /// Status of its answers (`@ResponseStatus`): `200 OK` unless declared otherwise.
+    status: StatusCode,
 }
 
 /// How a route answers.
 #[derive(Clone, Copy)]
 enum Handler {
-    /// From the parameters of the request alone, its body ignored.
+    /// From the parameters of the request alone (query and path variables), its body ignored.
     Query(Read),
     /// From the parameters and the body of the request (see [`body`]).
     Body(Write),
@@ -102,6 +104,27 @@ pub(crate) fn routes() -> Vec<Route> {
         route(Method::POST, "/api/rescan", Handler::Query(rescan)),
         route(Method::PUT, "/api/backup", Handler::Body(update_backup)),
         route(Method::POST, "/api/backup/run", Handler::Query(run_backup)),
+        route(
+            Method::POST,
+            "/api/folders",
+            Handler::Body(archive::create_folder),
+        )
+        .answering(StatusCode::CREATED),
+        route(
+            Method::POST,
+            "/api/characters/move",
+            Handler::Body(archive::move_characters),
+        ),
+        route(
+            Method::PATCH,
+            "/api/folders/{name}",
+            Handler::Body(archive::rename_folder),
+        ),
+        route(
+            Method::DELETE,
+            "/api/folders/{name}",
+            Handler::Query(archive::delete_folder),
+        ),
     ]
 }
 
@@ -110,7 +133,7 @@ pub fn router(state: ApiState) -> Router {
     let mut router = Router::new();
     for route in routes() {
         let method = MethodFilter::try_from(route.method).expect("a method of the API");
-        router = router.route(route.path, serve(method, route.handler));
+        router = router.route(route.path, serve(method, route.handler, route.status));
     }
     router
         .fallback(unknown_route)
@@ -129,22 +152,34 @@ fn route(method: Method, path: &'static str, handler: Handler) -> Route {
         method,
         path,
         handler,
+        status: StatusCode::OK,
+    }
+}
+
+impl Route {
+    /// The same route, its answers of status `status`.
+    fn answering(self, status: StatusCode) -> Route {
+        Route { status, ..self }
     }
 }
 
 /// The requests of `method` answered by `handler`: its answer to the parameters (and the
 /// body) of the request, or the answer to its refusal.
-fn serve(method: MethodFilter, handler: Handler) -> MethodRouter<ApiState> {
+fn serve(method: MethodFilter, handler: Handler, status: StatusCode) -> MethodRouter<ApiState> {
     on(
         method,
-        move |State(state): State<ApiState>, uri: Uri, headers: HeaderMap, bytes: Bytes| async move {
-            let params = Params::parse(uri.query());
+        move |State(state): State<ApiState>,
+              path: RawPathParams,
+              uri: Uri,
+              headers: HeaderMap,
+              bytes: Bytes| async move {
+            let params = Params::parse(uri.query()).with_path(&path);
             let answer = match handler {
                 Handler::Query(handler) => handler(&state, &params),
                 Handler::Body(handler) => handler(&state, &params, &RequestBody { headers, bytes }),
             };
             match answer {
-                Ok(body) => json(StatusCode::OK, &body),
+                Ok(body) => json(status, &body),
                 Err(failure) => refusal(&state, &uri, failure),
             }
         },
@@ -438,6 +473,7 @@ fn json(status: StatusCode, body: &impl Serialize) -> Response {
     (status, [(CONTENT_TYPE, "application/json")], body).into_response()
 }
 
+mod archive;
 mod backup_writes;
 mod body;
 mod settings_update;

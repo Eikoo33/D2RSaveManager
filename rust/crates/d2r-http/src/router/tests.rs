@@ -872,28 +872,13 @@ pub(super) fn contract() -> Contract {
     Contract::parse(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
-/// Operations of the contract that the write routes (increment 6.3) will serve.
-const WRITES: [&str; 4] = [
-    "DELETE /api/folders/{name}",
-    "PATCH /api/folders/{name}",
-    "POST /api/characters/move",
-    "POST /api/folders",
-];
-
 #[tokio::test]
-async fn the_routes_are_the_read_operations_of_the_contract() {
+async fn the_routes_are_all_the_operations_of_the_contract() {
     let served: BTreeSet<String> = routes()
         .iter()
         .map(|route| format!("{} {}", route.method, route.path))
         .collect();
-    let operations = contract().operations();
-    let outside: Vec<&String> = served.difference(&operations).collect();
-    assert!(
-        outside.is_empty(),
-        "routes outside the contract: {outside:?}"
-    );
-    let missing: BTreeSet<&str> = operations.difference(&served).map(String::as_str).collect();
-    assert_eq!(missing, BTreeSet::from(WRITES), "operations not served yet");
+    assert_eq!(served, contract().operations());
     // each route of the table is served by the router (neither 404 nor 405)
     let app = Arc::new(FakeApp::new());
     for route in routes() {

@@ -1,7 +1,8 @@
 //! Request parameters (query string) read like the Java server (`@RequestParam` of Spring): a
 //! default value replaces an absent or empty one, a repeated text parameter is joined by
 //! commas while a number or a boolean takes the first value, and a wrongly typed value is
-//! refused with the message of the Java conversion, untranslated.
+//! refused with the message of the Java conversion, untranslated. The variables of the path
+//! (`@PathVariable`) are kept apart.
 
 use d2r_app::java_text::{is_java_whitespace, trim as java_trim};
 
@@ -15,19 +16,42 @@ pub(crate) enum ParamError {
     Invalid(String),
 }
 
-/// The parameters of a query string, decoded, in their order.
-pub(crate) struct Params(Vec<(String, String)>);
+/// The parameters of a query string, decoded, in their order, and the variables of the path.
+pub(crate) struct Params {
+    query: Vec<(String, String)>,
+    path: Vec<(String, String)>,
+}
 
 impl Params {
     /// The parameters of `query` (the part after `?`), none if there is none.
     pub(crate) fn parse(query: Option<&str>) -> Self {
         let pairs = form_urlencoded::parse(query.unwrap_or_default().as_bytes());
-        Params(pairs.into_owned().collect())
+        Params {
+            query: pairs.into_owned().collect(),
+            path: Vec::new(),
+        }
+    }
+
+    /// The same parameters, with the variables `path` of the path (percent-decoded).
+    pub(crate) fn with_path<'a>(self, path: impl IntoIterator<Item = (&'a str, &'a str)>) -> Self {
+        let path = path.into_iter();
+        Params {
+            path: path.map(|(n, v)| (n.to_owned(), v.to_owned())).collect(),
+            ..self
+        }
+    }
+
+    /// The variable `name` of the path, which the route declares.
+    pub(crate) fn path(&self, name: &str) -> &str {
+        let variable = self.path.iter().find(|(variable, _)| variable == name);
+        variable
+            .map(|(_, value)| value.as_str())
+            .expect("a variable of the route")
     }
 
     /// The values of `name`, in their order.
     fn values(&self, name: &str) -> Vec<&str> {
-        self.0
+        self.query
             .iter()
             .filter(|(param, _)| param == name)
             .map(|(_, value)| value.as_str())
