@@ -1,7 +1,7 @@
 import { defineConfig, mergeConfig } from 'vitest/config'
 import viteConfig from './vite.config.ts'
 
-// Tests du front (doc/developpement/testing.md) : npm test pour itérer, npm run test:coverage pour la barrière de couverture.
+// Tests du front (doc/development/testing.md) : npm test pour itérer, npm run test:coverage pour la barrière de couverture.
 export default mergeConfig(
   viteConfig,
   defineConfig({

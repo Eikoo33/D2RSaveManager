@@ -1,5 +1,5 @@
 # Toolchain reserved for coverage measurement (`cargo llvm-cov --branch`, which requires a
-# nightly): decision 2 of § 7 of the migration plan (doc/migration/plan-migration.md).
+# nightly): decision 2 of § 7 of the migration plan (doc/migration/migration-plan.md).
 # It is pinned and only changes through a deliberate commit.
 [toolchain]
 channel = "nightly-2026-12-01"

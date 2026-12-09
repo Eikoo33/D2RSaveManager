@@ -1,0 +1,118 @@
+# Data model
+
+[← Index](../../llm.md)
+
+JSON DTOs returned by the API: all of them Java `record`s of `backend/src/main/java/d2r/savemanager/library/Models.java`, except `DescribedItem` (`describe/DescribedItem.java`). The matching TypeScript types are in `frontend/src/api.ts`.
+
+All the DTOs are `record`s of `library/Models.java`, except `DescribedItem`.
+
+## DescribedItem (`describe/DescribedItem.java`)
+```ts
+{
+  name, baseName, code, category, categoryLabel,   // category : rune | gem | jewl | char | ring | amul | helm | tors | shld | glov | boot | belt | weap | poti | misc (poti never returned)
+  quality, qualityLabel,                            // quality : inferior | normal | superior | magic | set | rare | unique | crafted | tempered | unknown ("runeword" is a facet and filter key, not a quality)
+  tier,                                             // normal | exceptional | elite, null for a base without a tier (charms, rings…)
+  runeword: boolean, ethereal: boolean, identified: boolean,
+  itemLevel: number, levelReq?: number, defense?: number,
+  durability?: number, maxDurability?: number, quantity?: number,
+  sockets: number,
+  properties: string[],        // lines as displayed in the game
+  setBonuses: string[],
+  socketed: DescribedItem[],   // socketed items, sorted in socket order
+  setKey?: string, setItemId?: number,   // set item
+  uniqueId?: number,                     // unique item (uniqueitems.txt)
+  invWidth: number, invHeight: number,   // size in the inventory, in cells (always set)
+  graphic?: number                       // image variant read from the save (0 to 7; charms, rings, amulets, jewels)
+}
+```
+
+## ItemRecord
+```ts
+{ id,                         // "<ownerId>#<n>", stable within a single scan
+  item: DescribedItem,
+  ownerType: "character" | "stash", ownerId, ownerName, ownerClass?,
+  folder, archived,           // folder "" = active (seen by the game)
+  location, locationLabel,
+  x, y }
+```
+Values of `location`:
+- **character**: `equipped`, `inventory`, `belt`, `cube`, `stash` (personal stash), `cursor`, `mercenary`, `corpse`, `golem`, `other` (unknown storage page, damaged save);
+- **shared stash**: `stash-tab-<n>`, `stash-runes`, `stash-gems`, `stash-materials`.
+
+Meaning of `x` / `y`:
+- `equipped` : `x` = slot number (see the table below), `y` = 0 ;
+- grids: column and row from 0; inventory 10×4, personal stash 10×10, cube 3×4.
+
+| Slot | Number (`x`) |
+|---|---|
+| Head | 1 |
+| Neck | 2 |
+| Torso | 3 |
+| Right hand (weapon) | 4 |
+| Left hand (shield) | 5 |
+| Right ring | 6 |
+| Left ring | 7 |
+| Belt | 8 |
+| Feet | 9 |
+| Gloves | 10 |
+| Right hand, second weapon set | 11 |
+| Left hand, second weapon set | 12 |
+
+## Other DTOs
+```ts
+CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
+                  expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
+                  itemCount, files: string[], error?, hasMercenary }   // unreadable file: classId -1, className "?", level 0, error set
+CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[] }
+OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions
+StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab,
+                  gold, runes, gems, materials, uniques, sets, runewords }
+                  // gold: sum of the gold of all the tabs of the .d2i (materials included)
+                  // runes (r01–r33), gems (category gem: gems and skulls), materials (other stacks of the
+                  // Materials tab: keys, essences, shards…): a stack of the materials tab counts its quantity, an item
+                  // of a normal tab counts 1, an empty stack does not count (materials: materials tab only)
+                  // uniques, sets, runewords: number of unique items, set items and runewords, all tabs
+                  // all these counters are 0 if the file is unreadable
+FolderInfo      { name, label, active, characterCount }
+ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[],
+                  codes: Facet[] }   // codes: base types of the chosen category; key = codes joined by "," (bases with the same name grouped), empty without a category
+ItemGroup       { key, items: ItemRecord[] }        // key : unique:<id> | set:<setItemId> | runeword:<normalised name> | item:<id>
+Facet           { key, label, count }
+SetInfo         { key, name, members: SetMember[] }
+SetMember       { id, name, baseName, code, category, categoryLabel, owners: SetOwner[] }
+UniqueInfo      { id, name, baseName, owners: SetOwner[] }
+SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, archived, location, locationLabel }
+Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
+                  scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
+                  liveScan }   // liveScan: continuous scan active (game running); lastScanTrigger: STARTUP | SCHEDULED | MANUAL | CHANGE | LIVE
+Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds }
+ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, language, itemLanguage, build, fingerprint,
+                  changed, writtenFiles, removedFiles, characterCount, stashCount, itemCount, errorCount,
+                  reparsedFiles, cachedFiles,  // saves re-read from disk / taken from the parse cache
+                  fullRewrite,                 // whole database rewritten (folder, language or version changed)
+                  details }                    // null if no line; otherwise one line per file: STATUS\tidentifier[\tmessage]; STATUS: NEW | MODIFIED |
+                                               // REWRITTEN | REMOVED | ERROR (errors first); truncated to ~3,900 characters ("…")
+BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
+                  git,                       // commit / push after each backup (only if enabled)
+                  gitMessage,                // commit message template: {date}, {time}, {trigger}
+                  gitSshKey,                 // SSH private key for the push (path as entered), "" = the machine's ssh
+                  running, gameRunning,
+                  nextDailyAt, nextGameAt,   // ms, 0 = none
+                  lastRun,                   // last backup (BackupRun) or null
+                  gitRepo }                  // GitRepo of the saves folder (detection cached for 30 s)
+GitRepo         { gitFound,                  // false: git command not found
+                  repo,                      // repository root, null if the folder is not in a repository
+                  branch,                    // null: detached HEAD or empty repository
+                  upstream,                  // tracked remote branch (origin/main), null = no push
+                  error }
+RunPage<T>      { items: T[], total, page, size }   // paginated histories (/api/scans, /api/backup/runs), most recent first
+BackupRun       { id, startedAt (ISO), durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
+                  unchangedFiles, copiedBytes, failedFiles,
+                  copiedNames,               // relative paths copied, one per line (truncated to ~4,000 characters, final "…"), null if none
+                  error,                     // blocking error, or first failure on a file
+                  gitStatus,                 // NOTHING | COMMITTED | PUSHED | ERROR ; null = git option disabled
+                  gitCommit,                 // short hash of the commit created by this backup, or null
+                  gitMessage }               // git error (output of the command), or "no remote branch"
+                  // triggerType: STARTUP | GAME_START | GAME | GAME_STOP | DAILY | MANUAL ; targetDir: <dir>/YYYYMMDD
+Erreur          { code, message }                    // message in the interface language
+```

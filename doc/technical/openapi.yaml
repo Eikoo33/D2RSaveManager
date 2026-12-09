@@ -4,45 +4,45 @@ info:
   title: D2R Save Manager
   version: 0.17.0
   description: |
-    Contrat de l'API REST du backend (routes de `web/ApiController`), voulu et non généré : il décrit ce que le
-    front attend et ce que le backend Rust devra servir (doc/migration/plan-migration.md, étape 0). Détail des
-    routes : api.md ; des objets : data-model.md.
+    Contract of the backend's REST API (routes of `web/ApiController`), written by hand and not generated: it describes what the
+    front end expects and what the Rust backend will have to serve (doc/migration/migration-plan.md, step 0). Detail of the
+    routes: api.md; of the objects: data-model.md.
 
-    Il est validé par les golden de l'API (`golden/api/en` et `golden/api/fr`) dans
-    `backend/src/test/java/d2r/savemanager/golden/OpenApiContractTest.java` : chaque réponse figée doit respecter
-    l'opération de sa méthode et de son chemin (code HTTP, Content-Type, corps), chaque requête aussi (une requête
-    hors contrat doit être refusée par un code 4xx), et chaque opération doit être exercée par au moins un golden.
+    It is validated by the API golden files (`golden/api/en` and `golden/api/fr`) in
+    `backend/src/test/java/d2r/savemanager/golden/OpenApiContractTest.java`: each frozen response must comply with
+    the operation of its method and path (HTTP code, Content-Type, body), and so must each request (a request
+    outside the contract must be rejected with a 4xx code), and each operation must be exercised by at least one golden file.
 
-    Conventions :
-    - tous les objets sont fermés (`additionalProperties: false`) : un champ en trop est une erreur ;
-    - un champ qui peut valoir `null` le déclare dans son type ; les champs des réponses sont tous présents
-      (`required`), `null` compris ;
-    - deux formats d'erreur : `ApiError` `{ code, message }` (erreurs de l'application, `message` dans la langue de
-      l'interface) et `SpringError` `{ timestamp, status, error, path }` (erreurs que Spring traite lui-même :
-      paramètre requis absent, JSON mal formé, route inconnue, méthode non permise) ;
-    - une route absente de ce contrat répond comme `components/responses/UnknownRoute` (404), une méthode absente
-      d'une route comme `components/responses/MethodNotAllowed` (405).
+    Conventions:
+    - all objects are closed (`additionalProperties: false`): an extra field is an error;
+    - a field that can be `null` declares it in its type; the fields of the responses are all present
+      (`required`), `null` included;
+    - two error formats: `ApiError` `{ code, message }` (application errors, `message` in the language of
+      the interface) and `SpringError` `{ timestamp, status, error, path }` (errors that Spring handles itself:
+      missing required parameter, malformed JSON, unknown route, method not allowed);
+    - a route absent from this contract answers like `components/responses/UnknownRoute` (404), a method absent
+      from a route like `components/responses/MethodNotAllowed` (405).
 servers:
   - url: /api
 
 tags:
-  - name: état
-  - name: copies
-  - name: dossiers
-  - name: personnages
-  - name: coffres
-  - name: objets
+  - name: status
+  - name: backups
+  - name: folders
+  - name: characters
+  - name: stashes
+  - name: items
 
 paths:
-  # ---------------------------------------------------------------- état et réglages
+  # ---------------------------------------------------------------- status and settings
   /status:
     get:
       operationId: getStatus
-      tags: [état]
-      summary: État du gestionnaire (dossier, langues, dernier scan, jeu lancé)
+      tags: [status]
+      summary: State of the manager (folder, languages, last scan, game running)
       responses:
         '200':
-          description: État courant ; lance un scan si les données ne sont plus à jour
+          description: Current state; starts a scan if the data is out of date
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Status' }
@@ -50,21 +50,21 @@ paths:
   /settings:
     get:
       operationId: getSettings
-      tags: [état]
-      summary: Réglages
+      tags: [status]
+      summary: Settings
       responses:
         '200':
-          description: Réglages courants
+          description: Current settings
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Settings' }
     put:
       operationId: updateSettings
-      tags: [état]
-      summary: Modifie les réglages (champ absent ou null inchangé)
+      tags: [status]
+      summary: Changes the settings (absent or null field unchanged)
       description: |
-        Un changement de dossier ou d'une des deux langues lance un nouveau scan au prochain accès ; l'intervalle
-        des scans et le scan en continu sont reprogrammés à chaud.
+        A change of folder or of either language starts a new scan on the next access; the scan interval
+        and the continuous scan are rescheduled live.
       requestBody:
         required: true
         content:
@@ -72,7 +72,7 @@ paths:
             schema: { $ref: '#/components/schemas/SettingsUpdate' }
       responses:
         '200':
-          description: Réglages après modification
+          description: Settings after the change
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Settings' }
@@ -81,11 +81,11 @@ paths:
   /rescan:
     post:
       operationId: rescan
-      tags: [état]
-      summary: Scan manuel (déclencheur MANUAL)
+      tags: [status]
+      summary: Manual scan (trigger MANUAL)
       responses:
         '200':
-          description: État après le scan
+          description: State after the scan
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Status' }
@@ -93,39 +93,39 @@ paths:
   /scans:
     get:
       operationId: listScans
-      tags: [état]
-      summary: Historique des scans, du plus récent au plus ancien
+      tags: [status]
+      summary: Scan history, most recent first
       parameters:
         - $ref: '#/components/parameters/HistoryPage'
         - $ref: '#/components/parameters/HistorySize'
       responses:
         '200':
-          description: Une page de l'historique
+          description: A page of the history
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ScanRunPage' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
 
-  # ---------------------------------------------------------------- copie des sauvegardes
+  # ---------------------------------------------------------------- backup of the saves
   /backup:
     get:
       operationId: getBackup
-      tags: [copies]
-      summary: Réglages et état de la copie des sauvegardes
+      tags: [backups]
+      summary: Settings and state of the backup of the saves
       responses:
         '200':
-          description: Réglages, état, dernière copie et dépôt git du dossier des sauvegardes
+          description: Settings, state, last backup and git repository of the saves folder
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BackupOverview' }
     put:
       operationId: updateBackup
-      tags: [copies]
-      summary: Modifie les réglages de la copie (champ absent ou null inchangé)
+      tags: [backups]
+      summary: Changes the backup settings (absent or null field unchanged)
       description: |
-        Refusé (400) si la copie est activée sans dossier, si le dossier est relatif ou dans le dossier des
-        sauvegardes, si l'heure est invalide, ou si le message de commit tient sur plusieurs lignes ou dépasse
-        200 caractères. Reprogramme la copie quotidienne.
+        Rejected (400) if the backup is enabled without a folder, if the folder is relative or inside the saves
+        folder, if the time is invalid, or if the commit message spans several lines or exceeds
+        200 characters. Reschedules the daily backup.
       requestBody:
         required: true
         content:
@@ -133,7 +133,7 @@ paths:
             schema: { $ref: '#/components/schemas/BackupUpdate' }
       responses:
         '200':
-          description: Réglages et état après modification
+          description: Settings and state after the change
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BackupOverview' }
@@ -142,11 +142,11 @@ paths:
   /backup/run:
     post:
       operationId: runBackup
-      tags: [copies]
-      summary: Copie immédiate (déclencheur MANUAL), même si la copie automatique est désactivée
+      tags: [backups]
+      summary: Immediate backup (trigger MANUAL), even if automatic backup is disabled
       responses:
         '200':
-          description: Réglages et état après la copie (son résultat est dans `lastRun`)
+          description: Settings and state after the backup (its result is in `lastRun`)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BackupOverview' }
@@ -155,35 +155,35 @@ paths:
   /backup/runs:
     get:
       operationId: listBackupRuns
-      tags: [copies]
-      summary: Historique des copies, du plus récent au plus ancien
+      tags: [backups]
+      summary: Backup history, most recent first
       parameters:
         - $ref: '#/components/parameters/HistoryPage'
         - $ref: '#/components/parameters/HistorySize'
       responses:
         '200':
-          description: Une page de l'historique
+          description: A page of the history
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BackupRunPage' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
 
-  # ---------------------------------------------------------------- dossiers
+  # ---------------------------------------------------------------- folders
   /folders:
     get:
       operationId: listFolders
-      tags: [dossiers]
-      summary: Dossiers de sauvegarde (racine des personnages actifs, puis dossiers d'archive)
+      tags: [folders]
+      summary: Save folders (root of the active characters, then archive folders)
       responses:
         '200':
-          description: Dossiers
+          description: Folders
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
     post:
       operationId: createFolder
-      tags: [dossiers]
-      summary: Crée un dossier d'archive
+      tags: [folders]
+      summary: Creates an archive folder
       requestBody:
         required: true
         content:
@@ -191,14 +191,14 @@ paths:
             schema: { $ref: '#/components/schemas/FolderCreate' }
       responses:
         '201':
-          description: Dossiers après création
+          description: Folders after the creation
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: Le dossier existe déjà
+          description: The folder already exists
           content:
             application/json:
               schema:
@@ -212,12 +212,12 @@ paths:
       - name: name
         in: path
         required: true
-        description: nom du dossier d'archive
+        description: name of the archive folder
         schema: { $ref: '#/components/schemas/FolderName' }
     patch:
       operationId: renameFolder
-      tags: [dossiers]
-      summary: Renomme un dossier d'archive (refusé si le jeu est lancé, sauf avec `force`)
+      tags: [folders]
+      summary: Renames an archive folder (rejected if the game is running, unless `force` is set)
       requestBody:
         required: true
         content:
@@ -225,14 +225,14 @@ paths:
             schema: { $ref: '#/components/schemas/FolderRename' }
       responses:
         '200':
-          description: Dossiers après renommage
+          description: Folders after the rename
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: Jeu lancé, ou un dossier porte déjà ce nom
+          description: Game running, or a folder already has this name
           content:
             application/json:
               schema:
@@ -242,18 +242,18 @@ paths:
         '500': { $ref: '#/components/responses/IoError' }
     delete:
       operationId: deleteFolder
-      tags: [dossiers]
-      summary: Supprime un dossier d'archive vide
+      tags: [folders]
+      summary: Deletes an empty archive folder
       responses:
         '200':
-          description: Dossiers après suppression
+          description: Folders after the deletion
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: Le dossier n'est pas vide
+          description: The folder is not empty
           content:
             application/json:
               schema:
@@ -262,21 +262,21 @@ paths:
                   - properties: { code: { const: FOLDER_NOT_EMPTY } }
         '500': { $ref: '#/components/responses/IoError' }
 
-  # ---------------------------------------------------------------- personnages
+  # ---------------------------------------------------------------- characters
   /characters:
     get:
       operationId: listCharacters
-      tags: [personnages]
-      summary: Personnages, actifs et archivés
+      tags: [characters]
+      summary: Characters, active and archived
       parameters:
         - name: folder
           in: query
           required: false
-          description: seulement ceux de ce dossier ("" = personnages actifs) ; absent = tous
+          description: only those of this folder ("" = active characters); absent = all
           schema: { type: string }
       responses:
         '200':
-          description: Personnages
+          description: Characters
           content:
             application/json:
               schema:
@@ -286,22 +286,22 @@ paths:
   /character:
     get:
       operationId: getCharacter
-      tags: [personnages]
-      summary: Détail d'un personnage (objets, cases prises par les potions)
+      tags: [characters]
+      summary: Detail of a character (items, cells taken by the potions)
       parameters:
         - name: folder
           in: query
           required: false
-          description: dossier du personnage ("" ou absent = personnages actifs)
+          description: folder of the character ("" or absent = active characters)
           schema: { type: string, default: '' }
         - name: name
           in: query
           required: true
-          description: nom du personnage (comparé sans tenir compte de la casse)
+          description: name of the character (compared case-insensitively)
           schema: { type: string }
       responses:
         '200':
-          description: Détail du personnage
+          description: Detail of the character
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CharacterDetail' }
@@ -311,11 +311,11 @@ paths:
   /characters/move:
     post:
       operationId: moveCharacters
-      tags: [personnages]
-      summary: Déplace des personnages vers un dossier (refusé si le jeu est lancé, sauf avec `force`)
+      tags: [characters]
+      summary: Moves characters to a folder (rejected if the game is running, unless `force` is set)
       description: |
-        Toutes les vérifications sont faites avant le premier déplacement ; un échec en cours remet les fichiers
-        déjà déplacés à leur place.
+        All the checks are made before the first move; a failure midway puts the files
+        already moved back in place.
       requestBody:
         required: true
         content:
@@ -323,14 +323,14 @@ paths:
             schema: { $ref: '#/components/schemas/MoveRequest' }
       responses:
         '200':
-          description: Personnages déplacés
+          description: Characters moved
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MoveResponse' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: Jeu lancé, personnage déjà dans le dossier cible, ou fichier déjà présent
+          description: Game running, character already in the target folder, or file already present
           content:
             application/json:
               schema:
@@ -339,15 +339,15 @@ paths:
                   - properties: { code: { enum: [GAME_RUNNING, SAME_FOLDER, FILE_EXISTS] } }
         '500': { $ref: '#/components/responses/IoError' }
 
-  # ---------------------------------------------------------------- coffres partagés
+  # ---------------------------------------------------------------- shared stashes
   /stashes:
     get:
       operationId: listStashes
-      tags: [coffres]
-      summary: Coffres partagés (.d2i)
+      tags: [stashes]
+      summary: Shared stashes (.d2i)
       responses:
         '200':
-          description: Coffres partagés
+          description: Shared stashes
           content:
             application/json:
               schema:
@@ -357,17 +357,17 @@ paths:
   /stash:
     get:
       operationId: getStashItems
-      tags: [coffres]
-      summary: Objets d'un coffre partagé (liste vide pour un coffre inconnu)
+      tags: [stashes]
+      summary: Items of a shared stash (empty list for an unknown stash)
       parameters:
         - name: id
           in: query
           required: true
-          description: identifiant du coffre (`<dossier>/<fichier>.d2i`)
+          description: identifier of the stash (`<folder>/<file>.d2i`)
           schema: { type: string }
       responses:
         '200':
-          description: Objets du coffre
+          description: Items of the stash
           content:
             application/json:
               schema:
@@ -375,21 +375,21 @@ paths:
                 items: { $ref: '#/components/schemas/ItemRecord' }
         '400': { $ref: '#/components/responses/BadRequestSpring' }
 
-  # ---------------------------------------------------------------- objets
+  # ---------------------------------------------------------------- items
   /unique:
     get:
       operationId: getUnique
-      tags: [objets]
-      summary: Un objet unique et tous ses exemplaires possédés
+      tags: [items]
+      summary: A unique item and all its owned copies
       parameters:
         - name: id
           in: query
           required: true
-          description: identifiant de l'unique (ligne de uniqueitems.txt)
+          description: identifier of the unique (row of uniqueitems.txt)
           schema: { type: integer, format: int32 }
       responses:
         '200':
-          description: L'unique et ses exemplaires
+          description: The unique and its copies
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UniqueInfo' }
@@ -399,17 +399,17 @@ paths:
   /set:
     get:
       operationId: getSet
-      tags: [objets]
-      summary: Un set, ses objets et leurs exemplaires possédés
+      tags: [items]
+      summary: A set, its items and their owned copies
       parameters:
         - name: key
           in: query
           required: true
-          description: clé du set (index de sets.txt, ex. `Immortal King`)
+          description: key of the set (index of sets.txt, e.g. `Immortal King`)
           schema: { type: string }
       responses:
         '200':
-          description: Le set
+          description: The set
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SetInfo' }
@@ -419,15 +419,15 @@ paths:
   /items:
     get:
       operationId: searchItems
-      tags: [objets]
-      summary: Recherche d'objets, regroupés et paginés, avec leurs facettes
+      tags: [items]
+      summary: Search of items, grouped and paginated, with their facets
       parameters:
         - name: q
           in: query
           required: false
           description: |
-            texte cherché, sans accents ni majuscules, sur le nom, la base, les propriétés, les objets enchâssés et
-            le propriétaire : mots (ET), `a|b` (OU), `-mot` (exclusion), `"expression exacte"`
+            searched text, without accents or capitals, over the name, base, properties, socketed items and
+            owner: words (AND), `a|b` (OR), `-word` (exclusion), `"exact phrase"`
           schema: { type: string }
         - name: category
           in: query
@@ -436,7 +436,7 @@ paths:
         - name: code
           in: query
           required: false
-          description: codes de base séparés par des virgules (ex. `cm3,cs2`), à l'intérieur de `category`
+          description: base codes separated by commas (e.g. `cm3,cs2`), inside `category`
           schema: { type: string, pattern: '^[a-z0-9]+(,[a-z0-9]+)*$' }
         - name: quality
           in: query
@@ -445,41 +445,41 @@ paths:
         - name: scope
           in: query
           required: false
-          description: tous les objets, ceux des personnages actifs ou ceux des archives
+          description: all the items, those of the active characters or those of the archives
           schema: { type: string, enum: [all, active, archived], default: all }
         - name: owner
           in: query
           required: false
-          description: identifiant du propriétaire (personnage `<dossier>/<nom>` ou coffre)
+          description: identifier of the owner (character `<folder>/<name>` or stash)
           schema: { type: string }
         - name: ethereal
           in: query
           required: false
-          description: true = seulement les objets éthérés ; false ou absent = tous
+          description: true = only ethereal items; false or absent = all
           schema: { type: boolean }
         - name: minSockets
           in: query
           required: false
-          description: nombre minimal de chatons
+          description: minimum number of sockets
           schema: { type: integer, format: int32 }
         - name: sort
           in: query
           required: false
-          description: par nom, propriétaire, qualité ou niveau requis (décroissant)
+          description: by name, owner, quality or required level (descending)
           schema: { type: string, enum: [name, owner, quality, level], default: name }
         - name: page
           in: query
           required: false
-          description: page, dès 0 (une valeur négative vaut 0)
+          description: page, from 0 (a negative value counts as 0)
           schema: { type: integer, format: int32, default: 0 }
         - name: size
           in: query
           required: false
-          description: lignes par page, bornées à 1–1000 (0 ou moins = 100)
+          description: rows per page, bounded to 1–1000 (0 or less = 100)
           schema: { type: integer, format: int32, default: 100 }
       responses:
         '200':
-          description: Une page de résultats
+          description: A page of results
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ItemPage' }
@@ -491,18 +491,18 @@ components:
       name: page
       in: query
       required: false
-      description: page, dès 0 (une valeur négative vaut 0)
+      description: page, from 0 (a negative value counts as 0)
       schema: { type: integer, format: int32, default: 0 }
     HistorySize:
       name: size
       in: query
       required: false
-      description: lignes par page, bornées à 1–100
+      description: rows per page, bounded to 1–100
       schema: { type: integer, format: int32, default: 20 }
 
   responses:
     BadRequest:
-      description: Requête refusée, par l'application (`ApiError`) ou par Spring (paramètre absent, JSON mal formé)
+      description: Request rejected, by the application (`ApiError`) or by Spring (missing parameter, malformed JSON)
       content:
         application/json:
           schema:
@@ -510,17 +510,17 @@ components:
               - $ref: '#/components/schemas/BadRequestError'
               - $ref: '#/components/schemas/SpringError'
     BadRequestApi:
-      description: Requête refusée par l'application (ou paramètre mal typé, message de Java non traduit)
+      description: Request rejected by the application (or wrongly typed parameter, Java message untranslated)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/BadRequestError' }
     BadRequestSpring:
-      description: Paramètre requis absent (erreur de Spring)
+      description: Required parameter missing (Spring error)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/SpringError' }
     NotFound:
-      description: Personnage, dossier, set, unique ou dossier des sauvegardes introuvable
+      description: Character, folder, set, unique or saves folder not found
       content:
         application/json:
           schema:
@@ -528,7 +528,7 @@ components:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { const: NOT_FOUND } }
     IoError:
-      description: Erreur d'entrée-sortie sur le disque
+      description: Input/output error on the disk
       content:
         application/json:
           schema:
@@ -536,7 +536,7 @@ components:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { const: IO_ERROR } }
     UnknownRoute:
-      description: Route inconnue (404 de Spring), pour tout chemin absent de ce contrat
+      description: Unknown route (Spring's 404), for any path absent from this contract
       content:
         application/json:
           schema:
@@ -544,7 +544,7 @@ components:
               - $ref: '#/components/schemas/SpringError'
               - properties: { status: { const: 404 }, error: { const: Not Found } }
     MethodNotAllowed:
-      description: Méthode non permise (405 de Spring), pour toute méthode absente d'une route de ce contrat
+      description: Method not allowed (Spring's 405), for any method absent from a route of this contract
       content:
         application/json:
           schema:
@@ -553,9 +553,9 @@ components:
               - properties: { status: { const: 405 }, error: { const: Method Not Allowed } }
 
   schemas:
-    # ---------------------------------------------------------------- erreurs
+    # ---------------------------------------------------------------- errors
     ApiError:
-      description: Erreur de l'application, toujours `code` puis `message`
+      description: Application error, always `code` then `message`
       type: object
       additionalProperties: false
       required: [code, message]
@@ -563,15 +563,15 @@ components:
         code: { $ref: '#/components/schemas/ErrorCode' }
         message:
           type: string
-          description: dans la langue de l'interface ; message de Java non traduit pour un paramètre mal typé
+          description: in the interface language; Java message, untranslated, for a wrongly typed parameter
     ErrorCode:
       type: string
       enum:
-        - BAD_REQUEST        # 400 : valeur refusée, paramètre mal typé
+        - BAD_REQUEST        # 400: rejected value, wrongly typed parameter
         - NOT_FOUND          # 404
-        - GAME_RUNNING       # 409 : Diablo II: Resurrected est lancé
-        - SAME_FOLDER        # 409 : personnage déjà dans le dossier cible
-        - FILE_EXISTS        # 409 : fichier déjà présent dans le dossier cible, ou homonyme actif
+        - GAME_RUNNING       # 409: Diablo II: Resurrected is running
+        - SAME_FOLDER        # 409: character already in the target folder
+        - FILE_EXISTS        # 409: file already present in the target folder, or active namesake
         - FOLDER_EXISTS      # 409
         - FOLDER_NOT_EMPTY   # 409
         - IO_ERROR           # 500
@@ -580,29 +580,29 @@ components:
         - $ref: '#/components/schemas/ApiError'
         - properties: { code: { const: BAD_REQUEST } }
     SpringError:
-      description: Erreur traitée par Spring lui-même (sans `message`)
+      description: Error handled by Spring itself (without `message`)
       type: object
       additionalProperties: false
       required: [timestamp, status, error, path]
       properties:
         timestamp: { type: string, format: date-time }
         status: { type: integer, minimum: 400, maximum: 599 }
-        error: { type: string, description: 'libellé HTTP (Bad Request, Not Found…)' }
-        path: { type: string, description: "chemin de la requête, sans la chaîne de requête" }
+        error: { type: string, description: 'HTTP label (Bad Request, Not Found…)' }
+        path: { type: string, description: "path of the request, without the query string" }
 
-    # ---------------------------------------------------------------- valeurs fermées
+    # ---------------------------------------------------------------- closed values
     Language:
       type: string
       enum: [en, fr]
     Category:
-      description: catégorie d'objet (les potions, `poti`, ne sont jamais renvoyées)
+      description: item category (potions, `poti`, are never returned)
       type: string
       enum: [rune, gem, jewl, char, ring, amul, helm, tors, shld, glov, boot, belt, weap, misc]
     Quality:
       type: string
       enum: [unknown, inferior, normal, superior, magic, set, rare, unique, crafted, tempered]
     QualityFacetKey:
-      description: qualité d'une facette ou d'un filtre ; un mot runique compte pour `runeword`
+      description: quality of a facet or a filter; a runeword counts as `runeword`
       type: string
       enum: [unique, set, runeword, rare, crafted, magic, tempered, superior, normal, inferior, unknown]
     Tier:
@@ -613,8 +613,8 @@ components:
       enum: [character, stash]
     ItemLocation:
       description: |
-        personnage : equipped, inventory, belt, cube, stash (coffre personnel), cursor, mercenary, corpse, golem,
-        other (page de rangement inconnue) ; coffre partagé : stash-tab-<n>, stash-runes, stash-gems,
+        character: equipped, inventory, belt, cube, stash (personal stash), cursor, mercenary, corpse, golem,
+        other (unknown storage page); shared stash: stash-tab-<n>, stash-runes, stash-gems,
         stash-materials
       type: string
       anyOf:
@@ -628,25 +628,25 @@ components:
       type: string
       enum: [STARTUP, GAME_START, GAME, GAME_STOP, DAILY, MANUAL]
     DailyTime:
-      description: heure locale HH:mm, ou "" = aucune copie quotidienne
+      description: local time HH:mm, or "" = no daily backup
       type: string
       pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9])?$'
     HexRevision:
-      description: empreinte des fichiers .d2s / .d2i, en hexadécimal
+      description: fingerprint of the .d2s / .d2i files, in hexadecimal
       type: string
       pattern: '^[0-9a-f]{1,16}$'
     FolderName:
-      description: nom de dossier d'archive (80 caractères au plus, sans caractère interdit par Windows)
+      description: name of an archive folder (80 characters at most, no character forbidden by Windows)
       type: string
       minLength: 1
       maxLength: 80
       pattern: '^[^<>:"/\\|?*\x00-\x1F]+$'
     OwnerId:
-      description: '`<dossier>/<nom>` d''un personnage ou `<dossier>/<fichier>.d2i` d''un coffre ; dossier "" = actif'
+      description: '`<folder>/<name>` of a character or `<folder>/<file>.d2i` of a stash; folder "" = active'
       type: string
       pattern: '^[^/]*/.+$'
 
-    # ---------------------------------------------------------------- état et réglages
+    # ---------------------------------------------------------------- status and settings
     Status:
       type: object
       additionalProperties: false
@@ -659,16 +659,16 @@ components:
         language: { $ref: '#/components/schemas/Language' }
         itemLanguage: { $ref: '#/components/schemas/Language' }
         gameRunning: { type: boolean }
-        characterCount: { type: integer, format: int32, minimum: 0, description: "personnages actifs" }
+        characterCount: { type: integer, format: int32, minimum: 0, description: "active characters" }
         archivedCount: { type: integer, format: int32, minimum: 0 }
         itemCount: { type: integer, format: int32, minimum: 0 }
-        scannedAt: { type: integer, format: int64, description: 'fin du dernier scan (ms depuis 1970)' }
+        scannedAt: { type: integer, format: int64, description: 'end of the last scan (ms since 1970)' }
         revision: { $ref: '#/components/schemas/HexRevision' }
         lastScanTrigger: { $ref: '#/components/schemas/ScanTrigger' }
         scanIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
-        nextScanAt: { type: integer, format: int64, minimum: 0, description: 'ms ; 0 = aucun' }
+        nextScanAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
         muleRegex: { type: string }
-        liveScan: { type: boolean, description: "scan en continu actif (jeu lancé)" }
+        liveScan: { type: boolean, description: "continuous scan active (game running)" }
     Settings:
       type: object
       additionalProperties: false
@@ -681,15 +681,15 @@ components:
         muleRegex: { type: string }
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
     SettingsUpdate:
-      description: champ absent ou null = inchangé
+      description: absent or null field = unchanged
       type: object
       additionalProperties: false
       properties:
-        savesDir: { type: [string, 'null'], description: '"" = inchangé' }
+        savesDir: { type: [string, 'null'], description: '"" = unchanged' }
         language: { type: [string, 'null'], enum: [en, fr, null] }
         itemLanguage: { type: [string, 'null'], enum: [en, fr, null] }
         scanIntervalMinutes: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 1440 }
-        muleRegex: { type: [string, 'null'], description: "expression régulière Java, insensible à la casse" }
+        muleRegex: { type: [string, 'null'], description: "Java regular expression, case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
     ScanRun:
       type: object
@@ -707,7 +707,7 @@ components:
         itemLanguage: { $ref: '#/components/schemas/Language' }
         build: { type: string }
         fingerprint: { $ref: '#/components/schemas/HexRevision' }
-        changed: { type: boolean, description: "au moins un fichier écrit ou retiré en base" }
+        changed: { type: boolean, description: "at least one file written or removed in the database" }
         writtenFiles: { type: integer, format: int32, minimum: 0 }
         removedFiles: { type: integer, format: int32, minimum: 0 }
         reparsedFiles: { type: integer, format: int32, minimum: 0 }
@@ -716,8 +716,8 @@ components:
         details:
           type: [string, 'null']
           description: |
-            une ligne par fichier, `STATUT<tab>identifiant[<tab>message]` (NEW, MODIFIED, REWRITTEN, REMOVED,
-            ERROR ; erreurs d'abord ; tronqué, « … ») ; null si aucune ligne
+            one line per file, `STATUS<tab>identifier[<tab>message]` (NEW, MODIFIED, REWRITTEN, REMOVED,
+            ERROR; errors first; truncated, "…"); null if no line
         characterCount: { type: integer, format: int32, minimum: 0 }
         stashCount: { type: integer, format: int32, minimum: 0 }
         itemCount: { type: integer, format: int32, minimum: 0 }
@@ -732,7 +732,7 @@ components:
         page: { type: integer, format: int32, minimum: 0 }
         size: { type: integer, format: int32, minimum: 1, maximum: 100 }
 
-    # ---------------------------------------------------------------- copie des sauvegardes
+    # ---------------------------------------------------------------- backup of the saves
     BackupOverview:
       type: object
       additionalProperties: false
@@ -740,43 +740,43 @@ components:
                  gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo]
       properties:
         enabled: { type: boolean }
-        dir: { type: string, description: 'dossier des copies, "" = aucun' }
+        dir: { type: string, description: 'backup folder, "" = none' }
         onStartup: { type: boolean }
         gameIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
         dailyTime: { $ref: '#/components/schemas/DailyTime' }
-        git: { type: boolean, description: 'commit / push après chaque copie (seulement si enabled)' }
-        gitMessage: { type: string, description: 'modèle du message de commit : {date}, {time}, {trigger}' }
-        gitSshKey: { type: string, description: 'clé privée SSH du push, "" = le ssh de la machine' }
+        git: { type: boolean, description: 'commit / push after each backup (only if enabled)' }
+        gitMessage: { type: string, description: 'commit message template: {date}, {time}, {trigger}' }
+        gitSshKey: { type: string, description: 'SSH private key for the push, "" = the machine''s ssh' }
         running: { type: boolean }
         gameRunning: { type: boolean }
-        nextDailyAt: { type: integer, format: int64, minimum: 0, description: 'ms ; 0 = aucune' }
-        nextGameAt: { type: integer, format: int64, minimum: 0, description: 'ms ; 0 = aucune' }
+        nextDailyAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
+        nextGameAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
         lastRun:
-          description: dernière copie, ou null
+          description: last backup, or null
           oneOf:
             - $ref: '#/components/schemas/BackupRun'
             - type: 'null'
         gitRepo: { $ref: '#/components/schemas/GitRepo' }
     BackupUpdate:
-      description: champ absent ou null = inchangé
+      description: absent or null field = unchanged
       type: object
       additionalProperties: false
       properties:
         enabled: { type: [boolean, 'null'] }
-        dir: { type: [string, 'null'], description: 'chemin absolu hors du dossier des sauvegardes, "" = aucun' }
+        dir: { type: [string, 'null'], description: 'absolute path outside the saves folder, "" = none' }
         onStartup: { type: [boolean, 'null'] }
         gameIntervalMinutes: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 1440 }
         dailyTime:
-          description: heure locale H:mm ou HH:mm (enregistrée en HH:mm), ou "" = aucune
+          description: local time H:mm or HH:mm (stored as HH:mm), or "" = none
           type: [string, 'null']
           pattern: '^(([01]?[0-9]|2[0-3]):[0-5][0-9])?$'
         git: { type: [boolean, 'null'] }
         gitMessage:
-          description: une ligne de 200 caractères au plus ; "" = message par défaut
+          description: one line of 200 characters at most; "" = default message
           type: [string, 'null']
           maxLength: 200
           pattern: '^[^\r\n]*$'
-        gitSshKey: { type: [string, 'null'], description: '"" = le ssh de la machine' }
+        gitSshKey: { type: [string, 'null'], description: '"" = the machine''s ssh' }
     BackupRun:
       type: object
       additionalProperties: false
@@ -788,7 +788,7 @@ components:
         durationMs: { type: integer, format: int64, minimum: 0 }
         triggerType: { $ref: '#/components/schemas/BackupTrigger' }
         sourceDir: { type: string }
-        targetDir: { type: string, description: '<dossier des copies>/AAAAMMJJ' }
+        targetDir: { type: string, description: '<backup folder>/YYYYMMDD' }
         createdFolder: { type: boolean }
         copiedFiles: { type: integer, format: int32, minimum: 0 }
         unchangedFiles: { type: integer, format: int32, minimum: 0 }
@@ -796,14 +796,14 @@ components:
         failedFiles: { type: integer, format: int32, minimum: 0 }
         copiedNames:
           type: [string, 'null']
-          description: chemins relatifs copiés, un par ligne (tronqué, « … ») ; null si aucun
-        error: { type: [string, 'null'], description: 'erreur bloquante, ou premier échec sur un fichier' }
+          description: relative paths copied, one per line (truncated, "…"); null if none
+        error: { type: [string, 'null'], description: 'blocking error, or first failure on a file' }
         gitStatus:
           type: [string, 'null']
           enum: [NOTHING, COMMITTED, PUSHED, ERROR, null]
-          description: null = option git désactivée
-        gitCommit: { type: [string, 'null'], description: "hash court du commit créé" }
-        gitMessage: { type: [string, 'null'], description: 'erreur git, ou « pas de branche distante »' }
+          description: null = git option disabled
+        gitCommit: { type: [string, 'null'], description: "short hash of the commit created" }
+        gitMessage: { type: [string, 'null'], description: 'git error, or "no remote branch"' }
     BackupRunPage:
       type: object
       additionalProperties: false
@@ -814,24 +814,24 @@ components:
         page: { type: integer, format: int32, minimum: 0 }
         size: { type: integer, format: int32, minimum: 1, maximum: 100 }
     GitRepo:
-      description: dépôt git qui contient le dossier des sauvegardes (détection gardée 30 s)
+      description: git repository that contains the saves folder (detection cached for 30 s)
       type: object
       additionalProperties: false
       required: [gitFound, repo, branch, upstream, error]
       properties:
-        gitFound: { type: boolean, description: "faux = commande git introuvable" }
-        repo: { type: [string, 'null'], description: 'racine du dépôt ; null hors d''un dépôt' }
-        branch: { type: [string, 'null'], description: 'null : HEAD détachée ou dépôt vide' }
-        upstream: { type: [string, 'null'], description: 'branche distante suivie ; null = pas de push' }
+        gitFound: { type: boolean, description: "false = git command not found" }
+        repo: { type: [string, 'null'], description: 'repository root; null outside a repository' }
+        branch: { type: [string, 'null'], description: 'null: detached HEAD or empty repository' }
+        upstream: { type: [string, 'null'], description: 'tracked remote branch; null = no push' }
         error: { type: [string, 'null'] }
 
-    # ---------------------------------------------------------------- dossiers
+    # ---------------------------------------------------------------- folders
     FolderInfo:
       type: object
       additionalProperties: false
       required: [name, label, active, characterCount]
       properties:
-        name: { type: string, description: '"" = racine des personnages actifs' }
+        name: { type: string, description: '"" = root of the active characters' }
         label: { type: string }
         active: { type: boolean }
         characterCount: { type: integer, format: int32, minimum: 0 }
@@ -850,9 +850,9 @@ components:
       required: [newName]
       properties:
         newName: { $ref: '#/components/schemas/FolderName' }
-        force: { type: [boolean, 'null'], description: "même si le jeu est lancé" }
+        force: { type: [boolean, 'null'], description: "even if the game is running" }
 
-    # ---------------------------------------------------------------- personnages
+    # ---------------------------------------------------------------- characters
     CharacterInfo:
       type: object
       additionalProperties: false
@@ -862,24 +862,24 @@ components:
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
         name: { type: string }
-        folder: { type: string, description: '"" = actif' }
+        folder: { type: string, description: '"" = active' }
         archived: { type: boolean }
-        classId: { type: integer, format: int32, minimum: -1, maximum: 255, description: '-1 : fichier illisible' }
-        className: { type: string, description: '"?" : fichier illisible' }
-        level: { type: integer, format: int32, minimum: 0, maximum: 99, description: '0 : fichier illisible' }
+        classId: { type: integer, format: int32, minimum: -1, maximum: 255, description: '-1: unreadable file' }
+        className: { type: string, description: '"?": unreadable file' }
+        level: { type: integer, format: int32, minimum: 0, maximum: 99, description: '0: unreadable file' }
         hardcore: { type: boolean }
         dead: { type: boolean }
         ladder: { type: boolean }
         expansion: { type: boolean }
         gameVersion: { type: integer, format: int32, minimum: 0 }
-        gameVersionLabel: { type: string, description: '"" si la version est inconnue' }
+        gameVersionLabel: { type: string, description: '"" if the version is unknown' }
         saveVersion: { type: integer, format: int32, minimum: 0 }
-        lastModified: { type: integer, format: int64, description: "date du fichier (ms)" }
+        lastModified: { type: integer, format: int64, description: "date of the file (ms)" }
         gold: { type: integer, format: int64, minimum: 0 }
         stashGold: { type: integer, format: int64, minimum: 0 }
         itemCount: { type: integer, format: int32, minimum: 0 }
-        files: { type: array, items: { type: string }, description: "fichiers du personnage (.d2s, .key, .ma0…)" }
-        error: { type: [string, 'null'], description: "erreur de lecture" }
+        files: { type: array, items: { type: string }, description: "files of the character (.d2s, .key, .ma0…)" }
+        error: { type: [string, 'null'], description: "read error" }
         hasMercenary: { type: boolean }
     CharacterDetail:
       type: object
@@ -890,7 +890,7 @@ components:
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
         hiddenCells: { type: array, items: { $ref: '#/components/schemas/OccupiedCells' } }
     OccupiedCells:
-      description: rectangle de cases pris par un objet jamais listé (potion)
+      description: rectangle of cells taken by an item that is never listed (potion)
       type: object
       additionalProperties: false
       required: [location, x, y, width, height]
@@ -905,7 +905,7 @@ components:
       additionalProperties: false
       required: [folder, name]
       properties:
-        folder: { type: string, description: '"" = actif' }
+        folder: { type: string, description: '"" = active' }
         name: { type: string, minLength: 1 }
     MoveRequest:
       type: object
@@ -913,9 +913,9 @@ components:
       required: [characters, target]
       properties:
         characters: { type: array, minItems: 1, items: { $ref: '#/components/schemas/CharacterRef' } }
-        target: { type: string, description: 'dossier cible, "" = personnages actifs' }
-        createTarget: { type: [boolean, 'null'], description: "crée le dossier cible s'il n'existe pas" }
-        force: { type: [boolean, 'null'], description: "même si le jeu est lancé" }
+        target: { type: string, description: 'target folder, "" = active characters' }
+        createTarget: { type: [boolean, 'null'], description: "creates the target folder if it does not exist" }
+        force: { type: [boolean, 'null'], description: "even if the game is running" }
     MoveResponse:
       type: object
       additionalProperties: false
@@ -928,11 +928,11 @@ components:
       required: [name, from, to, files]
       properties:
         name: { type: string }
-        from: { type: string, description: 'dossier d''origine, "" = actifs' }
-        to: { type: string, description: 'dossier cible, "" = actifs' }
-        files: { type: array, items: { type: string }, description: "fichiers déplacés" }
+        from: { type: string, description: 'source folder, "" = active' }
+        to: { type: string, description: 'target folder, "" = active' }
+        files: { type: array, items: { type: string }, description: "files moved" }
 
-    # ---------------------------------------------------------------- coffres partagés
+    # ---------------------------------------------------------------- shared stashes
     StashInfo:
       type: object
       additionalProperties: false
@@ -945,7 +945,7 @@ components:
         archived: { type: boolean }
         file: { type: string }
         lastModified: { type: integer, format: int64 }
-        tabCount: { type: integer, format: int32, minimum: 0, description: 'onglets affichés (normaux + Runes / Gemmes / Matériaux)' }
+        tabCount: { type: integer, format: int32, minimum: 0, description: 'tabs displayed (normal + Runes / Gems / Materials)' }
         itemCount: { type: integer, format: int32, minimum: 0 }
         error: { type: [string, 'null'] }
         normalTabs: { type: integer, format: int32, minimum: 0 }
@@ -958,9 +958,9 @@ components:
         sets: { type: integer, format: int32, minimum: 0 }
         runewords: { type: integer, format: int32, minimum: 0 }
 
-    # ---------------------------------------------------------------- objets
+    # ---------------------------------------------------------------- items
     DescribedItem:
-      description: objet décrit dans la langue des objets
+      description: item described in the item language
       type: object
       additionalProperties: false
       required: [name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, runeword, ethereal,
@@ -969,11 +969,11 @@ components:
       properties:
         name: { type: string }
         baseName: { type: string }
-        code: { type: string, pattern: '^[a-z0-9]+$', description: "code de la base (ex. cm3, r11)" }
+        code: { type: string, pattern: '^[a-z0-9]+$', description: "code of the base (e.g. cm3, r11)" }
         category: { $ref: '#/components/schemas/Category' }
         categoryLabel: { type: string }
         quality: { $ref: '#/components/schemas/Quality' }
-        qualityLabel: { type: string, description: '« Runeword » / « Mot runique » pour un mot runique' }
+        qualityLabel: { type: string, description: '"Runeword" / "Mot runique" for a runeword' }
         tier: { $ref: '#/components/schemas/Tier' }
         runeword: { type: boolean }
         ethereal: { type: boolean }
@@ -985,43 +985,43 @@ components:
         maxDurability: { type: [integer, 'null'], format: int32, minimum: 0 }
         quantity: { type: [integer, 'null'], format: int32, minimum: 0 }
         sockets: { type: integer, format: int32, minimum: 0 }
-        properties: { type: array, items: { type: string }, description: "lignes telles qu'affichées en jeu" }
+        properties: { type: array, items: { type: string }, description: "lines as displayed in the game" }
         setBonuses: { type: array, items: { type: string } }
         socketed:
           type: array
           items: { $ref: '#/components/schemas/DescribedItem' }
-          description: objets enchâssés, dans l'ordre des chatons
-        setKey: { type: [string, 'null'], description: "set de l'objet (sets.txt), null hors objets de set" }
+          description: socketed items, in socket order
+        setKey: { type: [string, 'null'], description: "set of the item (sets.txt), null outside set items" }
         setItemId: { type: [integer, 'null'], format: int32, minimum: 0 }
         uniqueId: { type: [integer, 'null'], format: int32, minimum: 0 }
         invWidth: { type: integer, format: int32, minimum: 1 }
         invHeight: { type: integer, format: int32, minimum: 1 }
-        graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "variante d'image" }
+        graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "image variant" }
     ItemRecord:
       type: object
       additionalProperties: false
       required: [id, item, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel,
                  x, y]
       properties:
-        id: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '<ownerId>#<n>, stable pour un même scan' }
+        id: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '<ownerId>#<n>, stable within a single scan' }
         item: { $ref: '#/components/schemas/DescribedItem' }
         ownerType: { $ref: '#/components/schemas/OwnerType' }
         ownerId: { $ref: '#/components/schemas/OwnerId' }
         ownerName: { type: string }
-        ownerClass: { type: [string, 'null'], description: "null pour un coffre partagé" }
-        folder: { type: string, description: '"" = actif' }
+        ownerClass: { type: [string, 'null'], description: "null for a shared stash" }
+        folder: { type: string, description: '"" = active' }
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string }
-        x: { type: integer, format: int32, minimum: 0, description: 'colonne ; objet équipé : numéro d''emplacement (1–12)' }
-        y: { type: integer, format: int32, minimum: 0, description: 'ligne ; objet équipé : 0' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
     ItemPage:
       type: object
       additionalProperties: false
       required: [total, entryTotal, page, size, entries, categories, qualities, owners, codes]
       properties:
-        total: { type: integer, format: int32, minimum: 0, description: "objets trouvés" }
-        entryTotal: { type: integer, format: int32, minimum: 0, description: "lignes (exemplaires regroupés)" }
+        total: { type: integer, format: int32, minimum: 0, description: "items found" }
+        entryTotal: { type: integer, format: int32, minimum: 0, description: "rows (copies grouped)" }
         page: { type: integer, format: int32, minimum: 0 }
         size: { type: integer, format: int32, minimum: 1, maximum: 1000 }
         entries: { type: array, items: { $ref: '#/components/schemas/ItemGroup' } }
@@ -1031,7 +1031,7 @@ components:
         codes:
           type: array
           items: { $ref: '#/components/schemas/Facet' }
-          description: types de base de la catégorie choisie (key = codes joints par « , ») ; vide sans catégorie
+          description: base types of the chosen category (key = codes joined by ","); empty without a category
     ItemGroup:
       type: object
       additionalProperties: false
@@ -1079,7 +1079,7 @@ components:
         baseName: { type: string }
         owners: { type: array, minItems: 1, items: { $ref: '#/components/schemas/SetOwner' } }
     SetOwner:
-      description: exemplaire possédé d'un objet de set ou d'un unique
+      description: owned copy of a set item or of a unique
       type: object
       additionalProperties: false
       required: [itemId, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel]

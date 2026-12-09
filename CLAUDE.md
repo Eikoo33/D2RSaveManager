@@ -1,17 +1,17 @@
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. Detailed documentation for humans is in [README.md](README.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `fonctionnel/`, `technique/`, `developpement/`, `installation/`, `migration/` or `versions/`, and indexed by [llm.md](llm.md). Keeping them up to date is a mandatory rule (see below).
+Instructions for Claude Code in this repository. Detailed documentation for humans is in [README.md](README.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/`, `migration/` or `versions/`, and indexed by [llm.md](llm.md). Keeping them up to date is a mandatory rule (see below).
 
 ## Project
 
 D2R Save Manager is a local save manager for Diablo II: Resurrected.
 - **Backend**: Java 27 and Spring Boot 4.1 (Jackson 3, JPA, H2). It reads `.d2s` and `.d2i` files in binary, describes items as the game does, indexes them in memory, archives characters and exposes a REST API on `127.0.0.1:8080`.
 - **Front end**: Vue 3.5, TypeScript and Vite 8, on port 5173. The `/api` proxy forwards to the backend.
-- **Migration** (branch `migration-langage`, [plan](doc/migration/plan-migration.md)): Rust backend in progress in `rust/` (Cargo workspace, hexagonal architecture; `d2r-save` is the save-format library, writing designed but not implemented). Java remains the reference until the switch-over. The Java of `main` is also kept on the `legacy` branch.
+- **Migration** (branch `migration-langage`, [plan](doc/migration/migration-plan.md)): Rust backend in progress in `rust/` (Cargo workspace, hexagonal architecture; `d2r-save` is the save-format library, writing designed but not implemented). Java remains the reference until the switch-over. The Java of `main` is also kept on the `legacy` branch.
 - **Clones**: migration work happens in the Windows clone `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` from WSL), where Rust is built with `cargo.exe`. The WSL clone `~/workspace/D2RSaveManager` is on `legacy`: never copy anything into it.
 - **Languages**:
   - **code is written in English**: identifiers, file and test names, comments and rustdoc (user decision, 2026-12-08). The Rust in `rust/` is entirely in English, and any new code project follows this rule. Outside `backend/` and `frontend/`, every comment that is **added or modified** (`.github/` workflows, scripts, installers, configuration files) is written in English, even in a file still in French. The Java (`backend/`) and the front end (`frontend/`), due to be replaced or taken over by the migration, stay in French for consistency;
-  - **`README.md` and `CLAUDE.md` are in English** (user decision, 2026-12-09). The rest of the documentation (`doc/`, `llm.md`) will be translated into English later; until then it stays in French, and a passage you edit there stays in French;
+  - **the documentation is in English** (user decision, 2026-12-09): `README.md`, `CLAUDE.md`, `llm.md`, `doc/` (folder and file names included: `functional/`, `technical/`, `development/`…, `openapi.yaml` included) and `golden/README.md`. French text quoted as data stays as is (fr UI strings, French messages produced by the application, the default git message, game texts);
   - remain in **French**: the user interface (i18n en / fr), commit messages, data folders (`donnees/`) and the `DETTE` keyword of the ledgers (until the switch-over: see step 8 of the migration plan). Messages printed by `xtask` are in English (`GATES OK`). **Answer the user in French.**
 
 ## Commands
@@ -20,7 +20,7 @@ D2R Save Manager is a local save manager for Diablo II: Resurrected.
 ./start.sh                                   # backend + front end (builds if needed), http://localhost:5173
 cd backend && mvn -q -B package -DskipTests  # jar: backend/target/d2r-save-manager.jar (or ./mvnw)
 cd backend && mvn -q -B test                 # unit tests (results: target/surefire-reports/)
-cd backend && mvn -B clean verify            # + JaCoCo, PIT and quality/ gates: the authoritative check (doc/developpement/testing.md)
+cd backend && mvn -B clean verify            # + JaCoCo, PIT and quality/ gates: the authoritative check (doc/development/testing.md)
 cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
 installer/windows/build.sh                   # Windows setup: installer/dist/D2RSaveManager-setup-<version>.exe (Inno Setup 6 required)
@@ -28,13 +28,13 @@ cd rust && cargo.exe test --workspace        # Rust (PATH with /mnt/c/Users/Alex
 cd rust && cargo.exe xtask verify            # Rust: fmt, clippy, tests, coverage, mutations, cargo deny: the authoritative check
 ```
 
-GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on every push to `main` or `migration-langage` / PR, and, on `windows-latest`, `cargo xtask verify --without-mutants` plus mutations in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`) and `release.yml` (on a tag push: the tag must match the pom version, `0.15` ↔ `0.15.0`; builds the Windows setup and publishes the release; Linux delivery was removed on the `migration-langage` branch). Pushing a tag therefore publishes a release: bump every `pom`/`package.json` first. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/developpement/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
+GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on every push to `main` or `migration-langage` / PR, and, on `windows-latest`, `cargo xtask verify --without-mutants` plus mutations in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`) and `release.yml` (on a tag push: the tag must match the pom version, `0.15` ↔ `0.15.0`; builds the Windows setup and publishes the release; Linux delivery was removed on the `migration-langage` branch). Pushing a tag therefore publishes a release: bump every `pom`/`package.json` first. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/development/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
 
 `start.sh` prefers tools installed in `~/.local/opt` (`jdk-<java.version of the pom>.*`, apache-maven-*, node-v*). JDK 21 is still there, but the project builds with Java 27 (`jdk-27.0.1.1+4`). If `npm` or `java` cannot be found in the shell, add these folders to the PATH.
 
 ## Mandatory rules
 
-- **Strict TDD and delegation** (details: [doc/developpement/testing.md](doc/developpement/testing.md)):
+- **Strict TDD and delegation** (details: [doc/development/testing.md](doc/development/testing.md)):
   - all development follows red → green → refactor, in small increments. The floor is 100% line and branch coverage, and the gates of `mvn verify` / `npm run test:coverage` / `cargo xtask verify` must pass. Code that no test brings into existence has no reason to exist;
   - the main session is the **orchestrator**: it does not write feature code. It splits work into increments and delegates the code to `backend-developer` / `frontend-developer` / `rust-developer` (Opus, `.claude/agents/`), one increment at a time. Red, green and post-refactor checks are entrusted to `backend-test-runner` / `frontend-test-runner` / `rust-test-runner` (Haiku 5.5, `claude-haiku-5-5`, read-only): only their report allows moving on to the next increment. Every test run goes through them, including the full check before a release;
   - ask the user a question as soon as a decision is covered neither by `doc/` nor by the request;
@@ -58,10 +58,10 @@ GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on ev
     - `configuration.md` for a variable or a setting;
     - `architecture.md` for a class, a file or the scan cycle;
     - `development.md` for building or testing;
-    - `testing.md` for every task that creates, modifies or deletes tests, once the task is finished and validated by the runner (never an "in progress" state): "État courant" table (tests, files / classes removed from the ledgers, simplifications), resolution order, testing conventions;
-    - `specification-fonctionnelle.md` for user-visible behaviour that is added, modified or removed (`EF-` / `RG-` / `ENF-` requirement to create or fix, without renumbering the others). Other documents cite these identifiers in parentheses (`RG-ARC-02`) next to the passage that details them: keep these references correct;
-    - `migration/plan-migration.md`: steps and decisions of the migration (branch `migration-langage`);
-    - `migration/correspondance-exigences-tests.md`: the row of a requirement that is added, modified or removed, and the tests that verify it;
+    - `testing.md` for every task that creates, modifies or deletes tests, once the task is finished and validated by the runner (never an "in progress" state): "Current state" table (tests, files / classes removed from the ledgers, simplifications), resolution order, testing conventions;
+    - `functional-specification.md` for user-visible behaviour that is added, modified or removed (`EF-` / `RG-` / `ENF-` requirement to create or fix, without renumbering the others). Other documents cite these identifiers in parentheses (`RG-ARC-02`) next to the passage that details them: keep these references correct;
+    - `migration/migration-plan.md`: steps and decisions of the migration (branch `migration-langage`);
+    - `migration/requirements-tests-mapping.md`: the row of a requirement that is added, modified or removed, and the tests that verify it;
     - `roadmap.md`: tick a delivered item, add those the user keeps;
   - `llm.md` when a file of `doc/` is added, renamed or changes topic;
   - `CLAUDE.md` when a convention, a pitfall or a command changes.
@@ -71,10 +71,10 @@ GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on ev
 - **Release** (request "release X.Y"), in this order:
   1. check and update `README.md`, `doc/`, `llm.md` and `CLAUDE.md`:
      - README title at the new version;
-     - version history entry, summarizing every commit since the previous tag: added at the top of `doc/versions/historique-versions.md` (full history) and of the README, which only keeps the last three versions;
-     - delivered items of `doc/fonctionnel/roadmap.md` ticked, then removed;
+     - version history entry, summarizing every commit since the previous tag: added at the top of `doc/versions/version-history.md` (full history) and of the README, which only keeps the last three versions;
+     - delivered items of `doc/functional/roadmap.md` ticked, then removed;
   2. only finished tasks (final green confirmed by the runner) go into the release. Work in progress stays out and is reported to the user;
-  3. version bumped everywhere: `pom.xml`, `frontend/package.json` and `package-lock.json`, `info.version` of `doc/technique/openapi.yaml`, and any other version of the application (installers);
+  3. version bumped everywhere: `pom.xml`, `frontend/package.json` and `package-lock.json`, `info.version` of `doc/technical/openapi.yaml`, and any other version of the application (installers);
   4. full check entrusted to the runners (`mvn -B clean verify`, then `npm run test:coverage`, `vue-tsc` and `npm run build`). Their green report is mandatory: never run these tests yourself;
   5. commit `release: D2R Save Manager vX.Y`, tag `X.Y`, push of `main` and of the tag. Pushing a tag publishes the release: only do it on an explicit request;
   6. follow the `release.yml` workflow with `gh`, then report with the release link and the documents modified.
@@ -86,7 +86,7 @@ GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on ev
 - `backend/.../describe/ItemDescriber`: a parsed item becomes a `DescribedItem` (name, properties, set, unique, inventory size…) in the current language.
 - `backend/.../library/SaveLibrary`: scan (per-file cache), immutable `Snapshot`, search index, grouping of copies, set and unique info. `Models.java` holds all the API DTOs.
 - `backend/.../persistence/ScanStore`: copies each scan into the database.
-- `backend/.../web/ApiController`: `/api/*` routes. Application errors are returned as `{ code, message }` (those Spring handles itself keep its own format, see `doc/technique/api.md`).
+- `backend/.../web/ApiController`: `/api/*` routes. Application errors are returned as `{ code, message }` (those Spring handles itself keep its own format, see `doc/technical/api.md`).
 - `frontend/src/`:
   - `api.ts`: types and REST client;
   - `store.ts`: status, revision, `openOwner` navigation, `isMule`;
@@ -131,7 +131,7 @@ GitHub Actions: `.github/workflows/ci.yml` (verify + test:coverage + build on ev
   - in the `.iss`, a `{ … }` comment ends at the first closing brace; use `//`;
   - do not run the setup on the user's machine without their consent: it creates a real service, on port 8080 by default;
   - from WSL, `curl` cannot reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.
-- **Rust from WSL** (`cargo.exe`, see `doc/developpement/development.md`):
+- **Rust from WSL** (`cargo.exe`, see `doc/development/development.md`):
   - a WSL variable only reaches the Windows process through `WSLENV`; a path passed as an argument goes through `wslpath -w`;
   - a Windows tool installed after WSL started (Git for Windows, which `cargo deny` needs) is not in the forwarded PATH until WSL restarts: pass `env PATH="<only /mnt/c/… folders, Git included>" WSLENV="PATH/l:$WSLENV" cargo.exe …`;
   - if `cargo deny` still cannot find `git` with this PATH, run `cargo.exe xtask verify` through `cmd.exe /c` with a Windows-only `set PATH=` (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`);

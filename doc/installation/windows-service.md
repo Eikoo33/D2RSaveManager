@@ -1,77 +1,77 @@
-# Setup Windows et service
+# Windows setup and service
 
 [← Index](../../llm.md)
 
-Le setup `D2RSaveManager-setup-<version>.exe` installe l'application sur Windows et la fait tourner comme service, sans Java ni Node à installer. Il est construit sous WSL par `installer/windows/build.sh` (ou sous Git Bash sur Windows, comme le fait la release GitHub : voir [development.md](../developpement/development.md#ci-et-release-github-actions)), à partir du script Inno Setup `installer/windows/D2RSaveManager.iss`.
+The `D2RSaveManager-setup-<version>.exe` setup installs the application on Windows and runs it as a service, with no Java or Node to install. It is built under WSL by `installer/windows/build.sh` (or under Git Bash on Windows, as the GitHub release does: see [development.md](../development/development.md#ci-and-release-github-actions)), from the Inno Setup script `installer/windows/D2RSaveManager.iss`.
 
-## Ce qui est installé
+## What is installed
 
-| Emplacement | Contenu |
+| Location | Content |
 |---|---|
-| `{app}` (défaut `C:\Program Files\D2R Save Manager`) | `runtime\` (Java 27 réduit par jlink), `app\d2r-save-manager.jar`, `web\` (front compilé), `git\` (MinGit, voir plus bas), `D2RSaveManagerService.exe` (WinSW 2.12) et sa configuration `D2RSaveManagerService.xml` (dont `D2R_GIT={app}\git\cmd\git.exe`) |
-| `C:\ProgramData\D2RSaveManager` | `settings.json`, `parse-cache.bin`, `db\` (base H2 par défaut), `logs\` (journaux du service, 10 Mo × 5) |
-| menu Démarrer | raccourci `D2R Save Manager.url` vers `http://127.0.0.1:<port>/`, et « Désinstaller D2R Save Manager » (`{uninstallexe}`) |
+| `{app}` (default `C:\Program Files\D2R Save Manager`) | `runtime\` (Java 27 reduced by jlink), `app\d2r-save-manager.jar`, `web\` (compiled front end), `git\` (MinGit, see below), `D2RSaveManagerService.exe` (WinSW 2.12) and its configuration `D2RSaveManagerService.xml` (including `D2R_GIT={app}\git\cmd\git.exe`) |
+| `C:\ProgramData\D2RSaveManager` | `settings.json`, `parse-cache.bin`, `db\` (default H2 database), `logs\` (service logs, 10 MB × 5) |
+| Start menu | shortcut `D2R Save Manager.url` to `http://127.0.0.1:<port>/`, and "Désinstaller D2R Save Manager" (`{uninstallexe}`) |
 
-Le service `D2RSaveManager` tourne sous le compte système (LocalSystem), en démarrage automatique différé, et redémarre après un plantage. Le backend sert lui-même le front compilé (`SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:{app}/web/`). Il n'y a donc qu'un port, et il n'écoute que sur `127.0.0.1`.
+The `D2RSaveManager` service runs under the system account (LocalSystem), with delayed automatic start, and restarts after a crash. The backend itself serves the compiled front end (`SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:{app}/web/`). There is therefore only one port, and it only listens on `127.0.0.1`.
 
-## Pages de paramètres
+## Settings pages
 
-| Page | Paramètres | Destination |
+| Page | Settings | Destination |
 |---|---|---|
-| Dossier d'installation | `{app}` | page standard d'Inno Setup |
-| Application | dossier des sauvegardes (défaut `%USERPROFILE%\Saved Games\Diablo II Resurrected`), port (8080) | `settings.json` (`savesDir`), variable `PORT` |
-| Langues | interface, objets (en / fr) | `settings.json` |
-| Scans et mules | intervalle (0–1440 min), scan en continu (0–3600 s), motif des mules | `settings.json` (`liveScanSeconds` compris), variable `D2R_LIVE_SCAN_SECONDS` |
-| Base de données | H2 embarquée (chemin du fichier, console H2) ou PostgreSQL, MySQL / MariaDB, SQL Server (serveur, port, base, utilisateur, mot de passe) | variables `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`, `D2R_H2_CONSOLE` |
+| Installation folder | `{app}` | standard Inno Setup page |
+| Application | saves folder (default `%USERPROFILE%\Saved Games\Diablo II Resurrected`), port (8080) | `settings.json` (`savesDir`), `PORT` variable |
+| Languages | interface, items (en / fr) | `settings.json` |
+| Scans and mules | interval (0–1440 min), live scan (0–3600 s), mule pattern | `settings.json` (`liveScanSeconds` included), `D2R_LIVE_SCAN_SECONDS` variable |
+| Database | embedded H2 (file path, H2 console) or PostgreSQL, MySQL / MariaDB, SQL Server (server, port, database, user, password) | `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`, `D2R_H2_CONSOLE` variables |
 
-URL JDBC construites : `jdbc:h2:file:<chemin>`, `jdbc:postgresql://hôte:port/base`, `jdbc:mariadb://hôte:port/base` (MySQL aussi), `jdbc:sqlserver://hôte:port;databaseName=base;encrypt=true;trustServerCertificate=true`. Les trois pilotes sont inclus dans le jar. Les autres bases que H2 n'ont pas été testées.
+JDBC URLs built: `jdbc:h2:file:<path>`, `jdbc:postgresql://host:port/database`, `jdbc:mariadb://host:port/database` (MySQL too), `jdbc:sqlserver://host:port;databaseName=database;encrypt=true;trustServerCertificate=true`. The three drivers are included in the jar. Databases other than H2 have not been tested.
 
-Règles :
-- **Compte système.** Le dossier des sauvegardes ne peut pas être détecté : le profil du service n'est pas celui du joueur. Le setup l'écrit donc dans `settings.json`.
-- **Réécriture de `settings.json`.** Le setup réécrit à chaque installation les clés qu'il pose (`savesDir`, `language`, `itemLanguage`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex`) : une valeur modifiée dans l'interface est remplacée par celle du setup. Les autres clés du fichier existant, comme les réglages de copie des sauvegardes (`backup…`), sont reprises telles quelles (`WriteSettings`, `IsSetupKey`). La relecture se fait ligne à ligne : elle compte sur le format écrit par l'application, une clé par ligne et en ASCII (accents échappés), car `LoadStringsFromFile` lit un fichier sans BOM en ANSI.
-- **Copie des sauvegardes.** Le setup ne la configure pas : elle se règle dans l'onglet « Sauvegardes ». Le service tourne sous le compte système, qui ne voit pas les lecteurs réseau montés par l'utilisateur : choisissez un dossier local (ou un chemin UNC accessible au compte machine). L'option git de cet onglet utilise le MinGit installé avec l'application, sous le compte système : voir [Commit / push des sauvegardes](#commit--push-des-sauvegardes-git) (identité de secours, `safe.directory`, clé SSH à renseigner pour le push). Une erreur s'affiche dans l'historique.
-- **Valeurs préremplies.** Elles viennent de l'installation précédente (`SetPreviousData`, dans la clé de désinstallation du registre), sauf le mot de passe de la base, jamais mémorisé.
-- **Mot de passe de la base.** Il est en clair dans `D2RSaveManagerService.xml`. Les droits de ce fichier sont réduits au système et aux administrateurs (`icacls`).
-- **Mise à jour.** L'installeur arrête le service avant de remplacer les fichiers. Ensuite, il crée le service (`install`) ou met sa configuration à jour (`refresh`), le démarre, puis attend jusqu'à 2 minutes que `/api/status` réponde.
-- **Désinstallation.** Elle se lance par le raccourci du menu Démarrer ou par « Applications installées » de Windows. Le service est arrêté puis supprimé, ainsi que les fichiers de `{app}` et les raccourcis. Le setup demande s'il faut aussi supprimer `C:\ProgramData\D2RSaveManager` (non par défaut).
+Rules:
+- **System account.** The saves folder cannot be detected: the service's profile is not the player's. The setup therefore writes it to `settings.json`.
+- **Rewriting `settings.json`.** On each installation, the setup rewrites the keys it sets (`savesDir`, `language`, `itemLanguage`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex`): a value changed in the interface is replaced by the setup's. The other keys of the existing file, such as the backup settings (`backup…`), are kept as they are (`WriteSettings`, `IsSetupKey`). The re-reading is done line by line: it relies on the format written by the application, one key per line and in ASCII (accents escaped), because `LoadStringsFromFile` reads a file without a BOM as ANSI.
+- **Backup of the saves.** The setup does not configure it: it is set in the "Backups" tab. The service runs under the system account, which does not see the network drives mounted by the user: choose a local folder (or a UNC path accessible to the machine account). The git option of that tab uses the MinGit installed with the application, under the system account: see [Commit / push of the saves](#commit--push-of-the-saves-git) (fallback identity, `safe.directory`, SSH key to fill in for the push). An error is shown in the history.
+- **Pre-filled values.** They come from the previous installation (`SetPreviousData`, in the registry uninstall key), except the database password, which is never remembered.
+- **Database password.** It is in clear text in `D2RSaveManagerService.xml`. The rights on this file are restricted to the system and the administrators (`icacls`).
+- **Update.** The installer stops the service before replacing the files. Then it creates the service (`install`) or updates its configuration (`refresh`), starts it, then waits up to 2 minutes for `/api/status` to respond.
+- **Uninstallation.** It is launched from the Start menu shortcut or from Windows' "Installed apps". The service is stopped then deleted, as are the files of `{app}` and the shortcuts. The setup asks whether `C:\ProgramData\D2RSaveManager` should also be deleted (not by default).
 
-## Commit / push des sauvegardes (git)
+## Commit / push of the saves (git)
 
-Le service tourne sous le compte système (LocalSystem). Pour que le commit / push du dossier des sauvegardes fonctionne sans rien installer :
-- le setup embarque **MinGit** dans `{app}\git` et la variable `D2R_GIT` du service pointe sur son `git.exe` (un git du `PATH` n'est plus nécessaire) ;
-- l'application passe `-c safe.directory=*` à git (le dossier des sauvegardes appartient à l'utilisateur, pas au compte système : git le refuserait, « dubious ownership ») et `-c core.autocrlf=false` (la configuration système de MinGit active `autocrlf`) ;
-- le compte système n'a pas d'identité git : sans `user.email` configuré dans le dépôt, le commit est signé « D2R Save Manager » ;
-- le compte système n'a pas les clés SSH de l'utilisateur : pour pousser vers un dépôt SSH (`git@github.com:…`), renseignez la **clé SSH** dans l'onglet Sauvegardes (chemin d'une clé privée **sans phrase de passe**, par exemple `C:\Users\<vous>\.ssh\id_ed25519`). Le `ssh.exe` de MinGit l'utilise ; l'empreinte du serveur est acceptée à la première connexion et gardée dans `known_hosts` du dossier de données.
+The service runs under the system account (LocalSystem). For the commit / push of the saves folder to work without installing anything:
+- the setup embeds **MinGit** in `{app}\git` and the service's `D2R_GIT` variable points to its `git.exe` (a git from the `PATH` is no longer needed);
+- the application passes `-c safe.directory=*` to git (the saves folder belongs to the user, not to the system account: git would refuse it, "dubious ownership") and `-c core.autocrlf=false` (MinGit's system configuration enables `autocrlf`);
+- the system account has no git identity: without a `user.email` configured in the repository, the commit is signed "D2R Save Manager";
+- the system account does not have the user's SSH keys: to push to an SSH repository (`git@github.com:…`), fill in the **SSH key** in the Backups tab (path of a private key **without a passphrase**, for example `C:\Users\<you>\.ssh\id_ed25519`). MinGit's `ssh.exe` uses it; the server fingerprint is accepted on the first connection and kept in `known_hosts` of the data folder.
 
-## Installation silencieuse
+## Silent installation
 
 ```
 D2RSaveManager-setup-0.17.0.exe /VERYSILENT /SUPPRESSMSGBOXES /SAVESDIR="D:\Saves" /PORT=8090
 ```
 
-Paramètres, tous facultatifs : `/SAVESDIR=`, `/PORT=`, `/LANGUAGE=en|fr`, `/ITEMLANGUAGE=en|fr`, `/SCANINTERVAL=`, `/LIVESCAN=`, `/MULEREGEX=`, `/DBTYPE=h2|postgresql|mariadb|sqlserver`, `/H2PATH=`, `/DBHOST=`, `/DBPORT=`, `/DBNAME=`, `/DBUSER=`, `/DBPASSWORD=`, `/H2CONSOLE=0|1`. Ils sont lus à la main (`CmdParam`), car la constante `{param:…}` d'Inno ne tolère pas `|` ni `}` dans la valeur. Les paramètres standard d'Inno Setup s'appliquent aussi (`/DIR=`, `/LOG=`…).
+Parameters, all optional: `/SAVESDIR=`, `/PORT=`, `/LANGUAGE=en|fr`, `/ITEMLANGUAGE=en|fr`, `/SCANINTERVAL=`, `/LIVESCAN=`, `/MULEREGEX=`, `/DBTYPE=h2|postgresql|mariadb|sqlserver`, `/H2PATH=`, `/DBHOST=`, `/DBPORT=`, `/DBNAME=`, `/DBUSER=`, `/DBPASSWORD=`, `/H2CONSOLE=0|1`. They are read by hand (`CmdParam`), because Inno's `{param:…}` constant does not tolerate `|` or `}` in the value. The standard Inno Setup parameters also apply (`/DIR=`, `/LOG=`…).
 
-## Construire le setup
+## Building the setup
 
 ```bash
 installer/windows/build.sh                 # installer/dist/D2RSaveManager-setup-<version>.exe
-SKIP_BUILD=1 installer/windows/build.sh    # sans recompiler le jar ni le front
+SKIP_BUILD=1 installer/windows/build.sh    # without recompiling the jar or the front end
 ```
 
-Prérequis :
-- **Inno Setup 6.** `ISCC.exe` est cherché dans `C:\Users\*\AppData\Local\Programs\Inno Setup 6`, puis dans `Program Files`, ou donné par la variable `ISCC`.
-- **Outils locaux.** Le JDK de la version du pom (`java.version`, `jdk-27.*`), Maven et Node de `~/.local/opt`, comme pour `start.sh`.
+Prerequisites:
+- **Inno Setup 6.** `ISCC.exe` is searched for in `C:\Users\*\AppData\Local\Programs\Inno Setup 6`, then in `Program Files`, or given by the `ISCC` variable.
+- **Local tools.** The JDK of the pom's version (`java.version`, `jdk-27.*`), Maven and Node from `~/.local/opt`, as for `start.sh`.
 
-Étapes :
-1. **Compilation.** `mvn package` et `npm run build`.
-2. **Java Windows.** Depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de `jmods`, et le jlink Linux ne peut plus produire un runtime Windows. Le script télécharge donc une fois le JDK Windows Temurin complet, **de la même version exacte** que le JDK local, dans `installer/.cache/jdk-win-<version>/`. Il lance ensuite son `jlink.exe` par WSL : celui-ci part de l'image d'exécution de son propre JDK (pas de `--module-path`), avec des chemins Windows (`wslpath -w`). Les `.exe` extraits sont rendus exécutables (`chmod +x`), sinon WSL refuse de les lancer. La liste des modules est dans la variable `MODULES` du script. Sous Git Bash (Windows natif, CI), le JDK local est déjà un JDK Windows : son `jlink.exe` sert directement, les chemins passent par `cygpath -w`, et `MSYS_NO_PATHCONV=1`, posé sur le seul appel d'ISCC, empêche Git Bash de convertir ses options `/Q`, `/D…` en chemins (exporté pour tout le script, il casse le lanceur de Maven : « Could not find or load main class …Launcher »).
-3. **WinSW.** `WinSW-x64.exe` v2.12.0 est téléchargé dans `installer/.cache/`, puis copié sous le nom `D2RSaveManagerService.exe`.
-4. **MinGit.** `MinGit-<version>-64-bit.zip` (Git for Windows portable, fait pour être embarqué : `cmd\git.exe`, `usr\bin\ssh.exe`, `sh`) est téléchargé dans `installer/.cache/`, vérifié par sa somme SHA-256 (variables `MINGIT_VERSION`, `MINGIT_URL`, `MINGIT_SHA256` du script, à changer ensemble, depuis les notes de la release officielle), puis extrait dans `stage/git` (python sous WSL, `Expand-Archive` sous Git Bash). Il ajoute environ 50 Mo au setup.
-5. **Préparation.** Les fichiers à installer sont rassemblés dans `installer/build/stage/`.
-6. **Compilation du setup.** `ISCC.exe` reçoit `AppVersion` (la version du `pom.xml`), `StageDir` et `OutputDir`. Les chemins sont convertis par `wslpath -w`.
+Steps:
+1. **Compilation.** `mvn package` and `npm run build`.
+2. **Windows Java.** Since Java 24 (JEP 493), the Temurin JDKs no longer have `jmods`, and the Linux jlink can no longer produce a Windows runtime. The script therefore downloads the full Windows Temurin JDK once, **of the exact same version** as the local JDK, into `installer/.cache/jdk-win-<version>/`. It then runs its `jlink.exe` through WSL: this one starts from the runtime image of its own JDK (no `--module-path`), with Windows paths (`wslpath -w`). The extracted `.exe` files are made executable (`chmod +x`), otherwise WSL refuses to run them. The list of modules is in the script's `MODULES` variable. Under Git Bash (native Windows, CI), the local JDK is already a Windows JDK: its `jlink.exe` is used directly, paths go through `cygpath -w`, and `MSYS_NO_PATHCONV=1`, set on the ISCC call only, stops Git Bash from converting its `/Q`, `/D…` options into paths (exported for the whole script, it breaks Maven's launcher: "Could not find or load main class …Launcher").
+3. **WinSW.** `WinSW-x64.exe` v2.12.0 is downloaded into `installer/.cache/`, then copied under the name `D2RSaveManagerService.exe`.
+4. **MinGit.** `MinGit-<version>-64-bit.zip` (portable Git for Windows, made to be embedded: `cmd\git.exe`, `usr\bin\ssh.exe`, `sh`) is downloaded into `installer/.cache/`, checked against its SHA-256 sum (the script's `MINGIT_VERSION`, `MINGIT_URL`, `MINGIT_SHA256` variables, to be changed together, from the official release notes), then extracted into `stage/git` (python under WSL, `Expand-Archive` under Git Bash). It adds about 50 MB to the setup.
+5. **Staging.** The files to install are gathered in `installer/build/stage/`.
+6. **Setup compilation.** `ISCC.exe` receives `AppVersion` (the version of `pom.xml`), `StageDir` and `OutputDir`. The paths are converted by `wslpath -w`.
 
-`installer/.cache/`, `installer/build/` et `installer/dist/` sont ignorés par git.
+`installer/.cache/`, `installer/build/` and `installer/dist/` are ignored by git.
 
-## Tester sans installer
+## Testing without installing
 
-On peut lancer le runtime Windows préparé depuis WSL, sur une copie des sauvegardes et un autre port. Il faut le faire depuis un dossier Windows, par exemple `%TEMP%`. Les variables d'environnement passent par `WSLENV`. Depuis WSL, `curl` n'atteint pas le `127.0.0.1` de Windows : utilisez `/mnt/c/Windows/System32/curl.exe`.
+The prepared Windows runtime can be run from WSL, on a copy of the saves and another port. It must be done from a Windows folder, for example `%TEMP%`. Environment variables go through `WSLENV`. From WSL, `curl` does not reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.

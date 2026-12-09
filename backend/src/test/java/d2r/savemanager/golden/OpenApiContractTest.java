@@ -25,7 +25,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Le contrat de l'API ({@code doc/technique/openapi.yaml}) est validé par les golden de l'API
+ * Le contrat de l'API ({@code doc/technical/openapi.yaml}) est validé par les golden de l'API
  * ({@code golden/api/en} et {@code golden/api/fr}) : chaque échange (requête, code HTTP, Content-Type, corps) doit
  * respecter l'opération qui lui correspond, et chaque opération du contrat doit être exercée par au moins un golden.
  * <p>
@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class OpenApiContractTest {
 
-    private static final Path CONTRACT = Path.of("../doc/technique/openapi.yaml");
+    private static final Path CONTRACT = Path.of("../doc/technical/openapi.yaml");
     private static final Path API = Golden.ROOT.resolve("api");
     private static final JsonMapper JSON = JsonMapper.builder().build();
 

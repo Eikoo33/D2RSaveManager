@@ -25,7 +25,7 @@ L'application tourne uniquement sur votre machine. Elle ne modifie jamais le con
 
 ## Fonctionnalités
 
-La liste complète des exigences, numérotées, est dans la [spécification fonctionnelle](doc/fonctionnel/specification-fonctionnelle.md).
+La liste complète des exigences, numérotées, est dans la [spécification fonctionnelle](doc/functional/functional-specification.md).
 
 **Personnages**
 - Liste en cartes avec le portrait de la classe et le nom du personnage dans la couleur de sa classe (Amazone or, Sorcière bleu, Nécromancien vert, Paladin ivoire, Barbare orange, Druide turquoise, Assassin violet, Démoniste rouge). La fiche reprend le portrait en grand, en haut à gauche, et le nom en couleur : classe, niveau, Hardcore (et mort), Ladder, Reign of the Warlock, nombre d'objets et date de dernière partie.
@@ -167,12 +167,12 @@ D2RSaveManager/
 ├── CLAUDE.md                       # consignes pour Claude Code (commandes, règles, pièges)
 ├── llm.md                          # index de la documentation technique (pour LLM)
 ├── doc/                            # documentation technique, un fichier par sujet
-│   ├── fonctionnel/                # specification-fonctionnelle.md, business-rules.md, roadmap.md
-│   ├── technique/                  # overview.md, architecture.md, data-model.md, api.md, openapi.yaml, frontend.md, database.md, configuration.md
-│   ├── developpement/              # development.md, testing.md
+│   ├── functional/                # functional-specification.md, business-rules.md, roadmap.md
+│   ├── technical/                  # overview.md, architecture.md, data-model.md, api.md, openapi.yaml, frontend.md, database.md, configuration.md
+│   ├── development/              # development.md, testing.md
 │   ├── installation/               # windows-service.md
-│   └── migration/                  # plan-migration.md (backend Rust, puis Tauri), correspondance-exigences-tests.md
-├── rust/                           # migration (branche migration-langage) : backend Rust en cours, espace de travail Cargo (crates/ : d2r-save, d2r-core, d2r-app, d2r-infra, d2r-http, d2r-server ; xtask : barrières de qualité), voir doc/migration/plan-migration.md
+│   └── migration/                  # migration-plan.md (backend Rust, puis Tauri), requirements-tests-mapping.md
+├── rust/                           # migration (branche migration-langage) : backend Rust en cours, espace de travail Cargo (crates/ : d2r-save, d2r-core, d2r-app, d2r-infra, d2r-http, d2r-server ; xtask : barrières de qualité), voir doc/migration/migration-plan.md
 ├── golden/                         # sortie Java figée (lecture, description EN / FR, texte des stats, réponses de l'API) pour la migration Rust, voir golden/README.md
 ├── backend/                        # application Spring Boot
 │   ├── pom.xml, mvnw, mvnw.cmd, .mvn/
@@ -288,7 +288,7 @@ D2RSaveManager/
 4. **Déclenchement.** Un scan a lieu au démarrage (`STARTUP`), toutes les N minutes (`SCHEDULED`, 10 par défaut), en continu pendant que le jeu tourne (`LIVE`, vérification toutes les 2 s, scan seulement si une sauvegarde a changé), sur le bouton ⟳ (`MANUAL`), et après un déplacement ou un changement de dossier ou de langue (`CHANGE`). Entre deux scans, l'API sert l'instantané en mémoire. Seuls les fichiers dont la date ou la taille a changé sont relus ; les autres viennent d'un cache par fichier. Ce cache est enregistré sur disque (`~/.d2r-save-manager/parse-cache.bin`, à côté de `settings.json`). Au démarrage, seules les sauvegardes modifiées depuis le dernier lancement sont donc relues. Un personnage archivé ou restauré garde sa date et sa taille ; il est retrouvé par son nom sans être relu. Le cache est ignoré si le code d'analyse (paquet `parser`) a changé, ou si `ParseCache.FORMAT` est incrémenté. Pendant un scan, chaque `.d2s` / `.d2i` ne demande qu'un accès disque (date et taille), et les autres fichiers aucun : sous WSL, sur les vraies sauvegardes, le démarrage passe d'environ 2 s à 0,4 s. L'empreinte des `.d2s` et `.d2i` (chemin, date, taille) sert de numéro de révision.
 5. **Persistance.** `ScanStore` enregistre chaque scan dans `scan_run`, puis recopie en base tout ce que le scan a lu (`OwnerSource` : fiche, lecture brute, objets, potions et objets sertis compris), fichier par fichier. Seuls les fichiers nouveaux ou modifiés sont réécrits, et les fichiers disparus sont retirés. Tout est réécrit si le dossier, une langue ou la version de l'application a changé. Une erreur de base est journalisée sans bloquer l'application.
 6. **Synchronisation.** Le front interroge `/api/status` toutes les 10 secondes, et toutes les 2 secondes pendant que le jeu tourne. Quand un scan change la révision (par exemple après une partie), les vues se rechargent.
-7. **Erreurs.** Les erreurs de l'application sont renvoyées au format `{ code, message }`, avec un message dans la langue choisie ; celles que Spring traite lui-même (route inconnue, JSON mal formé…) gardent son format `{ timestamp, status, error, path }` (voir [doc/technique/api.md](doc/technique/api.md)). Une sauvegarde partiellement illisible reste affichée, avec un avertissement.
+7. **Erreurs.** Les erreurs de l'application sont renvoyées au format `{ code, message }`, avec un message dans la langue choisie ; celles que Spring traite lui-même (route inconnue, JSON mal formé…) gardent son format `{ timestamp, status, error, path }` (voir [doc/technical/api.md](doc/technical/api.md)). Une sauvegarde partiellement illisible reste affichée, avec un avertissement.
 
 ## Base de données
 
@@ -413,7 +413,7 @@ cd backend && ./mvnw test                                           # tests unit
 D2R_SAVES_DIR=/chemin/vers/saves ./mvnw test -Dtest=RealSavesTest   # analyse toutes les sauvegardes réelles
 ```
 
-Le projet suit une stratégie de test stricte, décrite dans [doc/developpement/testing.md](doc/developpement/testing.md) :
+Le projet suit une stratégie de test stricte, décrite dans [doc/development/testing.md](doc/development/testing.md) :
 - développement en TDD (rouge, vert, refactorisation) ;
 - 100 % de couverture des lignes et des branches comme plancher, vérifié par JaCoCo côté backend et par Vitest côté front ;
 - tests de mutation PIT sur le code qui écrit sur le disque et sur les parseurs (avec quelques copies de vraies sauvegardes comme données de test).
@@ -423,10 +423,10 @@ Aucune barrière n'a de seuil. Chacune compare son rapport à un registre versio
 ```bash
 cd backend && ./mvnw verify               # tests, couverture, mutations et barrières
 cd frontend && npm run test:coverage      # tests Vitest, couverture et barrière
-cd rust && cargo xtask verify             # backend Rust (migration), sous Windows : voir doc/developpement/development.md
+cd rust && cargo xtask verify             # backend Rust (migration), sous Windows : voir doc/development/development.md
 ```
 
-Sur GitHub, la CI (`.github/workflows/ci.yml`) lance ces barrières et la compilation du front à chaque push sur `main` ou `migration-langage` et à chaque pull request ; les barrières Rust tournent sur des runners Windows, avec les mutations réparties sur quatre jobs. Le push d'un tag de version (`0.15`…) déclenche `release.yml` : CI complète, puis construction du setup Windows, publié dans une release GitHub ([doc/developpement/development.md](doc/developpement/development.md#ci-et-release-github-actions)).
+Sur GitHub, la CI (`.github/workflows/ci.yml`) lance ces barrières et la compilation du front à chaque push sur `main` ou `migration-langage` et à chaque pull request ; les barrières Rust tournent sur des runners Windows, avec les mutations réparties sur quatre jobs. Le push d'un tag de version (`0.15`…) déclenche `release.yml` : CI complète, puis construction du setup Windows, publié dans une release GitHub ([doc/development/development.md](doc/development/development.md#ci-et-release-github-actions)).
 
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 
@@ -470,7 +470,7 @@ La première version a été validée sur un jeu réel de 89 personnages et 3 41
 
 ### 0.14
 
-- **Stratégie de test** ([doc/developpement/testing.md](doc/developpement/testing.md)).
+- **Stratégie de test** ([doc/development/testing.md](doc/development/testing.md)).
   - Développement en TDD (rouge, vert, refactorisation). Le plancher est 100 % de couverture des lignes et des branches, classe par classe pour le backend (JaCoCo), fichier par fichier pour le front (Vitest).
   - Tests de mutation PIT sur le code qui écrit sur le disque (copie des sauvegardes, archivage, réglages) et sur les parseurs.
   - Pas de seuil : chaque barrière compare son rapport à un registre versionné, comme un ensemble exact. La dette existante y est inscrite, et le registre ne peut que rétrécir. Tout passe par `mvn verify` et `npm run test:coverage`.

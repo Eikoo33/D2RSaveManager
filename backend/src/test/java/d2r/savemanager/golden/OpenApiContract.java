@@ -30,7 +30,7 @@ import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
- * Contrat OpenAPI 3.1 de l'API ({@code doc/technique/openapi.yaml}) et vérification d'un échange golden
+ * Contrat OpenAPI 3.1 de l'API ({@code doc/technical/openapi.yaml}) et vérification d'un échange golden
  * ({@code golden/api/<langue>/*.json} : requête, code HTTP, Content-Type, corps) contre l'opération qui lui
  * correspond (méthode et chemin). Les schémas sont évalués par networknt json-schema-validator (dialecte OpenAPI 3.1,
  * assertions de {@code format} actives).

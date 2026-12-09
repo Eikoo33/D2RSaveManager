@@ -25,7 +25,7 @@ The application runs entirely on your machine, in your browser, and only listens
 
 ## What the application does
 
-The full, numbered list of requirements is in the [functional specification](doc/fonctionnel/specification-fonctionnelle.md) (in French).
+The full, numbered list of requirements is in the [functional specification](doc/functional/functional-specification.md).
 
 **Characters**
 - **Cards:** class portrait and colour, level, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played, gold carried and gold in the personal stash.
@@ -90,7 +90,7 @@ Then open http://127.0.0.1:8080/, also available through a Start menu shortcut.
 - **Reinstalling:** it keeps the previous values, except the database password.
 - **Uninstalling:** it is started from the Start menu, and asks whether to keep your data.
 
-Silent installation, service details and building the setup: [windows-service.md](doc/installation/windows-service.md) (in French).
+Silent installation, service details and building the setup: [windows-service.md](doc/installation/windows-service.md).
 
 ### From source
 
@@ -144,7 +144,7 @@ The saves folder can be a git repository. With the git option, its changes are t
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it.
 - **Windows service:** it runs under the system account, which does not have your keys. In that case, set an **SSH key** without a passphrase in the tab.
 
-Details: [windows-service.md](doc/installation/windows-service.md#commit--push-des-sauvegardes-git).
+Details: [windows-service.md](doc/installation/windows-service.md#commit--push-of-the-saves-git).
 
 ### Scans
 
@@ -179,12 +179,12 @@ The saves folder is chosen in this order:
 | `D2R_BACKUP_ON_STARTUP` | backup at startup | `true` |
 | `D2R_BACKUP_GAME_INTERVAL` | backup while playing, every N minutes (`0` = none) | `30` |
 | `D2R_BACKUP_DAILY_TIME` | time of the daily backup (`HH:mm`, empty = none) | `22:00` |
-| `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push after the backup, message template, git executable | `false`, see [configuration.md](doc/technique/configuration.md), `git` |
+| `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push after the backup, message template, git executable | `false`, see [configuration.md](doc/technical/configuration.md), `git` |
 | `D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD` | database (JDBC URL, credentials) | H2 in `~/.d2r-save-manager/db/d2r` |
 | `D2R_H2_CONSOLE` | H2 web console | `false` |
 | `PORT` / `FRONT_PORT` | backend / front-end ports (`start.sh`) | `8080` / `5173` |
 
-Full list and details: [configuration.md](doc/technique/configuration.md). Database tables: [database.md](doc/technique/database.md) (both in French).
+Full list and details: [configuration.md](doc/technical/configuration.md). Database tables: [database.md](doc/technical/database.md).
 
 ## Known limitations
 
@@ -213,9 +213,9 @@ The project is developed with **strict TDD**. The gates have no thresholds; they
 - 100% of lines and branches covered (JaCoCo, Vitest);
 - no surviving mutant (PIT).
 
-GitHub CI runs them on every push. Pushing a version tag builds the setup and publishes the release. Details: [development.md](doc/developpement/development.md) and [testing.md](doc/developpement/testing.md) (in French).
+GitHub CI runs them on every push. Pushing a version tag builds the setup and publishes the release. Details: [development.md](doc/development/development.md) and [testing.md](doc/development/testing.md).
 
-Never run the development application on your real saves: use a copy of them (see [development.md](doc/developpement/development.md)).
+Never run the development application on your real saves: use a copy of them (see [development.md](doc/development/development.md)).
 
 ## Migration to Rust (in progress)
 
@@ -237,35 +237,35 @@ Decisions already made:
 - steps 0 to 4 done: golden files, skeleton and gates, save reading, item description, then scan, cache, search and read queries (the responses of the read routes match the Java ones character for character);
 - step 5 in progress: settings, writes and system (archiving, backups, git, schedulers, histories).
 
-Details, steps and decisions: [migration plan](doc/migration/plan-migration.md) (in French).
+Details, steps and decisions: [migration plan](doc/migration/migration-plan.md).
 
 ## Documentation
 
-The technical documentation is in French for now; it will be translated into English. Its index is [llm.md](llm.md). The main documents:
+The index of the technical documentation is [llm.md](llm.md). The main documents:
 - **Functional:**
-  - [functional specification](doc/fonctionnel/specification-fonctionnelle.md);
-  - [business rules](doc/fonctionnel/business-rules.md);
-  - [roadmap](doc/fonctionnel/roadmap.md).
+  - [functional specification](doc/functional/functional-specification.md);
+  - [business rules](doc/functional/business-rules.md);
+  - [roadmap](doc/functional/roadmap.md).
 - **Technical:**
-  - [overview](doc/technique/overview.md);
-  - [architecture](doc/technique/architecture.md);
-  - [REST API](doc/technique/api.md) and its [OpenAPI contract](doc/technique/openapi.yaml);
-  - [data model](doc/technique/data-model.md);
-  - [front end](doc/technique/frontend.md);
-  - [database](doc/technique/database.md);
-  - [configuration](doc/technique/configuration.md).
+  - [overview](doc/technical/overview.md);
+  - [architecture](doc/technical/architecture.md);
+  - [REST API](doc/technical/api.md) and its [OpenAPI contract](doc/technical/openapi.yaml);
+  - [data model](doc/technical/data-model.md);
+  - [front end](doc/technical/frontend.md);
+  - [database](doc/technical/database.md);
+  - [configuration](doc/technical/configuration.md).
 - **Development:**
-  - [development](doc/developpement/development.md);
-  - [testing strategy](doc/developpement/testing.md).
+  - [development](doc/development/development.md);
+  - [testing strategy](doc/development/testing.md).
 - **Installation:** [Windows setup and service](doc/installation/windows-service.md).
 - **Migration:**
-  - [migration plan](doc/migration/plan-migration.md);
-  - [requirements → tests mapping](doc/migration/correspondance-exigences-tests.md).
-- **Versions:** [full version history](doc/versions/historique-versions.md).
+  - [migration plan](doc/migration/migration-plan.md);
+  - [requirements → tests mapping](doc/migration/requirements-tests-mapping.md).
+- **Versions:** [full version history](doc/versions/version-history.md).
 
 ## Version history
 
-The last three versions. The full history is in [historique-versions.md](doc/versions/historique-versions.md) (in French).
+The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
 ### 0.17
 

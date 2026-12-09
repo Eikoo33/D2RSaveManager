@@ -1,5 +1,5 @@
 //! Ledgers of the quality gates: exact sets of exceptions, one `key | justification` line
-//! per exception (format of `doc/developpement/testing.md`).
+//! per exception (format of `doc/development/testing.md`).
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;

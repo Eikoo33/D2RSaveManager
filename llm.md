@@ -1,59 +1,59 @@
 # D2R Save Manager
 
-> Gestionnaire local de sauvegardes de **Diablo II: Resurrected**. Il comprend un backend Java 27 / Spring Boot et un front Vue 3 / TypeScript. Le backend lit les sauvegardes `.d2s` et les coffres partagés `.d2i`, décrit les objets comme le jeu (en ou fr), les indexe pour la recherche et archive les personnages dans des dossiers invisibles pour le jeu.
+> Local save manager for **Diablo II: Resurrected**. It comprises a Java 27 / Spring Boot backend and a Vue 3 / TypeScript front end. The backend reads the `.d2s` saves and the `.d2i` shared stashes, describes items as the game does (en or fr), indexes them for search and archives characters in folders invisible to the game.
 
-Ce fichier est l'index de la documentation technique, à lire en premier par un LLM. Chaque lien mène à un document du dossier [doc/](doc/), consacré à un seul sujet et rangé dans un sous-dossier par nature : fonctionnel, technique, développement, installation, migration, versions.
+This file is the index of the technical documentation, to be read first by an LLM. Each link leads to a document in the [doc/](doc/) folder, devoted to a single subject and filed in a subfolder by nature: functional, technical, development, installation, migration, versions.
 
 ## Documentation
 
-### Fonctionnel ([doc/fonctionnel/](doc/fonctionnel/))
+### Functional ([doc/functional/](doc/functional/))
 
-Ce que fait l'application et ce qu'elle fera.
+What the application does and what it will do.
 
-- [Spécification fonctionnelle](doc/fonctionnel/specification-fonctionnelle.md) : ce que fait l'application vu de l'utilisateur, en exigences numérotées (`EF-…`, `RG-…`, `ENF-…`) : scan, personnages, mules, coffres, objets, recherche, archivage, copies et git, réglages, langues, base, limites.
-- [Règles métier](doc/fonctionnel/business-rules.md) : archivage sans perte, dossiers, potions masquées, mules, copie des sauvegardes, deux langues, priorité des réglages, limites connues.
-- [Pistes d'amélioration](doc/fonctionnel/roadmap.md) : fonctionnalités, interface et qualité envisagées (feuille de route, cases à cocher).
+- [Functional specification](doc/functional/functional-specification.md): what the application does from the user's point of view, as numbered requirements (`EF-…`, `RG-…`, `ENF-…`): scan, characters, mules, stashes, items, search, archiving, backups and git, settings, languages, database, limits.
+- [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup, two languages, settings priority, known limits.
+- [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work (roadmap, checkboxes).
 
-### Technique ([doc/technique/](doc/technique/))
+### Technical ([doc/technical/](doc/technical/))
 
-Comment l'application est construite.
+How the application is built.
 
-- [Vue d'ensemble](doc/technique/overview.md) : technologies, ports, formats lus, flux général.
-- [Architecture](doc/technique/architecture.md) : arborescence backend et front, rôle de chaque paquet, cycle de scan (cache, instantané, révision), copie des sauvegardes.
-- [Modèle de données](doc/technique/data-model.md) : DTO JSON (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), valeurs de `location`, sens de `x`/`y`, emplacements d'équipement.
-- [API REST](doc/technique/api.md) : routes `/api/*` (dont copie des sauvegardes `/api/backup`), paramètres, syntaxe de recherche.
-- [Contrat OpenAPI](doc/technique/openapi.yaml) : contrat OpenAPI 3.1 de l'API (routes, paramètres, schémas des DTO, codes d'erreur), validé contre les golden de l'API ; référence du backend Rust.
-- [Front](doc/technique/frontend.md) : vues et composants Vue, fiche personnage (layout, place libre des mules), navigation, i18n.
-- [Base de données](doc/technique/database.md) : tables, écriture des scans, console H2, autre base JDBC (backend Java ; le backend Rust n'a plus de base).
-- [Configuration](doc/technique/configuration.md) : variables d'environnement, propriété JVM, `settings.json`.
+- [Overview](doc/technical/overview.md): technologies, ports, formats read, general flow.
+- [Architecture](doc/technical/architecture.md): backend and front-end tree, role of each package, scan cycle (cache, snapshot, revision), saves backup.
+- [Data model](doc/technical/data-model.md): JSON DTOs (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), values of `location`, meaning of `x`/`y`, equipment slots.
+- [REST API](doc/technical/api.md): `/api/*` routes (including saves backup `/api/backup`), parameters, search syntax.
+- [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), validated against the API golden files; reference for the Rust backend.
+- [Front end](doc/technical/frontend.md): Vue views and components, character sheet (layout, free space of mules), navigation, i18n.
+- [Database](doc/technical/database.md): tables, writing of scans, H2 console, other JDBC database (Java backend; the Rust backend no longer has a database).
+- [Configuration](doc/technical/configuration.md): environment variables, JVM property, `settings.json`.
 
-### Développement ([doc/developpement/](doc/developpement/))
+### Development ([doc/development/](doc/development/))
 
-Construire, lancer et tester.
+Build, run and test.
 
-- [Développement](doc/developpement/development.md) : construire, lancer, tester sans toucher aux vraies sauvegardes ; Rust sous Windows par `cargo.exe` depuis WSL.
-- [Stratégie de test](doc/developpement/testing.md) : TDD, barrières de couverture (JaCoCo, Vitest, `cargo llvm-cov`) et de mutations (PIT, dont les parseurs ; `cargo-mutants`), `cargo xtask verify`, registres de dette, agents orchestrés (développeurs Opus, runners Haiku 5.5).
+- [Development](doc/development/development.md): build, run, test without touching the real saves; Rust on Windows through `cargo.exe` from WSL.
+- [Test strategy](doc/development/testing.md): TDD, coverage gates (JaCoCo, Vitest, `cargo llvm-cov`) and mutation gates (PIT, parsers included; `cargo-mutants`), `cargo xtask verify`, debt ledgers, orchestrated agents (Opus developers, Haiku 5.5 runners).
 
 ### Installation ([doc/installation/](doc/installation/))
 
-Livraison Windows (la livraison Linux a été supprimée, voir le plan de migration).
+Windows delivery (the Linux delivery has been removed, see the migration plan).
 
-- [Setup Windows et service](doc/installation/windows-service.md) : setup Inno Setup, service WinSW, Java embarqué (jlink), paramètres du setup, installation silencieuse, construction.
+- [Windows setup and service](doc/installation/windows-service.md): Inno Setup setup, WinSW service, embedded Java (jlink), setup parameters, silent installation, build.
 
 ### Migration ([doc/migration/](doc/migration/))
 
-Évolution de la plateforme.
+Evolution of the platform.
 
-- [Plan de migration](doc/migration/plan-migration.md) : backend Rust (architecture hexagonale : domaine, cas d'usage et ports, adaptateurs entrants HTTP / Tauri et sortants fichiers / historiques / git ; pas de base de données ; bibliothèque `d2r-save` des sauvegardes, écriture conçue), étapes 0 à 9 avec golden et tests de contrat (0 à 3 faites, 4 en cours), front inchangé puis client lourd Tauri, données, décisions.
-- [Correspondance exigences → tests](doc/migration/correspondance-exigences-tests.md) : pour chaque exigence `EF-` / `RG-` / `ENF-` de la spécification, les tests Java et front qui la vérifient, les golden qui la figent et l'étape Rust où elle sera transposée ; exigences sans test et synthèse.
+- [Migration plan](doc/migration/migration-plan.md): Rust backend (hexagonal architecture: domain, use cases and ports, inbound HTTP / Tauri adapters and outbound files / histories / git adapters; no database; `d2r-save` saves library, writing designed), steps 0 to 9 with golden files and contract tests (0 to 3 done, 4 in progress), front end unchanged then Tauri thick client, data, decisions.
+- [Requirements → tests mapping](doc/migration/requirements-tests-mapping.md): for each `EF-` / `RG-` / `ENF-` requirement of the specification, the Java and front-end tests that verify it, the golden files that freeze it and the Rust step where it will be carried over; requirements without tests and summary.
 
 ### Versions ([doc/versions/](doc/versions/))
 
-Ce qui a changé d'une version à l'autre.
+What changed from one version to the next.
 
-- [Historique des versions](doc/versions/historique-versions.md) : toutes les versions taguées, de la plus récente à la plus ancienne, avec le résumé de leurs commits (le README ne garde que les trois dernières).
+- [Version history](doc/versions/version-history.md): all the tagged versions, from the most recent to the oldest, with a summary of their commits (the README keeps only the last three).
 
-## Autres documents
+## Other documents
 
-- [README.md](README.md) : présentation et guide d'utilisation pour les humains, trois dernières versions.
-- [CLAUDE.md](CLAUDE.md) : consignes de travail pour Claude Code (règles impératives, conventions, pièges).
+- [README.md](README.md): presentation and user guide for humans, last three versions.
+- [CLAUDE.md](CLAUDE.md): working instructions for Claude Code (mandatory rules, conventions, pitfalls).

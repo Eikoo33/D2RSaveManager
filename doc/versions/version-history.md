@@ -1,0 +1,253 @@
+# Version history
+
+[← Index](../../llm.md)
+
+All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`…, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
+
+## 0.17
+
+- **Gold.**
+  - Character sheet: two explicit badges, "Gold on character" and "Gold in personal stash", on a separate row below the status badges (Mule, Archived…).
+  - Shared stash: "Gold in stash" badge (sum of the gold of the `.d2i` tabs).
+- **Shared stash cards**: Runes, Gems, Materials (stacks counted by quantity), Uniques, Sets, Runewords and Gold badges, hidden at 0.
+- **Character sheet**: keyboard navigation (↑ / ↓) in the item list, as in the Items tab, with scrolling to keep the item visible.
+- **Tests.** Backend: 234 tests (`GitSync` checked whatever the machine, shared stash counters on a reference save). Front end: 323 tests.
+
+## 0.16
+
+- **Git built into the Windows setup.** The setup bundles MinGit (portable Git for Windows) in `{app}\git`; the service uses it (`D2R_GIT`), with no git to install. The application passes `safe.directory` (saves folder owned by the user, not the system account) and `core.autocrlf=false` (files never transformed), and signs the commit "D2R Save Manager" if the repository has no identity.
+- **SSH key for pushing**: new "SSH key (push)" field in the Backups tab (path to a private key without a passphrase, `gitSshKey`), needed by the Windows service, which does not have the user's keys.
+- **Interface.**
+  - Character list: framed **Select all** / **Unselect all** buttons, with an icon, grouped on their own row when a sheet is open.
+  - Every text button is framed ("Default message", "Cancel", "Reset filters", search examples); the discreet style is reserved for icon buttons.
+  - Items tab: with ↑ / ↓, the list scrolls to keep the selected item visible.
+- **CI**: artifact actions on Node 24 (`upload-artifact@v7`, `download-artifact@v8`).
+- **Tests.** Backend: 222 tests; `GitSync` 100% covered and all its mutants killed, `ApiController` tested for `/api/backup`. Front end: 307 tests.
+
+## 0.15.1
+
+- **GitHub release.** The git repository uses SHA-256, which `actions/checkout` cannot read: each job fetches the code itself. `installer/windows/build.sh` under Git Bash: `MSYS_NO_PATHCONV` now only applies to the Inno Setup call (exported for the whole script, it prevented Maven from starting). 0.15 had no GitHub release; 0.15.1 is the first one published by the workflow.
+
+## 0.15
+
+- **Interface.**
+  - Character sheet: two columns from the top, the layout on the left (as wide as its content) and the item preview on the right (360 px), clearly separated.
+  - Items tab: the preview frame takes the height of the item description.
+  - Character list: **Select all** and **Unselect all** buttons always visible in the toolbar (filters are respected).
+  - Shared stashes: stacked cards of the same width, with the full name.
+  - Error messages are red, in a single colour (`--error`, `.error-text` class), including "Commande git introuvable…" in the Backups tab.
+  - The item selected in the grids and the equipment doll is outlined in red instead of yellow.
+- **CI and GitHub release** (`.github/workflows/`): `mvn verify`, `npm run test:coverage` and `npm run build` on every push to `main` and every pull request. Pushing a version tag reruns the CI, builds the Windows setup and the Linux archive and publishes them in a GitHub release. `installer/windows/build.sh` also works under Git Bash (native Windows).
+- **Tests.** Backend: 188 tests; `ArchiveService`, `SaveFiles` and `AppSettings` 100% covered and all their mutants killed (34 fewer lines of debt). Front end: 298 tests; `CharacterLayout`, `FolderSidebar` and `ScansView` 100% covered, 7 files remain in the ledger.
+
+## 0.14
+
+- **Test strategy** ([doc/development/testing.md](../development/testing.md)).
+  - Development in TDD (red, green, refactor). The floor is 100% line and branch coverage, class by class for the backend (JaCoCo), file by file for the front end (Vitest).
+  - PIT mutation tests on the code that writes to disk (saves backup, archiving, settings) and on the parsers.
+  - No threshold: each gate compares its report to a versioned ledger, as an exact set. Existing debt is recorded in it, and the ledger can only shrink. Everything goes through `mvn verify` and `npm run test:coverage`.
+  - Work delegated to Claude Code agents (`.claude/agents/`): backend and front-end developers (Opus), and read-only test runners (Haiku), whose report is authoritative.
+- **Tests.**
+  - Backend: 161 unit tests without Spring. They cover the parsers (with copies of real saves in versions 97 to 105, plus items built bit by bit), the game data, archiving, the parse cache, the settings and the API errors. The `parser` package is 100% covered, and all its mutants are killed.
+  - Front end: Vitest and `@vue/test-utils`, 235 tests; all the TypeScript modules and 15 components are 100% covered.
+- **Fixes.**
+  - The socket tooltip agrees in the singular: "1 châsse", "1 remplie", "1 socket".
+  - Dead code removed and parser code simplified, with no change of behaviour.
+
+## 0.13
+
+- **Java 27.**
+  - The backend compiles and runs on Java 27 (Temurin 27.0.1.1), with Spring Boot 4.1.3 and Hibernate 7.4 unchanged. `start.sh` and `installer/windows/build.sh` take the JDK matching the pom version (`java.version`) in `~/.local/opt`.
+  - Windows setup: Temurin JDKs no longer have `jmods` since Java 24; the reduced Java is produced by the Windows JDK's `jlink.exe`, launched from WSL.
+  - Podman image: `maven:3-eclipse-temurin-27` and `eclipse-temurin:27-jre`. As this image no longer has `wget` or `curl`, the `HEALTHCHECK` queries the application through bash's `/dev/tcp`.
+- **Git for the saves.**
+  - New option in the **Backups** tab: after each backup, if the game's saves folder is in a git repository, its changes are committed (only that folder, even if it is only part of the repository), then pushed if the branch tracks a remote branch; a push that failed is retried at the next backup.
+  - The option follows the "Back up saves automatically" checkbox: unchecked, no git, even for **Back up now**.
+  - The tab shows the detected repository (root, branch, remote branch). Editable commit message, with `{date}`, `{time}`, `{trigger}` and a preview; by default "Sauvegarde D2R du {date} à {time} ({trigger})".
+  - History: result badge (nothing to commit, committed, pushed, push failed, error) and git's message. New columns `git_status`, `git_commit`, `git_message` in `backup_run`, settings `backupGit` / `backupGitMessage` (`D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`).
+  - Uses the machine's `git` command (configuration, SSH keys), without a terminal; no git in the Linux container, and the Windows service runs under the system account (without your credentials).
+
+## 0.12
+
+- **Linux installation under Podman.**
+  - Docker and `docker compose` are replaced by **rootless Podman**: `install.sh` writes a Quadlet unit (`~/.config/containers/systemd/d2r-save-manager.container`) and the application runs as the user's systemd service (`systemctl --user status d2r-save-manager`), restarted after a crash and started with the machine (`loginctl enable-linger`).
+  - The container keeps the user's UID (`UserNS=keep-id`); no SELinux relabelling of the mounted folders; paths with spaces are accepted.
+  - `app.env` is read as is: the database password can contain any character (apostrophe included). Database on the host machine: `host.containers.internal`.
+  - `Dockerfile` becomes `Containerfile` (`podman build --format docker`), `.dockerignore` becomes `.containerignore`, `docker-compose.yml` disappears. `doc/linux-docker.md` becomes `doc/installation/linux-podman.md`.
+  - A previous Docker installation is stopped and replaced, its data and settings are carried over.
+- **Equipment doll.** An item smaller than its slot keeps its inventory size, centred: a 1 × 3 or 1 × 4 weapon, or a 2 × 2 shield, is no longer stretched into the 2 × 4 hand slot.
+
+## 0.11
+
+- **Saves backup.**
+  - New **Backups** tab: the whole saves folder (archive folders included, hidden folders such as `.git` excluded) is copied to `<backup folder>/YYYYMMDD`. If the day's folder already exists, only new or modified files are copied; nothing is ever deleted.
+  - Configurable triggers: at application startup, during the game (at launch, every N minutes, at close), every day at a fixed time (22:00 by default, 24-hour selection), and a **Back up now** button.
+  - History in the database (`backup_run` table): trigger, dated folder, files copied (expandable list) and their size, up-to-date files, failures, duration.
+  - Under WSL, a Windows path (`F:\Sauvegardes`) is accepted and read as `/mnt/f/Sauvegardes`.
+- **Scans tab.** Setting for the automatic scan interval and, now, for continuous scanning during the game (moved out of ⚙ Settings). Expandable scan history: saves re-read or taken from the cache, full rewrite, each character or stash added, modified, removed or unreadable (with the error).
+- **Paginated histories** (backups and scans): 20 rows per page, 50 or 100 as an option.
+- **Database.** The full rewrite no longer happens on every recompilation or restart, only when the folder, the language or the application version changes: a scan only rewrites the modified files.
+- **Characters.** Class portraits taken from the game, on the cards and at the top left of the sheet; the character name takes the colour of its class.
+- **Installers.**
+  - The Windows setup and `install.sh` keep the settings made in the interface (backups…) on a reinstall; `settings.json` is written in ASCII, one key per line.
+  - Docker: backup folder mounted on `/backups`, machine time zone (`TZ`) for the time of the daily backup; `uninstall.sh` never deletes the backups.
+
+## 0.10
+
+- **Windows setup (service).**
+  - `D2RSaveManager-setup-<version>.exe` installs the application as a Windows service, under the system account, with automatic start and restart after a crash. Java is embedded (reduced by jlink), and the front end is served by the backend on a single port.
+  - The setup asks for the installation folder, the saves folder and the port, the languages, the scans and the mule pattern, and the database (H2 with its path and the console, or PostgreSQL, MySQL / MariaDB, SQL Server).
+  - It accepts a silent installation with parameters and reuses the values of a previous installation. It adds a shortcut to the application and an uninstall shortcut in the Start menu.
+  - Uninstalling removes the service and asks whether to keep the data.
+  - It is built under WSL by `installer/windows/build.sh` (Inno Setup 6, WinSW).
+- **Linux installation (Docker).**
+  - A Docker image and a `docker-compose.yml` run the application as a service (`restart: unless-stopped`), with the installing user; the port is published only on `127.0.0.1`.
+  - `install.sh` asks the same questions as the Windows setup (Steam / Proton saves detected) or can be used without questions. `uninstall.sh` uninstalls.
+  - The installation archive is built by `installer/linux/build.sh`.
+- **Databases.** The PostgreSQL, MariaDB (also for MySQL) and SQL Server drivers are included in the jar.
+
+## 0.9
+
+- **Finding room on the mules.**
+  - In the character list, the **Room for** selector offers sizes 1×1 to 2×4, each with its shape drawn cell by cell.
+  - It keeps only the mules where an item of that size still fits, from the roomiest to the least roomy.
+  - Each card shows a green badge, with the shape and the number of slots ("11 free slots"), computed as in the mule's free-space banner.
+  - The selector is a home-made component (`SizeSelect`), keyboard-operable.
+
+## 0.8
+
+- **Images of rings, amulets and jewels.**
+  - Each copy takes the image the game gave it (variant read from the save): 5 images for rings, 3 for amulets, 6 for jewels. The images are in `frontend/src/assets/jewelry/`.
+  - The order of the images is checked against game screenshots.
+- **Own images of uniques and set items.**
+  - 147 uniques and 3 set items have in the game an image different from that of their base: they now have it too (105 images in `frontend/src/assets/uniques/`). This is the case, for example, of Buriza-Do Kyanon, Lidless Wall, Azurewrath and the Colossal Jewels.
+  - The Amulet of the Viper, the Hellforge Hammer and the Staff of Kings also have their image.
+- **State icons.**
+  - They now apply to jewels (colossal ones included), rings and amulets, not only charms.
+  - New icons, each with its value: min damage, enhanced damage, attack speed, spell speed, mana per kill, life steal, mana steal.
+  - The max damage icon has an up arrow, the min damage icon a down arrow.
+  - When they do not fit on one line, the icons wrap instead of being cut off.
+
+## 0.7
+
+- **Real item images.**
+  - Weapons, armour, shields, helms, gloves, boots, belts, class items, potions, tomes, scrolls, keys and quest items have their game image, in the lists as in the layouts: 558 item codes, 215 images, in `frontend/src/assets/bases/`. Source: diablo2.io.
+  - The images are separate, cached files, not embedded in the JS.
+- **Charm images.**
+  - Each charm takes one of the three images of its size, the one the game gave it. This image variant is read from the save. The order is checked against a game screenshot for the small and grand charms.
+  - Unique charms have their own image, including the Latent and Renewed versions of the Sunder Charms.
+  - New `graphic` field in an item's description, and new `raw_graphic` column in the `item` table.
+- **Item lists.** The icon of a tall item follows its height in the inventory (16 px per cell), and the row grows with it.
+- **Item sheet.**
+  - The item image is shown above its name, scaled to its inventory size.
+  - The sheet labels ("Socketed", "Required Level"…) follow the item language, not the interface language.
+- **Charms.** New icon for magic find: a blue star followed by the percentage.
+- **Mule free space.** When a size is hovered or focused in the free-space banner, the slots where it fits are highlighted in the layout's inventory and personal stash, in dark green with a dotted outline.
+- **Versions.** Tags go from `1.1`–`1.6` to `0.1`–`0.6`. The `1.0` tag is deleted.
+- **Documentation.** CLAUDE.md requires updating the documentation at the end of every task.
+
+## 0.6
+
+- **Mercenary.** In the layout of a played character, a **Mercenary** doll shows the mercenary's equipment (weapon, head, body, left hand), clickable like the rest. It appears as soon as the character has a mercenary, even without equipment, never for a mule. New `hasMercenary` field in the character sheet. The equipment doll became a reusable component (`EquipmentDoll`).
+- **Mules.**
+  - The "Equipment" group of the list is collapsed by default.
+  - The state of the groups is remembered separately for mules.
+  - In the free-space banner, each item size (1×1 to 2×4) is drawn cell by cell.
+- **H2 console.** It is also reachable through the front end (http://localhost:5173/h2-console/), which makes it reachable from a Windows browser when the application runs under WSL.
+
+## 0.5
+
+- **Complete database.** Everything read from the saves is stored in the database and updated at each scan, file by file: only new or modified files are rewritten, and files that have disappeared are removed.
+  - New tables: `save_file` (files read and their signature), `stash_tab` (shared stash tabs, empty ones and the chronicle included) and `item_stat` (raw stats of each item).
+  - `item` contains all the items (potions, empty stacks and socketed items included, `listed` column) and their raw reading: affixes, durability, flags, etc.
+  - `scan_run` gives the files rewritten and removed, the item language and the application version.
+- **Fast startup.** A disk cache of the parsed saves (`parse-cache.bin`) avoids re-reading everything at launch: only the saves modified since last time are re-read.
+- **Continuous scanning during a game.** When `D2R.exe` is running, the saves are watched every 2 s (`D2R_LIVE_SCAN_SECONDS`) and a save written by the game is picked up immediately. Each character or stash re-read is logged.
+- **Character sheet.**
+  - For a mule, the free-space banner takes the full width. Below it, two columns: on the left the layout then the list, on the right the sheet of the selected item, which starts level with the layout.
+  - A mule's layout does not show the equipment. The panels wrap if there is not enough room.
+- **Shared stashes.**
+  - **Layout** block with the tabs as 10 × 10 grids: all the tabs or the chosen tab.
+  - With a specific tab, two columns, and the item sheet starts level with the grid.
+  - Changing tab deselects the item.
+- **Charm icons.**
+  - Grand charm skill: the class icon instead of the class in brackets.
+  - New icons with their value: resistances (fire, cold, lightning, poison, all), max damage, life, mana, run speed, poison damage, hit recovery, gold found.
+- **Search.** With the Charms type, Small / Large / Grand Charm sub-filters (`code` parameter, `codes` facets).
+
+## 0.4
+
+- **Character sheet.**
+  - It takes the full available width; the character list then goes to a single column.
+  - At the top of the sheet, a collapsible **Layout** block shows the exact layout of the game: equipment doll with I / II toggle for the weapon sets, inventory (10 × 4) and personal stash (10 × 10). Each item is drawn at its real size and position, and a click selects it.
+  - Equipped items now return their slot number in `x`.
+- **Mules.**
+  - **Mule** badge on the card and in the sheet.
+  - Free-space banner: free cells out of 140, split between the inventory and the personal stash, and number of items that can be stored by size (1×1 to 2×4).
+  - Potions, never listed, still count as occupied cells and appear hatched. New `hiddenCells` field in `GET /api/character`.
+- **Unique items.** Under a unique's description, a box lists all its copies and their owners. New `GET /api/unique?id=` route.
+- **Grouping.** Runewords are grouped like uniques and set items. The banners no longer show statistics.
+- **Icons.**
+  - Item type icon wherever items are listed, with distinct icons for small, large and grand charms.
+  - State icons extensible by rules: ethereal, number of sockets, "+1 to …" skill of grand charms.
+- **Size in the inventory.** It is shown below each item's sheet.
+- **Links to stashes.** "Shared stash · Tab N" is clickable and opens the right tab, with the item selected.
+- **Separate languages.** The interface language (`language`) and the item language (`itemLanguage`, which is also used for search) are set separately. By default, the interface is in French and the items in English. New `D2R_ITEM_LANGUAGE` variable.
+- **Documentation.**
+  - `CLAUDE.md`: instructions for Claude Code.
+  - `llm.md`: index of the technical documentation.
+  - `doc/`: one file per subject (architecture, data model, API, business rules, front end, database, configuration, development).
+
+## 0.3
+
+- **Mules.** In "Active characters", characters are split into two sections, **Played characters** and **Mules**.
+  - A mule is recognised by its name with a case-insensitive regular expression: `^(Mule|Toto)` by default.
+  - The pattern is set in ⚙ Settings → *Mule pattern* or with `D2R_MULE_REGEX`. It is validated before being saved, and an empty pattern disables the separation.
+- **Left menu.** Under "Active characters": **Played characters**, **Mules** (with their number) and **Shared stash** (formerly "Stash").
+  - Dropping an archived character on Played characters or Mules puts it back in the game.
+  - A click anywhere on "Active characters" collapses or expands these sub-entries, and this choice is remembered.
+- **Set items.** Under a set item's description, a box lists all the items of the set, the number owned and, for each, the characters or stashes that have it, with the location. New `GET /api/set?key=` route.
+- **Grouped results.** In the Items tab, the copies of the same unique or the same set item form a single banner ("×N copies"), which expands on a click. The grouping is done server-side: `/api/items` returns `entries`, `total` and `entryTotal`.
+- **Clickable names.** A character name, in the Items tab or the set box, opens its sheet in Characters, archived ones included. A shared stash name opens the stash.
+- **Runewords.** The rune icons are shown below the name, in socket order. Socketed items are now sorted by socket.
+- **Character detail.** The slots collapse on a click on their title. The belt is collapsed by default, and everything expands during a search.
+- **Potions.** They are no longer listed anywhere: detail, stashes, search and item counts.
+- **Rune icons.** They are converted to PNG with a transparent background.
+
+## 0.2
+
+- **Shared stashes in "Characters".** A "Stash" entry, under "Active characters", lists all the shared stashes (`.d2i`), active and archived.
+  - A click opens the stash contents in the detail panel: one chip per tab with its item count, a search and the tooltip of each item.
+  - All the tabs are shown, even empty ones, and the normal tabs are numbered as in the game (the chronicle and the materials tab no longer shift the numbering).
+- **Runes, Gems and Materials tabs.** The materials tab of the modern stash (Reign of the Warlock) is read (one stack per item type) and presented in three tabs, with the icon, the quantity of each type and the totals.
+  - Runes sorted from El to Zod.
+  - Gems grouped by subcategory (amethyst, topaz, sapphire, emerald, ruby, diamond, skull), then sorted by quality.
+  - Materials grouped by subcategory: keys, organs, essences and token, Worldstone shards, Colossal statues, potions.
+  - These rows are not clickable. Empty stacks are ignored.
+- **Item icons.** 91 rune, gem and material icons are built into the project (`frontend/src/assets/items/`, sources in its `README.md`).
+- **API.** `/api/stashes` gives for each stash the number of normal tabs (`normalTabs`) and the presence of the materials tab (`materialsTab`). `tabCount` now counts the tabs shown.
+- **Startup.** `start.sh` launches a copy of the jar (`.run/`): recompiling while the application is running no longer causes an error on shutdown.
+
+## 0.1
+
+- **Database.** Each scan is saved through Spring Data JPA, in an embedded H2 database by default (`~/.d2r-save-manager/db/d2r.mv.db`).
+  - Tables: `scan_run`, `save_character`, `shared_stash` and `item`.
+  - The data is only rewritten if the saves, the folder or the language have changed, and this replacement is done in a single transaction.
+  - Any JDBC database can replace H2 (`D2R_DB_URL`, `D2R_DB_USER`, `D2R_DB_PASSWORD`).
+  - An H2 console is available as an option (`D2R_H2_CONSOLE=true`).
+- **Scheduled scan.** The saves are scanned at startup, then every 10 minutes.
+  - The interval is set in ⚙ Settings, from 0 to 1,440 minutes (0 = disabled), and applies without a restart. It can also be set by `D2R_SCAN_INTERVAL`.
+  - The scan no longer restarts on every request. It happens at startup, at the chosen interval, on ⟳, and after a move or a settings change.
+  - New `GET /api/scans` route (scan history). `/api/status` now gives the last and next scan, shown on hovering ⟳.
+- **Class filter.** An "all classes" or "a single class" selector shows the number of characters of each class. Sorting by class is removed and the text filter now applies to the name only.
+- **Class icons.** Eight stylised heads in SVG, drawn for the project, are built into the build (`frontend/src/assets/classes/`). Each can be replaced by a file of the same name.
+
+## First version (untagged)
+
+First version:
+- list and detail of the characters;
+- archiving by drag and drop, with its safeguards;
+- full-text index and search of all the items;
+- reading of `.d2s` v97 to v105 and `.d2i`;
+- interface in English (default) or French;
+- launch in a single command.

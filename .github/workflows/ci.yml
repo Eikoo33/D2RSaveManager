@@ -1,8 +1,8 @@
 # Continuous integration: builds and checks the backend and the front on every push to main and every pull request.
-# The gates are those of doc/developpement/testing.md: `mvn -B clean verify` (tests, JaCoCo, PIT, quality/ ledgers)
+# The gates are those of doc/development/testing.md: `mvn -B clean verify` (tests, JaCoCo, PIT, quality/ ledgers)
 # and `npm run test:coverage` (Vitest + coverage-ledger.txt ledger), then `npm run build` (vue-tsc + Vite).
 # Migration (migration-langage branch): the Rust backend runs `cargo xtask verify` on Windows (format, clippy,
-# tests, line and branch coverage, mutations, cargo deny; see doc/developpement/testing.md).
+# tests, line and branch coverage, mutations, cargo deny; see doc/development/testing.md).
 # Also called by release.yml before building the installers.
 name: CI
 
