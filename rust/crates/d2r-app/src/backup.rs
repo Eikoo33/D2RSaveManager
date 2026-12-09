@@ -1,0 +1,941 @@
+//! Copy of the saves (port of the Java `BackupService`): the folder of the saves, archive
+//! folders included and hidden folders (`.git`…) excluded, is copied into
+//! `<folder of the copies>/YYYYMMDD`, at the local date of the day. Only the new or modified
+//! files are copied, nothing is ever deleted, and each file is written whole or not at all
+//! (temporary file, then rename). The walk of the folders and the writes are those of the
+//! `BackupTarget` port, whose adapter lives in `d2r-infra`.
+
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use d2r_core::language::Language;
+
+use crate::backup_scheduler::Backups;
+use crate::clock::Clock;
+use crate::git_sync::{GitResult, GitStatus};
+use crate::java_text::is_blank;
+use crate::local_time::DateTime;
+use crate::save_store::FileMetadata;
+use crate::settings::{AppSettings, absolute, is_inside, local_path};
+use crate::settings_store::SettingsStore;
+
+/// Longest list of the names of the copied files, in UTF-16 units, before it is cut.
+const NAMES_MAX: usize = 3900;
+/// Difference of modification dates still seen as the same date, in milliseconds: some file
+/// systems round the dates to the second.
+const MTIME_TOLERANCE_MILLIS: i64 = 1000;
+
+/// Suffix of the temporary file a file is copied to before it replaces its copy.
+pub const TEMPORARY_SUFFIX: &str = ".d2rtmp";
+
+/// What started a copy.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum BackupTrigger {
+    /// Start of the backend.
+    Startup,
+    /// Launch of the game.
+    GameStart,
+    /// Every N minutes while the game runs.
+    Game,
+    /// Closing of the game.
+    GameStop,
+    /// Every day at a fixed time.
+    Daily,
+    /// Asked by the user.
+    Manual,
+}
+
+impl BackupTrigger {
+    /// Name of the trigger, as written in the API and in the logs.
+    pub fn name(self) -> &'static str {
+        match self {
+            BackupTrigger::Startup => "STARTUP",
+            BackupTrigger::GameStart => "GAME_START",
+            BackupTrigger::Game => "GAME",
+            BackupTrigger::GameStop => "GAME_STOP",
+            BackupTrigger::Daily => "DAILY",
+            BackupTrigger::Manual => "MANUAL",
+        }
+    }
+
+    /// Label of the trigger in `language`, as in the history of the **Backups** tab.
+    pub fn label(self, language: Language) -> &'static str {
+        match self {
+            BackupTrigger::Startup => pick(language, "Startup", "Démarrage"),
+            BackupTrigger::GameStart => pick(language, "Game launched", "Jeu lancé"),
+            BackupTrigger::Game => pick(language, "During the game", "Pendant le jeu"),
+            BackupTrigger::GameStop => pick(language, "Game closed", "Jeu fermé"),
+            BackupTrigger::Daily => pick(language, "Daily", "Quotidienne"),
+            BackupTrigger::Manual => pick(language, "Manual", "Manuelle"),
+        }
+    }
+}
+
+/// Port to the files of the copy.
+pub trait BackupTarget {
+    /// Whether `path` is a folder.
+    fn is_directory(&self, path: &Path) -> bool;
+
+    /// Copies the files of `source` that are missing from `target`, or whose copy is not up
+    /// to date ([`is_unchanged`]), creating `target` and its folders; hidden folders and
+    /// symbolic links are skipped, nothing is deleted.
+    fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport;
+}
+
+/// Port to the commit and push of the folder of the saves after a copy.
+pub trait CommitSaves {
+    /// Commits the changes of `dir` with a message made from `template`, then pushes them.
+    fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult;
+}
+
+/// A copy that could not start.
+#[derive(Clone, Debug, PartialEq)]
+pub enum BackupError {
+    /// No folder of the copies is configured.
+    NoBackupFolder,
+}
+
+/// What a copy did, for the history of the copies (written by increment 6).
+#[derive(Clone, Debug, PartialEq)]
+pub struct BackupRun {
+    /// Start, in milliseconds since 1970.
+    pub started_at: i64,
+    /// Duration, in milliseconds.
+    pub duration_millis: i64,
+    /// What started it.
+    pub trigger: BackupTrigger,
+    /// Folder of the saves copied.
+    pub source_dir: String,
+    /// Dated folder that received the copy (`…/YYYYMMDD`).
+    pub target_dir: String,
+    /// The dated folder was created by this copy.
+    pub created_folder: bool,
+    /// Files copied.
+    pub copied_files: u32,
+    /// Files already up to date.
+    pub unchanged_files: u32,
+    /// Size of the copied files, in bytes.
+    pub copied_bytes: u64,
+    /// Files that could not be copied.
+    pub failed_files: u32,
+    /// Paths of the copied files, one per line (cut), none if nothing was copied.
+    pub copied_names: Option<String>,
+    /// Error that prevented the copy, or first failure of a file, at most 1000 characters.
+    pub error: Option<String>,
+    /// Commit and push after the copy (its message at most 1000 characters), none if git is
+    /// not active.
+    pub git: Option<GitResult>,
+}
+
+/// The copies of the saves of `settings`, into `target`, committed by `git`, dated by `clock`.
+pub struct BackupService<T, G, C, S> {
+    target: T,
+    git: G,
+    clock: C,
+    settings: Arc<AppSettings<S>>,
+    /// Held during a copy: two copies never overlap.
+    exclusive: Mutex<()>,
+    running: AtomicBool,
+    last_run_at: Mutex<Option<i64>>,
+}
+
+impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<T, G, C, S> {
+    /// The copies of the saves of `settings`.
+    pub fn new(settings: Arc<AppSettings<S>>, target: T, git: G, clock: C) -> Self {
+        BackupService {
+            target,
+            git,
+            clock,
+            settings,
+            exclusive: Mutex::new(()),
+            running: AtomicBool::new(false),
+            last_run_at: Mutex::new(None),
+        }
+    }
+
+    /// Whether a copy is running.
+    pub fn is_running(&self) -> bool {
+        self.running.load(Ordering::SeqCst)
+    }
+
+    /// Start of the last copy since the backend started, none before the first one.
+    pub fn last_run_at(&self) -> Option<i64> {
+        *self
+            .last_run_at
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Copies the saves (`trigger`), then commits and pushes them if git is active. The
+    /// errors of the copy and of git are recorded in the run; only a missing folder of the
+    /// copies refuses it.
+    pub fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
+        let _exclusive = self
+            .exclusive
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let settings = self.settings.current();
+        let backup = &settings.backup;
+        if is_blank(&backup.dir) {
+            return Err(BackupError::NoBackupFolder);
+        }
+        let started_at = self.clock.now_millis();
+        let source = absolute(&settings.saves_dir);
+        let target = absolute(&local_path(&backup.dir)).join(self.local_day(started_at));
+        let language = settings.language;
+        self.running.store(true, Ordering::SeqCst);
+        let mut report = CopyReport::default();
+        let mut created_folder = false;
+        let error = if !self.target.is_directory(&source) {
+            Some(format!(
+                "{}{}",
+                pick(
+                    language,
+                    "Saves folder not found: ",
+                    "Dossier des sauvegardes introuvable : "
+                ),
+                source.display()
+            ))
+        } else if is_inside(&target, &source) {
+            Some(
+                pick(
+                    language,
+                    "The backup folder is inside the saves folder",
+                    "Le dossier des copies est dans le dossier des sauvegardes",
+                )
+                .to_owned(),
+            )
+        } else {
+            created_folder = !self.target.is_directory(&target);
+            report = self.target.copy_new_files(&source, &target);
+            report.aborted.clone().or_else(|| {
+                report
+                    .first_failure
+                    .as_ref()
+                    .map(|f| failure_text(f, language))
+            })
+        };
+        // commit and push: done even if the copy failed, as long as the saves are there
+        let git = (backup.git_active() && self.target.is_directory(&source)).then(|| {
+            let mut result = self
+                .git
+                .commit_and_push(&source, trigger, &backup.git_message);
+            if result.status == GitStatus::Error {
+                let message = result.message.as_deref().unwrap_or_default();
+                tracing::warn!("Git ({}): {message}", trigger.name());
+            } else {
+                let commit = result
+                    .commit
+                    .as_deref()
+                    .map_or_else(String::new, |c| format!(" {c}"));
+                tracing::info!("Git ({}): {}{commit}", trigger.name(), result.status.name());
+            }
+            result.message = result.message.map(cut);
+            result
+        });
+        let target_dir = target.display().to_string();
+        match &error {
+            Some(error) => tracing::warn!(
+                "Backup of the saves ({}) to {target_dir}: {error}",
+                trigger.name()
+            ),
+            None => tracing::info!(
+                "Backup of the saves ({}) to {target_dir}: {} file(s) copied, {} unchanged",
+                trigger.name(),
+                report.copied,
+                report.unchanged
+            ),
+        }
+        let run = BackupRun {
+            started_at,
+            duration_millis: self.clock.now_millis() - started_at,
+            trigger,
+            source_dir: source.display().to_string(),
+            target_dir,
+            created_folder,
+            copied_files: report.copied,
+            unchanged_files: report.unchanged,
+            copied_bytes: report.bytes,
+            failed_files: report.failed,
+            copied_names: (!report.names.is_empty()).then_some(report.names),
+            error: error.map(cut),
+            git,
+        };
+        *self
+            .last_run_at
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(started_at);
+        self.running.store(false, Ordering::SeqCst);
+        Ok(run)
+    }
+
+    /// Local date of `millis` as `YYYYMMDD`.
+    fn local_day(&self, millis: i64) -> String {
+        let offset = i64::from(self.clock.utc_offset_seconds(millis)) * 1000;
+        let date = DateTime::of(millis + offset);
+        format!("{:04}{:02}{:02}", date.year, date.month, date.day)
+    }
+}
+
+impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> Backups
+    for BackupService<T, G, C, S>
+{
+    fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
+        BackupService::run(self, trigger)
+    }
+}
+
+/// `text` cut to its first 1000 characters.
+fn cut(text: String) -> String {
+    text.chars().take(1000).collect()
+}
+
+/// The failure of a file as written in the history: `<file> : <reason>`, then why the
+/// temporary file was left, if it was.
+fn failure_text(failure: &CopyFailure, language: Language) -> String {
+    let mut text = format!("{} : {}", failure.file, failure.reason);
+    if let Some(reason) = &failure.temporary_left {
+        text.push_str(pick(
+            language,
+            "; temporary file not deleted: ",
+            " ; fichier temporaire non supprimé : ",
+        ));
+        text.push_str(&format!("{}{TEMPORARY_SUFFIX} ({reason})", failure.file));
+    }
+    text
+}
+
+/// The text in English or in French.
+fn pick(language: Language, english: &'static str, french: &'static str) -> &'static str {
+    match language {
+        Language::En => english,
+        Language::Fr => french,
+    }
+}
+
+/// What the copy of one file did not manage.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CopyFailure {
+    /// The file, relative to the folder of the saves.
+    pub file: String,
+    /// Reason given by the system.
+    pub reason: String,
+    /// Reason why the temporary file could not be deleted after the failure, none if it was.
+    pub temporary_left: Option<String>,
+}
+
+/// Counts of a copy of the folder of the saves.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CopyReport {
+    /// Files copied.
+    pub copied: u32,
+    /// Files already up to date in the copy.
+    pub unchanged: u32,
+    /// Files that could not be copied (or folders that could not be read).
+    pub failed: u32,
+    /// Size of the copied files, in bytes.
+    pub bytes: u64,
+    /// Paths of the copied files, relative to the folder of the saves with `/` separators,
+    /// one per line; cut with a line `…` once it reaches [`NAMES_MAX`] UTF-16 units, like a
+    /// Java `String`.
+    pub names: String,
+    /// First failure, none if there was none.
+    pub first_failure: Option<CopyFailure>,
+    /// Reason why the copy stopped (folder of the copy that could not be created), none if it
+    /// went to the end.
+    pub aborted: Option<String>,
+    /// The list of the names was cut: nothing more is added to it.
+    names_full: bool,
+}
+
+impl CopyReport {
+    /// Counts the file `file` (relative path) of `size` bytes as copied.
+    pub fn add_copied(&mut self, file: &str, size: u64) {
+        self.copied += 1;
+        self.bytes += size;
+        if self.names_full {
+            return;
+        }
+        if !self.names.is_empty() {
+            self.names.push('\n');
+        }
+        self.names.push_str(file);
+        if self.names.encode_utf16().count() >= NAMES_MAX {
+            self.names.push_str("\n…");
+            self.names_full = true;
+        }
+    }
+
+    /// Counts a file as already up to date.
+    pub fn add_unchanged(&mut self) {
+        self.unchanged += 1;
+    }
+
+    /// Counts the failure `failure`; only the first one is kept.
+    pub fn add_failed(&mut self, failure: CopyFailure) {
+        self.failed += 1;
+        self.first_failure.get_or_insert(failure);
+    }
+}
+
+/// Whether the copy of a file, of date and size `copy`, is up to date with the file of the
+/// saves, of date and size `saved` (`RG-COP-01`): same size, dates less than a second apart.
+pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
+    saved.size == copy.size && (saved.modified - copy.modified).abs() < MTIME_TOLERANCE_MILLIS
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+    use std::path::{Path, PathBuf};
+    use std::sync::{Arc, Mutex};
+
+    use tracing::Level;
+
+    use super::{
+        BackupError, BackupRun, BackupService, BackupTarget, BackupTrigger, CommitSaves,
+        CopyFailure, CopyReport, NAMES_MAX, is_unchanged,
+    };
+    use crate::backup_scheduler::Backups;
+    use crate::fake_clock::FakeClock;
+    use crate::fake_settings_store::FakeSettingsStore;
+    use crate::git_sync::{GitResult, GitStatus};
+    use crate::log_capture::captured;
+    use crate::save_store::FileMetadata;
+    use crate::settings::{AppSettings, ConfiguredSettings};
+
+    /// 2026-12-09 23:30 UTC: 2026-12-10 00:30 at UTC+1.
+    const T0: i64 = 1_796_859_000_000;
+    const SAVES: &str = "C:\\D2R\\saves";
+    const DAY: &str = "C:\\copies\\20261210";
+
+    /// What the fake target was asked, and what it answers.
+    #[derive(Default)]
+    struct TargetState {
+        folders: HashSet<PathBuf>,
+        report: CopyReport,
+        copies: Vec<(PathBuf, PathBuf)>,
+        during_copy: Option<Box<dyn FnOnce() + Send>>,
+    }
+
+    /// Target whose folders and report are set by the test; its clones share its state.
+    #[derive(Clone, Default)]
+    struct FakeTarget(Arc<Mutex<TargetState>>);
+
+    impl FakeTarget {
+        fn with_folder(self, folder: &str) -> Self {
+            self.state().folders.insert(PathBuf::from(folder));
+            self
+        }
+
+        fn answering(self, report: CopyReport) -> Self {
+            self.state().report = report;
+            self
+        }
+
+        fn state(&self) -> std::sync::MutexGuard<'_, TargetState> {
+            self.0.lock().expect("target")
+        }
+
+        fn copies(&self) -> Vec<(PathBuf, PathBuf)> {
+            self.state().copies.clone()
+        }
+    }
+
+    impl BackupTarget for FakeTarget {
+        fn is_directory(&self, path: &Path) -> bool {
+            self.state().folders.contains(path)
+        }
+
+        fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport {
+            let action = self.state().during_copy.take();
+            if let Some(action) = action {
+                action();
+            }
+            let mut state = self.state();
+            state
+                .copies
+                .push((source.to_path_buf(), target.to_path_buf()));
+            state.folders.insert(target.to_path_buf());
+            state.report.clone()
+        }
+    }
+
+    /// Git that answers a known result and notes what it is asked; its clones share it.
+    #[derive(Clone)]
+    struct FakeGit {
+        result: GitResult,
+        calls: Arc<Mutex<Vec<(PathBuf, BackupTrigger, String)>>>,
+    }
+
+    impl FakeGit {
+        fn answering(status: GitStatus, commit: Option<&str>, message: Option<&str>) -> Self {
+            FakeGit {
+                result: GitResult {
+                    status,
+                    commit: commit.map(str::to_owned),
+                    message: message.map(str::to_owned),
+                },
+                calls: Arc::default(),
+            }
+        }
+
+        fn calls(&self) -> Vec<(PathBuf, BackupTrigger, String)> {
+            self.calls.lock().expect("calls").clone()
+        }
+    }
+
+    impl CommitSaves for FakeGit {
+        fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult {
+            self.calls.lock().expect("calls").push((
+                dir.to_path_buf(),
+                trigger,
+                template.to_owned(),
+            ));
+            self.result.clone()
+        }
+    }
+
+    /// Settings in English with the folder of the copies `dir`, git on or off.
+    fn configured(dir: &str, git: bool) -> ConfiguredSettings {
+        ConfiguredSettings {
+            saves_dir: SAVES.to_owned(),
+            language: "en".to_owned(),
+            backup_enabled: true,
+            backup_dir: dir.to_owned(),
+            backup_git: git,
+            backup_git_message: "Copie {trigger}".to_owned(),
+            ..ConfiguredSettings::default()
+        }
+    }
+
+    type Service = BackupService<FakeTarget, FakeGit, FakeClock, FakeSettingsStore>;
+
+    /// The copies of `configured` into `target`, committed by `git`; each reading of the clock
+    /// is 250 ms after the previous one, at UTC+1.
+    fn backups(configured: &ConfiguredSettings, target: &FakeTarget, git: &FakeGit) -> Service {
+        let settings = AppSettings::new(configured, FakeSettingsStore::empty(), PathBuf::new);
+        BackupService::new(
+            Arc::new(settings),
+            target.clone(),
+            git.clone(),
+            FakeClock::new(T0, 250).in_zone(|_| 3600),
+        )
+    }
+
+    fn no_git() -> FakeGit {
+        FakeGit::answering(GitStatus::Nothing, None, None)
+    }
+
+    /// A run of the copy into [`DAY`] that did nothing.
+    fn empty_run(trigger: BackupTrigger) -> BackupRun {
+        BackupRun {
+            started_at: T0,
+            duration_millis: 250,
+            trigger,
+            source_dir: SAVES.to_owned(),
+            target_dir: DAY.to_owned(),
+            created_folder: false,
+            copied_files: 0,
+            unchanged_files: 0,
+            copied_bytes: 0,
+            failed_files: 0,
+            copied_names: None,
+            error: None,
+            git: None,
+        }
+    }
+
+    fn report_of(copied: &[(&str, u64)], unchanged: u32) -> CopyReport {
+        let mut report = CopyReport::default();
+        for &(file, size) in copied {
+            report.add_copied(file, size);
+        }
+        (0..unchanged).for_each(|_| report.add_unchanged());
+        report
+    }
+
+    #[test]
+    fn a_run_without_folder_of_the_copies_is_refused_and_does_nothing() {
+        for dir in ["", "   "] {
+            let target = FakeTarget::default().with_folder(SAVES);
+            let git = no_git();
+            let service = backups(&configured(dir, true), &target, &git);
+            assert_eq!(
+                service.run(BackupTrigger::Manual),
+                Err(BackupError::NoBackupFolder)
+            );
+            assert_eq!(target.copies(), []);
+            assert_eq!(git.calls(), []);
+            assert_eq!(service.last_run_at(), None);
+        }
+    }
+
+    #[test]
+    fn the_saves_are_copied_into_the_folder_of_the_local_day() {
+        let target = FakeTarget::default()
+            .with_folder(SAVES)
+            .answering(report_of(&[("Azula.d2s", 2), ("Archive/MuleA.d2s", 4)], 0));
+        let service = backups(&configured("C:\\copies", false), &target, &no_git());
+        assert!(!service.is_running());
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        assert_eq!(
+            run,
+            Ok(BackupRun {
+                created_folder: true,
+                copied_files: 2,
+                copied_bytes: 6,
+                copied_names: Some("Azula.d2s\nArchive/MuleA.d2s".to_owned()),
+                ..empty_run(BackupTrigger::Manual)
+            })
+        );
+        assert_eq!(
+            target.copies(),
+            [(PathBuf::from(SAVES), PathBuf::from(DAY))]
+        );
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                format!("Backup of the saves (MANUAL) to {DAY}: 2 file(s) copied, 0 unchanged")
+            )]
+        );
+        assert_eq!(service.last_run_at(), Some(T0));
+        assert!(!service.is_running());
+    }
+
+    #[test]
+    fn a_second_copy_of_the_day_updates_the_same_folder() {
+        let target = FakeTarget::default()
+            .with_folder(SAVES)
+            .with_folder(DAY)
+            .answering(report_of(&[], 2));
+        let service = backups(&configured("C:\\copies", false), &target, &no_git());
+        assert_eq!(
+            service.run(BackupTrigger::Game),
+            Ok(BackupRun {
+                unchanged_files: 2,
+                ..empty_run(BackupTrigger::Game)
+            })
+        );
+    }
+
+    #[test]
+    fn the_copy_is_running_during_the_run_only() {
+        let target = FakeTarget::default().with_folder(SAVES);
+        let service = Arc::new(backups(
+            &configured("C:\\copies", false),
+            &target,
+            &no_git(),
+        ));
+        let seen = Arc::new(Mutex::new(None));
+        let (during, running) = (Arc::clone(&service), Arc::clone(&seen));
+        target.state().during_copy = Some(Box::new(move || {
+            *running.lock().expect("seen") = Some(during.is_running());
+        }));
+        service.run(BackupTrigger::Startup).expect("run");
+        assert_eq!(*seen.lock().expect("seen"), Some(true));
+        assert!(!service.is_running());
+    }
+
+    #[test]
+    fn a_missing_folder_of_the_saves_is_recorded_without_git() {
+        let target = FakeTarget::default();
+        let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None);
+        let service = backups(&configured("C:\\copies", true), &target, &git);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Daily));
+        let error = format!("Saves folder not found: {SAVES}");
+        assert_eq!(
+            run,
+            Ok(BackupRun {
+                error: Some(error.clone()),
+                ..empty_run(BackupTrigger::Daily)
+            })
+        );
+        assert_eq!(target.copies(), []);
+        assert_eq!(git.calls(), []);
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                format!("Backup of the saves (DAILY) to {DAY}: {error}")
+            )]
+        );
+        let french = ConfiguredSettings {
+            language: "fr".to_owned(),
+            ..configured("C:\\copies", true)
+        };
+        let run = backups(&french, &target, &git).run(BackupTrigger::Daily);
+        assert_eq!(
+            run.expect("run").error,
+            Some(format!("Dossier des sauvegardes introuvable : {SAVES}"))
+        );
+    }
+
+    #[test]
+    fn a_folder_of_the_copies_inside_the_saves_is_recorded_and_git_still_runs() {
+        let target = FakeTarget::default().with_folder(SAVES);
+        let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), Some("pushed"));
+        // not checked when it is configured: checked again at each copy, regardless of case
+        let service = backups(&configured("c:\\d2r\\SAVES\\copies", true), &target, &git);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Game));
+        let run = run.expect("run");
+        assert_eq!(
+            run.error.as_deref(),
+            Some("The backup folder is inside the saves folder")
+        );
+        assert_eq!(target.copies(), []);
+        assert!(!run.created_folder);
+        assert_eq!(
+            git.calls(),
+            [(
+                PathBuf::from(SAVES),
+                BackupTrigger::Game,
+                "Copie {trigger}".to_owned()
+            )]
+        );
+        assert_eq!(
+            run.git,
+            Some(GitResult {
+                status: GitStatus::Pushed,
+                commit: Some("abc1234".to_owned()),
+                message: Some("pushed".to_owned()),
+            })
+        );
+        assert_eq!(
+            logs[0],
+            (Level::INFO, "Git (GAME): PUSHED abc1234".to_owned())
+        );
+        let french = ConfiguredSettings {
+            language: "fr".to_owned(),
+            ..configured("C:\\D2R\\saves", true)
+        };
+        assert_eq!(
+            backups(&french, &target, &git)
+                .run(BackupTrigger::Game)
+                .expect("run")
+                .error
+                .as_deref(),
+            Some("Le dossier des copies est dans le dossier des sauvegardes")
+        );
+    }
+
+    #[test]
+    fn the_result_of_git_is_recorded_and_logged() {
+        let target = FakeTarget::default().with_folder(SAVES);
+        let nothing = FakeGit::answering(GitStatus::Nothing, None, None);
+        let backups_of = |git: &FakeGit| backups(&configured("C:\\copies", true), &target, git);
+        let with_nothing = backups_of(&nothing);
+        let (run, logs) = captured(|| with_nothing.run(BackupTrigger::Manual));
+        assert_eq!(
+            run.expect("run").git.map(|git| git.status),
+            Some(GitStatus::Nothing)
+        );
+        assert_eq!(logs[0], (Level::INFO, "Git (MANUAL): NOTHING".to_owned()));
+        assert!(logs.iter().all(|(level, _)| *level == Level::INFO));
+        let failed = FakeGit::answering(GitStatus::Error, None, Some("push refused"));
+        let with_error = backups_of(&failed);
+        let (run, logs) = captured(|| with_error.run(BackupTrigger::Manual));
+        // an error of git does not make the copy fail
+        assert_eq!(run.expect("run").error, None);
+        assert_eq!(
+            logs,
+            [
+                (Level::WARN, "Git (MANUAL): push refused".to_owned()),
+                (
+                    Level::INFO,
+                    format!("Backup of the saves (MANUAL) to {DAY}: 0 file(s) copied, 0 unchanged")
+                )
+            ]
+        );
+    }
+
+    #[test]
+    fn git_is_not_run_when_the_option_is_off() {
+        let target = FakeTarget::default().with_folder(SAVES);
+        let git = no_git();
+        let run =
+            backups(&configured("C:\\copies", false), &target, &git).run(BackupTrigger::Manual);
+        assert_eq!(run.expect("run").git, None);
+        assert_eq!(git.calls(), []);
+    }
+
+    /// A report whose first failure is on `A.d2s`, whose temporary file is left for `left`.
+    fn failed_report(left: Option<&str>) -> CopyReport {
+        let mut report = report_of(&[("C.d2s", 1)], 0);
+        report.add_failed(CopyFailure {
+            file: "A.d2s".to_owned(),
+            reason: "locked".to_owned(),
+            temporary_left: left.map(str::to_owned),
+        });
+        report
+    }
+
+    #[test]
+    fn the_first_failure_of_a_file_is_the_error_in_the_language_of_the_interface() {
+        let run = |report: CopyReport, language: &str| {
+            let configured = ConfiguredSettings {
+                language: language.to_owned(),
+                ..configured("C:\\copies", false)
+            };
+            let target = FakeTarget::default().with_folder(SAVES).answering(report);
+            let backups = backups(&configured, &target, &no_git());
+            captured(|| backups.run(BackupTrigger::Manual))
+        };
+        let (simple, logs) = run(failed_report(None), "en");
+        let simple = simple.expect("run");
+        assert_eq!(simple.error.as_deref(), Some("A.d2s : locked"));
+        assert_eq!((simple.failed_files, simple.copied_files), (1, 1));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                format!("Backup of the saves (MANUAL) to {DAY}: A.d2s : locked")
+            )]
+        );
+        let (english, _) = run(failed_report(Some("busy")), "en");
+        assert_eq!(
+            english.expect("run").error.as_deref(),
+            Some("A.d2s : locked; temporary file not deleted: A.d2s.d2rtmp (busy)")
+        );
+        let (french, _) = run(failed_report(Some("busy")), "fr");
+        assert_eq!(
+            french.expect("run").error.as_deref(),
+            Some("A.d2s : locked ; fichier temporaire non supprimé : A.d2s.d2rtmp (busy)")
+        );
+    }
+
+    #[test]
+    fn a_copy_that_stopped_keeps_its_reason_and_its_counts() {
+        let mut report = failed_report(None);
+        report.aborted = Some("access denied".to_owned());
+        let target = FakeTarget::default().with_folder(SAVES).answering(report);
+        let run = backups(&configured("C:\\copies", false), &target, &no_git())
+            .run(BackupTrigger::Manual)
+            .expect("run");
+        assert_eq!(run.error.as_deref(), Some("access denied"));
+        assert_eq!((run.copied_files, run.failed_files), (1, 1));
+    }
+
+    #[test]
+    fn the_error_and_the_message_of_git_are_cut_to_1000_characters() {
+        let long = "é".repeat(1001);
+        let report = CopyReport {
+            aborted: Some(long.clone()),
+            ..CopyReport::default()
+        };
+        let target = FakeTarget::default().with_folder(SAVES).answering(report);
+        let git = FakeGit::answering(GitStatus::Error, None, Some(&long));
+        let run = backups(&configured("C:\\copies", true), &target, &git)
+            .run(BackupTrigger::Manual)
+            .expect("run");
+        let cut = Some("é".repeat(1000));
+        assert_eq!(run.error, cut);
+        assert_eq!(run.git.and_then(|git| git.message), cut);
+    }
+
+    #[test]
+    fn the_scheduler_starts_the_copies_of_the_service() {
+        let target = FakeTarget::default().with_folder(SAVES).with_folder(DAY);
+        let backups = backups(&configured("C:\\copies", false), &target, &no_git());
+        assert_eq!(
+            Backups::run(&backups, BackupTrigger::Daily),
+            Ok(empty_run(BackupTrigger::Daily))
+        );
+    }
+
+    #[test]
+    fn the_names_of_the_triggers_are_those_of_the_java() {
+        let names = [
+            BackupTrigger::Startup,
+            BackupTrigger::GameStart,
+            BackupTrigger::Game,
+            BackupTrigger::GameStop,
+            BackupTrigger::Daily,
+            BackupTrigger::Manual,
+        ]
+        .map(BackupTrigger::name);
+        assert_eq!(
+            names,
+            [
+                "STARTUP",
+                "GAME_START",
+                "GAME",
+                "GAME_STOP",
+                "DAILY",
+                "MANUAL"
+            ]
+        );
+    }
+
+    fn failure(file: &str) -> CopyFailure {
+        CopyFailure {
+            file: file.to_owned(),
+            reason: "locked".to_owned(),
+            temporary_left: None,
+        }
+    }
+
+    #[test]
+    fn a_report_counts_the_files_and_keeps_the_first_failure() {
+        let mut report = CopyReport::default();
+        report.add_copied("Azula.d2s", 6);
+        report.add_unchanged();
+        report.add_copied("Archive/MuleA.d2s", 4);
+        report.add_failed(failure("A.d2s"));
+        report.add_failed(failure("B.d2s"));
+        report.add_unchanged();
+        assert_eq!(
+            report,
+            CopyReport {
+                copied: 2,
+                unchanged: 2,
+                failed: 2,
+                bytes: 10,
+                names: "Azula.d2s\nArchive/MuleA.d2s".to_owned(),
+                first_failure: Some(failure("A.d2s")),
+                aborted: None,
+                names_full: false,
+            }
+        );
+    }
+
+    #[test]
+    fn the_names_are_cut_once_they_reach_3900_characters() {
+        let mut report = CopyReport::default();
+        // 47 names of 82 characters separated by a line break: exactly 3900 characters
+        for i in 0..48 {
+            report.add_copied(&format!("{i:02}{}", "x".repeat(80)), 0);
+        }
+        assert_eq!(report.copied, 48);
+        assert_eq!(report.names.chars().count(), NAMES_MAX + 2);
+        assert!(report.names.ends_with("x\n…"));
+        assert_eq!(report.names.lines().count(), 47 + 1);
+        // one character fewer: not cut
+        let mut report = CopyReport::default();
+        report.add_copied(&"y".repeat(NAMES_MAX - 1), 0);
+        assert_eq!(report.names, "y".repeat(NAMES_MAX - 1));
+    }
+
+    #[test]
+    fn the_length_of_the_names_is_counted_in_utf16_units_like_java() {
+        let mut accents = CopyReport::default();
+        accents.add_copied(&"é".repeat(NAMES_MAX - 1), 0);
+        assert!(!accents.names.ends_with('…'));
+        let mut emojis = CopyReport::default();
+        emojis.add_copied(&"😀".repeat(NAMES_MAX / 2), 0);
+        assert!(emojis.names.ends_with("😀\n…"));
+    }
+
+    #[test]
+    fn a_copy_is_up_to_date_with_the_same_size_and_a_date_less_than_a_second_apart() {
+        let file = |modified, size| FileMetadata { modified, size };
+        let saved = file(10_000, 6);
+        assert!(is_unchanged(saved, file(10_999, 6)));
+        assert!(is_unchanged(saved, file(9_001, 6)));
+        assert!(!is_unchanged(saved, file(11_000, 6)));
+        assert!(!is_unchanged(saved, file(9_000, 6)));
+        assert!(!is_unchanged(saved, file(10_000, 7)));
+    }
+}

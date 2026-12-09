@@ -1,0 +1,1236 @@
+//! Commit and push of the folder of the saves after a copy (port of the Java `GitSync`), when
+//! it is in a git repository, with the git of the machine or the one of `D2R_GIT` (its
+//! configuration, its credentials). Only this folder is concerned: `git add` and
+//! `git commit` are limited to it (`-- .`), even if it is only a part of the repository. The
+//! push only takes place if the current branch follows an upstream branch; a push that failed
+//! is tried again at the next copy.
+//!
+//! The Windows service runs under the system account, which has neither the SSH key nor the
+//! git identity of the user: without an identity in the repository, the commit takes a
+//! fallback one, and the setting `backupGitSshKey` gives the key of the push
+//! (`GIT_SSH_COMMAND`); without it, the ssh of the machine is used. The git processes are run
+//! by the `GitClient` port, whose adapter lives in `d2r-infra`.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use d2r_core::language::Language;
+
+use crate::backup::{BackupTrigger, CommitSaves};
+use crate::clock::Clock;
+use crate::java_text::{is_blank, trim as java_trim};
+use crate::local_time::DateTime;
+use crate::save_store::SaveStore;
+use crate::settings::{AppSettings, DEFAULT_GIT_MESSAGE, local_path};
+use crate::settings_store::SettingsStore;
+
+/// Time limit of a git command, in seconds.
+const TIMEOUT_SECONDS: u64 = 60;
+/// Time limit of a push, in seconds.
+const PUSH_TIMEOUT_SECONDS: u64 = 180;
+/// How long a detection is reused for the same folder, in milliseconds (the **Backups** tab
+/// asks every 5 seconds).
+const CACHE_MILLIS: i64 = 30_000;
+/// Identity of the commits when the repository has none (the system account of the Windows
+/// service has none).
+const FALLBACK_IDENTITY: [&str; 4] = [
+    "-c",
+    "user.name=D2R Save Manager",
+    "-c",
+    "user.email=d2r-save-manager@localhost",
+];
+
+/// Outcome of a commit and push.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum GitStatus {
+    /// Nothing to commit nor to push.
+    Nothing,
+    /// Committed, not pushed (no upstream branch, or nothing ahead of it).
+    Committed,
+    /// Pushed.
+    Pushed,
+    /// Failed (git missing, not a repository, a command refused…).
+    Error,
+}
+
+/// Result of a commit and push.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GitResult {
+    /// Outcome.
+    pub status: GitStatus,
+    /// Short hash of the commit made, if any.
+    pub commit: Option<String>,
+    /// Error, or remark (no upstream branch).
+    pub message: Option<String>,
+}
+
+impl GitStatus {
+    /// Name of the outcome, as written in the API and in the logs.
+    pub fn name(self) -> &'static str {
+        match self {
+            GitStatus::Nothing => "NOTHING",
+            GitStatus::Committed => "COMMITTED",
+            GitStatus::Pushed => "PUSHED",
+            GitStatus::Error => "ERROR",
+        }
+    }
+}
+
+/// A call of git: `git -c safe.directory=* -c core.autocrlf=false -C <dir> <args>`, run in
+/// `dir`, without terminal nor input, stopped with its child processes after the time limit.
+/// Each call accepts a repository of another owner (`safe.directory=*`: the Windows service
+/// runs under the system account, the folder belongs to the user) and never converts the
+/// line endings (`core.autocrlf=false`: MinGit enables it in its system configuration).
+#[derive(Clone, Debug, PartialEq)]
+pub struct GitCall {
+    /// Folder git works in.
+    pub dir: PathBuf,
+    /// Arguments after `-C <dir>`: options (`-c key=value`), command and its arguments.
+    pub args: Vec<String>,
+    /// `GIT_SSH_COMMAND` of the process, none to keep the ssh of the machine.
+    pub ssh_command: Option<String>,
+    /// Time limit, in seconds.
+    pub timeout_seconds: u64,
+}
+
+/// What a git command wrote (output and errors mixed, at most 8000 bytes) and its exit code.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct GitOutput {
+    /// Exit code.
+    pub code: i32,
+    /// Output and errors.
+    pub output: String,
+}
+
+/// A git command that did not end.
+#[derive(Clone, Debug, PartialEq)]
+pub enum GitCallError {
+    /// git could not be started (not found…).
+    NotStarted {
+        /// Reason given by the system.
+        reason: String,
+    },
+    /// git did not end in time; it was stopped with its child processes.
+    NoAnswer,
+}
+
+/// Port to the git processes.
+pub trait GitClient {
+    /// Runs the call `call` and waits for its end.
+    fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError>;
+}
+
+/// The git repository that holds a folder.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GitRepo {
+    /// git answered.
+    pub git_found: bool,
+    /// Root of the repository, none if the folder is not in a repository.
+    pub repo: Option<String>,
+    /// Current branch, none if the head is detached or the repository empty.
+    pub branch: Option<String>,
+    /// Upstream branch followed (`origin/main`), none: no push.
+    pub upstream: Option<String>,
+    /// Message if git is missing or failed.
+    pub error: Option<String>,
+}
+
+impl GitRepo {
+    /// Whether the folder is in a repository.
+    pub fn has_repo(&self) -> bool {
+        self.repo.is_some()
+    }
+}
+
+/// The last detection: folder, repository and time.
+type Cached = (PathBuf, GitRepo, i64);
+
+/// Commits and pushes of the folder of the saves through `client`, the files seen by `files`,
+/// at the time of `clock`, with the SSH key of `settings` and the `known_hosts` of `data_dir`.
+pub struct GitSync<G, F, C, S> {
+    client: G,
+    files: F,
+    clock: C,
+    settings: Arc<AppSettings<S>>,
+    data_dir: PathBuf,
+    cached: Mutex<Option<Cached>>,
+}
+
+impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S> {
+    /// Commits and pushes through `client`; `data_dir` is the folder of the data of the
+    /// application, where `known_hosts` keeps the fingerprints of the git servers.
+    pub fn new(
+        settings: Arc<AppSettings<S>>,
+        client: G,
+        files: F,
+        clock: C,
+        data_dir: PathBuf,
+    ) -> Self {
+        GitSync {
+            client,
+            files,
+            clock,
+            settings,
+            data_dir,
+            cached: Mutex::new(None),
+        }
+    }
+
+    /// Like [`GitSync::detect`], kept 30 seconds for the same folder.
+    pub fn detect_cached(&self, dir: &Path) -> GitRepo {
+        let now = self.clock.now_millis();
+        if let Some((cached_dir, repo, at)) = &*self.cache()
+            && cached_dir == dir
+            && now - at < CACHE_MILLIS
+        {
+            return repo.clone();
+        }
+        let repo = self.detect(dir);
+        *self.cache() = Some((dir.to_path_buf(), repo.clone(), now));
+        repo
+    }
+
+    /// The git repository that holds `dir`, without writing anything.
+    pub fn detect(&self, dir: &Path) -> GitRepo {
+        let outside = GitRepo {
+            git_found: true,
+            repo: None,
+            branch: None,
+            upstream: None,
+            error: None,
+        };
+        if !self.files.is_directory(dir) {
+            return outside;
+        }
+        let language = self.settings.current().language;
+        let Ok(top) = self.git(dir, &["rev-parse", "--show-toplevel"]) else {
+            return GitRepo {
+                git_found: false,
+                error: Some(
+                    pick(
+                        language,
+                        "git command not found",
+                        "commande git introuvable",
+                    )
+                    .to_owned(),
+                ),
+                ..outside
+            };
+        };
+        if top.code != 0 {
+            // « not a git repository »: the normal case, not an error
+            let not_repo = top.output.to_lowercase().contains("not a git repository");
+            return GitRepo {
+                error: (!not_repo).then(|| top.output.trim().to_owned()),
+                ..outside
+            };
+        }
+        let root = Some(top.output.trim().to_owned());
+        let answer =
+            |output: GitOutput| (output.code == 0).then(|| output.output.trim().to_owned());
+        let detected = self
+            .git(dir, &["symbolic-ref", "--quiet", "--short", "HEAD"])
+            .and_then(|branch| {
+                let upstream = self.git(
+                    dir,
+                    &["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"],
+                )?;
+                Ok((answer(branch), answer(upstream)))
+            });
+        match detected {
+            Ok((branch, upstream)) => GitRepo {
+                repo: root,
+                branch,
+                upstream,
+                ..outside
+            },
+            Err(error) => GitRepo {
+                git_found: false,
+                repo: root,
+                error: Some(self.error_text(&error, language)),
+                ..outside
+            },
+        }
+    }
+
+    /// Commits the changes of `dir` (added, modified, deleted files) with a message made from
+    /// `template`, then pushes if the branch follows an upstream branch and has commits to
+    /// send (also those of a push that failed before).
+    pub fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult {
+        let settings = self.settings.current();
+        let language = settings.language;
+        let key = &settings.backup.git_ssh_key;
+        if !key.is_empty() && !self.files.is_regular_file(&local_path(key)) {
+            let text = pick(language, "SSH key not found: ", "clé SSH introuvable : ");
+            return error_result(format!("{text}{key}"));
+        }
+        let repo = self.detect(dir);
+        *self.cache() = None;
+        if !repo.git_found || !repo.has_repo() {
+            let not_repo = pick(
+                language,
+                "The saves folder is not in a git repository",
+                "Le dossier des sauvegardes n'est pas dans un dépôt git",
+            );
+            return error_result(repo.error.unwrap_or_else(|| not_repo.to_owned()));
+        }
+        self.commit_then_push(dir, trigger, template, repo.upstream.is_some(), language)
+            .unwrap_or_else(|error| error_result(self.error_text(&error, language)))
+    }
+
+    /// The commands of [`GitSync::commit_and_push`] once the repository is known; an error
+    /// if git could not run one.
+    fn commit_then_push(
+        &self,
+        dir: &Path,
+        trigger: BackupTrigger,
+        template: &str,
+        upstream: bool,
+        language: Language,
+    ) -> Result<GitResult, Failure> {
+        let add = self.git(dir, &["add", "--all", "--", "."])?;
+        if add.code != 0 {
+            return Ok(failed("git add", &add));
+        }
+        let staged = self.git(dir, &["diff", "--cached", "--quiet", "--", "."])?;
+        let mut commit = None;
+        if staged.code == 1 {
+            let now = self.clock.now_millis();
+            let local = now + i64::from(self.clock.utc_offset_seconds(now)) * 1000;
+            let message = message(template, local, trigger, language);
+            let origin = format!("D2R Save Manager ({})", trigger.name());
+            let email = self.git(dir, &["config", "user.email"])?;
+            // the account of the Windows service has no git identity: one is given
+            let identity: &[&str] = if is_blank(&email.output) {
+                &FALLBACK_IDENTITY
+            } else {
+                &[]
+            };
+            // « -- . »: only the folder of the saves is committed, even if other files of the
+            // repository are staged
+            let committed = self.run(
+                dir,
+                TIMEOUT_SECONDS,
+                identity,
+                &[
+                    "commit", "--quiet", "-m", &message, "-m", &origin, "--", ".",
+                ],
+            )?;
+            if committed.code != 0 {
+                return Ok(failed("git commit", &committed));
+            }
+            let head = self.git(dir, &["rev-parse", "--short", "HEAD"])?;
+            commit = (head.code == 0).then(|| head.output.trim().to_owned());
+        } else if staged.code != 0 {
+            return Ok(failed("git diff", &staged));
+        }
+        let not_pushed = if commit.is_some() {
+            GitStatus::Committed
+        } else {
+            GitStatus::Nothing
+        };
+        if !upstream {
+            let remark = pick(
+                language,
+                "No upstream branch: not pushed",
+                "Pas de branche distante : pas de push",
+            );
+            return Ok(GitResult {
+                status: not_pushed,
+                message: commit.as_ref().map(|_| remark.to_owned()),
+                commit,
+            });
+        }
+        let ahead = self.git(dir, &["rev-list", "--count", "@{u}..HEAD"])?;
+        if ahead.code == 0 && ahead.output.trim() == "0" {
+            return Ok(GitResult {
+                status: not_pushed,
+                commit,
+                message: None,
+            });
+        }
+        let push = self.run(dir, PUSH_TIMEOUT_SECONDS, &[], &["push", "--quiet"])?;
+        if push.code != 0 {
+            return Ok(GitResult {
+                commit,
+                ..failed("git push", &push)
+            });
+        }
+        Ok(GitResult {
+            status: GitStatus::Pushed,
+            commit,
+            message: None,
+        })
+    }
+
+    /// Runs `git <args>` in `dir` with the time limit of a command.
+    fn git(&self, dir: &Path, args: &[&str]) -> Result<GitOutput, Failure> {
+        self.run(dir, TIMEOUT_SECONDS, &[], args)
+    }
+
+    /// Runs `git <options> <args>` in `dir`, stopped after `timeout_seconds`, with the SSH
+    /// key of the settings if there is one; `args` starts with the command.
+    fn run(
+        &self,
+        dir: &Path,
+        timeout_seconds: u64,
+        options: &[&str],
+        args: &[&str],
+    ) -> Result<GitOutput, Failure> {
+        let key = self.settings.current().backup.git_ssh_key;
+        let call = GitCall {
+            dir: dir.to_path_buf(),
+            args: options
+                .iter()
+                .chain(args)
+                .map(|&arg| arg.to_owned())
+                .collect(),
+            ssh_command: (!key.is_empty())
+                .then(|| ssh_command(&local_path(&key), &self.data_dir.join("known_hosts"))),
+            timeout_seconds,
+        };
+        self.client.run(&call).map_err(|error| Failure {
+            error,
+            command: args[0].to_owned(),
+            timeout_seconds,
+        })
+    }
+
+    /// Text of a git command that did not end, in `language`.
+    fn error_text(&self, failure: &Failure, language: Language) -> String {
+        match &failure.error {
+            GitCallError::NotStarted { reason } => reason.clone(),
+            GitCallError::NoAnswer => {
+                let (command, seconds) = (&failure.command, failure.timeout_seconds);
+                match language {
+                    Language::En => format!("git {command}: no answer after {seconds} s"),
+                    Language::Fr => format!("git {command} : pas de réponse en {seconds} s"),
+                }
+            }
+        }
+    }
+
+    fn cache(&self) -> std::sync::MutexGuard<'_, Option<Cached>> {
+        self.cached.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// A git command that did not end: why, which command and its time limit.
+struct Failure {
+    error: GitCallError,
+    command: String,
+    timeout_seconds: u64,
+}
+
+/// The command `what` refused, with its output (or its code if it wrote nothing); logged.
+fn failed(what: &str, output: &GitOutput) -> GitResult {
+    let text = output.output.trim();
+    tracing::warn!("{what} failed ({}): {text}", output.code);
+    let reason = if text.is_empty() {
+        format!("code {}", output.code)
+    } else {
+        text.to_owned()
+    };
+    error_result(format!("{what} : {reason}"))
+}
+
+/// An error of git, without commit.
+fn error_result(message: String) -> GitResult {
+    GitResult {
+        status: GitStatus::Error,
+        commit: None,
+        message: Some(message),
+    }
+}
+
+/// The text in English or in French.
+fn pick(language: Language, english: &'static str, french: &'static str) -> &'static str {
+    match language {
+        Language::En => english,
+        Language::Fr => french,
+    }
+}
+
+impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> CommitSaves for GitSync<G, F, C, S> {
+    fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult {
+        GitSync::commit_and_push(self, dir, trigger, template)
+    }
+}
+
+/// The commit message of `template`: `{date}` (07/12/2026), `{time}` (22:00:00) and
+/// `{trigger}` (label of `trigger` in `language`) are replaced; a blank template gives the
+/// default message. `local_millis` is the time, read on a clock at UTC.
+pub fn message(
+    template: &str,
+    local_millis: i64,
+    trigger: BackupTrigger,
+    language: Language,
+) -> String {
+    let template = if is_blank(template) {
+        DEFAULT_GIT_MESSAGE
+    } else {
+        java_trim(template)
+    };
+    let when = DateTime::of(local_millis);
+    template
+        .replace(
+            "{date}",
+            &format!("{:02}/{:02}/{:04}", when.day, when.month, when.year),
+        )
+        .replace(
+            "{time}",
+            &format!("{:02}:{:02}:{:02}", when.hour, when.minute, when.second),
+        )
+        .replace("{trigger}", trigger.label(language))
+}
+
+/// The ssh command with the key `key`, without question (`BatchMode`); the host key of an
+/// unknown server is accepted and kept in `known_hosts`. Paths with `/`, between apostrophes:
+/// git has it read by a shell, even on Windows.
+pub fn ssh_command(key: &Path, known_hosts: &Path) -> String {
+    format!(
+        "ssh -i {} -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+         -o UserKnownHostsFile={}",
+        quote(key),
+        quote(known_hosts)
+    )
+}
+
+/// `path` with `/` separators, between apostrophes for a shell.
+fn quote(path: &Path) -> String {
+    let path = path
+        .to_string_lossy()
+        .replace('\\', "/")
+        .replace('\'', "'\\''");
+    format!("'{path}'")
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+    use std::sync::{Arc, Mutex};
+
+    use d2r_core::language::Language::{En, Fr};
+    use tracing::Level;
+
+    use super::{
+        GitCall, GitCallError, GitClient, GitOutput, GitRepo, GitResult, GitStatus, GitSync,
+        message, ssh_command,
+    };
+    use crate::backup::{BackupTrigger, CommitSaves};
+    use crate::fake_clock::FakeClock;
+    use crate::fake_settings_store::FakeSettingsStore;
+    use crate::fake_store::{FakeStore, saves};
+    use crate::log_capture::captured;
+    use crate::settings::{AppSettings, BackupUpdate, ConfiguredSettings};
+
+    use BackupTrigger::{Daily, Game, GameStart, GameStop, Manual, Startup};
+
+    /// 2026-12-07 22:05:09 at UTC+1.
+    const T0: i64 = 1_796_677_509_000;
+    const DATA: &str = "C:\\ProgramData\\D2RSaveManager";
+
+    /// Answer of the fake git.
+    type Answer = Result<GitOutput, GitCallError>;
+
+    fn out(code: i32, output: &str) -> Answer {
+        Ok(GitOutput {
+            code,
+            output: output.to_owned(),
+        })
+    }
+
+    fn not_started(reason: &str) -> Answer {
+        Err(GitCallError::NotStarted {
+            reason: reason.to_owned(),
+        })
+    }
+
+    /// Git whose answers depend on the command (the arguments without the leading
+    /// `-c key=value` options): exact, or a prefix ending with `*`; the first matching answer
+    /// wins, an unknown command succeeds without output. Its clones share the calls.
+    #[derive(Clone, Default)]
+    struct FakeGit {
+        answers: Vec<(String, Answer)>,
+        calls: Arc<Mutex<Vec<GitCall>>>,
+    }
+
+    /// The command of `args`, without its leading options.
+    fn command(args: &[String]) -> String {
+        let mut args = args;
+        while args.first().is_some_and(|arg| arg == "-c") {
+            args = &args[2..];
+        }
+        args.join(" ")
+    }
+
+    impl FakeGit {
+        /// Git of a repository on `main` that follows `origin/main`, with a change to commit
+        /// and a commit to push; `overrides` come first.
+        fn flow(overrides: Vec<(&str, Answer)>) -> Self {
+            let flow = [
+                ("rev-parse --show-toplevel", out(0, "/depot\n")),
+                ("symbolic-ref --quiet --short HEAD", out(0, "main\n")),
+                (
+                    "rev-parse --abbrev-ref --symbolic-full-name @{u}",
+                    out(0, "origin/main\n"),
+                ),
+                ("diff --cached --quiet -- .", out(1, "")),
+                ("config user.email", out(0, "moi@example.invalid\n")),
+                ("rev-parse --short HEAD", out(0, "abc1234\n")),
+                ("rev-list --count @{u}..HEAD", out(0, "1\n")),
+            ];
+            FakeGit {
+                answers: overrides
+                    .into_iter()
+                    .chain(flow)
+                    .map(|(command, answer)| (command.to_owned(), answer))
+                    .collect(),
+                calls: Arc::default(),
+            }
+        }
+
+        /// Git that cannot be started.
+        fn missing() -> Self {
+            FakeGit::flow(vec![("*", not_started("program not found"))])
+        }
+
+        fn calls(&self) -> Vec<GitCall> {
+            self.calls.lock().expect("calls").clone()
+        }
+
+        /// The commands asked, without their leading options.
+        fn commands(&self) -> Vec<String> {
+            self.calls()
+                .iter()
+                .map(|call| command(&call.args))
+                .collect()
+        }
+    }
+
+    impl GitClient for FakeGit {
+        fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
+            self.calls.lock().expect("calls").push(call.clone());
+            let asked = command(&call.args);
+            self.answers
+                .iter()
+                .find(|(command, _)| match command.strip_suffix('*') {
+                    Some(prefix) => asked.starts_with(prefix),
+                    None => asked == *command,
+                })
+                .map_or_else(|| out(0, ""), |(_, answer)| answer.clone())
+        }
+    }
+
+    type Sync = GitSync<FakeGit, FakeStore, FakeClock, FakeSettingsStore>;
+
+    /// Settings in `language`, with the SSH key `key`.
+    fn settings(language: &str, key: &str) -> Arc<AppSettings<FakeSettingsStore>> {
+        let configured = ConfiguredSettings {
+            saves_dir: "saves".to_owned(),
+            language: language.to_owned(),
+            ..ConfiguredSettings::default()
+        };
+        let settings = AppSettings::new(&configured, FakeSettingsStore::empty(), PathBuf::new);
+        settings
+            .update_backup(&BackupUpdate {
+                git_ssh_key: Some(key.to_owned()),
+                ..BackupUpdate::default()
+            })
+            .expect("valid");
+        Arc::new(settings)
+    }
+
+    /// Commits and pushes in English, without SSH key, through `git`, of the folder `saves`
+    /// holding the file `key`; the clock is still at [`T0`], at UTC+1.
+    fn sync(git: &FakeGit) -> Sync {
+        sync_with(git, settings("en", ""), FakeClock::new(T0, 0))
+    }
+
+    fn sync_with(
+        git: &FakeGit,
+        settings: Arc<AppSettings<FakeSettingsStore>>,
+        clock: FakeClock,
+    ) -> Sync {
+        GitSync::new(
+            settings,
+            git.clone(),
+            FakeStore::new(&["key"], &[]),
+            clock.in_zone(|_| 3600),
+            PathBuf::from(DATA),
+        )
+    }
+
+    fn dir() -> PathBuf {
+        PathBuf::from("saves")
+    }
+
+    fn repo(
+        git_found: bool,
+        root: Option<&str>,
+        branch: Option<&str>,
+        upstream: Option<&str>,
+        error: Option<&str>,
+    ) -> GitRepo {
+        let owned = |text: Option<&str>| text.map(str::to_owned);
+        GitRepo {
+            git_found,
+            repo: owned(root),
+            branch: owned(branch),
+            upstream: owned(upstream),
+            error: owned(error),
+        }
+    }
+
+    fn result(status: GitStatus, commit: Option<&str>, message: Option<&str>) -> GitResult {
+        GitResult {
+            status,
+            commit: commit.map(str::to_owned),
+            message: message.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn a_missing_folder_is_not_asked_to_git() {
+        let git = FakeGit::flow(vec![]);
+        assert_eq!(
+            sync(&git).detect(Path::new("absent")),
+            repo(true, None, None, None, None)
+        );
+        assert_eq!(git.calls(), []);
+    }
+
+    #[test]
+    fn a_missing_git_is_reported_in_the_language_of_the_interface() {
+        let git = FakeGit::missing();
+        let english = sync(&git);
+        assert_eq!(
+            english.detect(&dir()),
+            repo(false, None, None, None, Some("git command not found"))
+        );
+        assert_eq!(
+            english.commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Error, None, Some("git command not found"))
+        );
+        let french = sync_with(&git, settings("fr", ""), FakeClock::new(T0, 0));
+        assert_eq!(
+            french.detect(&dir()).error.as_deref(),
+            Some("commande git introuvable")
+        );
+        // a first command without answer is also a missing git, like in Java
+        let silent = FakeGit::flow(vec![("*", Err(GitCallError::NoAnswer))]);
+        assert!(!sync(&silent).detect(&dir()).git_found);
+    }
+
+    #[test]
+    fn a_folder_outside_a_repository_is_not_an_error() {
+        let git = FakeGit::flow(vec![(
+            "rev-parse --show-toplevel",
+            out(
+                128,
+                "fatal: not a git repository (or any of the parent directories): .git\n",
+            ),
+        )]);
+        let sync = sync(&git);
+        let detected = sync.detect(&dir());
+        assert_eq!(detected, repo(true, None, None, None, None));
+        assert!(!detected.has_repo());
+        assert_eq!(
+            sync.commit_and_push(&dir(), Manual, ""),
+            result(
+                GitStatus::Error,
+                None,
+                Some("The saves folder is not in a git repository")
+            )
+        );
+        assert_eq!(
+            git.commands(),
+            ["rev-parse --show-toplevel", "rev-parse --show-toplevel"]
+        );
+        let french = sync_with(&git, settings("fr", ""), FakeClock::new(T0, 0));
+        assert_eq!(
+            french
+                .commit_and_push(&dir(), Manual, "")
+                .message
+                .as_deref(),
+            Some("Le dossier des sauvegardes n'est pas dans un dépôt git")
+        );
+    }
+
+    #[test]
+    fn other_errors_of_the_detection_are_reported() {
+        let git = FakeGit::flow(vec![(
+            "rev-parse --show-toplevel",
+            out(128, " fatal: detected dubious ownership \n"),
+        )]);
+        let sync = sync(&git);
+        let error = Some("fatal: detected dubious ownership");
+        assert_eq!(sync.detect(&dir()), repo(true, None, None, None, error));
+        assert_eq!(
+            sync.commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Error, None, error)
+        );
+        // the case of the message does not matter
+        let other = FakeGit::flow(vec![(
+            "rev-parse --show-toplevel",
+            out(128, "fatal: Not A Git Repository"),
+        )]);
+        assert_eq!(
+            sync_with(&other, settings("en", ""), FakeClock::new(T0, 0))
+                .detect(&dir())
+                .error,
+            None
+        );
+    }
+
+    #[test]
+    fn the_branch_and_its_upstream_are_detected() {
+        let detected = sync(&FakeGit::flow(vec![])).detect(&dir());
+        assert_eq!(
+            detected,
+            repo(
+                true,
+                Some("/depot"),
+                Some("main"),
+                Some("origin/main"),
+                None
+            )
+        );
+        assert!(detected.has_repo());
+    }
+
+    #[test]
+    fn a_detached_head_without_upstream() {
+        let git = FakeGit::flow(vec![
+            ("symbolic-ref --quiet --short HEAD", out(1, "main")),
+            (
+                "rev-parse --abbrev-ref --symbolic-full-name @{u}",
+                out(128, "origin/main"),
+            ),
+        ]);
+        assert_eq!(
+            sync(&git).detect(&dir()),
+            repo(true, Some("/depot"), None, None, None)
+        );
+    }
+
+    #[test]
+    fn git_disappearing_during_the_detection() {
+        let gone = FakeGit::flow(vec![("symbolic-ref *", not_started("gone"))]);
+        assert_eq!(
+            sync(&gone).detect(&dir()),
+            repo(false, Some("/depot"), None, None, Some("gone"))
+        );
+        let silent = FakeGit::flow(vec![(
+            "rev-parse --abbrev-ref *",
+            Err(GitCallError::NoAnswer),
+        )]);
+        assert_eq!(
+            sync(&silent).detect(&dir()).error.as_deref(),
+            Some("git rev-parse: no answer after 60 s")
+        );
+    }
+
+    #[test]
+    fn the_detection_is_kept_thirty_seconds_per_folder() {
+        let git = FakeGit::flow(vec![]);
+        let clock = FakeClock::new(T0, 0);
+        let sync = sync_with(&git, settings("en", ""), clock.clone());
+        let first = sync.detect_cached(&dir());
+        assert_eq!(
+            first,
+            repo(
+                true,
+                Some("/depot"),
+                Some("main"),
+                Some("origin/main"),
+                None
+            )
+        );
+        let per_detection = git.calls().len();
+        clock.set(T0 + 29_999);
+        assert_eq!(sync.detect_cached(&dir()), first);
+        assert_eq!(git.calls().len(), per_detection);
+        clock.set(T0 + 30_000);
+        assert_eq!(sync.detect_cached(&dir()), first);
+        assert_eq!(git.calls().len(), 2 * per_detection);
+        let other = saves("Mules");
+        assert_eq!(
+            sync.detect_cached(&other),
+            repo(true, None, None, None, None)
+        );
+        assert_eq!(git.calls().len(), 2 * per_detection);
+        assert_eq!(sync.detect_cached(&dir()), first);
+        assert_eq!(git.calls().len(), 3 * per_detection);
+        // a commit empties the cache
+        sync.commit_and_push(&dir(), Manual, "");
+        let after_commit = git.calls().len();
+        sync.detect_cached(&dir());
+        assert_eq!(git.calls().len(), after_commit + per_detection);
+    }
+
+    #[test]
+    fn the_changes_are_committed_and_pushed() {
+        let git = FakeGit::flow(vec![]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Daily, "Copie {trigger}"),
+            result(GitStatus::Pushed, Some("abc1234"), None)
+        );
+        let commands = git.commands();
+        assert!(commands.contains(&"add --all -- .".to_owned()));
+        assert!(commands.contains(
+            &"commit --quiet -m Copie Daily -m D2R Save Manager (DAILY) -- .".to_owned()
+        ));
+        assert_eq!(commands.last().map(String::as_str), Some("push --quiet"));
+        // the repository has an identity: none is given
+        assert!(git.calls().iter().all(|call| call.args[0] != "-c"));
+        // each call: in the folder, without SSH key, 60 s except the push
+        for call in git.calls() {
+            assert_eq!(
+                (call.dir.as_path(), &call.ssh_command),
+                (dir().as_path(), &None)
+            );
+            let push = call.args == ["push", "--quiet"];
+            assert_eq!(call.timeout_seconds, if push { 180 } else { 60 });
+        }
+    }
+
+    #[test]
+    fn without_identity_in_the_repository_a_fallback_one_is_given() {
+        for email in [out(0, " \n"), out(1, "")] {
+            let git = FakeGit::flow(vec![("config user.email", email)]);
+            sync(&git).commit_and_push(&dir(), Manual, "");
+            let commit = git
+                .calls()
+                .into_iter()
+                .find(|call| command(&call.args).starts_with("commit"))
+                .expect("commit");
+            assert_eq!(
+                commit.args[..5],
+                [
+                    "-c",
+                    "user.name=D2R Save Manager",
+                    "-c",
+                    "user.email=d2r-save-manager@localhost",
+                    "commit"
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn nothing_to_commit_nor_to_push() {
+        let git = FakeGit::flow(vec![
+            ("diff --cached --quiet -- .", out(0, "")),
+            ("rev-list --count @{u}..HEAD", out(0, "0\n")),
+        ]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Nothing, None, None)
+        );
+        assert!(
+            git.commands()
+                .iter()
+                .all(|c| !["commit", "push"].iter().any(|start| c.starts_with(start)))
+        );
+    }
+
+    #[test]
+    fn a_commit_already_on_the_upstream_is_not_pushed() {
+        let git = FakeGit::flow(vec![("rev-list --count @{u}..HEAD", out(0, " 0 "))]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Committed, Some("abc1234"), None)
+        );
+        assert!(!git.commands().contains(&"push --quiet".to_owned()));
+    }
+
+    #[test]
+    fn without_upstream_the_commit_is_not_pushed() {
+        let no_upstream = (
+            "rev-parse --abbrev-ref --symbolic-full-name @{u}",
+            out(128, ""),
+        );
+        let git = FakeGit::flow(vec![no_upstream.clone()]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Manual, ""),
+            result(
+                GitStatus::Committed,
+                Some("abc1234"),
+                Some("No upstream branch: not pushed")
+            )
+        );
+        let french = sync_with(&git, settings("fr", ""), FakeClock::new(T0, 0));
+        assert_eq!(
+            french
+                .commit_and_push(&dir(), Manual, "")
+                .message
+                .as_deref(),
+            Some("Pas de branche distante : pas de push")
+        );
+        let nothing = FakeGit::flow(vec![
+            no_upstream,
+            ("diff --cached --quiet -- .", out(0, "")),
+        ]);
+        assert_eq!(
+            sync(&nothing).commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Nothing, None, None)
+        );
+        let commands = [git.commands(), nothing.commands()].concat();
+        assert!(commands.iter().all(|c| {
+            !["rev-list", "push"]
+                .iter()
+                .any(|start| c.starts_with(start))
+        }));
+    }
+
+    #[test]
+    fn the_commits_left_by_a_failed_push_are_pushed() {
+        let git = FakeGit::flow(vec![("diff --cached --quiet -- .", out(0, ""))]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Pushed, None, None)
+        );
+        // the count failed: pushed anyway
+        let count = FakeGit::flow(vec![
+            ("diff --cached --quiet -- .", out(0, "")),
+            ("rev-list --count @{u}..HEAD", out(128, "0")),
+        ]);
+        assert_eq!(
+            sync(&count).commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Pushed, None, None)
+        );
+    }
+
+    #[test]
+    fn a_commit_without_hash_is_still_pushed() {
+        let git = FakeGit::flow(vec![("rev-parse --short HEAD", out(128, "abc1234"))]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Pushed, None, None)
+        );
+    }
+
+    #[test]
+    fn a_failure_stops_at_the_failing_command_and_is_logged() {
+        let failed = |answers: Vec<(&str, Answer)>| {
+            let git = FakeGit::flow(answers);
+            let sync = sync(&git);
+            let (result, logs) = captured(|| sync.commit_and_push(&dir(), Manual, ""));
+            (result, logs, git.commands())
+        };
+        let (add, logs, commands) = failed(vec![(
+            "add --all -- .",
+            out(128, " fatal: index.lock exists \n"),
+        )]);
+        assert_eq!(
+            add,
+            result(
+                GitStatus::Error,
+                None,
+                Some("git add : fatal: index.lock exists")
+            )
+        );
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "git add failed (128): fatal: index.lock exists".to_owned()
+            )]
+        );
+        assert!(commands.iter().all(|c| !c.starts_with("diff")));
+        let (code, _, _) = failed(vec![("add --all -- .", out(3, ""))]);
+        assert_eq!(code.message.as_deref(), Some("git add : code 3"));
+        let (diff, _, _) = failed(vec![("diff --cached --quiet -- .", out(2, "boom"))]);
+        assert_eq!(diff.message.as_deref(), Some("git diff : boom"));
+        let (commit, _, commands) = failed(vec![("commit *", out(1, "refus"))]);
+        assert_eq!(
+            commit,
+            result(GitStatus::Error, None, Some("git commit : refus"))
+        );
+        assert!(commands.iter().all(|c| !c.starts_with("rev-parse --short")));
+        let (push, _, _) = failed(vec![(
+            "push --quiet",
+            out(128, "Permission denied (publickey)."),
+        )]);
+        assert_eq!(
+            push,
+            result(
+                GitStatus::Error,
+                Some("abc1234"),
+                Some("git push : Permission denied (publickey).")
+            )
+        );
+    }
+
+    #[test]
+    fn git_disappearing_or_silent_during_the_commit_is_an_error_without_commit() {
+        let gone = FakeGit::flow(vec![("add *", not_started("gone"))]);
+        assert_eq!(
+            sync(&gone).commit_and_push(&dir(), Manual, ""),
+            result(GitStatus::Error, None, Some("gone"))
+        );
+        let silent = FakeGit::flow(vec![("push *", Err(GitCallError::NoAnswer))]);
+        assert_eq!(
+            sync(&silent).commit_and_push(&dir(), Manual, ""),
+            result(
+                GitStatus::Error,
+                None,
+                Some("git push: no answer after 180 s")
+            )
+        );
+        let french = sync_with(&silent, settings("fr", ""), FakeClock::new(T0, 0));
+        assert_eq!(
+            french
+                .commit_and_push(&dir(), Manual, "")
+                .message
+                .as_deref(),
+            Some("git push : pas de réponse en 180 s")
+        );
+        // the command named is the one after the identity options
+        let commit = FakeGit::flow(vec![
+            ("config user.email", out(0, "")),
+            ("commit *", Err(GitCallError::NoAnswer)),
+        ]);
+        assert_eq!(
+            sync(&commit)
+                .commit_and_push(&dir(), Manual, "")
+                .message
+                .as_deref(),
+            Some("git commit: no answer after 60 s")
+        );
+    }
+
+    #[test]
+    fn the_ssh_key_is_given_to_every_call() {
+        let git = FakeGit::flow(vec![]);
+        let sync = sync_with(&git, settings("en", " saves\\key "), FakeClock::new(T0, 0));
+        assert_eq!(
+            sync.commit_and_push(&dir(), Manual, "").status,
+            GitStatus::Pushed
+        );
+        sync.detect(&dir());
+        let expected = "ssh -i 'saves/key' -o IdentitiesOnly=yes -o BatchMode=yes \
+                        -o StrictHostKeyChecking=accept-new \
+                        -o UserKnownHostsFile='C:/ProgramData/D2RSaveManager/known_hosts'";
+        assert!(
+            git.calls()
+                .iter()
+                .all(|call| call.ssh_command.as_deref() == Some(expected))
+        );
+    }
+
+    #[test]
+    fn a_missing_ssh_key_is_an_error_without_running_git() {
+        let git = FakeGit::flow(vec![]);
+        let english = sync_with(&git, settings("en", "saves\\absent"), FakeClock::new(T0, 0));
+        assert_eq!(
+            english.commit_and_push(&dir(), Manual, ""),
+            result(
+                GitStatus::Error,
+                None,
+                Some("SSH key not found: saves\\absent")
+            )
+        );
+        let french = sync_with(&git, settings("fr", "saves\\absent"), FakeClock::new(T0, 0));
+        assert_eq!(
+            french
+                .commit_and_push(&dir(), Manual, "")
+                .message
+                .as_deref(),
+            Some("clé SSH introuvable : saves\\absent")
+        );
+        assert_eq!(git.calls(), []);
+    }
+
+    #[test]
+    fn the_commit_message_is_dated_with_the_local_time() {
+        let git = FakeGit::flow(vec![]);
+        sync(&git).commit_and_push(&dir(), Manual, "{date} {time}");
+        assert!(git.commands().contains(
+            &"commit --quiet -m 07/12/2026 22:05:09 -m D2R Save Manager (MANUAL) -- .".to_owned()
+        ));
+        // the copies commit through the port
+        let port = FakeGit::flow(vec![]);
+        let sync = sync(&port);
+        assert_eq!(
+            CommitSaves::commit_and_push(&sync, &dir(), Game, "").status,
+            GitStatus::Pushed
+        );
+    }
+
+    #[test]
+    fn the_message_replaces_the_date_the_time_and_the_trigger() {
+        // 2026-12-07 22:05:09, read at UTC
+        let when = T0 + 3_600_000;
+        assert_eq!(
+            message(" Copie {trigger} du {date} à {time} ", when, Daily, En),
+            "Copie Daily du 07/12/2026 à 22:05:09"
+        );
+        assert_eq!(
+            message("{trigger} {trigger}", when, Daily, Fr),
+            "Quotidienne Quotidienne"
+        );
+        assert_eq!(
+            message("  ", when, Manual, Fr),
+            "Sauvegarde D2R du 07/12/2026 à 22:05:09 (Manuelle)"
+        );
+    }
+
+    #[test]
+    fn the_labels_of_the_triggers_follow_the_language_of_the_interface() {
+        let triggers = [Startup, GameStart, Game, GameStop, Daily, Manual];
+        assert_eq!(
+            triggers.map(|trigger| message("{trigger}", 0, trigger, En)),
+            [
+                "Startup",
+                "Game launched",
+                "During the game",
+                "Game closed",
+                "Daily",
+                "Manual"
+            ]
+        );
+        assert_eq!(
+            triggers.map(|trigger| message("{trigger}", 0, trigger, Fr)),
+            [
+                "Démarrage",
+                "Jeu lancé",
+                "Pendant le jeu",
+                "Jeu fermé",
+                "Quotidienne",
+                "Manuelle"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_paths_of_the_ssh_command_use_slashes_between_apostrophes() {
+        assert_eq!(
+            ssh_command(
+                Path::new("C:\\Users\\Moi\\.ssh\\id_ed25519"),
+                Path::new("C:\\ProgramData\\D2RSaveManager\\known_hosts")
+            ),
+            "ssh -i 'C:/Users/Moi/.ssh/id_ed25519' -o IdentitiesOnly=yes -o BatchMode=yes \
+             -o StrictHostKeyChecking=accept-new \
+             -o UserKnownHostsFile='C:/ProgramData/D2RSaveManager/known_hosts'"
+        );
+        assert_eq!(
+            ssh_command(Path::new("C:\\clé d'accès"), Path::new("kh")),
+            "ssh -i 'C:/clé d'\\''accès' -o IdentitiesOnly=yes -o BatchMode=yes \
+             -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile='kh'"
+        );
+    }
+
+    #[test]
+    fn the_names_of_the_outcomes_are_those_of_the_java() {
+        let names = [
+            GitStatus::Nothing,
+            GitStatus::Committed,
+            GitStatus::Pushed,
+            GitStatus::Error,
+        ]
+        .map(GitStatus::name);
+        assert_eq!(names, ["NOTHING", "COMMITTED", "PUSHED", "ERROR"]);
+    }
+}

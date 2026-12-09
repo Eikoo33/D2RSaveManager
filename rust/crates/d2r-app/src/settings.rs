@@ -14,6 +14,7 @@ use d2r_core::language::Language;
 use regex::{Regex, RegexBuilder};
 
 use crate::java_text::{is_blank, trim as java_trim};
+use crate::save_files::equals_ignore_case;
 use crate::save_store::SaveStore;
 use crate::settings_store::{SettingsStore, StoredSettings};
 
@@ -68,6 +69,36 @@ pub struct Backup {
     pub git_message: String,
     /// Private SSH key of the push (path as typed), empty = the ssh of the machine.
     pub git_ssh_key: String,
+}
+
+impl Backup {
+    /// Whether the automatic copy is on: enabled, with a non-blank target folder.
+    pub fn active(&self) -> bool {
+        self.enabled && !is_blank(&self.dir)
+    }
+
+    /// Whether git runs after the copies: it follows the box of the automatic copy.
+    pub fn git_active(&self) -> bool {
+        self.enabled && self.git
+    }
+
+    /// Time of the daily copy, none if it is disabled.
+    pub fn daily(&self) -> Option<TimeOfDay> {
+        let time = DAILY_TIME.captures(java_trim(&self.daily_time))?;
+        Some(TimeOfDay {
+            hour: time[1].parse().ok()?,
+            minute: time[2].parse().ok()?,
+        })
+    }
+}
+
+/// A time of the day, local time.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TimeOfDay {
+    /// Hour, 0 to 23.
+    pub hour: u32,
+    /// Minute, 0 to 59.
+    pub minute: u32,
 }
 
 /// Values configured by the environment (`D2R_…` variables), the defaults of the settings.
@@ -236,11 +267,113 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(language) = update.item_language.as_deref().filter(|l| !is_blank(l)) {
             settings.item_language = Language::parse(language);
         }
-        if let Err(error) = self.store.save(&settings) {
-            tracing::warn!("Could not save the settings: {error}");
-        }
+        self.save(&settings);
         Ok(())
     }
+
+    /// Writes `settings`; a failure is logged.
+    fn save(&self, settings: &Settings) {
+        if let Err(error) = self.store.save(settings) {
+            tracing::warn!("Could not save the settings: {error}");
+        }
+    }
+}
+
+impl<S: SettingsStore> AppSettings<S> {
+    /// Changes the settings of the copy given by `update` (absent = unchanged) and writes
+    /// them. Nothing changes if a value is refused; a write that fails is logged.
+    pub fn update_backup(&self, update: &BackupUpdate) -> Result<(), SettingsError> {
+        let mut settings = self.current.lock().expect("settings");
+        let backup = &settings.backup;
+        if let Some(minutes) = update.game_interval_minutes
+            && !(0..=MAX_SCAN_INTERVAL).contains(&minutes)
+        {
+            return Err(SettingsError::BackupIntervalOutOfRange {
+                max: MAX_SCAN_INTERVAL,
+            });
+        }
+        if let Some(time) = update.daily_time.as_deref()
+            && !is_valid_daily_time(time)
+        {
+            return Err(SettingsError::InvalidDailyTime {
+                time: time.to_owned(),
+            });
+        }
+        if let Some(message) = update.git_message.as_deref()
+            && !is_blank(message)
+            && !is_valid_git_message(message)
+        {
+            return Err(SettingsError::InvalidGitMessage {
+                max: MAX_GIT_MESSAGE,
+            });
+        }
+        let dir = update
+            .dir
+            .as_deref()
+            .map_or_else(|| backup.dir.clone(), |dir| java_trim(dir).to_owned());
+        let enabled = update.enabled.unwrap_or(backup.enabled);
+        if enabled && dir.is_empty() {
+            return Err(SettingsError::MissingBackupDir);
+        }
+        if !dir.is_empty() {
+            let target = local_path(&dir);
+            if !target.is_absolute() {
+                return Err(SettingsError::RelativeBackupDir);
+            }
+            if is_inside(&target, &settings.saves_dir) {
+                return Err(SettingsError::BackupDirInsideSaves);
+            }
+        }
+        let backup = &mut settings.backup;
+        backup.enabled = enabled;
+        backup.dir = dir;
+        if let Some(on_startup) = update.on_startup {
+            backup.on_startup = on_startup;
+        }
+        if let Some(minutes) = update.game_interval_minutes {
+            backup.game_interval_minutes = minutes;
+        }
+        if let Some(time) = &update.daily_time {
+            backup.daily_time = normalize_time(time);
+        }
+        if let Some(git) = update.git {
+            backup.git = git;
+        }
+        if let Some(message) = &update.git_message {
+            // blank message: back to the default one
+            backup.git_message = if is_blank(message) {
+                DEFAULT_GIT_MESSAGE.to_owned()
+            } else {
+                java_trim(message).to_owned()
+            };
+        }
+        if let Some(key) = &update.git_ssh_key {
+            backup.git_ssh_key = java_trim(key).to_owned();
+        }
+        self.save(&settings);
+        Ok(())
+    }
+}
+
+/// Changes of the settings of the copy (**Backups** tab), absent = unchanged.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct BackupUpdate {
+    /// Automatic copy enabled; needs a target folder.
+    pub enabled: Option<bool>,
+    /// Target folder, as typed: absolute, outside the folder of the saves; trimmed.
+    pub dir: Option<String>,
+    /// A copy when the backend starts.
+    pub on_startup: Option<bool>,
+    /// Interval of the copies while the game runs, 0 to [`MAX_SCAN_INTERVAL`] minutes.
+    pub game_interval_minutes: Option<i32>,
+    /// Time of the daily copy, `H:mm` or `HH:mm`; blank = none.
+    pub daily_time: Option<String>,
+    /// Commit and push after each copy.
+    pub git: Option<bool>,
+    /// Template of the commit message; blank = the default one.
+    pub git_message: Option<String>,
+    /// Private SSH key of the push, trimmed; empty = the ssh of the machine.
+    pub git_ssh_key: Option<String>,
 }
 
 /// Changes of the settings of the interface (⚙ Settings and **Scans** tab), absent =
@@ -279,6 +412,27 @@ pub enum SettingsError {
         /// Highest value.
         max: i32,
     },
+    /// The interval of the copies while the game runs is not between 0 and `max` minutes.
+    BackupIntervalOutOfRange {
+        /// Highest value.
+        max: i32,
+    },
+    /// The time of the daily copy is not `HH:mm`.
+    InvalidDailyTime {
+        /// The time as typed.
+        time: String,
+    },
+    /// The commit message is not one line of at most `max` characters.
+    InvalidGitMessage {
+        /// Longest message.
+        max: usize,
+    },
+    /// The automatic copy is enabled without a target folder.
+    MissingBackupDir,
+    /// The target folder of the copies is not an absolute path.
+    RelativeBackupDir,
+    /// The target folder of the copies is in the folder of the saves.
+    BackupDirInsideSaves,
 }
 
 /// Folder of the saves of the game in `Saved Games`.
@@ -405,9 +559,37 @@ fn is_valid_daily_time(time: &str) -> bool {
     is_blank(time) || DAILY_TIME.is_match(java_trim(time))
 }
 
+/// A valid time of the daily copy as `HH:mm` (`7:05` gives `07:05`); blank gives empty.
+fn normalize_time(time: &str) -> String {
+    DAILY_TIME
+        .captures(java_trim(time))
+        .map_or_else(String::new, |time| format!("{:0>2}:{}", &time[1], &time[2]))
+}
+
+/// Whether `path` is `folder` or inside it, both made absolute, regardless of case like a
+/// Windows path in Java.
+pub(crate) fn is_inside(path: &Path, folder: &Path) -> bool {
+    let (path, folder) = (absolute(path), absolute(folder));
+    let mut components = path.components();
+    folder.components().all(|part| {
+        components.next().is_some_and(|other| {
+            equals_ignore_case(
+                &part.as_os_str().to_string_lossy(),
+                &other.as_os_str().to_string_lossy(),
+            )
+        })
+    })
+}
+
+/// `path` made absolute against the current folder, without `.` nor `..`, like
+/// `toAbsolutePath().normalize()` in Java; an empty path stays empty.
+pub(crate) fn absolute(path: &Path) -> PathBuf {
+    std::path::absolute(path).unwrap_or_default()
+}
+
 /// `HH:mm` of a daily copy, the hour on one or two digits.
 static DAILY_TIME: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new("^(?:[01]?[0-9]|2[0-3]):[0-5][0-9]$").expect("valid pattern"));
+    LazyLock::new(|| Regex::new("^([01]?[0-9]|2[0-3]):([0-5][0-9])$").expect("valid pattern"));
 
 /// Whether a commit message is one non-blank line of at most [`MAX_GIT_MESSAGE`] UTF-16
 /// units once trimmed.
@@ -425,9 +607,10 @@ mod tests {
     use tracing::Level;
 
     use super::{
-        AppSettings, Backup, ConfiguredSettings, DEFAULT_GIT_MESSAGE, DEFAULT_MULE_REGEX,
-        MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError,
-        SettingsUpdate, detect_saves_dir, is_valid_git_message, local_path,
+        AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_GIT_MESSAGE,
+        DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings,
+        SettingsError, SettingsUpdate, TimeOfDay, detect_saves_dir, is_valid_git_message,
+        local_path,
     };
     use crate::fake_settings_store::FakeSettingsStore;
     use crate::fake_store::{FakeStore, saves};
@@ -932,6 +1115,26 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_write_of_the_copy_keeps_the_changes_in_memory_with_a_warning() {
+        let store = FakeSettingsStore::empty().read_only();
+        let settings = AppSettings::new(&configured("saves"), store, detected);
+        let update = BackupUpdate {
+            on_startup: Some(false),
+            ..BackupUpdate::default()
+        };
+        let (result, logged) = captured(|| settings.update_backup(&update));
+        assert_eq!(result, Ok(()));
+        assert!(!settings.current().backup.on_startup);
+        assert_eq!(
+            logged,
+            [(
+                Level::WARN,
+                "Could not save the settings: read-only".to_owned()
+            )]
+        );
+    }
+
+    #[test]
     fn a_folder_typed_stays_as_it_is_trimmed() {
         assert_eq!(
             local_path(" F:\\OneDrive ").as_os_str(),
@@ -1016,5 +1219,202 @@ mod tests {
         assert_eq!(loaded.scan_interval_minutes, 1440);
         assert_eq!(loaded.live_scan_seconds, 3600);
         assert_eq!(loaded.backup.game_interval_minutes, 1440);
+    }
+
+    #[test]
+    fn the_copy_is_active_when_enabled_with_a_folder_and_git_follows_it() {
+        let backup = |enabled, dir: &str, git| Backup {
+            enabled,
+            dir: dir.to_owned(),
+            git,
+            ..default_backup()
+        };
+        assert!(backup(true, "C:\\copies", false).active());
+        assert!(!backup(true, " ", false).active());
+        assert!(!backup(false, "C:\\copies", false).active());
+        assert!(backup(true, "", true).git_active());
+        assert!(!backup(true, "", false).git_active());
+        assert!(!backup(false, "", true).git_active());
+    }
+
+    #[test]
+    fn the_daily_time_is_read_from_its_text() {
+        let daily = |time: &str| {
+            Backup {
+                daily_time: time.to_owned(),
+                ..default_backup()
+            }
+            .daily()
+        };
+        assert_eq!(daily(" 7:05 "), Some(TimeOfDay { hour: 7, minute: 5 }));
+        assert_eq!(
+            daily("23:59"),
+            Some(TimeOfDay {
+                hour: 23,
+                minute: 59
+            })
+        );
+        assert_eq!(daily(" "), None);
+        assert_eq!(daily("24:00"), None);
+    }
+
+    /// Settings whose folder of the saves is `C:\\D2R\\saves`, and their store.
+    fn windows_settings() -> (AppSettings<FakeSettingsStore>, FakeSettingsStore) {
+        let store = FakeSettingsStore::empty();
+        (
+            AppSettings::new(&configured("C:\\D2R\\saves"), store.clone(), detected),
+            store,
+        )
+    }
+
+    #[test]
+    fn an_update_of_the_copy_changes_the_given_values_and_writes_them() {
+        let (settings, store) = windows_settings();
+        let update = BackupUpdate {
+            enabled: Some(true),
+            dir: Some(" C:\\D2R\\copies ".to_owned()),
+            on_startup: Some(false),
+            game_interval_minutes: Some(MAX_SCAN_INTERVAL),
+            daily_time: Some(" 7:05 ".to_owned()),
+            git: Some(true),
+            git_message: Some("  Copie du {date}  ".to_owned()),
+            git_ssh_key: Some(" C:\\keys\\id ".to_owned()),
+        };
+        assert_eq!(settings.update_backup(&update), Ok(()));
+        let expected = Backup {
+            enabled: true,
+            dir: "C:\\D2R\\copies".to_owned(),
+            on_startup: false,
+            game_interval_minutes: MAX_SCAN_INTERVAL,
+            daily_time: "07:05".to_owned(),
+            git: true,
+            git_message: "Copie du {date}".to_owned(),
+            git_ssh_key: "C:\\keys\\id".to_owned(),
+        };
+        assert_eq!(settings.current().backup, expected);
+        assert_eq!(store.saved().last().map(|s| &s.backup), Some(&expected));
+    }
+
+    #[test]
+    fn absent_values_of_the_copy_are_unchanged_and_blank_ones_reset() {
+        let (settings, store) = windows_settings();
+        let configured = settings.current().backup;
+        assert_eq!(settings.update_backup(&BackupUpdate::default()), Ok(()));
+        assert_eq!(settings.current().backup, configured);
+        assert_eq!(store.saved().len(), 1);
+        let reset = BackupUpdate {
+            enabled: Some(false),
+            dir: Some(" ".to_owned()),
+            game_interval_minutes: Some(0),
+            daily_time: Some(" ".to_owned()),
+            git_message: Some(" ".to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&reset), Ok(()));
+        let backup = settings.current().backup;
+        assert_eq!((backup.dir.as_str(), backup.daily_time.as_str()), ("", ""));
+        assert_eq!(backup.game_interval_minutes, 0);
+        // a blank message: back to the default one
+        assert_eq!(backup.git_message, DEFAULT_GIT_MESSAGE);
+        assert_eq!(backup.daily(), None);
+        assert!(!backup.active());
+    }
+
+    #[test]
+    fn an_update_of_the_copy_is_validated_in_the_order_of_the_java() {
+        let (settings, store) = windows_settings();
+        let refused = |update: BackupUpdate| settings.update_backup(&update).unwrap_err();
+        let interval = SettingsError::BackupIntervalOutOfRange {
+            max: MAX_SCAN_INTERVAL,
+        };
+        assert_eq!(
+            refused(BackupUpdate {
+                game_interval_minutes: Some(-1),
+                daily_time: Some("25:00".to_owned()),
+                ..BackupUpdate::default()
+            }),
+            interval
+        );
+        assert_eq!(
+            refused(BackupUpdate {
+                game_interval_minutes: Some(MAX_SCAN_INTERVAL + 1),
+                ..BackupUpdate::default()
+            }),
+            interval
+        );
+        assert_eq!(
+            refused(BackupUpdate {
+                daily_time: Some("25:00".to_owned()),
+                git_message: Some("two\nlines".to_owned()),
+                ..BackupUpdate::default()
+            }),
+            SettingsError::InvalidDailyTime {
+                time: "25:00".to_owned()
+            }
+        );
+        assert_eq!(
+            refused(BackupUpdate {
+                enabled: Some(true),
+                git_message: Some("two\nlines".to_owned()),
+                ..BackupUpdate::default()
+            }),
+            SettingsError::InvalidGitMessage {
+                max: MAX_GIT_MESSAGE
+            }
+        );
+        assert_eq!(
+            refused(BackupUpdate {
+                enabled: Some(true),
+                dir: Some(" ".to_owned()),
+                ..BackupUpdate::default()
+            }),
+            SettingsError::MissingBackupDir
+        );
+        // the configured folder is empty
+        assert_eq!(
+            refused(BackupUpdate {
+                enabled: Some(true),
+                ..BackupUpdate::default()
+            }),
+            SettingsError::MissingBackupDir
+        );
+        assert_eq!(
+            refused(BackupUpdate {
+                dir: Some("copies".to_owned()),
+                ..BackupUpdate::default()
+            }),
+            SettingsError::RelativeBackupDir
+        );
+        assert_eq!(
+            refused(BackupUpdate {
+                dir: Some("\\copies".to_owned()),
+                ..BackupUpdate::default()
+            }),
+            SettingsError::RelativeBackupDir
+        );
+        assert_eq!(settings.current(), settings_of_windows());
+        assert_eq!(store.saved(), []);
+    }
+
+    /// The settings of [`windows_settings`].
+    fn settings_of_windows() -> Settings {
+        windows_settings().0.current()
+    }
+
+    #[test]
+    fn the_folder_of_the_copies_is_refused_in_the_folder_of_the_saves_whatever_the_case() {
+        let (settings, _) = windows_settings();
+        let dir = |dir: &str| {
+            settings.update_backup(&BackupUpdate {
+                dir: Some(dir.to_owned()),
+                ..BackupUpdate::default()
+            })
+        };
+        let inside = Err(SettingsError::BackupDirInsideSaves);
+        assert_eq!(dir("C:\\D2R\\saves"), inside);
+        assert_eq!(dir("c:\\d2r\\SAVES\\copies"), inside);
+        assert_eq!(dir("C:\\D2R\\other\\..\\saves\\copies"), inside);
+        assert_eq!(dir("C:\\D2R\\saves copies"), Ok(()));
+        assert_eq!(dir("C:\\D2R"), Ok(()));
     }
 }

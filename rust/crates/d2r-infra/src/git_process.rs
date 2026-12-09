@@ -1,0 +1,493 @@
+//! The git processes of the commit and push of the saves (`GitClient` port): the git of the
+//! machine, or the one of `D2R_GIT` (the Windows setup puts the MinGit it embeds there).
+
+use std::io::{self, Read};
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::thread;
+use std::time::{Duration, Instant};
+
+use d2r_app::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
+use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+
+/// Bytes of the output kept; the rest is read and ignored.
+const MAX_OUTPUT: u64 = 8000;
+/// How long the end of the output is waited for once git has ended.
+const OUTPUT_WAIT: Duration = Duration::from_secs(5);
+/// Delay between two checks of the end of git.
+const POLL: Duration = Duration::from_millis(10);
+
+/// Runs a git executable.
+#[derive(Clone, Debug)]
+pub struct ProcessGit {
+    program: PathBuf,
+    env: Vec<(String, String)>,
+    output_wait: Duration,
+}
+
+impl ProcessGit {
+    /// Runs `program`, or `git` (found in the `PATH`) if it is blank.
+    pub fn new(program: &str) -> Self {
+        let program = program.trim();
+        ProcessGit {
+            program: PathBuf::from(if program.is_empty() { "git" } else { program }),
+            env: Vec::new(),
+            output_wait: OUTPUT_WAIT,
+        }
+    }
+
+    /// The same git, with the environment variables `env` in addition.
+    #[cfg(test)]
+    fn with_env(self, env: Vec<(String, String)>) -> Self {
+        ProcessGit { env, ..self }
+    }
+
+    /// The same git, which waits `wait` for the end of the output once git has ended.
+    #[cfg(test)]
+    fn with_output_wait(self, wait: Duration) -> Self {
+        ProcessGit {
+            output_wait: wait,
+            ..self
+        }
+    }
+}
+
+impl GitClient for ProcessGit {
+    /// Runs git in the folder of the call (also its current folder, so that git never works
+    /// elsewhere), without input, output and errors in the same pipe, read apart so that a
+    /// git that writes a lot is not blocked on a full pipe.
+    fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
+        let (mut reader, writer) = io::pipe().map_err(not_started)?;
+        let mut child = Command::new(&self.program)
+            .args(["-c", "safe.directory=*", "-c", "core.autocrlf=false", "-C"])
+            .arg(&call.dir)
+            .args(&call.args)
+            .current_dir(&call.dir)
+            .env("GIT_TERMINAL_PROMPT", "0")
+            .env("LC_ALL", "C")
+            .envs(call.ssh_command.iter().map(|ssh| ("GIT_SSH_COMMAND", ssh)))
+            .envs(self.env.iter().cloned())
+            .stdin(Stdio::null())
+            .stdout(writer.try_clone().map_err(not_started)?)
+            .stderr(writer)
+            .spawn()
+            .map_err(not_started)?;
+        let (sender, receiver) = mpsc::channel();
+        thread::spawn(move || {
+            let mut output = Vec::new();
+            let _ = (&mut reader).take(MAX_OUTPUT).read_to_end(&mut output);
+            let _ = io::copy(&mut reader, &mut io::sink());
+            let _ = sender.send(output);
+        });
+        let deadline = Instant::now() + Duration::from_secs(call.timeout_seconds);
+        let status = loop {
+            if let Some(status) = child.try_wait().map_err(not_started)? {
+                break status;
+            }
+            if Instant::now() >= deadline {
+                stop_with_children(&mut child);
+                return Err(GitCallError::NoAnswer);
+            }
+            thread::sleep(POLL);
+        };
+        // a child of git may keep the output open: it is then abandoned
+        let output = receiver.recv_timeout(self.output_wait).unwrap_or_default();
+        Ok(GitOutput {
+            // on Windows, a process always has an exit code
+            code: status.code().unwrap_or_default(),
+            output: String::from_utf8_lossy(&output).into_owned(),
+        })
+    }
+}
+
+/// git could not be started, for `error`.
+fn not_started(error: io::Error) -> GitCallError {
+    GitCallError::NotStarted {
+        reason: error.to_string(),
+    }
+}
+
+/// Stops `child` and all its descendants (the launcher `git.exe` of Git for Windows starts
+/// the real git, which starts ssh or a shell).
+fn stop_with_children(child: &mut Child) {
+    let _ = System::new().map(|mut system| {
+        system.refresh_processes_specifics(
+            ProcessesToUpdate::All,
+            true,
+            ProcessRefreshKind::nothing(),
+        );
+        let mut tree = vec![Pid::from_u32(child.id())];
+        // one generation of descendants after the other, until a generation has no child
+        let mut generation = tree.clone();
+        while !generation.is_empty() {
+            generation = system
+                .processes()
+                .iter()
+                .filter(|(_, process)| process.parent().is_some_and(|p| generation.contains(&p)))
+                .map(|(&pid, _)| pid)
+                .filter(|pid| !tree.contains(pid))
+                .collect();
+            tree.extend(&generation);
+        }
+        for pid in &tree[1..] {
+            system.process(*pid).map(|process| process.kill());
+        }
+    });
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+    use std::sync::Arc;
+    use std::thread;
+    use std::time::Duration;
+
+    use d2r_app::backup::BackupTrigger;
+    use d2r_app::git_sync::{GitCall, GitCallError, GitClient, GitOutput, GitStatus, GitSync};
+    use d2r_app::settings::{AppSettings, ConfiguredSettings};
+
+    use super::ProcessGit;
+    use crate::fs_save_store::FsSaveStore;
+    use crate::json_settings_store::JsonSettingsStore;
+    use crate::system_clock::SystemClock;
+    use crate::temp_dir::TempDir;
+
+    /// Environment that isolates git from the configuration of the machine: no system nor
+    /// global configuration, no repository looked for above the temporary folder.
+    fn isolation(dir: &TempDir) -> Vec<(String, String)> {
+        let global = dir.path().join("gitconfig-global");
+        fs::write(&global, "").expect("global configuration");
+        let home = dir.path().join("home");
+        fs::create_dir_all(&home).expect("home");
+        let path = |path: &Path| path.display().to_string();
+        vec![
+            ("GIT_CONFIG_NOSYSTEM".to_owned(), "1".to_owned()),
+            ("GIT_CONFIG_GLOBAL".to_owned(), path(&global)),
+            ("GIT_CEILING_DIRECTORIES".to_owned(), path(dir.path())),
+            ("HOME".to_owned(), path(&home)),
+            // without an address to guess: without identity, git refuses to commit
+            ("EMAIL".to_owned(), String::new()),
+        ]
+    }
+
+    /// The git of the `PATH`, isolated in `dir`.
+    fn git(dir: &TempDir) -> ProcessGit {
+        ProcessGit::new(" ").with_env(isolation(dir))
+    }
+
+    /// A call of `git <args>` in `dir`, 10 seconds at most.
+    fn call(dir: &Path, args: &[&str]) -> GitCall {
+        GitCall {
+            dir: dir.to_path_buf(),
+            args: args.iter().map(|&arg| arg.to_owned()).collect(),
+            ssh_command: None,
+            timeout_seconds: 10,
+        }
+    }
+
+    /// A call of the shell command `script` through a git alias, in `dir`.
+    fn shell(dir: &Path, script: &str) -> GitCall {
+        call(dir, &["-c", &format!("alias.test=!{script}"), "test"])
+    }
+
+    /// Runs `git <args>` in `dir`, a folder of the test, isolated like [`isolation`]; its
+    /// output, which must succeed.
+    fn setup(temp: &TempDir, dir: &Path, args: &[&str]) -> String {
+        let output = Command::new("git")
+            .args(args)
+            .current_dir(dir)
+            .envs(isolation(temp))
+            .output()
+            .expect("git of the PATH");
+        assert!(output.status.success(), "git {args:?}: {output:?}");
+        String::from_utf8_lossy(&output.stdout).trim().to_owned()
+    }
+
+    #[test]
+    fn each_call_accepts_any_owner_never_converts_the_line_endings_and_runs_in_its_folder() {
+        let dir = TempDir::new();
+        let git = git(&dir);
+        let config = |key| git.run(&call(dir.path(), &["config", "--get", key]));
+        assert_eq!(config("safe.directory").expect("run").output.trim(), "*");
+        assert_eq!(config("core.autocrlf").expect("run").output.trim(), "false");
+        let folder = git.run(&shell(dir.path(), "pwd -W")).expect("run");
+        assert_eq!(
+            fs::canonicalize(folder.output.trim()).expect("folder"),
+            fs::canonicalize(dir.path()).expect("folder")
+        );
+    }
+
+    #[test]
+    fn the_output_mixes_the_errors_and_the_exit_code_is_kept() {
+        let dir = TempDir::new();
+        let output = git(&dir)
+            .run(&call(dir.path(), &["rev-parse", "--show-toplevel"]))
+            .expect("run");
+        assert_eq!(output.code, 128);
+        assert!(output.output.contains("not a git repository"), "{output:?}");
+    }
+
+    #[test]
+    fn git_runs_without_terminal_in_english_with_the_ssh_command_if_any() {
+        let dir = TempDir::new();
+        let script = "echo \"$GIT_TERMINAL_PROMPT $LC_ALL ${GIT_SSH_COMMAND-none}\"";
+        let git = git(&dir);
+        let without = git.run(&shell(dir.path(), script)).expect("run");
+        assert_eq!(
+            without,
+            GitOutput {
+                code: 0,
+                output: "0 C none\n".to_owned()
+            }
+        );
+        let with_key = GitCall {
+            ssh_command: Some("ssh -i 'key'".to_owned()),
+            ..shell(dir.path(), script)
+        };
+        assert_eq!(
+            git.run(&with_key).expect("run").output,
+            "0 C ssh -i 'key'\n"
+        );
+    }
+
+    #[test]
+    fn git_reads_nothing_from_the_console() {
+        let dir = TempDir::new();
+        let read = GitCall {
+            timeout_seconds: 5,
+            ..shell(dir.path(), "cat")
+        };
+        assert_eq!(git(&dir).run(&read).expect("run").code, 0);
+    }
+
+    #[test]
+    fn only_the_first_8000_bytes_of_the_output_are_kept() {
+        let dir = TempDir::new();
+        let output = git(&dir)
+            .run(&shell(dir.path(), "printf '%09000d' 0; exit 3"))
+            .expect("run");
+        assert_eq!((output.code, output.output.len()), (3, 8000));
+    }
+
+    #[test]
+    fn a_missing_git_or_folder_is_not_started() {
+        let dir = TempDir::new();
+        let missing = ProcessGit::new(&dir.path().join("absent.exe").display().to_string());
+        let not_started = |result| matches!(result, Err(GitCallError::NotStarted { .. }));
+        assert!(not_started(missing.run(&call(dir.path(), &["--version"]))));
+        let absent = dir.path().join("absent");
+        assert!(not_started(git(&dir).run(&call(&absent, &["--version"]))));
+    }
+
+    #[test]
+    fn a_git_without_answer_is_stopped_with_its_children() {
+        let dir = TempDir::new();
+        let late = GitCall {
+            timeout_seconds: 1,
+            ..shell(dir.path(), "sleep 3; echo late > late.txt")
+        };
+        assert_eq!(git(&dir).run(&late), Err(GitCallError::NoAnswer));
+        // the child process of git (ssh, for example) is stopped too
+        thread::sleep(Duration::from_secs(3));
+        assert!(!dir.path().join("late.txt").exists());
+    }
+
+    #[test]
+    fn an_output_kept_open_by_a_child_is_abandoned() {
+        let dir = TempDir::new();
+        let git = git(&dir).with_output_wait(Duration::from_millis(500));
+        let output = git
+            .run(&shell(dir.path(), "echo lost; (sleep 3 &); exit 1"))
+            .expect("run");
+        assert_eq!(
+            output,
+            GitOutput {
+                code: 1,
+                output: String::new()
+            }
+        );
+    }
+
+    /// Commits and pushes in English with the git of the `PATH`, isolated in `dir`, with the
+    /// files, the clock and the settings of the machine kept in `dir`.
+    fn sync(dir: &TempDir) -> GitSync<ProcessGit, FsSaveStore, SystemClock, JsonSettingsStore> {
+        let store = JsonSettingsStore::new(dir.path().join("settings.json"));
+        let configured = ConfiguredSettings {
+            saves_dir: dir.path().join("saves").display().to_string(),
+            language: "en".to_owned(),
+            ..ConfiguredSettings::default()
+        };
+        let data = store.data_dir();
+        let settings = Arc::new(AppSettings::new(&configured, store, PathBuf::new));
+        GitSync::new(settings, git(dir), FsSaveStore, SystemClock::local(), data)
+    }
+
+    /// A repository `repo` with an identity or not, and its folder `saves` holding a save.
+    fn repository(temp: &TempDir, identity: bool) -> (PathBuf, PathBuf) {
+        let repo = temp.path().join("repo");
+        fs::create_dir(&repo).expect("repo");
+        setup(temp, &repo, &["init", "--quiet", "-b", "main"]);
+        if identity {
+            setup(temp, &repo, &["config", "user.name", "Test"]);
+            setup(
+                temp,
+                &repo,
+                &["config", "user.email", "test@example.invalid"],
+            );
+        }
+        let saves = repo.join("saves");
+        fs::create_dir(&saves).expect("saves");
+        fs::write(saves.join("Azula.d2s"), "v1").expect("save");
+        (repo, saves)
+    }
+
+    #[test]
+    fn only_the_folder_of_the_saves_is_committed_then_pushed_to_the_upstream() {
+        let temp = TempDir::new();
+        let (repo, saves) = repository(&temp, true);
+        fs::write(repo.join("notes.txt"), "outside the saves").expect("notes");
+        setup(&temp, &repo, &["add", "notes.txt"]);
+        setup(&temp, &repo, &["commit", "--quiet", "-m", "init"]);
+        let sync = sync(&temp);
+
+        // without upstream: commit, no push
+        fs::write(saves.join("Azula.d2s"), "v2").expect("save");
+        let detected = sync.detect(&saves);
+        assert_eq!(
+            (detected.branch.as_deref(), detected.upstream.as_deref()),
+            (Some("main"), None)
+        );
+        let committed = sync.commit_and_push(&saves, BackupTrigger::Manual, "Copie {trigger}");
+        assert_eq!(committed.status, GitStatus::Committed);
+        assert!(committed.commit.is_some());
+
+        // with origin/main, a bare repository of the test: the waiting commits are pushed
+        let remote = temp.path().join("remote.git");
+        setup(
+            &temp,
+            temp.path(),
+            &["init", "--quiet", "--bare", "-b", "main", "remote.git"],
+        );
+        setup(
+            &temp,
+            &repo,
+            &["remote", "add", "origin", &remote.display().to_string()],
+        );
+        setup(&temp, &repo, &["push", "--quiet", "-u", "origin", "main"]);
+        assert_eq!(sync.detect(&saves).upstream.as_deref(), Some("origin/main"));
+        assert_eq!(
+            sync.commit_and_push(&saves, BackupTrigger::Daily, "")
+                .status,
+            GitStatus::Nothing
+        );
+
+        // a new file, and a staged file outside the folder: only the saves are committed
+        fs::write(saves.join("Ella.d2s"), "e1").expect("save");
+        fs::write(repo.join("notes.txt"), "changed").expect("notes");
+        setup(&temp, &repo, &["add", "notes.txt"]);
+        let pushed = sync.commit_and_push(&saves, BackupTrigger::Game, "");
+        assert_eq!(pushed.status, GitStatus::Pushed, "{pushed:?}");
+        let files = setup(&temp, &repo, &["show", "--name-only", "--format=", "HEAD"]);
+        assert_eq!(files, "saves/Ella.d2s");
+        assert_eq!(
+            setup(&temp, &repo, &["status", "--porcelain"]),
+            "M  notes.txt"
+        );
+        assert_eq!(
+            setup(&temp, &repo, &["rev-parse", "HEAD"]),
+            setup(&temp, &remote, &["rev-parse", "main"])
+        );
+        assert!(
+            setup(&temp, &repo, &["log", "-1", "--format=%s"]).starts_with("Sauvegarde D2R du ")
+        );
+        assert_eq!(
+            setup(&temp, &repo, &["log", "-1", "--skip=1", "--format=%s"]),
+            "Copie Manual"
+        );
+    }
+
+    #[test]
+    fn the_files_are_committed_as_they_are_even_with_autocrlf() {
+        let temp = TempDir::new();
+        let (repo, saves) = repository(&temp, true);
+        // MinGit enables autocrlf in its system configuration: the saves must not change
+        setup(&temp, &repo, &["config", "core.autocrlf", "true"]);
+        fs::write(saves.join("notes.txt"), "line 1\r\nline 2\r\n").expect("notes");
+        assert_eq!(
+            sync(&temp)
+                .commit_and_push(&saves, BackupTrigger::Manual, "")
+                .status,
+            GitStatus::Committed
+        );
+        let blob = Command::new("git")
+            .args(["cat-file", "-p", "HEAD:saves/notes.txt"])
+            .current_dir(&repo)
+            .envs(isolation(&temp))
+            .output()
+            .expect("git");
+        assert_eq!(blob.stdout, b"line 1\r\nline 2\r\n");
+    }
+
+    #[test]
+    fn without_identity_the_commit_takes_the_fallback_one() {
+        let temp = TempDir::new();
+        let (_, saves) = repository(&temp, false);
+        assert_eq!(
+            sync(&temp)
+                .commit_and_push(&saves, BackupTrigger::Manual, "")
+                .status,
+            GitStatus::Committed
+        );
+        assert_eq!(
+            setup(
+                &temp,
+                &saves,
+                &["log", "-1", "--format=%an <%ae> | %cn <%ce>"]
+            ),
+            "D2R Save Manager <d2r-save-manager@localhost> | D2R Save Manager <d2r-save-manager@localhost>"
+        );
+    }
+
+    #[test]
+    fn the_identity_of_the_repository_is_kept() {
+        let temp = TempDir::new();
+        let (_, saves) = repository(&temp, true);
+        assert_eq!(
+            sync(&temp)
+                .commit_and_push(&saves, BackupTrigger::Manual, "")
+                .status,
+            GitStatus::Committed
+        );
+        assert_eq!(
+            setup(
+                &temp,
+                &saves,
+                &["log", "-1", "--format=%an <%ae> | %cn <%ce>"]
+            ),
+            "Test <test@example.invalid> | Test <test@example.invalid>"
+        );
+    }
+
+    #[test]
+    fn a_folder_outside_a_repository_is_reported() {
+        let temp = TempDir::new();
+        let plain = temp.path().join("plain");
+        fs::create_dir(&plain).expect("plain");
+        let sync = sync(&temp);
+        let detected = sync.detect(&plain);
+        assert_eq!(
+            (detected.git_found, detected.has_repo(), detected.error),
+            (true, false, None)
+        );
+        assert_eq!(
+            sync.commit_and_push(&plain, BackupTrigger::Manual, "")
+                .status,
+            GitStatus::Error
+        );
+    }
+}
