@@ -34,6 +34,26 @@ pub fn lock(data_dir: &Path) -> io::Result<Option<InstanceLock>> {
     }
 }
 
+/// Whether a backend holds the lock of `data_dir`; nothing is created.
+pub fn held(data_dir: &Path) -> io::Result<bool> {
+    let file = match File::options().write(true).open(data_dir.join(LOCK_FILE)) {
+        Ok(file) => file,
+        // no backend ever ran on this folder
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error),
+    };
+    match file.try_lock() {
+        // free: released when `file` is dropped
+        Ok(()) => Ok(false),
+        Err(error) => {
+            let error = io::Error::from(error);
+            (error.kind() == ErrorKind::WouldBlock)
+                .then_some(true)
+                .ok_or(error)
+        }
+    }
+}
+
 /// The address of the interface of a backend listening on `address` and `port`; listening on
 /// every address, it is reached on the loopback.
 pub fn interface_url(address: &str, port: u16) -> String {
@@ -51,7 +71,9 @@ pub fn interface_url(address: &str, port: u16) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{interface_url, lock};
+    use std::fs;
+
+    use super::{held, interface_url, lock};
     use crate::temp_dir::TempDir;
 
     #[test]
@@ -72,6 +94,33 @@ mod tests {
         let data_dir = dir.path().join("new").join("data");
 
         assert!(lock(&data_dir).unwrap().is_some());
+    }
+
+    #[test]
+    fn the_lock_is_seen_held_only_while_a_backend_holds_it() {
+        let dir = TempDir::new();
+        let data_dir = dir.path().join("data");
+        // no data folder: no backend ever ran there, and none is created
+        assert!(!held(&data_dir).unwrap());
+        assert!(!data_dir.exists());
+
+        let backend = lock(&data_dir).unwrap();
+        assert!(held(&data_dir).unwrap());
+        // seeing it held leaves it held
+        assert!(lock(&data_dir).unwrap().is_none());
+
+        drop(backend);
+        assert!(!held(&data_dir).unwrap());
+        // seeing it free leaves it free
+        assert!(lock(&data_dir).unwrap().is_some());
+    }
+
+    #[test]
+    fn a_lock_file_that_cannot_be_opened_is_an_error() {
+        let dir = TempDir::new();
+        // a folder where the lock file would be
+        fs::create_dir_all(dir.path().join("d2r-save-manager.lock")).unwrap();
+        assert!(held(dir.path()).is_err());
     }
 
     #[test]

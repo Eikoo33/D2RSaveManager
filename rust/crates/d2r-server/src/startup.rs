@@ -5,6 +5,7 @@
 use std::future::{Future, poll_fn};
 use std::io;
 use std::net::SocketAddr;
+use std::path::Path;
 use std::pin::{Pin, pin};
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -26,6 +27,7 @@ use crate::browser::{self, Browser};
 use crate::config::Config;
 use crate::logging::{self, LogClock, LogFile, install_globally};
 use crate::notification_area;
+use crate::quit::{self, LockedFolder, until_asked};
 use crate::server::{Server, app};
 use crate::services::{Probe, Services};
 use crate::single_instance::{self, interface_url};
@@ -35,6 +37,13 @@ use crate::tray::{ShowTray, Tray};
 
 /// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.
 const LONGEST_SLEEP: Duration = Duration::from_secs(1);
+
+/// Longest wait of `--quit` for the backend to stop: the time the installer gives it before
+/// killing it, enough to end a scan or a copy of the saves in progress.
+const QUIT_LIMIT: Duration = Duration::from_secs(10);
+
+/// Pause of `--quit` between two looks at the lock of the backend.
+const QUIT_PAUSE: Duration = Duration::from_millis(100);
 
 /// Runs the backend of an executable: configured by its arguments and its environment, the
 /// real game, logs, browser, notification area and console, until it stops.
@@ -100,6 +109,11 @@ fn start(
         }
     };
     let data_dir = JsonSettingsStore::new(config.settings_file.clone()).data_dir();
+    if args.iter().any(|arg| arg == "--quit") {
+        // the console alone: the log file belongs to the backend being stopped
+        install_logs(logging::dispatch(None, console(), clock()));
+        return quit::quit(&LockedFolder(data_dir), QUIT_LIMIT, QUIT_PAUSE);
+    }
     let file = LogFile {
         data_dir: &data_dir,
         max_bytes: u64::from(config.log_max_size_mb) << 20,
@@ -126,7 +140,7 @@ fn start(
         .build()
         .expect("the runtime of the server");
     // dropping the runtime waits for the scan or the copy in progress
-    runtime.block_on(serve(&config, services, browser, tray, shutdown))
+    runtime.block_on(serve(&config, &data_dir, services, browser, tray, shutdown))
 }
 
 /// The console of the logs: the standard output.
@@ -141,9 +155,11 @@ fn clock() -> LogClock {
 
 /// Listens following `config`, starts the schedulers of `services` and their timers, shows
 /// the icon of `tray` if the configuration asks for it, then serves until the future given by
-/// `shutdown` completes or the icon asks to quit.
+/// `shutdown` completes, the icon asks to quit or `--quit` connects to the pipe of
+/// `data_dir`.
 async fn serve(
     config: &Config,
+    data_dir: &Path,
     services: Arc<Services>,
     browser: Arc<dyn Browser + Send + Sync>,
     tray: ShowTray,
@@ -188,7 +204,8 @@ async fn serve(
         app: services,
         describer: ItemDescriber::game(),
     });
-    let stop = first(shutdown(listening), quit.notified_owned());
+    let asked = first(quit.notified_owned(), until_asked(data_dir));
+    let stop = first(shutdown(listening), asked);
     let served = server
         .serve(app(api, config.web_dir.as_deref()), stop)
         .await;
@@ -347,14 +364,27 @@ mod tests {
         show: ShowTray,
         shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
     ) -> ExitCode {
-        let read = Config::read(&[], &|name| variables.get(name).cloned(), PathBuf::new());
+        run_args(&[], variables, port, opened, show, shutdown)
+    }
+
+    /// [`run_showing`], with the arguments `args`.
+    fn run_args<F: Future + Send + 'static>(
+        args: &[&str],
+        variables: HashMap<String, String>,
+        port: Option<u16>,
+        opened: Opened,
+        show: ShowTray,
+        shutdown: impl FnOnce(SocketAddr) -> F + Send + 'static,
+    ) -> ExitCode {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        let read = Config::read(&args, &|name| variables.get(name).cloned(), PathBuf::new());
         assert_eq!(read.ok().map(|config| config.port), port);
         let (done, ended) = mpsc::channel();
         let backend = thread::Builder::new()
             .stack_size(MAIN_STACK)
             .spawn(move || {
                 let code = run(
-                    &[],
+                    &args,
                     &|name| variables.get(name).cloned(),
                     Arc::new(NoGame),
                     log_probe,
@@ -537,5 +567,51 @@ mod tests {
         assert_eq!(code, ExitCode::SUCCESS);
         assert!(start.elapsed() < Duration::from_secs(10));
         assert!(gone.load(Ordering::SeqCst));
+    }
+
+    /// Runs `--quit` with `variables`, checked to never listen.
+    fn quit_with(variables: HashMap<String, String>) -> ExitCode {
+        let port = variables["PORT"].parse().ok();
+        let show = icon(TrayAction::Open, &Arc::default());
+        let listened = Arc::new(AtomicBool::new(false));
+        let shutdown = noting(&listened);
+        let code = run_args(
+            &["--quit"],
+            variables,
+            port,
+            Opened::default(),
+            show,
+            shutdown,
+        );
+        assert!(!listened.load(Ordering::SeqCst), "--quit listened");
+        code
+    }
+
+    #[test]
+    fn quit_without_a_backend_running_succeeds_and_starts_nothing() {
+        let dir = TempDir::new();
+        let code = quit_with(variables(&dir, "0"));
+        assert_eq!(code, ExitCode::SUCCESS);
+        // no lock, no log file, no settings: the data folder is not even created
+        assert!(!dir.path().join("data").exists());
+    }
+
+    #[test]
+    fn quit_stops_the_backend_running_on_the_same_data_folder() {
+        let dir = TempDir::new();
+        let quitting = variables(&dir, "0");
+        let (sent, received) = mpsc::channel();
+        let start = Instant::now();
+
+        // without --quit, this backend would only stop after its long wait
+        let code = run_with(variables(&dir, "0"), Some(0), move |_| {
+            thread::spawn(move || sent.send(quit_with(quitting)));
+            tokio::time::sleep(Duration::from_secs(60))
+        });
+
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert!(start.elapsed() < Duration::from_secs(10));
+        // --quit saw it stop
+        assert_eq!(received.recv_timeout(LIMIT), Ok(ExitCode::SUCCESS));
     }
 }

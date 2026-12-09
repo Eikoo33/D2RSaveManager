@@ -292,7 +292,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
 
 ### Step 8: switch-over and Windows delivery: **in progress**
 
-**State**: 1 to 5 and 13 delivered; 6 (installer) built, waiting for 7 to 9.
+**State**: 1 to 5, 7 and 13 delivered; 6 (installer) built, waiting for 8 and 9.
 
 - **Increments** (same cycle and same verifications as in step 2; details of the delivered ones below the table):
 
@@ -304,7 +304,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
   | 4 | Git processes detached from the console (`CREATE_NO_WINDOW`), so that a clean stop does not kill them; ssh in `BatchMode=yes` when no key is set and the user has no ssh command of their own (`core.sshCommand`, `GIT_SSH_COMMAND`; user decision, 2026-12-10, a deviation from the Java, which leaves the machine's ssh as it is) | `d2r-infra`, `d2r-app`, `d2r-server` | done (2026-12-10) |
   | 5 | Two executables (user decision, 2026-12-10): `d2r-server.exe` stays a console program (development, tests, `measure`, `compare`, Ctrl+C), `d2r-save-manager.exe` has no console (`windows` subsystem) for the launch at logon; both call `startup::launch` (`src/main.rs`, `src/bin/d2r-save-manager.rs`); covered by a test that reads the subsystem in the PE header of each executable | `d2r-server` | done (2026-12-10) |
   | 6 | Windows installer of the Rust binary: per user without admin rights, `Run` key of `HKCU`, Start menu shortcut, MinGit, licences, project icon; Java ignored entirely (user decision, 2026-12-10: no detection, no WinSW removal, no carrying over of its settings) | `installer` | built, waiting for 7 to 9 |
-  | 7 | `--quit`: the installer asks the running instance to stop cleanly before an update or an uninstallation (forced after 10 s) | `d2r-server` | to do |
+  | 7 | `--quit`: the installer asks the running instance to stop cleanly before an update or an uninstallation (forced after 10 s). Delivered: `d2r-server` `quit` (named pipe through `tokio::net::windows::named_pipe`, no `unsafe`, no new crate; name derived from the canonical data folder by a hand-written FNV-1a, stable across compiler versions; created after the lock with `first_pipe_instance`; the lock, read by `single_instance::held` without creating anything, tells whether an instance runs; `ERROR_PIPE_BUSY` counts as already asked) | `d2r-server` | done (2026-12-10) |
   | 8 | `--open`: the Start menu shortcut and the end of the installation also open the interface (the launch at logon stays silent) | `d2r-server` | to do |
   | 9 | Project icon embedded in the executables (`embed-resource`, build dependency, MIT) | `d2r-server` | to do |
   | 10 | Tray loop on winit's `run_app` instead of the deprecated `EventLoop::run` (user decision, 2026-12-10: stay on winit 0.30) | `d2r-server` | to do |
@@ -349,6 +349,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
   | 11 | **To decide with the user**: Spring's error format `{ timestamp, status, error, path }`, reproduced for the errors Spring handled itself (unknown route, method not allowed, malformed JSON), folded into the application's `{ code, message }`. This changes the API: the front end (`api.ts`) and `openapi.yaml` follow | `d2r-http`, front end | to decide |
 
 - `models.rs` (all the DTOs, a copy of Java's `Models.java`) is split per domain along the way, in increments 1 and 8.
+- `cargo xtask compare`: its `--java` / `--rust` options are renamed to neutral names (for example `--left` / `--right` or `--reference` / `--candidate`) once the Java is gone (user decision, 2026-12-10).
 
 ## 4. The front end during the migration
 

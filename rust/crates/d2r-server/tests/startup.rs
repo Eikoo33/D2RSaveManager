@@ -191,3 +191,56 @@ fn the_backend_launched_at_logon_opens_no_console() {
     const WINDOWS_GUI: u16 = 2;
     assert_eq!(subsystem(AT_LOGON), WINDOWS_GUI);
 }
+
+/// Runs `program --quit` with `variables` until it ends (stopped after [`LIMIT`]): whether it
+/// ended by itself, and its output.
+fn quit(program: &str, variables: &[(String, String)]) -> (bool, Output) {
+    let quitting = executable(program, variables)
+        .arg("--quit")
+        .spawn()
+        .expect("launching --quit");
+    output_within_limit(quitting)
+}
+
+#[test]
+fn quit_from_either_executable_stops_the_backend_of_the_data_folder() {
+    let dir = temporary_folder("quit");
+    let variables = variables(&dir, "0");
+    assert_eq!(port_read(&variables), Some(0));
+    // no backend runs yet
+    let (none_ended, none) = quit(SERVER, &variables);
+
+    let mut server = executable(SERVER, &variables)
+        .spawn()
+        .expect("launching d2r-server");
+    let logs = server.stdout.take().unwrap();
+    let (sender, receiver) = mpsc::channel();
+    let reader = thread::spawn(move || {
+        let mut lines = BufReader::new(logs).lines().map_while(Result::ok);
+        let listening = lines
+            .by_ref()
+            .any(|line| line.contains("Listening on http://"));
+        let _ = sender.send(listening);
+        // the rest of the logs, until the backend ends
+        lines.collect::<Vec<_>>().join("\n")
+    });
+    let listening = receiver.recv_timeout(LIMIT).unwrap_or(false);
+    let (quit_ended, quitting) = quit(AT_LOGON, &variables);
+    let (server_ended, server) = output_within_limit(server);
+    let server_logs = reader.join().unwrap();
+    let _ = fs::remove_dir_all(&dir);
+
+    assert!(none_ended && none.status.success(), "{none:?}");
+    let none_logs = String::from_utf8_lossy(&none.stdout);
+    assert!(
+        none_logs.contains("No backend runs on this data folder"),
+        "{none_logs}"
+    );
+    assert!(listening, "{server:?}");
+    assert!(quit_ended && quitting.status.success(), "{quitting:?}");
+    assert!(server_ended && server.status.success(), "{server:?}");
+    assert!(
+        server_logs.contains("Stopping: asked by --quit"),
+        "{server_logs}"
+    );
+}
