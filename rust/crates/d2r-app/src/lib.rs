@@ -9,6 +9,7 @@ pub mod backup_scheduler;
 pub(crate) mod cached_read;
 pub mod character_scan;
 pub mod clock;
+pub mod error_messages;
 #[cfg(test)]
 mod fake_clock;
 #[cfg(test)]
