@@ -235,7 +235,9 @@ const STAT_COUNT: usize = 512;
 
 /// Codec tables of the description.
 pub struct CodecTables {
-    stats: [Option<StatDef>; STAT_COUNT],
+    /// One slot per stat identifier, kept on the heap: as an array, the 512 slots (about
+    /// 108 KiB) would be copied several times on the stack while the tables are built.
+    stats: Box<[Option<StatDef>]>,
     desc_groups: HashMap<i32, Vec<i32>>,
     items: HashMap<String, ItemBase>,
 }
@@ -274,7 +276,7 @@ impl CodecTables {
 }
 
 /// Stats and description groups.
-type Stats = ([Option<StatDef>; STAT_COUNT], HashMap<i32, Vec<i32>>);
+type Stats = (Box<[Option<StatDef>]>, HashMap<i32, Vec<i32>>);
 
 /// One stat per identifier, taken from `*ID`, else `ID`, else the row number: the last row
 /// of an identifier wins, but each row with a positive `dgrp` joins its group, as in Java.
@@ -282,7 +284,8 @@ type Stats = ([Option<StatDef>; STAT_COUNT], HashMap<i32, Vec<i32>>);
 /// file has none.
 fn parse_stats(itemstatcost: &str) -> Stats {
     let table = TxtTable::parse(itemstatcost);
-    let mut stats = std::array::from_fn(|_| None);
+    let mut stats: Box<[Option<StatDef>]> =
+        std::iter::repeat_with(|| None).take(STAT_COUNT).collect();
     let mut desc_groups: HashMap<i32, Vec<i32>> = HashMap::new();
     for row in 0..table.size() {
         let number = table.get_int_or(row, "ID", row as i32);
