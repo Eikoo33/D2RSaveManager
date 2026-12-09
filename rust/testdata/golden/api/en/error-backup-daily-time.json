@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/backup",
+    "params": {},
+    "body": "{\"dailyTime\":\"25:00\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid daily backup time (HH:mm): 25:00"
+    }
+  }
+}

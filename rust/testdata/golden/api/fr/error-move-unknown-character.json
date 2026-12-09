@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/characters/move",
+    "params": {},
+    "body": "{\"characters\":[{\"folder\":\"\",\"name\":\"Nobody\"}],\"target\":\"Archive\"}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Personnage introuvable : Nobody"
+    }
+  }
+}

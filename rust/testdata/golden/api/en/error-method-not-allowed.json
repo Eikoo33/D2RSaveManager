@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/characters",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 405,
+    "contentType": "application/json",
+    "body": {
+      "timestamp": "<TIMESTAMP>",
+      "status": 405,
+      "error": "Method Not Allowed",
+      "path": "/api/characters"
+    }
+  }
+}

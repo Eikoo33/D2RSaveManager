@@ -1,0 +1,957 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "sort": "level",
+      "size": "10"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 439,
+      "entryTotal": 380,
+      "page": 0,
+      "size": 10,
+      "entries": [
+        {
+          "key": "unique:301",
+          "items": [
+            {
+              "id": "/Mule-OneHand#6",
+              "item": {
+                "name": "Azurewrath",
+                "baseName": "Phase Blade",
+                "code": "7cr",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 85,
+                "defense": null,
+                "durability": null,
+                "maxDurability": 0,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Level 11 Sanctuary Aura When Equipped",
+                  "+1 to All Skills",
+                  "+30% Increased Attack Speed",
+                  "+256% Enhanced Damage",
+                  "Adds 250-500 magic damage",
+                  "Adds 250-500 cold damage",
+                  "+7 to all Attributes",
+                  "+3 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 301,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Mule-OneHand",
+              "ownerName": "Mule-OneHand",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 7
+            }
+          ]
+        },
+        {
+          "key": "unique:375",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#2",
+              "item": {
+                "name": "Metalgrid",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 81,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+433 to Attack Rating",
+                  "+340 Defense",
+                  "All Resistances +27",
+                  "Level 12 Iron Maiden (6/20 Charges)",
+                  "Level 22 Iron Golem (6/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 375,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 3,
+              "y": 7
+            }
+          ]
+        },
+        {
+          "key": "unique:373",
+          "items": [
+            {
+              "id": "/Eikar#27",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 80,
+                "defense": 63,
+                "durability": 11,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+100% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (5/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Belt",
+              "x": 8,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:319",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#9",
+              "item": {
+                "name": "Wisp Projector",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 76,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "10% Chance to cast level 16 Lightning on striking",
+                  "Lightning Absorb +11%",
+                  "19% Better Chance of Getting Magic Items",
+                  "Level 2 Oak Sage (14/15 Charges)",
+                  "Level 5 Heart of Wolverine (10/13 Charges)",
+                  "Level 7 Spirit of Barbs (6/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 319,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 4
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 0,
+              "y": 9
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#16",
+              "item": {
+                "name": "Wisp Projector",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 76,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "10% Chance to cast level 16 Lightning on striking",
+                  "Lightning Absorb +18%",
+                  "10% Better Chance of Getting Magic Items",
+                  "Level 2 Oak Sage (6/15 Charges)",
+                  "Level 5 Heart of Wolverine (4/13 Charges)",
+                  "Level 7 Spirit of Barbs (9/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 319,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 2,
+              "y": 9
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#34",
+              "item": {
+                "name": "Wisp Projector",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 76,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "10% Chance to cast level 16 Lightning on striking",
+                  "Lightning Absorb +16%",
+                  "17% Better Chance of Getting Magic Items",
+                  "Level 2 Oak Sage (15/15 Charges)",
+                  "Level 5 Heart of Wolverine (10/13 Charges)",
+                  "Level 7 Spirit of Barbs (11/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 319,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 1,
+              "y": 9
+            }
+          ]
+        },
+        {
+          "key": "unique:401",
+          "items": [
+            {
+              "id": "/Lydia#31",
+              "item": {
+                "name": "Cold Rupture",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 97,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Cold Immunity is Sundered",
+                  "Cold Resist -70%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 401,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "id": "Archive/Lydia#31",
+              "item": {
+                "name": "Cold Rupture",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 97,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Cold Immunity is Sundered",
+                  "Cold Resist -70%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 401,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazon",
+              "folder": "Archive",
+              "archived": true,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:402",
+          "items": [
+            {
+              "id": "/Eikar#0",
+              "item": {
+                "name": "Flame Rift",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Fire Immunity is Sundered",
+                  "Fire Resist -70%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 402,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 1
+            }
+          ]
+        },
+        {
+          "key": "unique:400",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#38",
+              "item": {
+                "name": "Hellfire Torch",
+                "baseName": "Large Charm",
+                "code": "cm2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Chance to cast level 10 Firestorm on striking",
+                  "+3 to Necromancer Skill Levels",
+                  "+18 to all Attributes",
+                  "All Resistances +10",
+                  "+8 to Light Radius",
+                  "Level 30 Hydra (10/10 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 400,
+                "invWidth": 1,
+                "invHeight": 2,
+                "graphic": 2
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Tab 2",
+              "x": 9,
+              "y": 0
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#39",
+              "item": {
+                "name": "Hellfire Torch",
+                "baseName": "Large Charm",
+                "code": "cm2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Chance to cast level 10 Firestorm on striking",
+                  "+3 to Barbarian Skill Levels",
+                  "+16 to all Attributes",
+                  "All Resistances +11",
+                  "+8 to Light Radius",
+                  "Level 30 Hydra (10/10 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 400,
+                "invWidth": 1,
+                "invHeight": 2,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Tab 2",
+              "x": 8,
+              "y": 0
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#40",
+              "item": {
+                "name": "Hellfire Torch",
+                "baseName": "Large Charm",
+                "code": "cm2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Chance to cast level 10 Firestorm on striking",
+                  "+3 to Assassin Skill Levels",
+                  "+14 to all Attributes",
+                  "All Resistances +11",
+                  "+8 to Light Radius",
+                  "Level 30 Hydra (10/10 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 400,
+                "invWidth": 1,
+                "invHeight": 2,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Tab 2",
+              "x": 7,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:430",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#42",
+              "item": {
+                "name": "Latent Rotting Fissure",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Poison Immunity is Sundered",
+                  "Poison Resist -74%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 430,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Tab 2",
+              "x": 9,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "key": "unique:433",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#47",
+              "item": {
+                "name": "Renewed Flame Rift",
+                "baseName": "Grand Charm",
+                "code": "cs2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 75,
+                "levelReq": 75,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Fire Immunity is Sundered",
+                  "+9% Faster Run/Walk",
+                  "-7% to Enemy Fire Resistance",
+                  "+57 to Mana",
+                  "Fire Resist -70%",
+                  "Magic Damage Reduced by 8",
+                  "18% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 433,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": 2
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Tab 2",
+              "x": 8,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "key": "unique:324",
+          "items": [
+            {
+              "id": "/MuleItemV#6",
+              "item": {
+                "name": "Ethereal Edge",
+                "baseName": "Silver-edged Axe",
+                "code": "7ba",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 74,
+                "defense": null,
+                "durability": 28,
+                "maxDurability": 35,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Indestructible",
+                  "+25% Increased Attack Speed",
+                  "+158% Enhanced Damage",
+                  "+287 to Attack Rating",
+                  "+160% Damage to Demons",
+                  "+11 Fire Absorb",
+                  "+10 Life after each Demon Kill"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 324,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 4,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gems",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Jewels",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charms",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Rings",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulets",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Helms",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Body armor",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Shields",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gloves",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Boots",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Belts",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Weapons",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Misc",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 164
+        },
+        {
+          "key": "set",
+          "label": "Set",
+          "count": 55
+        },
+        {
+          "key": "runeword",
+          "label": "Runeword",
+          "count": 11
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 22
+        },
+        {
+          "key": "crafted",
+          "label": "Crafted",
+          "count": 4
+        },
+        {
+          "key": "magic",
+          "label": "Magic",
+          "count": 79
+        },
+        {
+          "key": "superior",
+          "label": "Superior",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 103
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Shared stash SC",
+          "count": 187
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 40
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 40
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 32
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 32
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 31
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 28
+        },
+        {
+          "key": "/TotoI",
+          "label": "TotoI",
+          "count": 27
+        },
+        {
+          "key": "/Mule-OneHand",
+          "label": "Mule-OneHand",
+          "count": 22
+        }
+      ],
+      "codes": []
+    }
+  }
+}

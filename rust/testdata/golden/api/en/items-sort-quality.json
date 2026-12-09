@@ -1,0 +1,734 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "sort": "quality",
+      "size": "10"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 439,
+      "entryTotal": 380,
+      "page": 0,
+      "size": 10,
+      "entries": [
+        {
+          "key": "unique:373",
+          "items": [
+            {
+              "id": "/Eikar#27",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 80,
+                "defense": 63,
+                "durability": 11,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+100% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (5/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Belt",
+              "x": 8,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:380",
+          "items": [
+            {
+              "id": "/Mule-OneHand#16",
+              "item": {
+                "name": "Astreon's Iron Ward",
+                "baseName": "Caduceus",
+                "code": "7ws",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 66,
+                "defense": null,
+                "durability": 56,
+                "maxDurability": 70,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+4 to Combat Skills (Paladin Only)",
+                  "+10% Increased Attack Speed",
+                  "+270% Enhanced Damage",
+                  "Damage +78",
+                  "171% Bonus to Attack Rating",
+                  "Adds 80-240 magic damage",
+                  "+33% Chance of Crushing Blow",
+                  "Slows Target by 25%",
+                  "Damage Reduced by 4"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 380,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Mule-OneHand",
+              "ownerName": "Mule-OneHand",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 7,
+              "y": 7
+            }
+          ]
+        },
+        {
+          "key": "unique:273",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#36",
+              "item": {
+                "name": "Atma's Scarab",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 82,
+                "levelReq": 60,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Chance to cast level 2 Amplify Damage on striking",
+                  "20% Bonus to Attack Rating",
+                  "+40 poison damage over 4 seconds",
+                  "Poison Resist +75%",
+                  "Attacker Takes Damage of 5",
+                  "+3 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 273,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 6,
+              "y": 7
+            }
+          ]
+        },
+        {
+          "key": "unique:5",
+          "items": [
+            {
+              "id": "/MuleItemIII#5",
+              "item": {
+                "name": "Axe of Fechmar",
+                "baseName": "Large Axe",
+                "code": "lax",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 8,
+                "defense": null,
+                "durability": 24,
+                "maxDurability": 30,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+80% Enhanced Damage",
+                  "Freezes target +3",
+                  "Cold Resist +50%",
+                  "+2 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 5,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:301",
+          "items": [
+            {
+              "id": "/Mule-OneHand#6",
+              "item": {
+                "name": "Azurewrath",
+                "baseName": "Phase Blade",
+                "code": "7cr",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 85,
+                "defense": null,
+                "durability": null,
+                "maxDurability": 0,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Level 11 Sanctuary Aura When Equipped",
+                  "+1 to All Skills",
+                  "+30% Increased Attack Speed",
+                  "+256% Enhanced Damage",
+                  "Adds 250-500 magic damage",
+                  "Adds 250-500 cold damage",
+                  "+7 to all Attributes",
+                  "+3 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 301,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Mule-OneHand",
+              "ownerName": "Mule-OneHand",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 7
+            }
+          ]
+        },
+        {
+          "key": "unique:150",
+          "items": [
+            {
+              "id": "/MuleItemIII#6",
+              "item": {
+                "name": "Baezil's Vortex",
+                "baseName": "Knout",
+                "code": "9fl",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 45,
+                "defense": null,
+                "durability": 20,
+                "maxDurability": 30,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Chance to cast level 8 Nova on striking",
+                  "+20% Increased Attack Speed",
+                  "+192% Enhanced Damage",
+                  "Adds 1-150 lightning damage",
+                  "+100 to Mana",
+                  "Lightning Resist +25%",
+                  "Level 15 Nova (14/80 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 150,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 4,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:256",
+          "items": [
+            {
+              "id": "/MuleItemV#19",
+              "item": {
+                "name": "Baranar's Star",
+                "baseName": "Devil Star",
+                "code": "7mt",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 65,
+                "defense": null,
+                "durability": 62,
+                "maxDurability": 72,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+50% Increased Attack Speed",
+                  "+200% Enhanced Damage",
+                  "200% Bonus to Attack Rating",
+                  "Adds 1-200 fire damage",
+                  "Adds 1-200 lightning damage",
+                  "Adds 1-200 cold damage",
+                  "+15 to Strength",
+                  "+15 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 256,
+                "invWidth": 1,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 4,
+              "y": 5
+            }
+          ]
+        },
+        {
+          "key": "unique:142",
+          "items": [
+            {
+              "id": "/MuleItemVI#22",
+              "item": {
+                "name": "Blackhand Key",
+                "baseName": "Grave Wand",
+                "code": "9gw",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 41,
+                "defense": null,
+                "durability": 12,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Curses (Necromancer Only)",
+                  "+2 to Necromancer Skill Levels",
+                  "+30% Faster Cast Rate",
+                  "+50 to Life",
+                  "Fire Resist +37%",
+                  "+20% Damage Taken Goes To Mana",
+                  "-2 to Light Radius",
+                  "Level 13 Grim Ward (6/30 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 142,
+                "invWidth": 1,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemVI",
+              "ownerName": "MuleItemVI",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 6,
+              "y": 3
+            }
+          ]
+        },
+        {
+          "key": "unique:207",
+          "items": [
+            {
+              "id": "/TotoI#16",
+              "item": {
+                "name": "Blackhorn's Face",
+                "baseName": "Death Mask",
+                "code": "xsk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 74,
+                "levelReq": 41,
+                "defense": 87,
+                "durability": 18,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Prevent Monster Heal",
+                  "Slows Target by 20%",
+                  "+214% Enhanced Defense",
+                  "Lightning Resist +15%",
+                  "+20 Lightning Absorb",
+                  "Attacker Takes Lightning Damage of 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 207,
+                "invWidth": 2,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Necromancer",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 8
+            }
+          ]
+        },
+        {
+          "key": "unique:116",
+          "items": [
+            {
+              "id": "/MuleItemIII#22",
+              "item": {
+                "name": "Bladebuckle",
+                "baseName": "Plated Belt",
+                "code": "hbl",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 29,
+                "defense": 12,
+                "durability": 23,
+                "maxDurability": 24,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+30% Faster Hit Recovery",
+                  "+96% Enhanced Defense",
+                  "+30 Defense",
+                  "+5 to Strength",
+                  "+10 to Dexterity",
+                  "Damage Reduced by 3",
+                  "Attacker Takes Damage of 8"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 116,
+                "invWidth": 2,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 0,
+              "y": 3
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gems",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Jewels",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charms",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Rings",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulets",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Helms",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Body armor",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Shields",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gloves",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Boots",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Belts",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Weapons",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Misc",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 164
+        },
+        {
+          "key": "set",
+          "label": "Set",
+          "count": 55
+        },
+        {
+          "key": "runeword",
+          "label": "Runeword",
+          "count": 11
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 22
+        },
+        {
+          "key": "crafted",
+          "label": "Crafted",
+          "count": 4
+        },
+        {
+          "key": "magic",
+          "label": "Magic",
+          "count": 79
+        },
+        {
+          "key": "superior",
+          "label": "Superior",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 103
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Shared stash SC",
+          "count": 187
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 40
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 40
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 32
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 32
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 31
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 28
+        },
+        {
+          "key": "/TotoI",
+          "label": "TotoI",
+          "count": 27
+        },
+        {
+          "key": "/Mule-OneHand",
+          "label": "Mule-OneHand",
+          "count": 22
+        }
+      ],
+      "codes": []
+    }
+  }
+}

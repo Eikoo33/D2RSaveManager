@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/backup",
+    "params": {},
+    "body": "{\"gameIntervalMinutes\":2000}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Backup interval must be between 0 and 1440 minutes"
+    }
+  }
+}

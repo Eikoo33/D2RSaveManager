@@ -1,0 +1,857 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "sort": "owner",
+      "size": "10"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 439,
+      "entryTotal": 380,
+      "page": 0,
+      "size": 10,
+      "entries": [
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#171",
+              "item": {
+                "name": "Améthyste",
+                "baseName": "Améthyste",
+                "code": "gsv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 12,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 99,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#167",
+              "item": {
+                "name": "Améthyste abîmée",
+                "baseName": "Améthyste abîmée",
+                "code": "gcv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 1,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 83,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#161",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#161",
+              "item": {
+                "name": "Améthyste imparfaite",
+                "baseName": "Améthyste imparfaite",
+                "code": "gfv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 5,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 99,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#126",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#126",
+              "item": {
+                "name": "Améthyste parfaite",
+                "baseName": "Améthyste parfaite",
+                "code": "gpv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 18,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 40,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#107",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#107",
+              "item": {
+                "name": "Améthyste sans défaut",
+                "baseName": "Améthyste sans défaut",
+                "code": "gzv",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 15,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 25,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-gems",
+              "locationLabel": "Gemmes",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#188",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#188",
+              "item": {
+                "name": "Angoisse de Talic",
+                "baseName": "Angoisse de Talic",
+                "code": "ua1",
+                "category": "misc",
+                "categoryLabel": "Divers",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 27,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 2,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-materials",
+              "locationLabel": "Matériaux",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "unique:120",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 7,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+59 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 7
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+58 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 8
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+75 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 9
+            }
+          ]
+        },
+        {
+          "key": "runeword:arete",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#49",
+              "item": {
+                "name": "Arête",
+                "baseName": "Arc court de bataille",
+                "code": "sbb",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Mot runique",
+                "tier": "normal",
+                "runeword": true,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": null,
+                "defense": null,
+                "durability": 25,
+                "maxDurability": 40,
+                "quantity": null,
+                "sockets": 3,
+                "properties": [
+                  "Aura de niveau 15 pour Épines quand équipé",
+                  "+35% à la vitesse d’attaque",
+                  "Dégâts contre les démons : +357%",
+                  "Dégâts contre les Morts-vivants : +280%",
+                  "Empêche les monstres de guérir",
+                  "+9 à toutes les caractéristiques",
+                  "Réduit les prix des marchands de 15%"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Rune Tir",
+                    "baseName": "Rune Tir",
+                    "code": "r03",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 13,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Tal",
+                    "baseName": "Rune Tal",
+                    "code": "r07",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 17,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Amn",
+                    "baseName": "Rune Amn",
+                    "code": "r11",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 25,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 3,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Onglet 2",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#53",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#53",
+              "item": {
+                "name": "Bâton ancestral",
+                "baseName": "Bâton ancestral",
+                "code": "6cs",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 55,
+                "defense": null,
+                "durability": 26,
+                "maxDurability": 35,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 à Bouclier d’énergie (Sorcière uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 4,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Onglet 2",
+              "x": 9,
+              "y": 6
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#35",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#35",
+              "item": {
+                "name": "Bâton de bataille de téléportation",
+                "baseName": "Bâton de bataille",
+                "code": "bst",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 28,
+                "levelReq": null,
+                "defense": null,
+                "durability": 40,
+                "maxDurability": 40,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à Mur de Feu (Sorcière uniquement)",
+                  "+2 à Météore (Sorcière uniquement)",
+                  "+1 à Blizzard (Sorcière uniquement)",
+                  "Niveau 1 Téléportation (2/33 charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 4,
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 6,
+              "y": 2
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "rune",
+          "label": "Runes",
+          "count": 29
+        },
+        {
+          "key": "gem",
+          "label": "Gemmes",
+          "count": 35
+        },
+        {
+          "key": "jewl",
+          "label": "Joyaux",
+          "count": 35
+        },
+        {
+          "key": "char",
+          "label": "Charmes",
+          "count": 61
+        },
+        {
+          "key": "ring",
+          "label": "Anneaux",
+          "count": 30
+        },
+        {
+          "key": "amul",
+          "label": "Amulettes",
+          "count": 17
+        },
+        {
+          "key": "helm",
+          "label": "Casques",
+          "count": 19
+        },
+        {
+          "key": "tors",
+          "label": "Armures",
+          "count": 21
+        },
+        {
+          "key": "shld",
+          "label": "Boucliers",
+          "count": 16
+        },
+        {
+          "key": "glov",
+          "label": "Gants",
+          "count": 17
+        },
+        {
+          "key": "boot",
+          "label": "Bottes",
+          "count": 15
+        },
+        {
+          "key": "belt",
+          "label": "Ceintures",
+          "count": 14
+        },
+        {
+          "key": "weap",
+          "label": "Armes",
+          "count": 100
+        },
+        {
+          "key": "misc",
+          "label": "Divers",
+          "count": 30
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 164
+        },
+        {
+          "key": "set",
+          "label": "Ensemble",
+          "count": 55
+        },
+        {
+          "key": "runeword",
+          "label": "Mot runique",
+          "count": 11
+        },
+        {
+          "key": "rare",
+          "label": "Rare",
+          "count": 22
+        },
+        {
+          "key": "crafted",
+          "label": "Artisanal",
+          "count": 4
+        },
+        {
+          "key": "magic",
+          "label": "Magique",
+          "count": 79
+        },
+        {
+          "key": "superior",
+          "label": "Supérieur",
+          "count": 1
+        },
+        {
+          "key": "normal",
+          "label": "Normal",
+          "count": 103
+        }
+      ],
+      "owners": [
+        {
+          "key": "/ModernSharedStashSoftCoreV2.d2i",
+          "label": "Coffre partagé SC",
+          "count": 187
+        },
+        {
+          "key": "/Lydia",
+          "label": "Lydia",
+          "count": 40
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 40
+        },
+        {
+          "key": "/MuleItemV",
+          "label": "MuleItemV",
+          "count": 32
+        },
+        {
+          "key": "/MuleItemVI",
+          "label": "MuleItemVI",
+          "count": 32
+        },
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 31
+        },
+        {
+          "key": "/MuleItemIII",
+          "label": "MuleItemIII",
+          "count": 28
+        },
+        {
+          "key": "/TotoI",
+          "label": "TotoI",
+          "count": 27
+        },
+        {
+          "key": "/Mule-OneHand",
+          "label": "Mule-OneHand",
+          "count": 22
+        }
+      ],
+      "codes": []
+    }
+  }
+}

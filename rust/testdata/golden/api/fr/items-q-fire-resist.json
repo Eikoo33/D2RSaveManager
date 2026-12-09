@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "q": "fire resist"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 0,
+      "entryTotal": 0,
+      "page": 0,
+      "size": 100,
+      "entries": [],
+      "categories": [],
+      "qualities": [],
+      "owners": [],
+      "codes": []
+    }
+  }
+}

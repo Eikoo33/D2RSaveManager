@@ -290,7 +290,12 @@ mod tests {
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
 
-    use super::{CharacterDetail, CharacterInfo, FolderInfo, ItemRecord, OccupiedCells, StashInfo};
+    use d2r_core::codec_tables::Category;
+
+    use super::{
+        CharacterDetail, CharacterInfo, Facet, FolderInfo, ItemGroup, ItemPage, ItemRecord,
+        OccupiedCells, SetInfo, SetMember, SetOwner, StashInfo, UniqueInfo,
+    };
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
 
@@ -466,6 +471,161 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&folder).expect("serializable"),
             r#"{"name":"Archive","label":"Archive","active":false,"characterCount":1}"#
+        );
+    }
+
+    #[test]
+    fn a_facet_is_written_with_the_names_of_the_api() {
+        // golden `api/en/items-q-shako.json`
+        let facet = Facet {
+            key: "helm".to_owned(),
+            label: "Helms".to_owned(),
+            count: 3,
+        };
+        assert_eq!(
+            serde_json::to_string(&facet).expect("serializable"),
+            r#"{"key":"helm","label":"Helms","count":3}"#
+        );
+    }
+
+    #[test]
+    fn an_item_group_is_written_with_the_names_of_the_api() {
+        let record = rune();
+        let item = serde_json::to_string(&record).expect("serializable");
+        let group = ItemGroup {
+            key: "item:Mules/Azula#0".to_owned(),
+            items: vec![record],
+        };
+        assert_eq!(
+            serde_json::to_string(&group).expect("serializable"),
+            format!(r#"{{"key":"item:Mules/Azula#0","items":[{item}]}}"#)
+        );
+    }
+
+    fn facet(key: &str, count: usize) -> Facet {
+        Facet {
+            key: key.to_owned(),
+            label: key.to_uppercase(),
+            count,
+        }
+    }
+
+    #[test]
+    fn an_item_page_is_written_with_the_names_of_the_api() {
+        let page = ItemPage {
+            total: 3,
+            entry_total: 1,
+            page: 0,
+            size: 100,
+            entries: vec![ItemGroup {
+                key: "unique:248".to_owned(),
+                items: Vec::new(),
+            }],
+            categories: vec![facet("helm", 3)],
+            qualities: vec![facet("unique", 3)],
+            owners: vec![facet("/Eikar", 1)],
+            codes: vec![facet("uap", 2)],
+        };
+        assert_eq!(
+            serde_json::to_string(&page).expect("serializable"),
+            r#"{"total":3,"entryTotal":1,"page":0,"size":100,"entries":[{"key":"unique:248","items":[]}],"categories":[{"key":"helm","label":"HELM","count":3}],"qualities":[{"key":"unique","label":"UNIQUE","count":3}],"owners":[{"key":"/Eikar","label":"/EIKAR","count":1}],"codes":[{"key":"uap","label":"UAP","count":2}]}"#
+        );
+    }
+
+    fn stash_owner() -> SetOwner {
+        SetOwner {
+            item_id: "/ModernSharedStashSoftCoreV2.d2i#1".to_owned(),
+            owner_type: "stash".to_owned(),
+            owner_id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
+            owner_name: "Shared stash SC".to_owned(),
+            owner_class: None,
+            folder: String::new(),
+            archived: false,
+            location: "stash-tab-1".to_owned(),
+            location_label: "Tab 1".to_owned(),
+        }
+    }
+
+    const STASH_OWNER: &str = r#"{"itemId":"/ModernSharedStashSoftCoreV2.d2i#1","ownerType":"stash","ownerId":"/ModernSharedStashSoftCoreV2.d2i","ownerName":"Shared stash SC","ownerClass":null,"folder":"","archived":false,"location":"stash-tab-1","locationLabel":"Tab 1"}"#;
+
+    #[test]
+    fn an_owned_copy_is_written_with_the_names_of_the_api() {
+        // golden `api/en/unique-275.json`
+        assert_eq!(
+            serde_json::to_string(&stash_owner()).expect("serializable"),
+            STASH_OWNER
+        );
+        let archived = SetOwner {
+            item_id: "Archive/Lydia#23".to_owned(),
+            owner_type: "character".to_owned(),
+            owner_id: "Archive/Lydia".to_owned(),
+            owner_name: "Lydia".to_owned(),
+            owner_class: Some("Amazon".to_owned()),
+            folder: "Archive".to_owned(),
+            archived: true,
+            location: "equipped".to_owned(),
+            location_label: "Equipped \u{2014} Left ring".to_owned(),
+        };
+        assert_eq!(
+            serde_json::to_string(&archived).expect("serializable"),
+            "{\"itemId\":\"Archive/Lydia#23\",\"ownerType\":\"character\",\"ownerId\":\"Archive/Lydia\",\"ownerName\":\"Lydia\",\"ownerClass\":\"Amazon\",\"folder\":\"Archive\",\"archived\":true,\"location\":\"equipped\",\"locationLabel\":\"Equipped \u{2014} Left ring\"}"
+        );
+    }
+
+    #[test]
+    fn a_unique_is_written_with_the_names_of_the_api() {
+        // golden `api/en/unique-275.json`
+        let unique = UniqueInfo {
+            id: 275,
+            name: "Raven Frost".to_owned(),
+            base_name: "Ring".to_owned(),
+            owners: vec![stash_owner()],
+        };
+        assert_eq!(
+            serde_json::to_string(&unique).expect("serializable"),
+            format!(
+                r#"{{"id":275,"name":"Raven Frost","baseName":"Ring","owners":[{STASH_OWNER}]}}"#
+            )
+        );
+    }
+
+    fn member() -> SetMember {
+        SetMember {
+            id: 91,
+            name: "M'avina's Embrace".to_owned(),
+            base_name: "Kraken Shell".to_owned(),
+            code: "uld".to_owned(),
+            category: Category::BodyArmor,
+            category_label: "Body armor",
+            owners: vec![stash_owner()],
+        }
+    }
+
+    const MEMBER: &str = r#"{"id":91,"name":"M'avina's Embrace","baseName":"Kraken Shell","code":"uld","category":"tors","categoryLabel":"Body armor","owners":[STASH_OWNER]}"#;
+
+    #[test]
+    fn a_set_member_is_written_with_the_names_of_the_api() {
+        // golden `api/en/set-Mavina.json`
+        assert_eq!(
+            serde_json::to_string(&member()).expect("serializable"),
+            MEMBER.replace("STASH_OWNER", STASH_OWNER)
+        );
+    }
+
+    #[test]
+    fn a_set_is_written_with_the_names_of_the_api() {
+        // golden `api/en/set-Mavina.json`
+        let set = SetInfo {
+            key: "M'avina's Battle Hymn".to_owned(),
+            name: "M'avina's Battle Hymn".to_owned(),
+            members: vec![member()],
+        };
+        assert_eq!(
+            serde_json::to_string(&set).expect("serializable"),
+            format!(
+                r#"{{"key":"M'avina's Battle Hymn","name":"M'avina's Battle Hymn","members":[{}]}}"#,
+                MEMBER.replace("STASH_OWNER", STASH_OWNER)
+            )
         );
     }
 }

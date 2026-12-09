@@ -1,0 +1,54 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/unique",
+    "params": {
+      "id": "400"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "id": 400,
+      "name": "Hellfire Torch",
+      "baseName": "Large Charm",
+      "owners": [
+        {
+          "itemId": "/ModernSharedStashSoftCoreV2.d2i#38",
+          "ownerType": "stash",
+          "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+          "ownerName": "Shared stash SC",
+          "ownerClass": null,
+          "folder": "",
+          "archived": false,
+          "location": "stash-tab-2",
+          "locationLabel": "Tab 2"
+        },
+        {
+          "itemId": "/ModernSharedStashSoftCoreV2.d2i#39",
+          "ownerType": "stash",
+          "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+          "ownerName": "Shared stash SC",
+          "ownerClass": null,
+          "folder": "",
+          "archived": false,
+          "location": "stash-tab-2",
+          "locationLabel": "Tab 2"
+        },
+        {
+          "itemId": "/ModernSharedStashSoftCoreV2.d2i#40",
+          "ownerType": "stash",
+          "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+          "ownerName": "Shared stash SC",
+          "ownerClass": null,
+          "folder": "",
+          "archived": false,
+          "location": "stash-tab-2",
+          "locationLabel": "Tab 2"
+        }
+      ]
+    }
+  }
+}

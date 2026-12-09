@@ -90,7 +90,7 @@ Le remplacement se fait par nom de champ, à toute profondeur du corps.
 
 ## Copies pour le backend Rust
 
-cargo-mutants teste dans une copie de `rust/` seul : les golden comparés par le Rust sont donc **copiés** dans `rust/testdata/golden/` (`parse/`, `describe/en|fr/`, `describe/stats/`), octet pour octet, en `-text` (`rust/.gitattributes`). Ils sont lus par `rust/crates/d2r-save/tests/golden_parse.rs`, `rust/crates/d2r-core/tests/golden_describe.rs` et `golden_describe_stats.rs`. Jusqu'à la bascule, toute régénération d'un de ces golden se reporte dans sa copie (vérifie avec `cmp`). Les golden de l'API (`api/`) seront comparés à l'étape 6.
+cargo-mutants teste dans une copie de `rust/` seul : les golden comparés par le Rust sont donc **copiés** dans `rust/testdata/golden/` (`parse/`, `describe/en|fr/`, `describe/stats/`), octet pour octet, en `-text` (`rust/.gitattributes`). Ils sont lus par `rust/crates/d2r-save/tests/golden_parse.rs`, `rust/crates/d2r-core/tests/golden_describe.rs` et `golden_describe_stats.rs`. Jusqu'à la bascule, toute régénération d'un de ces golden se reporte dans sa copie (vérifie avec `cmp`). Les golden de l'API (`api/`) sont aussi copiés, dans `rust/testdata/golden/api/en|fr/` (les 96 fichiers par langue, erreurs et statut compris) : `rust/crates/d2r-app/tests/golden_api.rs` y compare déjà, sans HTTP, les 51 réponses réussies des routes de lecture (aucune ne contient de marqueur) ; les erreurs, le statut et les écritures le seront à l'étape 6, par le rejeu HTTP. Toute régénération de `golden/api/` se reporte aussi dans cette copie.
 
 ## Génération et vérification
 

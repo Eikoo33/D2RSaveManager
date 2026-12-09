@@ -1,0 +1,103 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/set",
+    "params": {
+      "key": "Aldur's Watchtower"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "Aldur's Watchtower",
+      "name": "Tour de guet d’Aldur",
+      "members": [
+        {
+          "id": 66,
+          "name": "Regard glacial d’Aldur",
+          "baseName": "Masque de chasseur",
+          "code": "dr8",
+          "category": "helm",
+          "categoryLabel": "Casques",
+          "owners": [
+            {
+              "itemId": "/TotoI#29",
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Nécromancien",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "Fraude d’Aldur",
+          "baseName": "Harnois d’ombre",
+          "code": "uul",
+          "category": "tors",
+          "categoryLabel": "Armures",
+          "owners": []
+        },
+        {
+          "id": 68,
+          "name": "Cadence d’Aldur",
+          "baseName": "Étoile crénelée",
+          "code": "9mt",
+          "category": "weap",
+          "categoryLabel": "Armes",
+          "owners": [
+            {
+              "itemId": "/MuleItemVI#17",
+              "ownerType": "character",
+              "ownerId": "/MuleItemVI",
+              "ownerName": "MuleItemVI",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel"
+            },
+            {
+              "itemId": "/TotoI#8",
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Nécromancien",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "Vigueur d’Aldur",
+          "baseName": "Bottes de bataille",
+          "code": "xtb",
+          "category": "boot",
+          "categoryLabel": "Bottes",
+          "owners": [
+            {
+              "itemId": "/MuleItemV#8",
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
