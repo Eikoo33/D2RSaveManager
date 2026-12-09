@@ -28,7 +28,7 @@ cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
 ```
 
-Details (running on a copy, `measure_scan`, WSL pitfalls): [doc/development/development.md](doc/development/development.md). `start.sh` / `start.cmd` and `installer/windows/` still start or package the former Java backend: do not use them.
+Details (running on a copy, `measure_scan`, WSL pitfalls): [doc/development/development.md](doc/development/development.md). `installer/windows/` still packages the former Java backend until the installer of the Rust binary (step 8) replaces it: do not use it.
 
 GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migration-langage` / PR: front end `npm run test:coverage` + `npm run build` on Ubuntu, and `cargo xtask verify --without-mutants` on `windows-latest`; the full Rust mutation run, in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`, only runs for a release, when `release.yml` calls `ci.yml` with `mutations: true`) and `release.yml` (on a tag push: builds the Windows setup and publishes the release; it still packages the former backend until increment 11 of step 8 rewrites it for the Rust binary). Pushing a tag therefore publishes a release. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/development/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
 
