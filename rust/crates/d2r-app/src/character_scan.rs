@@ -3,50 +3,18 @@
 
 use std::path::{Path, PathBuf};
 
-use d2r_core::codec_tables::Category;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::string_table::StringTable;
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::error::ReadError;
 use d2r_save::item::Item;
-use serde::{Serialize, Serializer};
 
 use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
 use crate::save_files::{equals_ignore_case, file_name};
-use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
-
-/// Languages of a scan: of the interface (locations, classes) and of the items.
-#[derive(Clone, Copy, Debug)]
-pub struct Languages {
-    /// Language of the interface.
-    pub ui: Language,
-    /// Language of the item descriptions.
-    pub items: Language,
-}
-
-/// Why a character, or its items, could not be read.
-#[derive(Debug, PartialEq)]
-pub enum CharacterError {
-    /// The file could not be read.
-    Store(SaveStoreError),
-    /// The content is not a readable save, or one of its items is not readable.
-    Format(ReadError),
-}
-
-/// An error is written as its variant (`store`, `format`), without text: the message is
-/// written by the inbound adapters, in their language.
-impl Serialize for CharacterError {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let (index, variant) = match self {
-            CharacterError::Store(_) => (0, "store"),
-            CharacterError::Format(_) => (1, "format"),
-        };
-        serializer.serialize_unit_variant("CharacterError", index, variant)
-    }
-}
+use crate::save_store::{FileMetadata, SaveStore};
+use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
 /// characters); `metadata` are those of the file, `folder_files` all the files of its folder.
@@ -78,8 +46,8 @@ pub fn scan_character(
     };
     let read = store
         .read(file)
-        .map_err(CharacterError::Store)
-        .and_then(|bytes| read_d2s(&bytes).map_err(CharacterError::Format));
+        .map_err(SaveError::Store)
+        .and_then(|bytes| read_d2s(&bytes).map_err(SaveError::Format));
     match read {
         Ok(character) => readable(describer, source, character, languages),
         Err(error) => unreadable(source, error),
@@ -99,7 +67,7 @@ struct Source {
 }
 
 /// Detail of a character whose save could not be read: no class, no item.
-fn unreadable(source: Source, error: CharacterError) -> CharacterDetail {
+fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
     CharacterDetail {
         character: CharacterInfo {
             archived: !source.folder.is_empty(),
@@ -138,10 +106,14 @@ fn readable(
 ) -> CharacterDetail {
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
     let owner = Owner {
-        source: &source,
-        class_name: &class_name,
-        level: i32::from(character.level).max(1),
+        kind: "character",
+        id: &source.id,
+        name: &source.name,
+        class_name: Some(&class_name),
+        folder: &source.folder,
     };
+    // the items of a character are described at its level, at least 1
+    let level = i32::from(character.level).max(1);
     let located = character
         .items
         .iter()
@@ -152,7 +124,8 @@ fn readable(
     let mut items: Vec<ItemRecord> = located
         .enumerate()
         .map(|(number, (item, location))| {
-            record(describer, &owner, number, item, location, languages)
+            let described = describer.describe_item(item, level, languages.items);
+            owner.record(number, described, location, position(item), languages.ui)
         })
         .collect();
     let hidden_cells = items
@@ -189,7 +162,7 @@ fn readable(
         stash_gold: character.stash_gold,
         item_count: items.len(),
         files: source.files,
-        error: character.item_error.map(CharacterError::Format),
+        error: character.item_error.map(SaveError::Format),
         has_mercenary: character.has_mercenary,
     };
     CharacterDetail {
@@ -199,51 +172,9 @@ fn readable(
     }
 }
 
-/// Whether an item is never listed (a potion): it is neither in the detail, nor in the stashes,
-/// nor in the search, nor in the counters.
-fn is_hidden(record: &ItemRecord) -> bool {
-    record.item.category == Category::Potion
-}
-
 /// The items of a list that all lie at `location`.
 fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Location)> {
     items.iter().map(move |item| (item, location))
-}
-
-/// Owner of the items: a character, its class name and the level at which its items are
-/// described (at least 1).
-struct Owner<'a> {
-    source: &'a Source,
-    class_name: &'a str,
-    level: i32,
-}
-
-/// Record of the item numbered `number` in the file of its owner, described at the level of
-/// the character; an equipped item has its slot number as its column.
-fn record(
-    describer: &ItemDescriber<'_>,
-    owner: &Owner<'_>,
-    number: usize,
-    item: &Item,
-    location: Location,
-    languages: Languages,
-) -> ItemRecord {
-    let equipped = item.mode == 1;
-    let source = owner.source;
-    ItemRecord {
-        id: format!("{}#{number}", source.id),
-        item: describer.describe_item(item, owner.level, languages.items),
-        owner_type: "character".to_owned(),
-        owner_id: source.id.clone(),
-        owner_name: source.name.clone(),
-        owner_class: Some(owner.class_name.to_owned()),
-        folder: source.folder.clone(),
-        archived: !source.folder.is_empty(),
-        location: location.key(),
-        location_label: location.label(languages.ui),
-        x: if equipped { item.body_location } else { item.x },
-        y: if equipped { 0 } else { item.y },
-    }
 }
 
 /// Keys of the class names in the strings of the game, by class identifier.
@@ -275,10 +206,11 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat};
 
-    use super::{CharacterError, Languages, Source, readable, scan_character};
+    use super::{Source, readable, scan_character};
     use crate::fake_store::{FakeStore, saves};
     use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
     use crate::save_store::{SaveStore, SaveStoreError};
+    use crate::scan::{Languages, SaveError};
 
     /// Defense per character level, in eighths.
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
@@ -335,7 +267,7 @@ mod tests {
                     stash_gold: 0,
                     item_count: 0,
                     files: vec!["Azula.d2s".to_owned()],
-                    error: Some(CharacterError::Store(SaveStoreError::Unreadable {
+                    error: Some(SaveError::Store(SaveStoreError::Unreadable {
                         file: saves("Mules/Azula.d2s"),
                         reason: "access denied".to_owned(),
                     })),
@@ -360,9 +292,7 @@ mod tests {
             (
                 "/Azula".to_owned(),
                 false,
-                Some(CharacterError::Format(ReadError::InvalidSignature {
-                    found: 0
-                }))
+                Some(SaveError::Format(ReadError::InvalidSignature { found: 0 }))
             )
         );
     }
@@ -900,7 +830,7 @@ mod tests {
             (detail.items.len(), detail.character.error),
             (
                 1,
-                Some(CharacterError::Format(ReadError::EndOfFile { bit: 1234 }))
+                Some(SaveError::Format(ReadError::EndOfFile { bit: 1234 }))
             )
         );
     }

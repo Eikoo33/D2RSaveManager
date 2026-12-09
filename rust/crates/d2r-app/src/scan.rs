@@ -1,0 +1,100 @@
+//! What the scans of the characters and of the shared stashes share: their languages, the
+//! error of a save, and the records of the items of an owner.
+
+use d2r_core::codec_tables::Category;
+use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::language::Language;
+use d2r_core::scan_labels::Location;
+use d2r_save::error::ReadError;
+use d2r_save::item::Item;
+use serde::{Serialize, Serializer};
+
+use crate::models::ItemRecord;
+use crate::save_store::SaveStoreError;
+
+/// Languages of a scan: of the interface (locations, classes) and of the items.
+#[derive(Clone, Copy, Debug)]
+pub struct Languages {
+    /// Language of the interface.
+    pub ui: Language,
+    /// Language of the item descriptions.
+    pub items: Language,
+}
+
+/// Why a save (character or shared stash), or its items, could not be read.
+#[derive(Debug, PartialEq)]
+pub enum SaveError {
+    /// The file could not be read.
+    Store(SaveStoreError),
+    /// The content is not a readable save, or one of its items is not readable.
+    Format(ReadError),
+}
+
+/// An error is written as its variant (`store`, `format`), without text: the message is
+/// written by the inbound adapters, in their language.
+impl Serialize for SaveError {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let (index, variant) = match self {
+            SaveError::Store(_) => (0, "store"),
+            SaveError::Format(_) => (1, "format"),
+        };
+        serializer.serialize_unit_variant("SaveError", index, variant)
+    }
+}
+
+/// Whether an item is never listed (a potion): it is neither in the detail, nor in the stashes,
+/// nor in the search, nor in the counters.
+pub(crate) fn is_hidden(record: &ItemRecord) -> bool {
+    record.item.category == Category::Potion
+}
+
+/// Owner of items, as written in their records.
+pub(crate) struct Owner<'a> {
+    /// `character` or `stash`.
+    pub(crate) kind: &'static str,
+    /// Identifier of the owner.
+    pub(crate) id: &'a str,
+    /// Name of the owner.
+    pub(crate) name: &'a str,
+    /// Class of a character, none for a stash.
+    pub(crate) class_name: Option<&'a str>,
+    /// Archive folder, empty for the active owners.
+    pub(crate) folder: &'a str,
+}
+
+impl Owner<'_> {
+    /// Record of the item numbered `number` in the file of the owner, described as `item`,
+    /// lying at `location` in the cell `(x, y)`.
+    pub(crate) fn record(
+        &self,
+        number: usize,
+        item: DescribedItem,
+        location: Location,
+        (x, y): (i32, i32),
+        ui: Language,
+    ) -> ItemRecord {
+        ItemRecord {
+            id: format!("{}#{number}", self.id),
+            item,
+            owner_type: self.kind.to_owned(),
+            owner_id: self.id.to_owned(),
+            owner_name: self.name.to_owned(),
+            owner_class: self.class_name.map(str::to_owned),
+            folder: self.folder.to_owned(),
+            archived: !self.folder.is_empty(),
+            location: location.key(),
+            location_label: location.label(ui),
+            x,
+            y,
+        }
+    }
+}
+
+/// Column and row of an item in its grid; for an equipped item, its slot number and 0.
+pub(crate) fn position(item: &Item) -> (i32, i32) {
+    if item.mode == 1 {
+        (item.body_location, 0)
+    } else {
+        (item.x, item.y)
+    }
+}

@@ -9,3 +9,5 @@ mod fake_store;
 pub mod models;
 pub mod save_files;
 pub mod save_store;
+pub mod scan;
+pub mod stash_scan;

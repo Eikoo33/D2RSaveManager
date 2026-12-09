@@ -3,7 +3,7 @@
 use d2r_core::describe::described_item::DescribedItem;
 use serde::Serialize;
 
-use crate::character_scan::CharacterError;
+use crate::scan::SaveError;
 
 /// A character, as listed.
 #[derive(Debug, PartialEq, Serialize)]
@@ -48,9 +48,51 @@ pub struct CharacterInfo {
     /// Names of the files of the character, filters excluded.
     pub files: Vec<String>,
     /// Why the save, or its items, could not be read.
-    pub error: Option<CharacterError>,
+    pub error: Option<SaveError>,
     /// The character has a mercenary (hired, alive or dead).
     pub has_mercenary: bool,
+}
+
+/// A shared stash, as listed.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StashInfo {
+    /// `<folder>/<file name>`, the folder empty for the active stashes.
+    pub id: String,
+    /// Name of the stash in the interface language (mode and format).
+    pub name: String,
+    /// Archive folder, empty for the active stashes.
+    pub folder: String,
+    /// The stash lies in an archive folder.
+    pub archived: bool,
+    /// Name of the file.
+    pub file: String,
+    /// Date of the last modification of the file, in milliseconds since 1970.
+    pub last_modified: i64,
+    /// Tabs shown: the normal ones, plus Runes / Gems / Materials with a materials tab.
+    pub tab_count: u32,
+    /// Number of listed items.
+    pub item_count: usize,
+    /// Why the file, or the items of one of its tabs, could not be read.
+    pub error: Option<SaveError>,
+    /// Normal tabs, empty ones included.
+    pub normal_tabs: u32,
+    /// Modern stash with a materials tab (Runes / Gems / Materials shown even empty).
+    pub materials_tab: bool,
+    /// Gold of all the tabs.
+    pub gold: u64,
+    /// Runes: a stack of the materials tab counts its quantity, an item of a normal tab one.
+    pub runes: i64,
+    /// Gems, counted like the runes.
+    pub gems: i64,
+    /// Materials of the materials tab, by quantity.
+    pub materials: i64,
+    /// Unique items, all tabs.
+    pub uniques: i64,
+    /// Set items, all tabs.
+    pub sets: i64,
+    /// Runewords, all tabs.
+    pub runewords: i64,
 }
 
 /// An item and where it lies.
@@ -120,11 +162,11 @@ mod tests {
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
 
-    use super::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
-    use crate::character_scan::CharacterError;
+    use super::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells, StashInfo};
     use crate::save_store::SaveStoreError;
+    use crate::scan::SaveError;
 
-    fn info(error: Option<CharacterError>) -> CharacterInfo {
+    fn info(error: Option<SaveError>) -> CharacterInfo {
         CharacterInfo {
             id: "Mules/Azula".to_owned(),
             name: "Azula".to_owned(),
@@ -189,14 +231,14 @@ mod tests {
         let json =
             |error| serde_json::to_value(info(Some(error))).expect("serializable")["error"].clone();
         assert_eq!(
-            json(CharacterError::Store(SaveStoreError::Unreadable {
+            json(SaveError::Store(SaveStoreError::Unreadable {
                 file: PathBuf::from("Azula.d2s"),
                 reason: "denied".to_owned(),
             })),
             "store"
         );
         assert_eq!(
-            json(CharacterError::Format(ReadError::InvalidHuffmanCode)),
+            json(SaveError::Format(ReadError::InvalidHuffmanCode)),
             "format"
         );
     }
@@ -240,6 +282,47 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&cells).expect("serializable"),
             r#"{"location":"stash","x":9,"y":8,"width":1,"height":2}"#
+        );
+    }
+
+    fn stash(error: Option<SaveError>) -> StashInfo {
+        StashInfo {
+            id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
+            name: "Shared stash SC".to_owned(),
+            folder: String::new(),
+            archived: false,
+            file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
+            last_modified: 1_767_225_600_000,
+            tab_count: 8,
+            item_count: 187,
+            error,
+            normal_tabs: 5,
+            materials_tab: true,
+            gold: 9_671_529,
+            runes: 1505,
+            gems: 2411,
+            materials: 587,
+            uniques: 40,
+            sets: 3,
+            runewords: 7,
+        }
+    }
+
+    #[test]
+    fn stash_information_is_written_with_the_names_of_the_api() {
+        // golden `api/en/stashes.json`
+        assert_eq!(
+            serde_json::to_string(&stash(None)).expect("serializable"),
+            r#"{"id":"/ModernSharedStashSoftCoreV2.d2i","name":"Shared stash SC","folder":"","archived":false,"file":"ModernSharedStashSoftCoreV2.d2i","lastModified":1767225600000,"tabCount":8,"itemCount":187,"error":null,"normalTabs":5,"materialsTab":true,"gold":9671529,"runes":1505,"gems":2411,"materials":587,"uniques":40,"sets":3,"runewords":7}"#
+        );
+    }
+
+    #[test]
+    fn the_error_of_a_stash_is_written_as_its_variant_without_text() {
+        let error = SaveError::Format(ReadError::InvalidHuffmanCode);
+        assert_eq!(
+            serde_json::to_value(stash(Some(error))).expect("serializable")["error"],
+            "format"
         );
     }
 }

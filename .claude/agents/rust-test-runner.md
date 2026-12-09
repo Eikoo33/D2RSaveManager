@@ -27,7 +27,17 @@ env PATH="/mnt/c/Users/Alexandre/.cargo/bin:/mnt/c/Program Files/Git/cmd:$WINPAT
 
 - **Rouge** (le nouveau test doit échouer) : `cargo.exe test -p <crate> <filtre>`. Succès de l'étape = le test compile et échoue, **sur une assertion** ou un `todo!()` annoncé par l'orchestrateur (pas une erreur de compilation ni une panique sans rapport).
 - **Vert** : la même commande, puis `cargo.exe test --workspace`. Succès = 0 échec.
-- **Refactorisation / barrières** : `cargo.exe xtask verify`. Succès = code de sortie 0 et la ligne finale `GATES OK` (verdict à rendre : `BARRIÈRES OK`) ; cela inclut le format, clippy, les tests, la couverture des lignes et des branches, les mutations et `cargo deny`.
+- **Refactorisation / barrières d'un incrément** (cas par défaut) : deux commandes, mutations limitées aux lignes changées.
+  1. `cargo.exe xtask verify --without-mutants` : format, clippy, tests, couverture des lignes et des branches, `cargo deny`. Succès = code de sortie 0 et `GATES OK`.
+  2. Mutations du diff, depuis la racine du dépôt puis `rust/` :
+     ```bash
+     T=/mnt/c/Users/Alexandre/AppData/Local/Temp/d2r-mutants; mkdir -p $T
+     git -C /mnt/c/dev/D2RSaveManager diff HEAD --relative=rust > $T/diff.patch
+     cargo.exe mutants --in-diff 'C:\Users\Alexandre\AppData\Local\Temp\d2r-mutants\diff.patch' --jobs 2 --output 'C:\Users\Alexandre\AppData\Local\Temp\d2r-mutants'
+     ```
+     (les fichiers nouveaux sont dans le diff si l'orchestrateur les a marqués `git add -N`). Succès = aucun mutant manqué ni en délai dépassé absent de `rust/quality/mutants-survivors.txt` (lis `$T/mutants.out/outcomes.json` ou la sortie : `missed`, `timeout`).
+  Verdict : `BARRIÈRES OK` si les deux réussissent.
+- **Vérification complète** (seulement si l'orchestrateur la demande, avant un push) : `cargo.exe xtask verify`, mutations de tout le périmètre comprises. Succès = code de sortie 0 et `GATES OK`.
 
 ## Rapport (court, factuel)
 

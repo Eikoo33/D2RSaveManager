@@ -1,0 +1,799 @@
+//! Scan of a shared stash (port of `SaveLibrary.scanStash`): its `.d2i` read through the
+//! `SaveStore` port, its information and counters, and its items described and located.
+
+use std::path::Path;
+
+use d2r_core::codec_tables::Category;
+use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::scan_labels::{Location, materials_location, stash_name};
+use d2r_save::item::Item;
+use d2r_save::stash::{StashTab, TAB_MATERIALS, TAB_NORMAL, read_d2i};
+
+use crate::models::{ItemRecord, StashInfo};
+use crate::save_files::file_name;
+use crate::save_store::{FileMetadata, SaveStore};
+use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
+
+/// A scanned shared stash.
+#[derive(Debug, PartialEq)]
+pub struct ScannedStash {
+    /// The stash.
+    pub stash: StashInfo,
+    /// Its listed items.
+    pub items: Vec<ItemRecord>,
+    /// Empty stacks of its materials tab: kept for the history, but not owned, so not listed.
+    pub empty_stacks: Vec<ItemRecord>,
+}
+
+/// Scans the shared stash saved in `file`, of the archive `folder` (empty for the active
+/// stashes); `metadata` are those of the file.
+pub fn scan_stash(
+    store: &dyn SaveStore,
+    describer: &ItemDescriber<'_>,
+    file: &Path,
+    metadata: FileMetadata,
+    folder: &str,
+    languages: Languages,
+) -> ScannedStash {
+    let file_name = file_name(file);
+    let source = Source {
+        id: format!("{folder}/{file_name}"),
+        name: stash_name(&file_name, languages.ui),
+        folder: folder.to_owned(),
+        file: file_name,
+        last_modified: metadata.modified,
+    };
+    match store.read(file) {
+        Ok(bytes) => readable(describer, source, read_d2i(&bytes), languages),
+        Err(error) => unreadable(source, SaveError::Store(error)),
+    }
+}
+
+/// A stash read from its file: its information, counters and listed items.
+fn readable(
+    describer: &ItemDescriber<'_>,
+    source: Source,
+    tabs: Vec<StashTab>,
+    languages: Languages,
+) -> ScannedStash {
+    let owner = Owner {
+        kind: "stash",
+        id: &source.id,
+        name: &source.name,
+        class_name: None,
+        folder: &source.folder,
+    };
+    let mut items = Vec::new();
+    let mut empty_stacks = Vec::new();
+    let mut number = 0;
+    let mut normal_tabs = 0;
+    let mut materials_tab = false;
+    let mut gold = 0;
+    let mut error = None;
+    for tab in tabs {
+        gold += u64::from(tab.gold);
+        match tab.kind {
+            TAB_MATERIALS => {
+                materials_tab = true;
+                for item in &tab.items {
+                    let (stack, quantity) = stack(describer, &owner, number, item, languages);
+                    if quantity > 0 {
+                        items.push(stack);
+                    } else {
+                        empty_stacks.push(stack);
+                    }
+                    number += 1;
+                }
+            }
+            TAB_NORMAL => {
+                // only the normal tabs are numbered, as in the game
+                normal_tabs += 1;
+                let location = Location::StashTab(normal_tabs);
+                for item in &tab.items {
+                    let described = describer.describe_item(item, STASH_LEVEL, languages.items);
+                    items.push(owner.record(
+                        number,
+                        described,
+                        location,
+                        position(item),
+                        languages.ui,
+                    ));
+                    number += 1;
+                }
+            }
+            // a chronicle tab has no item
+            _ => continue,
+        }
+        if let Some(tab_error) = tab.error {
+            error = Some(tab_error);
+        }
+    }
+    items.retain(|record| !is_hidden(record));
+    let count = |filter: fn(&ItemRecord) -> bool| -> i64 {
+        items
+            .iter()
+            .filter(|record| filter(record))
+            .map(|record| {
+                if matches!(
+                    record.location.as_str(),
+                    "stash-runes" | "stash-gems" | "stash-materials"
+                ) {
+                    i64::from(record.item.quantity.unwrap_or(0))
+                } else {
+                    1
+                }
+            })
+            .sum()
+    };
+    let runes = count(|r| r.item.category == Category::Rune);
+    let gems = count(|r| r.item.category == Category::Gem);
+    let materials = count(|r| r.location == "stash-materials");
+    let uniques = count(|r| r.item.quality == "unique");
+    let sets = count(|r| r.item.quality == "set");
+    let runewords = count(|r| r.item.runeword);
+    ScannedStash {
+        stash: StashInfo {
+            archived: !source.folder.is_empty(),
+            id: source.id,
+            name: source.name,
+            folder: source.folder,
+            file: source.file,
+            last_modified: source.last_modified,
+            tab_count: normal_tabs + if materials_tab { 3 } else { 0 },
+            item_count: items.len(),
+            error: error.map(SaveError::Format),
+            normal_tabs,
+            materials_tab,
+            gold,
+            runes,
+            gems,
+            materials,
+            uniques,
+            sets,
+            runewords,
+        },
+        items,
+        empty_stacks,
+    }
+}
+
+/// Stack of the materials tab (Reign of the Warlock), numbered `number`, and its quantity
+/// read in the file. One stack per type of item, in the Runes, Gems or Materials tab by its
+/// category, without position; its quantity is the size of the stack (0 at least), an empty
+/// stack being no owned item.
+fn stack(
+    describer: &ItemDescriber<'_>,
+    owner: &Owner<'_>,
+    number: usize,
+    item: &Item,
+    languages: Languages,
+) -> (ItemRecord, i32) {
+    let quantity = item.stack_size.or(item.quantity).unwrap_or(1);
+    let described = describer.describe_item(item, STASH_LEVEL, languages.items);
+    let location = materials_location(described.category);
+    let described = DescribedItem {
+        quantity: Some(quantity.max(0)),
+        ..described
+    };
+    (
+        owner.record(number, described, location, (0, 0), languages.ui),
+        quantity,
+    )
+}
+
+/// Level at which the items of a shared stash are described.
+const STASH_LEVEL: i32 = 99;
+
+/// What the scan knows of a stash before reading its file.
+struct Source {
+    /// `<folder>/<file name>`.
+    id: String,
+    /// Name of the stash in the interface language.
+    name: String,
+    folder: String,
+    /// Name of the file.
+    file: String,
+    /// Date of the file, in milliseconds since 1970.
+    last_modified: i64,
+}
+
+/// A stash whose file could not be read: no tab, no item.
+fn unreadable(source: Source, error: SaveError) -> ScannedStash {
+    ScannedStash {
+        stash: StashInfo {
+            archived: !source.folder.is_empty(),
+            id: source.id,
+            name: source.name,
+            folder: source.folder,
+            file: source.file,
+            last_modified: source.last_modified,
+            tab_count: 0,
+            item_count: 0,
+            error: Some(error),
+            normal_tabs: 0,
+            materials_tab: false,
+            gold: 0,
+            runes: 0,
+            gems: 0,
+            materials: 0,
+            uniques: 0,
+            sets: 0,
+            runewords: 0,
+        },
+        items: Vec::new(),
+        empty_stacks: Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+
+    use d2r_save::error::ReadError;
+    use d2r_save::item::{FLAG_RUNEWORD, Item, QUALITY_NORMAL, QUALITY_SET, QUALITY_UNIQUE};
+    use d2r_save::stash::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL};
+
+    use super::{ScannedStash, Source, readable, scan_stash};
+    use crate::fake_store::{FakeStore, saves};
+    use crate::models::{ItemRecord, StashInfo};
+    use crate::save_store::{SaveStore, SaveStoreError};
+    use crate::scan::{Languages, SaveError};
+
+    const ENGLISH: Languages = Languages {
+        ui: Language::En,
+        items: Language::En,
+    };
+
+    /// Scans the stash `file` of the fake store, its folder being `folder`.
+    fn scan(store: &FakeStore, file: &str, folder: &str, languages: Languages) -> ScannedStash {
+        let path = saves(file);
+        scan_stash(
+            store,
+            &ItemDescriber::game(),
+            &path,
+            store.metadata(&path).expect("metadata"),
+            folder,
+            languages,
+        )
+    }
+
+    #[test]
+    fn an_unreadable_file_is_a_stash_with_the_store_error() {
+        let store = FakeStore::new(&[], &["Mules"]).with_file(
+            "Mules/SharedStashHardCoreV2.d2i",
+            Err("access denied"),
+            1_767_225_600_000,
+        );
+        assert_eq!(
+            scan(&store, "Mules/SharedStashHardCoreV2.d2i", "Mules", ENGLISH),
+            ScannedStash {
+                stash: StashInfo {
+                    id: "Mules/SharedStashHardCoreV2.d2i".to_owned(),
+                    name: "Shared stash HC (legacy)".to_owned(),
+                    folder: "Mules".to_owned(),
+                    archived: true,
+                    file: "SharedStashHardCoreV2.d2i".to_owned(),
+                    last_modified: 1_767_225_600_000,
+                    tab_count: 0,
+                    item_count: 0,
+                    error: Some(SaveError::Store(SaveStoreError::Unreadable {
+                        file: saves("Mules/SharedStashHardCoreV2.d2i"),
+                        reason: "access denied".to_owned(),
+                    })),
+                    normal_tabs: 0,
+                    materials_tab: false,
+                    gold: 0,
+                    runes: 0,
+                    gems: 0,
+                    materials: 0,
+                    uniques: 0,
+                    sets: 0,
+                    runewords: 0,
+                },
+                items: Vec::new(),
+                empty_stacks: Vec::new(),
+            }
+        );
+    }
+
+    /// Scans already read tabs of the stash `/SharedStashSoftCoreV2.d2i`, active.
+    fn stash(tabs: Vec<StashTab>, languages: Languages) -> ScannedStash {
+        let source = Source {
+            id: "/SharedStashSoftCoreV2.d2i".to_owned(),
+            name: "Shared stash SC (legacy)".to_owned(),
+            folder: String::new(),
+            file: "SharedStashSoftCoreV2.d2i".to_owned(),
+            last_modified: 0,
+        };
+        readable(&ItemDescriber::game(), source, tabs, languages)
+    }
+
+    /// Tab of type `kind` with its gold and items.
+    fn tab(kind: u8, gold: u32, items: Vec<Item>) -> StashTab {
+        StashTab {
+            index: 0,
+            kind,
+            gold,
+            items,
+            error: None,
+        }
+    }
+
+    /// Item `code` stored at the column `x` and the row `y`.
+    fn item(code: &str, x: i32, y: i32) -> Item {
+        Item {
+            code: code.to_owned(),
+            x,
+            y,
+            ..Item::new(0)
+        }
+    }
+
+    /// Number, location, label, column, row, name and quantity of a record.
+    type Place<'a> = (&'a str, &'a str, &'a str, i32, i32, &'a str, Option<i32>);
+
+    /// Places of records.
+    fn places<'a>(items: impl IntoIterator<Item = &'a ItemRecord>) -> Vec<Place<'a>> {
+        items
+            .into_iter()
+            .map(|r| {
+                (
+                    r.id.as_str(),
+                    r.location.as_str(),
+                    r.location_label.as_str(),
+                    r.x,
+                    r.y,
+                    r.item.name.as_str(),
+                    r.item.quantity,
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_normal_tabs_are_numbered_without_the_chronicle_and_the_gold_of_all_tabs_is_summed() {
+        let scanned = stash(
+            vec![
+                tab(TAB_NORMAL, 10, vec![item("r08", 2, 3), item("r09", 4, 5)]),
+                tab(TAB_CHRONICLE, 200, vec![item("r10", 0, 0)]),
+                tab(TAB_NORMAL, 0, Vec::new()),
+                tab(TAB_NORMAL, 3000, vec![item("r11", 6, 7)]),
+            ],
+            ENGLISH,
+        );
+        assert_eq!(
+            places(&scanned.items),
+            [
+                (
+                    "/SharedStashSoftCoreV2.d2i#0",
+                    "stash-tab-1",
+                    "Tab 1",
+                    2,
+                    3,
+                    "Ral Rune",
+                    None
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#1",
+                    "stash-tab-1",
+                    "Tab 1",
+                    4,
+                    5,
+                    "Ort Rune",
+                    None
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#2",
+                    "stash-tab-3",
+                    "Tab 3",
+                    6,
+                    7,
+                    "Amn Rune",
+                    None
+                ),
+            ]
+        );
+        let info = &scanned.stash;
+        assert_eq!(
+            (
+                info.normal_tabs,
+                info.tab_count,
+                info.materials_tab,
+                info.gold,
+                info.item_count
+            ),
+            (3, 3, false, 3210, 3)
+        );
+    }
+
+    /// Stack `code` of the materials tab, its size and quantity read in the file.
+    fn stack(code: &str, stack_size: Option<i32>, quantity: Option<i32>) -> Item {
+        Item {
+            stack_size,
+            quantity,
+            ..item(code, 5, 1)
+        }
+    }
+
+    #[test]
+    fn a_stack_of_the_materials_tab_has_its_size_as_quantity_and_an_empty_one_is_not_listed() {
+        let scanned = stash(
+            vec![
+                tab(TAB_NORMAL, 0, vec![item("r08", 2, 3)]),
+                tab(
+                    TAB_MATERIALS,
+                    0,
+                    vec![
+                        stack("glb", Some(21), Some(4)),
+                        stack("r33", Some(0), None),
+                        stack("toa", None, Some(3)),
+                        stack("r32", None, Some(-2)),
+                        stack("gzv", None, None),
+                    ],
+                ),
+                tab(TAB_NORMAL, 0, vec![item("r09", 4, 5)]),
+            ],
+            ENGLISH,
+        );
+        assert_eq!(
+            places(&scanned.items),
+            [
+                (
+                    "/SharedStashSoftCoreV2.d2i#0",
+                    "stash-tab-1",
+                    "Tab 1",
+                    2,
+                    3,
+                    "Ral Rune",
+                    None
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#1",
+                    "stash-gems",
+                    "Gems",
+                    0,
+                    0,
+                    "Flawless Sapphire",
+                    Some(21)
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#3",
+                    "stash-materials",
+                    "Materials",
+                    0,
+                    0,
+                    "Token of Absolution",
+                    Some(3)
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#5",
+                    "stash-gems",
+                    "Gems",
+                    0,
+                    0,
+                    "Flawless Amethyst",
+                    Some(1)
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#6",
+                    "stash-tab-2",
+                    "Tab 2",
+                    4,
+                    5,
+                    "Ort Rune",
+                    None
+                ),
+            ]
+        );
+        assert_eq!(
+            places(&scanned.empty_stacks),
+            [
+                (
+                    "/SharedStashSoftCoreV2.d2i#2",
+                    "stash-runes",
+                    "Runes",
+                    0,
+                    0,
+                    "Zod Rune",
+                    Some(0)
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#4",
+                    "stash-runes",
+                    "Runes",
+                    0,
+                    0,
+                    "Cham Rune",
+                    Some(0)
+                ),
+            ]
+        );
+        let info = &scanned.stash;
+        assert_eq!(
+            (
+                info.normal_tabs,
+                info.tab_count,
+                info.materials_tab,
+                info.item_count
+            ),
+            (2, 5, true, 5)
+        );
+    }
+
+    /// Item `code` of `quality` with `flags`.
+    fn quality(code: &str, quality: i32, flags: u32) -> Item {
+        Item {
+            quality,
+            flags,
+            ..item(code, 0, 0)
+        }
+    }
+
+    #[test]
+    fn a_stack_counts_its_quantity_an_item_one_and_the_potions_are_neither_listed_nor_counted() {
+        let scanned = stash(
+            vec![
+                tab(
+                    TAB_NORMAL,
+                    0,
+                    vec![
+                        item("r08", 0, 0),
+                        item("gcv", 0, 0),
+                        item("toa", 0, 0),
+                        quality("rin", QUALITY_UNIQUE, 0),
+                        quality("amu", QUALITY_SET, 0),
+                        quality("crs", QUALITY_NORMAL, FLAG_RUNEWORD),
+                        item("hp1", 0, 0),
+                    ],
+                ),
+                tab(
+                    TAB_MATERIALS,
+                    0,
+                    vec![
+                        stack("r10", Some(5), None),
+                        stack("gcv", Some(7), None),
+                        stack("toa", Some(3), None),
+                        stack("r11", Some(0), None),
+                    ],
+                ),
+            ],
+            ENGLISH,
+        );
+        let info = &scanned.stash;
+        assert_eq!(
+            (
+                info.item_count,
+                info.runes,
+                info.gems,
+                info.materials,
+                info.uniques,
+                info.sets,
+                info.runewords
+            ),
+            (9, 6, 8, 3, 1, 1, 1)
+        );
+        assert!(scanned.items.iter().all(|r| r.item.code != "hp1"));
+    }
+
+    /// Tab of type `kind` whose item list stopped at `bit`, after its `items`.
+    fn broken(kind: u8, bit: u64, items: Vec<Item>) -> StashTab {
+        StashTab {
+            error: Some(ReadError::EndOfFile { bit }),
+            ..tab(kind, 0, items)
+        }
+    }
+
+    #[test]
+    fn the_error_of_the_stash_is_the_last_error_of_its_tabs() {
+        let error = |tabs| stash(tabs, ENGLISH).stash.error;
+        assert_eq!(
+            error(vec![
+                broken(TAB_NORMAL, 1, Vec::new()),
+                broken(TAB_MATERIALS, 2, Vec::new()),
+                tab(TAB_NORMAL, 0, Vec::new()),
+            ]),
+            Some(SaveError::Format(ReadError::EndOfFile { bit: 2 }))
+        );
+        assert_eq!(
+            error(vec![
+                broken(TAB_MATERIALS, 1, Vec::new()),
+                broken(TAB_NORMAL, 2, Vec::new()),
+                tab(TAB_MATERIALS, 0, Vec::new()),
+            ]),
+            Some(SaveError::Format(ReadError::EndOfFile { bit: 2 }))
+        );
+    }
+
+    /// Reference shared stash: five normal tabs, a materials tab and a chronicle tab.
+    const MODERN: &[u8] = include_bytes!("../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+
+    fn modern(languages: Languages) -> ScannedStash {
+        let store = FakeStore::new(&[], &[]).with_file(
+            "ModernSharedStashSoftCoreV2.d2i",
+            Ok(MODERN.to_vec()),
+            1_767_225_600_000,
+        );
+        scan(&store, "ModernSharedStashSoftCoreV2.d2i", "", languages)
+    }
+
+    /// Listed records numbered `numbers`, in that order.
+    fn numbered<'a>(scanned: &'a ScannedStash, numbers: &[usize]) -> Vec<&'a ItemRecord> {
+        numbers
+            .iter()
+            .map(|number| {
+                let id = format!("/ModernSharedStashSoftCoreV2.d2i#{number}");
+                scanned
+                    .items
+                    .iter()
+                    .find(|r| r.id == id)
+                    .expect("listed record")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_reference_stash_gives_the_information_of_the_java_golden() {
+        // golden `api/en/stashes.json`
+        assert_eq!(
+            modern(ENGLISH).stash,
+            StashInfo {
+                id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
+                name: "Shared stash SC".to_owned(),
+                folder: String::new(),
+                archived: false,
+                file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
+                last_modified: 1_767_225_600_000,
+                tab_count: 8,
+                item_count: 187,
+                error: None,
+                normal_tabs: 5,
+                materials_tab: true,
+                gold: 9_671_529,
+                runes: 1505,
+                gems: 2411,
+                materials: 587,
+                uniques: 40,
+                sets: 3,
+                runewords: 7,
+            }
+        );
+    }
+
+    #[test]
+    fn the_reference_stash_gives_the_items_of_the_java_golden() {
+        // golden `api/en/stash-ModernSharedStashSoftCoreV2.json`
+        let scanned = modern(ENGLISH);
+        assert_eq!(
+            places(numbered(&scanned, &[0, 67, 68, 106, 109, 120, 192])),
+            [
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#0",
+                    "stash-tab-1",
+                    "Tab 1",
+                    1,
+                    7,
+                    "Seraph's Hymn",
+                    None
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#67",
+                    "stash-tab-3",
+                    "Tab 3",
+                    6,
+                    7,
+                    "Stormstrike",
+                    None
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#68",
+                    "stash-tab-5",
+                    "Tab 5",
+                    9,
+                    7,
+                    "Lapis Lazuli Jewel",
+                    None
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#106",
+                    "stash-gems",
+                    "Gems",
+                    0,
+                    0,
+                    "Flawless Sapphire",
+                    Some(21)
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#109",
+                    "stash-runes",
+                    "Runes",
+                    0,
+                    0,
+                    "Zod Rune",
+                    Some(1)
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#120",
+                    "stash-materials",
+                    "Materials",
+                    0,
+                    0,
+                    "Token of Absolution",
+                    Some(3)
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#192",
+                    "stash-materials",
+                    "Materials",
+                    0,
+                    0,
+                    "Bul-Kathos' Nightmare",
+                    Some(9)
+                ),
+            ]
+        );
+        assert_eq!(scanned.empty_stacks.len(), 8);
+        let item = &scanned.items[0];
+        assert_eq!(
+            (
+                item.owner_type.as_str(),
+                item.owner_id.as_str(),
+                item.owner_name.as_str(),
+                item.owner_class.as_deref(),
+                item.folder.as_str(),
+                item.archived,
+            ),
+            (
+                "stash",
+                "/ModernSharedStashSoftCoreV2.d2i",
+                "Shared stash SC",
+                None,
+                "",
+                false
+            )
+        );
+    }
+
+    #[test]
+    fn the_names_and_labels_of_the_reference_stash_are_in_the_interface_language() {
+        // golden `api/fr/stash-ModernSharedStashSoftCoreV2.json`, items in English here
+        let scanned = modern(Languages {
+            ui: Language::Fr,
+            items: Language::En,
+        });
+        assert_eq!(scanned.stash.name, "Coffre partagé SC");
+        assert_eq!(
+            places(numbered(&scanned, &[0, 106, 120])),
+            [
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#0",
+                    "stash-tab-1",
+                    "Onglet 1",
+                    1,
+                    7,
+                    "Seraph's Hymn",
+                    None
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#106",
+                    "stash-gems",
+                    "Gemmes",
+                    0,
+                    0,
+                    "Flawless Sapphire",
+                    Some(21)
+                ),
+                (
+                    "/ModernSharedStashSoftCoreV2.d2i#120",
+                    "stash-materials",
+                    "Matériaux",
+                    0,
+                    0,
+                    "Token of Absolution",
+                    Some(3)
+                ),
+            ]
+        );
+    }
+}
