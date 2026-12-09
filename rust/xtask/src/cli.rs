@@ -3,45 +3,86 @@
 use std::io::Write;
 use std::path::Path;
 
+use clap::{Parser, Subcommand};
+
 use crate::shards::{self, Shard};
 use crate::verify::{Runner, Scope, verify};
 
-/// Text printed for an incorrect usage.
-pub const USAGE: &str = "\
-usage: cargo xtask verify [--without-mutants]
-         every quality gate; --without-mutants: all of them but the mutations
-       cargo xtask mutants --shard k/n
-         mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
-       cargo xtask mutants-check <outcomes.json>...
-         survivors of the shard reports compared to quality/mutants-survivors.txt";
+/// Arguments of `cargo xtask`.
+#[derive(Parser)]
+#[command(
+    name = "xtask",
+    bin_name = "cargo xtask",
+    about = "Development tasks: quality gates and mutation shards",
+    arg_required_else_help = true,
+    disable_help_subcommand = true
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Every quality gate
+    Verify {
+        /// All the gates but the mutations
+        #[arg(long)]
+        without_mutants: bool,
+    },
+    /// Mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
+    Mutants {
+        /// Shard k/n, with k < n
+        #[arg(long, value_name = "k/n", value_parser = parse_shard)]
+        shard: Shard,
+    },
+    /// Survivors of the shard reports compared to quality/mutants-survivors.txt
+    MutantsCheck {
+        /// Reports of the shards
+        #[arg(value_name = "outcomes.json", required = true)]
+        reports: Vec<String>,
+    },
+}
+
+fn parse_shard(text: &str) -> Result<Shard, String> {
+    Shard::parse(text).ok_or_else(|| "expected k/n with k < n".to_string())
+}
 
 /// Printed when the gates of `verify` or `mutants-check` pass.
 const GATES_OK: &str = "GATES OK";
 
-/// Runs `cargo xtask <args>` and returns the exit code: 0 if the command succeeds, 1 if
-/// gaps remain, 2 for an incorrect usage.
+/// Runs `cargo xtask <args>` and returns the exit code: 0 if the command succeeds (or the help
+/// is asked for), 1 if gaps remain, 2 for an incorrect usage (the error and the usage are
+/// printed).
 pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut dyn Write) -> u8 {
-    let words: Vec<&str> = args.iter().map(String::as_str).collect();
-    let (gaps, success) = match words[..] {
-        ["verify"] => (verify(root, runner, Scope::All), GATES_OK.to_string()),
-        ["verify", "--without-mutants"] => (
-            verify(root, runner, Scope::WithoutMutants),
-            GATES_OK.to_string(),
-        ),
-        ["mutants", "--shard", shard] if let Some(shard) = Shard::parse(shard) => (
+    let cli = match Cli::try_parse_from(
+        std::iter::once("xtask").chain(args.iter().map(String::as_str)),
+    ) {
+        Ok(cli) => cli,
+        Err(error) => {
+            let _ = write!(output, "{}", error.render());
+            return if error.exit_code() == 0 { 0 } else { 2 };
+        }
+    };
+    let (gaps, success) = match cli.command {
+        Command::Verify { without_mutants } => {
+            let scope = if without_mutants {
+                Scope::WithoutMutants
+            } else {
+                Scope::All
+            };
+            (verify(root, runner, scope), GATES_OK.to_string())
+        }
+        Command::Mutants { shard } => (
             shards::run_shard(root, runner, shard),
             format!("SHARD {shard} OK"),
         ),
-        ["mutants-check", _, ..] => {
-            let (total, gaps) = shards::check(root, &args[1..]);
+        Command::MutantsCheck { reports } => {
+            let (total, gaps) = shards::check(root, &reports);
             if let Some(total) = total {
                 let _ = writeln!(output, "{total}");
             }
             (gaps, GATES_OK.to_string())
-        }
-        _ => {
-            let _ = writeln!(output, "{USAGE}");
-            return 2;
         }
     };
     for gap in &gaps {
@@ -92,42 +133,119 @@ mod tests {
         assert_eq!(lines[1..], ["cargo deny failed", "2 gap(s)"]);
     }
 
-    const EXPECTED_USAGE: &str = "\
-usage: cargo xtask verify [--without-mutants]
-         every quality gate; --without-mutants: all of them but the mutations
-       cargo xtask mutants --shard k/n
-         mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
-       cargo xtask mutants-check <outcomes.json>...
-         survivors of the shard reports compared to quality/mutants-survivors.txt
+    const EXPECTED_HELP: &str = "\
+Development tasks: quality gates and mutation shards
+
+Usage: cargo xtask <COMMAND>
+
+Commands:
+  verify         Every quality gate
+  mutants        Mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
+  mutants-check  Survivors of the shard reports compared to quality/mutants-survivors.txt
+
+Options:
+  -h, --help  Print help
 ";
 
     #[test]
-    fn without_arguments_the_usage_is_printed() {
+    fn without_arguments_the_help_is_printed_as_an_incorrect_usage() {
         let mut workspace = Workspace::new();
-        let (code, text) = invoke(&mut workspace, &[]);
-        assert_eq!(code, 2);
-        assert_eq!(text, EXPECTED_USAGE);
+        assert_eq!(invoke(&mut workspace, &[]), (2, EXPECTED_HELP.to_string()));
         assert!(workspace.runner.calls.is_empty());
     }
 
     #[test]
-    fn another_argument_prints_the_usage() {
-        for args in [
-            &["other"][..],
-            &["verify", "extra"][..],
-            &["verify", "--without-mutants", "extra"][..],
-            &["mutants"][..],
-            &["mutants", "--shard"][..],
-            &["mutants", "--shard", "4/4"][..],
-            &["mutants", "--other", "1/4"][..],
-            &["mutants", "--shard", "1/4", "extra"][..],
-            &["mutants-check"][..],
+    fn the_help_flag_prints_the_help_and_succeeds() {
+        let mut workspace = Workspace::new();
+        assert_eq!(
+            invoke(&mut workspace, &["--help"]),
+            (0, EXPECTED_HELP.to_string())
+        );
+        assert!(workspace.runner.calls.is_empty());
+    }
+
+    #[test]
+    fn the_help_of_a_subcommand_describes_its_options() {
+        let mut workspace = Workspace::new();
+        assert_eq!(
+            invoke(&mut workspace, &["verify", "--help"]),
+            (
+                0,
+                "Every quality gate\n\n\
+                 Usage: cargo xtask verify [OPTIONS]\n\n\
+                 Options:\n      \
+                 --without-mutants  All the gates but the mutations\n  \
+                 -h, --help             Print help\n"
+                    .to_string()
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_or_missing_argument_prints_the_error_and_the_usage() {
+        for (args, usage) in [
+            (&["other"][..], "cargo xtask <COMMAND>"),
+            (&["verify", "extra"][..], "cargo xtask verify [OPTIONS]"),
+            (
+                &["verify", "--without-mutants", "extra"][..],
+                "cargo xtask verify [OPTIONS]",
+            ),
+            (&["mutants"][..], "cargo xtask mutants --shard <k/n>"),
+            (
+                &["mutants", "--other", "1/4"][..],
+                "cargo xtask mutants --shard <k/n>",
+            ),
+            (
+                &["mutants", "--shard", "1/4", "extra"][..],
+                "cargo xtask mutants --shard <k/n>",
+            ),
+            (
+                &["mutants-check"][..],
+                "cargo xtask mutants-check <outcomes.json>...",
+            ),
         ] {
             let mut workspace = Workspace::new();
             let (code, text) = invoke(&mut workspace, args);
-            assert_eq!((code, text.as_str()), (2, EXPECTED_USAGE), "{args:?}");
+            assert_eq!(code, 2, "{args:?}: {text}");
+            assert!(text.starts_with("error: "), "{args:?}: {text}");
+            assert!(
+                text.ends_with(&format!(
+                    "\n\nUsage: {usage}\n\nFor more information, try '--help'.\n"
+                )),
+                "{args:?}: {text}"
+            );
             assert!(workspace.runner.calls.is_empty(), "{args:?}");
         }
+    }
+
+    #[test]
+    fn a_missing_shard_value_prints_the_error() {
+        let mut workspace = Workspace::new();
+        assert_eq!(
+            invoke(&mut workspace, &["mutants", "--shard"]),
+            (
+                2,
+                "error: a value is required for '--shard <k/n>' but none was supplied\n\n\
+                 For more information, try '--help'.\n"
+                    .to_string()
+            )
+        );
+        assert!(workspace.runner.calls.is_empty());
+    }
+
+    #[test]
+    fn an_invalid_shard_is_explained() {
+        let mut workspace = Workspace::new();
+        assert_eq!(
+            invoke(&mut workspace, &["mutants", "--shard", "4/4"]),
+            (
+                2,
+                "error: invalid value '4/4' for '--shard <k/n>': expected k/n with k < n\n\n\
+                 For more information, try '--help'.\n"
+                    .to_string()
+            )
+        );
+        assert!(workspace.runner.calls.is_empty());
     }
 
     #[test]

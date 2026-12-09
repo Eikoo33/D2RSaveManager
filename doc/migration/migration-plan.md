@@ -341,7 +341,7 @@ Recommendation: **A first**, which is immediate and changes nothing in the front
 
 ## 8. Other proposed items
 
-- **Tooling** (2026-12-09): CI mutations spread over 4 runners (`cargo xtask verify --without-mutants`, `cargo xtask mutants --shard k/n`, `mutants-check`), delivered; next, reading of the `xtask` arguments by `clap` (`derive`, permitted since `Unicode-3.0` was allowed).
+- **Tooling** (2026-12-09): CI mutations spread over 4 runners (`cargo xtask verify --without-mutants`, `cargo xtask mutants --shard k/n`, `mutants-check`), delivered; reading of the `xtask` arguments by `clap` (`derive`, permitted since `Unicode-3.0` was allowed), delivered on 2026-12-09: same subcommands and exit codes (0, 1 gaps, 2 bad usage), `--help` added (code 0), clap's error and usage texts, no colour.
 - **Logging**: `tracing`, with the same messages as today, **translated into English** (user decision, 2026-12-09: e.g. the character reread line and the scan summary), and a rolling file in the data folder.
 - **Configuration**: a single entry point (settings, then `D2R_*` variables, then defaults), with the same priorities. The configuration is tested without starting the server.
 - **Game data**: embedded in the binary (`include_bytes!`) and parsed on first use. Their licences (`LICENSE-*.txt`) remain delivered.
