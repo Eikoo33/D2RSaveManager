@@ -10,6 +10,9 @@ pub const SEPARATOR: &str = " | ";
 /// Start of the [`compare`] message for a gap found but missing from the ledger.
 pub const UNLISTED_GAP: &str = "gap missing from the ledger: ";
 
+/// Start of the [`compare`] message for a ledger line without matching gap.
+pub const STALE_LINE: &str = "stale ledger line (to remove): ";
+
 /// Multiset of the keys of a ledger, in file order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ledger {
@@ -65,7 +68,7 @@ pub fn compare(found_gaps: &[String], ledger: &Ledger) -> Vec<String> {
     for (key, count) in balance {
         let message = match count.cmp(&0) {
             Ordering::Greater => format!("{UNLISTED_GAP}{key}"),
-            Ordering::Less => format!("stale ledger line (to remove): {key}"),
+            Ordering::Less => format!("{STALE_LINE}{key}"),
             Ordering::Equal => continue,
         };
         messages.extend(std::iter::repeat_n(message, count.unsigned_abs()));

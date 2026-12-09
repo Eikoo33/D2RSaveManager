@@ -319,7 +319,7 @@ Recommandation : **A d'abord**, qui est immédiat et ne change rien au front. On
 
 ## 8. Autres éléments proposés
 
-- **Outillage** (2026-12-09) : mutations de la CI réparties sur 4 runners (`cargo xtask mutants --shard k/n`, `mutants-check`), en cours ; ensuite, lecture des arguments de `xtask` par `clap` (`derive`, permis depuis l'autorisation d'`Unicode-3.0`).
+- **Outillage** (2026-12-09) : mutations de la CI réparties sur 4 runners (`cargo xtask verify --without-mutants`, `cargo xtask mutants --shard k/n`, `mutants-check`), livré ; ensuite, lecture des arguments de `xtask` par `clap` (`derive`, permis depuis l'autorisation d'`Unicode-3.0`).
 - **Journalisation** : `tracing`, avec les mêmes messages qu'aujourd'hui (« Personnage X relu… », bilan du scan) et un fichier tournant dans le dossier de données.
 - **Configuration** : un seul point d'entrée (réglages, puis variables `D2R_*`, puis défauts), avec les mêmes priorités. La configuration est testée sans démarrer le serveur.
 - **Données du jeu** : embarquées dans le binaire (`include_bytes!`) et analysées au premier usage. Leurs licences (`LICENSE-*.txt`) restent livrées.

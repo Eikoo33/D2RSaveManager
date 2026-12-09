@@ -426,7 +426,7 @@ cd frontend && npm run test:coverage      # tests Vitest, couverture et barrièr
 cd rust && cargo xtask verify             # backend Rust (migration), sous Windows : voir doc/developpement/development.md
 ```
 
-Sur GitHub, la CI (`.github/workflows/ci.yml`) lance ces barrières et la compilation du front à chaque push sur `main` ou `migration-langage` et à chaque pull request ; `cargo xtask verify` tourne sur un runner Windows. Le push d'un tag de version (`0.15`…) déclenche `release.yml` : CI complète, puis construction du setup Windows, publié dans une release GitHub ([doc/developpement/development.md](doc/developpement/development.md#ci-et-release-github-actions)).
+Sur GitHub, la CI (`.github/workflows/ci.yml`) lance ces barrières et la compilation du front à chaque push sur `main` ou `migration-langage` et à chaque pull request ; les barrières Rust tournent sur des runners Windows, avec les mutations réparties sur quatre jobs. Le push d'un tag de version (`0.15`…) déclenche `release.yml` : CI complète, puis construction du setup Windows, publié dans une release GitHub ([doc/developpement/development.md](doc/developpement/development.md#ci-et-release-github-actions)).
 
 La première version a été validée sur un jeu réel de 89 personnages et 3 412 objets, sans aucune erreur de lecture.
 

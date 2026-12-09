@@ -1,19 +1,56 @@
 //! Reading of the `cargo mutants` report (`mutants.out/outcomes.json`, version 27.1.0): the
 //! missed or timed-out mutants, keys of the survivors ledger.
 
+use std::fmt;
+use std::ops::AddAssign;
+
 use serde_json::Value;
 
-/// Mutation gaps of `outcomes_json`, sorted, duplicates kept; each key is
+/// Number of mutants per outcome; `missed` counts the missed and timed-out mutants.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Tally {
+    pub caught: usize,
+    pub unviable: usize,
+    pub missed: usize,
+}
+
+impl fmt::Display for Tally {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "mutants: {} caught, {} unviable, {} missed",
+            self.caught, self.unviable, self.missed
+        )
+    }
+}
+
+impl AddAssign for Tally {
+    fn add_assign(&mut self, other: Tally) {
+        self.caught += other.caught;
+        self.unviable += other.unviable;
+        self.missed += other.missed;
+    }
+}
+
+/// What a cargo-mutants report tells: the survivors (missed or timed-out mutants, keys of
+/// the survivors ledger) and the count of the mutants per outcome.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Report {
+    pub survivors: Vec<String>,
+    pub tally: Tally,
+}
+
+/// Reads `outcomes_json`: survivors sorted, duplicates kept, each key being
 /// `<relative file, '/' separators>: <description shown by cargo-mutants>`, without line
 /// nor column. A failed baseline scenario is an error.
-pub fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
+pub fn read(outcomes_json: &str) -> Result<Report, String> {
     let report: Value = serde_json::from_str(outcomes_json)
         .map_err(|error| format!("mutation report: invalid JSON ({error})"))?;
     let issues = report
         .get("outcomes")
         .and_then(Value::as_array)
         .ok_or_else(unexpected_format)?;
-    let mut gaps = Vec::new();
+    let mut found = Report::default();
     for issue in issues {
         let summary = issue
             .get("summary")
@@ -27,16 +64,21 @@ pub fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
                     ));
                 }
             }
-            Some(Value::Object(scenario)) if scenario.contains_key("Mutant") => {
-                if matches!(summary, "MissedMutant" | "Timeout") {
-                    gaps.push(mutant_key(&scenario["Mutant"]).ok_or_else(unexpected_format)?);
+            Some(Value::Object(scenario)) if scenario.contains_key("Mutant") => match summary {
+                "MissedMutant" | "Timeout" => {
+                    let key = mutant_key(&scenario["Mutant"]).ok_or_else(unexpected_format)?;
+                    found.survivors.push(key);
+                    found.tally.missed += 1;
                 }
-            }
+                "CaughtMutant" => found.tally.caught += 1,
+                "Unviable" => found.tally.unviable += 1,
+                _ => {}
+            },
             _ => return Err(unexpected_format()),
         }
     }
-    gaps.sort();
-    Ok(gaps)
+    found.survivors.sort();
+    Ok(found)
 }
 
 fn unexpected_format() -> String {
@@ -57,6 +99,35 @@ fn mutant_key(mutant: &Value) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
+        read(outcomes_json).map(|report| report.survivors)
+    }
+
+    #[test]
+    fn the_mutants_are_counted_by_outcome() {
+        let json = report(vec![
+            baseline("Success"),
+            mutant("a.rs", 1, 1, DESCRIPTION, "CaughtMutant"),
+            mutant("a.rs", 2, 1, DESCRIPTION, "CaughtMutant"),
+            mutant("a.rs", 3, 1, DESCRIPTION, "CaughtMutant"),
+            mutant("a.rs", 4, 1, DESCRIPTION, "Unviable"),
+            mutant("a.rs", 5, 1, DESCRIPTION, "Unviable"),
+            mutant("a.rs", 6, 1, DESCRIPTION, "MissedMutant"),
+            mutant("a.rs", 7, 1, DESCRIPTION, "Timeout"),
+            mutant("a.rs", 8, 1, DESCRIPTION, "Timeout"),
+            mutant("a.rs", 9, 1, DESCRIPTION, "Timeout"),
+            mutant("a.rs", 10, 1, DESCRIPTION, "Timeout"),
+        ]);
+        assert_eq!(
+            read(&json).unwrap().tally,
+            Tally {
+                caught: 3,
+                unviable: 2,
+                missed: 5
+            }
+        );
+    }
 
     /// Baseline scenario in the observed format, `summary` being `Success` or `Failure`.
     fn baseline(summary: &str) -> serde_json::Value {
@@ -120,6 +191,41 @@ mod tests {
     const DESCRIPTION: &str = "replace > with >= in compare";
 
     #[test]
+    fn a_tally_is_shown_as_its_three_counts() {
+        let tally = Tally {
+            caught: 120,
+            unviable: 7,
+            missed: 2,
+        };
+        assert_eq!(
+            tally.to_string(),
+            "mutants: 120 caught, 7 unviable, 2 missed"
+        );
+    }
+
+    #[test]
+    fn tallies_are_added_count_by_count() {
+        let mut total = Tally {
+            caught: 1,
+            unviable: 2,
+            missed: 3,
+        };
+        total += Tally {
+            caught: 10,
+            unviable: 20,
+            missed: 30,
+        };
+        assert_eq!(
+            total,
+            Tally {
+                caught: 11,
+                unviable: 22,
+                missed: 33
+            }
+        );
+    }
+
+    #[test]
     fn a_caught_mutant_is_ignored() {
         let json = report(vec![
             baseline("Success"),
@@ -167,6 +273,15 @@ mod tests {
             mutant("xtask/src/coverage.rs", 17, 5, DESCRIPTION, "Unviable"),
         ]);
         assert_eq!(gaps(&json).unwrap(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn an_unknown_mutant_outcome_is_neither_counted_nor_a_survivor() {
+        let json = report(vec![
+            baseline("Success"),
+            mutant("xtask/src/coverage.rs", 17, 5, DESCRIPTION, "Failure"),
+        ]);
+        assert_eq!(read(&json).unwrap(), Report::default());
     }
 
     #[test]

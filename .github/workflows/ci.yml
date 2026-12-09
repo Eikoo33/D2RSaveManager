@@ -88,7 +88,7 @@ jobs:
         run: npm run build
 
   rust:
-    name: Backend Rust (cargo xtask verify, Windows)
+    name: Backend Rust (cargo xtask verify --without-mutants, Windows)
     runs-on: windows-latest
     steps:
       - name: Fetch the code (SHA-256 git repository, which actions/checkout cannot read)
@@ -117,18 +117,104 @@ jobs:
       - name: Gate tools (same versions as locally)
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-llvm-cov@0.9.4,cargo-mutants@27.1.0,cargo-deny@0.22.3
-      - name: cargo xtask verify
+          tool: cargo-llvm-cov@0.9.4,cargo-deny@0.22.3
+      - name: cargo xtask verify --without-mutants
+        working-directory: rust
+        run: cargo xtask verify --without-mutants
+
+  # Mutations split into four parallel shards (round-robin), then one job adds up the
+  # reports and compares the survivors to the ledger (2026-12-09).
+  rust-mutants:
+    name: Backend Rust (mutations, shard ${{ matrix.shard }}/4, Windows)
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - name: Fetch the code (SHA-256 git repository, which actions/checkout cannot read)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
+      - name: Rust toolchain (stable from rust-toolchain.toml)
+        shell: bash
+        working-directory: rust
+        run: |
+          stable=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$stable" --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: mutants
+      - name: cargo-mutants
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants@27.1.0
+      - name: cargo xtask mutants --shard ${{ matrix.shard }}/4
         working-directory: rust
         # rust-cache sets CARGO_INCREMENTAL=0 (good for the cache); cargo-mutants rebuilds the
         # crate for every mutant, and incremental builds spare it a full rebuild (2026-12-08).
         env:
           CARGO_INCREMENTAL: 1
-        run: cargo xtask verify
-      - name: Mutation report on failure
+        run: cargo xtask mutants --shard ${{ matrix.shard }}/4
+      - name: Outcomes of the shard
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-mutants-${{ matrix.shard }}
+          path: rust/target/mutants-${{ matrix.shard }}/mutants.out/outcomes.json
+          if-no-files-found: ignore
+      - name: Full mutation report on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: rust-mutants
-          path: rust/target/mutants.out/
+          name: rust-mutants-report-${{ matrix.shard }}
+          path: rust/target/mutants-${{ matrix.shard }}/mutants.out/
           if-no-files-found: ignore
+
+  rust-mutants-check:
+    name: Backend Rust (mutations, total and survivors ledger)
+    needs: rust-mutants
+    runs-on: windows-latest
+    steps:
+      - name: Fetch the code (SHA-256 git repository, which actions/checkout cannot read)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
+      - name: Rust toolchain (stable from rust-toolchain.toml)
+        shell: bash
+        working-directory: rust
+        run: |
+          stable=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$stable" --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: rust-mutants-[0-9]
+          path: rust/shards
+      - name: cargo xtask mutants-check
+        working-directory: rust
+        shell: bash
+        # The four paths are written out: a missing artifact fails the check as unreadable.
+        run: >-
+          cargo xtask mutants-check
+          shards/rust-mutants-0/outcomes.json shards/rust-mutants-1/outcomes.json
+          shards/rust-mutants-2/outcomes.json shards/rust-mutants-3/outcomes.json

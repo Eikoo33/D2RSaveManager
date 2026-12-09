@@ -40,6 +40,9 @@ cd /mnt/c/dev/D2RSaveManager/rust
 cargo.exe test --workspace            # tests
 cargo.exe test -p xtask ledger        # une crate, un filtre
 cargo.exe xtask verify                # toutes les barrières, lent (couverture et mutations, ~12 min) : ce qui fait foi (voir testing.md)
+cargo.exe xtask verify --without-mutants  # toutes les barrières sauf les mutations
+cargo.exe xtask mutants --shard 0/40  # une part des mutations (rapport : target/mutants-0/mutants.out/)
+cargo.exe xtask mutants-check <outcomes.json>...  # total des parts et registre des survivants
 ```
 
 Pièges :
@@ -54,7 +57,12 @@ Pièges :
 
 ## CI et release (GitHub Actions)
 
-- `.github/workflows/ci.yml` : à chaque push sur `main` ou `migration-langage` et à chaque pull request, deux jobs Ubuntu et un job Windows. Le backend lance `mvn -B clean verify` (Temurin 27) ; en cas d'échec, les rapports surefire, JaCoCo et PIT sont joints au run (`backend-reports`). Le front lance `npm ci`, `npm run test:coverage` puis `npm run build` (Node 22). Le job Rust (`windows-latest`) installe les deux chaînes lues dans `rust/rust-toolchain.toml` et `rust/rust-toolchain-coverage.toml`, puis cargo-llvm-cov, cargo-mutants et cargo-deny aux versions locales (`taiki-e/install-action`), et lance `cargo xtask verify` ; en cas d'échec, `rust/target/mutants.out/` est joint au run (`rust-mutants`).
+- `.github/workflows/ci.yml` : à chaque push sur `main` ou `migration-langage` et à chaque pull request, deux jobs Ubuntu et six jobs Windows. Le backend lance `mvn -B clean verify` (Temurin 27) ; en cas d'échec, les rapports surefire, JaCoCo et PIT sont joints au run (`backend-reports`). Le front lance `npm ci`, `npm run test:coverage` puis `npm run build` (Node 22). Le Rust (`windows-latest`) se répartit en trois jobs (2026-12-09) :
+  - `rust` installe les deux chaînes lues dans `rust/rust-toolchain.toml` et `rust/rust-toolchain-coverage.toml`, puis cargo-llvm-cov et cargo-deny aux versions locales (`taiki-e/install-action`), et lance `cargo xtask verify --without-mutants` (format, clippy, tests, couverture, licences) ;
+  - `rust-mutants`, une matrice de quatre parts lancées en parallèle : `cargo xtask mutants --shard k/4` (k de 0 à 3) lance cargo-mutants sur les fichiers de `rust/.cargo/mutants.toml`, deux mutants à la fois, avec une répartition tournante (`--sharding round-robin`), et écrit son rapport dans `rust/target/mutants-k/mutants.out/`. Chaque part publie son `outcomes.json` (artefact `rust-mutants-k`) et, en cas d'échec, tout son rapport (`rust-mutants-report-k`) ;
+  - `rust-mutants-check`, après les quatre parts, télécharge leurs `outcomes.json` et lance `cargo xtask mutants-check` : total des mutants et comparaison des survivants au registre. Les quatre chemins sont écrits en clair : un artefact manquant fait échouer la vérification.
+
+  Pour lancer une part en local : `cargo.exe xtask mutants --shard 0/40`, puis `cargo.exe xtask mutants-check target/mutants-0/mutants.out/outcomes.json`.
 - `.github/workflows/release.yml` : au push d'un tag de version (`0.15`, ou `0.15.1`), ou à la main (*Run workflow*, avec un tag existant) :
   1. vérifie que le tag correspond à la version de `backend/pom.xml` (tag `X.Y` pour `X.Y.0`), sinon échec ;
   2. relance la CI complète (`ci.yml` appelé en `workflow_call`) ;

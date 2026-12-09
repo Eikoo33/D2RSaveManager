@@ -24,18 +24,32 @@ pub trait Runner {
     fn run(&mut self, program: &str, args: &[String]) -> Result<Output, String>;
 }
 
-/// Runs the gates in order and returns the gaps found (empty if everything is compliant).
-/// A failing tool stops the verification; coverage and mutation gaps do not.
-pub fn verify(root: &Path, runner: &mut dyn Runner) -> Vec<String> {
+/// Gates run by [`verify`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scope {
+    /// Every gate.
+    All,
+    /// Every gate but the mutations, run by shards on the CI (`crate::shards`).
+    WithoutMutants,
+}
+
+/// Runs the gates of `scope` in order and returns the gaps found (empty if everything is
+/// compliant). A failing tool stops the verification; coverage and mutation gaps do not.
+pub fn verify(root: &Path, runner: &mut dyn Runner, scope: Scope) -> Vec<String> {
     let mut gaps = Vec::new();
-    if let Err(error) = gates(root, runner, &mut gaps) {
+    if let Err(error) = gates(root, runner, scope, &mut gaps) {
         gaps.push(error);
     }
     gaps
 }
 
 /// Chains the gates, adding their gaps to `gaps`; `Err` stops the rest.
-fn gates(root: &Path, runner: &mut dyn Runner, gaps: &mut Vec<String>) -> Result<(), String> {
+fn gates(
+    root: &Path,
+    runner: &mut dyn Runner,
+    scope: Scope,
+    gaps: &mut Vec<String>,
+) -> Result<(), String> {
     tool(runner, "fmt", &["--all", "--check"])?;
     tool(
         runner,
@@ -75,21 +89,38 @@ fn gates(root: &Path, runner: &mut dyn Runner, gaps: &mut Vec<String>) -> Result
         gaps.push(format!("coverage: {message}{detail}"));
     }
 
-    // The exit code of cargo-mutants is not a failure: 2 reports missed mutants. Two mutants
-    // run at a time (the CI runner has 4 cores).
-    let target = root.join("target").to_string_lossy().to_string();
-    run_cargo(
-        runner,
-        &["mutants", "--workspace", "--jobs", "2", "--output", &target],
-    )?;
-    let report = fs::read_to_string(root.join(MUTANTS_REPORT))
-        .map_err(|error| format!("{MUTANTS_REPORT} unreadable ({error})"))?;
-    let survivors = mutations::gaps(&report)?;
-    for message in compare_to_ledger(root, MUTANTS_LEDGER, &survivors) {
-        gaps.push(format!("mutations: {message}"));
+    if scope == Scope::All {
+        let target = root.join("target").to_string_lossy().to_string();
+        run_mutants(runner, &["--output", &target])?;
+        let report = read_report(root, MUTANTS_REPORT)?;
+        gaps.extend(mutation_gaps(root, &report.survivors));
     }
 
     tool(runner, "deny", &["check"])
+}
+
+/// Runs `cargo mutants --workspace --jobs 2 <args…>`. Its exit code is not a failure: 2
+/// reports missed mutants. Two mutants run at a time (the CI runner has 4 cores).
+pub(crate) fn run_mutants(runner: &mut dyn Runner, args: &[&str]) -> Result<(), String> {
+    let mut all = vec!["mutants", "--workspace", "--jobs", "2"];
+    all.extend_from_slice(args);
+    run_cargo(runner, &all).map(drop)
+}
+
+/// Reads the cargo-mutants report `report` (relative to `root`, or absolute); an
+/// unreadable report or a failed baseline is an error naming it.
+pub(crate) fn read_report(root: &Path, report: &str) -> Result<mutations::Report, String> {
+    let text = fs::read_to_string(root.join(report))
+        .map_err(|error| format!("{report} unreadable ({error})"))?;
+    mutations::read(&text).map_err(|error| format!("{report}: {error}"))
+}
+
+/// Gaps between the `survivors` and the survivors ledger, as `mutations: ` messages.
+pub(crate) fn mutation_gaps(root: &Path, survivors: &[String]) -> Vec<String> {
+    compare_to_ledger(root, MUTANTS_LEDGER, survivors)
+        .into_iter()
+        .map(|message| format!("mutations: {message}"))
+        .collect()
 }
 
 /// Runs `cargo <args…>`.
@@ -429,7 +460,32 @@ mod tests {
         let gaps = workspace.verify();
         assert_eq!(
             gaps,
-            ["mutation report: the baseline scenario failed (Failure)"]
+            [
+                "target/mutants.out/outcomes.json: mutation report: the baseline scenario failed (Failure)"
+            ]
+        );
+    }
+
+    #[test]
+    fn without_mutants_every_other_gate_runs_in_order() {
+        let mut workspace = Workspace::new();
+        workspace.remove("target/mutants.out/outcomes.json");
+        assert_eq!(workspace.verify_without_mutants(), Vec::<String>::new());
+        assert_eq!(
+            workspace.runner.subcommands(),
+            ["fmt", "clippy", "test", "llvm-cov", "deny"]
+        );
+    }
+
+    #[test]
+    fn without_mutants_the_coverage_gaps_are_still_reported() {
+        let mut workspace = Workspace::new();
+        workspace.set_coverage(&[("xtask/src/main.rs", 5, 3, 4, 3)]);
+        assert_eq!(
+            workspace.verify_without_mutants(),
+            [
+                "coverage: gap missing from the ledger: xtask/src/main.rs (missed lines: 2, missed branches: 1)"
+            ]
         );
     }
 

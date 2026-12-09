@@ -7,7 +7,7 @@ use std::path::Path;
 
 use tempfile::TempDir;
 
-use crate::verify::{Output, Runner};
+use crate::verify::{Output, Runner, Scope};
 
 pub const TOOLCHAIN: &str = "nightly-2026-12-01";
 
@@ -133,7 +133,12 @@ impl Workspace {
 
     pub fn verify(&mut self) -> Vec<String> {
         let root = self.dir.path().to_path_buf();
-        crate::verify::verify(&root, &mut self.runner)
+        crate::verify::verify(&root, &mut self.runner, Scope::All)
+    }
+
+    pub fn verify_without_mutants(&mut self) -> Vec<String> {
+        let root = self.dir.path().to_path_buf();
+        crate::verify::verify(&root, &mut self.runner, Scope::WithoutMutants)
     }
 }
 
