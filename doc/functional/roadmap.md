@@ -69,7 +69,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - [x] step 4: library and search;
   - [x] step 5: writes and system;
   - [x] step 6: HTTP API;
-  - [ ] step 7: running in parallel;
+  - [x] step 7: running in parallel;
   - [ ] step 8: switch-over and Windows delivery;
   - [ ] step 9 (optional): Tauri thick client.
   - **Chosen language**: **Rust + Tauri** (a single lightweight executable, without embedded Java; the Vue front end is kept in a native WebView2 window). C# / .NET was ruled out (Vue interface to redo or kept in a WebView2).
