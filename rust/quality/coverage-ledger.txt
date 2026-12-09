@@ -3,6 +3,6 @@
 # (`cargo llvm-cov --branch`, toolchain of rust-toolchain-coverage.toml).
 # Format: `key | justification`, the key being the file path relative to rust/
 # ('/' separators), the justification what follows the last ` | `.
-# No DETTE line (debt; the gate refuses a justification starting with DETTE). An added line
+# No DEBT line (the gate refuses a justification starting with DEBT or DETTE). An added line
 # requires a justification and the user's approval; a stale line must be removed (the gate
 # requires it).

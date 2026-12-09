@@ -375,11 +375,11 @@ mod tests {
     #[test]
     fn an_unreadable_coverage_ledger_is_an_error() {
         let mut workspace = Workspace::new();
-        workspace.write("quality/coverage-ledger.txt", "xtask/src/main.rs | DETTE\n");
+        workspace.write("quality/coverage-ledger.txt", "xtask/src/main.rs | DEBT\n");
         assert_ledger_error_without_stop(
             &mut workspace,
             &[
-                "coverage: quality/coverage-ledger.txt: line 1: a DETTE justification is no longer allowed",
+                "coverage: quality/coverage-ledger.txt: line 1: a DEBT justification is no longer allowed",
             ],
         );
     }
