@@ -9,5 +9,9 @@ license.workspace = true
 [lints]
 workspace = true
 
+[dependencies]
+# kept in the history of the scans (`d2r-app`), read back from its file
+serde = { version = "1.0.230", features = ["derive"] }
+
 [dev-dependencies]
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }

@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_core::language::Language;
+use serde::{Deserialize, Serialize};
 
 use crate::backup::{BackupTrigger, CommitSaves};
 use crate::clock::Clock;
@@ -40,8 +41,9 @@ const FALLBACK_IDENTITY: [&str; 4] = [
     "user.email=d2r-save-manager@localhost",
 ];
 
-/// Outcome of a commit and push.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// Outcome of a commit and push, written in JSON as its name.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum GitStatus {
     /// Nothing to commit nor to push.
     Nothing,
@@ -54,7 +56,7 @@ pub enum GitStatus {
 }
 
 /// Result of a commit and push.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GitResult {
     /// Outcome.
     pub status: GitStatus,
@@ -1232,5 +1234,22 @@ mod tests {
         ]
         .map(GitStatus::name);
         assert_eq!(names, ["NOTHING", "COMMITTED", "PUSHED", "ERROR"]);
+    }
+
+    #[test]
+    fn an_outcome_is_written_in_json_as_its_name_and_read_back() {
+        for status in [
+            GitStatus::Nothing,
+            GitStatus::Committed,
+            GitStatus::Pushed,
+            GitStatus::Error,
+        ] {
+            let json = serde_json::to_string(&status).expect("written");
+            assert_eq!(json, format!("\"{}\"", status.name()));
+            assert_eq!(
+                serde_json::from_str::<GitStatus>(&json).expect("read"),
+                status
+            );
+        }
     }
 }

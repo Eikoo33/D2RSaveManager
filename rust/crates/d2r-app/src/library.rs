@@ -5,15 +5,17 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use serde::{Deserialize, Serialize};
 
 use crate::clock::Clock;
-use crate::parse_cache::SaveCache;
+use crate::parse_cache::{CacheStats, SaveCache};
 use crate::save_store::SaveStore;
 use crate::scan::Languages;
 use crate::snapshot::{Snapshot, quick_fingerprint, scan_saves};
 
-/// What started a scan.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// What started a scan, written in JSON as its name.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ScanTrigger {
     /// First access to the library.
     Startup,
@@ -49,12 +51,32 @@ pub struct ScanSettings {
     pub languages: Languages,
 }
 
+/// A finished scan, as told to the listeners of the library.
+pub struct ScanReport<'a> {
+    /// What started it.
+    pub trigger: ScanTrigger,
+    /// Start of the scan, in milliseconds since 1970; it ends at `snapshot.scanned_at`.
+    pub started_at: i64,
+    /// What it found.
+    pub snapshot: &'a Snapshot,
+    /// Saves read again and taken from the cache.
+    pub stats: CacheStats,
+}
+
+/// Told of each finished scan (port of `ScanListener`), for example to record it in the
+/// history of the scans.
+pub trait ScanListener: Send + Sync {
+    /// Called once the snapshot of the scan is in place.
+    fn on_scan(&self, report: &ScanReport<'_>);
+}
+
 /// The library of the saves, read through `store`.
 pub struct SaveLibrary<S, C> {
     store: S,
     clock: C,
     describer: ItemDescriber<'static>,
     state: Mutex<State>,
+    listeners: Vec<Arc<dyn ScanListener>>,
 }
 
 /// The last snapshot, the trigger of the last scan and the analyses of the save files.
@@ -73,7 +95,14 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             clock,
             describer,
             state: Mutex::default(),
+            listeners: Vec::new(),
         }
+    }
+
+    /// The same library, telling `listener` of each scan, after the listeners already added.
+    pub fn with_listener(mut self, listener: Arc<dyn ScanListener>) -> Self {
+        self.listeners.push(listener);
+        self
     }
 
     /// The current snapshot, scanned first if there is none or if it was taken with other
@@ -158,6 +187,15 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             stats.reread,
             stats.from_cache
         );
+        let report = ScanReport {
+            trigger,
+            started_at: start,
+            snapshot: &snapshot,
+            stats,
+        };
+        for listener in &self.listeners {
+            listener.on_scan(&report);
+        }
         snapshot
     }
 }
@@ -177,10 +215,11 @@ mod tests {
     use d2r_core::language::Language;
     use tracing::Level;
 
-    use super::{SaveLibrary, ScanSettings, ScanTrigger};
+    use super::{SaveLibrary, ScanListener, ScanReport, ScanSettings, ScanTrigger};
     use crate::fake_clock::FakeClock;
     use crate::fake_store::{FakeStore, SAVES, saves};
     use crate::log_capture::captured;
+    use crate::parse_cache::CacheStats;
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
     use crate::scan::Languages;
 
@@ -306,6 +345,39 @@ mod tests {
         );
     }
 
+    /// Listener that keeps the trigger, the start, the end and the statistics of each scan.
+    #[derive(Default)]
+    struct Recorder(Mutex<Vec<(ScanTrigger, i64, i64, CacheStats)>>);
+
+    impl ScanListener for Recorder {
+        fn on_scan(&self, report: &ScanReport<'_>) {
+            self.0.lock().expect("scans").push((
+                report.trigger,
+                report.started_at,
+                report.snapshot.scanned_at,
+                report.stats,
+            ));
+        }
+    }
+
+    #[test]
+    fn each_listener_is_told_of_each_scan_in_order() {
+        let first = Arc::new(Recorder::default());
+        let second = Arc::new(Recorder::default());
+        let library = library(FakeStore::new(&["Azula.d2s"], &[]))
+            .with_listener(first.clone())
+            .with_listener(second.clone());
+        library.current(&settings());
+        library.refresh(&settings(), ScanTrigger::Manual);
+        let stats = |reread, from_cache| CacheStats { reread, from_cache };
+        let expected = [
+            (ScanTrigger::Startup, 1000, 1100, stats(1, 0)),
+            (ScanTrigger::Manual, 1125, 1175, stats(0, 1)),
+        ];
+        assert_eq!(*first.0.lock().expect("scans"), expected);
+        assert_eq!(*second.0.lock().expect("scans"), expected);
+    }
+
     #[test]
     fn a_trigger_is_named_in_upper_case() {
         let names = [
@@ -317,6 +389,24 @@ mod tests {
         ]
         .map(ScanTrigger::name);
         assert_eq!(names, ["STARTUP", "SCHEDULED", "MANUAL", "CHANGE", "LIVE"]);
+    }
+
+    #[test]
+    fn a_trigger_is_written_in_json_as_its_name_and_read_back() {
+        for trigger in [
+            ScanTrigger::Startup,
+            ScanTrigger::Scheduled,
+            ScanTrigger::Manual,
+            ScanTrigger::Change,
+            ScanTrigger::Live,
+        ] {
+            let json = serde_json::to_string(&trigger).expect("written");
+            assert_eq!(json, format!("\"{}\"", trigger.name()));
+            assert_eq!(
+                serde_json::from_str::<ScanTrigger>(&json).expect("read"),
+                trigger
+            );
+        }
     }
 
     /// Fake store that the test replaces while the library reads it.

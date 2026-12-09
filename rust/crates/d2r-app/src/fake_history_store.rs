@@ -1,0 +1,101 @@
+//! Hand-written history store for the tests: the histories held in memory, unreadable or
+//! unwritable on demand.
+
+use std::io;
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use crate::backup_history::BackupHistoryData;
+use crate::history_store::HistoryStore;
+use crate::scan_history::ScanHistoryData;
+
+/// What the fake store holds.
+#[derive(Default)]
+struct State {
+    scans: Option<ScanHistoryData>,
+    backups: Option<BackupHistoryData>,
+    unreadable: Option<String>,
+    unwritable: bool,
+}
+
+/// Histories in memory; its clones share them.
+#[derive(Clone, Default)]
+pub struct FakeHistoryStore(Arc<Mutex<State>>);
+
+impl FakeHistoryStore {
+    /// A store holding the history of the scans `scans`.
+    pub fn with_scans(self, scans: ScanHistoryData) -> Self {
+        self.state().scans = Some(scans);
+        self
+    }
+
+    /// A store holding the history of the copies `backups`.
+    pub fn with_backups(self, backups: BackupHistoryData) -> Self {
+        self.state().backups = Some(backups);
+        self
+    }
+
+    /// A store whose files cannot be read, for `reason`.
+    pub fn unreadable(self, reason: &str) -> Self {
+        self.state().unreadable = Some(reason.to_owned());
+        self
+    }
+
+    /// A store whose files cannot be written.
+    pub fn unwritable(self) -> Self {
+        self.state().unwritable = true;
+        self
+    }
+
+    /// The history of the scans last written, none before.
+    pub fn scans(&self) -> Option<ScanHistoryData> {
+        self.state().scans.clone()
+    }
+
+    /// The history of the copies last written, none before.
+    pub fn backups(&self) -> Option<BackupHistoryData> {
+        self.state().backups.clone()
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.0.lock().expect("history store")
+    }
+
+    /// Error of a refused write.
+    fn refused(&self) -> io::Result<()> {
+        if self.state().unwritable {
+            Err(io::Error::other("disk full"))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+impl HistoryStore for FakeHistoryStore {
+    fn load_scans(&self) -> Result<Option<ScanHistoryData>, String> {
+        let state = self.state();
+        match &state.unreadable {
+            Some(reason) => Err(reason.clone()),
+            None => Ok(state.scans.clone()),
+        }
+    }
+
+    fn save_scans(&self, history: &ScanHistoryData) -> io::Result<()> {
+        self.refused()?;
+        self.state().scans = Some(history.clone());
+        Ok(())
+    }
+
+    fn load_backups(&self) -> Result<Option<BackupHistoryData>, String> {
+        let state = self.state();
+        match &state.unreadable {
+            Some(reason) => Err(reason.clone()),
+            None => Ok(state.backups.clone()),
+        }
+    }
+
+    fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()> {
+        self.refused()?;
+        self.state().backups = Some(history.clone());
+        Ok(())
+    }
+}

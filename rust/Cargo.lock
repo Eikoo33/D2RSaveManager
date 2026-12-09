@@ -98,6 +98,7 @@ dependencies = [
  "d2r-app",
  "d2r-core",
  "jiff",
+ "serde",
  "serde_json",
  "sysinfo",
  "tracing",
@@ -107,6 +108,7 @@ dependencies = [
 name = "d2r-save"
 version = "0.17.0"
 dependencies = [
+ "serde",
  "serde_json",
 ]
 

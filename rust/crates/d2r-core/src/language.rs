@@ -1,7 +1,10 @@
 //! Languages of the game texts. The language is a parameter: there is no current language.
 
-/// Language of a text.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+use serde::{Deserialize, Serialize};
+
+/// Language of a text, written in JSON as its key (`en`, `fr`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Language {
     /// English (`enUS`).
     En,
@@ -32,6 +35,18 @@ impl Language {
 #[cfg(test)]
 mod tests {
     use super::Language::{self, En, Fr};
+
+    #[test]
+    fn a_language_is_written_in_json_as_its_key_and_read_back() {
+        for language in [En, Fr] {
+            let json = serde_json::to_string(&language).expect("written");
+            assert_eq!(json, format!("\"{}\"", language.key()));
+            assert_eq!(
+                serde_json::from_str::<Language>(&json).expect("read"),
+                language
+            );
+        }
+    }
 
     #[test]
     fn a_value_starting_with_fr_regardless_of_case_is_french_and_any_other_english() {

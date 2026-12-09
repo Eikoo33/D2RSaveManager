@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_core::language::Language;
+use serde::{Deserialize, Serialize};
 
 use crate::backup_scheduler::Backups;
 use crate::clock::Clock;
@@ -29,8 +30,9 @@ const MTIME_TOLERANCE_MILLIS: i64 = 1000;
 /// Suffix of the temporary file a file is copied to before it replaces its copy.
 pub const TEMPORARY_SUFFIX: &str = ".d2rtmp";
 
-/// What started a copy.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// What started a copy, written in JSON as its name.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum BackupTrigger {
     /// Start of the backend.
     Startup,
@@ -89,6 +91,12 @@ pub trait CommitSaves {
     fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult;
 }
 
+/// Told of each copy that ran, for example to record it in the history of the copies.
+pub trait BackupListener: Send + Sync {
+    /// Called at the end of the copy `run`.
+    fn on_backup(&self, run: &BackupRun);
+}
+
 /// A copy that could not start.
 #[derive(Clone, Debug, PartialEq)]
 pub enum BackupError {
@@ -96,8 +104,9 @@ pub enum BackupError {
     NoBackupFolder,
 }
 
-/// What a copy did, for the history of the copies (written by increment 6).
-#[derive(Clone, Debug, PartialEq)]
+/// What a copy did, kept in the history of the copies.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BackupRun {
     /// Start, in milliseconds since 1970.
     pub started_at: i64,
@@ -138,6 +147,7 @@ pub struct BackupService<T, G, C, S> {
     exclusive: Mutex<()>,
     running: AtomicBool,
     last_run_at: Mutex<Option<i64>>,
+    listeners: Vec<Arc<dyn BackupListener>>,
 }
 
 impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<T, G, C, S> {
@@ -151,7 +161,14 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             exclusive: Mutex::new(()),
             running: AtomicBool::new(false),
             last_run_at: Mutex::new(None),
+            listeners: Vec::new(),
         }
+    }
+
+    /// The same copies, telling `listener` of each run, after the listeners already added.
+    pub fn with_listener(mut self, listener: Arc<dyn BackupListener>) -> Self {
+        self.listeners.push(listener);
+        self
     }
 
     /// Whether a copy is running.
@@ -266,6 +283,9 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             .last_run_at
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = Some(started_at);
+        for listener in &self.listeners {
+            listener.on_backup(&run);
+        }
         self.running.store(false, Ordering::SeqCst);
         Ok(run)
     }
@@ -394,8 +414,8 @@ mod tests {
     use tracing::Level;
 
     use super::{
-        BackupError, BackupRun, BackupService, BackupTarget, BackupTrigger, CommitSaves,
-        CopyFailure, CopyReport, NAMES_MAX, is_unchanged,
+        BackupError, BackupListener, BackupRun, BackupService, BackupTarget, BackupTrigger,
+        CommitSaves, CopyFailure, CopyReport, NAMES_MAX, is_unchanged,
     };
     use crate::backup_scheduler::Backups;
     use crate::fake_clock::FakeClock;
@@ -603,6 +623,35 @@ mod tests {
         );
         assert_eq!(service.last_run_at(), Some(T0));
         assert!(!service.is_running());
+    }
+
+    /// Listener that keeps each run it is told of.
+    #[derive(Default)]
+    struct Recorder(Mutex<Vec<BackupRun>>);
+
+    impl BackupListener for Recorder {
+        fn on_backup(&self, run: &BackupRun) {
+            self.0.lock().expect("runs").push(run.clone());
+        }
+    }
+
+    #[test]
+    fn each_listener_is_told_of_each_run_but_not_of_a_refused_one() {
+        let target = FakeTarget::default().with_folder(SAVES).with_folder(DAY);
+        let (first, second) = (Arc::new(Recorder::default()), Arc::new(Recorder::default()));
+        let service = backups(&configured("C:\\copies", false), &target, &no_git())
+            .with_listener(first.clone())
+            .with_listener(second.clone());
+        let runs = [
+            service.run(BackupTrigger::Startup).expect("run"),
+            service.run(BackupTrigger::Manual).expect("run"),
+        ];
+        assert_eq!(*first.0.lock().expect("runs"), runs);
+        assert_eq!(*second.0.lock().expect("runs"), runs);
+        let refused =
+            backups(&configured("", false), &target, &no_git()).with_listener(first.clone());
+        assert!(refused.run(BackupTrigger::Manual).is_err());
+        assert_eq!(first.0.lock().expect("runs").len(), 2);
     }
 
     #[test]
@@ -867,6 +916,51 @@ mod tests {
                 "MANUAL"
             ]
         );
+    }
+
+    #[test]
+    fn a_trigger_is_written_in_json_as_its_name_and_read_back() {
+        for trigger in [
+            BackupTrigger::Startup,
+            BackupTrigger::GameStart,
+            BackupTrigger::Game,
+            BackupTrigger::GameStop,
+            BackupTrigger::Daily,
+            BackupTrigger::Manual,
+        ] {
+            let json = serde_json::to_string(&trigger).expect("written");
+            assert_eq!(json, format!("\"{}\"", trigger.name()));
+            assert_eq!(
+                serde_json::from_str::<BackupTrigger>(&json).expect("read"),
+                trigger
+            );
+        }
+    }
+
+    #[test]
+    fn a_run_is_written_in_json_with_camel_case_keys_and_read_back() {
+        let run = BackupRun {
+            copied_names: Some("Azula.d2s".to_owned()),
+            error: Some("locked".to_owned()),
+            git: Some(GitResult {
+                status: GitStatus::Pushed,
+                commit: Some("abc1234".to_owned()),
+                message: None,
+            }),
+            ..empty_run(BackupTrigger::GameStop)
+        };
+        let json = serde_json::to_string(&run).expect("written");
+        assert_eq!(
+            json,
+            concat!(
+                r#"{"startedAt":1796859000000,"durationMillis":250,"trigger":"GAME_STOP","#,
+                r#""sourceDir":"C:\\D2R\\saves","targetDir":"C:\\copies\\20261210","#,
+                r#""createdFolder":false,"copiedFiles":0,"unchangedFiles":0,"copiedBytes":0,"#,
+                r#""failedFiles":0,"copiedNames":"Azula.d2s","error":"locked","#,
+                r#""git":{"status":"PUSHED","commit":"abc1234","message":null}}"#
+            )
+        );
+        assert_eq!(serde_json::from_str::<BackupRun>(&json).expect("read"), run);
     }
 
     fn failure(file: &str) -> CopyFailure {

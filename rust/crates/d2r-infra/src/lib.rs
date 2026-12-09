@@ -6,6 +6,7 @@ pub mod fs_backup_target;
 pub mod fs_save_store;
 pub mod game_probe;
 pub mod git_process;
+pub mod json_history_store;
 pub mod json_settings_store;
 pub mod system_clock;
 #[cfg(test)]

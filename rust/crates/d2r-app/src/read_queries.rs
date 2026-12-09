@@ -278,6 +278,7 @@ mod tests {
             stashes: Vec::new(),
             items,
             hidden_cells: HashMap::from([("/Azula".to_owned(), vec![cells(3)])]),
+            signatures: Vec::new(),
         }
     }
 

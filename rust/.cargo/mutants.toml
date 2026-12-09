@@ -11,8 +11,8 @@ examine_globs = [
     "xtask/src/**/*.rs",
 ]
 # The validator of the API contract (d2r-http, module `contract`) is behind a feature that the
-# tests enable through a dev-dependency; it is named here too, so that a mutant is never built
-# without it.
-features = ["d2r-http/contract"]
+# tests of d2r-http enable through a dev-dependency on the crate itself. It is not named in a
+# `features` key: cargo-mutants passes it to every build, and a run whose mutants are all outside
+# d2r-http (only d2r-app and d2r-infra selected) then fails on its baseline.
 # The entry point has a single expression, covered by the binary's integration test.
 exclude_globs = ["xtask/src/main.rs"]

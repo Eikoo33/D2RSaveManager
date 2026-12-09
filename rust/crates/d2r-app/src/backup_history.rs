@@ -1,0 +1,256 @@
+//! History of the copies of the saves (port of the `backup_run` table of `BackupService`),
+//! kept in a file of the data folder instead of a database.
+
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use serde::{Deserialize, Serialize};
+
+use crate::backup::{BackupListener, BackupRun};
+use crate::history_store::{HistoryStore, RunPage, page_of};
+
+/// Number of the most recent copies kept, like `HISTORY` of the Java `BackupService`.
+const HISTORY: u64 = 500;
+
+/// A copy, as kept in the history.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupRecord {
+    /// Number of the copy, from 1, never reused.
+    pub id: u64,
+    /// What the copy did.
+    pub run: BackupRun,
+}
+
+/// The content of the file of the history of the copies.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupHistoryData {
+    /// The copies, from the oldest.
+    pub runs: Vec<BackupRecord>,
+}
+
+/// The history of the copies, kept through `store`.
+pub struct BackupHistory<H> {
+    store: H,
+    data: Mutex<BackupHistoryData>,
+}
+
+impl<H: HistoryStore> BackupHistory<H> {
+    /// The history read from `store`; an unreadable history is logged and starts empty.
+    pub fn new(store: H) -> Self {
+        let data = store.load_backups().unwrap_or_else(|reason| {
+            tracing::warn!("The history of the copies cannot be read, it starts empty: {reason}");
+            None
+        });
+        BackupHistory {
+            store,
+            data: Mutex::new(data.unwrap_or_default()),
+        }
+    }
+
+    /// Records the copy `run` and writes the history; a failed write is logged.
+    pub fn record(&self, run: &BackupRun) {
+        let mut data = self.data();
+        let id = data.runs.last().map_or(1, |last| last.id + 1);
+        data.runs.push(BackupRecord {
+            id,
+            run: run.clone(),
+        });
+        // the 500 most recent: ids above `id - HISTORY`, without going below 0
+        data.runs.retain(|record| record.id + HISTORY > id);
+        if let Err(error) = self.store.save_backups(&data) {
+            tracing::warn!("Cannot write the history of the copies: {error}");
+        }
+    }
+
+    /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
+    pub fn page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
+        page_of(&self.data().runs, page, size)
+    }
+
+    /// The last copy recorded, none before the first one (`lastRun` of `GET /api/backup`).
+    pub fn last(&self) -> Option<BackupRecord> {
+        self.data().runs.last().cloned()
+    }
+
+    /// The data, locked; a thread that panicked while holding it left it whole, as a record
+    /// is only added once complete.
+    fn data(&self) -> MutexGuard<'_, BackupHistoryData> {
+        self.data.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl<H: HistoryStore + Send + Sync> BackupListener for BackupHistory<H> {
+    fn on_backup(&self, run: &BackupRun) {
+        self.record(run);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use tracing::Level;
+
+    use super::{BackupHistory, BackupHistoryData, BackupRecord};
+    use crate::backup::{BackupRun, BackupTrigger};
+    use crate::fake_history_store::FakeHistoryStore;
+    use crate::log_capture::captured;
+
+    /// A copy started at `started_at` that copied nothing.
+    fn run(started_at: i64) -> BackupRun {
+        BackupRun {
+            started_at,
+            duration_millis: 250,
+            trigger: BackupTrigger::Daily,
+            source_dir: "C:\\D2R\\saves".to_owned(),
+            target_dir: "C:\\copies\\20261210".to_owned(),
+            created_folder: false,
+            copied_files: 0,
+            unchanged_files: 3,
+            copied_bytes: 0,
+            failed_files: 0,
+            copied_names: None,
+            error: None,
+            git: None,
+        }
+    }
+
+    fn record(id: u64) -> BackupRecord {
+        BackupRecord {
+            id,
+            run: run(id as i64),
+        }
+    }
+
+    #[test]
+    fn each_copy_is_numbered_and_written_to_the_store() {
+        let store = FakeHistoryStore::default();
+        let history = BackupHistory::new(store.clone());
+        assert_eq!(history.last(), None);
+        history.record(&run(10));
+        history.record(&run(20));
+        let expected = [
+            BackupRecord {
+                id: 1,
+                run: run(10),
+            },
+            BackupRecord {
+                id: 2,
+                run: run(20),
+            },
+        ];
+        assert_eq!(
+            store.backups(),
+            Some(BackupHistoryData {
+                runs: expected.to_vec()
+            })
+        );
+        assert_eq!(history.last(), Some(expected[1].clone()));
+        assert_eq!(
+            history.page(0, 20).items,
+            [expected[1].clone(), expected[0].clone()]
+        );
+    }
+
+    #[test]
+    fn the_numbers_follow_those_of_the_history_read() {
+        let older = BackupHistoryData {
+            runs: vec![record(6), record(7)],
+        };
+        let history = BackupHistory::new(FakeHistoryStore::default().with_backups(older));
+        assert_eq!(history.last(), Some(record(7)));
+        history.record(&run(99));
+        assert_eq!(history.last().map(|r| r.id), Some(8));
+        assert_eq!(history.page(0, 20).total, 3);
+    }
+
+    #[test]
+    fn only_the_last_500_copies_are_kept() {
+        let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
+            runs: (1..=500).map(record).collect(),
+        });
+        let history = BackupHistory::new(store.clone());
+        history.record(&run(501));
+        let runs = store.backups().expect("written").runs;
+        assert_eq!((runs.len(), runs[0].id, runs[499].id), (500, 2, 501));
+    }
+
+    #[test]
+    fn a_copy_is_removed_500_numbers_after_its_own() {
+        let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
+            runs: (1000..1500).map(record).collect(),
+        });
+        let history = BackupHistory::new(store.clone());
+        history.record(&run(1500));
+        let runs = store.backups().expect("written").runs;
+        assert_eq!((runs.len(), runs[0].id, runs[499].id), (500, 1001, 1500));
+    }
+
+    #[test]
+    fn the_first_500_copies_are_all_kept() {
+        let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
+            runs: (1..=499).map(record).collect(),
+        });
+        let history = BackupHistory::new(store.clone());
+        history.record(&run(500));
+        assert_eq!(store.backups().expect("written").runs.len(), 500);
+    }
+
+    #[test]
+    fn an_unreadable_history_is_logged_and_starts_empty() {
+        let (history, logs) =
+            captured(|| BackupHistory::new(FakeHistoryStore::default().unreadable("invalid JSON")));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The history of the copies cannot be read, it starts empty: invalid JSON"
+                    .to_owned()
+            )]
+        );
+        assert_eq!(history.last(), None);
+    }
+
+    #[test]
+    fn a_history_that_cannot_be_written_is_logged_and_kept_in_memory() {
+        let history = BackupHistory::new(FakeHistoryStore::default().unwritable());
+        let ((), logs) = captured(|| history.record(&run(10)));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "Cannot write the history of the copies: disk full".to_owned()
+            )]
+        );
+        assert_eq!(history.last().map(|r| r.id), Some(1));
+    }
+
+    #[test]
+    fn the_copies_of_the_service_are_recorded_through_its_listener() {
+        use crate::backup::BackupListener;
+        let history = BackupHistory::new(FakeHistoryStore::default());
+        let listener: &dyn BackupListener = &history;
+        listener.on_backup(&run(10));
+        assert_eq!(
+            history.last(),
+            Some(BackupRecord {
+                id: 1,
+                run: run(10)
+            })
+        );
+    }
+
+    #[test]
+    fn a_record_is_written_in_json_with_its_number_and_its_run() {
+        let json = serde_json::to_string(&BackupHistoryData {
+            runs: vec![record(1)],
+        })
+        .expect("written");
+        assert!(json.starts_with(r#"{"runs":[{"id":1,"run":{"startedAt":1,"#));
+        assert_eq!(
+            serde_json::from_str::<BackupHistoryData>(&json).expect("read"),
+            BackupHistoryData {
+                runs: vec![record(1)]
+            }
+        );
+    }
+}

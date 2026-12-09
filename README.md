@@ -234,8 +234,8 @@ Decisions already made:
 - **In-memory cache only:** a full scan of 91 files takes 40 ms.
 
 **Status:**
-- steps 0 to 4 done: golden files, skeleton and gates, save reading, item description, then scan, cache, search and read queries (the responses of the read routes match the Java ones character for character);
-- step 5 in progress: settings, writes and system (archiving, backups, git, schedulers, histories).
+- steps 0 to 5 done: golden files, skeleton and gates, save reading, item description, scan, cache, search and read queries (the responses of the read routes match the Java ones character for character), then settings, writes and system (archiving, backups, git, schedulers, histories);
+- step 6 in progress (HTTP API): the OpenAPI contract is checked against the golden files and the errors are translated like the Java; the axum server comes next.
 
 Details, steps and decisions: [migration plan](doc/migration/migration-plan.md).
 

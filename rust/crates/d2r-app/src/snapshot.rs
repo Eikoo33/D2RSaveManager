@@ -42,6 +42,18 @@ pub struct Snapshot {
     pub items: Vec<IndexedItem>,
     /// Cells taken by the hidden items (potions) of each character, by its identifier.
     pub hidden_cells: HashMap<String, Vec<OccupiedCells>>,
+    /// Signature of each character and shared stash, in the order of the walk.
+    pub signatures: Vec<Signature>,
+}
+
+/// What changes when the save of an owner (character or shared stash) changes: compared from
+/// one scan to the next by the history of the scans.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Signature {
+    /// Identifier of the character or of the stash.
+    pub owner_id: String,
+    /// Date and size of the save and, for a character, the names of its files.
+    pub value: String,
 }
 
 /// Scans the save folder `root` through `store`: the root, then its archive folders sorted by
@@ -78,6 +90,7 @@ pub fn scan_saves(
             stashes: Vec::new(),
             items: Vec::new(),
             hidden_cells: HashMap::new(),
+            signatures: Vec::new(),
         },
     };
     if !store.is_directory(root) {
@@ -192,6 +205,15 @@ impl Walk<'_> {
             self.languages,
         );
         let snapshot = &mut self.snapshot;
+        snapshot.signatures.push(Signature {
+            owner_id: detail.character.id.clone(),
+            value: format!(
+                "{}:{}:{}",
+                metadata.modified,
+                metadata.size,
+                detail.character.files.join("|")
+            ),
+        });
         snapshot
             .items
             .extend(detail.items.into_iter().map(IndexedItem::new));
@@ -215,6 +237,10 @@ impl Walk<'_> {
             folder,
             self.languages,
         );
+        self.snapshot.signatures.push(Signature {
+            owner_id: scanned.stash.id.clone(),
+            value: format!("{}:{}", metadata.modified, metadata.size),
+        });
         self.snapshot
             .items
             .extend(scanned.items.into_iter().map(IndexedItem::new));
@@ -403,7 +429,29 @@ mod tests {
                 stashes: Vec::new(),
                 items: Vec::new(),
                 hidden_cells: HashMap::new(),
+                signatures: Vec::new(),
             }
+        );
+    }
+
+    #[test]
+    fn each_owner_is_signed_by_the_date_and_size_of_its_save_and_a_character_by_its_files() {
+        let store = FakeStore::new(&["Azula.key", "Mules/Toto.d2s"], &["Mules"])
+            .with_file("Azula.d2s", Ok(vec![1, 2, 3]), 5)
+            .with_file("Shared.d2i", Ok(vec![1, 2]), 7);
+        let signatures: Vec<(String, String)> = scan(&store, &saves(""), ENGLISH)
+            .signatures
+            .into_iter()
+            .map(|s| (s.owner_id, s.value))
+            .collect();
+        let pair = |owner: &str, value: &str| (owner.to_owned(), value.to_owned());
+        assert_eq!(
+            signatures,
+            [
+                pair("/Azula", "5:3:Azula.d2s|Azula.key"),
+                pair("/Shared.d2i", "7:2"),
+                pair("Mules/Toto", "0:0:Toto.d2s")
+            ]
         );
     }
 
