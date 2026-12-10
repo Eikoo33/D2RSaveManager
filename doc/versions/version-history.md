@@ -4,6 +4,15 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.0.1
+
+- **Fix: blank page after an update.** A browser that had kept the page of the previous version asked for its scripts, which no longer exist, and showed a blank page until a forced refresh (Ctrl+F5). The front end is now served with `Cache-Control`:
+  - `index.html` and the files without a hash in their name are revalidated at each opening (`no-cache`);
+  - the files of `/assets/`, named after their content, are kept for a year (`immutable`);
+  - the API answers and the missing files get no cache rule.
+- **Documentation**: release procedure ([release.md](../development/release.md)).
+- **Tests**: backend 1,266 Rust tests (four new tests of the front-end server), front end 534 tests.
+
 ## 1.0
 
 First release of the **Rust backend**, which replaces the Java / Spring Boot backend (164 commits since 0.17). The Vue interface is the same.

@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.0
+# D2R Save Manager — v1.0.1
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -249,6 +249,15 @@ The index of the technical documentation is [llm.md](llm.md). The main documents
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.0.1
+
+- **Fix: blank page after an update.** A browser that had kept the page of the previous version asked for its scripts, which no longer exist, and showed a blank page until a forced refresh (Ctrl+F5). The front end is now served with `Cache-Control`:
+  - `index.html` and the files without a hash in their name are revalidated at each opening (`no-cache`);
+  - the files of `/assets/`, named after their content, are kept for a year (`immutable`);
+  - the API answers and the missing files get no cache rule.
+- **Documentation**: release procedure ([release.md](doc/development/release.md)).
+- **Tests**: backend 1,266 Rust tests (four new tests of the front-end server), front end 534 tests.
+
 ### 1.0
 
 First release of the **Rust backend**, which replaces the Java / Spring Boot backend (164 commits since 0.17). The Vue interface is the same.
@@ -311,17 +320,6 @@ First release of the **Rust backend**, which replaces the Java / Spring Boot bac
 - **Shared stash cards**: Runes, Gems, Materials (stacks counted by quantity), Uniques, Sets, Runewords and Gold badges, hidden at 0.
 - **Character sheet**: keyboard navigation (↑ / ↓) in the item list, as in the Items tab, with scrolling to keep the item visible.
 - **Tests.** Backend: 234 tests (`GitSync` checked whatever the machine, shared stash counters on a reference save). Front end: 323 tests.
-
-### 0.16
-
-- **Git built into the Windows setup.** The setup bundles MinGit (portable Git for Windows) in `{app}\git`; the service uses it (`D2R_GIT`), with no git to install. The application passes `safe.directory` (saves folder owned by the user, not the system account) and `core.autocrlf=false` (files never transformed), and signs the commit "D2R Save Manager" if the repository has no identity.
-- **SSH key for pushing**: new "SSH key (push)" field in the Backups tab (path to a private key without a passphrase, `gitSshKey`), needed by the Windows service, which does not have the user's keys.
-- **Interface.**
-  - Character list: framed **Select all** / **Unselect all** buttons, with an icon, grouped on their own row when a sheet is open.
-  - Every text button is framed ("Default message", "Cancel", "Reset filters", search examples); the discreet style is reserved for icon buttons.
-  - Items tab: with ↑ / ↓, the list scrolls to keep the selected item visible.
-- **CI**: artifact actions on Node 24 (`upload-artifact@v7`, `download-artifact@v8`).
-- **Tests.** Backend: 222 tests; `GitSync` 100% covered and all its mutants killed, `ApiController` tested for `/api/backup`. Front end: 307 tests.
 
 ## Sources and licences
 
