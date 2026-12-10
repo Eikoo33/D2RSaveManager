@@ -70,7 +70,7 @@ pub struct ItemQuery {
     /// `Some(true)`: ethereal items only; otherwise, ethereal or not.
     pub ethereal: Option<bool>,
     /// Minimum number of sockets.
-    pub min_sockets: Option<i32>,
+    pub min_sockets: Option<u32>,
     /// Order of the results.
     pub sort: Sort,
     /// Number of the page, from 0 (a negative one is the first).
@@ -181,7 +181,7 @@ mod tests {
     fn described(
         [name, base_name, code, category_label, quality_label]: [&'static str; 5],
         ethereal: bool,
-        sockets: i32,
+        sockets: u32,
         [properties, set_bonuses]: [&[&str]; 2],
         socketed: Vec<DescribedItem>,
     ) -> DescribedItem {
@@ -287,7 +287,7 @@ mod tests {
     }
 
     /// An item, `ethereal` or not, with `sockets`, held by `owner_name` in `folder`.
-    fn held_item(owner_name: &str, folder: &str, ethereal: bool, sockets: i32) -> IndexedItem {
+    fn held_item(owner_name: &str, folder: &str, ethereal: bool, sockets: u32) -> IndexedItem {
         let item = described(
             ["Jewel", "Jewel", "jew", "Jewels", "Magic"],
             ethereal,

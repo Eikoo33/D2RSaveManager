@@ -222,10 +222,10 @@ pub struct ItemBase {
     pub quest: bool,
     /// Non-zero `questdiffcheck` column.
     pub quest_difficulty: bool,
-    /// Width in the inventory (`invwidth`).
-    pub inv_width: i32,
-    /// Height in the inventory (`invheight`).
-    pub inv_height: i32,
+    /// Width in the inventory (`invwidth`), 0 if negative or invalid.
+    pub inv_width: u32,
+    /// Height in the inventory (`invheight`), 0 if negative or invalid.
+    pub inv_height: u32,
 }
 
 /// Number of possible stat identifiers (9 bits).
@@ -385,8 +385,8 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
                 quest: int("quest") != 0,
                 quest_difficulty: int("questdiffcheck") != 0,
-                inv_width: int("invwidth"),
-                inv_height: int("invheight"),
+                inv_width: table.get_number(row, "invwidth"),
+                inv_height: table.get_number(row, "invheight"),
             });
         }
     }
@@ -607,6 +607,18 @@ mod tests {
                 ..item("abc")
             })
         );
+    }
+
+    #[test]
+    fn a_negative_or_invalid_inventory_size_is_zero() {
+        let tables = items(
+            TYPES,
+            NO_ITEMS,
+            NO_ITEMS,
+            "code\tinvwidth\tinvheight\nabc\t-1\t2.5\n",
+        );
+        let item = tables.item("abc").unwrap();
+        assert_eq!((item.inv_width, item.inv_height), (0, 0));
     }
 
     #[test]

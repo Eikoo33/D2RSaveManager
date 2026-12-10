@@ -50,9 +50,9 @@ pub struct DescribedItem {
     /// Maximum durability.
     pub max_durability: Option<i32>,
     /// Quantity, the size of the stack for a stack.
-    pub quantity: Option<i32>,
+    pub quantity: Option<u16>,
     /// Number of sockets.
-    pub sockets: i32,
+    pub sockets: u32,
     /// Properties, the runeword ones included.
     pub properties: Vec<String>,
     /// Bonuses of the set.
@@ -66,11 +66,11 @@ pub struct DescribedItem {
     /// Identifier of a known unique in `uniqueitems.txt`.
     pub unique_id: Option<i32>,
     /// Width in the inventory, that of the base.
-    pub inv_width: i32,
+    pub inv_width: u32,
     /// Height in the inventory, that of the base.
-    pub inv_height: i32,
+    pub inv_height: u32,
     /// Picture variant (charms, rings, amulets, jewels).
-    pub graphic: Option<i32>,
+    pub graphic: Option<u8>,
 }
 
 /// Item of a set: identifier (`setitems.txt`), name, base, code and category (for its icon).
@@ -151,14 +151,12 @@ impl ItemDescriber<'_> {
             defense: item.defense,
             durability: item.durability,
             max_durability: item.max_durability,
-            // converted to the current types of `DescribedItem` until they turn unsigned
             quantity: item
                 .stack_size
                 .filter(|&size| size > 0)
                 .map(u16::from)
-                .or(item.quantity)
-                .map(i32::from),
-            sockets: item.total_sockets as i32,
+                .or(item.quantity),
+            sockets: item.total_sockets,
             properties: self.describe_stats(&stats, character_level, language),
             set_bonuses,
             socketed: children
@@ -170,7 +168,7 @@ impl ItemDescriber<'_> {
             unique_id: unique.map(|unique| unique.id),
             inv_width: base.inv_width,
             inv_height: base.inv_height,
-            graphic: (item.graphic >= 0).then_some(item.graphic),
+            graphic: u8::try_from(item.graphic).ok(),
         }
     }
 

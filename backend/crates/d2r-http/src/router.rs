@@ -468,7 +468,7 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
         },
         owner: params.owner,
         ethereal: params.ethereal,
-        min_sockets: params.min_sockets,
+        min_sockets: params.min_sockets.map(|min| min.max(0).unsigned_abs()),
         sort: match params.sort.as_deref() {
             Some("owner") => Sort::Owner,
             Some("quality") => Sort::Quality,

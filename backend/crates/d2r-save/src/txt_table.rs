@@ -1,6 +1,7 @@
 //! Tab-separated (`.txt`) game table: a header line, then one line per record.
 
 use std::collections::HashMap;
+use std::str::FromStr;
 
 /// Tab-separated table read from the text of a game `.txt` file.
 pub struct TxtTable {
@@ -55,6 +56,12 @@ impl TxtTable {
     /// Cell read as an integer, `default` if it is empty or not numeric.
     pub fn get_int_or(&self, row: usize, column: &str, default: i32) -> i32 {
         self.get(row, column).parse().unwrap_or(default)
+    }
+
+    /// Cell read as a number of type `T`, 0 (its default) if it is empty, not numeric or
+    /// outside `T` (a negative cell for an unsigned `T`).
+    pub fn get_number<T: FromStr + Default>(&self, row: usize, column: &str) -> T {
+        self.get(row, column).parse().unwrap_or_default()
     }
 
     /// True if the cell is `1` or `true` (case-insensitive).
@@ -150,6 +157,18 @@ mod tests {
         assert_eq!(table.get_int(0, "level"), 63);
         assert_eq!(table.get_int(1, "level"), 0);
         assert_eq!(table.get_int(2, "level"), 0);
+    }
+
+    #[test]
+    fn reads_a_number_of_the_type_asked_defaulting_to_zero() {
+        let table = TxtTable::parse("A\tB\tC\tD\n12\t-3\t1.5\t256\n");
+        assert_eq!(table.get_number::<u32>(0, "a"), 12);
+        assert_eq!(table.get_number::<i32>(0, "b"), -3);
+        // negative for an unsigned type, not numeric, outside the type, missing
+        assert_eq!(table.get_number::<u32>(0, "b"), 0);
+        assert_eq!(table.get_number::<u32>(0, "c"), 0);
+        assert_eq!(table.get_number::<u8>(0, "d"), 0);
+        assert_eq!(table.get_number::<u32>(0, "absent"), 0);
     }
 
     #[test]

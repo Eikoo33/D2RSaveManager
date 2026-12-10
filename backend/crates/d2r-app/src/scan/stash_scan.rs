@@ -179,7 +179,7 @@ fn stack(
     let described = describer.describe_item(item, STASH_LEVEL, languages.items);
     let location = materials_location(described.category);
     let described = DescribedItem {
-        quantity: Some(i32::from(quantity)),
+        quantity: Some(quantity),
         ..described
     };
     (
@@ -341,7 +341,7 @@ mod tests {
     }
 
     /// Number, location, label, column, row, name and quantity of a record.
-    type Place<'a> = (&'a str, &'a str, &'a str, i32, i32, &'a str, Option<i32>);
+    type Place<'a> = (&'a str, &'a str, &'a str, i32, i32, &'a str, Option<u16>);
 
     /// Places of records.
     fn places<'a>(items: impl IntoIterator<Item = &'a ItemRecord>) -> Vec<Place<'a>> {

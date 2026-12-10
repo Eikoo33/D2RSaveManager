@@ -136,8 +136,9 @@ fn readable(
             location: record.location.clone(),
             x: record.x,
             y: record.y,
-            width: record.item.inv_width,
-            height: record.item.inv_height,
+            // signed until `OccupiedCells` turns unsigned
+            width: record.item.inv_width as i32,
+            height: record.item.inv_height as i32,
         })
         .collect();
     items.retain(|record| !is_hidden(record));

@@ -677,6 +677,11 @@ async fn the_item_search_reads_each_parameter_like_java() {
     // unknown scope and sort: all the items, by name; empty page and size: their defaults
     let lenient = "/api/items?scope=nope&sort=nope&page=&size=";
     assert_eq!(get(&app, lenient).await.body, unfiltered);
+    // a negative minimum of sockets keeps every item, like none
+    for min in ["-2", "0"] {
+        let answer = get(&app, &format!("/api/items?minSockets={min}")).await;
+        assert_eq!(answer.body, unfiltered, "minSockets={min}");
+    }
 }
 
 #[tokio::test]
