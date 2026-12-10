@@ -264,6 +264,21 @@ The mutation tests cover everything that writes to the disk.
 
 **Comparison** (2026-12-09, `cargo xtask compare`, Java jar and Rust release build of d731941, each on its own copy of the real saves, own data folder and own backup folder, git off, ports 18191 / 18192): reads, 72 requests: 2 gaps; with `--writes`, 176 requests: 11 gaps. All but one come from the environment, not from the code: `nextScanAt` (each server schedules its next scan from its own start) and the backup folder (`dir`, `targetDir`: one folder per server, on purpose). The last one is the deviation already accepted at step 6 (2a): an I/O error message, `java.nio.file.NoSuchFileException: <path>` against `<path>: <system reason>` (golden `POST /api/characters/move` towards a missing `Archive` folder). The real sequence of writes (folder created, renamed, deleted; character archived and restored; settings changed and restored; backup run) gives the same responses and the same state afterwards. **Done on 2026-12-10**: `compare` normalises `nextScanAt` (other than 0) and each server's backup folder (`<BACKUP_DIR>`, read through `GET /api/backup`), so the only gap left is the accepted I/O error message. **Exhaustive comparison** (option `--exhaustive`, delivered on 2026-12-10): every character, stash, item page, owner, unique, set and up to 500 item-name searches, in the four language pairs. **Run on 2026-12-10** on copies of the real saves (Java jar and Rust release build, ports 18191 / 18192, 89 characters, 2 stashes, 387 uniques, 34 sets, 595 item requests including 500 searches, per language pair): **`SAME RESPONSES (4528 requests)`**, no gap in any of en/en, fr/fr, en/fr and fr/en.
 
+**Exhaustive comparison** (2026-12-10, `cargo xtask compare --exhaustive`, Java jar and Rust release build of edc3706, each on its own copy of the real saves without their `.git`, own data folder and own backup folder, ports 18191 / 18192): every data route, for every character, stash, set and unique found in the data, and the item searches (`--max-searches`, limit of searches per item name, 500 by default), in the four combinations of interface and item languages (`en/en`, `fr/fr`, `en/fr`, `fr/en`). Result: **`SAME RESPONSES (4528 requests)`**, no gap, exit code 0. Per language combination (the same counts in all four):
+
+| Route | Compared | Identical | Different |
+|---|---|---|---|
+| `/api/folders` | 1 | 1 | 0 |
+| `/api/characters` | 5 | 5 | 0 |
+| `/api/character` | 89 | 89 | 0 |
+| `/api/stashes` | 1 | 1 | 0 |
+| `/api/stash` | 2 | 2 | 0 |
+| `/api/items` (searches) | 595 | 595 | 0 |
+| `/api/unique` | 387 | 387 | 0 |
+| `/api/set` | 34 | 34 | 0 |
+
+The 4,528 requests include the language switches (`PUT /api/settings`) between the passes. This result decided the removal of the Java backend (step 8).
+
 **Measurements** (2026-12-09, `cargo xtask measure`, three runs each with a fresh data folder, on a copy of the real saves: 91 files, 89 characters, 2,939 items; Rust release build of 7e1f4e6, Java jar of the same commit on the Windows Temurin JDK 27.0.1.1+4, fresh H2 database):
 
 | | Rust | Java | Ratio |
