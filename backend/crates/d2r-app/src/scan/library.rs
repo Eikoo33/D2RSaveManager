@@ -216,12 +216,12 @@ mod tests {
     use tracing::Level;
 
     use super::{SaveLibrary, ScanListener, ScanReport, ScanSettings, ScanTrigger};
-    use crate::fake_clock::FakeClock;
-    use crate::fake_store::{FakeStore, SAVES, saves};
-    use crate::log_capture::captured;
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
     use crate::scan::Languages;
     use crate::scan::parse_cache::CacheStats;
+    use crate::testing::clock::FakeClock;
+    use crate::testing::log_capture::captured;
+    use crate::testing::save_store::{FakeStore, SAVES, saves};
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,

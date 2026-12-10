@@ -30,7 +30,7 @@ serde-saphyr = { version = "3.0.0", default-features = false, features = ["deser
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 
 [dev-dependencies]
-d2r-app = { path = "../d2r-app", features = ["log-capture"] }
+d2r-app = { path = "../d2r-app", features = ["testing"] }
 d2r-http = { path = ".", features = ["contract"] }
 d2r-save = { path = "../d2r-save" }
 tokio = { version = "1.54.1", default-features = false, features = ["rt", "macros"] }

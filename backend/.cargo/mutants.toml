@@ -17,6 +17,15 @@ examine_globs = [
 # `features` key: cargo-mutants passes it to every build, and a run whose mutants are all outside
 # d2r-http (only d2r-app and d2r-infra selected) then fails on its baseline.
 # The entry point has a single expression, covered by the binary's integration test.
-exclude_globs = ["xtask/src/main.rs"]
+# The fakes of the ports (d2r-app, module `testing`) are test code: they are not mutated. The
+# capture of the logs (`testing/log_capture.rs`) is, its tests check what it records.
+exclude_globs = [
+    "xtask/src/main.rs",
+    "crates/d2r-app/src/testing/clock.rs",
+    "crates/d2r-app/src/testing/disk.rs",
+    "crates/d2r-app/src/testing/history_store.rs",
+    "crates/d2r-app/src/testing/save_store.rs",
+    "crates/d2r-app/src/testing/settings_store.rs",
+]
 # Lighter build profile, defined in Cargo.toml.
 profile = "mutants"

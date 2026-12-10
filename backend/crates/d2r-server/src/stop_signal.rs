@@ -126,7 +126,7 @@ mod tests {
     use std::task::{Context, Poll, Waker};
     use std::time::Duration;
 
-    use d2r_app::log_capture::captured;
+    use d2r_app::testing::log_capture::captured;
     use tracing::Level;
 
     use super::{

@@ -121,11 +121,11 @@ mod tests {
     use tracing::Level;
 
     use super::{Reader, format_date_time};
-    use crate::fake_clock::FakeClock;
-    use crate::fake_store::{FakeStore, saves};
-    use crate::log_capture::{Logged, captured};
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
     use crate::scan::parse_cache::{CacheStats, ParseCache};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::log_capture::{Logged, captured};
+    use crate::testing::save_store::{FakeStore, saves};
 
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
     const MODERN: &[u8] =

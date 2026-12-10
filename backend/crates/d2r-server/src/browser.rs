@@ -26,7 +26,7 @@ impl Browser for Program {
 
 #[cfg(test)]
 mod tests {
-    use d2r_app::log_capture::captured;
+    use d2r_app::testing::log_capture::captured;
     use tracing::Level;
 
     use super::{Browser, Program};

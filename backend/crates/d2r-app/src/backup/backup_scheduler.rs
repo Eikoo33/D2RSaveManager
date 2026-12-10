@@ -208,10 +208,10 @@ mod tests {
     use super::{BackupScheduler, Backups};
     use crate::backup::game_process::GameProbe;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
-    use crate::fake_clock::FakeClock;
-    use crate::fake_settings_store::FakeSettingsStore;
-    use crate::log_capture::captured;
     use crate::settings::{AppSettings, BackupUpdate, ConfiguredSettings};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::log_capture::captured;
+    use crate::testing::settings_store::FakeSettingsStore;
 
     use BackupTrigger::{Daily, Game, GameStart, GameStop, Startup};
 

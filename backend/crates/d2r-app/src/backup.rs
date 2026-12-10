@@ -423,11 +423,11 @@ mod tests {
     };
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
-    use crate::fake_clock::FakeClock;
-    use crate::fake_settings_store::FakeSettingsStore;
-    use crate::log_capture::captured;
     use crate::save_store::FileMetadata;
     use crate::settings::{AppSettings, ConfiguredSettings};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::log_capture::captured;
+    use crate::testing::settings_store::FakeSettingsStore;
 
     /// 2026-12-09 23:30 UTC: 2026-12-10 00:30 at UTC+1.
     const T0: i64 = 1_796_859_000_000;

@@ -89,8 +89,8 @@ mod tests {
     use d2r_core::save_files::FolderNameError;
 
     use super::{character_files, is_archive_folder, resolve_folder};
-    use crate::fake_store::{FakeStore, SAVES, saves};
     use crate::save_store::SaveStoreError;
+    use crate::testing::save_store::{FakeStore, SAVES, saves};
 
     fn all_saves(relatives: &[&str]) -> Vec<PathBuf> {
         relatives.iter().map(|r| saves(r)).collect()

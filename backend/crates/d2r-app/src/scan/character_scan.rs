@@ -204,10 +204,10 @@ mod tests {
     use d2r_save::item::{Item, ItemStat};
 
     use super::{Source, readable, scan_character};
-    use crate::fake_store::{FakeStore, saves};
     use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
+    use crate::testing::save_store::{FakeStore, saves};
 
     /// Defense per character level, in eighths.
     const ITEM_ARMOR_PERLEVEL: i32 = 214;

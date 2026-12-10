@@ -559,11 +559,11 @@ mod tests {
         message, ssh_command,
     };
     use crate::backup::{BackupTrigger, CommitSaves};
-    use crate::fake_clock::FakeClock;
-    use crate::fake_settings_store::FakeSettingsStore;
-    use crate::fake_store::{FakeStore, saves};
-    use crate::log_capture::captured;
     use crate::settings::{AppSettings, BackupUpdate, ConfiguredSettings};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::log_capture::captured;
+    use crate::testing::save_store::{FakeStore, saves};
+    use crate::testing::settings_store::FakeSettingsStore;
 
     use BackupTrigger::{Daily, Game, GameStart, GameStop, Manual, Startup};
 

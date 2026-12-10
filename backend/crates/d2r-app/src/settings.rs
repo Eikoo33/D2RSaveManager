@@ -614,10 +614,10 @@ mod tests {
         SettingsError, SettingsUpdate, TimeOfDay, detect_saves_dir, is_valid_git_message,
         local_path,
     };
-    use crate::fake_settings_store::FakeSettingsStore;
-    use crate::fake_store::{FakeStore, saves};
-    use crate::log_capture::captured;
     use crate::settings::settings_store::StoredSettings;
+    use crate::testing::log_capture::captured;
+    use crate::testing::save_store::{FakeStore, saves};
+    use crate::testing::settings_store::FakeSettingsStore;
 
     /// Folder found by the detection.
     fn detected() -> PathBuf {

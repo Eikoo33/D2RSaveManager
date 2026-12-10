@@ -236,10 +236,10 @@ mod tests {
     use d2r_save::stash::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
-    use crate::fake_store::{FakeStore, saves};
     use crate::models::{ItemRecord, StashInfo};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
+    use crate::testing::save_store::{FakeStore, saves};
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,

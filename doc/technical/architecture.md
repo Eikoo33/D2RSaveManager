@@ -48,7 +48,7 @@ The domain knows neither HTTP, nor the files, nor the system.
 |---|---|---|---|---|
 | `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included); writing designed (§ 2 bis of the migration plan), not implemented | — | `serde` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names) | `d2r-save` | `serde`, `serde_json`, `unicode-normalization` |
-| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`); API DTOs (`models`); typed errors and their en / fr texts; `fake_*` fakes for the tests | `d2r-core`, `d2r-save` | `regex`, `serde`, `tracing` |
+| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`); API DTOs (`models`); typed errors and their en / fr texts; `testing` module (hand-written fakes and `log_capture`, `testing` feature) for the tests | `d2r-core`, `d2r-save` | `regex`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json` and histories in JSON, git process, D2R process detection, system clock, rolling log file | `d2r-app` | `jiff`, `serde`, `serde_json`, `sysinfo` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message }` errors and framework answers in the format of the former backend; OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, wiring of the adapters to the use cases (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
@@ -91,7 +91,7 @@ backend/
                   and declares the submodules of its folder):
                     root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models (API DTOs),
                           error_messages (codes and en / fr texts of the typed errors), java_text,
-                          log_capture (test helper, `log-capture` feature), fake_* (hand-written fakes, tests only);
+                          testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, settings_store, history_store (hand-written fakes of the ports), log_capture;
                     scan.rs + scan/: scan, character_scan, stash_scan, cached_read, parse_cache (in memory),
                           snapshot (walk, fingerprint, signatures), library (SaveLibrary: shared snapshot, triggers),
                           scan_scheduler, save_files, read_queries, search_index, item_search (facets, groups,

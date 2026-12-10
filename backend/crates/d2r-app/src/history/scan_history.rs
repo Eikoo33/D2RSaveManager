@@ -267,15 +267,15 @@ mod tests {
     use super::{
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
-    use crate::fake_clock::FakeClock;
-    use crate::fake_history_store::FakeHistoryStore;
-    use crate::fake_store::{FakeStore, SAVES, saves};
-    use crate::log_capture::captured;
     use crate::save_store::SaveStoreError;
     use crate::scan::library::{SaveLibrary, ScanReport, ScanSettings, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::{Languages, SaveError};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::history_store::FakeHistoryStore;
+    use crate::testing::log_capture::captured;
+    use crate::testing::save_store::{FakeStore, SAVES, saves};
 
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");

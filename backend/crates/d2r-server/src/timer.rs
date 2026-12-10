@@ -106,7 +106,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
-    use d2r_app::log_capture::captured;
+    use d2r_app::testing::log_capture::captured;
     use tracing::Level;
 
     use super::{

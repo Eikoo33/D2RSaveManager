@@ -57,7 +57,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
     use super::{GameProbe, GameProcess};
-    use crate::fake_clock::FakeClock;
+    use crate::testing::clock::FakeClock;
 
     /// Probe whose answer is set by the test, and which counts the times it is asked.
     #[derive(Default)]

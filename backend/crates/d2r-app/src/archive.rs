@@ -384,12 +384,12 @@ mod tests {
 
     use super::{ArchiveError, ArchiveService, CharacterRef, Invalidate};
     use crate::backup::game_process::GameProbe;
-    use crate::fake_clock::FakeClock;
-    use crate::fake_disk::FakeDisk;
     use crate::models::MoveResult;
     use crate::save_store::SaveStoreError;
     use crate::scan::Languages;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::disk::FakeDisk;
 
     /// Folder of the saves.
     const SAVES: &str = "saves";
@@ -552,7 +552,7 @@ mod tests {
     #[test]
     fn no_folder_is_the_active_characters_and_the_moves_are_logged() {
         let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
-        let (results, logged) = crate::log_capture::captured(|| {
+        let (results, logged) = crate::testing::log_capture::captured(|| {
             [
                 fixture.move_characters(&[(None, "Azula")], "Mules", true, false),
                 fixture.move_characters(&[(Some("Mules"), "Azula")], "", false, false),
@@ -793,7 +793,7 @@ mod tests {
             .with_file("saves/Others/Azula.d2s", "archived")
             .with_moves_left(1);
         let fixture = Fixture::new(disk);
-        let (moved, logged) = crate::log_capture::captured(|| {
+        let (moved, logged) = crate::testing::log_capture::captured(|| {
             fixture.move_characters(&[(Some("Others"), "Azula")], "Mules", true, false)
         });
         assert_eq!(

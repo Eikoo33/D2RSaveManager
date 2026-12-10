@@ -60,8 +60,8 @@ mod tests {
 
     use d2r_app::archive::ArchiveError;
     use d2r_app::error_messages::ErrorCode;
-    use d2r_app::log_capture::captured;
     use d2r_app::save_store::SaveStoreError;
+    use d2r_app::testing::log_capture::captured;
     use d2r_core::language::Language;
     use serde_json::Value;
     use tracing::Level;

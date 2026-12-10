@@ -149,7 +149,7 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
-    use d2r_app::log_capture::captured;
+    use d2r_app::testing::log_capture::captured;
     use tracing::Level;
 
     use super::{LockedFolder, RunningBackend, connect, name_of, pipe_name, quit, until_asked};

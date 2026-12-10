@@ -275,7 +275,7 @@ mod tests {
     use std::time::Duration;
 
     use crossbeam_channel::{Sender, unbounded};
-    use d2r_app::log_capture::captured;
+    use d2r_app::testing::log_capture::captured;
     use tracing::Level;
     use tray_icon::dpi::PhysicalPosition;
     use tray_icon::menu::{Menu, MenuEvent, MenuEventReceiver, MenuId};

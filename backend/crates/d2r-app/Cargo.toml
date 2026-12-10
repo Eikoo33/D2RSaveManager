@@ -10,9 +10,10 @@ license.workspace = true
 workspace = true
 
 [features]
-# Capture of the logs (module `log_capture`), for the tests of the crates that depend on this
-# one (enabled by their dev-dependency).
-log-capture = []
+# Test support (module `testing`: fakes of the ports, capture of the logs), for the tests of
+# the crates that depend on this one (enabled by their dev-dependency only, so that the
+# delivered binary compiles none of it).
+testing = []
 
 [dependencies]
 d2r-core = { path = "../d2r-core" }

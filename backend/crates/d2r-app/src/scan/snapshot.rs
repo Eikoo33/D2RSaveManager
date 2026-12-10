@@ -374,9 +374,6 @@ mod tests {
     use tracing::Level;
 
     use super::{Snapshot, java_path_hash, quick_fingerprint, scan_saves};
-    use crate::fake_clock::FakeClock;
-    use crate::fake_store::{FakeStore, SAVES, saves};
-    use crate::log_capture::captured;
     use crate::models::FolderInfo;
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
@@ -384,6 +381,9 @@ mod tests {
     use crate::scan::search_index::search_text;
     use crate::scan::stash_scan::scan_stash;
     use crate::scan::{Languages, SaveError};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::log_capture::captured;
+    use crate::testing::save_store::{FakeStore, SAVES, saves};
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,

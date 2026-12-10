@@ -35,7 +35,7 @@ crossbeam-channel = "0.5.17"
 # Replay of the API golden files against the assembled application (`tests/golden_replay.rs`).
 d2r-replay = { path = "../d2r-replay" }
 tempfile = "3.27.0"
-d2r-app = { path = "../d2r-app", features = ["log-capture"] }
+d2r-app = { path = "../d2r-app", features = ["testing"] }
 tokio = { version = "1.54.1", default-features = false, features = ["macros", "sync"] }
 
 [build-dependencies]

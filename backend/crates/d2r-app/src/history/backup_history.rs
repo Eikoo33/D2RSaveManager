@@ -92,8 +92,8 @@ mod tests {
 
     use super::{BackupHistory, BackupHistoryData, BackupRecord};
     use crate::backup::{BackupRun, BackupTrigger};
-    use crate::fake_history_store::FakeHistoryStore;
-    use crate::log_capture::captured;
+    use crate::testing::history_store::FakeHistoryStore;
+    use crate::testing::log_capture::captured;
 
     /// A copy started at `started_at` that copied nothing.
     fn run(started_at: i64) -> BackupRun {

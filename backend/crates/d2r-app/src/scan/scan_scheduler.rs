@@ -245,13 +245,13 @@ mod tests {
 
     use super::{LibraryScans, ScanScheduler, Scans, update_settings};
     use crate::backup::game_process::GameProbe;
-    use crate::fake_clock::FakeClock;
-    use crate::fake_settings_store::FakeSettingsStore;
-    use crate::fake_store::{FakeStore, SAVES, saves};
-    use crate::log_capture::captured;
     use crate::scan::Languages;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::settings::{AppSettings, ConfiguredSettings, SettingsError, SettingsUpdate};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::log_capture::captured;
+    use crate::testing::save_store::{FakeStore, SAVES, saves};
+    use crate::testing::settings_store::FakeSettingsStore;
 
     const T0: i64 = 1_781_517_600_000;
     const MINUTE: i64 = 60_000;
