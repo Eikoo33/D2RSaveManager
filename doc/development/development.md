@@ -8,6 +8,8 @@ Build and test commands, and the procedure for testing without risk to the real 
 
 The backend is built on **native Windows** (target `x86_64-pc-windows-msvc`), from the Windows clone of the repository `C:\dev\D2RSaveManager` (the only clone). Claude Code runs in WSL and launches `cargo.exe` through interoperability, working on `/mnt/c/dev/D2RSaveManager`. The Java of `main` is kept on the `legacy` branch of GitHub.
 
+Since release 1.0, each new feature is developed on its own branch `feature/<short-name>`, created from `main`, and merged into `main` (`--no-ff`) once the user declares it finished and the runners confirm the final green (user rule, 2026-12-11).
+
 Tools installed under Windows: rustup (stable toolchain pinned in `backend/rust-toolchain.toml`, measurement nightly in `backend/rust-toolchain-coverage.toml`), Visual Studio Build Tools 2022 (C++), Git for Windows, and `cargo install --locked cargo-llvm-cov cargo-mutants cargo-deny`. For the licence notice of the delivered crates: `cargo install cargo-about --locked --features cli` (without `--features cli`, no executable is installed), then, from `backend/`, `cargo.exe about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html` (generated file, not versioned; the accepted licences of `backend/about.toml` are exactly the `allow` list of `backend/deny.toml`). Front end: Node.js 20+ (`~/.local/opt/node-v*` under WSL).
 
 ## Commands
