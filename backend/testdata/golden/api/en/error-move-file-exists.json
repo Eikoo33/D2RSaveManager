@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "FILE_EXISTS",
-      "message": "The target folder already contains Lydia.d2s: move of Lydia cancelled."
+      "message": "The target folder already contains Lydia.d2s: move of Lydia cancelled.",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

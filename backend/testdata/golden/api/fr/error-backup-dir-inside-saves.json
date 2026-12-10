@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Le dossier des copies doit être en dehors du dossier des sauvegardes"
+      "message": "Le dossier des copies doit être en dehors du dossier des sauvegardes",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

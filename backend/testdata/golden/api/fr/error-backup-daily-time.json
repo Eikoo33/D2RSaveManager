@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Heure de la copie quotidienne invalide (HH:mm) : 25:00"
+      "message": "Heure de la copie quotidienne invalide (HH:mm) : 25:00",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "FOLDER_NOT_EMPTY",
-      "message": "Folder “Archive” is not empty: only empty folders can be deleted."
+      "message": "Folder “Archive” is not empty: only empty folders can be deleted.",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

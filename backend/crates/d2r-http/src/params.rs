@@ -98,7 +98,7 @@ fn refusal(state: &ApiState, uri: &Uri, error: ParamError) -> Response {
         }
         ParamError::Invalid(parameter) => {
             let error = ApiError::of(&parameter, state.app.settings().language);
-            json(error.status, &error.body)
+            json(error.status, &error.body(state.app.now()))
         }
     }
 }

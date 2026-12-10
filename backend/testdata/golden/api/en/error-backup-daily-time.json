@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Invalid daily backup time (HH:mm): 25:00"
+      "message": "Invalid daily backup time (HH:mm): 25:00",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

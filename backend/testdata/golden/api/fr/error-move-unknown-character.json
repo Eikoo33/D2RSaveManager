@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Personnage introuvable : Nobody"
+      "message": "Personnage introuvable : Nobody",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

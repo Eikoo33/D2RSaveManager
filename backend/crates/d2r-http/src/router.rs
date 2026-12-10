@@ -520,7 +520,7 @@ async fn method_not_allowed(State(state): State<ApiState>, uri: Uri) -> Response
 /// The answer to a refused request.
 fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
     match failure {
-        Failure::App(error) => json(error.status, &error.body),
+        Failure::App(error) => json(error.status, &error.body(state.app.now())),
         Failure::Body(BodyError::Unreadable) => spring_error(state, StatusCode::BAD_REQUEST, uri),
         Failure::Body(BodyError::UnsupportedMediaType) => {
             let mut answer = spring_error(state, StatusCode::UNSUPPORTED_MEDIA_TYPE, uri);

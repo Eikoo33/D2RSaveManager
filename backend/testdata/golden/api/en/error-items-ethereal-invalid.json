@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Invalid value of ethereal: 'maybe' (true or false expected)"
+      "message": "Invalid value of ethereal: 'maybe' (true or false expected)",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

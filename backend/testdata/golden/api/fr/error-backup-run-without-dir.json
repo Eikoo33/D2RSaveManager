@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Aucun dossier de copie n'est configuré"
+      "message": "Aucun dossier de copie n'est configuré",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

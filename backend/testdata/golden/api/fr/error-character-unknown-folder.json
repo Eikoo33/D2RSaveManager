@@ -13,7 +13,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Personnage introuvable : Lydia"
+      "message": "Personnage introuvable : Lydia",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

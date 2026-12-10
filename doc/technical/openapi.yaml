@@ -16,7 +16,7 @@ info:
     - all objects are closed (`additionalProperties: false`): an extra field is an error;
     - a field that can be `null` declares it in its type; the fields of the responses are all present
       (`required`), `null` included;
-    - two error formats: `ApiError` `{ code, message }` (application errors, `message` in the language of
+    - two error formats: `ApiError` `{ code, message, timestamp }` (application errors, `message` in the language of
       the interface) and `SpringError` `{ timestamp, status, error, path }` (errors of the HTTP layer, in the format
       of the former backend: missing required parameter, malformed JSON, unknown route, method not allowed);
     - a route absent from this contract answers like `components/responses/UnknownRoute` (404), a method absent
@@ -567,15 +567,16 @@ components:
   schemas:
     # ---------------------------------------------------------------- errors
     ApiError:
-      description: Application error, always `code` then `message`
+      description: Application error, always `code`, `message`, then `timestamp`
       type: object
       additionalProperties: false
-      required: [code, message]
+      required: [code, message, timestamp]
       properties:
         code: { $ref: '#/components/schemas/ErrorCode' }
         message:
           type: string
           description: in the interface language
+        timestamp: { type: string, format: date-time, description: 'when the error was answered; RFC 3339 UTC, three fraction digits: 2026-01-01T10:15:30.120Z' }
     ErrorCode:
       type: string
       enum:

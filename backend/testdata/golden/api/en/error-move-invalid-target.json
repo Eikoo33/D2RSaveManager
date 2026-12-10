@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Invalid folder name: “a/b”"
+      "message": "Invalid folder name: “a/b”",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

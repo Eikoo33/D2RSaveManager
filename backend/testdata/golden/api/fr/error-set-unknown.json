@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Set inconnu : Nope"
+      "message": "Set inconnu : Nope",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

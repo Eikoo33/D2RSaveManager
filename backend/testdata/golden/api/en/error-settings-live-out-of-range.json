@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Continuous scan must be between 0 and 3600 seconds"
+      "message": "Continuous scan must be between 0 and 3600 seconds",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

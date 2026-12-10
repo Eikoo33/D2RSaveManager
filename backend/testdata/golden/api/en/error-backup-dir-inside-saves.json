@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "The backup folder must be outside the saves folder"
+      "message": "The backup folder must be outside the saves folder",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

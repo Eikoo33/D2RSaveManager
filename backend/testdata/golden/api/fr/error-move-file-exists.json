@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "FILE_EXISTS",
-      "message": "Le dossier cible contient déjà Lydia.d2s : déplacement de Lydia annulé."
+      "message": "Le dossier cible contient déjà Lydia.d2s : déplacement de Lydia annulé.",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

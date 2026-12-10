@@ -119,5 +119,5 @@ BackupRun       { id, startedAt (same format), durationMs, triggerType, sourceDi
                   gitCommit,                 // short hash of the commit created by this backup, or null
                   gitMessage }               // git error (output of the command), or "no remote branch"
                   // triggerType: STARTUP | GAME_START | GAME | GAME_STOP | DAILY | MANUAL ; targetDir: <dir>/YYYYMMDD
-Error           { code, message }                    // message in the interface language
+Error           { code, message, timestamp }         // message in the interface language; timestamp: when it was answered, RFC 3339 UTC with milliseconds
 ```

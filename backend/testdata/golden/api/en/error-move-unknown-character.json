@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Character not found: Nobody"
+      "message": "Character not found: Nobody",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "SAME_FOLDER",
-      "message": "Eikar est déjà dans ce dossier."
+      "message": "Eikar est déjà dans ce dossier.",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "FOLDER_NOT_EMPTY",
-      "message": "Le dossier « Archive » n'est pas vide : seuls les dossiers vides peuvent être supprimés."
+      "message": "Le dossier « Archive » n'est pas vide : seuls les dossiers vides peuvent être supprimés.",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

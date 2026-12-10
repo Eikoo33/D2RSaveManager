@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Unique item not found: 1"
+      "message": "Unique item not found: 1",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

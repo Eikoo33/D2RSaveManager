@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Valeur invalide pour id : « abc » (nombre entier attendu)"
+      "message": "Valeur invalide pour id : « abc » (nombre entier attendu)",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -16,7 +16,7 @@ use tower::ServiceExt;
 
 use super::BackupUpdateRequest;
 use crate::contract::Contract;
-use crate::fakes::{BackupCommand, FakeApp};
+use crate::fakes::{BackupCommand, FakeApp, error_at_fake_time};
 use crate::router::router;
 
 /// The update read from the JSON body `body`.
@@ -189,7 +189,10 @@ async fn a_copy_without_folder_is_refused_like_the_golden_files() {
         let response = &golden["response"];
         assert_eq!(
             (Value::from(status), &answered),
-            (response["status"].clone(), &response["body"]),
+            (
+                response["status"].clone(),
+                &error_at_fake_time(&response["body"])
+            ),
             "{name}"
         );
     }
@@ -251,7 +254,10 @@ async fn a_refused_change_of_the_copy_is_answered_like_the_golden_files_without_
         let response = &golden["response"];
         assert_eq!(
             (Value::from(status), &answered),
-            (response["status"].clone(), &response["body"]),
+            (
+                response["status"].clone(),
+                &error_at_fake_time(&response["body"])
+            ),
             "{name}"
         );
         assert_eq!(

@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Objet unique introuvable : 1"
+      "message": "Objet unique introuvable : 1",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

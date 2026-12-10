@@ -13,7 +13,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Character not found: Lydia"
+      "message": "Character not found: Lydia",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

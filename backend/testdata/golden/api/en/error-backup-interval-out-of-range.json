@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Backup interval must be between 0 and 1440 minutes"
+      "message": "Backup interval must be between 0 and 1440 minutes",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

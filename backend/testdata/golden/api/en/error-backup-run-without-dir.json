@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "No backup folder configured"
+      "message": "No backup folder configured",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

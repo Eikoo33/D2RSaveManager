@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "The backup folder must be an absolute path"
+      "message": "The backup folder must be an absolute path",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -343,7 +343,9 @@ async fn an_unknown_character_is_not_found_in_the_interface_language() {
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.text(),
-            format!(r#"{{"code":"NOT_FOUND","message":"{message}"}}"#)
+            format!(
+                r#"{{"code":"NOT_FOUND","message":"{message}","timestamp":"2026-01-01T00:00:00.000Z"}}"#
+            )
         );
     }
 }
@@ -453,7 +455,9 @@ async fn an_unknown_unique_is_not_found_in_the_interface_language() {
         assert_eq!(answer.status, 404);
         assert_eq!(
             answer.text(),
-            format!(r#"{{"code":"NOT_FOUND","message":"{message}"}}"#)
+            format!(
+                r#"{{"code":"NOT_FOUND","message":"{message}","timestamp":"2026-01-01T00:00:00.000Z"}}"#
+            )
         );
     }
 }
@@ -487,7 +491,9 @@ async fn a_unique_number_is_required_and_a_decimal_integer() {
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.text(),
-            format!(r#"{{"code":"BAD_REQUEST","message":"{message}"}}"#)
+            format!(
+                r#"{{"code":"BAD_REQUEST","message":"{message}","timestamp":"2026-01-01T00:00:00.000Z"}}"#
+            )
         );
         assert!(app.scanned_with.lock().unwrap().is_empty());
     }
@@ -515,7 +521,7 @@ async fn an_unknown_set_is_not_found_and_its_key_required() {
     assert_eq!(unknown.status, 404);
     assert_eq!(
         unknown.text(),
-        r#"{"code":"NOT_FOUND","message":"Unknown set: Nope"}"#
+        r#"{"code":"NOT_FOUND","message":"Unknown set: Nope","timestamp":"2026-01-01T00:00:00.000Z"}"#
     );
     let missing = get(&app, "/api/set").await;
     assert_eq!(missing.status, 400);
@@ -708,7 +714,9 @@ async fn a_wrongly_typed_search_parameter_is_refused_in_the_order_of_the_fields(
         assert_eq!(answer.status, 400, "{query}");
         assert_eq!(
             answer.text(),
-            format!(r#"{{"code":"BAD_REQUEST","message":"{message}"}}"#)
+            format!(
+                r#"{{"code":"BAD_REQUEST","message":"{message}","timestamp":"2026-01-01T00:00:00.000Z"}}"#
+            )
         );
     }
     assert!(app.scanned_with.lock().unwrap().is_empty());
@@ -784,7 +792,7 @@ async fn the_scans_are_served_by_page_their_errors_in_the_interface_language() {
     assert_eq!(refused.status, 400);
     assert_eq!(
         refused.text(),
-        r#"{"code":"BAD_REQUEST","message":"Valeur invalide pour size : « x » (nombre entier attendu)"}"#
+        r#"{"code":"BAD_REQUEST","message":"Valeur invalide pour size : « x » (nombre entier attendu)","timestamp":"2026-01-01T00:00:00.000Z"}"#
     );
 }
 
@@ -838,7 +846,7 @@ async fn the_copies_are_served_by_page() {
     assert_eq!(refused.status, 400);
     assert_eq!(
         refused.text(),
-        r#"{"code":"BAD_REQUEST","message":"Invalid value of page: 'x' (integer expected)"}"#
+        r#"{"code":"BAD_REQUEST","message":"Invalid value of page: 'x' (integer expected)","timestamp":"2026-01-01T00:00:00.000Z"}"#
     );
 }
 

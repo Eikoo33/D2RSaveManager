@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Invalid value of size: 'x' (integer expected)"
+      "message": "Invalid value of size: 'x' (integer expected)",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

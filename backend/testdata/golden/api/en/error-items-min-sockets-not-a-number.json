@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Invalid value of minSockets: 'abc' (integer expected)"
+      "message": "Invalid value of minSockets: 'abc' (integer expected)",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

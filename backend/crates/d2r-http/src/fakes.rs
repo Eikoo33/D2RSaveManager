@@ -15,6 +15,7 @@ use d2r_app::settings::{Backup, Settings};
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use serde_json::Value;
 
 use crate::ports::{ApiState, Application};
 
@@ -28,6 +29,20 @@ pub(crate) use backup_commands::{BackupCommand, FakeBackupCommands};
 
 /// 2026-01-01T00:00:00Z, the time of the fake clock.
 pub(crate) const NEW_YEAR: i64 = 1_767_225_600_000;
+
+/// [`NEW_YEAR`] as the API writes it.
+pub(crate) const NEW_YEAR_TEXT: &str = "2026-01-01T00:00:00.000Z";
+
+/// The body of a golden error, its `timestamp` marker replaced by the time of the fake clock.
+pub(crate) fn error_at_fake_time(body: &Value) -> Value {
+    let mut body = body.clone();
+    assert_eq!(
+        body["timestamp"], "<TIMESTAMP>",
+        "the body of a golden error"
+    );
+    body["timestamp"] = Value::from(NEW_YEAR_TEXT);
+    body
+}
 
 /// The answers of the application, and what the router asked it.
 pub(crate) struct FakeApp {

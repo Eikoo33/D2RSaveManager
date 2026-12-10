@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "L'intervalle des copies doit être compris entre 0 et 1440 minutes"
+      "message": "L'intervalle des copies doit être compris entre 0 et 1440 minutes",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

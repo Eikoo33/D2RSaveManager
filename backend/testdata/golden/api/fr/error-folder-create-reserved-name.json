@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Nom réservé par Windows : « CON »"
+      "message": "Nom réservé par Windows : « CON »",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

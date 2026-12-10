@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "No character selected"
+      "message": "No character selected",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Valeur invalide pour ethereal : « maybe » (true ou false attendu)"
+      "message": "Valeur invalide pour ethereal : « maybe » (true ou false attendu)",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

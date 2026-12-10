@@ -12,7 +12,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Valeur invalide pour page : « x » (nombre entier attendu)"
+      "message": "Valeur invalide pour page : « x » (nombre entier attendu)",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

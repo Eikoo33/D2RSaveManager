@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Missing folder name"
+      "message": "Missing folder name",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

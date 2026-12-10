@@ -1,5 +1,5 @@
-//! The refusals of the application answered like the Java `ApiExceptionHandler`: a
-//! `{ code, message }` body and the HTTP status of its code.
+//! The refusals of the application: a `{ code, message, timestamp }` body and the HTTP status of
+//! its code.
 
 use axum::http::StatusCode;
 use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
@@ -9,13 +9,15 @@ use serde::Serialize;
 
 use crate::json_time::rfc3339_millis;
 
-/// Body of an application error, written `code` then `message`.
+/// Body of an application error, written `code`, `message`, then `timestamp`.
 #[derive(Debug, PartialEq, Serialize)]
 pub(crate) struct ErrorBody {
     /// Code of the error (`NOT_FOUND`, `BAD_REQUEST`, `FILE_EXISTS`…).
     pub code: ErrorCode,
     /// Message in the interface language.
     pub message: String,
+    /// When it was answered (RFC 3339, UTC, milliseconds).
+    pub timestamp: String,
 }
 
 /// Body of an error that Spring handled itself (`DefaultErrorAttributes`), written
@@ -44,13 +46,15 @@ impl<'a> SpringErrorBody<'a> {
     }
 }
 
-/// An application error as answered: its HTTP status and its body.
+/// An application error to answer: its HTTP status, its code and its message.
 #[derive(Debug, PartialEq)]
 pub(crate) struct ApiError {
-    /// HTTP status answered by the Java.
+    /// HTTP status of its code.
     pub status: StatusCode,
-    /// Body of the answer.
-    pub body: ErrorBody,
+    /// Code of the error.
+    pub code: ErrorCode,
+    /// Message in the interface language.
+    pub message: String,
 }
 
 impl ApiError {
@@ -62,7 +66,17 @@ impl ApiError {
         }
         ApiError {
             status: status(code),
-            body: ErrorBody { code, message },
+            code,
+            message,
+        }
+    }
+
+    /// The body of the error answered at `now`.
+    pub(crate) fn body(self, now: Timestamp) -> ErrorBody {
+        ErrorBody {
+            code: self.code,
+            message: self.message,
+            timestamp: rfc3339_millis(now),
         }
     }
 }
@@ -121,9 +135,9 @@ mod tests {
 
     #[test]
     fn the_golden_application_errors_have_the_status_and_the_body_of_their_code() {
-        // every golden error of both languages written `{ code, message }`: its status is the
-        // one of its code, its body written as in the golden file (two spaces, `code` then
-        // `message`)
+        // every golden error of both languages written `{ code, message, timestamp }`: its
+        // status is the one of its code, its body written as in the golden file (two spaces,
+        // `code`, `message`, then `timestamp`, normalised by the golden files)
         let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/golden/api");
         let mut checked = 0;
         for language in ["en", "fr"] {
@@ -142,6 +156,7 @@ mod tests {
                 let answered = ErrorBody {
                     code,
                     message: body["message"].as_str().expect("a message").to_owned(),
+                    timestamp: "<TIMESTAMP>".to_owned(),
                 };
                 assert_eq!(
                     (
@@ -167,13 +182,21 @@ mod tests {
             ApiError::of(&ArchiveError::GameRunning, Language::En),
             ApiError {
                 status: status(ErrorCode::GameRunning),
-                body: ErrorBody {
-                    code: ErrorCode::GameRunning,
-                    message: "Diablo II: Resurrected is running. Quit the game before moving \
-                              characters (otherwise it may overwrite the files)."
-                        .to_owned(),
-                },
+                code: ErrorCode::GameRunning,
+                message: "Diablo II: Resurrected is running. Quit the game before moving \
+                          characters (otherwise it may overwrite the files)."
+                    .to_owned(),
             }
+        );
+    }
+
+    #[test]
+    fn the_body_of_an_error_is_its_code_its_message_then_the_time_of_the_answer() {
+        let error = ApiError::of(&ArchiveError::GameRunning, Language::En);
+        let body = error.body(Timestamp::from_millis(1_767_225_600_250));
+        assert_eq!(
+            serde_json::to_string(&body).expect("serializable"),
+            r#"{"code":"GAME_RUNNING","message":"Diablo II: Resurrected is running. Quit the game before moving characters (otherwise it may overwrite the files).","timestamp":"2026-01-01T00:00:00.250Z"}"#
         );
     }
 
@@ -190,7 +213,7 @@ mod tests {
             logged,
             [(
                 Level::ERROR,
-                format!("Input/output error: {}", answer.body.message)
+                format!("Input/output error: {}", answer.message)
             )]
         );
     }

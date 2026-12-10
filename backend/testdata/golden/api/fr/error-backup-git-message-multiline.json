@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Le message de commit doit tenir sur une ligne de 200 caractères au plus"
+      "message": "Le message de commit doit tenir sur une ligne de 200 caractères au plus",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

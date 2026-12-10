@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Folder not found: Nope"
+      "message": "Folder not found: Nope",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

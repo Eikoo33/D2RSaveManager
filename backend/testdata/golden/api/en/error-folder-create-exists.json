@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "FOLDER_EXISTS",
-      "message": "Folder “Archive” already exists."
+      "message": "Folder “Archive” already exists.",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

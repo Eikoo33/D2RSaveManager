@@ -10,7 +10,8 @@
     "contentType": "application/json",
     "body": {
       "code": "FOLDER_EXISTS",
-      "message": "Le dossier « Archive » existe déjà."
+      "message": "Le dossier « Archive » existe déjà.",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -18,7 +18,7 @@ use tower::ServiceExt;
 use super::super::router;
 use super::super::tests::contract;
 use super::{CreateFolder, MoveRequest, MovedCharacter, RenameFolder};
-use crate::fakes::{ArchiveCommand, FakeApp, empty_snapshot};
+use crate::fakes::{ArchiveCommand, FakeApp, NEW_YEAR_TEXT, empty_snapshot, error_at_fake_time};
 
 /// The answer of the router on `app` to `method uri`, without body: its status and body.
 async fn serve(app: &Arc<FakeApp>, method: &str, uri: &str) -> (u16, Value) {
@@ -72,11 +72,11 @@ async fn replay(app: &Arc<FakeApp>, exchange: &Value) -> (u16, Value) {
     send_json(app, method.unwrap(), path.unwrap(), body_text(exchange)).await
 }
 
-/// The status and body of the golden exchange `exchange`.
+/// The status and body of the golden error `exchange`, at the time of the fake clock.
 fn response_of(exchange: &Value) -> (u16, Value) {
     let response = &exchange["response"];
     let status = u16::try_from(response["status"].as_u64().unwrap()).unwrap();
-    (status, response["body"].clone())
+    (status, error_at_fake_time(&response["body"]))
 }
 
 /// A fake application whose saves have the root and the archive folder `Archive`.
@@ -138,7 +138,10 @@ async fn a_refused_deletion_answers_the_error_in_the_interface_language() {
                    être supprimés.";
     assert_eq!(
         serve(&app, "DELETE", "/api/folders/Archive").await,
-        (409, json!({"code": "FOLDER_NOT_EMPTY", "message": message}))
+        (
+            409,
+            json!({"code": "FOLDER_NOT_EMPTY", "message": message, "timestamp": NEW_YEAR_TEXT})
+        )
     );
     // no snapshot is read for a refusal
     assert!(app.scanned_with.lock().unwrap().is_empty());
@@ -156,7 +159,8 @@ async fn the_router_deletes_the_folder_named_by_the_path() {
         serve(&app, "DELETE", "/api/folders/My%20Nope").await,
         (
             404,
-            json!({"code": "NOT_FOUND", "message": "Folder not found: My Nope"})
+            json!({"code": "NOT_FOUND", "message": "Folder not found: My Nope",
+                "timestamp": NEW_YEAR_TEXT})
         )
     );
     assert_eq!(
