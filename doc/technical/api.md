@@ -22,9 +22,9 @@ Routes served under `/api` by the axum router of `d2r-http` (`router.rs` and `ro
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]` (`gold`: total gold of the stash tabs; `runes`, `gems`, `materials`: quantities, stacks of the materials tab included; `uniques`, `sets`, `runewords`: numbers of items; see `data-model.md`), `ItemRecord[]` |
 | GET | `/set?key=` | `SetInfo` |
 | GET | `/unique?id=` | `UniqueInfo` |
-| GET | `/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | `ItemPage` ; `code`: base codes separated by commas (e.g. `cm3,cs2`), inside `category`; `page` from 0 (negative: 0), `size` 100 by default, 1–1000 (0 or less: 100) |
+| GET | `/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | `ItemPage` ; `code`: base codes separated by commas (e.g. `cm3,cs2`), inside `category`; `minSockets` at 0 or below filters nothing; `page` from 0 (negative: 0), `size` 100 by default, 1–1000 (0 or less: 100) |
 
-Syntax of `q` (normalised without accents or capitals, over name, base, properties, socketed items and owner):
+Syntax of `q` (normalised without accents or capitals, over name, base, properties, socketed items and owner; terms separated by any Unicode whitespace, no-break spaces included, and trimmed of it):
 
 | Example | Meaning |
 |---|---|

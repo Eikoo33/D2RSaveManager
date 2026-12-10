@@ -464,7 +464,7 @@ paths:
         - name: minSockets
           in: query
           required: false
-          description: minimum number of sockets
+          description: minimum number of sockets (0 or a negative value filters nothing)
           schema: { type: integer, format: int32 }
         - name: sort
           in: query

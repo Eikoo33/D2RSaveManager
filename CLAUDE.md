@@ -12,7 +12,8 @@ D2R Save Manager is a local save manager for Diablo II: Resurrected, for Windows
 - **Languages**:
   - **code is written in English**: identifiers, file and test names, comments and rustdoc (user decision, 2026-12-08). The Rust in `backend/` is entirely in English, and any new code project follows this rule. Outside `frontend/`, every comment that is **added or modified** (`.github/` workflows, scripts, installers, configuration files) is written in English, even in a file still in French. The front end (`frontend/`) stays in French for consistency, for now;
   - **the documentation is in English** (user decision, 2026-12-09): `README.md`, `CLAUDE.md`, `llm.md`, `doc/` (folder and file names included, `openapi.yaml` included) and `backend/testdata/golden/README.md`. French text quoted as data stays as is (fr UI strings, French messages produced by the application, the default git message, game texts);
-  - remain in **French**: the user interface (i18n en / fr), commit messages and data folders (`donnees/`). Messages printed by `xtask` are in English (`GATES OK`). **Answer the user in French.**
+  - **commit messages are in English** (user decision, 2026-12-10; earlier commits stay in French);
+  - remain in **French**: the user interface (i18n en / fr) and data folders (`donnees/`). Messages printed by `xtask` are in English (`GATES OK`). **Answer the user in French.**
 
 ## Commands
 
@@ -69,7 +70,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
   - `CLAUDE.md` when a convention, a pitfall or a command changes.
 
   If nothing needs updating, check it anyway. In the report, list the documents modified.
-- **Commit messages** (in French): type header followed by ":" (`feat:`, `fix:`, `update:`, `add:`, `docs:`, `ci:`, `test:`, `refactor:`, `release:`) then the description; in the body, one bullet per element of the commit (interface, fixes, CI / installers, tests, documents modified).
+- **Commit messages** (in English, since 2026-12-10): type header followed by ":" (`feat:`, `fix:`, `update:`, `add:`, `docs:`, `ci:`, `test:`, `refactor:`, `release:`) then the description; in the body, one bullet per element of the commit (interface, fixes, CI / installers, tests, documents modified).
 - **CI and releases only on `main`** (user rule, 2026-12-10): no CI workflow runs on a branch other than `main` (`ci.yml` triggers on pushes to `main` and PRs targeting `main` only; never add another branch to its triggers), and a release is always made from `main`: the tagged commit must be on `main` (checked by `release.yml`). Work branches (`migration-langage`, worktree branches) are checked locally by the runners.
 - **Release** (request "release X.Y"), always from `main`, in this order:
   1. check and update `README.md`, `doc/`, `llm.md` and `CLAUDE.md`:
