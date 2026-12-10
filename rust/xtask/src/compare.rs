@@ -2,9 +2,11 @@
 //! copies of the saves, compared on the read routes (step 7.1 of the migration plan) and, with
 //! `--writes`, on the writes too (step 7.2). The requests are those of the API golden files, in
 //! the order of their index: their `GET` requests or, with the writes, all of them, then real
-//! writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. The
-//! responses are normalised like the replay of the golden files before being compared, and so
-//! are the time of the next scan and the backup folder, which depend on each server.
+//! writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. With
+//! `--exhaustive`, an exhaustive pass follows (`compare/exhaustive.rs`): every datum the Java
+//! serves, in the four combinations of languages. The responses are normalised like the replay
+//! of the golden files before being compared, and so are the time of the next scan and the
+//! backup folder, which depend on each server.
 
 use std::path::Path;
 
@@ -12,9 +14,11 @@ use d2r_replay::{GoldenRequest, golden_request, normalise, request_body, uri};
 use serde_json::Value;
 
 use crate::compare::difference::first_difference;
+pub use crate::compare::exhaustive::Exhaustive;
 use crate::compare::http::{Response, get, send};
 
 mod difference;
+mod exhaustive;
 mod http;
 mod writes;
 
@@ -80,10 +84,25 @@ pub struct Comparison {
     pub gaps: Vec<String>,
     /// The writes skipped, and why.
     pub skipped: Vec<String>,
+    /// The requests of the exhaustive pass, counted per language and route, in the order met.
+    pub summary: Vec<Tally>,
+}
+
+/// Requests of a route compared in a combination of languages.
+#[derive(Debug, PartialEq)]
+pub struct Tally {
+    /// `language/itemLanguage`.
+    pub label: String,
+    /// Path of the route.
+    pub family: String,
+    pub compared: usize,
+    /// Those whose responses differ or that a server does not answer.
+    pub different: usize,
 }
 
 /// Sends the requests of the golden files `requests` of `golden_dir` to `java` and to `rust`,
-/// as `mode` says, and returns what it found. The writes are refused, and nothing is sent, if a
+/// as `mode` says, then the `exhaustive` pass if asked, and returns what it found. The writes
+/// and the exhaustive pass, which changes the languages, are refused, and nothing is sent, if a
 /// server works on the saves of the game or if both work on the same saves folder.
 pub fn compare(
     golden_dir: &Path,
@@ -91,11 +110,13 @@ pub fn compare(
     java: &Server,
     rust: &Server,
     mode: Mode,
+    exhaustive: Option<&Exhaustive>,
 ) -> Comparison {
     let mut found = Comparison {
         count: 0,
         gaps: Vec::new(),
         skipped: Vec::new(),
+        summary: Vec::new(),
     };
     let requests = read_requests(golden_dir, requests, &mut found.gaps);
     let sides = (Side::read("java", java), Side::read("rust", rust));
@@ -113,20 +134,25 @@ pub fn compare(
             .collect()
     };
     let reads = steps(&mut requests.iter().filter(|request| request.method == "GET"));
+    if matches!(mode, Mode::Writes) || exhaustive.is_some() {
+        let refused = refused_writes(&java.saves_dir, &rust.saves_dir);
+        if !refused.is_empty() {
+            found.gaps.extend(refused);
+            return found;
+        }
+    }
     match mode {
         Mode::Reads => found.run(&reads, "", &java, &rust),
         Mode::Writes => {
-            let refused = refused_writes(&java.saves_dir, &rust.saves_dir);
-            if !refused.is_empty() {
-                found.gaps.extend(refused);
-                return found;
-            }
             found.run(&steps(&mut requests.iter()), "", &java, &rust);
             let (real, skipped) = writes::real_writes(&java, &rust);
             found.skipped = skipped;
             found.run(&real, "", &java, &rust);
             found.run(&reads, AFTER_THE_WRITES, &java, &rust);
         }
+    }
+    if let Some(options) = exhaustive {
+        exhaustive::run(&mut found, &java, &rust, options);
     }
     found
 }
@@ -136,11 +162,44 @@ impl Comparison {
     /// `label`.
     fn run(&mut self, steps: &[Step], label: &str, java: &Side, rust: &Side) {
         for step in steps {
-            let gap = step.exchange(java, rust);
-            let request = format!("{label}{} {}", step.method, step.target);
-            self.gaps.extend(gap.map(|gap| format!("{request}: {gap}")));
+            self.record(step, label, java, rust);
         }
-        self.count += steps.len();
+    }
+
+    /// Sends `step` to `java` and to `rust`, records its gap, labelled `label`, and returns the
+    /// JSON body of the Java's response (`null` if it does not answer one) and whether there is a
+    /// gap.
+    fn record(&mut self, step: &Step, label: &str, java: &Side, rust: &Side) -> (Value, bool) {
+        let (gap, java_body) = step.exchange(java, rust);
+        let request = format!("{label}{} {}", step.method, step.target);
+        let different = gap.is_some();
+        self.gaps.extend(gap.map(|gap| format!("{request}: {gap}")));
+        self.count += 1;
+        (java_body, different)
+    }
+
+    /// Counts a request of the route `family` compared in the languages `label`, `different`
+    /// or not.
+    fn tally(&mut self, label: &str, family: &str, different: bool) {
+        let index = match self
+            .summary
+            .iter()
+            .position(|tally| tally.label == label && tally.family == family)
+        {
+            Some(index) => index,
+            None => {
+                self.summary.push(Tally {
+                    label: label.to_owned(),
+                    family: family.to_owned(),
+                    compared: 0,
+                    different: 0,
+                });
+                self.summary.len() - 1
+            }
+        };
+        let tally = &mut self.summary[index];
+        tally.compared += 1;
+        tally.different += usize::from(different);
     }
 }
 
@@ -178,10 +237,7 @@ impl<'a> Side<'a> {
 
     /// The JSON body of `GET target` on this server, `null` if it does not answer one.
     fn get_json(&self, target: &str) -> Value {
-        get(&self.server.authority, target)
-            .ok()
-            .and_then(|response| serde_json::from_slice(&response.body).ok())
-            .unwrap_or(Value::Null)
+        get(&self.server.authority, target).map_or(Value::Null, |response| json(&response))
     }
 }
 
@@ -208,8 +264,9 @@ impl Step {
     }
 
     /// Sends the step to the Java and to the Rust and returns the first gap between their
-    /// responses, or why a server does not answer, or `None`.
-    fn exchange(&self, java: &Side, rust: &Side) -> Option<String> {
+    /// responses, or why a server does not answer, or `None`; and the JSON body of the Java's
+    /// response (`null` if it does not answer one).
+    fn exchange(&self, java: &Side, rust: &Side) -> (Option<String>, Value) {
         let send_to = |side: &Side, body: &Option<String>| {
             send(
                 &side.server.authority,
@@ -221,12 +278,21 @@ impl Step {
         };
         let responses = (send_to(java, &self.bodies.0), send_to(rust, &self.bodies.1));
         match responses {
-            (Ok(java_response), Ok(rust_response)) => {
-                gap((&java_response, java), (&rust_response, rust))
+            (Ok(java_response), Ok(rust_response)) => (
+                gap((&java_response, java), (&rust_response, rust)),
+                json(&java_response),
+            ),
+            (java_response, rust_response) => {
+                let java_body = java_response.as_ref().map_or(Value::Null, json);
+                (java_response.err().or(rust_response.err()), java_body)
             }
-            (java_response, rust_response) => java_response.err().or(rust_response.err()),
         }
     }
+}
+
+/// The JSON body of `response`, `null` if it is not JSON.
+fn json(response: &Response) -> Value {
+    serde_json::from_slice(&response.body).unwrap_or(Value::Null)
 }
 
 /// Route of the settings, which give the saves folder of a server.
@@ -289,7 +355,7 @@ fn read_requests(
 /// The settings of `server` and the path of its saves folder, as they give it.
 fn settings(server: &Server) -> Result<(Value, String), String> {
     let response = get(&server.authority, SETTINGS)?;
-    let settings: Value = serde_json::from_slice(&response.body).unwrap_or(Value::Null);
+    let settings = json(&response);
     let saves_dir = settings["savesDir"]
         .as_str()
         .map(str::to_owned)
@@ -377,7 +443,9 @@ mod tests {
     use tempfile::TempDir;
 
     use super::*;
-    use crate::compare::fake_server::{FakeServer, echo, json_response, of, sent, server};
+    use crate::compare::fake_server::{
+        FakeServer, echo, json_response, multilingual, of, sent, server,
+    };
 
     /// [`compare`]: number of requests compared and gaps.
     fn compared(
@@ -387,7 +455,7 @@ mod tests {
         rust: &Server,
         mode: Mode,
     ) -> (usize, Vec<String>) {
-        let found = compare(golden_dir, requests, java, rust, mode);
+        let found = compare(golden_dir, requests, java, rust, mode, None);
         (found.count, found.gaps)
     }
 
@@ -986,7 +1054,7 @@ mod tests {
         assert_eq!(code, 0);
         assert!(
             text.contains(
-                "      --writes      Also send the writes of the golden files, then the reads \
+                "      --writes            Also send the writes of the golden files, then the reads \
                  again. They change the saves, the settings and the backups of the servers: \
                  start both on disposable COPIES of the saves only\n"
             ),
@@ -1042,5 +1110,115 @@ mod tests {
             ),
             "{text}"
         );
+    }
+
+    /// Answers its target, whatever the languages.
+    fn targets_echo(_: &str, target: &str) -> Vec<u8> {
+        echo(target)
+    }
+
+    #[test]
+    fn the_command_compares_every_datum_in_the_four_combinations_of_languages_when_asked() {
+        let java = multilingual(r"C:\java", ("en", "en"), targets_echo);
+        let rust = multilingual(r"C:\rust", ("en", "en"), targets_echo);
+        let mut expected = String::new();
+        for languages in ["en/en", "fr/fr", "en/fr", "fr/en"] {
+            for (family, compared) in [
+                ("/api/folders", 1),
+                ("/api/characters", 1),
+                ("/api/stashes", 1),
+                ("/api/items", 3),
+            ] {
+                expected += &format!(
+                    "{languages} {family}: {compared} compared, {compared} identical, 0 different\n"
+                );
+            }
+        }
+        expected += "SAME RESPONSES (120 requests)\n";
+        assert_eq!(
+            xtask(&[
+                "compare",
+                "--java",
+                &url(&java),
+                "--rust",
+                &url(&rust),
+                "--exhaustive"
+            ]),
+            (0, expected)
+        );
+    }
+
+    #[test]
+    fn the_command_sends_the_writes_before_the_exhaustive_pass_and_shows_200_gaps_at_most() {
+        fn rust(_: &str, target: &str) -> Vec<u8> {
+            json_response(200, &json!({ "target": format!("rust {target}") }))
+        }
+        let java = multilingual(r"C:\java", ("en", "en"), targets_echo);
+        let rust = multilingual(r"C:\rust", ("en", "en"), rust);
+        let (code, text) = xtask(&[
+            "compare",
+            "--java",
+            &url(&java),
+            "--rust",
+            &url(&rust),
+            "--writes",
+            "--exhaustive",
+            "--max-searches",
+            "7",
+        ]);
+        assert_eq!(code, 1);
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 3 + 16 + 200 + 2, "{text}");
+        assert_eq!(
+            lines[3],
+            "en/en /api/folders: 1 compared, 0 identical, 1 different"
+        );
+        assert!(
+            lines[19].starts_with("GET /api/backup: body at /target: "),
+            "{text}"
+        );
+        assert!(lines[113].starts_with("POST /api/folders: "), "{text}");
+        assert!(
+            lines[218].starts_with("fr/fr: GET /api/stashes: "),
+            "{text}"
+        );
+        assert_eq!(lines[219..], ["15 more gaps not shown", "215 gap(s)"]);
+    }
+
+    #[test]
+    fn the_cap_of_the_searches_needs_the_exhaustive_pass() {
+        let (code, text) = xtask(&[
+            "compare",
+            "--java",
+            "http://127.0.0.1:18191",
+            "--rust",
+            "http://127.0.0.1:18192",
+            "--max-searches",
+            "7",
+        ]);
+        assert_eq!(code, 2);
+        assert!(
+            text.starts_with(
+                "error: the following required arguments were not provided:\n  --exhaustive"
+            ),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn the_help_of_the_command_describes_the_exhaustive_pass() {
+        let (code, text) = xtask(&["compare", "--help"]);
+        assert_eq!(code, 0);
+        for option in [
+            "      --exhaustive        Also compare every character, stash, page of items, \
+             unique and set, and a search per item name, found in the responses of the Java, \
+             in the four combinations of languages (en/en, fr/fr, en/fr, fr/en). It changes \
+             the languages of the servers, given back at the end: start both on disposable \
+             COPIES of the saves only\n",
+            "      --max-searches <N>  Searches per item name in each combination of \
+             languages, at most, spread over the sorted names [default: 500]\n",
+        ] {
+            assert!(text.contains(option), "{text}");
+        }
     }
 }

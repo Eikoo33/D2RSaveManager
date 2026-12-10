@@ -5,7 +5,7 @@ use std::path::Path;
 
 use clap::{Parser, Subcommand};
 
-use crate::compare::{self, Mode, Server};
+use crate::compare::{self, Exhaustive, Mode, Server};
 use crate::measure;
 use crate::shards::{self, Shard};
 use crate::verify::{Runner, Scope, verify};
@@ -59,12 +59,25 @@ enum Command {
         /// of the saves only
         #[arg(long)]
         writes: bool,
+        /// Also compare every character, stash, page of items, unique and set, and a search per
+        /// item name, found in the responses of the Java, in the four combinations of languages
+        /// (en/en, fr/fr, en/fr, fr/en). It changes the languages of the servers, given back at
+        /// the end: start both on disposable COPIES of the saves only
+        #[arg(long)]
+        exhaustive: bool,
+        /// Searches per item name in each combination of languages, at most, spread over the
+        /// sorted names
+        #[arg(long, value_name = "N", default_value_t = 500, requires = "exhaustive")]
+        max_searches: usize,
     },
 }
 
 fn parse_shard(text: &str) -> Result<Shard, String> {
     Shard::parse(text).ok_or_else(|| "expected k/n with k < n".to_string())
 }
+
+/// Gaps of `compare` printed, at most: the others are only counted.
+const SHOWN_GAPS: usize = 200;
 
 /// Printed when the gates of `verify` or `mutants-check` pass.
 const GATES_OK: &str = "GATES OK";
@@ -82,6 +95,7 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
             return if error.exit_code() == 0 { 0 } else { 2 };
         }
     };
+    let mut shown = usize::MAX;
     let (gaps, success) = match cli.command {
         Command::Verify { without_mutants } => {
             let scope = if without_mutants {
@@ -103,22 +117,51 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
             (gaps, GATES_OK.to_string())
         }
         Command::Measure(arguments) => return measure::run(&arguments, output),
-        Command::Compare { java, rust, writes } => {
+        Command::Compare {
+            java,
+            rust,
+            writes,
+            exhaustive,
+            max_searches,
+        } => {
             let golden_dir = root.join("testdata/golden/api/en");
             let mode = if writes { Mode::Writes } else { Mode::Reads };
-            let found =
-                compare::compare(&golden_dir, &d2r_replay::API_REQUESTS, &java, &rust, mode);
+            let exhaustive = exhaustive.then_some(Exhaustive { max_searches });
+            let found = compare::compare(
+                &golden_dir,
+                &d2r_replay::API_REQUESTS,
+                &java,
+                &rust,
+                mode,
+                exhaustive.as_ref(),
+            );
             for skipped in &found.skipped {
                 let _ = writeln!(output, "{skipped}");
             }
+            for tally in &found.summary {
+                let _ = writeln!(
+                    output,
+                    "{} {}: {} compared, {} identical, {} different",
+                    tally.label,
+                    tally.family,
+                    tally.compared,
+                    tally.compared - tally.different,
+                    tally.different
+                );
+            }
+            shown = SHOWN_GAPS;
             (
                 found.gaps,
                 format!("SAME RESPONSES ({} requests)", found.count),
             )
         }
     };
-    for gap in &gaps {
+    for gap in gaps.iter().take(shown) {
         let _ = writeln!(output, "{gap}");
+    }
+    let hidden = gaps.len().saturating_sub(shown);
+    if hidden > 0 {
+        let _ = writeln!(output, "{hidden} more gaps not shown");
     }
     if gaps.is_empty() {
         let _ = writeln!(output, "{success}");

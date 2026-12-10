@@ -153,7 +153,7 @@ mod tests {
     /// The real writes sent to `java` and to `rust`, without golden file: what they found.
     fn real_writes(java: &FakeServer, rust: &FakeServer) -> (usize, Vec<String>, Vec<String>) {
         let empty = TempDir::new().unwrap();
-        let found = compare(empty.path(), &[], &of(java), &of(rust), Mode::Writes);
+        let found = compare(empty.path(), &[], &of(java), &of(rust), Mode::Writes, None);
         (found.count, found.gaps, found.skipped)
     }
 
