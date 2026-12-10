@@ -24,7 +24,7 @@ Out of scope (version 0.17): modifying the content of a save (items, statistics,
 | Internal schedulers | trigger the automatic scan, the live scan and the copies |
 | Git (optional) | versions and pushes the saves folder after a copy |
 
-Delivery: a native Windows executable launched at session logon, installed by a Windows installer (in progress, see [windows-installer.md](../installation/windows-installer.md)), or built from the sources. Windows only: the Linux delivery was removed on 2026-12-08. The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
+Delivery: a native Windows executable launched at session logon, installed by a Windows installer (delivered, first release after the merge into `main`, see [windows-installer.md](../installation/windows-installer.md)), or built from the sources. Windows only: the Linux delivery was removed on 2026-12-08. The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
 
 ## 3. Glossary
 

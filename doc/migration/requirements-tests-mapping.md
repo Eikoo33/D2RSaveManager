@@ -184,7 +184,7 @@ None.
 | RG-COP-04 | "two copies never overlap": the running state is tested, not two copies started together | test: two copies started together, the second waits |
 | ENF-01 | no test compares the bytes of the saves before and after a scan, an archiving or a copy | test: fingerprint of each save file identical after scan, move and copy |
 | ENF-03 | the 2 to 4 s delay is not measured (the intervals are; `cargo xtask measure` measured the scans at step 7) | manual check during a game |
-| ENF-05 | reinstallation keeping the settings and uninstallation keeping the data belong to the installer, in progress | manual check once the installer is merged; a test can verify that the `settings.json` keys are kept |
+| ENF-05 | reinstallation keeping the settings and uninstallation keeping the data belong to the installer (delivered in step 8) | manual check at the first release; a test can verify that the `settings.json` keys are kept |
 | ENF-06 | the contrast of `.error-text` (5.7:1) is verified by no test | optional front test on the colours of `style.css`, or manual check |
 | ENF-08 | the gate only reads the 8 reference saves; the 89 real characters were read without error by `cargo xtask compare` and `measure_scan` on a copy of the real saves (step 7), outside the gates | rerun `measure_scan` on a copy after a change of the reading |
 
