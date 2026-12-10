@@ -1,5 +1,6 @@
-# Continuous integration: checks the Rust backend and the front end on every push to main or
-# migration-langage and on every pull request. The gates are those of doc/development/testing.md:
+# Continuous integration: checks the Rust backend and the front end on every push to main and on every pull
+# request that targets main; no other branch runs it (user rule, 2026-12-10). The gates are those of
+# doc/development/testing.md:
 # - front end (Ubuntu): `npm run test:coverage` (Vitest + coverage-ledger.txt ledger), then `npm run build`
 #   (vue-tsc + Vite);
 # - Rust backend (Windows): `cargo xtask verify --without-mutants` (format, clippy, tests, line and branch
@@ -12,8 +13,9 @@ name: CI
 
 on:
   push:
-    branches: [main, migration-langage]
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_call:
     inputs:
       mutations:

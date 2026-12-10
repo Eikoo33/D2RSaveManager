@@ -1,7 +1,8 @@
 # Release: on the push of a version tag (0.18, 0.19…), checks that the tag matches the version of the Rust
 # workspace, runs the full CI again (mutations included), builds the Windows setup of the Rust backend, then
-# publishes a GitHub release with this setup.
-#   git tag 0.18 && git push git@github.com:Eikoo33/D2RSaveManager.git <branch> 0.18
+# publishes a GitHub release with this setup. A release is always made from main: the tagged commit must be in
+# the history of main, otherwise the workflow stops (user rule, 2026-12-10).
+#   git tag 0.18 && git push git@github.com:Eikoo33/D2RSaveManager.git main 0.18
 # Tag X.Y matches version X.Y.0 of [workspace.package] in backend/Cargo.toml, and the setup name carries that version.
 name: Release
 
@@ -53,6 +54,16 @@ jobs:
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Check that the tagged commit belongs to main
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$AUTH" fetch -q origin refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Tag $TAG is not on main: a release is always made from main"
+            exit 1
+          fi
 
   ci:
     name: CI
