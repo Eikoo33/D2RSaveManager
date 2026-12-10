@@ -22,7 +22,7 @@ use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
-use d2r_app::settings::Settings;
+use d2r_app::settings::{Settings, default_git_message};
 use d2r_app::time::timestamp::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -298,6 +298,7 @@ fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
         daily_time: backup.daily_time,
         git: backup.git,
         git_message: backup.git_message,
+        default_git_message: default_git_message(settings.language),
         git_ssh_key: backup.git_ssh_key,
         running: state.app.is_backup_running(),
         game_running: state.app.is_game_running(),

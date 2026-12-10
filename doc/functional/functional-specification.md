@@ -158,7 +158,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-COP-04** The copies folder is absolute and never inside the saves folder. This is refused at save time, then checked at each copy. Two copies never overlap.
 - **EF-GIT-01** Git option, active only with automatic copy: after each copy, even a failed one, if the saves folder is in a git repository, its changes (and only its own) are committed. They are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
 - **EF-GIT-02** The tab shows the detected repository (root, branch, remote branch or "commit only"), "not in a git repository" or "git not found". The git checkbox can only be ticked if a repository is found.
-- **EF-GIT-03** Configurable commit message (`{date}`, `{time}`, `{trigger}`, a line of at most 200 characters, live preview, "Default message" button). The default message is in the interface language; changing the language replaces it with the default of the new language, a custom message is kept. A private SSH key can be given for the push.
+- **EF-GIT-03** Configurable commit message (`{date}`, `{time}`, `{trigger}`, a line of at most 200 characters, live preview, "Default message" button). The default message is in the interface language (served by the backend as `defaultGitMessage`); changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language, a custom message is kept. A private SSH key can be given for the push.
 - **RG-GIT-01** Result of a git copy: nothing to commit, commit, pushed, push failed, or error (a missing SSH key is one). An error after "Back up now" is also shown as a notification.
 
 ### 4.10 Settings and status

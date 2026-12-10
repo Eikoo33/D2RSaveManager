@@ -857,7 +857,8 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
         answer.body,
         json!({
             "enabled": true, "dir": "D:/copies", "onStartup": true, "gameIntervalMinutes": 30,
-            "dailyTime": "22:00", "git": false, "gitMessage": "{date}", "gitSshKey": "",
+            "dailyTime": "22:00", "git": false, "gitMessage": "{date}",
+            "defaultGitMessage": "D2R backup of {date} at {time} ({trigger})", "gitSshKey": "",
             "running": true, "gameRunning": true, "nextDailyAt": 1_767_301_200_000_i64,
             "nextGameAt": 1_767_227_400_000_i64, "lastRun": last,
             "gitRepo": {"gitFound": true, "repo": "C:/saves", "branch": null, "upstream": null,
@@ -867,8 +868,20 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     // golden `api/en/backup.json`: the fields in their order
     let keys: Vec<&String> = answer.body.as_object().unwrap().keys().collect();
     assert_eq!(keys[..3], ["enabled", "dir", "onStartup"]);
+    assert_eq!(keys[5..8], ["git", "gitMessage", "defaultGitMessage"]);
     // the repository of the absolute, normalized save folder
     assert_eq!(*app.git_asked.lock().unwrap(), [PathBuf::from(r"C:\saves")]);
+}
+
+#[tokio::test]
+async fn the_default_commit_message_is_that_of_the_language_of_the_interface() {
+    let mut app = FakeApp::new();
+    app.settings.language = Language::Fr;
+    let body = get(&Arc::new(app), "/api/backup").await.body;
+    assert_eq!(
+        body["defaultGitMessage"],
+        "Sauvegarde D2R du {date} à {time} ({trigger})"
+    );
 }
 
 #[tokio::test]

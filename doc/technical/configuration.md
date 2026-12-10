@@ -28,7 +28,7 @@ An invalid value (a port or an interval that is not an integer, a boolean other 
 | `d2r.backup.game-interval-minutes` | `D2R_BACKUP_GAME_INTERVAL` | `30` (minutes, during the game; 0 = no game-related backup) |
 | `d2r.backup.daily-time` | `D2R_BACKUP_DAILY_TIME` | `22:00` (local time of the machine; empty = none) |
 | `d2r.backup.git` | `D2R_BACKUP_GIT` | `false` (commit and push of the saves folder after each backup, if it is in a git repository; only if automatic backup is enabled) |
-| `d2r.backup.git-message` | `D2R_BACKUP_GIT_MESSAGE` | empty = the default message of the interface language, `D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French (template of the commit message) |
+| `d2r.backup.git-message` | `D2R_BACKUP_GIT_MESSAGE` | empty = the default message of the interface language, `D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French (template of the commit message); a value equal to the default of another language is read as the default of the interface language |
 | `d2r.git` | `D2R_GIT` | empty = `git` from the `PATH` (git executable for the commit / push) |
 | `d2r.settings-file` | `D2R_SETTINGS_FILE` | `%USERPROFILE%\.d2r-save-manager\settings.json`; its folder is the **data folder** (see [storage.md](storage.md)) |
 | `d2r.log.max-size-mb` | `D2R_LOG_MAX_SIZE_MB` | `10` (size of the log file before it rolls, in MiB, at least 1) |

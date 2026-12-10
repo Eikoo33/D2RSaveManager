@@ -99,6 +99,7 @@ ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, langua
 BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
                   git,                       // commit / push after each backup (only if enabled)
                   gitMessage,                // commit message template: {date}, {time}, {trigger}
+                  defaultGitMessage,         // default template in the interface language (git.defaultMessage of the translation files)
                   gitSshKey,                 // SSH private key for the push (path as entered), "" = the machine's ssh
                   running, gameRunning,
                   nextDailyAt, nextGameAt,   // ms, 0 = none

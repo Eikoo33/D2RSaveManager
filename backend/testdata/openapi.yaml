@@ -748,8 +748,8 @@ components:
     BackupOverview:
       type: object
       additionalProperties: false
-      required: [enabled, dir, onStartup, gameIntervalMinutes, dailyTime, git, gitMessage, gitSshKey, running,
-                 gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo]
+      required: [enabled, dir, onStartup, gameIntervalMinutes, dailyTime, git, gitMessage, defaultGitMessage,
+                 gitSshKey, running, gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo]
       properties:
         enabled: { type: boolean }
         dir: { type: string, description: 'backup folder, "" = none' }
@@ -758,6 +758,9 @@ components:
         dailyTime: { $ref: '#/components/schemas/DailyTime' }
         git: { type: boolean, description: 'commit / push after each backup (only if enabled)' }
         gitMessage: { type: string, description: 'commit message template: {date}, {time}, {trigger}' }
+        defaultGitMessage:
+          type: string
+          description: 'default commit message template in the interface language, used when gitMessage is sent empty'
         gitSshKey: { type: string, description: 'SSH private key for the push, "" = the machine''s ssh' }
         running: { type: boolean }
         gameRunning: { type: boolean }

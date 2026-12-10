@@ -214,7 +214,14 @@ impl<S: SettingsStore> AppSettings<S> {
                 None
             }
         };
-        if settings.backup.git_message.is_empty() {
+        // no message, or the default one of a language: the default one of the language (in
+        // memory; the file follows at its next write)
+        let message = &settings.backup.git_message;
+        if message.is_empty()
+            || Language::ALL
+                .map(default_git_message)
+                .contains(&message.as_str())
+        {
             settings.backup.git_message = default_git_message(settings.language).to_owned();
         }
         settings.saves_dir = configured_dir
@@ -855,6 +862,30 @@ mod tests {
         });
         let settings = settings(&configured(""), &store);
         assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
+    }
+
+    #[test]
+    fn a_saved_default_message_of_another_language_becomes_that_of_the_language() {
+        let saved = |language: &str, message: &str| {
+            let store = FakeSettingsStore::holding(StoredSettings {
+                language: Some(language.to_owned()),
+                backup_git_message: Some(message.to_owned()),
+                ..StoredSettings::default()
+            });
+            let settings = AppSettings::new(&configured(""), store.clone(), detected);
+            (settings.current().backup.git_message, store.saved())
+        };
+        // in memory only: the file is written by the next change
+        assert_eq!(
+            saved("en", FRENCH_MESSAGE),
+            (ENGLISH_MESSAGE.to_owned(), vec![])
+        );
+        assert_eq!(
+            saved("fr", ENGLISH_MESSAGE),
+            (FRENCH_MESSAGE.to_owned(), vec![])
+        );
+        assert_eq!(saved("fr", FRENCH_MESSAGE).0, FRENCH_MESSAGE);
+        assert_eq!(saved("en", "Copie {date}").0, "Copie {date}");
     }
 
     #[test]
