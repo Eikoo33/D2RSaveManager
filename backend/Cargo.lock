@@ -338,7 +338,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "d2r-app"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "d2r-core",
  "d2r-save",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "d2r-core"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "d2r-save",
  "serde",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "d2r-http"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "axum",
  "d2r-app",
@@ -379,7 +379,7 @@ dependencies = [
 
 [[package]]
 name = "d2r-infra"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "d2r-app",
  "d2r-core",
@@ -392,7 +392,7 @@ dependencies = [
 
 [[package]]
 name = "d2r-replay"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "axum",
  "d2r-http",
@@ -406,7 +406,7 @@ dependencies = [
 
 [[package]]
 name = "d2r-save"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "d2r-server"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "axum",
  "crossbeam-channel",
@@ -2543,7 +2543,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "0.17.0"
+version = "1.0.0"
 dependencies = [
  "clap",
  "d2r-replay",

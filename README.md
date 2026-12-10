@@ -1,4 +1,4 @@
-# D2R Save Manager — v0.17
+# D2R Save Manager — v1.0
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -213,7 +213,7 @@ GitHub CI runs them on every push. Details: [development.md](doc/development/dev
 
 Never run the development application on your real saves: use a copy of them (see [development.md](doc/development/development.md)).
 
-## Migration to Rust (in progress)
+## Migration to Rust
 
 The backend has been rewritten in **Rust** (merged into `main` on 2026-12-10). The Vue front end is kept; the API kept its contract during the rewrite and only changes, since step 9, by decisions listed below. Main points:
 - **a native binary**, without a runtime, Windows only;
@@ -222,7 +222,7 @@ The backend has been rewritten in **Rust** (merged into `main` on 2026-12-10). T
 - **no more database**: the application works on an in-memory snapshot; only the scan and backup histories are kept, in `history/scans.json` and `history/backups.json`;
 - **faster and lighter**: start-up in about 0.2 s, scans about 3 times faster, about 30 MiB of memory.
 
-**Status:** steps 0 to 7 done (reference frozen, gates, reading, description, search, writes, HTTP API, parallel running); step 8 in progress: logs in a file rolled by size, single instance, clean stop, notification-area icon and two executables delivered (`d2r-server.exe` in a console, `d2r-save-manager.exe` without a console for the launch at logon); Windows installer of the Rust binary delivered; its first release is made on request. Step 9 (refactoring, giving the Rust code its own shape) is done; what it changes for you: every message of the backend in the interface language (the save reading errors were always in French), invalid search parameters refused with a clear message instead of being guessed, no-break spaces trimmed from what you type, a default commit message in each language, every API error in one format `{ code, message, timestamp }` with a translated message (see [api.md](doc/technical/api.md)), and the launch properties renamed `d2r.port`, `d2r.address` and `d2r.web-dir` (variables `D2R_PORT`, `D2R_ADDRESS`, `D2R_WEB_DIR`; the former `server.port`, `PORT`… are no longer read). A Tauri desktop client is a long-term idea of the [roadmap](doc/functional/roadmap.md#long-term-not-decided).
+**Status:** done with version 1.0, the first release of the Rust backend. Steps: reference frozen, gates, reading, description, search, writes, HTTP API, parallel running; then the switch-over and Windows delivery: logs in a file rolled by size, single instance, clean stop, notification-area icon and two executables delivered (`d2r-server.exe` in a console, `d2r-save-manager.exe` without a console for the launch at logon); Windows installer of the Rust binary, published from version 1.0. Step 9 (refactoring, giving the Rust code its own shape) is done; what it changes for you: every message of the backend in the interface language (the save reading errors were always in French), invalid search parameters refused with a clear message instead of being guessed, no-break spaces trimmed from what you type, a default commit message in each language, every API error in one format `{ code, message, timestamp }` with a translated message (see [api.md](doc/technical/api.md)), and the launch properties renamed `d2r.port`, `d2r.address` and `d2r.web-dir` (variables `D2R_PORT`, `D2R_ADDRESS`, `D2R_WEB_DIR`; the former `server.port`, `PORT`… are no longer read). A Tauri desktop client is a long-term idea of the [roadmap](doc/functional/roadmap.md#long-term-not-decided).
 
 ## Documentation
 
@@ -249,6 +249,60 @@ The index of the technical documentation is [llm.md](llm.md). The main documents
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.0
+
+First release of the **Rust backend**, which replaces the Java / Spring Boot backend (164 commits since 0.17). The Vue interface is the same.
+
+- **New backend in Rust.**
+  - A single native Windows executable without a runtime.
+  - Hexagonal architecture: `d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http` and `d2r-server`.
+  - Proved equivalent to the Java before the switch:
+    - reference outputs (golden files) identical character for character, in English and French;
+    - 4,528 identical requests on a copy of the real saves.
+  - Faster and lighter: start-up in about 0.2 s, scans about 3 times faster, about 30 MiB of memory.
+- **No more database.** The application works on an in-memory snapshot. Only the scan and backup histories are kept, in `history/scans.json` and `history/backups.json` of the data folder.
+- **Windows delivery.**
+  - Two executables:
+    - `d2r-server.exe` in a console;
+    - `d2r-save-manager.exe` without a console, launched at logon instead of the former Windows service.
+  - Notification-area icon: open, back up now, rescan, quit.
+  - Single instance per data folder, and a clean stop through `--quit`. `--open` opens the interface at launch.
+  - Logs in a file rolled by size.
+  - New setup of the Rust binary, with the project icon embedded in the executables. It bundles portable git.
+  - The Linux delivery is removed.
+- **Visible changes.**
+  - Every backend message is in the interface language, the save reading errors included.
+  - Invalid search parameters are refused with a clear message instead of being guessed.
+  - No-break spaces are trimmed from what you type.
+  - The default commit message is given in each language. The field follows it until you edit it.
+  - Character badges are translated, and the search example is now *harlequin*.
+  - New application icon (chest, gem and flames).
+- **API.**
+  - Every error now has one format, `{ code, message, timestamp }`, with a translated message. This covers the unknown route, the method not allowed, an unreadable body, an unsupported content type, a missing parameter and a body over 2 MB.
+  - Dates are in RFC 3339 UTC with milliseconds.
+  - `defaultGitMessage` is added to the backup view.
+- **Configuration.** The launch properties are renamed, with no compatibility kept for the former names:
+
+  | Before | Now | Variable |
+  |---|---|---|
+  | `server.port` | `d2r.port` | `D2R_PORT` |
+  | `server.address` | `d2r.address` | `D2R_ADDRESS` |
+  | `spring.web.resources.static-locations` | `d2r.web-dir` | `D2R_WEB_DIR` |
+
+  `PORT`, `SERVER_PORT`… are no longer read. Reinstalling with the new setup rewrites the launch at logon and the shortcuts.
+- **Fixes**:
+  - the monster name of "Reanimate as";
+  - interface texts that described the former backend;
+  - temporary folders no longer left behind by the tests.
+- **Licence**: Apache-2.0. The notices of the shipped crates are generated by `cargo about`.
+- **CI**:
+  - runs only on `main`, and a release is always made from `main`;
+  - Rust gates on Windows (`cargo xtask verify --without-mutants`);
+  - the full mutation run is disabled for releases for now.
+- **Tests**:
+  - backend: 1,262 Rust tests, 100% of lines and branches, and the mutations of each increment;
+  - front end: 534 tests, 100% of lines and branches.
+
 ### 0.17
 
 - **Gold.**
@@ -268,10 +322,6 @@ The last three versions. The full history is in [version-history.md](doc/version
   - Items tab: with ↑ / ↓, the list scrolls to keep the selected item visible.
 - **CI**: artifact actions on Node 24 (`upload-artifact@v7`, `download-artifact@v8`).
 - **Tests.** Backend: 222 tests; `GitSync` 100% covered and all its mutants killed, `ApiController` tested for `/api/backup`. Front end: 307 tests.
-
-### 0.15.1
-
-- **GitHub release.** The git repository uses SHA-256, which `actions/checkout` cannot read: each job fetches the code itself. `installer/windows/build.sh` under Git Bash: `MSYS_NO_PATHCONV` now only applies to the Inno Setup call (exported for the whole script, it prevented Maven from starting). 0.15 had no GitHub release; 0.15.1 is the first one published by the workflow.
 
 ## Sources and licences
 
