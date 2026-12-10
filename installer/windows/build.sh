@@ -1,45 +1,37 @@
 #!/usr/bin/env bash
-# Construit le setup Windows : installer/dist/D2RSaveManager-setup-<version>.exe (voir doc/installation/windows-service.md)
+# Builds the Windows setup of the Rust backend: installer/dist/D2RSaveManager-setup-<version>.exe
 #
-# À lancer sous WSL, ou sous Git Bash sur Windows (CI GitHub, .github/workflows/release.yml) :
-#   1. compile le backend (jar) et le front (dist) ;
-#   2. fabrique un Java Windows réduit avec le jlink.exe d'un JDK Windows de même version que le JDK local, lancé
-#      par WSL : depuis Java 24 (JEP 493), les JDK Temurin n'ont plus de jmods, et jlink ne sait plus produire
-#      d'image pour une autre plateforme ; celui de Windows part de sa propre image d'exécution. Sous Git Bash,
-#      le JDK local est déjà un JDK Windows : son jlink.exe sert directement ;
-#   3. prépare installer/build/stage : runtime/, app/, web/, git/ (MinGit, pour le commit / push des sauvegardes),
-#      D2RSaveManagerService.exe (WinSW) ;
-#   4. compile installer/windows/D2RSaveManager.iss avec ISCC.exe (Inno Setup 6).
-# Les téléchargements (JDK Windows, WinSW, MinGit) sont gardés dans installer/.cache.
-# Variables : ISCC (chemin de ISCC.exe, sinon recherché dans les profils Windows), SKIP_BUILD=1 (garde jar et dist).
+# Run under WSL (cargo.exe through interoperability), or under Git Bash on Windows:
+#   1. builds the backend (rust/target/release/d2r-save-manager.exe, without a console), the front end
+#      (frontend/dist) and the licence notice of the embedded crates (rust/THIRD-PARTY-LICENSES.html, cargo about,
+#      not versioned);
+#   2. downloads MinGit (Git for Windows portable, for the commit / push of the saves: d2r.git);
+#   3. prepares installer/build/stage: d2r-save-manager.exe, web/, git/ and the licences (LICENSE of the project,
+#      LICENSE-*.txt of the game data, THIRD-PARTY-LICENSES.html), then checks it;
+#   4. compiles installer/windows/D2RSaveManager.iss with ISCC.exe (Inno Setup 6).
+# The setup version is the one of the Rust workspace (rust/Cargo.toml, [workspace.package]).
+# Downloads (MinGit) are kept in installer/.cache.
+# Variables: ISCC (path of ISCC.exe, else looked for in the Windows profiles), SKIP_BUILD=1 (keeps the
+# executable, the front end and the notice already built).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 INST="$ROOT/installer"
 CACHE="$INST/.cache"
 STAGE="$INST/build/stage"
 DIST="$INST/dist"
-WINSW_URL="https://github.com/winsw/winsw/releases/download/v2.12.0/WinSW-x64.exe"
-# MinGit : Git for Windows portable, fait pour être embarqué (git.exe, ssh.exe, sh). Version et SHA-256 de la
-# release officielle (notes de https://github.com/git-for-windows/git/releases) ; à changer ensemble.
+RUST="$ROOT/rust"
+# the icon of the setup and the one embedded in the executables: two copies written by make_icon.py
+ICON="$INST/windows/d2r-save-manager.ico"
+EXE_ICON="$RUST/crates/d2r-server/icons/d2r-save-manager.ico"
+# MinGit: Git for Windows portable, made to be embedded (git.exe, ssh.exe, sh). Version and SHA-256 of the
+# official release (notes of https://github.com/git-for-windows/git/releases); change them together.
 MINGIT_VERSION="2.56.1.2"
 MINGIT_URL="https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-$MINGIT_VERSION-64-bit.zip"
 MINGIT_SHA256="e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28"
-# modules Java nécessaires à l'application (Spring Boot, JPA, pilotes JDBC, TLS, locales)
-MODULES="java.base,java.compiler,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,\
-java.prefs,java.rmi,java.scripting,java.security.jgss,java.security.sasl,java.sql,java.transaction.xa,java.xml,\
-jdk.crypto.ec,jdk.crypto.cryptoki,jdk.localedata,jdk.management,jdk.naming.dns,jdk.net,jdk.security.auth,\
-jdk.unsupported,jdk.zipfs"
+# licences of the game data (the same files in d2r-save and d2r-core, which both embed game data)
+GAME_LICENSES="$RUST/crates/d2r-core/donnees"
 
-# outils installés localement dans ~/.local/opt, sinon ceux du PATH (comme start.sh) ; JDK : version du pom
-OPT="$HOME/.local/opt"
-JAVA_FEATURE="$(sed -n 's/.*<java.version>\(.*\)<\/java.version>.*/\1/p' "$ROOT/backend/pom.xml")"
-for d in "$OPT"/jdk-"$JAVA_FEATURE".*; do [ -x "$d/bin/java" ] && export JAVA_HOME="$d" && PATH="$d/bin:$PATH"; done
-for d in "$OPT"/apache-maven-*; do [ -x "$d/bin/mvn" ] && PATH="$d/bin:$PATH"; done
-for d in "$OPT"/node-v*; do [ -x "$d/bin/node" ] && PATH="$d/bin:$PATH"; done
-export PATH
-command -v java >/dev/null || { echo "Java introuvable (JDK $JAVA_FEATURE requis)"; exit 1; }
-java -version 2>&1 | grep -q "version \"$JAVA_FEATURE[.\"]" || { echo "Le JDK local n'est pas un JDK $JAVA_FEATURE (pom.xml)"; exit 1; }
-# chemins Windows : wslpath sous WSL, cygpath sous Git Bash (Windows natif : le JDK local est un JDK Windows)
+# Windows paths: wslpath under WSL, cygpath under Git Bash
 if command -v wslpath >/dev/null; then
   winpath() { wslpath -w "$1"; }
   NATIVE=0
@@ -47,8 +39,15 @@ elif command -v cygpath >/dev/null; then
   winpath() { cygpath -w "$1"; }
   NATIVE=1
 else
-  echo "Ni wslpath ni cygpath : ce script se lance sous WSL ou sous Git Bash (Windows)"; exit 1
+  echo "Neither wslpath nor cygpath: run this script under WSL or Git Bash (Windows)"; exit 1
 fi
+
+# cargo: the Windows one (cargo.exe of the Windows profiles under WSL); node: ~/.local/opt first (like start.sh)
+for d in /mnt/c/Users/*/.cargo/bin; do [ -x "$d/cargo.exe" ] && PATH="$PATH:$d"; done
+for d in "$HOME"/.local/opt/node-v*; do [ -x "$d/bin/node" ] && PATH="$d/bin:$PATH"; done
+export PATH
+if command -v cargo.exe >/dev/null; then CARGO=cargo.exe; else CARGO=cargo; fi
+command -v "$CARGO" >/dev/null || { echo "cargo not found (Rust for Windows required)"; exit 1; }
 
 ISCC="${ISCC:-}"
 if [ -z "$ISCC" ]; then
@@ -57,67 +56,54 @@ if [ -z "$ISCC" ]; then
     [ -f "$f" ] && ISCC="$f" && break
   done
 fi
-[ -n "$ISCC" ] && [ -f "$ISCC" ] || { echo "ISCC.exe introuvable : installez Inno Setup 6 (https://jrsoftware.org/isdl.php) ou définissez ISCC"; exit 1; }
+[ -n "$ISCC" ] && [ -f "$ISCC" ] || { echo "ISCC.exe not found: install Inno Setup 6 (https://jrsoftware.org/isdl.php) or set ISCC"; exit 1; }
 
-VERSION="$(sed -n '/<artifactId>d2r-save-manager<\/artifactId>/{n;s/.*<version>\(.*\)<\/version>.*/\1/p;q}' "$ROOT/backend/pom.xml")"
+VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' "$RUST/Cargo.toml")"
+[ -n "$VERSION" ] || { echo "No version in [workspace.package] of rust/Cargo.toml"; exit 1; }
 echo "▸ Version $VERSION"
+cmp -s "$ICON" "$EXE_ICON" || { echo "The two copies of d2r-save-manager.ico differ: run installer/windows/make_icon.py"; exit 1; }
 
-# ---------------------------------------------------------------- 1. backend et front
+# ---------------------------------------------------------------- 1. backend, front end, notice
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
-  echo "▸ Compilation du backend…"
-  (cd "$ROOT/backend" && mvn -q -B package -DskipTests)
-  echo "▸ Compilation du front…"
+  echo "▸ Building the backend…"
+  (cd "$RUST" && "$CARGO" build --release --locked -p d2r-server)
+  echo "▸ Building the licence notice…"
+  (cd "$RUST" && "$CARGO" about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail \
+    about.hbs -o THIRD-PARTY-LICENSES.html)
+  echo "▸ Building the front end…"
   [ -d "$ROOT/frontend/node_modules" ] || (cd "$ROOT/frontend" && npm ci --no-audit --no-fund)
   (cd "$ROOT/frontend" && npm run build >/dev/null)
 fi
 
-# ---------------------------------------------------------------- 2. Java Windows
+# ---------------------------------------------------------------- 2. MinGit
 mkdir -p "$CACHE"
-# version exacte du JDK local (ex. 27.0.1.1+4) : le Java Windows est de la même version que celui des tests
-JDK_VERSION="$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.runtime.version = \([^-]*\).*/\1/p')"
-if [ "$NATIVE" = 1 ]; then
-  WINJLINK="$(cygpath -u "$JAVA_HOME")/bin/jlink.exe"
-else
-  WINJLINK="$(ls "$CACHE"/jdk-win-"$JDK_VERSION"/*/bin/jlink.exe 2>/dev/null | head -1 || true)"
-fi
-if [ -z "$WINJLINK" ]; then
-  echo "▸ Téléchargement du JDK $JDK_VERSION pour Windows…"
-  ZIP="$CACHE/jdk-win-$JDK_VERSION.zip"
-  curl -fSL -o "$ZIP" "https://api.adoptium.net/v3/binary/version/jdk-${JDK_VERSION/+/%2B}/windows/x64/jdk/hotspot/normal/eclipse"
-  rm -rf "$CACHE/jdk-win-$JDK_VERSION"
-  python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$ZIP" "$CACHE/jdk-win-$JDK_VERSION"
-  rm -f "$ZIP"
-  WINJLINK="$(ls "$CACHE"/jdk-win-"$JDK_VERSION"/*/bin/jlink.exe | head -1)"
-fi
-# zipfile ne garde pas les droits : WSL ne lance un .exe que s'il est exécutable
-chmod +x "$(dirname "$WINJLINK")"/*.exe
-[ -f "$CACHE/WinSW-x64.exe" ] || { echo "▸ Téléchargement de WinSW…"; curl -fSL -o "$CACHE/WinSW-x64.exe" "$WINSW_URL"; }
 MINGIT_ZIP="$CACHE/MinGit-$MINGIT_VERSION-64-bit.zip"
-[ -f "$MINGIT_ZIP" ] || { echo "▸ Téléchargement de MinGit $MINGIT_VERSION…"; curl -fSL -o "$MINGIT_ZIP.part" "$MINGIT_URL" && mv "$MINGIT_ZIP.part" "$MINGIT_ZIP"; }
-echo "$MINGIT_SHA256  $MINGIT_ZIP" | sha256sum -c --quiet - || { echo "MinGit : somme SHA-256 inattendue" >&2; rm -f "$MINGIT_ZIP"; exit 1; }
+[ -f "$MINGIT_ZIP" ] || { echo "▸ Downloading MinGit $MINGIT_VERSION…"; curl -fSL -o "$MINGIT_ZIP.part" "$MINGIT_URL" && mv "$MINGIT_ZIP.part" "$MINGIT_ZIP"; }
+echo "$MINGIT_SHA256  $MINGIT_ZIP" | sha256sum -c --quiet - || { echo "MinGit: unexpected SHA-256" >&2; rm -f "$MINGIT_ZIP"; exit 1; }
 
-# ---------------------------------------------------------------- 3. fichiers à installer
-echo "▸ Préparation des fichiers…"
+# ---------------------------------------------------------------- 3. files to install
+echo "▸ Preparing the files…"
 rm -rf "$STAGE"
-mkdir -p "$STAGE/app" "$DIST"
-# jlink.exe de Windows, à partir de l'image d'exécution de son JDK (pas de --module-path) ; chemins Windows
-"$WINJLINK" --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages \
-  --compress zip-6 --output "$(winpath "$STAGE/runtime")"
-cp "$ROOT/backend/target/d2r-save-manager.jar" "$STAGE/app/"
+mkdir -p "$STAGE" "$DIST"
+cp "$RUST/target/release/d2r-save-manager.exe" "$STAGE/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
-cp "$CACHE/WinSW-x64.exe" "$STAGE/D2RSaveManagerService.exe"
-# MinGit dans git/ : python sous WSL, Expand-Archive sous Git Bash (pas de python sur le runner Windows)
+cp "$ROOT/LICENSE" "$RUST/THIRD-PARTY-LICENSES.html" \
+  "$GAME_LICENSES"/LICENSE-*.txt "$STAGE/"
+# MinGit in git/: python under WSL, Expand-Archive under Git Bash (no python on the Windows runner)
 if command -v python3 >/dev/null && [ "$NATIVE" = 0 ]; then
   python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$MINGIT_ZIP" "$STAGE/git"
 else
   powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '$(winpath "$MINGIT_ZIP")' -DestinationPath '$(winpath "$STAGE/git")'"
 fi
-[ -f "$STAGE/git/cmd/git.exe" ] || { echo "MinGit : cmd/git.exe absent après extraction" >&2; exit 1; }
+# what the setup installs and the backend needs: a missing file stops the build here
+for f in d2r-save-manager.exe web/index.html git/cmd/git.exe LICENSE THIRD-PARTY-LICENSES.html \
+  LICENSE-d2s-rs.txt LICENSE-D2ItemToolkit.txt; do
+  [ -s "$STAGE/$f" ] || { echo "Missing from the stage: $f" >&2; exit 1; }
+done
 
 # ---------------------------------------------------------------- 4. setup
-echo "▸ Compilation du setup…"
-# Git Bash convertirait les options « /Q », « /D… » en chemins : MSYS_NO_PATHCONV pour ISCC seulement
-# (exporté pour tout le script, il casse le lanceur de Maven)
+echo "▸ Compiling the setup…"
+# Git Bash would turn the "/Q", "/D…" options into paths: MSYS_NO_PATHCONV for ISCC only
 MSYS_NO_PATHCONV=1 "$ISCC" /Q "/DAppVersion=$VERSION" "/DStageDir=$(winpath "$STAGE")" "/DOutputDir=$(winpath "$DIST")" \
   "$(winpath "$INST/windows/D2RSaveManager.iss")"
 echo

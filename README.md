@@ -75,9 +75,9 @@ The full, numbered list of requirements is in the [functional specification](doc
 
 ## Installation
 
-### Windows: the installer (in progress)
+### Windows: the installer
 
-The installer of the Rust backend is being finished (see the [migration plan](doc/migration/migration-plan.md), step 8). It will install the application for the current user, without administrator rights, start it at session logon with a notification-area icon, and bundle git (MinGit): there will be nothing else to install. The releases published so far on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) (up to 0.17) install the former backend, as a Windows service. Details: [windows-installer.md](doc/installation/windows-installer.md).
+The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) installs the application for the current user, without administrator rights, starts it at session logon with a notification-area icon, and bundles git (MinGit): there is nothing else to install. The Start menu shortcut opens the interface; installing an update or uninstalling stops the running application first. No release of it is published yet: the releases on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) (up to 0.17) install the former backend, as a Windows service. To build it yourself: `installer/windows/build.sh`. Details: [windows-installer.md](doc/installation/windows-installer.md).
 
 ### From source
 

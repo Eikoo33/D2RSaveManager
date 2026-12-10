@@ -2,20 +2,17 @@
 
 [← Index](../../llm.md)
 
-> Proposal of 2026-12-08, on the `migration-langage` branch. The framing decisions are made (§ 7); steps 0 to 3 are finished, step 4 is under way. This plan details the "Platform" track of the [roadmap](../functional/roadmap.md). What must be carried over is defined by the [functional specification](../functional/functional-specification.md): every `EF-` / `RG-` / `ENF-` requirement is carried over, or dropped by an explicit decision.
+> Plan started on 2026-12-08 on the `migration-langage` branch; it details the "Platform" track of the [roadmap](../functional/roadmap.md). **State (2026-12-10)**: steps 0 to 7 done; step 8 (switch-over and Windows delivery) in progress; step 9 (Rust refactoring) to do. The Java backend was removed from the repository on 2026-12-10, after the exhaustive comparison of the two backends (4,528 identical requests, step 7); it remains on the `legacy` branch. The merge of `migration-langage` into `main`, and the first release of the Rust backend, are done by the user.
 
 ## 1. Goal and principles
 
-The aim is to replace the Java / Spring Boot backend with a **Rust** backend, without changing the interface. Then, if it is decided, the application can be delivered as a **Tauri desktop client** (native window, system tray), with a single Windows delivery.
+The aim is to replace the Java / Spring Boot backend with a **Rust** backend, without changing the interface: the Vue front end is unchanged and receives the same REST API. What must be carried over is defined by the [functional specification](../functional/functional-specification.md): every `EF-` / `RG-` / `ENF-` requirement is carried over, or dropped by an explicit decision. A desktop client is not part of this plan (roadmap, [long term, not decided](../functional/roadmap.md#long-term-not-decided)).
 
 Principles:
-- **Two separate steps, each deliverable**:
-  1. the Rust backend serves the same REST API to the current, unchanged Vue front end;
-  2. the Tauri desktop client, possibly, reuses the same front end and the same Rust core.
-- **The contract first**: the current REST API (routes, JSON, `{ code, message }` error format) is frozen and verified by contract tests, before any rewrite.
-- **Equivalence proved, not assumed**: each Rust layer is compared with the Java output on the reference saves ("golden" files). The description of an item must be identical to the character, in English and in French.
+- **The contract first**: the REST API (routes, JSON, `{ code, message }` error format) was frozen and verified by contract tests before any rewrite.
+- **Equivalence proved, not assumed**: each Rust layer was compared with the Java output on the reference saves ("golden" files), the description of an item identical to the character in English and in French; then the two servers were compared response by response (step 7).
 - **Same quality bar**: TDD, 100% line and branch coverage, mutation tests, ledgers without a threshold, developer agents and runners (see [testing.md](../development/testing.md)).
-- **Java stays the reference** until the switch-over. It is removed only when the Rust passes the whole checklist.
+- **Java was the reference until the switch-over**: it was removed only once the Rust gave the same answers everywhere. Since then, the golden files and the contract are the reference.
 
 ## 2. Target architecture (hexagonal)
 
@@ -292,7 +289,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
 
 ### Step 8: switch-over and Windows delivery: **in progress**
 
-**State**: 1 to 5, 7 to 9, 13 and 14 delivered; 6 (installer) built, to update for 7 to 9.
+**State**: 1 to 9, 11, 13 and 14 delivered; 10 (winit `run_app`) and 12 (documentation pass) to do; `release.yml` not run yet (no release before the merge into `main`, done by the user).
 
 - **Increments** (same cycle and same verifications as in step 2; details of the delivered ones below the table):
 
@@ -303,12 +300,12 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
   | 3 | Notification-area icon (tray): open, back up now, rescan, status, quit | `d2r-server` | done (2026-12-09) |
   | 4 | Git processes detached from the console (`CREATE_NO_WINDOW`), so that a clean stop does not kill them; ssh in `BatchMode=yes` when no key is set and the user has no ssh command of their own (`core.sshCommand`, `GIT_SSH_COMMAND`; user decision, 2026-12-10, a deviation from the Java, which leaves the machine's ssh as it is) | `d2r-infra`, `d2r-app`, `d2r-server` | done (2026-12-10) |
   | 5 | Two executables (user decision, 2026-12-10): `d2r-server.exe` stays a console program (development, tests, `measure`, `compare`, Ctrl+C), `d2r-save-manager.exe` has no console (`windows` subsystem) for the launch at logon; both call `startup::launch` (`src/main.rs`, `src/bin/d2r-save-manager.rs`); covered by a test that reads the subsystem in the PE header of each executable | `d2r-server` | done (2026-12-10) |
-  | 6 | Windows installer of the Rust binary: per user without admin rights, `Run` key of `HKCU`, Start menu shortcut, MinGit, licences, project icon; Java ignored entirely (user decision, 2026-12-10: no detection, no WinSW removal, no carrying over of its settings) | `installer` | built, waiting for 7 to 9 |
+  | 6 | Windows installer of the Rust binary: per user without admin rights, `Run` key of `HKCU`, Start menu shortcut, MinGit, licences, project icon; Java ignored entirely (user decision, 2026-12-10: no detection, no WinSW removal, no carrying over of its settings). Delivered: only `d2r-save-manager.exe` installed; `Run` key silent, Start menu shortcut and end-of-installation box with `--open`; update and uninstallation stop through `--quit`, then a forced stop limited to `{app}`; icons from the exe; `make_icon.py` writes both copies of the `.ico`, checked by `build.sh` (see [windows-installer.md](../installation/windows-installer.md)) | `installer` | done (2026-12-10) |
   | 7 | `--quit`: the installer asks the running instance to stop cleanly before an update or an uninstallation (forced after 10 s). Delivered: `d2r-server` `quit` (named pipe through `tokio::net::windows::named_pipe`, no `unsafe`, no new crate; name derived from the canonical data folder by a hand-written FNV-1a, stable across compiler versions; created after the lock with `first_pipe_instance`; the lock, read by `single_instance::held` without creating anything, tells whether an instance runs; `ERROR_PIPE_BUSY` counts as already asked) | `d2r-server` | done (2026-12-10) |
   | 8 | `--open`: the Start menu shortcut and the end of the installation also open the interface (the launch at logon stays silent). Delivered: `--open` read from the arguments like `--quit` (a launch action, not a setting); once the server listens, the interface of the address actually listened on is opened through the `Browser` port; on a second launch, the existing path opens the running instance's interface once | `d2r-server` | done (2026-12-10) |
   | 9 | Project icon embedded in the executables (`embed-resource`, build dependency, MIT). Delivered: `crates/d2r-server/build.rs` compiles `resources.rc` (`1 ICON "icons/d2r-save-manager.ico"`, a copy of the installer's icon) into both binaries; new build-only crates `embed-resource`, `vswhom`, `vswhom-sys`, `winreg` (MIT), `toml`, `toml_writer`, `serde_spanned` (MIT or Apache-2.0), no `skip`; they appear in the licence notice although not embedded, like the procedural macros (decision of 2026-12-09) | `d2r-server` | done (2026-12-10) |
   | 10 | Tray loop on winit's `run_app` instead of the deprecated `EventLoop::run` (user decision, 2026-12-10: stay on winit 0.30) | `d2r-server` | to do |
-  | 11 | Release CI: `release.yml` builds the setup of the Rust binary (`cargo-about`, Node, Inno Setup) | CI | to do |
+  | 11 | Release CI: `release.yml` builds the setup of the Rust binary (`cargo-about`, Node, Inno Setup). Delivered: the tag is checked against `rust/Cargo.toml`, `ci.yml` with the mutations, the setup built on `windows-latest` (toolchain, `cargo-about` 0.9.3, Node 22, Inno Setup, MinGit), Java and Maven removed; YAML and the version check verified locally, the rest only by a real tag | CI | done (2026-12-10), not run yet |
   | 12 | Global documentation pass: Java removed from the documentation, `CLAUDE.md`, the agents and `ci.yml` on 2026-12-10 (`openapi.yaml` left for step 9) | doc | in progress |
   | 13 | `DETTE` keyword in English: the Rust ledger gate refuses `DEBT`, and still `DETTE` so that a line copied from a Java ledger cannot slip through (to drop with the Java); headers of `rust/quality/*.txt` and of `frontend/coverage-ledger.txt` (not checked by `coverage-gate.mjs`); the Java keeps `DETTE` (user decision, 2026-12-10) | `xtask`, front end | done (2026-12-10) |
   | 14 | Launch scripts from the sources (user's request, 2026-12-10, like the former `start.sh` of the Java): `start.sh` (WSL) and `start.cmd` (Windows) build what is missing or out of date (Rust release build, `npm ci`, `npm run build`), copy `d2r-server.exe` and `frontend/dist/` into `.run/`, then run the server in the foreground on the user's real data (port 8080 by default, interface served by the backend, no Vite); `D2R_SAVES_DIR`, `PORT`, `REBUILD=1`, extra arguments passed to the server. Checked by hand on a copy of the saves (port 18195, temporary data folder) | scripts | done (2026-12-10) |

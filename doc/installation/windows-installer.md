@@ -4,7 +4,7 @@
 
 The application is delivered for Windows only. The backend is a native Rust executable, with no runtime to install; it serves the compiled Vue front end itself, on a single port that only listens on `127.0.0.1`.
 
-> **State (2026-12-10)**: the executables, the single instance, the clean stop and the notification-area icon are delivered. The **installer of the Rust binary is in progress** (step 8 of the [migration plan](../migration/migration-plan.md), increments 6 to 9: installer built, waiting for `--quit`, `--open` and the icon embedded in the executables; the release workflow `release.yml` is rewritten for it at increment 11). This document describes what exists and what the installer will do; it is completed when the installer is merged.
+> **State (2026-12-10)**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered (step 8 of the [migration plan](../migration/migration-plan.md)); `release.yml` builds that installer, which no release has published yet.
 
 ## Executables
 
@@ -33,15 +33,21 @@ The backend runs git with the user's account: the user's identity, configuration
 
 `d2r.git` / `D2R_GIT` chooses the git executable; the installer points it to the MinGit it embeds.
 
-## Installer of the Rust binary (in progress)
+## Installer
 
-Planned in step 8 of the [migration plan](../migration/migration-plan.md) (increment 6, user decisions of 2026-12-10):
-- **Inno Setup**, script and build in `installer/windows/`;
-- installation **per user, without administrator rights**; launch at logon through the `Run` key of `HKCU`, and a Start menu shortcut;
-- **MinGit** (portable Git for Windows) embedded, used through `D2R_GIT`;
-- the project icon; the licences: `LICENSE` of the project, the `LICENSE-*.txt` of the game data, and the notice of the licences of the embedded crates, `THIRD-PARTY-LICENSES.html`, generated at build time by `cargo about` from `rust/about.toml` and `rust/about.hbs` (not versioned; see [development.md](../development/development.md));
-- before an update or an uninstallation, the installer asks the running instance to stop cleanly (`--quit`, forced after 10 s); the Start menu shortcut and the end of the installation open the interface (`--open`); the launch at logon stays silent;
+Inno Setup script `installer/windows/D2RSaveManager.iss`, built by `installer/windows/build.sh` into `installer/dist/D2RSaveManager-setup-<version>.exe` (version = `version` of `[workspace.package]` in `rust/Cargo.toml`). User decisions of 2026-12-10:
+- installation **per user, without administrator rights** (`PrivilegesRequired=lowest`): `%LOCALAPPDATA%\Programs\D2R Save Manager`, Start menu of the user; its own `AppId`, distinct from the former backend's;
+- only **`d2r-save-manager.exe`** (no console) is installed, with `web/` (the compiled front end), `git/` (**MinGit**, downloaded by `build.sh` and checked against its SHA-256, used through `--d2r.git`), and the licences: `LICENSE` of the project, the `LICENSE-*.txt` of the game data, and `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates generated at build time by `cargo about` from `rust/about.toml` and `rust/about.hbs` (not versioned);
+- **launch at logon**: value `D2RSaveManager` of the `Run` key of `HKCU`, running `"{app}\d2r-save-manager.exe"` with the port, the front-end folder (written with `/`, so that no `\` precedes a closing quote) and the git of `{app}`; silent (no `--open`);
+- **Start menu shortcut** and the "Launch D2R Save Manager now" box at the end of the installation: the same command with `--open` (if the application already runs, its interface opens);
+- the icons of the shortcut and of the uninstallation are those of the exe; `installer/windows/d2r-save-manager.ico` is only the icon of the setup itself;
+- **update and uninstallation** (`StopRunning`): `"{app}\d2r-save-manager.exe" --quit` first (clean stop, at most 10 s), then a forced stop of the `d2r-save-manager` / `d2r-server` processes whose path starts with `{app}\` only (never a development build); this also covers a version without `--quit`;
+- option pages: saves folder and port, languages, scans and mules; silent parameters `/SAVESDIR /PORT /LANGUAGE /ITEMLANGUAGE /SCANINTERVAL /LIVESCAN /MULEREGEX`; the data folder is the backend's default (`%USERPROFILE%\.d2r-save-manager`), and the uninstaller asks whether to delete it ("No" by default);
 - an earlier installation of the former backend (Windows service) is ignored entirely: no detection, no removal of its service, no carrying over of its settings.
+
+**Icon**: `installer/windows/make_icon.py` (Python standard library and headless Edge, from WSL) renders `frontend/public/favicon.svg` into a multi-size `.ico` and writes **both** copies, `installer/windows/d2r-save-manager.ico` and `rust/crates/d2r-server/icons/d2r-save-manager.ico`; `build.sh` stops if `cmp` finds them different.
+
+**Release**: `.github/workflows/release.yml`, on the push of a tag `X.Y` (it must match `X.Y.0` of `rust/Cargo.toml`), reruns the full CI with the mutations, then builds the setup on `windows-latest` (toolchain of `rust-toolchain.toml`, `cargo-about` 0.9.3, Node 22, Inno Setup, MinGit) and publishes the release. It can only be checked by a real tag: rc.exe found by `embed-resource`, Inno Setup on the runner and the publication itself are unverified until then. No release is planned before the user merges `migration-langage` into `main` (user decision, 2026-12-10).
 
 The installer rewrites the keys of `settings.json` it sets and keeps the others: it re-reads the file line by line, which relies on the format written by the backend (one key per line, non-ASCII escaped; see [configuration.md](../technical/configuration.md)).
 

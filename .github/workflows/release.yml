@@ -1,7 +1,8 @@
-# Release: on the push of a version tag (0.15, 0.16…), checks that the tag matches the pom version, runs the
-# full CI again, builds the Windows setup, then publishes a GitHub release with this setup.
-#   git tag 0.15 && git push git@github.com:Eikoo33/D2RSaveManager.git main 0.15
-# Tag X.Y matches version X.Y.0 of the pom (backend/pom.xml), and the file names carry the pom version.
+# Release: on the push of a version tag (0.18, 0.19…), checks that the tag matches the version of the Rust
+# workspace, runs the full CI again (mutations included), builds the Windows setup of the Rust backend, then
+# publishes a GitHub release with this setup.
+#   git tag 0.18 && git push git@github.com:Eikoo33/D2RSaveManager.git <branch> 0.18
+# Tag X.Y matches version X.Y.0 of [workspace.package] in rust/Cargo.toml, and the setup name carries that version.
 name: Release
 
 on:
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to (re)publish, e.g. 0.15
+        description: Existing tag to (re)publish, e.g. 0.18
         required: true
 
 permissions:
@@ -24,7 +25,7 @@ env:
 
 jobs:
   version:
-    name: Tag and pom version
+    name: Tag and Rust workspace version
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -42,12 +43,13 @@ jobs:
           git checkout -q FETCH_HEAD
           git log -1 --format='%H %s'
       - id: v
-        name: Compare the tag with the pom version
+        name: Compare the tag with the version of rust/Cargo.toml
         run: |
-          VERSION="$(sed -n '/<artifactId>d2r-save-manager<\/artifactId>/{n;s/.*<version>\(.*\)<\/version>.*/\1/p;q}' backend/pom.xml)"
-          echo "Tag $TAG, pom $VERSION"
-          if [ "$VERSION" != "$TAG" ] && [ "$VERSION" != "$TAG.0" ]; then
-            echo "::error::Tag $TAG does not match version $VERSION of backend/pom.xml"
+          # same extraction as installer/windows/build.sh, which names the setup after this version
+          VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' rust/Cargo.toml)"
+          echo "Tag $TAG, rust/Cargo.toml $VERSION"
+          if [ -z "$VERSION" ] || { [ "$VERSION" != "$TAG" ] && [ "$VERSION" != "$TAG.0" ]; }; then
+            echo "::error::Tag $TAG does not match version '$VERSION' of [workspace.package] in rust/Cargo.toml"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -68,7 +70,6 @@ jobs:
         shell: bash
     steps:
       - name: Fetch the code (SHA-256 git repository, which actions/checkout cannot read)
-        shell: bash
         env:
           TOKEN: ${{ github.token }}
           REF: refs/tags/${{ env.TAG }}
@@ -79,11 +80,21 @@ jobs:
           git -c http.extraheader="$AUTH" fetch -q --depth 1 origin "$REF"
           git checkout -q FETCH_HEAD
           git log -1 --format='%H %s'
-      - uses: actions/setup-java@v5
+      - name: Rust toolchain (stable from rust-toolchain.toml)
+        working-directory: rust
+        run: |
+          stable=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$stable" --profile minimal
+      - uses: Swatinem/rust-cache@v2
         with:
-          distribution: temurin
-          java-version: '27'
-          cache: maven
+          workspaces: rust
+          key: release
+      # licence notice of the embedded crates (cargo about generate, run by build.sh): same version as locally,
+      # a prebuilt binary checked by the action
+      - name: cargo-about
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.3
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -96,6 +107,8 @@ jobs:
           done
           choco install innosetup --no-progress -y
           echo "ISCC=/c/Program Files (x86)/Inno Setup 6/ISCC.exe" >> "$GITHUB_ENV"
+      # builds d2r-save-manager.exe, the notice and the front end, downloads MinGit (checked by its SHA-256),
+      # checks the stage, then compiles the setup
       - name: installer/windows/build.sh
         run: installer/windows/build.sh
       - uses: actions/upload-artifact@v7

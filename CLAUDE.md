@@ -29,9 +29,9 @@ cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
 ```
 
-Details (running on a copy, `measure_scan`, WSL pitfalls): [doc/development/development.md](doc/development/development.md). `installer/windows/` still packages the former Java backend until the installer of the Rust binary (step 8) replaces it: do not use it.
+Details (running on a copy, `measure_scan`, WSL pitfalls): [doc/development/development.md](doc/development/development.md). `installer/windows/build.sh` builds the setup of the Rust binary (`installer/dist/`); never run the setup itself on the user's machine without their consent.
 
-GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migration-langage` / PR: front end `npm run test:coverage` + `npm run build` on Ubuntu, and `cargo xtask verify --without-mutants` on `windows-latest`; the full Rust mutation run, in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`, only runs for a release, when `release.yml` calls `ci.yml` with `mutations: true`) and `release.yml` (on a tag push: builds the Windows setup and publishes the release; it still packages the former backend until increment 11 of step 8 rewrites it for the Rust binary). Pushing a tag therefore publishes a release. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/development/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
+GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migration-langage` / PR: front end `npm run test:coverage` + `npm run build` on Ubuntu, and `cargo xtask verify --without-mutants` on `windows-latest`; the full Rust mutation run, in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`, only runs for a release, when `release.yml` calls `ci.yml` with `mutations: true`) and `release.yml` (on a tag push: the tag must match the version of `rust/Cargo.toml`; builds the setup of the Rust binary and publishes the release; no release before the user merges `migration-langage` into `main` themselves). Pushing a tag therefore publishes a release. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/development/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
 
 ## Mandatory rules
 
@@ -127,6 +127,8 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Vue templates**: whitespace condensing removes the space between two inline elements on separate lines. Put `{{ ' ' }}` where a space is needed.
 - **Windows installer** (see `doc/installation/windows-installer.md`):
   - in the `.iss`, a `{ … }` comment ends at the first closing brace; use `//`;
+  - in a command line of the `.iss`, a `\` just before a closing quote escapes it: write folder arguments with `/`;
+  - the icon exists twice (`installer/windows/` and `rust/crates/d2r-server/icons/`): regenerate both with `installer/windows/make_icon.py`, `build.sh` refuses different copies;
   - do not run the setup on the user's machine without their consent: it installs the real application, launched at logon, on port 8080 by default;
   - from WSL, `curl` cannot reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.
 - **Rust from WSL** (`cargo.exe`, see `doc/development/development.md`):
