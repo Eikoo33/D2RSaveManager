@@ -101,6 +101,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 ## Conventions and pitfalls
 
 - **i18n**: every key must exist in `en` **and** in `fr` (typed dictionaries, otherwise vue-tsc fails). Use `t('key', { param })`.
+- **Backend texts**: every text the backend writes for the user goes into `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (same keys, same `{parameters}`, keys sorted, each key used as a literal in `crates/*/src`: tests of `d2r_core::translations` check all four), looked up with `translations::text` / `text_with`; never a French / English pair in the code. Logs and game texts excepted.
 - **Two languages**:
   - `language` (interface): site texts (`t()`, `lang`), locations, tabs, classes, errors;
   - `itemLanguage` (items): everything the describer produces, the searched text (`itemLang` on the front end) and the labels of an item's card (`ItemTooltip`: `tItem()` instead of `t()`).

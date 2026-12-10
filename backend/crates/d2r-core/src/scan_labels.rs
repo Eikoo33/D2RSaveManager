@@ -1,11 +1,13 @@
 //! Labels of the scan, without input-output (port of the static part of `SaveLibrary`): where
 //! an item lies (key of the API and label), tab of the materials tab, name of the game version
-//! and name of a shared stash. The language is an argument.
+//! and name of a shared stash. The language is an argument, the texts are in the translation
+//! files ([`crate::translations`]).
 
 use d2r_save::item::Item;
 
 use crate::codec_tables::Category;
 use crate::language::Language;
+use crate::translations::{text, text_with};
 
 /// Where an item lies, as the scan files it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,29 +42,21 @@ pub enum Location {
     StashMaterials,
 }
 
-/// Names of the body slots 1 to 12, in French then in English.
-const BODY_SLOTS: [(&str, &str); 12] = [
-    ("Tête", "Head"),
-    ("Cou", "Neck"),
-    ("Torse", "Torso"),
-    ("Main droite", "Right hand"),
-    ("Main gauche", "Left hand"),
-    ("Anneau droit", "Right ring"),
-    ("Anneau gauche", "Left ring"),
-    ("Ceinture", "Belt"),
-    ("Pieds", "Feet"),
-    ("Mains", "Gloves"),
-    ("Main droite (arme secondaire)", "Right hand (swap)"),
-    ("Main gauche (arme secondaire)", "Left hand (swap)"),
+/// Keys of the names of the body slots 1 to 12.
+const BODY_SLOTS: [&str; 12] = [
+    "location.slot.head",
+    "location.slot.neck",
+    "location.slot.torso",
+    "location.slot.rightHand",
+    "location.slot.leftHand",
+    "location.slot.rightRing",
+    "location.slot.leftRing",
+    "location.slot.belt",
+    "location.slot.feet",
+    "location.slot.gloves",
+    "location.slot.rightHandSwap",
+    "location.slot.leftHandSwap",
 ];
-
-/// Text in `language`, from its French and English versions.
-fn pick(language: Language, french: &'static str, english: &'static str) -> &'static str {
-    match language {
-        Language::Fr => french,
-        Language::En => english,
-    }
-}
 
 impl Location {
     /// Key of the location in the API (`equipped`, `stash-runes`…).
@@ -88,33 +82,33 @@ impl Location {
 
     /// Label of the location in `language`.
     pub fn label(self, language: Language) -> String {
-        let (french, english) = match self {
+        let key = match self {
             Location::Equipped(slot) => {
                 // a slot outside the game values (damaged file) is unknown
                 let name = usize::try_from(slot)
                     .ok()
                     .and_then(|slot| slot.checked_sub(1))
                     .and_then(|index| BODY_SLOTS.get(index))
-                    .map_or("?", |&(french, english)| pick(language, french, english));
-                return format!("{}{name}", pick(language, "Équipé — ", "Equipped — "));
+                    .map_or("?", |&key| text(language, key));
+                return text_with(language, "location.equipped", &[("slot", &name)]);
             }
             Location::StashTab(number) => {
-                return format!("{} {number}", pick(language, "Onglet", "Tab"));
+                return text_with(language, "location.stashTab", &[("number", &number)]);
             }
-            Location::Belt => ("Ceinture (potions)", "Belt"),
-            Location::Cursor => ("Curseur", "Cursor"),
-            Location::Inventory => ("Inventaire", "Inventory"),
-            Location::Cube => ("Cube horadrique", "Horadric Cube"),
-            Location::Stash => ("Coffre personnel", "Personal stash"),
-            Location::Other => ("Autre", "Other"),
-            Location::Mercenary => ("Mercenaire", "Mercenary"),
-            Location::Corpse => ("Cadavre", "Corpse"),
-            Location::Golem => ("Golem de fer", "Iron golem"),
-            Location::StashRunes => ("Runes", "Runes"),
-            Location::StashGems => ("Gemmes", "Gems"),
-            Location::StashMaterials => ("Matériaux", "Materials"),
+            Location::Belt => "location.belt",
+            Location::Cursor => "location.cursor",
+            Location::Inventory => "location.inventory",
+            Location::Cube => "location.cube",
+            Location::Stash => "location.stash",
+            Location::Other => "location.other",
+            Location::Mercenary => "location.mercenary",
+            Location::Corpse => "location.corpse",
+            Location::Golem => "location.golem",
+            Location::StashRunes => "location.stashRunes",
+            Location::StashGems => "location.stashGems",
+            Location::StashMaterials => "location.stashMaterials",
         };
-        pick(language, french, english).to_string()
+        text(language, key).to_string()
     }
 }
 
@@ -146,9 +140,9 @@ pub fn materials_location(category: Category) -> Location {
 /// Warlock), empty when unknown.
 pub fn game_version_label(version: u8, language: Language) -> &'static str {
     match version {
-        1 => pick(language, "Classique", "Classic"),
-        2 => "Lord of Destruction",
-        3 => "Reign of the Warlock",
+        1 => text(language, "gameVersion.classic"),
+        2 => text(language, "gameVersion.lordOfDestruction"),
+        3 => text(language, "gameVersion.reignOfTheWarlock"),
         _ => "",
     }
 }
@@ -162,13 +156,12 @@ pub fn stash_name(file_name: &str, language: Language) -> String {
     } else {
         "SC"
     };
-    let base = pick(language, "Coffre partagé", "Shared stash");
-    if lower.starts_with("modern") {
-        format!("{base} {mode}")
+    let key = if lower.starts_with("modern") {
+        "stash.shared"
     } else {
-        let legacy = pick(language, "ancien format", "legacy");
-        format!("{base} {mode} ({legacy})")
-    }
+        "stash.sharedLegacy"
+    };
+    text_with(language, key, &[("mode", &mode)])
 }
 
 #[cfg(test)]

@@ -13,4 +13,5 @@ pub mod search;
 pub mod skills_and_classes;
 pub mod string_table;
 pub mod text;
+pub mod translations;
 pub mod uniques_and_sets;

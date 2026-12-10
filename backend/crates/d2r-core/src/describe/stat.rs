@@ -4,6 +4,7 @@
 use super::item_describer::ItemDescriber;
 use super::text_format::{Arg, format, plain};
 use crate::language::Language;
+use crate::translations;
 
 impl ItemDescriber<'_> {
     /// Text of stat `id` described alone, with its parameter `layer` and its `value`, for a
@@ -164,9 +165,8 @@ impl ItemDescriber<'_> {
 /// the items of the game: the parameter of stat 155 `item_reanimate` (Tomb Reaver, Faith);
 /// stats 179 and 180 (against a monster type) are carried by no item. `#index` otherwise.
 fn monster_name(index: i32, language: Language) -> String {
-    match (index, language) {
-        (1, Language::En) => "Returned".to_owned(),
-        (1, Language::Fr) => "Ranimé".to_owned(),
+    match index {
+        1 => translations::text(language, "monster.returned").to_owned(),
         _ => format!("#{index}"),
     }
 }

@@ -11,6 +11,7 @@ use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
 use crate::language::Language;
+use crate::translations;
 
 /// Tables of the game files of version 105, shared with `d2r-save`.
 static GAME_TABLES: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&SOURCES_105));
@@ -144,27 +145,24 @@ impl Category {
 
     /// Label of the category in `language`.
     pub fn label(self, language: Language) -> &'static str {
-        let (french, english) = match self {
-            Category::Rune => ("Runes", "Runes"),
-            Category::Gem => ("Gemmes", "Gems"),
-            Category::Jewel => ("Joyaux", "Jewels"),
-            Category::Charm => ("Charmes", "Charms"),
-            Category::Ring => ("Anneaux", "Rings"),
-            Category::Amulet => ("Amulettes", "Amulets"),
-            Category::Helm => ("Casques", "Helms"),
-            Category::BodyArmor => ("Armures", "Body armor"),
-            Category::Shield => ("Boucliers", "Shields"),
-            Category::Gloves => ("Gants", "Gloves"),
-            Category::Boots => ("Bottes", "Boots"),
-            Category::Belt => ("Ceintures", "Belts"),
-            Category::Weapon => ("Armes", "Weapons"),
-            Category::Potion => ("Potions", "Potions"),
-            Category::Misc => ("Divers", "Misc"),
+        let key = match self {
+            Category::Rune => "category.rune",
+            Category::Gem => "category.gem",
+            Category::Jewel => "category.jewel",
+            Category::Charm => "category.charm",
+            Category::Ring => "category.ring",
+            Category::Amulet => "category.amulet",
+            Category::Helm => "category.helm",
+            Category::BodyArmor => "category.bodyArmor",
+            Category::Shield => "category.shield",
+            Category::Gloves => "category.gloves",
+            Category::Boots => "category.boots",
+            Category::Belt => "category.belt",
+            Category::Weapon => "category.weapon",
+            Category::Potion => "category.potion",
+            Category::Misc => "category.misc",
         };
-        match language {
-            Language::Fr => french,
-            Language::En => english,
-        }
+        translations::text(language, key)
     }
 }
 

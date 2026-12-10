@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Language of a text, written in JSON as its key (`en`, `fr`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
     /// English (`enUS`).
@@ -13,6 +13,9 @@ pub enum Language {
 }
 
 impl Language {
+    /// Every language, each with its translation file.
+    pub const ALL: [Language; 2] = [Language::En, Language::Fr];
+
     /// Language of a setting: French if the value starts with
     /// `fr` regardless of case, English otherwise (blank or unknown value included).
     pub fn parse(value: &str) -> Language {

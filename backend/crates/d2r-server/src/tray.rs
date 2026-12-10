@@ -8,6 +8,7 @@ use std::sync::Arc;
 use d2r_app::backup::BackupError;
 use d2r_app::time::local_time::DateTime;
 use d2r_core::language::Language;
+use d2r_core::translations::{text, text_with};
 
 use crate::browser::Browser;
 use crate::single_instance::interface_url;
@@ -97,33 +98,33 @@ impl Tray {
     /// game, then the last copy.
     pub fn texts(&self) -> TrayTexts {
         let language = self.app.interface_language();
-        let text = |english, french| pick(language, english, french);
+        let label = |key| text(language, key);
         let game = if self.app.game_running() {
-            text("Game running", "Jeu lancé")
+            label("tray.gameRunning")
         } else {
-            text("Game not running", "Jeu non lancé")
+            label("tray.gameNotRunning")
         };
         let last_copy = self.app.last_copy().map_or_else(
-            || text("No backup yet", "Aucune copie").to_owned(),
+            || label("tray.noBackup").to_owned(),
             |last| {
                 let local = last.at;
-                let label = text("Last backup:", "Dernière copie :");
-                let failed = if last.failed {
-                    text(" (failed)", " (échec)")
-                } else {
-                    ""
-                };
-                format!(
-                    "{label} {:04}-{:02}-{:02} {:02}:{:02}{failed}",
+                let date = format!(
+                    "{:04}-{:02}-{:02} {:02}:{:02}",
                     local.year, local.month, local.day, local.hour, local.minute
-                )
+                );
+                let key = if last.failed {
+                    "tray.lastBackupFailed"
+                } else {
+                    "tray.lastBackup"
+                };
+                text_with(language, key, &[("date", &date)])
             },
         );
         TrayTexts {
-            open: text("Open D2R Save Manager", "Ouvrir D2R Save Manager"),
-            backup_now: text("Back up now", "Sauvegarder maintenant"),
-            rescan: text("Rescan", "Rescanner"),
-            quit: text("Quit", "Quitter"),
+            open: label("tray.open"),
+            backup_now: label("tray.backupNow"),
+            rescan: label("tray.rescan"),
+            quit: label("tray.quit"),
             game,
             last_copy,
         }
@@ -145,14 +146,6 @@ impl Tray {
                 (self.quit)();
             }
         }
-    }
-}
-
-/// `english` or `french`, following `language`.
-fn pick(language: Language, english: &'static str, french: &'static str) -> &'static str {
-    match language {
-        Language::En => english,
-        Language::Fr => french,
     }
 }
 

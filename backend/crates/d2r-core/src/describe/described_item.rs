@@ -11,6 +11,7 @@ use super::item_describer::ItemDescriber;
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
+use crate::translations;
 
 /// Item described, ready to be shown or searched.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -196,34 +197,29 @@ impl ItemDescriber<'_> {
     }
 }
 
-/// Qualities: key, French label, English label.
-const QUALITIES: [(&str, &str, &str); 10] = [
-    ("unknown", "Inconnu", "Unknown"),
-    ("inferior", "Inférieur", "Low quality"),
-    ("normal", "Normal", "Normal"),
-    ("superior", "Supérieur", "Superior"),
-    ("magic", "Magique", "Magic"),
-    ("set", "Ensemble", "Set"),
-    ("rare", "Rare", "Rare"),
-    ("unique", "Unique", "Unique"),
-    ("crafted", "Artisanal", "Crafted"),
-    ("tempered", "Trempé", "Tempered"),
+/// Qualities: key, key of the label.
+const QUALITIES: [(&str, &str); 10] = [
+    ("unknown", "quality.unknown"),
+    ("inferior", "quality.inferior"),
+    ("normal", "quality.normal"),
+    ("superior", "quality.superior"),
+    ("magic", "quality.magic"),
+    ("set", "quality.set"),
+    ("rare", "quality.rare"),
+    ("unique", "quality.unique"),
+    ("crafted", "quality.crafted"),
+    ("tempered", "quality.tempered"),
 ];
 
 /// Key and label of `quality`, unknown outside the values of the game; a runeword takes the
 /// label of the runewords.
 fn quality(quality: i32, runeword: bool, language: Language) -> (&'static str, &'static str) {
-    let (key, french, english) = usize::try_from(quality)
+    let (key, label) = usize::try_from(quality)
         .ok()
         .and_then(|index| QUALITIES.get(index))
         .unwrap_or(&QUALITIES[0]);
-    let label = match (runeword, language) {
-        (true, Language::Fr) => "Mot runique",
-        (true, Language::En) => "Runeword",
-        (false, Language::Fr) => french,
-        (false, Language::En) => english,
-    };
-    (key, label)
+    let label = if runeword { "quality.runeword" } else { label };
+    (key, translations::text(language, label))
 }
 
 #[cfg(test)]

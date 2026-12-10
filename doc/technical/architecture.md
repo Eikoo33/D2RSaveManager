@@ -60,6 +60,7 @@ The domain knows neither HTTP, nor the files, nor the system.
 - **No logic in the inbound adapters.** A route, a timer or a menu item of the icon calls a use case of `d2r-app`; any other inbound adapter would call the same use cases.
 - **The API DTOs live in `d2r-app`** (`models`); `d2r-http` only adds the views specific to HTTP (status, settings, backup, histories, and the character and stash views whose error becomes a text in the interface language) and the HTTP status of the errors; every body is a typed `Serialize` struct, no hand-built `serde_json::Value`.
 - **The language is a parameter, not a global state**: each use case receives the languages (`Languages { ui, items }`) as an argument.
+- **The texts written for the user live in one file per language** (`d2r-core/translations/<key>.json`, embedded with `include_str!`): a flat JSON object from a dotted camelCase key (`location.stashTab`) to a whole sentence whose named parameters are written `{number}`, keys sorted. The code looks a text up with `d2r_core::translations::text(language, key)` or `text_with(language, key, &[("number", &n)])` (single-pass substitution: a value is never read again for parameters), the key written as a literal. There is no fallback: a missing key or parameter value panics, a bug caught by the tests (every language has the keys and the parameters of English, every key is used by `crates/*/src`) and the 100% coverage. Adding a language: a `Language` variant listed in `Language::ALL`, its file registered in `translations::file`. Not in these files: the game's own texts (`string_table` and the tables), the logs and the startup errors of `config.rs` (English, in the code). Moved so far: `scan_labels`, the categories, qualities and monster name of `describe`, the notification-area menu (`tray`); the other texts follow in increment 12 of step 9.
 - **The snapshot is immutable** and replaced as a whole (`Arc<Snapshot>` held by `SaveLibrary`): reads never block a scan, and concurrent accesses share a single scan.
 - **Errors are typed** in the domain and the application (`enum`s carrying their data); only the inbound adapters translate them, into `{ code, message }` for HTTP.
 - **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
@@ -86,8 +87,10 @@ backend/
                   uniques_and_sets, skills_and_classes, language, describe/ (text_format, name, stat, stats,
                   described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),
                   scan_labels (locations and labels), save_files (name rules, Windows folder names),
-                  text (lengths counted in UTF-16, like Windows and the `maxlength` of the front end);
-                  donnees/excel/ and donnees/strings/ (embedded tables)
+                  text (lengths counted in UTF-16, like Windows and the `maxlength` of the front end),
+                  translations (texts the backend writes for the user, looked up by key: text, text_with);
+                  donnees/excel/ and donnees/strings/ (embedded tables); translations/en.json and fr.json
+                  (one embedded file per language, see below)
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs holds the use case
                   and declares the submodules of its folder):
                     root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models.rs + models/ (API DTOs: saves, items, sets_and_uniques, archive),
