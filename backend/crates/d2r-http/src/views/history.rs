@@ -9,6 +9,7 @@ use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
 use d2r_app::scan::library::ScanTrigger;
 use d2r_app::time::millis;
 use d2r_core::language::Language;
+use d2r_core::text::utf16_len;
 use serde::Serialize;
 
 use crate::json_time::iso_instant;
@@ -154,7 +155,8 @@ impl BackupRunRow {
     }
 }
 
-/// Size of the detail of a scan, in UTF-16 units, like the column of the Java database.
+/// Longest detail of a scan, in UTF-16 units (the size of the column of the former
+/// database, kept).
 const MAX_DETAILS: usize = 3900;
 
 /// The detail of a scan, one line per save (`STATUS<tab>identifier[<tab>message]`), the
@@ -171,7 +173,7 @@ fn details_text(details: &[ScanDetail], language: Language) -> Option<String> {
             }
             change => format!("{}\t{}", change_name(change), detail.owner_id),
         };
-        let line_length = line.encode_utf16().count();
+        let line_length = utf16_len(&line);
         let separator = if text.is_empty() { "" } else { "\n" };
         if length + line_length + 1 > MAX_DETAILS {
             text.push_str(separator);
@@ -209,6 +211,7 @@ mod tests {
     use d2r_app::scan::library::ScanTrigger;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
+    use d2r_core::text::utf16_len;
     use d2r_save::error::ReadError;
 
     use super::{BackupRunRow, ScanRun};
@@ -298,7 +301,7 @@ mod tests {
         assert_eq!(kept.len(), 40);
         assert_eq!(kept[38], format!("NEW\t{}", owner(38)));
         assert_eq!(kept[39], "…");
-        assert_eq!(details.encode_utf16().count(), 3899 + 2);
+        assert_eq!(utf16_len(&details), 3899 + 2);
         // exactly 3900 units fit: 38 lines (3799 units), a line feed and a line of 100; a
         // line of 101 does not
         let ending = |last: &str| {
@@ -311,7 +314,7 @@ mod tests {
         };
         let last = format!("/{}", "é".repeat(95));
         let details = ending(&last);
-        assert_eq!(details.encode_utf16().count(), 3900);
+        assert_eq!(utf16_len(&details), 3900);
         assert!(details.ends_with(&last));
         assert!(ending(&format!("{last}é")).ends_with("\n…"));
         // the first line alone is never preceded by a line feed

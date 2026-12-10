@@ -2,7 +2,7 @@
 //! part of `SaveFiles`): base name and extension, extensions of a character's files, names
 //! that cannot be an archive folder, validation of an archive folder name (Windows rules).
 
-use d2r_save::txt_table::trim;
+use crate::text::utf16_len;
 
 /// Error of an archive folder name. Each variant carries what the adapters need to write
 /// the message in their own language.
@@ -43,7 +43,7 @@ pub fn extension(file_name: &str) -> &str {
 
 /// Whether an extension belongs to a character's own files: `d2s`, `key`, `keyo`, `ctl`,
 /// `ctlo`, `map` or `ma` followed by digits, regardless of case. Case and digits are ASCII
-/// only, like `(?i)` and `\d` in Java.
+/// only.
 pub fn is_character_extension(extension: &str) -> bool {
     let lower = extension.to_ascii_lowercase();
     matches!(
@@ -55,7 +55,7 @@ pub fn is_character_extension(extension: &str) -> bool {
 /// Whether an entry of this name may be an archive folder: not a hidden entry, nor a save
 /// file (character, shared stash, filter). Whether it is a folder is left to the caller.
 pub fn may_be_archive_folder(name: &str) -> bool {
-    // lowered like `toLowerCase(Locale.ROOT)`: the Kelvin sign becomes an ASCII `k`
+    // lowered in Unicode: the Kelvin sign becomes an ASCII `k`
     let extension = extension(name).to_lowercase();
     !(name.starts_with('.')
         || is_character_extension(&extension)
@@ -64,16 +64,16 @@ pub fn may_be_archive_folder(name: &str) -> bool {
 }
 
 /// Validates an archive folder name (a single level, Windows compatible) and returns it
-/// trimmed.
+/// trimmed of its Unicode whitespace.
 pub fn validate_folder_name(name: Option<&str>) -> Result<String, FolderNameError> {
     let name = name.ok_or(FolderNameError::Missing)?;
-    let trimmed = trim(name);
+    let trimmed = name.trim();
     if trimmed.is_empty() {
         return Err(FolderNameError::Empty);
     }
-    // the length counts UTF-16 units, like `String.length()` in Java; a name starting with
-    // a dot covers `..` as well
-    if trimmed.encode_utf16().count() > MAX_FOLDER_NAME_LENGTH
+    // the length counts UTF-16 units, like Windows; a name starting with a dot covers `..`
+    // as well
+    if utf16_len(trimmed) > MAX_FOLDER_NAME_LENGTH
         || trimmed.chars().any(is_forbidden_in_folder_name)
         || trimmed.starts_with('.')
         || trimmed.ends_with('.')
@@ -173,10 +173,10 @@ mod tests {
             "keyoo",
             "mapx",
             "m",
-            // digits outside ASCII, like `\d` in Java
+            // digits outside ASCII
             "ma\u{0661}",
             "ma\u{00B9}",
-            // case folding limited to ASCII, like `(?i)` in Java: Kelvin sign
+            // case folding limited to ASCII: Kelvin sign
             "\u{212A}ey",
         ] {
             assert!(!is_character_extension(ext), "{ext}");
@@ -209,8 +209,8 @@ mod tests {
     }
 
     #[test]
-    fn the_extension_is_lowered_like_java_before_being_compared() {
-        // `toLowerCase(Locale.ROOT)` turns the Kelvin sign into an ASCII `k`
+    fn the_extension_is_lowered_in_unicode_before_being_compared() {
+        // the Unicode lower case turns the Kelvin sign into an ASCII `k`
         assert!(!may_be_archive_folder("Azula.\u{212A}EY"));
     }
 
@@ -224,10 +224,10 @@ mod tests {
             validate_folder_name(Some("\tMules\n")),
             Ok("Mules".to_string())
         );
-        // `String.trim` keeps the non-breaking space
+        // the Unicode whitespace is trimmed, the non-breaking spaces included
         assert_eq!(
-            validate_folder_name(Some("\u{A0}Mules")),
-            Ok("\u{A0}Mules".to_string())
+            validate_folder_name(Some("\u{A0}Mules\u{3000}")),
+            Ok("Mules".to_string())
         );
         assert_eq!(
             validate_folder_name(Some("a\u{7F}b")),
@@ -262,6 +262,13 @@ mod tests {
     }
 
     #[test]
+    fn a_control_character_at_an_end_is_kept_so_the_name_is_invalid() {
+        for name in ["\u{1}Mules", "Mules\u{1F}"] {
+            assert_eq!(validate_folder_name(Some(name)), invalid(name), "{name:?}");
+        }
+    }
+
+    #[test]
     fn a_folder_name_starting_or_ending_with_a_dot_is_invalid() {
         for name in ["..", ".cache", "fin.", " fin. "] {
             assert_eq!(validate_folder_name(Some(name)), invalid(name), "{name:?}");
@@ -277,7 +284,7 @@ mod tests {
         // 80 characters, 160 bytes: accepted
         let accented = "é".repeat(80);
         assert_eq!(validate_folder_name(Some(&accented)), Ok(accented.clone()));
-        // a character outside the BMP counts twice, like `String.length()` in Java
+        // a character outside the BMP counts twice, like in a Windows file name
         let emoji = "\u{1F600}".repeat(40);
         assert_eq!(validate_folder_name(Some(&emoji)), Ok(emoji.clone()));
         let emoji_too_long = format!("{emoji}x");

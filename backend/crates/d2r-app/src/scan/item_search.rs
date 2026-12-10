@@ -8,7 +8,6 @@ use d2r_core::codec_tables::Category;
 use d2r_core::search::normalize;
 
 use crate::models::items::{Facet, ItemGroup, ItemPage, ItemRecord};
-use crate::scan::save_files::java_key;
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
 
 /// Entries per page when none is asked.
@@ -28,7 +27,7 @@ const OTHER_QUALITY_RANK: i64 = 99;
 pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
     let category = not_blank(query.category.as_deref());
     let quality = not_blank(query.quality.as_deref());
-    let codes = not_blank(query.code.as_deref()).map_or_else(Vec::new, java_split);
+    let codes = not_blank(query.code.as_deref()).map_or_else(Vec::new, split_codes);
     let mut facets = Facets::default();
     let mut found: Vec<&ItemRecord> = Vec::new();
     for record in matching(items, query).into_iter().map(|item| &item.record) {
@@ -99,8 +98,8 @@ fn group(sorted: Vec<&ItemRecord>) -> Vec<(String, Vec<&ItemRecord>)> {
         copies.sort_by_cached_key(|record| {
             (
                 record.archived,
-                java_key(&normalize(&record.owner_name)),
-                java_key(&record.location_label),
+                normalize(&record.owner_name),
+                record.location_label.clone(),
             )
         });
     }
@@ -123,10 +122,10 @@ fn group_key(record: &ItemRecord) -> String {
 }
 
 /// Sort key of `record` in the order `sort`: its first criterion, then its normalized name.
-fn sort_key(sort: Sort, record: &ItemRecord) -> (SortRank, Vec<u16>) {
+fn sort_key(sort: Sort, record: &ItemRecord) -> (SortRank, String) {
     let rank = match sort {
         Sort::Name => SortRank::None,
-        Sort::Owner => SortRank::Text(java_key(&normalize(&record.owner_name))),
+        Sort::Owner => SortRank::Text(normalize(&record.owner_name)),
         Sort::Quality => SortRank::Number(
             QUALITY_ORDER
                 .iter()
@@ -135,14 +134,14 @@ fn sort_key(sort: Sort, record: &ItemRecord) -> (SortRank, Vec<u16>) {
         ),
         Sort::Level => SortRank::Number(-i64::from(record.item.level_req.unwrap_or(0))),
     };
-    (rank, java_key(&normalize(&record.item.name)))
+    (rank, normalize(&record.item.name))
 }
 
 /// First criterion of a sort: nothing, a text or a number, of the same kind for every item.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum SortRank {
     None,
-    Text(Vec<u16>),
+    Text(String),
     Number(i64),
 }
 
@@ -232,7 +231,7 @@ impl Facets {
             .bases
             .into_iter()
             .map(|mut base| {
-                base.codes.sort_by_cached_key(|code| java_key(code));
+                base.codes.sort();
                 Facet {
                     key: base.codes.join(","),
                     label: base.name,
@@ -240,7 +239,7 @@ impl Facets {
                 }
             })
             .collect();
-        codes.sort_by_cached_key(|facet| java_key(&facet.key));
+        codes.sort_by(|a, b| a.key.cmp(&b.key));
         [categories, qualities, owners, codes]
     }
 }
@@ -259,16 +258,9 @@ fn not_blank(text: Option<&str>) -> Option<&str> {
     text.filter(|text| !text.trim().is_empty())
 }
 
-/// Parts of `text` between commas, like `String.split(",")` in Java: the trailing empty parts
-/// are dropped.
-fn java_split(text: &str) -> Vec<&str> {
-    let mut parts: Vec<&str> = text.split(',').collect();
-    let end = parts
-        .iter()
-        .rposition(|part| !part.is_empty())
-        .map_or(0, |last| last + 1);
-    parts.truncate(end);
-    parts
+/// The codes of `text`, between commas, without the empty ones.
+fn split_codes(text: &str) -> Vec<&str> {
+    text.split(',').filter(|code| !code.is_empty()).collect()
 }
 
 /// Counts one more item for the value `key` of `facet`, labelled `label` when first met.
@@ -342,9 +334,8 @@ mod tests {
     }
 
     #[test]
-    fn the_items_are_sorted_by_normalized_name_like_java_strings_then_paged() {
-        // `String.compareTo` compares UTF-16 units: a character beyond U+FFFF (a surrogate
-        // pair, from U+D800) comes before U+FF5E, unlike in the order of `str`
+    fn the_items_are_sorted_by_normalized_name_then_paged() {
+        // the order of `str`, by code point: a character beyond U+FFFF comes after U+FF5E
         let items = [
             named(0, "\u{FF5E}"),
             named(1, "Éclat"),
@@ -373,14 +364,14 @@ mod tests {
                 ["/Azula#1"],
                 ["/Azula#3"],
                 ["/Azula#4"],
-                ["/Azula#2"],
-                ["/Azula#0"]
+                ["/Azula#0"],
+                ["/Azula#2"]
             ]
         );
         let second = page(1, 2);
         assert_eq!((second.page, second.size), (1, 2));
-        assert_eq!(entries(&second), [["/Azula#4"], ["/Azula#2"]]);
-        assert_eq!(entries(&page(2, 2)), [["/Azula#0"]]);
+        assert_eq!(entries(&second), [["/Azula#4"], ["/Azula#0"]]);
+        assert_eq!(entries(&page(2, 2)), [["/Azula#2"]]);
         assert!(entries(&page(3, 2)).is_empty());
     }
 
@@ -593,8 +584,8 @@ mod tests {
     }
 
     #[test]
-    fn codes_are_split_on_commas_like_java() {
-        // `String.split` drops the trailing empty strings: `,` asks for no code
+    fn codes_are_split_on_commas_without_the_empty_ones() {
+        // no code but empty ones (`,`) asks for no code
         let found = [
             Some("uap,r07"),
             Some(","),

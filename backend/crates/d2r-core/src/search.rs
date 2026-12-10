@@ -5,7 +5,6 @@
 //! Query syntax: words separated by spaces (all required), "exact phrases" in double quotes,
 //! alternatives with `|`, exclusion with `-word`. Each word is searched at the start of a word.
 
-use d2r_save::txt_table::trim;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
@@ -21,7 +20,7 @@ pub enum Term {
 }
 
 /// Normalized text for the search: canonical decomposition, marks removed (`\p{M}`), lowercase
-/// (`toLowerCase(Locale.ROOT)`, final sigma included), typographic apostrophe and no-break space
+/// (Unicode, final sigma included), typographic apostrophe and no-break space
 /// replaced by their ASCII forms.
 pub fn normalize(s: &str) -> String {
     let without_marks: String = s.nfd().filter(|&c| !is_combining_mark(c)).collect();
@@ -31,10 +30,10 @@ pub fn normalize(s: &str) -> String {
         .replace('\u{A0}', " ")
 }
 
-/// Letter or number of the normalized text (`[\p{L}\p{N}]` in Java). `is_alphanumeric` is
+/// Letter or number of the normalized text (categories `L` and `N`). `is_alphanumeric` is
 /// `Alphabetic` or `N`; besides the marks, which [`normalize`] has removed, `Alphabetic` only adds
-/// to `L` the circled and squared Latin letters, of category `So` (checked on the whole of Unicode
-/// against Java 27).
+/// to `L` the circled and squared Latin letters, of category `So` (checked on the whole of
+/// Unicode).
 fn is_word_char(c: char) -> bool {
     c.is_alphanumeric()
         && !matches!(
@@ -60,13 +59,6 @@ pub fn words(s: &str) -> String {
     format!(" {} ", word_list(s))
 }
 
-/// `Character.isWhitespace` of Java on a normalized text: U+001C to U+001F count, U+0085 and the
-/// no-break spaces U+2007 and U+202F do not (U+00A0 is already replaced by [`normalize`]).
-fn is_java_whitespace(c: char) -> bool {
-    matches!(c, '\u{1C}'..='\u{1F}')
-        || (c.is_whitespace() && !matches!(c, '\u{85}' | '\u{2007}' | '\u{202F}'))
-}
-
 /// Terms of a normalized query, separated by whitespace outside double quotes. An opening quote
 /// does not end the current term; a closing one does.
 fn split_terms(norm: &str) -> Vec<String> {
@@ -77,7 +69,7 @@ fn split_terms(norm: &str) -> Vec<String> {
         let ends_term = if c == '"' {
             quoted = !quoted;
             !quoted
-        } else if !quoted && is_java_whitespace(c) {
+        } else if !quoted && c.is_whitespace() {
             true
         } else {
             current.push(c);
@@ -93,10 +85,10 @@ fn split_terms(norm: &str) -> Vec<String> {
     terms
 }
 
-/// Term of one alternative (`String.trim` first, then the leading `-`), `None` without words. A
-/// lone `-` has no words either way.
+/// Term of one alternative (trimmed first, then the leading `-`), `None` without words. A lone
+/// `-` has no words either way.
 fn alternative(alt: &str) -> Option<Term> {
-    let alt = trim(alt);
+    let alt = alt.trim();
     let (word, exclude) = match alt.strip_prefix('-') {
         Some(rest) => (rest, true),
         None => (alt, false),
@@ -165,7 +157,7 @@ mod tests {
 
     #[test]
     fn normalize_removes_every_kind_of_mark() {
-        // Mn (alphabetic: U+0345), Mc (U+0903) and Me (U+20DD), like `\p{M}` in Java
+        // Mn (alphabetic: U+0345), Mc (U+0903) and Me (U+20DD): every mark (`M`)
         assert_eq!(normalize("x\u{345}y"), "xy");
         assert_eq!(normalize("क\u{903}"), "क");
         assert_eq!(normalize("a\u{20DD}b"), "ab");
@@ -175,12 +167,12 @@ mod tests {
 
     #[test]
     fn normalize_decomposes_before_lowering_the_case() {
-        // Java and Rust lower « İ » to « i » + U+0307; decomposed first, the dot is a mark
+        // « İ » lowers to « i » + U+0307; decomposed first, the dot is a mark
         assert_eq!(normalize("İstanbul"), "istanbul");
     }
 
     #[test]
-    fn normalize_lowers_the_final_sigma_like_java() {
+    fn normalize_lowers_the_final_sigma() {
         assert_eq!(normalize("ΟΔΟΣ ΣΑΣ"), "οδος σας");
         assert_eq!(normalize("aΣ."), "aς.");
         assert_eq!(normalize("Σ"), "σ");
@@ -222,7 +214,7 @@ mod tests {
 
     #[test]
     fn words_drops_the_circled_and_squared_letters_which_are_symbols() {
-        // alphabetic for Rust, but of category So: not `\p{L}` in Java
+        // alphabetic for Rust, but of category So: not letters
         assert_eq!(words("Ⓐbc ⓩ 🄰x 🅐y 🅰z"), " bc x y z ");
     }
 
@@ -307,34 +299,35 @@ mod tests {
     }
 
     #[test]
-    fn the_alternatives_are_trimmed_like_java() {
-        // `String.trim`: every character up to U+0020, and nothing else
+    fn the_alternatives_are_trimmed_of_the_unicode_whitespace() {
+        // the ideographic space is trimmed, a control character is not
         assert_eq!(
-            parse_query(Some("\"\u{1F}-ber\"")),
+            parse_query(Some("\"\u{3000}-ber\"")),
             vec![vec![exclude(" ber")]]
         );
         assert_eq!(
-            parse_query(Some("\"\u{3000}-ber\"")),
+            parse_query(Some("\"\u{1F}-ber\"")),
             vec![vec![include(" ber")]]
         );
     }
 
     #[test]
-    fn the_words_are_separated_by_the_java_whitespace() {
-        // `Character.isWhitespace`: U+001C to U+001F and the breaking spaces separate…
+    fn the_words_are_separated_by_the_unicode_whitespace() {
+        // the breaking spaces, U+0085 and the no-break spaces U+2007 and U+202F separate…
         assert_eq!(
-            parse_query(Some("rune\u{1F}ber\u{2001}jah\u{3000}zod")),
+            parse_query(Some("rune\u{2001}ber\u{85}jah\u{2007}zod\u{202F}ist")),
             vec![
                 vec![include(" rune")],
                 vec![include(" ber")],
                 vec![include(" jah")],
-                vec![include(" zod")]
+                vec![include(" zod")],
+                vec![include(" ist")]
             ]
         );
-        // …but not U+0085 nor the no-break spaces U+2007 and U+202F: a phrase
+        // …but not the controls U+001C to U+001F: a phrase
         assert_eq!(
-            parse_query(Some("rune\u{85}ber\u{2007}jah\u{202F}zod")),
-            vec![vec![include(" rune ber jah zod")]]
+            parse_query(Some("rune\u{1C}ber\u{1F}jah")),
+            vec![vec![include(" rune ber jah")]]
         );
     }
 
@@ -354,7 +347,7 @@ mod tests {
     }
 
     #[test]
-    fn special_queries_match_like_java() {
+    fn special_queries_match() {
         let text = words("Rune Ber · Charme mineur");
         // empty phrase, doubled spaces: ignored
         assert!(matches_query(&text, "\"\" ber   rune"));
@@ -398,7 +391,8 @@ mod tests {
         let text = words("Ber Rune");
         assert!(!matches_query(&text, "\"rune ber\""));
         assert!(matches_query(&text, "\"ber rune\""));
-        assert!(matches_query(&text, "rune\u{1F}ber"));
-        assert!(!matches_query(&text, "rune\u{2007}ber"));
+        // a control character joins a phrase, a no-break space separates two words
+        assert!(!matches_query(&text, "rune\u{1F}ber"));
+        assert!(matches_query(&text, "rune\u{2007}ber"));
     }
 }

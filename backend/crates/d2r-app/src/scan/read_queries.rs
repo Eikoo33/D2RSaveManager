@@ -10,7 +10,7 @@ use d2r_core::search::normalize;
 use crate::models::items::ItemRecord;
 use crate::models::saves::{CharacterDetail, CharacterInfo};
 use crate::models::sets_and_uniques::{SetInfo, SetMember, SetOwner, UniqueInfo};
-use crate::scan::save_files::{equals_ignore_case, java_key};
+use crate::scan::save_files::eq_ignore_case;
 use crate::scan::snapshot::Snapshot;
 
 /// What a read query did not find.
@@ -54,7 +54,7 @@ pub fn character(
     let info = snapshot
         .characters
         .iter()
-        .find(|character| equals_ignore_case(&character.id, &id))
+        .find(|character| eq_ignore_case(&character.id, &id))
         .ok_or_else(|| NotFound::Character {
             name: name.to_owned(),
         })?;
@@ -93,7 +93,7 @@ pub fn unique_info(snapshot: &Snapshot, id: i32) -> Result<UniqueInfo, NotFound>
         .collect();
     let first = copies.first().ok_or(NotFound::Unique { id })?;
     let mut owners: Vec<SetOwner> = copies.iter().map(|record| set_owner(record)).collect();
-    owners.sort_by_cached_key(|owner| (owner.archived, java_key(&normalize(&owner.owner_name))));
+    owners.sort_by_cached_key(|owner| (owner.archived, normalize(&owner.owner_name)));
     Ok(UniqueInfo {
         id,
         name: first.item.name.clone(),
@@ -127,7 +127,7 @@ pub fn set_info(
         .into_iter()
         .map(|member| {
             let mut owners = owners.remove(&member.id).unwrap_or_default();
-            owners.sort_by_cached_key(|owner| (owner.archived, java_key(&owner.owner_name)));
+            owners.sort_by(|a, b| (a.archived, &a.owner_name).cmp(&(b.archived, &b.owner_name)));
             SetMember {
                 id: member.id,
                 name: member.name,

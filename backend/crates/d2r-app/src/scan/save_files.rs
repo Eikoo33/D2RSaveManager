@@ -8,12 +8,11 @@ use d2r_core::save_files::{
     validate_folder_name,
 };
 
-use crate::java_text::is_blank;
 use crate::save_store::{SaveStore, SaveStoreError};
 
 /// All the files of the character `name` in `folder`: regular files whose base name equals
-/// `name` regardless of case (like `equalsIgnoreCase` in Java) and whose extension is a
-/// character's, sorted like Java paths (unsigned comparison of the encoded names).
+/// `name` regardless of case ([`eq_ignore_case`]) and whose extension is a character's, sorted
+/// by path (byte order of the names: upper case before lower case).
 pub fn character_files(
     store: &dyn SaveStore,
     folder: &Path,
@@ -24,7 +23,7 @@ pub fn character_files(
         .into_iter()
         .filter(|path| {
             let file_name = file_name(path);
-            equals_ignore_case(base_name(&file_name), name)
+            eq_ignore_case(base_name(&file_name), name)
                 && is_character_extension(extension(&file_name))
                 && store.is_regular_file(path)
         })
@@ -43,7 +42,7 @@ pub fn is_archive_folder(store: &dyn SaveStore, dir: &Path) -> bool {
 /// sub-folder whose name is validated and trimmed.
 pub fn resolve_folder(root: &Path, folder: Option<&str>) -> Result<PathBuf, FolderNameError> {
     match folder {
-        Some(folder) if !is_blank(folder) => {
+        Some(folder) if !folder.trim().is_empty() => {
             validate_folder_name(Some(folder)).map(|name| root.join(name))
         }
         _ => Ok(root.to_path_buf()),
@@ -58,21 +57,15 @@ pub(crate) fn file_name(path: &Path) -> String {
         .into_owned()
 }
 
-/// Sort key of a text, like `String.compareTo` in Java: its UTF-16 units (a character beyond
-/// U+FFFF, a surrogate pair from U+D800, comes before U+FF5E, unlike in the order of `str`).
-pub(crate) fn java_key(text: &str) -> Vec<u16> {
-    text.encode_utf16().collect()
-}
-
-/// Equality regardless of case, like `String.equalsIgnoreCase` in Java: character by
-/// character, on the lower case of the simple upper case.
-pub(crate) fn equals_ignore_case(a: &str, b: &str) -> bool {
+/// Equality regardless of case, character by character, on the lower case of the simple upper
+/// case (a simple case folding, close to the one of the Windows file names).
+pub(crate) fn eq_ignore_case(a: &str, b: &str) -> bool {
     a.chars().map(case_key).eq(b.chars().map(case_key))
 }
 
-/// `Character.toLowerCase(Character.toUpperCase(c))` in Java. The simple upper case is the
-/// full one when it is a single character, otherwise the character itself (`ß`); the simple
-/// lower case is the first character of the full one (`İ` gives `i`).
+/// The lower case of the simple upper case of `c`. The simple upper case is the full one when
+/// it is a single character, otherwise the character itself (`ß`); the simple lower case is
+/// the first character of the full one (`İ` gives `i`).
 fn case_key(c: char) -> char {
     let mut upper = c.to_uppercase();
     let simple_upper = match (upper.next(), upper.next()) {
@@ -127,7 +120,7 @@ mod tests {
     }
 
     #[test]
-    fn the_name_of_a_character_is_compared_like_java_equals_ignore_case() {
+    fn the_name_of_a_character_is_compared_by_simple_case_folding() {
         let store = FakeStore::new(
             &[
                 "AZULA.d2s",
@@ -154,7 +147,7 @@ mod tests {
     }
 
     #[test]
-    fn the_files_of_a_character_are_sorted_like_java_paths() {
+    fn the_files_of_a_character_are_sorted_by_path() {
         // unsigned comparison of the encoded names: upper case before lower case
         let store = FakeStore::new(
             &[
@@ -227,14 +220,13 @@ mod tests {
     fn no_folder_or_a_blank_one_is_the_root() {
         let root = Path::new(SAVES);
         assert_eq!(resolve_folder(root, None), Ok(root.to_path_buf()));
-        // blank like `isBlank` in Java (`Character.isWhitespace`): separators `\u{1C}` to
-        // `\u{1F}` included, the line and paragraph separators too
+        // blank: only Unicode whitespace, the non-breaking spaces and the next line included
         for folder in [
             "",
             " ",
             "\t\n\u{B}\u{C}\r",
-            "\u{1C}\u{1F}",
             "\u{2003}\u{3000}\u{2028}",
+            "\u{A0}\u{2007}\u{202F}\u{85}",
         ] {
             assert_eq!(
                 resolve_folder(root, Some(folder)),
@@ -253,15 +245,14 @@ mod tests {
     }
 
     #[test]
-    fn a_space_that_java_does_not_count_as_blank_is_a_folder_name() {
-        // non-breaking spaces and the next line control are not whitespace in Java
-        for folder in ["\u{A0}", "\u{2007}", "\u{202F}", "\u{85}"] {
-            assert_eq!(
-                resolve_folder(Path::new(SAVES), Some(folder)),
-                Ok(saves(folder)),
-                "{folder:?}"
-            );
-        }
+    fn control_characters_are_not_blank_and_make_an_invalid_name() {
+        let folder = "\u{1C}\u{1F}";
+        assert_eq!(
+            resolve_folder(Path::new(SAVES), Some(folder)),
+            Err(FolderNameError::Invalid {
+                name: folder.to_string()
+            })
+        );
     }
 
     #[test]

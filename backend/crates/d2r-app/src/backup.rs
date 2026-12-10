@@ -16,11 +16,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use d2r_core::language::Language;
+use d2r_core::text::utf16_len;
 use serde::{Deserialize, Serialize};
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::git_sync::{GitResult, GitStatus};
-use crate::java_text::is_blank;
 use crate::save_store::FileMetadata;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, absolute, is_inside, local_path};
@@ -187,7 +187,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             .unwrap_or_else(PoisonError::into_inner);
         let settings = self.settings.current();
         let backup = &settings.backup;
-        if is_blank(&backup.dir) {
+        if backup.dir.trim().is_empty() {
             return Err(BackupError::NoBackupFolder);
         }
         let started_at = self.clock.now();
@@ -346,8 +346,7 @@ pub struct CopyReport {
     /// Size of the copied files, in bytes.
     pub bytes: u64,
     /// Paths of the copied files, relative to the folder of the saves with `/` separators,
-    /// one per line; cut with a line `…` once it reaches [`NAMES_MAX`] UTF-16 units, like a
-    /// Java `String`.
+    /// one per line; cut with a line `…` once it reaches [`NAMES_MAX`] UTF-16 units.
     pub names: String,
     /// First failure, none if there was none.
     pub first_failure: Option<CopyFailure>,
@@ -370,7 +369,7 @@ impl CopyReport {
             self.names.push('\n');
         }
         self.names.push_str(file);
-        if self.names.encode_utf16().count() >= NAMES_MAX {
+        if utf16_len(&self.names) >= NAMES_MAX {
             self.names.push_str("\n…");
             self.names_full = true;
         }
@@ -1056,7 +1055,7 @@ mod tests {
     }
 
     #[test]
-    fn the_length_of_the_names_is_counted_in_utf16_units_like_java() {
+    fn the_length_of_the_names_is_counted_in_utf16_units() {
         let mut accents = CopyReport::default();
         accents.add_copied(&"é".repeat(NAMES_MAX - 1), 0);
         assert!(!accents.names.ends_with('…'));

@@ -13,11 +13,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
 use d2r_core::language::Language;
+use d2r_core::text::utf16_len;
 use regex::{Regex, RegexBuilder};
 
-use crate::java_text::{is_blank, trim as java_trim};
 use crate::save_store::SaveStore;
-use crate::scan::save_files::equals_ignore_case;
+use crate::scan::save_files::eq_ignore_case;
 use crate::settings::settings_store::{SettingsStore, StoredSettings};
 
 /// Highest interval of the automatic scan and of the copies while the game runs, in minutes.
@@ -28,7 +28,7 @@ pub const MAX_LIVE_SECONDS: i32 = 3600;
 pub const DEFAULT_MULE_REGEX: &str = "^(Mule|Toto)";
 /// Template of the commit message: « Sauvegarde D2R du 07/12/2026 à 22:00:00 (Quotidienne) ».
 pub const DEFAULT_GIT_MESSAGE: &str = "Sauvegarde D2R du {date} à {time} ({trigger})";
-/// Longest commit message, in UTF-16 units like a Java `String`.
+/// Longest commit message, in UTF-16 units, like the `maxlength` of the interface.
 pub const MAX_GIT_MESSAGE: usize = 200;
 /// Time of the daily copy when the configured one is invalid.
 const DEFAULT_DAILY_TIME: &str = "22:00";
@@ -76,7 +76,7 @@ pub struct Backup {
 impl Backup {
     /// Whether the automatic copy is on: enabled, with a non-blank target folder.
     pub fn active(&self) -> bool {
-        self.enabled && !is_blank(&self.dir)
+        self.enabled && !self.dir.trim().is_empty()
     }
 
     /// Whether git runs after the copies: it follows the box of the automatic copy.
@@ -86,7 +86,7 @@ impl Backup {
 
     /// Time of the daily copy, none if it is disabled.
     pub fn daily(&self) -> Option<TimeOfDay> {
-        let time = DAILY_TIME.captures(java_trim(&self.daily_time))?;
+        let time = DAILY_TIME.captures(self.daily_time.trim())?;
         Some(TimeOfDay {
             hour: time[1].parse().ok()?,
             minute: time[2].parse().ok()?,
@@ -170,12 +170,12 @@ impl<S: SettingsStore> AppSettings<S> {
         detect_saves_dir: impl FnOnce() -> PathBuf,
     ) -> Self {
         let configured_dir =
-            (!is_blank(&configured.saves_dir)).then(|| path_of(&configured.saves_dir));
+            (!configured.saves_dir.trim().is_empty()).then(|| path_of(&configured.saves_dir));
         let mut settings = Settings {
             saves_dir: PathBuf::new(),
             language: Language::parse(&configured.language),
             // by default: interface in French, items in English
-            item_language: if is_blank(&configured.item_language) {
+            item_language: if configured.item_language.trim().is_empty() {
                 Language::En
             } else {
                 Language::parse(&configured.item_language)
@@ -183,23 +183,23 @@ impl<S: SettingsStore> AppSettings<S> {
             scan_interval_minutes: clamp_interval(configured.scan_interval_minutes),
             live_scan_seconds: clamp_live(configured.live_scan_seconds),
             mule_regex: if is_valid_regex(&configured.mule_regex) {
-                java_trim(&configured.mule_regex).to_owned()
+                configured.mule_regex.trim().to_owned()
             } else {
                 DEFAULT_MULE_REGEX.to_owned()
             },
             backup: Backup {
                 enabled: configured.backup_enabled,
-                dir: java_trim(&configured.backup_dir).to_owned(),
+                dir: configured.backup_dir.trim().to_owned(),
                 on_startup: configured.backup_on_startup,
                 game_interval_minutes: clamp_interval(configured.backup_game_interval_minutes),
                 daily_time: if is_valid_daily_time(&configured.backup_daily_time) {
-                    java_trim(&configured.backup_daily_time).to_owned()
+                    configured.backup_daily_time.trim().to_owned()
                 } else {
                     DEFAULT_DAILY_TIME.to_owned()
                 },
                 git: configured.backup_git,
                 git_message: if is_valid_git_message(&configured.backup_git_message) {
-                    java_trim(&configured.backup_git_message).to_owned()
+                    configured.backup_git_message.trim().to_owned()
                 } else {
                     DEFAULT_GIT_MESSAGE.to_owned()
                 },
@@ -255,18 +255,22 @@ impl<S: SettingsStore> AppSettings<S> {
             settings.scan_interval_minutes = minutes;
         }
         if let Some(regex) = &update.mule_regex {
-            settings.mule_regex = java_trim(regex).to_owned();
+            settings.mule_regex = regex.trim().to_owned();
         }
         if let Some(seconds) = update.live_scan_seconds {
             settings.live_scan_seconds = seconds;
         }
-        if let Some(dir) = update.saves_dir.as_deref().filter(|d| !is_blank(d)) {
+        if let Some(dir) = update.saves_dir.as_deref().filter(|d| !d.trim().is_empty()) {
             settings.saves_dir = local_path(dir);
         }
-        if let Some(language) = update.language.as_deref().filter(|l| !is_blank(l)) {
+        if let Some(language) = update.language.as_deref().filter(|l| !l.trim().is_empty()) {
             settings.language = Language::parse(language);
         }
-        if let Some(language) = update.item_language.as_deref().filter(|l| !is_blank(l)) {
+        if let Some(language) = update
+            .item_language
+            .as_deref()
+            .filter(|l| !l.trim().is_empty())
+        {
             settings.item_language = Language::parse(language);
         }
         self.save(&settings);
@@ -302,7 +306,7 @@ impl<S: SettingsStore> AppSettings<S> {
             });
         }
         if let Some(message) = update.git_message.as_deref()
-            && !is_blank(message)
+            && !message.trim().is_empty()
             && !is_valid_git_message(message)
         {
             return Err(SettingsError::InvalidGitMessage {
@@ -312,7 +316,7 @@ impl<S: SettingsStore> AppSettings<S> {
         let dir = update
             .dir
             .as_deref()
-            .map_or_else(|| backup.dir.clone(), |dir| java_trim(dir).to_owned());
+            .map_or_else(|| backup.dir.clone(), |dir| dir.trim().to_owned());
         let enabled = update.enabled.unwrap_or(backup.enabled);
         if enabled && dir.is_empty() {
             return Err(SettingsError::MissingBackupDir);
@@ -343,14 +347,14 @@ impl<S: SettingsStore> AppSettings<S> {
         }
         if let Some(message) = &update.git_message {
             // blank message: back to the default one
-            backup.git_message = if is_blank(message) {
+            backup.git_message = if message.trim().is_empty() {
                 DEFAULT_GIT_MESSAGE.to_owned()
             } else {
-                java_trim(message).to_owned()
+                message.trim().to_owned()
             };
         }
         if let Some(key) = &update.git_ssh_key {
-            backup.git_ssh_key = java_trim(key).to_owned();
+            backup.git_ssh_key = key.trim().to_owned();
         }
         self.save(&settings);
         Ok(())
@@ -463,7 +467,7 @@ pub fn detect_saves_dir(
 /// WSL and turned a Windows path `F:\folder` into `/mnt/f/folder`, the backend runs on
 /// Windows only: the path is kept as typed.
 pub fn local_path(path: &str) -> PathBuf {
-    path_of(java_trim(path))
+    path_of(path.trim())
 }
 
 /// Applies the valid values of the file to `settings`, and returns its non-blank folder of
@@ -473,7 +477,7 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
         settings.language = Language::parse(&language);
     }
     // settings without language of the items: the default one is kept
-    if let Some(language) = stored.item_language.filter(|l| !is_blank(l)) {
+    if let Some(language) = stored.item_language.filter(|l| !l.trim().is_empty()) {
         settings.item_language = Language::parse(&language);
     }
     if let Some(minutes) = stored.scan_interval_minutes {
@@ -487,7 +491,7 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
         backup.enabled = enabled;
     }
     if let Some(dir) = stored.backup_dir {
-        backup.dir = java_trim(&dir).to_owned();
+        backup.dir = dir.trim().to_owned();
     }
     if let Some(on_startup) = stored.backup_on_startup {
         backup.on_startup = on_startup;
@@ -496,7 +500,7 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
         backup.game_interval_minutes = clamp_interval(minutes);
     }
     if let Some(time) = stored.backup_daily_time.filter(|t| is_valid_daily_time(t)) {
-        backup.daily_time = java_trim(&time).to_owned();
+        backup.daily_time = time.trim().to_owned();
     }
     if let Some(git) = stored.backup_git {
         backup.git = git;
@@ -505,26 +509,25 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
         .backup_git_message
         .filter(|m| is_valid_git_message(m))
     {
-        backup.git_message = java_trim(&message).to_owned();
+        backup.git_message = message.trim().to_owned();
     }
     if let Some(key) = stored.backup_git_ssh_key {
-        backup.git_ssh_key = java_trim(&key).to_owned();
+        backup.git_ssh_key = key.trim().to_owned();
     }
     if let Some(regex) = stored.mule_regex {
         if is_valid_regex(&regex) {
-            settings.mule_regex = java_trim(&regex).to_owned();
+            settings.mule_regex = regex.trim().to_owned();
         } else {
             tracing::warn!("Invalid mule pattern ignored: {regex}");
         }
     }
     stored
         .saves_dir
-        .filter(|dir| !is_blank(dir))
+        .filter(|dir| !dir.trim().is_empty())
         .map(|dir| path_of(&dir))
 }
 
-/// A path like `Path.of` in Java: redundant and trailing separators removed, the separators
-/// of the system.
+/// A path with its redundant and trailing separators removed, the separators of the system.
 fn path_of(path: &str) -> PathBuf {
     Path::new(path).components().collect()
 }
@@ -550,32 +553,32 @@ fn is_valid_regex(regex: &str) -> bool {
 
 /// The pattern of the mules `regex`, trimmed, case insensitive.
 fn mule_regex(regex: &str) -> Result<Regex, regex::Error> {
-    RegexBuilder::new(java_trim(regex))
+    RegexBuilder::new(regex.trim())
         .case_insensitive(true)
         .build()
 }
 
-/// A time `H:mm` or `HH:mm` (ASCII digits, like `\d` in Java), or a blank text (daily copy
+/// A time `H:mm` or `HH:mm` (ASCII digits), or a blank text (daily copy
 /// disabled).
 fn is_valid_daily_time(time: &str) -> bool {
-    is_blank(time) || DAILY_TIME.is_match(java_trim(time))
+    time.trim().is_empty() || DAILY_TIME.is_match(time.trim())
 }
 
 /// A valid time of the daily copy as `HH:mm` (`7:05` gives `07:05`); blank gives empty.
 fn normalize_time(time: &str) -> String {
     DAILY_TIME
-        .captures(java_trim(time))
+        .captures(time.trim())
         .map_or_else(String::new, |time| format!("{:0>2}:{}", &time[1], &time[2]))
 }
 
 /// Whether `path` is `folder` or inside it, both made absolute, regardless of case like a
-/// Windows path in Java.
+/// Windows path.
 pub(crate) fn is_inside(path: &Path, folder: &Path) -> bool {
     let (path, folder) = (absolute(path), absolute(folder));
     let mut components = path.components();
     folder.components().all(|part| {
         components.next().is_some_and(|other| {
-            equals_ignore_case(
+            eq_ignore_case(
                 &part.as_os_str().to_string_lossy(),
                 &other.as_os_str().to_string_lossy(),
             )
@@ -583,8 +586,8 @@ pub(crate) fn is_inside(path: &Path, folder: &Path) -> bool {
     })
 }
 
-/// `path` made absolute against the current folder, without `.` nor `..`, like
-/// `toAbsolutePath().normalize()` in Java; an empty path stays empty.
+/// `path` made absolute against the current folder, without `.` nor `..`; an empty path stays
+/// empty.
 pub(crate) fn absolute(path: &Path) -> PathBuf {
     std::path::absolute(path).unwrap_or_default()
 }
@@ -596,8 +599,8 @@ static DAILY_TIME: LazyLock<Regex> =
 /// Whether a commit message is one non-blank line of at most [`MAX_GIT_MESSAGE`] UTF-16
 /// units once trimmed.
 pub fn is_valid_git_message(message: &str) -> bool {
-    !is_blank(message)
-        && java_trim(message).encode_utf16().count() <= MAX_GIT_MESSAGE
+    !message.trim().is_empty()
+        && utf16_len(message.trim()) <= MAX_GIT_MESSAGE
         && !message.contains(['\n', '\r'])
 }
 
@@ -748,7 +751,7 @@ mod tests {
     }
 
     #[test]
-    fn the_configured_folder_is_written_like_a_java_path() {
+    fn the_configured_folder_loses_its_redundant_separators() {
         let settings = settings(&configured("dir//saves/"), &FakeSettingsStore::empty());
         assert_eq!(
             settings.saves_dir.as_os_str(),
@@ -917,7 +920,7 @@ mod tests {
             "  {}  ",
             "x".repeat(MAX_GIT_MESSAGE)
         )));
-        // counted in UTF-16 units, like a Java string
+        // counted in UTF-16 units, like the `maxlength` of the interface
         assert!(!is_valid_git_message(&"😀".repeat(MAX_GIT_MESSAGE / 2 + 1)));
         assert!(is_valid_git_message(&"é".repeat(MAX_GIT_MESSAGE)));
     }
@@ -1133,6 +1136,63 @@ mod tests {
                 Level::WARN,
                 "Could not save the settings: read-only".to_owned()
             )]
+        );
+    }
+
+    #[test]
+    fn entered_values_are_trimmed_of_the_unicode_whitespace() {
+        let (settings, _) = app_settings();
+        let update = SettingsUpdate {
+            saves_dir: Some("\u{A0}other\u{3000}".to_owned()),
+            mule_regex: Some("\u{202F}^Stock\u{A0}".to_owned()),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&update), Ok(()));
+        assert_eq!(settings.current().saves_dir, PathBuf::from("other"));
+        assert_eq!(settings.current().mule_regex, "^Stock");
+        let backup = BackupUpdate {
+            daily_time: Some("\u{A0}7:05\u{2007}".to_owned()),
+            git_message: Some("\u{A0}Copie {date}\u{85}".to_owned()),
+            git_ssh_key: Some("\u{3000}C:/key\u{A0}".to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&backup), Ok(()));
+        let current = settings.current().backup;
+        assert_eq!(
+            (current.daily_time, current.git_message, current.git_ssh_key),
+            (
+                "07:05".to_owned(),
+                "Copie {date}".to_owned(),
+                "C:/key".to_owned()
+            )
+        );
+        // only non-breaking spaces: blank, the default message
+        let blank = BackupUpdate {
+            git_message: Some("\u{A0}\u{202F}".to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&blank), Ok(()));
+        assert_eq!(settings.current().backup.git_message, DEFAULT_GIT_MESSAGE);
+    }
+
+    #[test]
+    fn a_control_character_at_an_end_of_an_entered_value_is_kept() {
+        let (settings, _) = app_settings();
+        let update = SettingsUpdate {
+            mule_regex: Some("^Stock\u{1}".to_owned()),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&update), Ok(()));
+        assert_eq!(settings.current().mule_regex, "^Stock\u{1}");
+        let time = BackupUpdate {
+            daily_time: Some("\u{1}7:05".to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(
+            settings.update_backup(&time),
+            Err(SettingsError::InvalidDailyTime {
+                time: "\u{1}7:05".to_owned()
+            })
         );
     }
 

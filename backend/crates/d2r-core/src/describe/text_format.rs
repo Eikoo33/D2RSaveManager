@@ -70,7 +70,8 @@ fn remove_colors(text: &str) -> String {
     out
 }
 
-/// Text without gender tags (first variant) nor color codes, trimmed like Java's `String.trim()`.
+/// Text without gender tags (first variant) nor color codes, trimmed of the characters up to
+/// U+0020 (the non-breaking space stays).
 pub fn plain(text: &str) -> String {
     trim(&remove_colors(variants(text)[0].1)).to_owned()
 }
@@ -129,17 +130,18 @@ pub fn format_name(format: &str, args: &[&str]) -> String {
     clean_spaces(&self::format(format, &values))
 }
 
-/// Java's `\s`: space, `\t`, `\n`, `\x0B`, `\f`, `\r` (not the non-breaking space).
-fn is_java_space(c: char) -> bool {
+/// An ASCII space: space, `\t`, `\n`, `\x0B`, `\f`, `\r` (not the non-breaking space).
+fn is_ascii_space(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\u{b}' | '\u{c}' | '\r')
 }
 
-/// Replaces each run of at least two Java spaces with a space, then trims like Java.
+/// Replaces each run of at least two ASCII spaces with a space, then trims the characters up
+/// to U+0020.
 fn clean_spaces(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
-    while let Some(start) = rest.find(is_java_space) {
-        let after = rest[start..].trim_start_matches(is_java_space);
+    while let Some(start) = rest.find(is_ascii_space) {
+        let after = rest[start..].trim_start_matches(is_ascii_space);
         let run = &rest[start..rest.len() - after.len()];
         out.push_str(&rest[..start]);
         out.push_str(if run.len() > 1 { " " } else { run });
@@ -265,8 +267,8 @@ mod tests {
     }
 
     #[test]
-    fn plain_trims_like_java() {
-        // String.trim() strips the characters <= U+0020, not the non-breaking space
+    fn plain_trims_the_characters_up_to_space() {
+        // the characters <= U+0020 are stripped, not the non-breaking space
         assert_eq!(plain("\u{1} \tCoiffe\u{a0}\r\n"), "Coiffe\u{a0}");
     }
 
@@ -351,7 +353,7 @@ mod tests {
     }
 
     #[test]
-    fn format_passes_the_texts_through_plain_and_trims_like_java() {
+    fn format_passes_the_texts_through_plain_and_trims() {
         assert_eq!(
             format(
                 "\u{a0}ÿc0Vous chuchotez à ÿc1%sÿc0 : %s",
@@ -437,8 +439,8 @@ mod tests {
     }
 
     #[test]
-    fn format_name_merges_java_whitespace_but_not_the_non_breaking_space() {
-        // Java's \s: space, \t, \n, \x0B, \f, \r; a single one stays as is
+    fn format_name_merges_ascii_spaces_but_not_the_non_breaking_space() {
+        // space, \t, \n, \x0B, \f, \r; a single one stays as is
         assert_eq!(
             format_name("%0 \u{b}\u{c}%1\t%2\u{a0} %0", &["a", "b", "c"]),
             "a b\tc\u{a0} a"

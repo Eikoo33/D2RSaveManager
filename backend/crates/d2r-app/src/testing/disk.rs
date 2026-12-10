@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
-use crate::scan::save_files::equals_ignore_case;
+use crate::scan::save_files::eq_ignore_case;
 use crate::time::timestamp::Timestamp;
 
 /// Files (their content) and folders (no content), by path.
@@ -133,7 +133,7 @@ impl SaveWriter for FakeDisk {
             return Err(Self::refuse(from, "disk full"));
         }
         let mut entries = self.entries();
-        let same_entry = equals_ignore_case(&from.to_string_lossy(), &to.to_string_lossy());
+        let same_entry = eq_ignore_case(&from.to_string_lossy(), &to.to_string_lossy());
         if entries.contains_key(to) || same_entry {
             return Err(Self::refuse(from, "already exists"));
         }

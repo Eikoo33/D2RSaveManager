@@ -21,7 +21,6 @@ use d2r_core::language::Language;
 use serde::{Deserialize, Serialize};
 
 use crate::backup::{BackupTrigger, CommitSaves};
-use crate::java_text::{is_blank, trim as java_trim};
 use crate::save_store::SaveStore;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, DEFAULT_GIT_MESSAGE, local_path};
@@ -315,7 +314,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             let origin = format!("D2R Save Manager ({})", trigger.name());
             let email = self.git(dir, &["config", "user.email"])?;
             // the account of the Windows service has no git identity: one is given
-            let identity: &[&str] = if is_blank(&email.output) {
+            let identity: &[&str] = if email.output.trim().is_empty() {
                 &FALLBACK_IDENTITY
             } else {
                 &[]
@@ -502,10 +501,10 @@ pub fn message(
     trigger: BackupTrigger,
     language: Language,
 ) -> String {
-    let template = if is_blank(template) {
+    let template = if template.trim().is_empty() {
         DEFAULT_GIT_MESSAGE
     } else {
-        java_trim(template)
+        template.trim()
     };
     template
         .replace(
@@ -1268,6 +1267,13 @@ mod tests {
             message("  ", when, Manual, Fr),
             "Sauvegarde D2R du 07/12/2026 à 22:05:09 (Manuelle)"
         );
+        // the Unicode whitespace is trimmed, a control character is kept
+        assert_eq!(message("\u{A0}{trigger}\u{3000}", when, Daily, En), "Daily");
+        assert_eq!(
+            message("\u{202F}", when, Manual, Fr),
+            "Sauvegarde D2R du 07/12/2026 à 22:05:09 (Manuelle)"
+        );
+        assert_eq!(message("{trigger}\u{1}", when, Daily, En), "Daily\u{1}");
     }
 
     #[test]

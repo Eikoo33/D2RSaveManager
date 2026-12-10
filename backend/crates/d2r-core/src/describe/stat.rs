@@ -171,8 +171,8 @@ fn monster_name(index: i32, language: Language) -> String {
     }
 }
 
-/// Value of a stat "per level": `value * character_level / 2^op_param`, rounded down like
-/// Java's `Math.floor`.
+/// Value of a stat "per level": `value * character_level / 2^op_param`, rounded down (toward
+/// negative infinity).
 fn per_level(value: i32, character_level: i32, op_param: i32) -> i32 {
     let scaled = (i64::from(value) * i64::from(character_level)).div_euclid(1 << op_param);
     i32::try_from(scaled).expect("value per level within int")
@@ -246,7 +246,7 @@ mod tests {
                 "Le monstre touché s’enfuit à +50%"
             )
         );
-        // integer division toward zero, like Java
+        // integer division toward zero
         assert_eq!(
             texts(ITEM_HOWL, 25),
             pair(
@@ -378,13 +378,13 @@ mod tests {
     }
 
     #[test]
-    fn a_stat_per_level_is_rounded_down_like_java() {
+    fn a_stat_per_level_is_rounded_down() {
         // 13 * 5 / 8 = 8.125 → 8
         assert_eq!(
             texts_at_level(ITEM_ARMOR_PERLEVEL, 13, 5).0,
             Some("+8 Defense (Based on Character Level)".to_owned())
         );
-        // -3 * 5 / 8 = -1.875 → -2 (Math.floor), not -1
+        // -3 * 5 / 8 = -1.875 → -2 (toward negative infinity), not -1
         assert_eq!(
             texts_at_level(ITEM_ARMOR_PERLEVEL, -3, 5).0,
             Some("-2 Defense (Based on Character Level)".to_owned())

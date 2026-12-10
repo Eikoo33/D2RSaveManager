@@ -85,12 +85,13 @@ backend/
     d2r-core/     pure domain: codec_tables (description side), string_table (en / fr strings), affixes, runewords,
                   uniques_and_sets, skills_and_classes, language, describe/ (text_format, name, stat, stats,
                   described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),
-                  scan_labels (locations and labels), save_files (name rules, Windows folder names);
+                  scan_labels (locations and labels), save_files (name rules, Windows folder names),
+                  text (lengths counted in UTF-16, like Windows and the `maxlength` of the front end);
                   donnees/excel/ and donnees/strings/ (embedded tables)
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs holds the use case
                   and declares the submodules of its folder):
                     root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models.rs + models/ (API DTOs: saves, items, sets_and_uniques, archive),
-                          error_messages (codes and en / fr texts of the typed errors), java_text,
+                          error_messages (codes and en / fr texts of the typed errors),
                           testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, settings_store, history_store (hand-written fakes of the ports), log_capture;
                     scan.rs + scan/: scan, character_scan, stash_scan, cached_read, parse_cache (in memory),
                           snapshot (walk, fingerprint, signatures), library (SaveLibrary: shared snapshot, triggers),
@@ -149,7 +150,7 @@ installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, 
 
 ## Scan cycle
 
-1. `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port: the root, then its direct subfolders that may be archive folders (not hidden, not named like a save file), sorted by lower-case name. Only the `.d2s` and `.d2i` are read.
+1. `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port: the root, then its direct subfolders that may be archive folders (not hidden, not named like a save file), sorted by lower-case name (code-point order). Only the `.d2s` and `.d2i` are read.
 2. Each save goes through `scan::cached_read`: the in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged (a file moved between two scans is found again by its name, date and size); otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i` (`EF-SCAN-06`). Each re-read save gives a log line (INFO, DEBUG during a cold scan, WARN if unreadable), and each scan ends with a summary (files re-read, taken from the cache).
 3. `character_scan` and `stash_scan` describe each item with `d2r_core::describe` in the **item language**; locations, tabs and class names are in the **interface language**. Potions are removed from the lists and their cells kept in `hiddenCells`; a stack of the materials tab takes its size as quantity.
 4. The scan produces an immutable `Snapshot` (folders, characters, stashes, indexed items, hidden cells, signatures of the saves, fingerprint used as `revision`), shared behind an `Arc` by `SaveLibrary`, which has two locks: `published` (`RwLock`: the snapshot and the last trigger, held only to read or swap the `Arc`) and `scanning` (`Mutex` over the parse cache, held for the whole scan: one scan at a time), always taken in that order (`scanning` first, never `published` held while taking `scanning`). A read whose snapshot is still valid gets it at once, even while a scan runs; a read without a valid snapshot waits for the scan in progress and shares it (concurrent accesses share a single scan); `invalidate` waits for the scan in progress, so a scan started before an archiving cannot publish a stale snapshot over the invalidation.

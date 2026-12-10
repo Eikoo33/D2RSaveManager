@@ -13,7 +13,7 @@ pub enum Language {
 }
 
 impl Language {
-    /// Language of a setting, like `Language.parse` in Java: French if the value starts with
+    /// Language of a setting: French if the value starts with
     /// `fr` regardless of case, English otherwise (blank or unknown value included).
     pub fn parse(value: &str) -> Language {
         if value.to_lowercase().starts_with("fr") {

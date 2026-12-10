@@ -64,8 +64,8 @@ impl TxtTable {
     }
 }
 
-/// Strips the characters up to space (U+0020) at both ends, like Java's `String.trim()`:
-/// control characters go, the non-breaking space stays.
+/// Strips the characters up to space (U+0020) at both ends: control characters go, the
+/// non-breaking space stays (the game tables are read so).
 pub fn trim(text: &str) -> &str {
     text.trim_matches(|c| c <= ' ')
 }
@@ -116,9 +116,9 @@ mod tests {
     }
 
     #[test]
-    fn trims_characters_up_to_space_like_java() {
-        // Java's String.trim() strips the characters <= U+0020 (control characters included),
-        // but not the non-breaking space U+00A0 nor U+0085, which str::trim() would strip.
+    fn trims_characters_up_to_space() {
+        // the characters <= U+0020 are stripped (control characters included), but not the
+        // non-breaking space U+00A0 nor U+0085, which str::trim() would strip.
         let table = TxtTable::parse("\u{1}Nom\u{1F}\tAutre\n\u{A0}A\u{85}\t\u{1}x\u{B}\n");
         assert_eq!(table.get(0, "nom"), "\u{A0}A\u{85}");
         assert_eq!(table.get(0, "autre"), "x");

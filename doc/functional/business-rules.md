@@ -18,7 +18,7 @@ Rules the code must always respect: lossless archiving, hidden potions, mules, l
   - a file is copied only if it is missing from the backup, or if its size or date differs (one-second tolerance); the original date is kept (`RG-COP-01`) ;
   - nothing is ever deleted: a file that has disappeared from the saves stays in the day's backup (`RG-COP-02`) ;
   - copy to `<file>.d2rtmp` then rename: no truncated file; if the copy or the rename fails, the `.d2rtmp` is deleted, and if it cannot be, the failure reason says so, in the interface language ("<file> : <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)", in French "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)") (`RG-COP-03`) ;
-  - an entered path (saves folder, backup folder, SSH key) is used as typed, trimmed, and the setting keeps the text as entered (`RG-REG-02`) ;
+  - an entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included; control characters are kept), and the setting keeps the text as entered (`RG-REG-02`) ;
   - the backup folder is absolute and never inside the saves folder (the scan would see archive folders there): refused when saving, and checked again at every backup (`RG-COP-04`) ;
   - backups do not overlap (`BackupService` holds a lock during a backup) (`RG-COP-04`) ;
   - triggers: startup (`backupOnStartup`), game (`GAME_START` at launch, `GAME` every N minutes, `GAME_STOP` at close; checked every 15 s, only if N > 0), daily (`DAILY`, at `backupDailyTime`, local time), `MANUAL` (button, even with backups disabled). Nothing automatic while `backupEnabled` is false or the folder is empty (`EF-COP-02`).

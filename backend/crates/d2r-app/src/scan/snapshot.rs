@@ -13,7 +13,7 @@ use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::scan_character;
 use crate::scan::parse_cache::SaveCache;
-use crate::scan::save_files::{file_name, is_archive_folder, java_key};
+use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
 use crate::scan::stash_scan::scan_stash;
 use crate::scan::{Languages, SaveError};
@@ -60,7 +60,7 @@ pub struct Signature {
 
 /// Scans the save folder `root` through `store`: the root, then its archive folders sorted by
 /// lower case name; in each folder, its `.d2s` (characters) and `.d2i` (shared stashes) regular
-/// files, sorted like Java paths. Only the saves missing from `cache`, or changed since, are
+/// files, sorted by path. Only the saves missing from `cache`, or changed since, are
 /// read; the files not seen are forgotten from it.
 pub fn scan_saves(
     store: &dyn SaveStore,
@@ -150,8 +150,8 @@ impl Walk<'_> {
             let Some(kind) = save_kind(file) else {
                 continue;
             };
-            // like the Java attributes: an entry without metadata or which is not a regular
-            // file (a folder named like a save) is not a save
+            // an entry without metadata or which is not a regular file (a folder named like a
+            // save) is not a save
             let Ok(metadata) = self.store.metadata(file) else {
                 continue;
             };
@@ -289,8 +289,9 @@ fn folder_prefix(folder: &str) -> String {
     }
 }
 
-/// Hash of a path, like `hashCode` of a Java path under Linux: its bytes, unsigned.
-pub(crate) fn java_path_hash(path: &Path) -> i32 {
+/// Hash of a path: its UTF-8 bytes, unsigned, multiplied by 31 with the overflows of an
+/// `i32` (the fingerprint only needs to change when a path does).
+pub(crate) fn path_hash(path: &Path) -> i32 {
     path.to_string_lossy().bytes().fold(0_i32, |hash, byte| {
         hash.wrapping_mul(31).wrapping_add(i32::from(byte))
     })
@@ -316,21 +317,20 @@ fn save_kind(file: &Path) -> Option<SaveKind> {
 
 /// Fingerprint of the save folder `root` scanned in `languages`, before its files.
 fn root_fingerprint(root: &Path, languages: Languages) -> i64 {
-    (i64::from(java_path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64
+    (i64::from(path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64
 }
 
 /// `fingerprint` with the path, date and size of the save `file` added, with the overflows
-/// of a Java `long`.
+/// of an `i64`.
 fn add_to_fingerprint(fingerprint: i64, file: &Path, metadata: FileMetadata) -> i64 {
     fingerprint
         .wrapping_mul(31)
-        .wrapping_add(i64::from(java_path_hash(file)) * 31)
+        .wrapping_add(i64::from(path_hash(file)) * 31)
         .wrapping_add(metadata.modified.as_millis().wrapping_mul(17))
         .wrapping_add(metadata.size as i64)
 }
 
-/// The folders to walk: the root, then its archive folders sorted by lower case name, like
-/// Java strings.
+/// The folders to walk: the root, then its archive folders sorted by lower case name.
 fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
     let entries = store.list(root).unwrap_or_else(|error| {
         warn_unlistable(root, &error);
@@ -345,7 +345,7 @@ fn with_archive_folders(store: &dyn SaveStore, root: &Path, entries: Vec<PathBuf
         .into_iter()
         .filter(|dir| is_archive_folder(store, dir))
         .collect();
-    archives.sort_by_cached_key(|dir| java_key(&file_name(dir).to_lowercase()));
+    archives.sort_by_cached_key(|dir| file_name(dir).to_lowercase());
     let mut dirs = vec![root.to_path_buf()];
     dirs.extend(archives);
     dirs
@@ -375,7 +375,7 @@ mod tests {
     use d2r_save::stash::read_d2i;
     use tracing::Level;
 
-    use super::{Snapshot, java_path_hash, quick_fingerprint, scan_saves};
+    use super::{Snapshot, path_hash, quick_fingerprint, scan_saves};
     use crate::models::saves::FolderInfo;
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
@@ -513,16 +513,15 @@ mod tests {
     }
 
     #[test]
-    fn the_archive_folders_are_sorted_like_java_strings() {
-        // `String.compareTo` compares UTF-16 units: a character beyond U+FFFF (a surrogate
-        // pair, from U+D800) comes before U+FF5E, unlike in the order of `str`
+    fn the_archive_folders_are_sorted_by_code_point() {
+        // the order of `str`: a character beyond U+FFFF comes after U+FF5E
         let store = FakeStore::new(&[], &["\u{FF5E}", "\u{1F600}", "\u{E000}"]);
         let names: Vec<String> = scan(&store, &saves(""), ENGLISH)
             .folders
             .into_iter()
             .map(|f| f.name)
             .collect();
-        assert_eq!(names, ["", "\u{1F600}", "\u{E000}", "\u{FF5E}"]);
+        assert_eq!(names, ["", "\u{E000}", "\u{FF5E}", "\u{1F600}"]);
     }
 
     #[test]
@@ -609,12 +608,12 @@ mod tests {
     }
 
     #[test]
-    fn the_hash_of_a_path_is_that_of_a_java_unix_path() {
+    fn the_hash_of_a_path_folds_its_bytes() {
         // the bytes of the path, unsigned, with the overflows of an `int`
-        assert_eq!(java_path_hash(Path::new("saves")), 109_211_286);
-        assert_eq!(java_path_hash(Path::new("\u{E9}")), 0xC3 * 31 + 0xA9);
+        assert_eq!(path_hash(Path::new("saves")), 109_211_286);
+        assert_eq!(path_hash(Path::new("\u{E9}")), 0xC3 * 31 + 0xA9);
         assert_eq!(
-            java_path_hash(Path::new("D2R Save Manager sauvegardes")),
+            path_hash(Path::new("D2R Save Manager sauvegardes")),
             -1_687_531_914
         );
     }
@@ -657,7 +656,7 @@ mod tests {
         ] {
             expected = expected
                 .wrapping_mul(31)
-                .wrapping_add(i64::from(java_path_hash(&saves(file))) * 31)
+                .wrapping_add(i64::from(path_hash(&saves(file))) * 31)
                 .wrapping_add(modified.wrapping_mul(17))
                 .wrapping_add(size);
         }

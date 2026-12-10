@@ -166,7 +166,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **EF-REG-01** ⚙ Settings: saves folder, interface language, item language, mule pattern (refused if invalid). The Scans tab holds the scan interval and the live scan; the Backups tab holds the copy settings.
 - **EF-REG-02** Settings apply without a restart and are saved in `settings.json`.
 - **RG-REG-01** Priority: `settings.json` > environment variables > defaults. For the saves folder: `D2R_SAVES_DIR` > `settings.json` > automatic detection.
-- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed; the setting keeps the text as typed. (Until 2026-12-10, a Windows path typed under WSL designated `/mnt/<drive>/…`; removed with the Windows-only backend.)
+- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept); the setting keeps the text as typed. (Until 2026-12-10, a Windows path typed under WSL designated `/mnt/<drive>/…`; removed with the Windows-only backend.)
 - **EF-ETAT-01** Header: "Game running" indicator, ⟳ button (date of the last and next scan on hover). A banner is shown if the backend is unreachable or the saves folder is not found.
 
 ### 4.11 Languages

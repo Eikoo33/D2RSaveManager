@@ -11,7 +11,7 @@ use crate::backup::game_process::GameProbe;
 use crate::models::archive::MoveResult;
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
 use crate::scan::library::SaveLibrary;
-use crate::scan::save_files::{character_files, equals_ignore_case, file_name, resolve_folder};
+use crate::scan::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
 use crate::time::clock::Clock;
 
 /// A character to move: its folder (none or blank for the active characters) and its name.
@@ -275,7 +275,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         let source_dir =
             resolve_folder(root, character.folder.as_deref()).map_err(ArchiveError::FolderName)?;
         // folder names ignore case on Windows
-        if equals_ignore_case(&source_dir.to_string_lossy(), &target_dir.to_string_lossy()) {
+        if eq_ignore_case(&source_dir.to_string_lossy(), &target_dir.to_string_lossy()) {
             return Err(ArchiveError::SameFolder { name: name.clone() });
         }
         let files = character_files(&self.store, &source_dir, name).map_err(ArchiveError::Store)?;
@@ -307,7 +307,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
             .iter()
             .any(|path| {
                 let file = file_name(path);
-                equals_ignore_case(base_name(&file), name) && is_save(&file)
+                eq_ignore_case(base_name(&file), name) && is_save(&file)
             });
         if homonym {
             return Err(ArchiveError::ActiveHomonym {
@@ -356,7 +356,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
 
 /// Whether the file is a save of a character (`.d2s`, regardless of case).
 fn is_save(file_name: &str) -> bool {
-    equals_ignore_case(extension(file_name), "d2s")
+    eq_ignore_case(extension(file_name), "d2s")
 }
 
 /// Whether `path` exists, as a file or a folder.

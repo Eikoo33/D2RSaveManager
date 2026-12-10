@@ -8,7 +8,6 @@ pub mod archive;
 pub mod backup;
 pub mod error_messages;
 pub mod history;
-pub mod java_text;
 pub mod models;
 pub mod save_store;
 pub mod scan;

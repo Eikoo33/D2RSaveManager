@@ -209,8 +209,8 @@ fn merge(stats: &[ItemStat]) -> Vec<ItemStat> {
     merged
 }
 
-/// Poison damage over `length` frames: `Math.round(value * length / 256f)` of the Java. The
-/// quotient has at most 8 fractional bits, so adding one half is exact: rounded half up.
+/// Poison damage over `length` frames: `value * length / 256`, rounded half up. The quotient
+/// has at most 8 fractional bits, so adding one half is exact.
 fn poison(value: i32, length: i32) -> i64 {
     ((value * length) as f32 / 256.0 + 0.5).floor() as i64
 }
@@ -513,7 +513,7 @@ mod tests {
 
     #[test]
     fn poison_damages_make_a_range_rounded_half_up() {
-        // 1 * 128 / 256 = 0.5 rounds to 1, 3 * 128 / 256 = 1.5 rounds to 2, like Math.round
+        // 1 * 128 / 256 = 0.5 rounds to 1, 3 * 128 / 256 = 1.5 rounds to 2: half up
         assert_eq!(
             lines(&[
                 (POISONMINDAM, 0, 1),

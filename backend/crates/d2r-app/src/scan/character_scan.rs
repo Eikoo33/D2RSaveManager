@@ -14,7 +14,7 @@ use d2r_save::item::Item;
 use crate::models::items::ItemRecord;
 use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
 use crate::save_store::FileMetadata;
-use crate::scan::save_files::{equals_ignore_case, file_name};
+use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
 use crate::time::timestamp::Timestamp;
 
@@ -35,7 +35,7 @@ pub fn scan_character(
         .iter()
         .map(|path| file_name(path))
         .filter(|file| {
-            equals_ignore_case(base_name(file), &name)
+            eq_ignore_case(base_name(file), &name)
                 && file.contains('.')
                 && !file.to_lowercase().ends_with(".fltr")
         })

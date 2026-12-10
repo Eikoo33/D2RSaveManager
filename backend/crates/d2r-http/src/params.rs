@@ -1,6 +1,5 @@
-//! Query-string parameters read into a typed struct by the [`Query`] extractor, like the Java
-//! server read them (`@RequestParam` of Spring). Each field of the struct is a parameter, read
-//! in the order of the fields (the first refused one answers):
+//! Query-string parameters read into a typed struct by the [`Query`] extractor. Each field of
+//! the struct is a parameter, read in the order of the fields (the first refused one answers):
 //! - a text field (`String`, required, or `Option<String>`) takes the values of a repeated
 //!   parameter joined by commas, an empty value included;
 //! - a number or a boolean field ([`number`], [`required_number`], [`boolean`]) takes its

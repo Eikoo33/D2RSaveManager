@@ -95,8 +95,7 @@ impl Reader<'_> {
         Ok(analysis)
     }
 
-    /// `at` as `yyyy-MM-dd HH:mm:ss`, in the local time of the clock at that instant (like
-    /// `DateTimeFormatter.withZone(ZoneId.systemDefault())` in Java).
+    /// `at` as `yyyy-MM-dd HH:mm:ss`, in the local time of the clock at that instant.
     fn local_date_time(&self, at: Timestamp) -> String {
         format_date_time(self.clock.local_date_time(at))
     }
