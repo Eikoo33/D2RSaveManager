@@ -7,11 +7,11 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use d2r_core::describe::item_describer::ItemDescriber;
 use serde::{Deserialize, Serialize};
 
-use crate::clock::Clock;
-use crate::parse_cache::{CacheStats, SaveCache};
 use crate::save_store::SaveStore;
 use crate::scan::Languages;
-use crate::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::scan::parse_cache::{CacheStats, SaveCache};
+use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::time::clock::Clock;
 
 /// What started a scan, written in JSON as its name.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -219,16 +219,17 @@ mod tests {
     use crate::fake_clock::FakeClock;
     use crate::fake_store::{FakeStore, SAVES, saves};
     use crate::log_capture::captured;
-    use crate::parse_cache::CacheStats;
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
     use crate::scan::Languages;
+    use crate::scan::parse_cache::CacheStats;
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,
         items: Language::En,
     };
 
-    const MODERN: &[u8] = include_bytes!("../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+    const MODERN: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
     fn settings() -> ScanSettings {
         ScanSettings {

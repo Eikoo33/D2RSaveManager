@@ -8,8 +8,8 @@ use d2r_core::codec_tables::Category;
 use d2r_core::search::normalize;
 
 use crate::models::{Facet, ItemGroup, ItemPage, ItemRecord};
-use crate::save_files::java_key;
-use crate::search_index::{IndexedItem, ItemQuery, Sort, matching};
+use crate::scan::save_files::java_key;
+use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
 
 /// Entries per page when none is asked.
 const DEFAULT_PAGE_SIZE: i32 = 100;
@@ -298,7 +298,7 @@ mod tests {
 
     use super::search_items;
     use crate::models::{Facet, ItemPage, ItemRecord};
-    use crate::search_index::{IndexedItem, ItemQuery, Sort};
+    use crate::scan::search_index::{IndexedItem, ItemQuery, Sort};
 
     /// The item number `n` of the active character Azula, named `name`, changed by `change`.
     fn item(n: usize, name: &str, change: impl FnOnce(&mut ItemRecord)) -> IndexedItem {

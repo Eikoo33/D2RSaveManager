@@ -20,12 +20,12 @@ use d2r_core::language::Language;
 use serde::{Deserialize, Serialize};
 
 use crate::backup::{BackupTrigger, CommitSaves};
-use crate::clock::Clock;
 use crate::java_text::{is_blank, trim as java_trim};
-use crate::local_time::DateTime;
 use crate::save_store::SaveStore;
+use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, DEFAULT_GIT_MESSAGE, local_path};
-use crate::settings_store::SettingsStore;
+use crate::time::clock::Clock;
+use crate::time::local_time::DateTime;
 
 /// Time limit of a git command, in seconds.
 const TIMEOUT_SECONDS: u64 = 60;

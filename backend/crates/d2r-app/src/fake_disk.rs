@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::save_files::equals_ignore_case;
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
+use crate::scan::save_files::equals_ignore_case;
 
 /// Files (their content) and folders (no content), by path.
 type Entries = BTreeMap<PathBuf, Option<Vec<u8>>>;

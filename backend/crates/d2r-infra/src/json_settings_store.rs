@@ -6,7 +6,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use d2r_app::settings::Settings;
-use d2r_app::settings_store::{SettingsStore, StoredSettings};
+use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
 use serde_json::{Map, Value};
 
 /// Line separator of Windows, like Jackson's pretty printer in Java there (the backend runs
@@ -170,8 +170,8 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
+    use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
     use d2r_app::settings::{Backup, Settings};
-    use d2r_app::settings_store::{SettingsStore, StoredSettings};
     use d2r_core::language::Language::{En, Fr};
 
     use super::JsonSettingsStore;

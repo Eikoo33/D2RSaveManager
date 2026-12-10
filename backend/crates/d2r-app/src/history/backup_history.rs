@@ -6,7 +6,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use serde::{Deserialize, Serialize};
 
 use crate::backup::{BackupListener, BackupRun};
-use crate::history_store::{HistoryStore, RunPage, page_of};
+use crate::history::history_store::{HistoryStore, RunPage, page_of};
 
 /// Number of the most recent copies kept, like `HISTORY` of the Java `BackupService`.
 const HISTORY: u64 = 500;

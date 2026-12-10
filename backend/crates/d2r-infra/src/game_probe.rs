@@ -3,7 +3,7 @@
 //! `tasklist.exe` (also from WSL, through `/mnt/c/Windows/System32`), the backend runs on
 //! Windows only.
 
-use d2r_app::game_process::GameProbe;
+use d2r_app::backup::game_process::GameProbe;
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
 
 /// Image of the game.
@@ -54,7 +54,7 @@ impl GameProbe for ProcessProbe {
 mod tests {
     use std::env;
 
-    use d2r_app::game_process::GameProbe;
+    use d2r_app::backup::game_process::GameProbe;
 
     use super::ProcessProbe;
 

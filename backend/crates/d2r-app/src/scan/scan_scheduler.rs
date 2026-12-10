@@ -10,13 +10,13 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::clock::Clock;
-use crate::game_process::GameProbe;
-use crate::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use crate::backup::game_process::GameProbe;
 use crate::save_store::SaveStore;
 use crate::scan::Languages;
+use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, Settings, SettingsError, SettingsUpdate};
-use crate::settings_store::SettingsStore;
+use crate::time::clock::Clock;
 
 /// The scans the scheduler starts.
 pub trait Scans {
@@ -244,13 +244,13 @@ mod tests {
     use d2r_core::language::Language;
 
     use super::{LibraryScans, ScanScheduler, Scans, update_settings};
+    use crate::backup::game_process::GameProbe;
     use crate::fake_clock::FakeClock;
     use crate::fake_settings_store::FakeSettingsStore;
     use crate::fake_store::{FakeStore, SAVES, saves};
-    use crate::game_process::GameProbe;
-    use crate::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::log_capture::captured;
     use crate::scan::Languages;
+    use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::settings::{AppSettings, ConfiguredSettings, SettingsError, SettingsUpdate};
 
     const T0: i64 = 1_781_517_600_000;

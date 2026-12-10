@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use crate::clock::Clock;
+use crate::time::clock::Clock;
 
 /// Clock whose readings start at `start` and advance by `step`, in a time zone given by a
 /// function (UTC by default). Its clones share its readings.

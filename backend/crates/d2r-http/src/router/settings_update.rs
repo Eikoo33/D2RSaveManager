@@ -60,8 +60,8 @@ mod tests {
     use axum::body::{Body, to_bytes};
     use axum::http::header::{ACCEPT, CONTENT_TYPE};
     use axum::http::{HeaderName, Request};
-    use d2r_app::library::{ScanSettings, ScanTrigger};
     use d2r_app::scan::Languages;
+    use d2r_app::scan::library::{ScanSettings, ScanTrigger};
     use d2r_app::settings::{SettingsError, SettingsUpdate};
     use d2r_core::language::Language;
     use tower::ServiceExt;

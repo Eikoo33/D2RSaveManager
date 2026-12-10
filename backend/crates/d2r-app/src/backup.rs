@@ -5,6 +5,10 @@
 //! (temporary file, then rename). The walk of the folders and the writes are those of the
 //! `BackupTarget` port, whose adapter lives in `d2r-infra`.
 
+pub mod backup_scheduler;
+pub mod game_process;
+pub mod git_sync;
+
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -12,14 +16,14 @@ use std::sync::{Arc, Mutex, PoisonError};
 use d2r_core::language::Language;
 use serde::{Deserialize, Serialize};
 
-use crate::backup_scheduler::Backups;
-use crate::clock::Clock;
-use crate::git_sync::{GitResult, GitStatus};
+use crate::backup::backup_scheduler::Backups;
+use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::java_text::is_blank;
-use crate::local_time::DateTime;
 use crate::save_store::FileMetadata;
+use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, absolute, is_inside, local_path};
-use crate::settings_store::SettingsStore;
+use crate::time::clock::Clock;
+use crate::time::local_time::DateTime;
 
 /// Longest list of the names of the copied files, in UTF-16 units, before it is cut.
 const NAMES_MAX: usize = 3900;
@@ -417,10 +421,10 @@ mod tests {
         BackupError, BackupListener, BackupRun, BackupService, BackupTarget, BackupTrigger,
         CommitSaves, CopyFailure, CopyReport, NAMES_MAX, is_unchanged,
     };
-    use crate::backup_scheduler::Backups;
+    use crate::backup::backup_scheduler::Backups;
+    use crate::backup::git_sync::{GitResult, GitStatus};
     use crate::fake_clock::FakeClock;
     use crate::fake_settings_store::FakeSettingsStore;
-    use crate::git_sync::{GitResult, GitStatus};
     use crate::log_capture::captured;
     use crate::save_store::FileMetadata;
     use crate::settings::{AppSettings, ConfiguredSettings};

@@ -7,6 +7,8 @@
 //! Unlike Java, there is no current language: setting the language of the interface changes
 //! no global state, the language is passed as an argument to the use cases.
 
+pub mod settings_store;
+
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
@@ -14,9 +16,9 @@ use d2r_core::language::Language;
 use regex::{Regex, RegexBuilder};
 
 use crate::java_text::{is_blank, trim as java_trim};
-use crate::save_files::equals_ignore_case;
 use crate::save_store::SaveStore;
-use crate::settings_store::{SettingsStore, StoredSettings};
+use crate::scan::save_files::equals_ignore_case;
+use crate::settings::settings_store::{SettingsStore, StoredSettings};
 
 /// Highest interval of the automatic scan and of the copies while the game runs, in minutes.
 pub const MAX_SCAN_INTERVAL: i32 = 24 * 60;
@@ -615,7 +617,7 @@ mod tests {
     use crate::fake_settings_store::FakeSettingsStore;
     use crate::fake_store::{FakeStore, saves};
     use crate::log_capture::captured;
-    use crate::settings_store::StoredSettings;
+    use crate::settings::settings_store::StoredSettings;
 
     /// Folder found by the detection.
     fn detected() -> PathBuf {

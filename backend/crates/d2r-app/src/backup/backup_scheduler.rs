@@ -11,12 +11,12 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use crate::backup::game_process::GameProbe;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
-use crate::clock::Clock;
-use crate::game_process::GameProbe;
-use crate::local_time::DAY_MILLIS;
+use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, TimeOfDay};
-use crate::settings_store::SettingsStore;
+use crate::time::clock::Clock;
+use crate::time::local_time::DAY_MILLIS;
 
 /// Delay between two checks of the game, in milliseconds.
 const GAME_CHECK_MILLIS: i64 = 15_000;
@@ -206,10 +206,10 @@ mod tests {
     use tracing::Level;
 
     use super::{BackupScheduler, Backups};
+    use crate::backup::game_process::GameProbe;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
     use crate::fake_clock::FakeClock;
     use crate::fake_settings_store::FakeSettingsStore;
-    use crate::game_process::GameProbe;
     use crate::log_capture::captured;
     use crate::settings::{AppSettings, BackupUpdate, ConfiguredSettings};
 

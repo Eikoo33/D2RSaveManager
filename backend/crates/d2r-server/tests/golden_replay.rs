@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use d2r_app::game_process::GameProbe;
-use d2r_app::scan_history::BUILD;
+use d2r_app::backup::game_process::GameProbe;
+use d2r_app::history::scan_history::BUILD;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::contract::Contract;
 use d2r_http::ports::ApiState;

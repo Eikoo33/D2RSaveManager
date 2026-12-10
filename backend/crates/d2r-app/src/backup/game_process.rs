@@ -5,7 +5,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use crate::clock::Clock;
+use crate::time::clock::Clock;
 
 /// How long an answer of the probe is reused, in milliseconds.
 const CACHE_MILLIS: i64 = 3000;

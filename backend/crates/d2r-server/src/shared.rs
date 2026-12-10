@@ -5,10 +5,10 @@ use std::path::Path;
 use std::sync::Arc;
 
 use d2r_app::archive::Invalidate;
+use d2r_app::backup::backup_scheduler::Backups;
+use d2r_app::backup::game_process::GameProbe;
+use d2r_app::backup::git_sync::GitResult;
 use d2r_app::backup::{BackupError, BackupRun, BackupTrigger, CommitSaves};
-use d2r_app::backup_scheduler::Backups;
-use d2r_app::game_process::GameProbe;
-use d2r_app::git_sync::GitResult;
 
 /// The service `T`, shared.
 pub struct Shared<T: ?Sized>(pub Arc<T>);
@@ -43,10 +43,10 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use d2r_app::archive::Invalidate;
+    use d2r_app::backup::backup_scheduler::Backups;
+    use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::backup::git_sync::{GitResult, GitStatus};
     use d2r_app::backup::{BackupError, BackupRun, BackupTrigger, CommitSaves};
-    use d2r_app::backup_scheduler::Backups;
-    use d2r_app::game_process::GameProbe;
-    use d2r_app::git_sync::{GitResult, GitStatus};
 
     use super::Shared;
 

@@ -11,8 +11,8 @@ use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TAB_MATERIALS, TAB_NORMAL};
 
 use crate::models::{ItemRecord, StashInfo};
-use crate::save_files::file_name;
 use crate::save_store::{FileMetadata, SaveStoreError};
+use crate::scan::save_files::file_name;
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
 
 /// A scanned shared stash.
@@ -608,7 +608,8 @@ mod tests {
     }
 
     /// Reference shared stash: five normal tabs, a materials tab and a chronicle tab.
-    const MODERN: &[u8] = include_bytes!("../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+    const MODERN: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
     fn modern(languages: Languages) -> ScannedStash {
         let store = FakeStore::new(&[], &[]).with_file(

@@ -7,11 +7,11 @@ use d2r_core::language::Language;
 use serde::Serialize;
 
 use d2r_app::backup::BackupTrigger;
-use d2r_app::backup_history::BackupRecord;
+use d2r_app::backup::git_sync::{GitRepo, GitStatus};
 use d2r_app::error_messages::save_error_message;
-use d2r_app::git_sync::{GitRepo, GitStatus};
-use d2r_app::library::ScanTrigger;
-use d2r_app::scan_history::{FileChange, ScanDetail, ScanRecord};
+use d2r_app::history::backup_history::BackupRecord;
+use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
+use d2r_app::scan::library::ScanTrigger;
 
 use crate::json_time::iso_instant;
 
@@ -293,13 +293,13 @@ mod tests {
 
     use d2r_save::error::ReadError;
 
+    use d2r_app::backup::git_sync::{GitRepo, GitResult, GitStatus};
     use d2r_app::backup::{BackupRun, BackupTrigger};
-    use d2r_app::backup_history::BackupRecord;
-    use d2r_app::git_sync::{GitRepo, GitResult, GitStatus};
-    use d2r_app::library::ScanTrigger;
+    use d2r_app::history::backup_history::BackupRecord;
+    use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
-    use d2r_app::scan_history::{FileChange, ScanDetail, ScanRecord};
+    use d2r_app::scan::library::ScanTrigger;
 
     use super::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
 

@@ -2,7 +2,7 @@
 //! and a `java.util.Date` (the `timestamp` of the errors that Spring handled itself), both in
 //! UTC.
 
-use d2r_app::local_time::DateTime;
+use d2r_app::time::local_time::DateTime;
 
 /// `millis` (milliseconds since 1970) like an `Instant` written by Jackson
 /// (`DateTimeFormatter.ISO_INSTANT`): `2026-01-01T10:15:30Z`, the milliseconds only if there

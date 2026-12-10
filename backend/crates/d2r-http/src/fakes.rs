@@ -4,14 +4,14 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use d2r_app::backup_history::BackupRecord;
-use d2r_app::git_sync::GitRepo;
-use d2r_app::history_store::{RunPage, page_of};
-use d2r_app::library::{ScanSettings, ScanTrigger};
+use d2r_app::backup::git_sync::GitRepo;
+use d2r_app::history::backup_history::BackupRecord;
+use d2r_app::history::history_store::{RunPage, page_of};
+use d2r_app::history::scan_history::ScanRecord;
 use d2r_app::scan::Languages;
-use d2r_app::scan_history::ScanRecord;
+use d2r_app::scan::library::{ScanSettings, ScanTrigger};
+use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::{Backup, Settings};
-use d2r_app::snapshot::Snapshot;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 

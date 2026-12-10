@@ -5,9 +5,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use d2r_app::backup_history::BackupHistoryData;
-use d2r_app::history_store::HistoryStore;
-use d2r_app::scan_history::ScanHistoryData;
+use d2r_app::history::backup_history::BackupHistoryData;
+use d2r_app::history::history_store::HistoryStore;
+use d2r_app::history::scan_history::ScanHistoryData;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -108,9 +108,9 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::backup::{BackupRun, BackupTrigger};
-    use d2r_app::backup_history::{BackupHistoryData, BackupRecord};
-    use d2r_app::history_store::HistoryStore;
-    use d2r_app::scan_history::{ScanBase, ScanHistoryData};
+    use d2r_app::history::backup_history::{BackupHistoryData, BackupRecord};
+    use d2r_app::history::history_store::HistoryStore;
+    use d2r_app::history::scan_history::{ScanBase, ScanHistoryData};
     use d2r_core::language::Language;
 
     use super::JsonHistoryStore;

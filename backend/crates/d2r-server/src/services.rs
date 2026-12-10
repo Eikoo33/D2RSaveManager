@@ -5,22 +5,22 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_app::archive::{ArchiveError, ArchiveService, CharacterRef};
+use d2r_app::backup::backup_scheduler::BackupScheduler;
+use d2r_app::backup::game_process::{GameProbe, GameProcess};
+use d2r_app::backup::git_sync::{GitRepo, GitSync};
 use d2r_app::backup::{BackupError, BackupService, BackupTrigger};
-use d2r_app::backup_history::{BackupHistory, BackupRecord};
-use d2r_app::backup_scheduler::BackupScheduler;
-use d2r_app::clock::Clock;
-use d2r_app::game_process::{GameProbe, GameProcess};
-use d2r_app::git_sync::{GitRepo, GitSync};
-use d2r_app::history_store::RunPage;
-use d2r_app::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use d2r_app::history::backup_history::{BackupHistory, BackupRecord};
+use d2r_app::history::history_store::RunPage;
+use d2r_app::history::scan_history::{ScanHistory, ScanRecord};
 use d2r_app::models::MoveResult;
 use d2r_app::scan::Languages;
-use d2r_app::scan_history::{ScanHistory, ScanRecord};
-use d2r_app::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
+use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use d2r_app::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
+use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::{
     AppSettings, BackupUpdate, Settings, SettingsError, SettingsUpdate, detect_saves_dir,
 };
-use d2r_app::snapshot::Snapshot;
+use d2r_app::time::clock::Clock;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
@@ -350,11 +350,11 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupError;
     use d2r_app::backup::BackupTrigger;
-    use d2r_app::clock::Clock;
-    use d2r_app::game_process::GameProbe;
-    use d2r_app::library::{ScanSettings, ScanTrigger};
+    use d2r_app::backup::game_process::GameProbe;
     use d2r_app::scan::Languages;
+    use d2r_app::scan::library::{ScanSettings, ScanTrigger};
     use d2r_app::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
+    use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
     use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
     use d2r_infra::system_clock::SystemClock;

@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use d2r_app::backup::BackupTrigger;
-use d2r_app::library::ScanTrigger;
+use d2r_app::scan::library::ScanTrigger;
 
 /// A job the schedulers run on their own time.
 #[derive(Clone, Copy, Debug, PartialEq)]

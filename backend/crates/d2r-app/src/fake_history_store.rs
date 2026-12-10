@@ -4,9 +4,9 @@
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::backup_history::BackupHistoryData;
-use crate::history_store::HistoryStore;
-use crate::scan_history::ScanHistoryData;
+use crate::history::backup_history::BackupHistoryData;
+use crate::history::history_store::HistoryStore;
+use crate::history::scan_history::ScanHistoryData;
 
 /// What the fake store holds.
 #[derive(Default)]

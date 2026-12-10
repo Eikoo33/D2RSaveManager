@@ -87,17 +87,21 @@ backend/
                   described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),
                   scan_labels (locations and labels), save_files (name rules, Windows folder names);
                   donnees/excel/ and donnees/strings/ (embedded tables)
-    d2r-app/      use cases and ports:
-                    ports: save_store (SaveStore, SaveWriter), settings_store, history_store, clock, game_process
-                           (GameProbe), git_sync (GitClient), backup (BackupTarget, CommitSaves);
-                    scan: character_scan, stash_scan, scan, cached_read, parse_cache (in memory), snapshot
-                          (walk, fingerprint, signatures), library (SaveLibrary: shared snapshot, triggers),
-                          scan_scheduler, scan_history;
-                    reads: models (API DTOs), read_queries, search_index, item_search (facets, groups, sort, pages);
-                    writes and system: archive (ArchiveService), backup (BackupService), backup_scheduler,
-                          backup_history, git_sync (GitSync), settings (AppSettings, detect_saves_dir);
-                    error_messages (codes and en / fr texts of the typed errors), local_time, java_text,
-                    log_capture (test helper, `log-capture` feature); fake_* (hand-written fakes, tests only)
+    d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs holds the use case
+                  and declares the submodules of its folder):
+                    root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models (API DTOs),
+                          error_messages (codes and en / fr texts of the typed errors), java_text,
+                          log_capture (test helper, `log-capture` feature), fake_* (hand-written fakes, tests only);
+                    scan.rs + scan/: scan, character_scan, stash_scan, cached_read, parse_cache (in memory),
+                          snapshot (walk, fingerprint, signatures), library (SaveLibrary: shared snapshot, triggers),
+                          scan_scheduler, save_files, read_queries, search_index, item_search (facets, groups,
+                          sort, pages);
+                    backup.rs + backup/: backup (BackupService; ports BackupTarget, CommitSaves),
+                          backup_scheduler, git_sync (GitSync; port GitClient), game_process (GameProcess;
+                          port GameProbe);
+                    history.rs + history/: history_store (port), scan_history, backup_history;
+                    settings.rs + settings/: settings (AppSettings, detect_saves_dir), settings_store (port);
+                    time.rs + time/: clock (port), local_time
     d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,
                   json_settings_store, json_history_store, git_process (ProcessGit), game_probe (ProcessProbe,
                   sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size);
@@ -146,8 +150,8 @@ installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, 
 
 ## Scan cycle
 
-1. `snapshot::scan_saves` walks the saves folder through the `SaveStore` port: the root, then its direct subfolders that may be archive folders (not hidden, not named like a save file), sorted by lower-case name. Only the `.d2s` and `.d2i` are read.
-2. Each save goes through `cached_read`: the in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged (a file moved between two scans is found again by its name, date and size); otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i` (`EF-SCAN-06`). Each re-read save gives a log line (INFO, DEBUG during a cold scan, WARN if unreadable), and each scan ends with a summary (files re-read, taken from the cache).
+1. `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port: the root, then its direct subfolders that may be archive folders (not hidden, not named like a save file), sorted by lower-case name. Only the `.d2s` and `.d2i` are read.
+2. Each save goes through `scan::cached_read`: the in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged (a file moved between two scans is found again by its name, date and size); otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i` (`EF-SCAN-06`). Each re-read save gives a log line (INFO, DEBUG during a cold scan, WARN if unreadable), and each scan ends with a summary (files re-read, taken from the cache).
 3. `character_scan` and `stash_scan` describe each item with `d2r_core::describe` in the **item language**; locations, tabs and class names are in the **interface language**. Potions are removed from the lists and their cells kept in `hiddenCells`; a stack of the materials tab takes its size as quantity.
 4. The scan produces an immutable `Snapshot` (folders, characters, stashes, indexed items, hidden cells, signatures of the saves, fingerprint used as `revision`), shared behind an `Arc` by `SaveLibrary`. Reads never block a scan; concurrent accesses share a single scan.
 5. Triggers (`EF-SCAN-04`, `EF-SCAN-05`, `RG-LANG-01`): `STARTUP`, `SCHEDULED` (every `scanIntervalMinutes`, 10 by default, 0 = disabled; next run one interval after the end of the previous one), `MANUAL` (`POST /api/rescan`, icon menu), `CHANGE` (archiving, change of folder or of language: the snapshot is invalidated and scanned again at the next access), `LIVE` (game running: every `liveScanSeconds` s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed). `ScanScheduler` decides when; `d2r-server` `timer` runs each job on a blocking thread. The game is detected by `GameProcess` (port `GameProbe`, adapter `ProcessProbe` on `sysinfo`), its answer reused for 3 s.

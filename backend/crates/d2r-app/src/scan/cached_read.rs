@@ -8,10 +8,10 @@ use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::stash::{StashTab, read_d2i};
 
-use crate::clock::Clock;
-use crate::local_time::DateTime;
-use crate::parse_cache::ParseCache;
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use crate::scan::parse_cache::ParseCache;
+use crate::time::clock::Clock;
+use crate::time::local_time::DateTime;
 
 /// Analysis of the content of a save file.
 pub(crate) trait Analysis {
@@ -124,11 +124,12 @@ mod tests {
     use crate::fake_clock::FakeClock;
     use crate::fake_store::{FakeStore, saves};
     use crate::log_capture::{Logged, captured};
-    use crate::parse_cache::{CacheStats, ParseCache};
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+    use crate::scan::parse_cache::{CacheStats, ParseCache};
 
-    const EIKAR: &[u8] = include_bytes!("../../../testdata/saves/Eikar.d2s");
-    const MODERN: &[u8] = include_bytes!("../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    const MODERN: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
     type Characters = ParseCache<Result<Character, ReadError>>;
 

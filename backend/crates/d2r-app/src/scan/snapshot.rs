@@ -8,16 +8,16 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::save_files::{base_name, extension};
 
-use crate::cached_read::Reader;
-use crate::character_scan::scan_character;
-use crate::clock::Clock;
 use crate::models::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
-use crate::parse_cache::SaveCache;
-use crate::save_files::{file_name, is_archive_folder, java_key};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use crate::scan::cached_read::Reader;
+use crate::scan::character_scan::scan_character;
+use crate::scan::parse_cache::SaveCache;
+use crate::scan::save_files::{file_name, is_archive_folder, java_key};
+use crate::scan::search_index::IndexedItem;
+use crate::scan::stash_scan::scan_stash;
 use crate::scan::{Languages, SaveError};
-use crate::search_index::IndexedItem;
-use crate::stash_scan::scan_stash;
+use crate::time::clock::Clock;
 
 /// What a scan of the save folder found; never changed once built.
 #[derive(Debug, PartialEq)]
@@ -374,16 +374,16 @@ mod tests {
     use tracing::Level;
 
     use super::{Snapshot, java_path_hash, quick_fingerprint, scan_saves};
-    use crate::character_scan::scan_character;
     use crate::fake_clock::FakeClock;
     use crate::fake_store::{FakeStore, SAVES, saves};
     use crate::log_capture::captured;
     use crate::models::FolderInfo;
-    use crate::parse_cache::{CacheStats, SaveCache};
     use crate::save_store::SaveStore;
+    use crate::scan::character_scan::scan_character;
+    use crate::scan::parse_cache::{CacheStats, SaveCache};
+    use crate::scan::search_index::search_text;
+    use crate::scan::stash_scan::scan_stash;
     use crate::scan::{Languages, SaveError};
-    use crate::search_index::search_text;
-    use crate::stash_scan::scan_stash;
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,
@@ -545,8 +545,9 @@ mod tests {
         );
     }
 
-    const EIKAR: &[u8] = include_bytes!("../../../testdata/saves/Eikar.d2s");
-    const MODERN: &[u8] = include_bytes!("../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    const MODERN: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
     #[test]
     fn the_items_and_the_hidden_cells_are_those_of_the_scanned_owners_in_order() {

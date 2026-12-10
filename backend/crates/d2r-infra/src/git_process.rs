@@ -9,7 +9,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use d2r_app::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
+use d2r_app::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
 /// Bytes of the output kept; the rest is read and ignored.
@@ -154,7 +154,9 @@ mod tests {
     use std::time::Duration;
 
     use d2r_app::backup::BackupTrigger;
-    use d2r_app::git_sync::{GitCall, GitCallError, GitClient, GitOutput, GitStatus, GitSync};
+    use d2r_app::backup::git_sync::{
+        GitCall, GitCallError, GitClient, GitOutput, GitStatus, GitSync,
+    };
     use d2r_app::settings::{AppSettings, ConfiguredSettings};
 
     use super::ProcessGit;

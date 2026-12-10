@@ -12,8 +12,8 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
-use crate::save_files::{equals_ignore_case, file_name};
 use crate::save_store::FileMetadata;
+use crate::scan::save_files::{equals_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
@@ -321,7 +321,7 @@ mod tests {
     }
 
     /// Reference save of a level 95 warlock, dead, with a mercenary.
-    const EIKAR: &[u8] = include_bytes!("../../../testdata/saves/Eikar.d2s");
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
 
     fn eikar(folder: &str, languages: Languages) -> CharacterDetail {
         let file = if folder.is_empty() {

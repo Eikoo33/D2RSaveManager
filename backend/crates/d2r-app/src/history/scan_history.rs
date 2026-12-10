@@ -11,11 +11,11 @@ use d2r_core::language::Language;
 use d2r_save::error::ReadError;
 use serde::{Deserialize, Serialize};
 
-use crate::history_store::HistoryStore;
-use crate::history_store::{RunPage, page_of};
-use crate::library::{ScanListener, ScanReport, ScanTrigger};
+use crate::history::history_store::HistoryStore;
+use crate::history::history_store::{RunPage, page_of};
 use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
+use crate::scan::library::{ScanListener, ScanReport, ScanTrigger};
 
 /// Version of what the history compares, like `ScanStore.buildStamp`: a new version of the
 /// application counts every save as rewritten.
@@ -270,17 +270,18 @@ mod tests {
     use crate::fake_clock::FakeClock;
     use crate::fake_history_store::FakeHistoryStore;
     use crate::fake_store::{FakeStore, SAVES, saves};
-    use crate::library::{SaveLibrary, ScanReport, ScanSettings, ScanTrigger};
     use crate::log_capture::captured;
-    use crate::parse_cache::{CacheStats, SaveCache};
     use crate::save_store::SaveStoreError;
+    use crate::scan::library::{SaveLibrary, ScanReport, ScanSettings, ScanTrigger};
+    use crate::scan::parse_cache::{CacheStats, SaveCache};
+    use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::{Languages, SaveError};
-    use crate::snapshot::{Snapshot, scan_saves};
 
-    const EIKAR: &[u8] = include_bytes!("../../../testdata/saves/Eikar.d2s");
-    const LYDIA: &[u8] = include_bytes!("../../../testdata/saves/Lydia.d2s");
-    const TOTO: &[u8] = include_bytes!("../../../testdata/saves/TotoI.d2s");
-    const MODERN: &[u8] = include_bytes!("../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+    const TOTO: &[u8] = include_bytes!("../../../../testdata/saves/TotoI.d2s");
+    const MODERN: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,

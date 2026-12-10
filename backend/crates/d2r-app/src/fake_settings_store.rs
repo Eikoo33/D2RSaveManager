@@ -5,7 +5,7 @@ use std::io;
 use std::sync::{Arc, Mutex};
 
 use crate::settings::Settings;
-use crate::settings_store::{SettingsStore, StoredSettings};
+use crate::settings::settings_store::{SettingsStore, StoredSettings};
 
 /// State shared by the clones of a store.
 struct State {

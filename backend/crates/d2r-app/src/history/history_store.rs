@@ -5,8 +5,8 @@ use std::io;
 
 use serde::Serialize;
 
-use crate::backup_history::BackupHistoryData;
-use crate::scan_history::ScanHistoryData;
+use crate::history::backup_history::BackupHistoryData;
+use crate::history::scan_history::ScanHistoryData;
 
 /// Access to the files of the histories. Each history is read and written whole; an absent
 /// file is an empty history.

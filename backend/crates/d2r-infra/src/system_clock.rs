@@ -2,7 +2,7 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use d2r_app::clock::Clock;
+use d2r_app::time::clock::Clock;
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
@@ -57,7 +57,7 @@ pub(crate) fn epoch_millis(time: SystemTime) -> i64 {
 mod tests {
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-    use d2r_app::clock::Clock;
+    use d2r_app::time::clock::Clock;
     use jiff::Timestamp;
     use jiff::tz::TimeZone;
 

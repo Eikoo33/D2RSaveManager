@@ -259,7 +259,7 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
-    use d2r_app::game_process::GameProbe;
+    use d2r_app::backup::game_process::GameProbe;
     use tracing::Dispatch;
 
     use super::run;

@@ -3,7 +3,7 @@
 
 use std::sync::Mutex;
 
-use d2r_app::library::ScanSettings;
+use d2r_app::scan::library::ScanSettings;
 use d2r_app::settings::{Settings, SettingsError, SettingsUpdate};
 
 use super::FakeApp;

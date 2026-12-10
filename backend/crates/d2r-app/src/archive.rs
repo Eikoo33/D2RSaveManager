@@ -7,12 +7,12 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
 
-use crate::clock::Clock;
-use crate::game_process::GameProbe;
-use crate::library::SaveLibrary;
+use crate::backup::game_process::GameProbe;
 use crate::models::MoveResult;
-use crate::save_files::{character_files, equals_ignore_case, file_name, resolve_folder};
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
+use crate::scan::library::SaveLibrary;
+use crate::scan::save_files::{character_files, equals_ignore_case, file_name, resolve_folder};
+use crate::time::clock::Clock;
 
 /// A character to move: its folder (none or blank for the active characters) and its name.
 #[derive(Clone, Debug, PartialEq)]
@@ -383,13 +383,13 @@ mod tests {
     use d2r_core::save_files::FolderNameError;
 
     use super::{ArchiveError, ArchiveService, CharacterRef, Invalidate};
+    use crate::backup::game_process::GameProbe;
     use crate::fake_clock::FakeClock;
     use crate::fake_disk::FakeDisk;
-    use crate::game_process::GameProbe;
-    use crate::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::models::MoveResult;
     use crate::save_store::SaveStoreError;
     use crate::scan::Languages;
+    use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 
     /// Folder of the saves.
     const SAVES: &str = "saves";

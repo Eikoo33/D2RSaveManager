@@ -1,6 +1,18 @@
 //! What the scans of the characters and of the shared stashes share: their languages, the
 //! error of a save, and the records of the items of an owner.
 
+pub(crate) mod cached_read;
+pub mod character_scan;
+pub mod item_search;
+pub mod library;
+pub mod parse_cache;
+pub mod read_queries;
+pub mod save_files;
+pub mod scan_scheduler;
+pub mod search_index;
+pub mod snapshot;
+pub mod stash_scan;
+
 use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;

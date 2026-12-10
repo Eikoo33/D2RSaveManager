@@ -10,8 +10,8 @@ use d2r_core::search::normalize;
 use crate::models::{
     CharacterDetail, CharacterInfo, ItemRecord, SetInfo, SetMember, SetOwner, UniqueInfo,
 };
-use crate::save_files::{equals_ignore_case, java_key};
-use crate::snapshot::Snapshot;
+use crate::scan::save_files::{equals_ignore_case, java_key};
+use crate::scan::snapshot::Snapshot;
 
 /// What a read query did not find.
 #[derive(Debug, PartialEq, Eq)]
@@ -189,8 +189,8 @@ mod tests {
     };
     use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells, SetOwner};
     use crate::scan::Languages;
-    use crate::search_index::IndexedItem;
-    use crate::snapshot::Snapshot;
+    use crate::scan::search_index::IndexedItem;
+    use crate::scan::snapshot::Snapshot;
 
     /// The character `name` of `folder`.
     fn info(folder: &str, name: &str) -> CharacterInfo {

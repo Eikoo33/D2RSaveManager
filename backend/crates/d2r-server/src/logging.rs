@@ -6,8 +6,8 @@ use std::fmt;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use d2r_app::clock::Clock;
-use d2r_app::local_time::DateTime;
+use d2r_app::time::clock::Clock;
+use d2r_app::time::local_time::DateTime;
 use d2r_infra::rolling_file::RollingFile;
 use tracing::Dispatch;
 use tracing_subscriber::filter::LevelFilter;
@@ -108,7 +108,7 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::{Arc, Mutex};
 
-    use d2r_app::clock::Clock;
+    use d2r_app::time::clock::Clock;
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
     use super::{LogClock, LogFile, dispatch};

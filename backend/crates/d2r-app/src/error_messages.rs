@@ -12,9 +12,9 @@ use serde::Serialize;
 
 use crate::archive::ArchiveError;
 use crate::backup::BackupError;
-use crate::read_queries::NotFound;
 use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
+use crate::scan::read_queries::NotFound;
 use crate::settings::SettingsError;
 
 /// Code of a refusal, written like the Java (`NOT_FOUND`, `FILE_EXISTS`…).
@@ -411,9 +411,9 @@ mod tests {
 
     use crate::archive::ArchiveError;
     use crate::backup::BackupError;
-    use crate::read_queries::NotFound;
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
+    use crate::scan::read_queries::NotFound;
     use crate::settings::{MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, SettingsError};
 
     /// The golden error file `name` of both languages, as `(language, file text)`.
