@@ -35,7 +35,7 @@ An invalid value (a port or an interval that is not an integer, a boolean other 
 | `d2r.tray` | `D2R_TRAY` | `true` (notification-area icon; `false` for the tests or a run without a session) |
 | `d2r.port` | `D2R_PORT` | `8080` (0 = any free port) |
 | `d2r.address` | `D2R_ADDRESS` | `127.0.0.1` |
-| `d2r.web-dir` | `D2R_WEB_DIR` | none: the backend only serves the API. A folder (`C:/app/web/` or `C:/app/web`, final slash optional; no `file:` prefix) serves the compiled front end of that folder on every path outside `/api` |
+| `d2r.web-dir` | `D2R_WEB_DIR` | none: the backend only serves the API. A folder (`C:/app/web/` or `C:/app/web`, final slash optional; no `file:` prefix) serves the compiled front end of that folder on every path outside `/api`, with a `Cache-Control` per file (see [architecture.md](architecture.md)) |
 
 Other variables read:
 - `GIT_SSH_COMMAND`: if it is present (even empty), the push without an SSH key keeps it and does not add `BatchMode=yes` (see [business-rules.md](../functional/business-rules.md));

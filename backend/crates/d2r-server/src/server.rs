@@ -9,7 +9,7 @@ use std::path::Path;
 
 use axum::Router;
 use axum::extract::Request;
-use axum::http::StatusCode;
+use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use tokio::net::TcpListener;
 use tokio::runtime::Handle;
@@ -28,7 +28,14 @@ pub fn app(api: Router, web_dir: Option<&Path>) -> Router {
         async move {
             match files {
                 Some(files) if !is_api(request.uri().path()) => {
-                    files.oneshot(request).await.into_response()
+                    let rule = cache_rule(request.uri().path());
+                    let mut response = files.oneshot(request).await.into_response();
+                    if is_file(response.status()) {
+                        response
+                            .headers_mut()
+                            .insert(header::CACHE_CONTROL, HeaderValue::from_static(rule));
+                    }
+                    response
                 }
                 _ => api.oneshot(request).await.into_response(),
             }
@@ -39,6 +46,24 @@ pub fn app(api: Router, web_dir: Option<&Path>) -> Router {
 /// Whether `path` is one of the API, whose routes come before the files of the front end.
 fn is_api(path: &str) -> bool {
     path == "/api" || path.starts_with("/api/")
+}
+
+/// The `Cache-Control` of the file of the front end at `path`: the files of `/assets/`, named
+/// by Vite after a hash of their content, never change and are kept for a year; the others
+/// (`index.html`, which names the assets of the current version, `favicon.svg`…) are
+/// revalidated each time, so that a new version is never shown with the assets of an old one.
+fn cache_rule(path: &str) -> &'static str {
+    if path.starts_with("/assets/") {
+        "public, max-age=31536000, immutable"
+    } else {
+        "no-cache"
+    }
+}
+
+/// Whether a response of the files of the front end is a file (sent, or not modified since
+/// the copy of the browser), and not the answer of `api` to a missing file.
+fn is_file(status: StatusCode) -> bool {
+    status.is_success() || status == StatusCode::NOT_MODIFIED
 }
 
 /// The answer of `api` to `request`, computed on a blocking thread: the handlers of the API
@@ -95,9 +120,12 @@ mod tests {
     use std::time::Duration;
 
     use axum::Router;
-    use axum::http::StatusCode;
+    use axum::body::Body;
+    use axum::http::{Request, StatusCode, header};
+    use axum::response::Response as HttpResponse;
     use axum::routing::get;
     use tokio::sync::oneshot;
+    use tower::ServiceExt;
 
     use super::{Server, app};
     use crate::http_client::{Response, request};
@@ -255,5 +283,86 @@ mod tests {
 
         stop.send(()).unwrap();
         task.await.unwrap();
+    }
+
+    /// The answer of `app` to `GET path`, with the headers `headers`.
+    async fn get_from(app: Router, path: &str, headers: &[(&str, &str)]) -> HttpResponse {
+        let mut request = Request::get(path);
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        app.oneshot(request.body(Body::empty()).unwrap())
+            .await
+            .unwrap()
+    }
+
+    /// The `Cache-Control` header of `response`, if it has one.
+    fn cache_control(response: &HttpResponse) -> Option<&str> {
+        response
+            .headers()
+            .get(header::CACHE_CONTROL)
+            .map(|value| value.to_str().unwrap())
+    }
+
+    /// A front end of an `index.html`, a `favicon.svg` and an `assets/app.js`.
+    fn front_end() -> TempDir {
+        let web = TempDir::new();
+        fs::write(web.path().join("index.html"), "<html>").unwrap();
+        fs::write(web.path().join("favicon.svg"), "<svg>").unwrap();
+        fs::create_dir(web.path().join("assets")).unwrap();
+        fs::write(web.path().join("assets").join("app.js"), "js").unwrap();
+        web
+    }
+
+    #[tokio::test]
+    async fn the_entry_page_and_the_files_without_a_hash_are_revalidated_each_time() {
+        let web = front_end();
+        let app = app(api(), Some(web.path()));
+
+        for path in ["/", "/index.html", "/favicon.svg"] {
+            let response = get_from(app.clone(), path, &[]).await;
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            assert_eq!(cache_control(&response), Some("no-cache"), "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_file_of_the_assets_named_by_its_content_is_kept_for_a_year() {
+        let web = front_end();
+
+        let response = get_from(app(api(), Some(web.path())), "/assets/app.js", &[]).await;
+
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            cache_control(&response),
+            Some("public, max-age=31536000, immutable")
+        );
+    }
+
+    #[tokio::test]
+    async fn an_unchanged_entry_page_is_answered_not_modified_and_still_revalidated() {
+        let web = front_end();
+        let app = app(api(), Some(web.path()));
+        let first = get_from(app.clone(), "/index.html", &[]).await;
+        let modified = first.headers()[header::LAST_MODIFIED]
+            .to_str()
+            .unwrap()
+            .to_owned();
+
+        let response = get_from(app, "/index.html", &[("if-modified-since", &modified)]).await;
+
+        assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
+        assert_eq!(cache_control(&response), Some("no-cache"));
+    }
+
+    #[tokio::test]
+    async fn the_answers_of_the_api_and_the_missing_files_have_no_cache_rule() {
+        let web = front_end();
+        let app = app(api(), Some(web.path()));
+
+        for path in ["/api/status", "/api", "/missing.js", "/assets/missing.js"] {
+            let response = get_from(app.clone(), path, &[]).await;
+            assert_eq!(cache_control(&response), None, "{path}");
+        }
     }
 }
