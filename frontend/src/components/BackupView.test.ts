@@ -4,8 +4,10 @@ import { api, ApiError, type BackupOverview, type BackupRun, type GitRepo, type 
 import { store } from '../store'
 import BackupView from './BackupView.vue'
 
-/** message de commit par défaut, renvoyé par le backend quand aucun autre n'est réglé */
-const DEFAULT_MESSAGE = 'Sauvegarde D2R du {date} à {time} ({trigger})'
+/** message de commit par défaut servi par le backend, dans la langue de l'interface (anglais dans ces tests) */
+const DEFAULT_MESSAGE = 'D2R backup of {date} at {time} ({trigger})'
+/** le même en français */
+const DEFAULT_MESSAGE_FR = 'Sauvegarde D2R du {date} à {time} ({trigger})'
 const NOW = new Date(2026, 11, 8, 9, 5, 7)
 const NEXT_GAME = new Date(2026, 11, 8, 9, 35).getTime()
 const NEXT_DAILY = new Date(2026, 11, 8, 22, 0).getTime()
@@ -19,6 +21,7 @@ function overview(gitRepo: Partial<GitRepo>): BackupOverview {
     dailyTime: '22:00',
     git: false,
     gitMessage: DEFAULT_MESSAGE,
+    defaultGitMessage: DEFAULT_MESSAGE,
     gitSshKey: '',
     running: false,
     gameRunning: false,
@@ -204,7 +207,12 @@ describe('onglet Sauvegardes', () => {
 
   it('est traduit en français', async () => {
     store.status = { language: 'fr' } as Status
-    const w = await view({ git: true, nextGameAt: NEXT_GAME })
+    const w = await view({
+      git: true,
+      gitMessage: DEFAULT_MESSAGE_FR,
+      defaultGitMessage: DEFAULT_MESSAGE_FR,
+      nextGameAt: NEXT_GAME,
+    })
     expect(w.get('h2').text()).toBe('Copie des sauvegardes')
     expect(stateLines(w)).toEqual(['Prochaine copie pendant le jeu : 08/12/2026 09:35'])
     expect(w.get('.msg-line + small').text()).toBe(
@@ -219,7 +227,7 @@ describe('onglet Sauvegardes', () => {
     const w = mount(BackupView)
     await flushPromises()
     expect(toasts()).toEqual([['error', 'Base indisponible']])
-    expect(values(w)).toEqual([false, '', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
+    expect(values(w)).toEqual([false, '', true, '30', true, '22', '00', false, '', ''])
   })
 })
 
@@ -278,6 +286,18 @@ describe('case git', () => {
 })
 
 describe('message de commit', () => {
+  it("prend le message par défaut servi par l'API (placeholder, bouton et exemple)", async () => {
+    const english = 'D2R backup of {date} at {time} ({trigger})'
+    const w = await view({ git: true, gitMessage: 'mon message', defaultGitMessage: english })
+    const input = w.get<HTMLInputElement>('.msg-line input')
+    expect(input.attributes('placeholder')).toBe(english)
+    await w.get('.msg-line button').trigger('click')
+    expect(input.element.value).toBe(english)
+    expect(w.get('.msg-line button').attributes('disabled')).toBe('')
+    await input.setValue('')
+    expect(w.get('.msg-line + small').text()).toContain('Example: D2R backup of 08/12/2026 at 09:05:07 (Manual)')
+  })
+
   it('« Default message » est un bouton encadré (pas « ghost ») qui remet le message par défaut', async () => {
     const w = await view({ git: true, gitMessage: 'mon message' })
     const button = w.get('.msg-line button')
@@ -289,6 +309,19 @@ describe('message de commit', () => {
     await button.trigger('click')
     expect(input.element.value).toBe(input.attributes('placeholder'))
     expect(button.attributes('disabled')).toBe('')
+  })
+
+  it('suit le message par défaut des réponses de « Save » et de « Back up now »', async () => {
+    const w = await view({ git: true })
+    const placeholder = () => w.get('.msg-line input').attributes('placeholder')
+    vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), git: true, defaultGitMessage: 'après PUT' })
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(placeholder()).toBe('après PUT')
+    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), defaultGitMessage: 'après copie', lastRun: run(1) })
+    await runButton(w).trigger('click')
+    await flushPromises()
+    expect(placeholder()).toBe('après copie')
   })
 
   it('grise le message et son bouton quand git est décoché', async () => {
@@ -303,7 +336,7 @@ describe('message de commit', () => {
     const example = () => w.get('.msg-line + small').text().replace(/^.*Example: /, '')
     expect(example()).toBe('D2R Manual 08/12/2026')
     await w.get('.msg-line input').setValue('   ')
-    expect(example()).toBe('Sauvegarde D2R du 08/12/2026 à 09:05:07 (Manual)')
+    expect(example()).toBe('D2R backup of 08/12/2026 at 09:05:07 (Manual)')
   })
 })
 

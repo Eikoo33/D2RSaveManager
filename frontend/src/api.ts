@@ -120,6 +120,8 @@ export interface GitRepo {
 }
 
 export interface BackupOverview extends BackupSettings {
+  /** message de commit par défaut, dans la langue de l'interface (celui d'un gitMessage envoyé vide) */
+  defaultGitMessage: string
   running: boolean
   gameRunning: boolean
   /** prochaine copie quotidienne (ms), 0 = aucune */

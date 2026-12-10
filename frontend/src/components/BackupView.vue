@@ -18,13 +18,13 @@ const gameInterval = ref(30)
 const dailyOn = ref(true)
 const dailyTime = ref('22:00')
 const git = ref(false)
-/** modèle du message de commit, comme le backend (GitSync.message) */
-const DEFAULT_GIT_MESSAGE = 'Sauvegarde D2R du {date} à {time} ({trigger})'
-const gitMessage = ref(DEFAULT_GIT_MESSAGE)
+/** modèle du message de commit par défaut, servi par le backend dans la langue de l'interface */
+const defaultGitMessage = computed(() => overview.value?.defaultGitMessage ?? '')
+const gitMessage = ref('')
 const gitMessageExample = computed(() => {
   const d = new Date()
   const p = (n: number) => String(n).padStart(2, '0')
-  return (gitMessage.value.trim() || DEFAULT_GIT_MESSAGE)
+  return (gitMessage.value.trim() || defaultGitMessage.value)
     .replaceAll('{date}', `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`)
     .replaceAll('{time}', `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`)
     .replaceAll('{trigger}', t('backup.trigger.MANUAL'))
@@ -307,13 +307,13 @@ function copiedList(names: string): string[] {
                   maxlength="200"
                   spellcheck="false"
                   :disabled="!git"
-                  :placeholder="DEFAULT_GIT_MESSAGE"
+                  :placeholder="defaultGitMessage"
                 />
                 <button
                   type="button"
                   class="small"
-                  :disabled="!git || gitMessage === DEFAULT_GIT_MESSAGE"
-                  @click="gitMessage = DEFAULT_GIT_MESSAGE"
+                  :disabled="!git || gitMessage === defaultGitMessage"
+                  @click="gitMessage = defaultGitMessage"
                 >
                   {{ t('backup.gitMessageReset') }}
                 </button>
