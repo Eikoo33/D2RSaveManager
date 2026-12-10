@@ -34,6 +34,8 @@ pub(crate) enum HttpErrorCode {
     MalformedBody,
     /// The body is not declared JSON.
     UnsupportedMediaType,
+    /// A required parameter of the query is absent or empty.
+    MissingParameter,
 }
 
 impl HttpErrorCode {
@@ -44,32 +46,7 @@ impl HttpErrorCode {
             HttpErrorCode::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
             HttpErrorCode::MalformedBody => StatusCode::BAD_REQUEST,
             HttpErrorCode::UnsupportedMediaType => StatusCode::UNSUPPORTED_MEDIA_TYPE,
-        }
-    }
-}
-
-/// Body of an error that Spring handled itself (`DefaultErrorAttributes`), written
-/// `timestamp`, `status`, `error`, `path`.
-#[derive(Debug, PartialEq, Serialize)]
-pub(crate) struct SpringErrorBody<'a> {
-    /// When it was answered, in RFC 3339 UTC with milliseconds.
-    pub timestamp: String,
-    /// HTTP status.
-    pub status: u16,
-    /// Reason phrase of the status.
-    pub error: Option<&'static str>,
-    /// Path of the request, without its query string.
-    pub path: &'a str,
-}
-
-impl<'a> SpringErrorBody<'a> {
-    /// The error `status` answered at `now` to the request of `path`.
-    pub(crate) fn of(status: StatusCode, now: Timestamp, path: &'a str) -> Self {
-        SpringErrorBody {
-            timestamp: rfc3339_millis(now),
-            status: status.as_u16(),
-            error: status.canonical_reason(),
-            path,
+            HttpErrorCode::MissingParameter => StatusCode::BAD_REQUEST,
         }
     }
 }
@@ -138,9 +115,7 @@ mod tests {
     use serde_json::Value;
     use tracing::Level;
 
-    use axum::http::StatusCode;
-
-    use super::{ApiError, ErrorBody, SpringErrorBody, status};
+    use super::{ApiError, ErrorBody, status};
 
     /// Every code, with the HTTP status of the Java.
     const STATUSES: [(ErrorCode, u16); 8] = [
@@ -250,19 +225,5 @@ mod tests {
     fn a_refusal_is_not_logged() {
         let (_, logged) = captured(|| ApiError::of(&ArchiveError::GameRunning, Language::En));
         assert!(logged.is_empty(), "{logged:?}");
-    }
-
-    #[test]
-    fn an_error_of_spring_is_written_with_its_date_status_reason_and_path() {
-        // golden `api/en/error-method-not-allowed.json`, the date at 2026-01-01T00:00:00.250Z
-        let body = SpringErrorBody::of(
-            StatusCode::METHOD_NOT_ALLOWED,
-            Timestamp::from_millis(1_767_225_600_250),
-            "/api/status",
-        );
-        assert_eq!(
-            serde_json::to_string(&body).expect("serializable"),
-            r#"{"timestamp":"2026-01-01T00:00:00.250Z","status":405,"error":"Method Not Allowed","path":"/api/status"}"#
-        );
     }
 }

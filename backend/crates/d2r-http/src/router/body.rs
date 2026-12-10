@@ -68,7 +68,7 @@ pub(crate) fn json_body<T: DeserializeOwned>(request: &RequestBody) -> Result<T,
     serde_json::from_slice(bytes).map_err(|error| BodyError::Malformed(error.to_string()))
 }
 
-/// Whether `content_type` is a JSON type, like the Jackson converter of Spring:
+/// Whether `content_type` is a JSON type:
 /// `application/json` or `application/*+json`, case ignored, parameters too.
 fn is_json(content_type: &HeaderValue) -> bool {
     let Ok(content_type) = content_type.to_str() else {

@@ -485,12 +485,12 @@ components:
         application/json:
           schema: true
     UnknownRoute:
-      description: Spring's 404
+      description: unknown route
       content:
         application/json:
           schema: { properties: { status: { const: 404 } } }
     MethodNotAllowed:
-      description: Spring's 405
+      description: method not allowed
       content:
         application/json:
           schema: { properties: { status: { const: 405 } } }

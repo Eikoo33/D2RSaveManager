@@ -16,10 +16,9 @@ info:
     - all objects are closed (`additionalProperties: false`): an extra field is an error;
     - a field that can be `null` declares it in its type; the fields of the responses are all present
       (`required`), `null` included;
-    - two error formats: `ApiError` `{ code, message, timestamp }` (errors of the application and of the HTTP layer:
-      unknown route, method not allowed, absent or malformed JSON body, body not declared JSON; `message` in the
-      language of the interface) and `SpringError` `{ timestamp, status, error, path }` (missing required parameter,
-      in the format of the former backend);
+    - a single error format: `ApiError` `{ code, message, timestamp }` (errors of the application and of the HTTP
+      layer: unknown route, method not allowed, absent or malformed JSON body, body not declared JSON, missing
+      required parameter; `message` in the language of the interface);
     - a route absent from this contract answers like `components/responses/UnknownRoute` (404), a method absent
       from a route like `components/responses/MethodNotAllowed` (405).
 servers:
@@ -309,7 +308,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CharacterDetail' }
-        '400': { $ref: '#/components/responses/BadRequestSpring' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /characters/move:
@@ -378,7 +377,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ItemRecord' }
-        '400': { $ref: '#/components/responses/BadRequestSpring' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
 
   # ---------------------------------------------------------------- items
   /unique:
@@ -418,7 +417,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SetInfo' }
-        '400': { $ref: '#/components/responses/BadRequestSpring' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /items:
@@ -515,23 +514,18 @@ components:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { enum: [BAD_REQUEST, MALFORMED_BODY] } }
     BadRequestQuery:
-      description: Required parameter missing (error of the HTTP layer) or wrongly typed parameter (`ApiError`)
+      description: 'Required parameter missing or empty (`MISSING_PARAMETER`, the message naming it: `Missing parameter: id`) or wrongly typed (`BAD_REQUEST`)'
       content:
         application/json:
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/BadRequestError'
-              - $ref: '#/components/schemas/SpringError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { enum: [BAD_REQUEST, MISSING_PARAMETER] } }
     BadRequestApi:
       description: Request rejected by the application (or wrongly typed parameter)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/BadRequestError' }
-    BadRequestSpring:
-      description: Required parameter missing (error of the HTTP layer)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/SpringError' }
     NotFound:
       description: Character, folder, set, unique or saves folder not found
       content:
@@ -611,20 +605,11 @@ components:
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
         - UNSUPPORTED_MEDIA_TYPE # 415 of the HTTP layer: body not declared JSON (`Accept` header)
+        - MISSING_PARAMETER  # 400 of the HTTP layer: required parameter of the query absent or empty
     BadRequestError:
       allOf:
         - $ref: '#/components/schemas/ApiError'
         - properties: { code: { const: BAD_REQUEST } }
-    SpringError:
-      description: Missing required parameter (error of the HTTP layer), in the format of the former backend (without `message`)
-      type: object
-      additionalProperties: false
-      required: [timestamp, status, error, path]
-      properties:
-        timestamp: { type: string, format: date-time, description: 'RFC 3339 UTC, three fraction digits: 2026-01-01T10:15:30.120Z' }
-        status: { type: integer, minimum: 400, maximum: 599 }
-        error: { type: string, description: 'HTTP label (Bad Request, Not Found…)' }
-        path: { type: string, description: "path of the request, without the query string" }
 
     # ---------------------------------------------------------------- closed values
     Language:

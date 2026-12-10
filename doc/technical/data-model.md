@@ -121,5 +121,5 @@ BackupRun       { id, startedAt (same format), durationMs, triggerType, sourceDi
                   // triggerType: STARTUP | GAME_START | GAME | GAME_STOP | DAILY | MANUAL ; targetDir: <dir>/YYYYMMDD
 Error           { code, message, timestamp }         // message in the interface language; timestamp: when it was answered, RFC 3339 UTC with milliseconds
                   // code: an application code, or ROUTE_NOT_FOUND (404) / METHOD_NOT_ALLOWED (405, Allow header) /
-                  // MALFORMED_BODY (400) / UNSUPPORTED_MEDIA_TYPE (415, Accept header) of the HTTP layer
+                  // MALFORMED_BODY (400) / UNSUPPORTED_MEDIA_TYPE (415, Accept header) / MISSING_PARAMETER (400) of the HTTP layer
 ```

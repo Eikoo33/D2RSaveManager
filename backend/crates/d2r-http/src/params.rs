@@ -26,34 +26,35 @@
 use std::fmt;
 
 use axum::extract::FromRequestParts;
+use axum::http::StatusCode;
 use axum::http::request::Parts;
-use axum::http::{StatusCode, Uri};
 use axum::response::Response;
-use d2r_app::error_messages::{InvalidParameter, ParameterType, ToErrorReport};
+use d2r_app::error_messages::{ErrorCode, InvalidParameter, ParameterType, ToErrorReport};
 use d2r_core::language::Language;
+use d2r_core::translations::text_with;
 use serde::de::value::MapDeserializer;
 use serde::de::{self, DeserializeOwned, Deserializer, IntoDeserializer, Visitor};
 
-use crate::api_error::ApiError;
+use crate::api_error::{ApiError, HttpErrorCode};
 use crate::ports::ApiState;
-use crate::router::{json, spring_error};
+use crate::router::{http_error, json};
 
 /// Why a parameter was refused.
 #[derive(Debug, PartialEq)]
 pub(crate) enum ParamError {
-    /// A required parameter is absent (Spring's own `400`, `{ timestamp, status, error, path }`).
-    Missing,
+    /// A required parameter, named, is absent or empty (`MISSING_PARAMETER`).
+    Missing(&'static str),
     /// A value is not of the type of its parameter (`{ code: BAD_REQUEST, message }`).
     Invalid(InvalidParameter),
     /// The parameters cannot be read into the struct asked for, a mistake of its declaration
-    /// (answered like a missing parameter).
+    /// (`BAD_REQUEST`, telling why).
     Unreadable(String),
 }
 
 impl fmt::Display for ParamError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ParamError::Missing => f.write_str("a required parameter is missing"),
+            ParamError::Missing(name) => f.write_str(&missing_text(Language::En, name)),
             ParamError::Invalid(parameter) => {
                 f.write_str(&parameter.to_error_report(Language::En).message)
             }
@@ -69,14 +70,14 @@ impl de::Error for ParamError {
         ParamError::Unreadable(message.to_string())
     }
 
-    fn missing_field(_field: &'static str) -> Self {
-        ParamError::Missing
+    fn missing_field(field: &'static str) -> Self {
+        ParamError::Missing(field)
     }
 }
 
 /// Extractor of the query-string parameters read into the struct `T` (see [`read_query`]); a
-/// refused parameter is answered like the former server: a missing one with Spring's own
-/// `400`, a wrongly typed one with `{ code: BAD_REQUEST, message }` in the interface language.
+/// refused parameter is answered `{ code, message, timestamp }` in the interface language: a
+/// missing one with `MISSING_PARAMETER`, a wrongly typed one with `BAD_REQUEST`.
 pub(crate) struct Query<T>(pub T);
 
 impl<T: DeserializeOwned + Send> FromRequestParts<ApiState> for Query<T> {
@@ -84,23 +85,34 @@ impl<T: DeserializeOwned + Send> FromRequestParts<ApiState> for Query<T> {
 
     async fn from_request_parts(parts: &mut Parts, state: &ApiState) -> Result<Self, Response> {
         let params = read_query(parts.uri.query());
-        params
-            .map(Query)
-            .map_err(|error| refusal(state, &parts.uri, error))
+        params.map(Query).map_err(|error| refusal(state, error))
     }
 }
 
-/// The answer to the refused parameter of a request to `uri`.
-fn refusal(state: &ApiState, uri: &Uri, error: ParamError) -> Response {
-    match error {
-        ParamError::Missing | ParamError::Unreadable(_) => {
-            spring_error(state, StatusCode::BAD_REQUEST, uri)
+/// The answer to a refused parameter.
+fn refusal(state: &ApiState, error: ParamError) -> Response {
+    let language = state.app.settings().language;
+    let error = match error {
+        ParamError::Missing(name) => {
+            let message = missing_text(language, name);
+            return http_error(state, HttpErrorCode::MissingParameter, message);
         }
-        ParamError::Invalid(parameter) => {
-            let error = ApiError::of(&parameter, state.app.settings().language);
-            json(error.status, &error.body(state.app.now()))
+        ParamError::Invalid(parameter) => ApiError::of(&parameter, language),
+        ParamError::Unreadable(detail) => {
+            let values: [(&str, &dyn fmt::Display); 1] = [("detail", &detail)];
+            ApiError {
+                status: StatusCode::BAD_REQUEST,
+                code: ErrorCode::BadRequest,
+                message: text_with(language, "error.parameter.unreadable", &values),
+            }
         }
-    }
+    };
+    json(error.status, &error.body(state.app.now()))
+}
+
+/// The message of the missing parameter `name`, in `language`.
+fn missing_text(language: Language, name: &str) -> String {
+    text_with(language, "error.http.missingParameter", &[("name", &name)])
 }
 
 /// The parameters of `query` (the part after `?`) read into the struct `T`, field by field in
@@ -202,10 +214,12 @@ impl<'de> Deserializer<'de> for Values {
         visitor.visit_some(self)
     }
 
-    /// The first value as an integer, none if empty.
+    /// The first value as an integer, none if empty (missing if the visitor requires it).
     fn deserialize_i32<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, ParamError> {
         match self.first() {
-            None => visitor.visit_none(),
+            None => visitor
+                .visit_none()
+                .map_err(|_: ParamError| ParamError::Missing(self.name)),
             Some(value) => match value.trim().parse() {
                 Ok(number) => visitor.visit_i32(number),
                 Err(_) => Err(self.invalid(value, ParameterType::Integer)),
@@ -240,7 +254,7 @@ pub(crate) fn number<'de, D: Deserializer<'de>>(values: D) -> Result<Option<i32>
 /// A required number parameter (`#[serde(deserialize_with = "required_number")]`): missing if
 /// its first value is empty.
 pub(crate) fn required_number<'de, D: Deserializer<'de>>(values: D) -> Result<i32, D::Error> {
-    number(values)?.ok_or_else(|| de::Error::missing_field("number"))
+    values.deserialize_i32(RequiredInteger)
 }
 
 /// A boolean parameter (`#[serde(default, deserialize_with = "boolean")]`): its first value,
@@ -268,6 +282,25 @@ impl Visitor<'_> for OptionalInteger {
     }
 }
 
+/// Visitor of a required integer: none is refused (named by [`Values`]).
+struct RequiredInteger;
+
+impl Visitor<'_> for RequiredInteger {
+    type Value = i32;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("an integer")
+    }
+
+    fn visit_none<E: de::Error>(self) -> Result<i32, E> {
+        Err(E::missing_field("an integer"))
+    }
+
+    fn visit_i32<E>(self, number: i32) -> Result<i32, E> {
+        Ok(number)
+    }
+}
+
 /// Visitor of a boolean, none if absent.
 struct OptionalBoolean;
 
@@ -291,16 +324,16 @@ impl Visitor<'_> for OptionalBoolean {
 mod tests {
     use std::sync::Arc;
 
-    use axum::http::{StatusCode, Uri};
+    use axum::http::StatusCode;
     use d2r_app::error_messages::{InvalidParameter, ParameterType};
     use serde::Deserialize;
     use serde::de::Visitor;
 
     use super::{
-        OptionalBoolean, OptionalInteger, ParamError, boolean, number, read_query, refusal,
-        required_number,
+        OptionalBoolean, OptionalInteger, ParamError, RequiredInteger, boolean, number, read_query,
+        refusal, required_number,
     };
-    use crate::fakes::FakeApp;
+    use crate::fakes::{FakeApp, error_now};
 
     /// Text parameters: optional, and required.
     #[derive(Debug, Deserialize, PartialEq)]
@@ -326,9 +359,9 @@ mod tests {
         }
         assert_eq!(
             read_query::<Texts>(Some("folder=a")),
-            Err(ParamError::Missing)
+            Err(ParamError::Missing("name"))
         );
-        assert_eq!(read_query::<Texts>(None), Err(ParamError::Missing));
+        assert_eq!(read_query::<Texts>(None), Err(ParamError::Missing("name")));
     }
 
     /// The refusal of the parameter `name`, whose `value` is not of the type `expected`.
@@ -469,8 +502,8 @@ mod tests {
     #[test]
     fn a_required_number_is_missing_when_absent_or_empty_and_refused_when_blank() {
         let id = |query| read_query::<Required>(Some(query)).map(|required| required.id);
-        assert_eq!(id(""), Err(ParamError::Missing));
-        assert_eq!(id("id="), Err(ParamError::Missing));
+        assert_eq!(id(""), Err(ParamError::Missing("id")));
+        assert_eq!(id("id="), Err(ParamError::Missing("id")));
         assert_eq!(id("id=275&id=x"), Ok(275));
         assert_eq!(
             id("id=%20"),
@@ -497,12 +530,14 @@ mod tests {
         assert_eq!(integer, Err(unreadable("an integer")));
         let boolean = OptionalBoolean.visit_str::<ParamError>("x");
         assert_eq!(boolean, Err(unreadable("a boolean")));
+        let required = RequiredInteger.visit_str::<ParamError>("x");
+        assert_eq!(required, Err(unreadable("an integer")));
     }
 
     #[test]
     fn a_refused_parameter_tells_why_in_english() {
-        let missing = ParamError::Missing.to_string();
-        assert_eq!(missing, "a required parameter is missing");
+        let missing = ParamError::Missing("id").to_string();
+        assert_eq!(missing, "Missing parameter: id");
         assert_eq!(
             invalid("ethereal", "x", ParameterType::Boolean).to_string(),
             "Invalid value of ethereal: 'x' (true or false expected)"
@@ -510,22 +545,34 @@ mod tests {
         assert_eq!(ParamError::Unreadable("why".to_owned()).to_string(), "why");
     }
 
-    #[tokio::test]
-    async fn an_unreadable_struct_is_answered_like_a_missing_parameter() {
+    /// The status and the body of the answer to `error`, at the time of the fake clock.
+    async fn answer(error: ParamError) -> (StatusCode, serde_json::Value) {
         let app = Arc::new(FakeApp::new());
-        let uri: Uri = "/api/items?q=ring".parse().expect("a URI");
-        let missing = refusal(&FakeApp::state(&app), &uri, ParamError::Missing);
-        let unreadable = refusal(
-            &FakeApp::state(&app),
-            &uri,
-            ParamError::Unreadable("why".to_owned()),
+        let answer = refusal(&FakeApp::state(&app), error);
+        let status = answer.status();
+        let body = axum::body::to_bytes(answer.into_body(), usize::MAX).await;
+        (
+            status,
+            serde_json::from_slice(&body.expect("a body")).expect("JSON"),
+        )
+    }
+
+    #[tokio::test]
+    async fn a_missing_parameter_is_named_in_the_language_of_the_interface() {
+        let missing = error_now("MISSING_PARAMETER", "Missing parameter: id");
+        assert_eq!(
+            answer(ParamError::Missing("id")).await,
+            (StatusCode::BAD_REQUEST, missing)
         );
-        assert_eq!(unreadable.status(), StatusCode::BAD_REQUEST);
-        let body = |answer: axum::response::Response| async move {
-            axum::body::to_bytes(answer.into_body(), usize::MAX)
-                .await
-                .expect("a body")
-        };
-        assert_eq!(body(unreadable).await, body(missing).await);
+    }
+
+    #[tokio::test]
+    async fn an_unreadable_struct_is_a_bad_request_telling_why() {
+        // a mistake of the declaration of the struct, never of the request
+        let unreadable = error_now("BAD_REQUEST", "Unreadable parameters: why");
+        assert_eq!(
+            answer(ParamError::Unreadable("why".to_owned())).await,
+            (StatusCode::BAD_REQUEST, unreadable)
+        );
     }
 }

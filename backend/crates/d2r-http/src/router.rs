@@ -1,7 +1,6 @@
 //! The axum router of the API: the routes, their parameters and bodies, the errors of the
 //! application and of the HTTP layer (unknown route, method not allowed, body missing,
-//! malformed or not JSON) written `{ code, message, timestamp }`, and a missing required
-//! parameter written `{ timestamp, status, error, path }` like the former backend.
+//! malformed or not JSON, required parameter missing) written `{ code, message, timestamp }`.
 
 use std::fmt::Display;
 use std::sync::Arc;
@@ -28,7 +27,7 @@ use d2r_app::time::timestamp::Timestamp;
 use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
 
-use crate::api_error::{ApiError, ErrorBody, HttpErrorCode, SpringErrorBody};
+use crate::api_error::{ApiError, ErrorBody, HttpErrorCode};
 use crate::json_time::rfc3339_millis;
 use crate::params::{Query, boolean, number, required_number};
 use crate::ports::ApiState;
@@ -525,7 +524,7 @@ fn request_text(state: &ApiState, key: &str, method: &Method, uri: &Uri) -> Stri
 }
 
 /// A refusal of the HTTP layer, with its message.
-fn http_error(state: &ApiState, code: HttpErrorCode, message: String) -> Response {
+pub(crate) fn http_error(state: &ApiState, code: HttpErrorCode, message: String) -> Response {
     let body = ErrorBody {
         code,
         message,
@@ -563,13 +562,6 @@ fn body_refusal(state: &ApiState, error: BodyError) -> Response {
             answer
         }
     }
-}
-
-/// An error that Spring handled itself (`DefaultErrorAttributes`): `timestamp` (now, in UTC),
-/// `status`, `error` (its reason phrase), `path` (without the query string).
-pub(crate) fn spring_error(state: &ApiState, status: StatusCode, uri: &Uri) -> Response {
-    let body = SpringErrorBody::of(status, state.app.now(), uri.path());
-    json(status, &body)
 }
 
 /// A JSON answer.

@@ -103,7 +103,7 @@ The replacement is done by field name, at any depth of the body. `cargo xtask co
 
 ### Notes
 
-- Two error formats coexist: `{ code, message, timestamp }` (application errors, unknown route `ROUTE_NOT_FOUND`, method not allowed `METHOD_NOT_ALLOWED` and malformed JSON body `MALFORMED_BODY` included, always in this order, `timestamp` normalised as `<TIMESTAMP>`) and `{ timestamp, status, error, path }` (missing required parameter; without `message`). The golden files do not record the headers: the `Allow` header of a 405 and the `Accept` header of a 415 are checked by the router tests.
+- A single error format: `{ code, message, timestamp }` (application errors, unknown route `ROUTE_NOT_FOUND`, method not allowed `METHOD_NOT_ALLOWED`, malformed JSON body `MALFORMED_BODY` and missing required parameter `MISSING_PARAMETER` included, always in this order, `timestamp` normalised as `<TIMESTAMP>`). The golden files do not record the headers: the `Allow` header of a 405 and the `Accept` header of a 415 are checked by the router tests.
 - An invalid numeric or boolean parameter goes through the first format, its message in the interface language naming the parameter and its value (`Invalid value of id: 'abc' (integer expected)`, `Invalid value of ethereal: 'maybe' (true or false expected)`).
 - `GET /api/stash` on an unknown stash returns `200 []`, not an error.
 - The field order of a scan (`ScanRun`) is not alphabetical nor that of a declaration: `startedAt` … `errorCount` first, then the other fields in alphabetical order (`cachedFiles`, `changed`, `details`, `fullRewrite`, `id`…). The other DTOs keep the order of their fields.

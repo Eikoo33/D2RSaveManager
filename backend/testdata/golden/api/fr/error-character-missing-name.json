@@ -9,10 +9,9 @@
     "status": 400,
     "contentType": "application/json",
     "body": {
-      "timestamp": "<TIMESTAMP>",
-      "status": 400,
-      "error": "Bad Request",
-      "path": "/api/character"
+      "code": "MISSING_PARAMETER",
+      "message": "Paramètre manquant : name",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

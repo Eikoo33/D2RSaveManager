@@ -276,7 +276,7 @@ mod tests {
         let apps = [Arc::new(FakeApp::new()), Arc::new(refusing)];
         let contract = contract();
         for app in &apps {
-            // the content type of a body: JSON, or none (Spring's 415)
+            // the content type of a body: JSON, or none (415)
             let json = Some("application/json");
             for (method, path, content_type, body) in [
                 (

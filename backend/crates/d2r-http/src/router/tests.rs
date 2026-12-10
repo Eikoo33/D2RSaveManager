@@ -1,6 +1,6 @@
 //! The router answers requests sent without network (`tower::ServiceExt::oneshot`), its
-//! application being a hand-written fake ([`FakeApp`]). The `timestamp` of the errors that
-//! Spring handled itself comes from the clock of the application: the fake one is stopped at
+//! application being a hand-written fake ([`FakeApp`]). The `timestamp` of the errors
+//! comes from the clock of the application: the fake one is stopped at
 //! 2026-01-01T00:00:00Z, so the bodies are compared whole, character for character, fields
 //! in their order.
 
@@ -34,7 +34,7 @@ use tower::ServiceExt;
 
 use super::{router, routes};
 use crate::contract::Contract;
-use crate::fakes::{FakeApp, NEW_YEAR, empty_snapshot};
+use crate::fakes::{FakeApp, NEW_YEAR, empty_snapshot, error_now};
 use crate::views::{BackupRunRow, ScanRun};
 
 /// An answer: HTTP status, Content-Type and body (`null` if empty).
@@ -87,11 +87,9 @@ async fn get(app: &Arc<FakeApp>, uri: &str) -> Answer {
     call(app, "GET", uri).await
 }
 
-/// An error that Spring handled itself, at the time of the fake clock.
-fn spring_error(status: u16, error: &str, path: &str) -> String {
-    format!(
-        r#"{{"timestamp":"2026-01-01T00:00:00.000Z","status":{status},"error":"{error}","path":"{path}"}}"#
-    )
+/// The refusal of the missing parameter `name`, in English at the time of the fake clock.
+fn missing_parameter(name: &str) -> Value {
+    error_now("MISSING_PARAMETER", &format!("Missing parameter: {name}"))
 }
 
 /// The character `name` of `folder` (archived if the folder is not the root).
@@ -378,16 +376,13 @@ async fn an_unknown_character_is_not_found_in_the_interface_language() {
 }
 
 #[tokio::test]
-async fn a_character_without_name_answers_like_spring_before_any_scan() {
+async fn a_character_without_name_is_refused_naming_the_parameter_before_any_scan() {
     // golden `api/en/error-character-missing-name.json`
     let app = Arc::new(FakeApp::new());
     let answer = get(&app, "/api/character?folder=Archive").await;
     assert_eq!(answer.status, 400);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
-    assert_eq!(
-        answer.text(),
-        spring_error(400, "Bad Request", "/api/character")
-    );
+    assert_eq!(answer.body, missing_parameter("name"));
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
@@ -446,10 +441,7 @@ async fn the_items_of_a_stash_are_listed_none_for_an_unknown_one() {
     assert_eq!(get(&app, "/api/stash?id=/Nope.d2i").await.text(), "[]");
     let missing = get(&app, "/api/stash").await;
     assert_eq!(missing.status, 400);
-    assert_eq!(
-        missing.text(),
-        spring_error(400, "Bad Request", "/api/stash")
-    );
+    assert_eq!(missing.body, missing_parameter("id"));
 }
 
 // ------------------------------------------------------------------ uniques and sets
@@ -496,10 +488,7 @@ async fn a_unique_number_is_required_and_a_decimal_integer() {
     for uri in ["/api/unique", "/api/unique?id="] {
         let answer = get(&app, uri).await;
         assert_eq!(answer.status, 400, "{uri}");
-        assert_eq!(
-            answer.text(),
-            spring_error(400, "Bad Request", "/api/unique")
-        );
+        assert_eq!(answer.body, missing_parameter("id"), "{uri}");
     }
     assert!(app.scanned_with.lock().unwrap().is_empty());
     for (language, message) in [
@@ -552,7 +541,12 @@ async fn an_unknown_set_is_not_found_and_its_key_required() {
     );
     let missing = get(&app, "/api/set").await;
     assert_eq!(missing.status, 400);
-    assert_eq!(missing.text(), spring_error(400, "Bad Request", "/api/set"));
+    assert_eq!(missing.body, missing_parameter("key"));
+    // in the language of the interface
+    let french = app_with(Language::Fr, snapshot_in(Language::Fr));
+    let missing = get(&french, "/api/set").await;
+    let expected = error_now("MISSING_PARAMETER", "Paramètre manquant : key");
+    assert_eq!(missing.body, expected);
 }
 
 // ------------------------------------------------------------------ item search

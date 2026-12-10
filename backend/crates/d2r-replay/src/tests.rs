@@ -42,12 +42,12 @@ components:
         application/json:
           schema: { type: object, properties: { scannedAt: { type: integer } } }
     UnknownRoute:
-      description: Spring's 404
+      description: unknown route
       content:
         application/json:
           schema: true
     MethodNotAllowed:
-      description: Spring's 405
+      description: method not allowed
       content:
         application/json:
           schema: true
