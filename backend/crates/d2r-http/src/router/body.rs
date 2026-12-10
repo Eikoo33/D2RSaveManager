@@ -12,7 +12,7 @@
 //!     new_name: Option<String>,
 //! }
 //!
-//! fn create_folder(state: &ApiState, (): (), body: &RequestBody) -> Result<Value, Failure> {
+//! fn create_folder(state: &ApiState, (): (), body: &RequestBody) -> Result<Folders, Failure> {
 //!     let body: FolderBody = json_body(body)?;
 //!     // ...
 //! }

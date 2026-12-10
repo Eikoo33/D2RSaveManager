@@ -3,11 +3,11 @@
 
 use d2r_app::settings::SettingsUpdate;
 use serde::Deserialize;
-use serde_json::Value;
 
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error, scan_settings, settings_view, status};
 use crate::ports::ApiState;
+use crate::views::{SettingsView, Status};
 
 /// Body of `PUT /api/settings` (`SettingsBody` of the Java): each field absent or `null` is
 /// unchanged.
@@ -28,7 +28,7 @@ pub(super) fn update_settings(
     state: &ApiState,
     (): (),
     body: &RequestBody,
-) -> Result<Value, Failure> {
+) -> Result<SettingsView, Failure> {
     let body: SettingsBody = json_body(body)?;
     let update = SettingsUpdate {
         saves_dir: body.saves_dir,
@@ -46,7 +46,7 @@ pub(super) fn update_settings(
 }
 
 /// `POST /api/rescan`: a manual scan, then the status.
-pub(super) fn rescan(state: &ApiState, (): ()) -> Result<Value, Failure> {
+pub(super) fn rescan(state: &ApiState, (): ()) -> Result<Status, Failure> {
     state.app.rescan(&scan_settings(&state.app.settings()));
     status(state, ())
 }

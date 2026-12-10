@@ -14,6 +14,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::history::history_store::RunPage;
+use d2r_app::models::{ItemPage, SetInfo, UniqueInfo};
 use d2r_app::scan::Languages;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::ScanSettings;
@@ -22,14 +23,13 @@ use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::Settings;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::api_error::{ApiError, SpringErrorBody};
 use crate::params::{Query, boolean, number, required_number};
 use crate::ports::ApiState;
 use crate::views::{
-    BackupOverview, BackupRunRow, CharacterDetailView, CharacterView, ScanRun, SettingsView,
-    StashView, Status,
+    BackupOverview, BackupRunRow, CharacterDetailBody, Characters, Folders, OwnerItems, ScanRun,
+    SettingsView, Stashes, Status,
 };
 use backup_writes::{run_backup, update_backup};
 use body::{BodyError, RequestBody};
@@ -66,12 +66,12 @@ impl From<BodyError> for Failure {
 }
 
 /// A read route: its answer to the parameters `P` of the request (`()`, a [`Query`] or a
-/// [`Path`](axum::extract::Path)), as a JSON body.
-type Read<P> = fn(&ApiState, P) -> Result<Value, Failure>;
+/// [`Path`](axum::extract::Path)), the body `R` served as JSON.
+type Read<P, R> = fn(&ApiState, P) -> Result<R, Failure>;
 
 /// A route that reads the body of the request: its answer to the parameters `P` and the body,
-/// as a JSON body.
-type Write<P> = fn(&ApiState, P, &RequestBody) -> Result<Value, Failure>;
+/// the body `R` served as JSON.
+type Write<P, R> = fn(&ApiState, P, &RequestBody) -> Result<R, Failure>;
 
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
@@ -131,7 +131,7 @@ pub fn router(state: ApiState) -> Router {
 }
 
 /// The `GET` route `path`, answered by `handler`.
-fn read<P: Extracted>(path: &'static str, handler: Read<P>) -> Route {
+fn read<P: Extracted, R: Answered>(path: &'static str, handler: Read<P, R>) -> Route {
     route(Method::GET, path, without_body(handler))
 }
 
@@ -158,8 +158,14 @@ trait Extracted: FromRequestParts<ApiState> + Send + 'static {}
 
 impl<P: FromRequestParts<ApiState> + Send + 'static> Extracted for P {}
 
+/// The body of an answer, as a handler returns it: serialized once, when the answer is
+/// written.
+trait Answered: Serialize + 'static {}
+
+impl<R: Serialize + 'static> Answered for R {}
+
 /// A handler that answers from the parameters of the request alone, its body ignored.
-fn without_body<P: Extracted>(handler: Read<P>) -> Handler {
+fn without_body<P: Extracted, R: Answered>(handler: Read<P, R>) -> Handler {
     Box::new(move |method, status| {
         on(
             method,
@@ -171,7 +177,7 @@ fn without_body<P: Extracted>(handler: Read<P>) -> Handler {
 }
 
 /// A handler that answers from the parameters and the body of the request (see [`body`]).
-fn with_body<P: Extracted>(handler: Write<P>) -> Handler {
+fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
     Box::new(move |method, status| {
         on(
             method,
@@ -193,7 +199,7 @@ fn answer(
     state: &ApiState,
     uri: &Uri,
     status: StatusCode,
-    answer: Result<Value, Failure>,
+    answer: Result<impl Serialize, Failure>,
 ) -> Response {
     match answer {
         Ok(body) => json(status, &body),
@@ -202,11 +208,11 @@ fn answer(
 }
 
 /// `GET /api/status`.
-fn status(state: &ApiState, (): ()) -> Result<Value, Failure> {
+fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let archived = snapshot.characters.iter().filter(|c| c.archived).count();
-    Ok(to_json(Status {
+    Ok(Status {
         saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
         saves_dir_exists: snapshot.root_exists,
         language: settings.language,
@@ -222,24 +228,24 @@ fn status(state: &ApiState, (): ()) -> Result<Value, Failure> {
         next_scan_at: state.app.next_scan_at().unwrap_or(0),
         mule_regex: settings.mule_regex,
         live_scan: state.app.is_live_scan(),
-    }))
+    })
 }
 
 /// `GET /api/settings`.
-fn settings(state: &ApiState, (): ()) -> Result<Value, Failure> {
+fn settings(state: &ApiState, (): ()) -> Result<SettingsView, Failure> {
     Ok(settings_view(state.app.settings()))
 }
 
 /// The settings as served.
-fn settings_view(settings: Settings) -> Value {
-    to_json(SettingsView {
+fn settings_view(settings: Settings) -> SettingsView {
+    SettingsView {
         saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
         language: settings.language,
         item_language: settings.item_language,
         scan_interval_minutes: settings.scan_interval_minutes,
         mule_regex: settings.mule_regex,
         live_scan_seconds: settings.live_scan_seconds,
-    })
+    }
 }
 
 /// Parameters of the pages of a history: `?page=&size=`, page `0` of `20` by default.
@@ -260,11 +266,11 @@ impl Paging {
 
 /// `GET /api/scans?page=&size=`: a page of the history of the scans, their read errors in the
 /// interface language.
-fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<Value, Failure> {
+fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanRun>, Failure> {
     let (page, size) = paging.page_and_size();
     let language = state.app.settings().language;
     let runs = state.app.scan_page(page, size);
-    Ok(to_json(RunPage {
+    Ok(RunPage {
         items: runs
             .items
             .iter()
@@ -273,15 +279,15 @@ fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<Value, Failur
         total: runs.total,
         page: runs.page,
         size: runs.size,
-    }))
+    })
 }
 
 /// `GET /api/backup`.
-fn backup(state: &ApiState, (): ()) -> Result<Value, Failure> {
+fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
     let settings = state.app.settings();
     let saves_dir = std::path::absolute(&settings.saves_dir).unwrap_or(settings.saves_dir);
     let backup = settings.backup;
-    Ok(to_json(BackupOverview {
+    Ok(BackupOverview {
         enabled: backup.enabled,
         dir: backup.dir,
         on_startup: backup.on_startup,
@@ -296,24 +302,27 @@ fn backup(state: &ApiState, (): ()) -> Result<Value, Failure> {
         next_game_at: state.app.next_game_backup_at().unwrap_or(0),
         last_run: state.app.last_backup().as_ref().map(BackupRunRow::of),
         git_repo: state.app.git_repo(&saves_dir),
-    }))
+    })
 }
 
 /// `GET /api/backup/runs?page=&size=`: a page of the history of the copies.
-fn backup_runs(state: &ApiState, Query(paging): Query<Paging>) -> Result<Value, Failure> {
+fn backup_runs(
+    state: &ApiState,
+    Query(paging): Query<Paging>,
+) -> Result<RunPage<BackupRunRow>, Failure> {
     let (page, size) = paging.page_and_size();
     let runs = state.app.backup_page(page, size);
-    Ok(to_json(RunPage {
+    Ok(RunPage {
         items: runs.items.iter().map(BackupRunRow::of).collect(),
         total: runs.total,
         page: runs.page,
         size: runs.size,
-    }))
+    })
 }
 
 /// `GET /api/folders`.
-fn folders(state: &ApiState, (): ()) -> Result<Value, Failure> {
-    Ok(to_json(&current_snapshot(state).folders))
+fn folders(state: &ApiState, (): ()) -> Result<Folders, Failure> {
+    Ok(Folders(current_snapshot(state)))
 }
 
 /// Parameters of `GET /api/characters`.
@@ -327,14 +336,9 @@ struct CharactersParams {
 fn characters(
     state: &ApiState,
     Query(CharactersParams { folder }): Query<CharactersParams>,
-) -> Result<Value, Failure> {
+) -> Result<Characters, Failure> {
     let snapshot = current_snapshot(state);
-    let language = snapshot.languages.ui;
-    let characters = read_queries::characters(&snapshot, folder.as_deref());
-    let characters = characters
-        .into_iter()
-        .map(|c| CharacterView::of(c, language));
-    Ok(to_json(characters.collect::<Vec<_>>()))
+    Ok(Characters { snapshot, folder })
 }
 
 /// Parameters of `GET /api/character`.
@@ -350,27 +354,19 @@ struct CharacterParams {
 fn character(
     state: &ApiState,
     Query(CharacterParams { folder, name }): Query<CharacterParams>,
-) -> Result<Value, Failure> {
+) -> Result<CharacterDetailBody, Failure> {
     let folder = folder.unwrap_or_default();
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let detail = read_queries::character(&snapshot, &folder, &name)
         .map_err(|error| app_error(&error, &settings))?;
-    Ok(to_json(CharacterDetailView::of(
-        &detail,
-        snapshot.languages.ui,
-    )))
+    let language = snapshot.languages.ui;
+    Ok(CharacterDetailBody { detail, language })
 }
 
 /// `GET /api/stashes`.
-fn stashes(state: &ApiState, (): ()) -> Result<Value, Failure> {
-    let snapshot = current_snapshot(state);
-    let language = snapshot.languages.ui;
-    let stashes = snapshot
-        .stashes
-        .iter()
-        .map(|stash| StashView::of(stash, language));
-    Ok(to_json(stashes.collect::<Vec<_>>()))
+fn stashes(state: &ApiState, (): ()) -> Result<Stashes, Failure> {
+    Ok(Stashes(current_snapshot(state)))
 }
 
 /// Parameters of `GET /api/stash`.
@@ -384,11 +380,12 @@ struct StashParams {
 fn stash(
     state: &ApiState,
     Query(StashParams { id }): Query<StashParams>,
-) -> Result<Value, Failure> {
-    Ok(to_json(read_queries::owner_items(
-        &current_snapshot(state),
-        &id,
-    )))
+) -> Result<OwnerItems, Failure> {
+    let snapshot = current_snapshot(state);
+    Ok(OwnerItems {
+        snapshot,
+        owner: id,
+    })
 }
 
 /// Parameters of `GET /api/unique`.
@@ -403,11 +400,10 @@ struct UniqueParams {
 fn unique(
     state: &ApiState,
     Query(UniqueParams { id }): Query<UniqueParams>,
-) -> Result<Value, Failure> {
+) -> Result<UniqueInfo, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
-    let unique = read_queries::unique_info(&snapshot, id).map_err(|e| app_error(&e, &settings))?;
-    Ok(to_json(unique))
+    read_queries::unique_info(&snapshot, id).map_err(|e| app_error(&e, &settings))
 }
 
 /// Parameters of `GET /api/set`.
@@ -418,12 +414,11 @@ struct SetParams {
 }
 
 /// `GET /api/set?key=`.
-fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<Value, Failure> {
+fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<SetInfo, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
-    let set = read_queries::set_info(&snapshot, &state.describer, &key)
-        .map_err(|error| app_error(&error, &settings))?;
-    Ok(to_json(set))
+    read_queries::set_info(&snapshot, &state.describer, &key)
+        .map_err(|error| app_error(&error, &settings))
 }
 
 /// Parameters of `GET /api/items`, in their Java order (the first wrongly typed one is
@@ -449,7 +444,7 @@ struct ItemParams {
 }
 
 /// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=`.
-fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<Value, Failure> {
+fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage, Failure> {
     let query = ItemQuery {
         q: params.q,
         category: params.category,
@@ -472,10 +467,7 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<Value, Fa
         page: params.page.unwrap_or(0),
         size: params.size.unwrap_or(100),
     };
-    Ok(to_json(search_items(
-        &current_snapshot(state).items,
-        &query,
-    )))
+    Ok(search_items(&current_snapshot(state).items, &query))
 }
 
 /// The snapshot of the saves for the current settings.
@@ -502,11 +494,6 @@ fn scan_settings(settings: &Settings) -> ScanSettings {
             items: settings.item_language,
         },
     }
-}
-
-/// `body` as a JSON value.
-fn to_json(body: impl Serialize) -> Value {
-    serde_json::to_value(body).expect("a JSON value")
 }
 
 /// A path that no route serves.

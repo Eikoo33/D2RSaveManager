@@ -6,20 +6,19 @@ use std::path::Path;
 use d2r_app::archive::{ArchiveError, CharacterRef};
 use d2r_app::error_messages::NoCharacterSelected;
 use serde::Deserialize;
-use serde_json::Value;
 
 use axum::extract::Path as PathParam;
 
 use super::body::{RequestBody, json_body};
-use super::{Failure, app_error, snapshot, to_json};
+use super::{Failure, app_error, snapshot};
 use crate::ports::{ApiState, Application};
-use crate::views::Moved;
+use crate::views::{Folders, Moved};
 
 /// `DELETE /api/folders/{name}`: the folders once the folder `name` is deleted.
 pub(super) fn delete_folder(
     state: &ApiState,
     PathParam(name): PathParam<String>,
-) -> Result<Value, Failure> {
+) -> Result<Folders, Failure> {
     folders_after(state, |app, saves_dir| app.delete_folder(saves_dir, &name))
 }
 
@@ -51,7 +50,7 @@ pub(super) fn move_characters(
     state: &ApiState,
     (): (),
     body: &RequestBody,
-) -> Result<Value, Failure> {
+) -> Result<Moved, Failure> {
     let request: MoveRequest = json_body(body)?;
     let settings = state.app.settings();
     let characters: Vec<CharacterRef> = request
@@ -73,7 +72,7 @@ pub(super) fn move_characters(
             request.force.unwrap_or_default(),
         )
         .map_err(|error| app_error(&error, &settings))?;
-    Ok(to_json(Moved { moved }))
+    Ok(Moved { moved })
 }
 
 /// Body of `POST /api/folders` (`FolderBody` of the Java).
@@ -89,7 +88,7 @@ pub(super) fn create_folder(
     state: &ApiState,
     (): (),
     body: &RequestBody,
-) -> Result<Value, Failure> {
+) -> Result<Folders, Failure> {
     let request: CreateFolder = json_body(body)?;
     folders_after(state, |app, saves_dir| {
         app.create_folder(saves_dir, request.name.as_deref())
@@ -112,7 +111,7 @@ pub(super) fn rename_folder(
     state: &ApiState,
     PathParam(name): PathParam<String>,
     body: &RequestBody,
-) -> Result<Value, Failure> {
+) -> Result<Folders, Failure> {
     let request: RenameFolder = json_body(body)?;
     folders_after(state, |app, saves_dir| {
         let force = request.force.unwrap_or_default();
@@ -125,10 +124,10 @@ pub(super) fn rename_folder(
 fn folders_after(
     state: &ApiState,
     command: impl FnOnce(&dyn Application, &Path) -> Result<(), ArchiveError>,
-) -> Result<Value, Failure> {
+) -> Result<Folders, Failure> {
     let settings = state.app.settings();
     command(state.app.as_ref(), &settings.saves_dir).map_err(|e| app_error(&e, &settings))?;
-    Ok(to_json(&snapshot(state, &settings).folders))
+    Ok(Folders(snapshot(state, &settings)))
 }
 
 #[cfg(test)]

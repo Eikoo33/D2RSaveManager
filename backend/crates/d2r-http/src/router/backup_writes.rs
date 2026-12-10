@@ -4,14 +4,14 @@
 use d2r_app::backup::BackupTrigger;
 use d2r_app::settings::BackupUpdate;
 use serde::Deserialize;
-use serde_json::Value;
 
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error, backup};
 use crate::ports::ApiState;
+use crate::views::BackupOverview;
 
 /// `POST /api/backup/run`: a copy now, then the overview of the copy.
-pub(super) fn run_backup(state: &ApiState, (): ()) -> Result<Value, Failure> {
+pub(super) fn run_backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
     let settings = state.app.settings();
     let run = state.app.run_backup(BackupTrigger::Manual);
     run.map_err(|error| app_error(&error, &settings))?;
@@ -25,7 +25,7 @@ pub(super) fn update_backup(
     state: &ApiState,
     (): (),
     body: &RequestBody,
-) -> Result<Value, Failure> {
+) -> Result<BackupOverview, Failure> {
     let request: BackupUpdateRequest = json_body(body)?;
     let settings = state.app.settings();
     let update = state.app.update_backup(&request.into());

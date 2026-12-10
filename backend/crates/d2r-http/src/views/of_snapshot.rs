@@ -1,0 +1,281 @@
+//! Bodies read from a snapshot of the saves: each owns the snapshot (or the detail) it reads,
+//! and builds its borrowed view only as it is serialized, so that a handler can return it
+//! without copying what it serves.
+
+use std::sync::Arc;
+
+use d2r_app::models::CharacterDetail;
+use d2r_app::scan::read_queries;
+use d2r_app::scan::snapshot::Snapshot;
+use d2r_core::language::Language;
+use serde::{Serialize, Serializer};
+
+use super::saves::{CharacterDetailView, CharacterView, StashView};
+
+/// The folders of a snapshot (`GET /api/folders`, and the archiving routes).
+pub struct Folders(pub Arc<Snapshot>);
+
+impl Serialize for Folders {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.folders.serialize(serializer)
+    }
+}
+
+/// The characters of a snapshot, all of them or those of a folder (`GET /api/characters`),
+/// their errors in its interface language.
+pub struct Characters {
+    /// The snapshot read.
+    pub snapshot: Arc<Snapshot>,
+    /// Folder of the characters, empty for the root; none for all of them.
+    pub folder: Option<String>,
+}
+
+impl Serialize for Characters {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let language = self.snapshot.languages.ui;
+        let characters = read_queries::characters(&self.snapshot, self.folder.as_deref());
+        serializer.collect_seq(
+            characters
+                .into_iter()
+                .map(|character| CharacterView::of(character, language)),
+        )
+    }
+}
+
+/// The detail of a character (`GET /api/character`), the error of its character in
+/// `language`.
+pub struct CharacterDetailBody {
+    /// The detail served.
+    pub detail: CharacterDetail,
+    /// Language of the error.
+    pub language: Language,
+}
+
+impl Serialize for CharacterDetailBody {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        CharacterDetailView::of(&self.detail, self.language).serialize(serializer)
+    }
+}
+
+/// The shared stashes of a snapshot (`GET /api/stashes`), their errors in its interface
+/// language.
+pub struct Stashes(pub Arc<Snapshot>);
+
+impl Serialize for Stashes {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let language = self.0.languages.ui;
+        serializer.collect_seq(
+            self.0
+                .stashes
+                .iter()
+                .map(|stash| StashView::of(stash, language)),
+        )
+    }
+}
+
+/// The items of an owner in a snapshot (`GET /api/stash`), none if it is unknown.
+pub struct OwnerItems {
+    /// The snapshot read.
+    pub snapshot: Arc<Snapshot>,
+    /// Identifier of the owner.
+    pub owner: String,
+}
+
+impl Serialize for OwnerItems {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        read_queries::owner_items(&self.snapshot, &self.owner).serialize(serializer)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::sync::Arc;
+
+    use d2r_app::models::{
+        CharacterDetail, CharacterInfo, FolderInfo, ItemRecord, OccupiedCells, StashInfo,
+    };
+    use d2r_app::scan::search_index::IndexedItem;
+    use d2r_app::scan::snapshot::Snapshot;
+    use d2r_app::scan::{Languages, SaveError};
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+    use d2r_save::error::ReadError;
+    use d2r_save::item::Item;
+    use serde::Serialize;
+
+    use super::{CharacterDetailBody, Characters, Folders, OwnerItems, Stashes};
+    use crate::fakes::empty_snapshot;
+    use crate::views::saves::{CharacterDetailView, CharacterView, StashView};
+
+    /// `body` as served.
+    fn text(body: &impl Serialize) -> String {
+        serde_json::to_string(body).unwrap()
+    }
+
+    /// A snapshot whose interface language is French.
+    fn snapshot() -> Snapshot {
+        let mut snapshot = empty_snapshot(PathBuf::from("C:/saves"));
+        snapshot.languages = Languages {
+            ui: Language::Fr,
+            items: Language::En,
+        };
+        snapshot
+    }
+
+    /// The character `name` of `folder`, its save unreadable.
+    fn character(folder: &str, name: &str) -> CharacterInfo {
+        CharacterInfo {
+            id: format!("{folder}/{name}"),
+            name: name.to_owned(),
+            folder: folder.to_owned(),
+            archived: !folder.is_empty(),
+            class_id: 7,
+            class_name: "Warlock".to_owned(),
+            level: 95,
+            hardcore: false,
+            dead: false,
+            ladder: false,
+            expansion: true,
+            game_version: 3,
+            game_version_label: "Reign of the Warlock".to_owned(),
+            save_version: 105,
+            last_modified: 0,
+            gold: 0,
+            stash_gold: 0,
+            item_count: 0,
+            files: Vec::new(),
+            error: Some(SaveError::Format(ReadError::UnknownStat { id: 9 })),
+            has_mercenary: false,
+        }
+    }
+
+    /// An item of `owner_id`, at column `x` of the inventory.
+    fn item(owner_id: &str, x: i32) -> ItemRecord {
+        ItemRecord {
+            id: format!("{owner_id}#{x}"),
+            item: ItemDescriber::game().describe_item(
+                &Item {
+                    code: "r08".to_owned(),
+                    ..Item::new(0)
+                },
+                1,
+                Language::En,
+            ),
+            owner_type: "stash".to_owned(),
+            owner_id: owner_id.to_owned(),
+            owner_name: "Shared".to_owned(),
+            owner_class: None,
+            folder: String::new(),
+            archived: false,
+            location: "inventory".to_owned(),
+            location_label: "Inventory".to_owned(),
+            x,
+            y: 0,
+        }
+    }
+
+    #[test]
+    fn the_folders_are_written_as_the_snapshot_holds_them() {
+        let mut snapshot = snapshot();
+        snapshot.folders = vec![FolderInfo {
+            name: "Old".to_owned(),
+            label: "Old".to_owned(),
+            active: false,
+            character_count: 2,
+        }];
+        let expected = text(&snapshot.folders);
+        assert_eq!(text(&Folders(Arc::new(snapshot))), expected);
+    }
+
+    #[test]
+    fn the_characters_of_a_folder_are_written_as_their_views_in_the_interface_language() {
+        let mut snapshot = snapshot();
+        snapshot.characters = vec![character("", "Lydia"), character("Old", "Eikar")];
+        let expected = text(&[CharacterView::of(&snapshot.characters[1], Language::Fr)]);
+        let snapshot = Arc::new(snapshot);
+        let all = text(&Characters {
+            snapshot: snapshot.clone(),
+            folder: None,
+        });
+        assert!(all.starts_with(r#"[{"id":"/Lydia""#), "{all}");
+        let old = Characters {
+            snapshot,
+            folder: Some("Old".to_owned()),
+        };
+        assert_eq!(text(&old), expected);
+        assert!(expected.contains("Statistique inconnue"), "{expected}");
+    }
+
+    #[test]
+    fn the_detail_of_a_character_is_written_as_its_view() {
+        let detail = CharacterDetail {
+            character: character("", "Lydia"),
+            items: vec![item("/Lydia", 1)],
+            hidden_cells: vec![OccupiedCells {
+                location: "inventory".to_owned(),
+                x: 1,
+                y: 2,
+                width: 1,
+                height: 3,
+            }],
+        };
+        let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
+        let body = CharacterDetailBody {
+            detail,
+            language: Language::Fr,
+        };
+        assert_eq!(text(&body), expected);
+    }
+
+    /// A shared stash of the root, unreadable.
+    fn stash(file: &str) -> StashInfo {
+        StashInfo {
+            id: format!("/{file}"),
+            name: "Softcore".to_owned(),
+            folder: String::new(),
+            archived: false,
+            file: file.to_owned(),
+            last_modified: 0,
+            tab_count: 7,
+            item_count: 0,
+            error: Some(SaveError::Format(ReadError::UnknownStat { id: 9 })),
+            normal_tabs: 4,
+            materials_tab: true,
+            gold: 0,
+            runes: 0,
+            gems: 0,
+            materials: 0,
+            uniques: 0,
+            sets: 0,
+            runewords: 0,
+        }
+    }
+
+    #[test]
+    fn the_stashes_are_written_as_their_views_in_the_interface_language() {
+        let mut snapshot = snapshot();
+        snapshot.stashes = vec![stash("A.d2i"), stash("B.d2i")];
+        let expected = text(
+            &snapshot
+                .stashes
+                .iter()
+                .map(|stash| StashView::of(stash, Language::Fr))
+                .collect::<Vec<_>>(),
+        );
+        assert_eq!(text(&Stashes(Arc::new(snapshot))), expected);
+    }
+
+    #[test]
+    fn the_items_of_an_owner_are_those_of_the_snapshot_it_owns() {
+        let mut snapshot = snapshot();
+        let (mine, other) = (item("/A.d2i", 1), item("/B.d2i", 2));
+        let expected = text(&[&mine]);
+        snapshot.items = vec![IndexedItem::new(mine), IndexedItem::new(other)];
+        let body = OwnerItems {
+            snapshot: Arc::new(snapshot),
+            owner: "/A.d2i".to_owned(),
+        };
+        assert_eq!(text(&body), expected);
+    }
+}

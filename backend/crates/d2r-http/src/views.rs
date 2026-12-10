@@ -4,10 +4,11 @@
 
 mod archive;
 mod history;
+mod of_snapshot;
 mod saves;
 mod state;
 
 pub use archive::Moved;
 pub use history::{BackupRunRow, ScanRun};
-pub use saves::{CharacterDetailView, CharacterView, StashView};
+pub use of_snapshot::{CharacterDetailBody, Characters, Folders, OwnerItems, Stashes};
 pub use state::{BackupOverview, SettingsView, Status};
