@@ -10,9 +10,11 @@ use std::thread::{self, JoinHandle};
 use tokio::runtime::Handle;
 use tray_icon::menu::{Menu, MenuEvent, MenuEventReceiver, MenuId, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, TrayIconEventReceiver};
-use winit::event::Event;
-use winit::event_loop::{EventLoop, EventLoopProxy};
+use winit::application::ApplicationHandler;
+use winit::event::WindowEvent;
+use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::platform::windows::EventLoopBuilderExtWindows;
+use winit::window::WindowId;
 
 use crate::tray::{Tray, TrayAction};
 
@@ -130,6 +132,56 @@ impl TrayMenu {
     }
 }
 
+/// The loop of the icon: the menu of `tray` and its icon, shown in `area`, until
+/// [`TrayEvent::Close`].
+struct TrayLoop<A: NotificationArea> {
+    area: A,
+    tray: Arc<Tray>,
+    runtime: Handle,
+    menu: TrayMenu,
+    icon: Option<A::Icon>,
+}
+
+impl<A: NotificationArea> TrayLoop<A> {
+    /// Handles `event`; true once the loop must end.
+    fn handle(&mut self, event: TrayEvent) -> bool {
+        match event {
+            TrayEvent::Menu(chosen) => {
+                if let Some(action) = self.menu.action(&chosen.id) {
+                    let tray = Arc::clone(&self.tray);
+                    self.runtime.spawn_blocking(move || tray.run(action));
+                }
+            }
+            TrayEvent::Pointer => self.menu.refresh(&self.tray),
+            TrayEvent::Close => {
+                self.icon.take();
+                return true;
+            }
+        }
+        false
+    }
+}
+
+// the icon has no window of winit: nothing to do when the loop starts or for a window
+impl<A: NotificationArea> ApplicationHandler<TrayEvent> for TrayLoop<A> {
+    fn resumed(&mut self, _: &ActiveEventLoop) {}
+
+    fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, _: WindowEvent) {}
+
+    fn user_event(&mut self, active: &ActiveEventLoop, event: TrayEvent) {
+        if self.handle(event) {
+            active.exit();
+        }
+    }
+
+    // the messages of the window of the icon are handled: its events are read
+    fn about_to_wait(&mut self, active: &ActiveEventLoop) {
+        for event in pending(&self.area) {
+            self.user_event(active, event);
+        }
+    }
+}
+
 /// The icon shown, until dropped.
 pub struct ShownIcon {
     running: Option<(EventLoopProxy<TrayEvent>, JoinHandle<()>)>,
@@ -149,9 +201,18 @@ impl Drop for ShownIcon {
 /// dropped; a failure is logged and the backend goes on without the icon. Called from the
 /// runtime, which runs the actions of the menu.
 pub fn show<A: NotificationArea>(area: A, tray: Tray) -> ShownIcon {
+    show_with::<A, TrayLoop<A>>(area, tray)
+}
+
+/// [`show`], the loop driven by the handler `H` made of the [`TrayLoop`].
+fn show_with<A, H>(area: A, tray: Tray) -> ShownIcon
+where
+    A: NotificationArea,
+    H: From<TrayLoop<A>> + ApplicationHandler<TrayEvent>,
+{
     let runtime = Handle::current();
     let (started, start) = mpsc::channel();
-    let thread = thread::spawn(move || run_loop(area, Arc::new(tray), runtime, &started));
+    let thread = thread::spawn(move || run_loop::<A, H>(area, Arc::new(tray), runtime, &started));
     match start.recv().expect("the start of the loop of the icon") {
         Ok(events) => ShownIcon {
             running: Some((events, thread)),
@@ -165,16 +226,20 @@ pub fn show<A: NotificationArea>(area: A, tray: Tray) -> ShownIcon {
 }
 
 /// Shows the icon of `tray` in `area`, says on `started` whether it is shown (with the
-/// sender of the events of its loop), then runs the loop until [`TrayEvent::Close`].
-fn run_loop<A: NotificationArea>(
+/// sender of the events of its loop), then runs the loop, driven by `H`, until
+/// [`TrayEvent::Close`].
+fn run_loop<A, H>(
     area: A,
     tray: Arc<Tray>,
     runtime: Handle,
     started: &mpsc::Sender<Result<EventLoopProxy<TrayEvent>, String>>,
-) {
+) where
+    A: NotificationArea,
+    H: From<TrayLoop<A>> + ApplicationHandler<TrayEvent>,
+{
     let menu = TrayMenu::new(&tray);
-    let mut icon = match area.create(menu.menu.clone(), app_icon()) {
-        Ok(icon) => Some(icon),
+    let icon = match area.create(menu.menu.clone(), app_icon()) {
+        Ok(icon) => icon,
         Err(error) => {
             let _ = started.send(Err(error.to_string()));
             return;
@@ -192,31 +257,14 @@ fn run_loop<A: NotificationArea>(
         }
     };
     let _ = started.send(Ok(event_loop.create_proxy()));
-    // the closure API: the icon has no window, hence no `window_event` to write
-    #[allow(deprecated)]
-    let _ = event_loop.run(move |event, active| {
-        let events = match event {
-            Event::UserEvent(event) => vec![event],
-            // the messages of the window of the icon are handled: its events are read
-            Event::AboutToWait => pending(&area),
-            _ => Vec::new(),
-        };
-        for event in events {
-            match event {
-                TrayEvent::Menu(chosen) => {
-                    if let Some(action) = menu.action(&chosen.id) {
-                        let tray = Arc::clone(&tray);
-                        runtime.spawn_blocking(move || tray.run(action));
-                    }
-                }
-                TrayEvent::Pointer => menu.refresh(&tray),
-                TrayEvent::Close => {
-                    icon.take();
-                    active.exit();
-                }
-            }
-        }
+    let mut handler = H::from(TrayLoop {
+        area,
+        tray,
+        runtime,
+        menu,
+        icon: Some(icon),
     });
+    let _ = event_loop.run_app(&mut handler);
 }
 
 #[cfg(test)]
@@ -232,8 +280,13 @@ mod tests {
     use tray_icon::dpi::PhysicalPosition;
     use tray_icon::menu::{Menu, MenuEvent, MenuEventReceiver, MenuId};
     use tray_icon::{Icon, Rect, TrayIconEvent, TrayIconEventReceiver, TrayIconId};
+    use winit::application::ApplicationHandler;
+    use winit::event::WindowEvent;
+    use winit::event_loop::ActiveEventLoop;
+    use winit::window::WindowId;
 
-    use super::{NotificationArea, TrayEvent, app_icon, show};
+    use super::{NotificationArea, ShownIcon, TrayEvent, TrayLoop, TrayMenu, app_icon, show_with};
+    use crate::tray::Tray;
     use crate::tray::fakes::{FakeApp, FakeBrowser, tray};
 
     /// What the fake area saw: the texts and the ids of the items of the menu.
@@ -338,11 +391,70 @@ mod tests {
         assert!(done(), "not done after five seconds");
     }
 
+    /// The loop of the icon, which also receives an event of a window when it starts (the
+    /// icon has none: no window of winit sends one).
+    struct WithWindowEvent<A: NotificationArea>(TrayLoop<A>);
+
+    impl<A: NotificationArea> From<TrayLoop<A>> for WithWindowEvent<A> {
+        fn from(tray_loop: TrayLoop<A>) -> Self {
+            WithWindowEvent(tray_loop)
+        }
+    }
+
+    impl<A: NotificationArea> ApplicationHandler<TrayEvent> for WithWindowEvent<A> {
+        fn resumed(&mut self, active: &ActiveEventLoop) {
+            self.0.resumed(active);
+            self.window_event(active, WindowId::dummy(), WindowEvent::Focused(true));
+        }
+
+        fn window_event(&mut self, active: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+            self.0.window_event(active, id, event);
+        }
+
+        fn user_event(&mut self, active: &ActiveEventLoop, event: TrayEvent) {
+            self.0.user_event(active, event);
+        }
+
+        fn about_to_wait(&mut self, active: &ActiveEventLoop) {
+            self.0.about_to_wait(active);
+        }
+    }
+
+    /// [`super::show`] in `area`, its loop also receiving an event of a window, which the icon
+    /// has not. The only way the tests show an icon: the coverage of a generic function is
+    /// that of its best instantiation, which must therefore run every path.
+    fn show(area: FakeArea, tray: Tray) -> ShownIcon {
+        show_with::<_, WithWindowEvent<_>>(area, tray)
+    }
+
     #[test]
     fn the_icon_of_the_application_is_drawn_at_32_pixels() {
         // a valid icon: the pixels are as many as its side asks
         let _ = app_icon();
         assert_eq!(super::ICON_PIXELS.len(), 32 * 32 * 4);
+    }
+
+    #[test]
+    fn the_loop_ends_on_close_once_the_icon_is_removed() {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let (fake, _seen, _, removed) = area(false);
+        let browser = Arc::new(FakeBrowser::default());
+        let (tray, _, _) = tray(FakeApp::default(), &browser, "127.0.0.1:18191");
+        let menu = TrayMenu::new(&tray);
+        let icon = fake.create(menu.menu.clone(), app_icon()).unwrap();
+        let mut tray_loop = TrayLoop {
+            area: fake,
+            tray: Arc::new(tray),
+            runtime: runtime.handle().clone(),
+            menu,
+            icon: Some(icon),
+        };
+
+        assert!(!tray_loop.handle(TrayEvent::Pointer));
+        assert!(!tray_loop.handle(chosen(MenuId::new("unknown"))));
+        assert_eq!(*removed.lock().unwrap(), None);
+        assert!(tray_loop.handle(TrayEvent::Close));
+        assert!(removed.lock().unwrap().is_some());
     }
 
     // a single test runs the loop: winit allows one event loop per process
