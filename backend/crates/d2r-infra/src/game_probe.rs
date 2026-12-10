@@ -1,7 +1,6 @@
 //! Detection of the game among the processes of the system (`GameProbe` port), through the
-//! `sysinfo` crate (Windows API, without `tasklist`). Unlike the Java, which ran
-//! `tasklist.exe` (also from WSL, through `/mnt/c/Windows/System32`), the backend runs on
-//! Windows only.
+//! `sysinfo` crate (Windows API, without `tasklist.exe`, which the former backend ran). The
+//! backend runs on Windows only.
 
 use d2r_app::backup::game_process::GameProbe;
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
@@ -31,7 +30,7 @@ impl ProcessProbe {
 
 impl GameProbe for ProcessProbe {
     /// Whether a process of the system has the image looked for; not if the processes cannot
-    /// be listed, like the Java when `tasklist` failed.
+    /// be listed.
     fn is_running(&self) -> bool {
         System::new().is_ok_and(|mut system| {
             // the list of the processes only: neither memory, nor processor, nor command line

@@ -1,6 +1,6 @@
-//! The log file of the backend, rolled by size like the logs of the Java Windows service
-//! (WinSW `roll-by-size`): `<name>.log`, then `<name>.1.log` (the most recent) up to
-//! `<name>.<kept>.log`.
+//! The log file of the backend, rolled by size: `<name>.log`, then `<name>.1.log` (the most
+//! recent) up to `<name>.<kept>.log` (the naming of the former Windows service, WinSW
+//! `roll-by-size`).
 
 use std::fs::{self, File};
 use std::io::{self, Write};

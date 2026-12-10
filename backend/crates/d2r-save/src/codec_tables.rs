@@ -126,8 +126,8 @@ impl CodecTables {
 }
 
 /// One definition per identifier, taken from `*ID`, else `ID`, else the row number; the
-/// last row of an identifier wins. An identifier outside 0..512 panics, like the exception
-/// of the Java loading: the embedded files have none.
+/// last row of an identifier wins. An identifier outside 0..512 panics: the embedded files
+/// have none.
 fn parse_stats(itemstatcost: &str) -> [Option<StatDefinition>; STAT_COUNT] {
     let table = TxtTable::parse(itemstatcost);
     let mut stats = std::array::from_fn(|_| None);

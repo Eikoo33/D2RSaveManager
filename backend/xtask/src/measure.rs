@@ -1,5 +1,5 @@
 //! `cargo xtask measure`: start-up time, duration of a scan and peak memory of a server
-//! command (Java or Rust backend), launched on a given port (step 7 of the migration).
+//! command, launched on a given port (written for step 7 of the migration).
 
 mod http;
 mod system;

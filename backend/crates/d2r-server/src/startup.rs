@@ -186,7 +186,7 @@ async fn serve(
             listening.port(),
         ));
     }
-    // like the Java, the first scan and copy run once the server listens
+    // the first scan and copy run once the server listens
     let mut tasks = JoinSet::new();
     let starting = Arc::clone(&services);
     tasks.spawn(run_start(

@@ -48,7 +48,7 @@ type Scans = ScanScheduler<
     Shared<Game>,
     SystemClock,
 >;
-/// One archiving at a time (the Java `synchronized`).
+/// One archiving at a time.
 type Archive = Mutex<ArchiveService<FsSaveStore, Shared<Game>, Shared<Library>>>;
 type Git = GitSync<ProcessGit, FsSaveStore, SystemClock, JsonSettingsStore>;
 type Copies = BackupService<FsBackupTarget, Shared<Git>, SystemClock, JsonSettingsStore>;

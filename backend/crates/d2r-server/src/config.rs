@@ -1,7 +1,7 @@
 //! Configuration of the executable (port of `application.properties` and of the Spring
 //! property sources): each property is read from the arguments (`--name=value`, then the
 //! JVM-like `-Dname=value` that the Windows setup passes), then from its environment
-//! variables, then takes the default of the Java `application.properties`.
+//! variables, then takes its default (that of the former backend's `application.properties`).
 
 use std::fmt;
 use std::path::PathBuf;
@@ -213,13 +213,14 @@ const SETTINGS_FILE: Property = Property {
     env: &["D2R_SETTINGS_FILE"],
     default: "",
 };
-// not in the Java: the size of the log file, whose rolling the Windows service did
+// added after the former backend: the size of the log file, which its Windows service rolled
 const LOG_MAX_SIZE: Property = Property {
     name: "d2r.log.max-size-mb",
     env: &["D2R_LOG_MAX_SIZE_MB"],
     default: "10",
 };
-// not in the Java: the icon of the notification area, off for a session-less run (a service)
+// added after the former backend: the icon of the notification area, off for a session-less
+// run (a service)
 const TRAY: Property = Property {
     name: "d2r.tray",
     env: &["D2R_TRAY"],
@@ -302,7 +303,7 @@ mod tests {
     }
 
     #[test]
-    fn without_arguments_nor_variables_the_defaults_of_the_java_apply() {
+    fn without_arguments_nor_variables_the_defaults_apply() {
         assert_eq!(
             read(&[], &[]),
             Ok(Config {
@@ -324,7 +325,7 @@ mod tests {
     }
 
     #[test]
-    fn the_variables_of_the_java_give_the_values() {
+    fn the_environment_variables_give_the_values() {
         let config = read(
             &[],
             &[

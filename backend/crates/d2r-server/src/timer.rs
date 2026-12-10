@@ -1,6 +1,6 @@
 //! The real timer of the schedulers of `d2r-app`, which only decide: a tokio task per job
 //! sleeps until the job is due, then runs it on a blocking thread (a scan or a copy reads and
-//! writes files for a while), like the pools of the Java `ThreadPoolTaskScheduler`.
+//! writes files for a while).
 
 use std::fmt::Display;
 use std::sync::Arc;
@@ -59,8 +59,8 @@ pub async fn repeat<J: Jobs>(jobs: Arc<J>, job: Job, longest_sleep: Duration) {
     }
 }
 
-/// Logs the failure of `job` (it panicked, with `error`) like the Java logged the failure of
-/// its task.
+/// Logs the failure of `job` (it panicked, with `error`), at the level and with the message of
+/// its kind of job.
 fn log_failure(job: Job, error: &dyn Display) {
     match job {
         Job::Scan => scan_failed(ScanTrigger::Scheduled, error),
@@ -217,7 +217,7 @@ mod tests {
     }
 
     #[test]
-    fn the_failure_of_a_job_is_logged_like_the_java() {
+    fn the_failure_of_a_job_is_logged_with_its_kind() {
         let logged = |job| captured(|| log_failure(job, &"first run")).1;
 
         assert_eq!(
@@ -245,7 +245,7 @@ mod tests {
     }
 
     #[test]
-    fn the_failure_of_a_start_is_logged_like_the_java() {
+    fn the_failure_of_a_start_is_logged_as_a_startup_failure() {
         assert_eq!(
             captured(|| startup_scan_failed(&"boom")).1,
             [(Level::ERROR, "Scan STARTUP failed: boom".to_owned())]

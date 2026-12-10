@@ -9,11 +9,11 @@ use d2r_app::settings::Settings;
 use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
 use serde_json::{Map, Value};
 
-/// Line separator of Windows, like Jackson's pretty printer in Java there (the backend runs
-/// on Windows only).
+/// Line separator of Windows (the backend runs on Windows only).
 const LINE_SEPARATOR: &str = "\r\n";
 
-/// `settings.json`, written like Jackson did in Java.
+/// `settings.json`, in the format of the former backend (Jackson's pretty printer), which the
+/// installers read back.
 #[derive(Clone, Debug)]
 pub struct JsonSettingsStore {
     file: PathBuf,
@@ -88,9 +88,8 @@ fn boolean(map: &Map<String, Value>, key: &str) -> Option<bool> {
     map.get(key).and_then(Value::as_bool)
 }
 
-/// The number of `key` brought to an `int` like `Number.intValue` in Java (low 32 bits of an
-/// integer, a decimal truncated within the limits of an `int`), none if absent or of another
-/// type.
+/// The number of `key` brought to an `i32` (low 32 bits of an integer, a decimal truncated
+/// within the limits of an `i32`), none if absent or of another type.
 fn int(map: &Map<String, Value>, key: &str) -> Option<i32> {
     let number = map.get(key)?.as_number()?;
     Some(match (number.as_i64(), number.as_u64()) {
@@ -100,9 +99,9 @@ fn int(map: &Map<String, Value>, key: &str) -> Option<i32> {
     })
 }
 
-/// The settings in JSON like Jackson's pretty printer with `ESCAPE_NON_ASCII`: one key per
-/// line, in the order of Java, the characters beyond ASCII escaped (the installers read the
-/// file line by line, and the Windows setup reads only ASCII without loss).
+/// The settings in JSON, one key per line in a fixed order, the characters beyond ASCII
+/// escaped (the installers read the file line by line, and the Windows setup reads only ASCII
+/// without loss).
 fn json(settings: &Settings) -> String {
     let backup = &settings.backup;
     let saves_dir = settings.saves_dir.to_string_lossy();
@@ -216,7 +215,7 @@ mod tests {
     }
 
     #[test]
-    fn the_settings_are_written_one_key_per_line_in_the_order_of_java_with_escaped_non_ascii() {
+    fn the_settings_are_written_one_key_per_line_in_a_fixed_order_with_escaped_non_ascii() {
         let dir = TempDir::new();
         assert!(store(&dir).save(&settings()).is_ok());
         let written = fs::read_to_string(dir.path().join("settings.json")).expect("read");
@@ -399,7 +398,7 @@ mod tests {
     }
 
     #[test]
-    fn numbers_become_ints_like_number_int_value_in_java_and_the_last_key_wins() {
+    fn numbers_are_truncated_to_32_bits_and_the_last_key_wins() {
         let dir = TempDir::new();
         let read = |value: &str| {
             holding(

@@ -19,8 +19,8 @@ impl BackupTarget for FsBackupTarget {
         fs::metadata(path).is_ok_and(|metadata| metadata.is_dir())
     }
 
-    /// Like `Files.walkFileTree` in Java: a folder that cannot be listed is a failure, a
-    /// folder of the copy that cannot be created stops the copy, the links are not followed.
+    /// A folder that cannot be listed is a failure, a folder of the copy that cannot be created
+    /// stops the copy, the links are not followed.
     fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport {
         let mut report = CopyReport::default();
         let copy = Walk { source, target };

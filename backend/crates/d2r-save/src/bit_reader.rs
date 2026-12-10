@@ -108,7 +108,7 @@ impl<'a> BitReader<'a> {
     }
 
     /// UTF-8 string of `length` bytes, cut at the first null byte; an invalid sequence
-    /// becomes U+FFFD, as in Java.
+    /// becomes U+FFFD.
     pub fn read_fixed_string(&mut self, length: usize) -> Result<String, ReadError> {
         let mut bytes = Vec::with_capacity(length);
         for _ in 0..length {
@@ -145,8 +145,7 @@ impl<'a> BitReader<'a> {
     }
 }
 
-/// Decodes UTF-8 like Java's `new String(bytes, UTF_8)`: an invalid sequence becomes
-/// U+FFFD.
+/// Decodes UTF-8: each invalid sequence becomes U+FFFD.
 fn utf8(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
@@ -299,7 +298,7 @@ mod tests {
     }
 
     #[test]
-    fn replaces_invalid_utf8_like_java() {
+    fn replaces_invalid_utf8_with_the_replacement_character() {
         // invalid byte, then a truncated sequence (start of « é » without its continuation)
         let data = [b'a', 0xFF, b'b', 0xC3, 0];
         assert_eq!(

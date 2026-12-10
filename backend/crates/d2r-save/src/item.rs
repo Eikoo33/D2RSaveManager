@@ -15,7 +15,7 @@ pub const FLAG_COMPACT: u32 = 0x0020_0000;
 pub const FLAG_EAR: u32 = 0x0001_0000;
 /// Low quality (item bought from the player): removed from the kept flags.
 pub const FLAG_LOW_QUALITY: u32 = 0x0200_0000;
-/// Flag with no known use, removed from the kept flags (as the Java does).
+/// Flag with no known use, removed from the kept flags.
 pub const FLAG_0X80000: u32 = 0x0008_0000;
 /// Socketed item.
 pub const FLAG_SOCKETED: u32 = 0x0000_0800;
@@ -157,7 +157,8 @@ pub struct Item {
 }
 
 impl Item {
-    /// Empty item carrying these flags, with the Java default values.
+    /// Empty item carrying these flags: level 1, normal quality, -1 for the absent page, file
+    /// index, runeword, quest difficulty and graphic, zero or empty elsewhere.
     pub fn new(flags: u32) -> Item {
         Item {
             flags,
@@ -644,7 +645,7 @@ pub(crate) mod tests {
         .bytes
     }
 
-    /// The expected rune: every field, with the Java default values.
+    /// The expected rune: every field, those it does not read at their default value.
     pub(crate) fn expected_rune(x: u16) -> Item {
         Item {
             flags: COMPACT,
@@ -950,7 +951,7 @@ pub(crate) mod tests {
                 cause: Box::new(ReadError::InvalidHuffmanCode),
             })
         );
-        // incomplete flags: the error is not wrapped, as in Java
+        // incomplete flags: the error is not wrapped
         assert_eq!(read(105, &[0; 3]), Err(ReadError::EndOfFile { bit: 0 }));
     }
 

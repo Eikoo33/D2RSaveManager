@@ -81,7 +81,7 @@ pub fn trim(text: &str) -> &str {
 mod tests {
     use super::TxtTable;
 
-    /// Same content as `testdata/table.txt` on the Java side: BOM, CRLF line endings,
+    /// The particularities of the game's tables: BOM, CRLF line endings,
     /// unnamed column, duplicate `Code` column, empty line, short line without a final `\r`.
     const TABLE: &str = "\u{FEFF}Name\tCode\tLevel\t\tSpawnable\tCode\r\n\
                          Ber Rune\tr30\t63\t\t1\tdouble\r\n\

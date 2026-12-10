@@ -44,8 +44,7 @@ impl Clock for SystemClock {
     }
 }
 
-/// `time` to the millisecond, rounded down like `FileTime.toMillis` in Java (also before
-/// 1970).
+/// `time` to the millisecond, rounded down (towards the past, also before 1970).
 pub(crate) fn timestamp_of(time: SystemTime) -> Timestamp {
     let nanos = match time.duration_since(UNIX_EPOCH) {
         Ok(after) => after.as_nanos() as i128,
