@@ -15,7 +15,7 @@
       "gameIntervalMinutes": 30,
       "dailyTime": "22:00",
       "git": false,
-      "gitMessage": "Sauvegarde D2R du {date} à {time} ({trigger})",
+      "gitMessage": "D2R backup of {date} at {time} ({trigger})",
       "gitSshKey": "",
       "running": false,
       "gameRunning": false,

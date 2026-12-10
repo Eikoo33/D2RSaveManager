@@ -3,10 +3,12 @@
 //! reported as a code (`NOT_FOUND`, `FILE_EXISTS`…) and a message; the inbound adapters choose
 //! how to answer it (the HTTP status is chosen by `d2r-http`).
 
+use std::fmt::Display;
 use std::path::Path;
 
 use d2r_core::language::Language;
 use d2r_core::save_files::FolderNameError;
+use d2r_core::translations::{text, text_with};
 use d2r_save::error::{ReadError, Section};
 use serde::Serialize;
 
@@ -57,19 +59,11 @@ pub trait ToErrorReport {
 impl ToErrorReport for NotFound {
     fn to_error_report(&self, language: Language) -> ErrorReport {
         let message = match self {
-            NotFound::Character { name } => prefixed(
-                language,
-                "Character not found: ",
-                "Personnage introuvable : ",
-                name,
-            ),
-            NotFound::Unique { id } => prefixed(
-                language,
-                "Unique item not found: ",
-                "Objet unique introuvable : ",
-                id,
-            ),
-            NotFound::Set { key } => prefixed(language, "Unknown set: ", "Set inconnu : ", key),
+            NotFound::Character { name } => {
+                text_with(language, "error.notFound.character", &[("name", name)])
+            }
+            NotFound::Unique { id } => text_with(language, "error.notFound.unique", &[("id", id)]),
+            NotFound::Set { key } => text_with(language, "error.notFound.set", &[("key", key)]),
         };
         not_found(message)
     }
@@ -77,58 +71,35 @@ impl ToErrorReport for NotFound {
 
 impl ToErrorReport for SettingsError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
-        let message = match (self, language) {
-            (SettingsError::LiveScanOutOfRange { max }, Language::En) => {
-                format!("Continuous scan must be between 0 and {max} seconds")
+        let with_max = |key, max: &dyn Display| text_with(language, key, &[("max", max)]);
+        let message = match self {
+            SettingsError::LiveScanOutOfRange { max } => {
+                with_max("error.settings.liveScanOutOfRange", max)
             }
-            (SettingsError::LiveScanOutOfRange { max }, Language::Fr) => {
-                format!("Le scan en continu doit être compris entre 0 et {max} secondes")
-            }
-            (SettingsError::InvalidMuleRegex { description }, _) => prefixed(
+            SettingsError::InvalidMuleRegex { description } => text_with(
                 language,
-                "Invalid mule pattern: ",
-                "Motif des mules invalide : ",
-                description,
+                "error.settings.invalidMuleRegex",
+                &[("description", description)],
             ),
-            (SettingsError::ScanIntervalOutOfRange { max }, Language::En) => {
-                format!("Scan interval must be between 0 and {max} minutes")
+            SettingsError::ScanIntervalOutOfRange { max } => {
+                with_max("error.settings.scanIntervalOutOfRange", max)
             }
-            (SettingsError::ScanIntervalOutOfRange { max }, Language::Fr) => {
-                format!("L'intervalle de scan doit être compris entre 0 et {max} minutes")
+            SettingsError::BackupIntervalOutOfRange { max } => {
+                with_max("error.settings.backupIntervalOutOfRange", max)
             }
-            (SettingsError::BackupIntervalOutOfRange { max }, Language::En) => {
-                format!("Backup interval must be between 0 and {max} minutes")
-            }
-            (SettingsError::BackupIntervalOutOfRange { max }, Language::Fr) => {
-                format!("L'intervalle des copies doit être compris entre 0 et {max} minutes")
-            }
-            (SettingsError::InvalidDailyTime { time }, _) => prefixed(
+            SettingsError::InvalidDailyTime { time } => text_with(
                 language,
-                "Invalid daily backup time (HH:mm): ",
-                "Heure de la copie quotidienne invalide (HH:mm) : ",
-                time,
+                "error.settings.invalidDailyTime",
+                &[("time", time)],
             ),
-            (SettingsError::InvalidGitMessage { max }, Language::En) => {
-                format!("The commit message must fit on one line of at most {max} characters")
+            SettingsError::InvalidGitMessage { max } => {
+                with_max("error.settings.invalidGitMessage", max)
             }
-            (SettingsError::InvalidGitMessage { max }, Language::Fr) => {
-                format!("Le message de commit doit tenir sur une ligne de {max} caractères au plus")
+            SettingsError::MissingBackupDir => owned(language, "error.settings.missingBackupDir"),
+            SettingsError::RelativeBackupDir => owned(language, "error.settings.relativeBackupDir"),
+            SettingsError::BackupDirInsideSaves => {
+                owned(language, "error.settings.backupDirInsideSaves")
             }
-            (SettingsError::MissingBackupDir, _) => text(
-                language,
-                "Choose a backup folder",
-                "Choisis un dossier pour les copies",
-            ),
-            (SettingsError::RelativeBackupDir, _) => text(
-                language,
-                "The backup folder must be an absolute path",
-                "Le dossier des copies doit être un chemin absolu",
-            ),
-            (SettingsError::BackupDirInsideSaves, _) => text(
-                language,
-                "The backup folder must be outside the saves folder",
-                "Le dossier des copies doit être en dehors du dossier des sauvegardes",
-            ),
         };
         bad_request(message)
     }
@@ -137,11 +108,9 @@ impl ToErrorReport for SettingsError {
 impl ToErrorReport for BackupError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
         match self {
-            BackupError::NoBackupFolder => bad_request(text(
-                language,
-                "No backup folder configured",
-                "Aucun dossier de copie n'est configuré",
-            )),
+            BackupError::NoBackupFolder => {
+                bad_request(owned(language, "error.backup.noBackupFolder"))
+            }
         }
     }
 }
@@ -152,11 +121,7 @@ pub struct NoCharacterSelected;
 
 impl ToErrorReport for NoCharacterSelected {
     fn to_error_report(&self, language: Language) -> ErrorReport {
-        bad_request(text(
-            language,
-            "No character selected",
-            "Aucun personnage sélectionné",
-        ))
+        bad_request(owned(language, "error.archive.noCharacterSelected"))
     }
 }
 
@@ -187,114 +152,74 @@ impl ToErrorReport for InvalidParameter {
             value,
             expected,
         } = self;
-        let expected = match expected {
-            ParameterType::Integer => pick(language, "integer expected", "nombre entier attendu"),
-            ParameterType::Boolean => {
-                pick(language, "true or false expected", "true ou false attendu")
-            }
-        };
-        bad_request(match language {
-            Language::En => format!("Invalid value of {name}: '{value}' ({expected})"),
-            Language::Fr => format!("Valeur invalide pour {name} : « {value} » ({expected})"),
-        })
+        let expected = text(
+            language,
+            match expected {
+                ParameterType::Integer => "error.parameter.integerExpected",
+                ParameterType::Boolean => "error.parameter.booleanExpected",
+            },
+        );
+        bad_request(text_with(
+            language,
+            "error.parameter.invalid",
+            &[("name", name), ("value", value), ("expected", &expected)],
+        ))
     }
 }
 
 impl ToErrorReport for ArchiveError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
-        let fr = language == Language::Fr;
+        let with_name = |key, name: &String| text_with(language, key, &[("name", name)]);
         match self {
             ArchiveError::GameRunning => error(
                 ErrorCode::GameRunning,
-                text(
-                    language,
-                    "Diablo II: Resurrected is running. Quit the game before moving characters \
-                     (otherwise it may overwrite the files).",
-                    "Diablo II: Resurrected est lancé. Quittez le jeu avant de déplacer des \
-                     personnages (sinon il risque de réécrire les fichiers).",
-                ),
+                owned(language, "error.archive.gameRunning"),
             ),
-            ArchiveError::SavesDirNotFound { dir } => not_found(prefixed(
+            ArchiveError::SavesDirNotFound { dir } => not_found(text_with(
                 language,
-                "Saves folder not found: ",
-                "Dossier des sauvegardes introuvable : ",
-                dir.display(),
+                "error.savesDirNotFound",
+                &[("dir", &dir.display())],
             )),
             ArchiveError::FolderName(name) => bad_request(folder_name_message(name, language)),
-            ArchiveError::FolderNotFound { name } => not_found(prefixed(
+            ArchiveError::FolderNotFound { name } => {
+                not_found(with_name("error.archive.folderNotFound", name))
+            }
+            ArchiveError::CannotCreateFolder(failure) => io_error(text_with(
                 language,
-                "Folder not found: ",
-                "Dossier introuvable : ",
-                name,
-            )),
-            ArchiveError::CannotCreateFolder(failure) => io_error(prefixed(
-                language,
-                "Cannot create folder: ",
-                "Création du dossier impossible : ",
-                store_path(failure).display(),
+                "error.archive.cannotCreateFolder",
+                &[("path", &store_path(failure).display())],
             )),
             ArchiveError::SameFolder { name } => error(
                 ErrorCode::SameFolder,
-                format!(
-                    "{name}{}",
-                    pick(
-                        language,
-                        " is already in this folder.",
-                        " est déjà dans ce dossier."
-                    )
-                ),
+                with_name("error.archive.sameFolder", name),
             ),
-            ArchiveError::CharacterNotFound { name } => not_found(prefixed(
-                language,
-                "Character not found: ",
-                "Personnage introuvable : ",
-                name,
-            )),
+            ArchiveError::CharacterNotFound { name } => {
+                not_found(with_name("error.notFound.character", name))
+            }
             ArchiveError::FileExists { file, name } => error(
                 ErrorCode::FileExists,
-                if fr {
-                    format!("Le dossier cible contient déjà {file} : déplacement de {name} annulé.")
-                } else {
-                    format!("The target folder already contains {file}: move of {name} cancelled.")
-                },
+                text_with(
+                    language,
+                    "error.archive.fileExists",
+                    &[("file", file), ("name", name)],
+                ),
             ),
             ArchiveError::ActiveHomonym { name } => error(
                 ErrorCode::FileExists,
-                if fr {
-                    format!("Un personnage actif s'appelle déjà {name}.")
-                } else {
-                    format!("An active character is already named {name}.")
-                },
+                with_name("error.archive.activeHomonym", name),
             ),
-            ArchiveError::MoveInterrupted(failure) => io_error(if fr {
-                format!(
-                    "Déplacement interrompu ({}), fichiers remis en place",
-                    store_message(failure)
-                )
-            } else {
-                format!(
-                    "Move interrupted ({}), files put back",
-                    store_message(failure)
-                )
-            }),
+            ArchiveError::MoveInterrupted(failure) => io_error(text_with(
+                language,
+                "error.archive.moveInterrupted",
+                &[("reason", &store_message(failure))],
+            )),
             ArchiveError::FolderExists { name } => error(
                 ErrorCode::FolderExists,
-                if fr {
-                    format!("Le dossier « {name} » existe déjà.")
-                } else {
-                    format!("Folder “{name}” already exists.")
-                },
+                with_name("error.archive.folderExists", name),
             ),
             ArchiveError::FolderNotEmpty { name } => error(
                 ErrorCode::FolderNotEmpty,
-                if fr {
-                    format!(
-                        "Le dossier « {name} » n'est pas vide : seuls les dossiers vides peuvent \
-                         être supprimés."
-                    )
-                } else {
-                    format!("Folder “{name}” is not empty: only empty folders can be deleted.")
-                },
+                with_name("error.archive.folderNotEmpty", name),
             ),
             ArchiveError::Store(failure) => io_error(store_message(failure)),
         }
@@ -302,33 +227,34 @@ impl ToErrorReport for ArchiveError {
 }
 
 /// Message of a save that could not be read, as written in `CharacterInfo.error` and
-/// `StashInfo.error`: the message of the Java exception, some of them in French only.
+/// `StashInfo.error`.
 pub fn read_error_message(error: &ReadError, language: Language) -> String {
+    let with = |key, values: &[(&str, &dyn Display)]| text_with(language, key, values);
     match error {
-        ReadError::InvalidBitCount { count } => format!("Nombre de bits invalide : {count}"),
-        ReadError::EndOfFile { bit } => format!("Fin de fichier inattendue (bit {bit})"),
-        ReadError::InvalidHuffmanCode => "Code Huffman invalide".to_owned(),
-        ReadError::UnknownStat { id } => {
-            prefixed(language, "Unknown stat: ", "Statistique inconnue : ", id)
+        ReadError::InvalidBitCount { count } => {
+            with("error.read.invalidBitCount", &[("count", count)])
         }
-        ReadError::UnknownItem { code } => {
-            prefixed(language, "Unknown item: '", "Objet inconnu : '", code) + "'"
-        }
-        ReadError::UnreadableItem { code, bit, cause } => format!(
-            "Objet '{code}' illisible (bit {bit}) : {}",
-            read_error_message(cause, language)
+        ReadError::EndOfFile { bit } => with("error.read.endOfFile", &[("bit", bit)]),
+        ReadError::InvalidHuffmanCode => owned(language, "error.read.invalidHuffmanCode"),
+        ReadError::UnknownStat { id } => with("error.read.unknownStat", &[("id", id)]),
+        ReadError::UnknownItem { code } => with("error.read.unknownItem", &[("code", code)]),
+        ReadError::UnreadableItem { code, bit, cause } => with(
+            "error.read.unreadableItem",
+            &[
+                ("code", code),
+                ("bit", bit),
+                ("cause", &read_error_message(cause, language)),
+            ],
         ),
-        ReadError::ItemListExpected { found } => prefixed(
-            language,
-            "Item section expected (JM), found 0x",
-            "Section d'objets attendue (JM), trouvé 0x",
-            format_args!("{found:x}"),
+        ReadError::ItemListExpected { found } => with(
+            "error.read.itemListExpected",
+            &[("found", &format_args!("{found:x}"))],
         ),
-        ReadError::InvalidSignature { .. } => "Ce n'est pas un fichier .d2s valide".to_owned(),
+        ReadError::InvalidSignature { .. } => owned(language, "error.read.invalidSignature"),
         ReadError::UnsupportedVersion { version } => {
-            format!("Version de sauvegarde non prise en charge : {version}")
+            with("error.read.unsupportedVersion", &[("version", version)])
         }
-        ReadError::MissingSection { section } => missing_section(*section, language).to_owned(),
+        ReadError::MissingSection { section } => owned(language, missing_section_key(*section)),
     }
 }
 
@@ -341,39 +267,30 @@ pub fn save_error_message(error: &SaveError, language: Language) -> String {
     }
 }
 
-/// Message of a section of a character file that was not found.
-fn missing_section(section: Section, language: Language) -> &'static str {
+/// Key of the message of a section of a character file that was not found.
+fn missing_section_key(section: Section) -> &'static str {
     match section {
-        Section::Quests => pick(
-            language,
-            "Quests section not found",
-            "Section des quêtes introuvable",
-        ),
-        Section::Waypoints => "Section des points de passage introuvable",
-        Section::Npcs => "Section PNJ introuvable",
-        Section::Stats => "Section des statistiques introuvable",
-        Section::Skills => pick(
-            language,
-            "Skills section not found",
-            "Section de compétences introuvable",
-        ),
-        Section::Corpses => "Section cadavres introuvable",
-        Section::Mercenary => "Section mercenaire introuvable",
+        Section::Quests => "error.read.missingSection.quests",
+        Section::Waypoints => "error.read.missingSection.waypoints",
+        Section::Npcs => "error.read.missingSection.npcs",
+        Section::Stats => "error.read.missingSection.stats",
+        Section::Skills => "error.read.missingSection.skills",
+        Section::Corpses => "error.read.missingSection.corpses",
+        Section::Mercenary => "error.read.missingSection.mercenary",
     }
 }
 
 /// Message of an invalid archive folder name.
 fn folder_name_message(error: &FolderNameError, language: Language) -> String {
-    let fr = language == Language::Fr;
     match error {
-        FolderNameError::Missing => {
-            text(language, "Missing folder name", "Nom de dossier manquant")
+        FolderNameError::Missing => owned(language, "error.folderName.missing"),
+        FolderNameError::Empty => owned(language, "error.folderName.empty"),
+        FolderNameError::Invalid { name } => {
+            text_with(language, "error.folderName.invalid", &[("name", name)])
         }
-        FolderNameError::Empty => text(language, "Empty folder name", "Nom de dossier vide"),
-        FolderNameError::Invalid { name } if fr => format!("Nom de dossier invalide : « {name} »"),
-        FolderNameError::Invalid { name } => format!("Invalid folder name: “{name}”"),
-        FolderNameError::Reserved { name } if fr => format!("Nom réservé par Windows : « {name} »"),
-        FolderNameError::Reserved { name } => format!("Name reserved by Windows: “{name}”"),
+        FolderNameError::Reserved { name } => {
+            text_with(language, "error.folderName.reserved", &[("name", name)])
+        }
     }
 }
 
@@ -412,27 +329,9 @@ fn not_found(message: String) -> ErrorReport {
     error(ErrorCode::NotFound, message)
 }
 
-/// The English or the French prefix, following `language`, followed by `value`.
-fn prefixed(
-    language: Language,
-    english: &'static str,
-    french: &'static str,
-    value: impl std::fmt::Display,
-) -> String {
-    format!("{}{value}", pick(language, english, french))
-}
-
-/// The English or the French text, following `language`, as an owned string.
-fn text(language: Language, english: &'static str, french: &'static str) -> String {
-    pick(language, english, french).to_owned()
-}
-
-/// The English or the French text, following `language`.
-fn pick(language: Language, english: &'static str, french: &'static str) -> &'static str {
-    match language {
-        Language::En => english,
-        Language::Fr => french,
-    }
+/// The text of `key` in `language`, as an owned string.
+fn owned(language: Language, key: &str) -> String {
+    text(language, key).to_owned()
 }
 
 #[cfg(test)]
@@ -832,34 +731,41 @@ mod tests {
         [En, Fr].map(|language| read_error_message(error, language))
     }
 
-    /// The same message in both languages: the Java did not translate it.
-    fn french_only(message: &str) -> [String; 2] {
-        [message.to_owned(), message.to_owned()]
-    }
-
     #[test]
-    fn the_errors_of_the_bits_and_codes_are_in_french_only_like_the_java() {
+    fn the_errors_of_the_bits_and_codes_are_translated() {
         let cases = [
             (
                 ReadError::InvalidBitCount { count: 33 },
-                "Nombre de bits invalide : 33",
+                ["Invalid bit count: 33", "Nombre de bits invalide : 33"],
             ),
             (
                 ReadError::EndOfFile { bit: 1234 },
-                "Fin de fichier inattendue (bit 1234)",
+                [
+                    "Unexpected end of file (bit 1234)",
+                    "Fin de fichier inattendue (bit 1234)",
+                ],
             ),
-            (ReadError::InvalidHuffmanCode, "Code Huffman invalide"),
+            (
+                ReadError::InvalidHuffmanCode,
+                ["Invalid Huffman code", "Code Huffman invalide"],
+            ),
             (
                 ReadError::InvalidSignature { found: 0xAA55_AA54 },
-                "Ce n'est pas un fichier .d2s valide",
+                [
+                    "Not a valid .d2s file",
+                    "Ce n'est pas un fichier .d2s valide",
+                ],
             ),
             (
                 ReadError::UnsupportedVersion { version: 96 },
-                "Version de sauvegarde non prise en charge : 96",
+                [
+                    "Unsupported save version: 96",
+                    "Version de sauvegarde non prise en charge : 96",
+                ],
             ),
         ];
-        for (error, message) in cases {
-            assert_eq!(read_messages(&error), french_only(message));
+        for (error, messages) in cases {
+            assert_eq!(read_messages(&error), messages);
         }
     }
 
@@ -898,31 +804,54 @@ mod tests {
     }
 
     #[test]
-    fn only_the_quests_and_skills_sections_are_translated() {
-        let section = |section| read_messages(&ReadError::MissingSection { section });
-        assert_eq!(
-            section(Section::Quests),
-            ["Quests section not found", "Section des quêtes introuvable"]
-        );
-        assert_eq!(
-            section(Section::Skills),
-            [
-                "Skills section not found",
-                "Section de compétences introuvable"
-            ]
-        );
-        let french = [
+    fn the_missing_sections_are_translated() {
+        let cases = [
+            (
+                Section::Quests,
+                ["Quests section not found", "Section des quêtes introuvable"],
+            ),
             (
                 Section::Waypoints,
-                "Section des points de passage introuvable",
+                [
+                    "Waypoints section not found",
+                    "Section des points de passage introuvable",
+                ],
             ),
-            (Section::Npcs, "Section PNJ introuvable"),
-            (Section::Stats, "Section des statistiques introuvable"),
-            (Section::Corpses, "Section cadavres introuvable"),
-            (Section::Mercenary, "Section mercenaire introuvable"),
+            (
+                Section::Npcs,
+                ["NPC section not found", "Section PNJ introuvable"],
+            ),
+            (
+                Section::Stats,
+                [
+                    "Stats section not found",
+                    "Section des statistiques introuvable",
+                ],
+            ),
+            (
+                Section::Skills,
+                [
+                    "Skills section not found",
+                    "Section de compétences introuvable",
+                ],
+            ),
+            (
+                Section::Corpses,
+                ["Corpses section not found", "Section cadavres introuvable"],
+            ),
+            (
+                Section::Mercenary,
+                [
+                    "Mercenary section not found",
+                    "Section mercenaire introuvable",
+                ],
+            ),
         ];
-        for (missing, message) in french {
-            assert_eq!(section(missing), french_only(message));
+        for (section, messages) in cases {
+            assert_eq!(
+                read_messages(&ReadError::MissingSection { section }),
+                messages
+            );
         }
     }
 
@@ -936,7 +865,7 @@ mod tests {
         assert_eq!(
             read_messages(&error),
             [
-                "Objet 'rin' illisible (bit 4567) : Unknown stat: 510",
+                "Item 'rin' unreadable (bit 4567): Unknown stat: 510",
                 "Objet 'rin' illisible (bit 4567) : Statistique inconnue : 510",
             ]
         );
@@ -950,7 +879,7 @@ mod tests {
             file: PathBuf::from(r"C:\saves\Lydia.d2s"),
             reason: "locked".to_owned(),
         });
-        assert_eq!(messages(&store), french_only(r"C:\saves\Lydia.d2s: locked"));
+        assert_eq!(messages(&store), [r"C:\saves\Lydia.d2s: locked"; 2]);
         let format = SaveError::Format(ReadError::UnknownStat { id: 510 });
         assert_eq!(
             messages(&format),

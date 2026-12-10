@@ -17,6 +17,7 @@ use std::time::Duration;
 
 use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
+use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
 
 use crate::backup::backup_scheduler::Backups;
@@ -69,14 +70,15 @@ impl BackupTrigger {
 
     /// Label of the trigger in `language`, as in the history of the **Backups** tab.
     pub fn label(self, language: Language) -> &'static str {
-        match self {
-            BackupTrigger::Startup => pick(language, "Startup", "Démarrage"),
-            BackupTrigger::GameStart => pick(language, "Game launched", "Jeu lancé"),
-            BackupTrigger::Game => pick(language, "During the game", "Pendant le jeu"),
-            BackupTrigger::GameStop => pick(language, "Game closed", "Jeu fermé"),
-            BackupTrigger::Daily => pick(language, "Daily", "Quotidienne"),
-            BackupTrigger::Manual => pick(language, "Manual", "Manuelle"),
-        }
+        let key = match self {
+            BackupTrigger::Startup => "backup.trigger.startup",
+            BackupTrigger::GameStart => "backup.trigger.gameStart",
+            BackupTrigger::Game => "backup.trigger.game",
+            BackupTrigger::GameStop => "backup.trigger.gameStop",
+            BackupTrigger::Daily => "backup.trigger.daily",
+            BackupTrigger::Manual => "backup.trigger.manual",
+        };
+        text(language, key)
     }
 }
 
@@ -198,24 +200,13 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
         let mut report = CopyReport::default();
         let mut created_folder = false;
         let error = if !self.target.is_directory(&source) {
-            Some(format!(
-                "{}{}",
-                pick(
-                    language,
-                    "Saves folder not found: ",
-                    "Dossier des sauvegardes introuvable : "
-                ),
-                source.display()
+            Some(text_with(
+                language,
+                "error.savesDirNotFound",
+                &[("dir", &source.display())],
             ))
         } else if is_inside(&target, &source) {
-            Some(
-                pick(
-                    language,
-                    "The backup folder is inside the saves folder",
-                    "Le dossier des copies est dans le dossier des sauvegardes",
-                )
-                .to_owned(),
-            )
+            Some(text(language, "backup.error.insideSaves").to_owned())
         } else {
             created_folder = !self.target.is_directory(&target);
             report = self.target.copy_new_files(&source, &target);
@@ -300,26 +291,26 @@ fn cut(text: String) -> String {
     text.chars().take(1000).collect()
 }
 
-/// The failure of a file as written in the history: `<file> : <reason>`, then why the
+/// The failure of a file as written in the history: the file and the reason, then why the
 /// temporary file was left, if it was.
 fn failure_text(failure: &CopyFailure, language: Language) -> String {
-    let mut text = format!("{} : {}", failure.file, failure.reason);
-    if let Some(reason) = &failure.temporary_left {
-        text.push_str(pick(
+    let (file, reason) = (&failure.file, &failure.reason);
+    match &failure.temporary_left {
+        None => text_with(
             language,
-            "; temporary file not deleted: ",
-            " ; fichier temporaire non supprimé : ",
-        ));
-        text.push_str(&format!("{}{TEMPORARY_SUFFIX} ({reason})", failure.file));
-    }
-    text
-}
-
-/// The text in English or in French.
-fn pick(language: Language, english: &'static str, french: &'static str) -> &'static str {
-    match language {
-        Language::En => english,
-        Language::Fr => french,
+            "backup.error.fileFailed",
+            &[("file", file), ("reason", reason)],
+        ),
+        Some(cause) => text_with(
+            language,
+            "backup.error.fileFailedTemporaryLeft",
+            &[
+                ("file", file),
+                ("reason", reason),
+                ("temporary", &format!("{file}{TEMPORARY_SUFFIX}")),
+                ("cause", cause),
+            ],
+        ),
     }
 }
 
@@ -860,19 +851,24 @@ mod tests {
         };
         let (simple, logs) = run(failed_report(None), "en");
         let simple = simple.expect("run");
-        assert_eq!(simple.error.as_deref(), Some("A.d2s : locked"));
+        assert_eq!(simple.error.as_deref(), Some("A.d2s: locked"));
         assert_eq!((simple.failed_files, simple.copied_files), (1, 1));
         assert_eq!(
             logs,
             [(
                 Level::WARN,
-                format!("Backup of the saves (MANUAL) to {DAY}: A.d2s : locked")
+                format!("Backup of the saves (MANUAL) to {DAY}: A.d2s: locked")
             )]
+        );
+        let (french, _) = run(failed_report(None), "fr");
+        assert_eq!(
+            french.expect("run").error.as_deref(),
+            Some("A.d2s : locked")
         );
         let (english, _) = run(failed_report(Some("busy")), "en");
         assert_eq!(
             english.expect("run").error.as_deref(),
-            Some("A.d2s : locked; temporary file not deleted: A.d2s.d2rtmp (busy)")
+            Some("A.d2s: locked; temporary file not deleted: A.d2s.d2rtmp (busy)")
         );
         let (french, _) = run(failed_report(Some("busy")), "fr");
         assert_eq!(

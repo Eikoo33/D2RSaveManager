@@ -784,7 +784,7 @@ components:
           pattern: '^(([01]?[0-9]|2[0-3]):[0-5][0-9])?$'
         git: { type: [boolean, 'null'] }
         gitMessage:
-          description: one line of 200 characters at most; "" = default message
+          description: one line of 200 characters at most; "" = default message of the interface language
           type: [string, 'null']
           maxLength: 200
           pattern: '^[^\r\n]*$'

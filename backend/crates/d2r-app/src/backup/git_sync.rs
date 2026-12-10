@@ -18,12 +18,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use d2r_core::language::Language;
+use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
 
 use crate::backup::{BackupTrigger, CommitSaves};
 use crate::save_store::SaveStore;
 use crate::settings::settings_store::SettingsStore;
-use crate::settings::{AppSettings, DEFAULT_GIT_MESSAGE, local_path};
+use crate::settings::{AppSettings, default_git_message, local_path};
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;
 use crate::time::timestamp::Timestamp;
@@ -220,14 +221,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         let Ok(top) = self.git(dir, &["rev-parse", "--show-toplevel"]) else {
             return GitRepo {
                 git_found: false,
-                error: Some(
-                    pick(
-                        language,
-                        "git command not found",
-                        "commande git introuvable",
-                    )
-                    .to_owned(),
-                ),
+                error: Some(text(language, "git.error.notFound").to_owned()),
                 ..outside
             };
         };
@@ -275,18 +269,14 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         let language = settings.language;
         let key = &settings.backup.git_ssh_key;
         if !key.is_empty() && !self.files.is_regular_file(&local_path(key)) {
-            let text = pick(language, "SSH key not found: ", "clé SSH introuvable : ");
-            return error_result(format!("{text}{key}"));
+            let message = text_with(language, "git.error.sshKeyNotFound", &[("key", key)]);
+            return error_result(message);
         }
         let repo = self.detect(dir);
         *self.cache() = None;
         if !repo.git_found || !repo.has_repo() {
-            let not_repo = pick(
-                language,
-                "The saves folder is not in a git repository",
-                "Le dossier des sauvegardes n'est pas dans un dépôt git",
-            );
-            return error_result(repo.error.unwrap_or_else(|| not_repo.to_owned()));
+            let not_repo = || text(language, "git.error.notRepository").to_owned();
+            return error_result(repo.error.unwrap_or_else(not_repo));
         }
         self.commit_then_push(dir, trigger, template, repo.upstream.is_some(), language)
             .unwrap_or_else(|error| error_result(self.error_text(&error, language)))
@@ -304,7 +294,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
     ) -> Result<GitResult, Failure> {
         let add = self.git(dir, &["add", "--all", "--", "."])?;
         if add.code != 0 {
-            return Ok(failed("git add", &add));
+            return Ok(failed("git add", &add, language));
         }
         let staged = self.git(dir, &["diff", "--cached", "--quiet", "--", "."])?;
         let mut commit = None;
@@ -331,12 +321,12 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
                 None,
             )?;
             if committed.code != 0 {
-                return Ok(failed("git commit", &committed));
+                return Ok(failed("git commit", &committed, language));
             }
             let head = self.git(dir, &["rev-parse", "--short", "HEAD"])?;
             commit = (head.code == 0).then(|| head.output.trim().to_owned());
         } else if staged.code != 0 {
-            return Ok(failed("git diff", &staged));
+            return Ok(failed("git diff", &staged, language));
         }
         let not_pushed = if commit.is_some() {
             GitStatus::Committed
@@ -344,11 +334,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             GitStatus::Nothing
         };
         if !upstream {
-            let remark = pick(
-                language,
-                "No upstream branch: not pushed",
-                "Pas de branche distante : pas de push",
-            );
+            let remark = text(language, "git.remark.noUpstream");
             return Ok(GitResult {
                 status: not_pushed,
                 message: commit.as_ref().map(|_| remark.to_owned()),
@@ -368,7 +354,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         if push.code != 0 {
             return Ok(GitResult {
                 commit,
-                ..failed("git push", &push)
+                ..failed("git push", &push, language)
             });
         }
         Ok(GitResult {
@@ -437,10 +423,11 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             GitCallError::NotStarted { reason } => reason.clone(),
             GitCallError::NoAnswer => {
                 let (command, seconds) = (&failure.command, failure.timeout.as_secs());
-                match language {
-                    Language::En => format!("git {command}: no answer after {seconds} s"),
-                    Language::Fr => format!("git {command} : pas de réponse en {seconds} s"),
-                }
+                text_with(
+                    language,
+                    "git.error.noAnswer",
+                    &[("command", command), ("seconds", &seconds)],
+                )
             }
         }
     }
@@ -457,16 +444,22 @@ struct Failure {
     timeout: Duration,
 }
 
-/// The command `what` refused, with its output (or its code if it wrote nothing); logged.
-fn failed(what: &str, output: &GitOutput) -> GitResult {
-    let text = output.output.trim();
-    tracing::warn!("{what} failed ({}): {text}", output.code);
-    let reason = if text.is_empty() {
-        format!("code {}", output.code)
+/// The command `what` refused, with its output (or its code if it wrote nothing), in
+/// `language`; logged.
+fn failed(what: &str, output: &GitOutput, language: Language) -> GitResult {
+    let written = output.output.trim();
+    tracing::warn!("{what} failed ({}): {written}", output.code);
+    let reason = if written.is_empty() {
+        text_with(language, "git.error.exitCode", &[("code", &output.code)])
     } else {
-        text.to_owned()
+        written.to_owned()
     };
-    error_result(format!("{what} : {reason}"))
+    let message = text_with(
+        language,
+        "git.error.failed",
+        &[("what", &what), ("reason", &reason)],
+    );
+    error_result(message)
 }
 
 /// An error of git, without commit.
@@ -475,14 +468,6 @@ fn error_result(message: String) -> GitResult {
         status: GitStatus::Error,
         commit: None,
         message: Some(message),
-    }
-}
-
-/// The text in English or in French.
-fn pick(language: Language, english: &'static str, french: &'static str) -> &'static str {
-    match language {
-        Language::En => english,
-        Language::Fr => french,
     }
 }
 
@@ -502,7 +487,7 @@ pub fn message(
     language: Language,
 ) -> String {
     let template = if template.trim().is_empty() {
-        DEFAULT_GIT_MESSAGE
+        default_git_message(language)
     } else {
         template.trim()
     };
@@ -1061,7 +1046,7 @@ mod tests {
             result(
                 GitStatus::Error,
                 None,
-                Some("git add : fatal: index.lock exists")
+                Some("git add: fatal: index.lock exists")
             )
         );
         assert_eq!(
@@ -1073,13 +1058,22 @@ mod tests {
         );
         assert!(commands.iter().all(|c| !c.starts_with("diff")));
         let (code, _, _) = failed(vec![("add --all -- .", out(3, ""))]);
-        assert_eq!(code.message.as_deref(), Some("git add : code 3"));
+        assert_eq!(code.message.as_deref(), Some("git add: code 3"));
+        let french = FakeGit::flow(vec![("add --all -- .", out(3, ""))]);
+        let french = sync_with(&french, settings("fr", ""), FakeClock::new(T0, 0));
+        assert_eq!(
+            french
+                .commit_and_push(&dir(), Manual, "")
+                .message
+                .as_deref(),
+            Some("git add : code 3")
+        );
         let (diff, _, _) = failed(vec![("diff --cached --quiet -- .", out(2, "boom"))]);
-        assert_eq!(diff.message.as_deref(), Some("git diff : boom"));
+        assert_eq!(diff.message.as_deref(), Some("git diff: boom"));
         let (commit, _, commands) = failed(vec![("commit *", out(1, "refus"))]);
         assert_eq!(
             commit,
-            result(GitStatus::Error, None, Some("git commit : refus"))
+            result(GitStatus::Error, None, Some("git commit: refus"))
         );
         assert!(commands.iter().all(|c| !c.starts_with("rev-parse --short")));
         let (push, _, _) = failed(vec![(
@@ -1091,7 +1085,7 @@ mod tests {
             result(
                 GitStatus::Error,
                 Some("abc1234"),
-                Some("git push : Permission denied (publickey).")
+                Some("git push: Permission denied (publickey).")
             )
         );
     }
@@ -1274,6 +1268,11 @@ mod tests {
             "Sauvegarde D2R du 07/12/2026 à 22:05:09 (Manuelle)"
         );
         assert_eq!(message("{trigger}\u{1}", when, Daily, En), "Daily\u{1}");
+        // the default message of each language
+        assert_eq!(
+            message("", when, Manual, En),
+            "D2R backup of 07/12/2026 at 22:05:09 (Manual)"
+        );
     }
 
     #[test]

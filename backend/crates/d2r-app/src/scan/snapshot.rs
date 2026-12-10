@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::language::Language;
 use d2r_core::save_files::{base_name, extension};
+use d2r_core::translations::text;
 
 use crate::models::saves::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
@@ -168,7 +168,7 @@ impl Walk<'_> {
             }
         }
         let label = if folder.is_empty() {
-            active_characters(self.languages.ui).to_owned()
+            text(self.languages.ui, "folder.activeCharacters").to_owned()
         } else {
             folder.clone()
         };
@@ -354,14 +354,6 @@ fn with_archive_folders(store: &dyn SaveStore, root: &Path, entries: Vec<PathBuf
 /// Logs a folder that could not be listed.
 fn warn_unlistable(folder: &Path, error: &SaveStoreError) {
     tracing::warn!("Cannot read {}: {}", folder.display(), error.reason());
-}
-
-/// Label of the root folder.
-fn active_characters(language: Language) -> &'static str {
-    match language {
-        Language::En => "Active characters",
-        Language::Fr => "Personnages actifs",
-    }
 }
 
 #[cfg(test)]

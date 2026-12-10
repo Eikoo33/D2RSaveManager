@@ -14,6 +14,7 @@ use std::sync::{LazyLock, Mutex};
 
 use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
+use d2r_core::translations::text;
 use regex::{Regex, RegexBuilder};
 
 use crate::save_store::SaveStore;
@@ -26,8 +27,6 @@ pub const MAX_SCAN_INTERVAL: i32 = 24 * 60;
 pub const MAX_LIVE_SECONDS: i32 = 3600;
 /// Names starting with « Mule » or « Toto ».
 pub const DEFAULT_MULE_REGEX: &str = "^(Mule|Toto)";
-/// Template of the commit message: « Sauvegarde D2R du 07/12/2026 à 22:00:00 (Quotidienne) ».
-pub const DEFAULT_GIT_MESSAGE: &str = "Sauvegarde D2R du {date} à {time} ({trigger})";
 /// Longest commit message, in UTF-16 units, like the `maxlength` of the interface.
 pub const MAX_GIT_MESSAGE: usize = 200;
 /// Time of the daily copy when the configured one is invalid.
@@ -198,10 +197,11 @@ impl<S: SettingsStore> AppSettings<S> {
                     DEFAULT_DAILY_TIME.to_owned()
                 },
                 git: configured.backup_git,
+                // without a valid message, the default one of the final language (below)
                 git_message: if is_valid_git_message(&configured.backup_git_message) {
                     configured.backup_git_message.trim().to_owned()
                 } else {
-                    DEFAULT_GIT_MESSAGE.to_owned()
+                    String::new()
                 },
                 git_ssh_key: String::new(),
             },
@@ -214,6 +214,9 @@ impl<S: SettingsStore> AppSettings<S> {
                 None
             }
         };
+        if settings.backup.git_message.is_empty() {
+            settings.backup.git_message = default_git_message(settings.language).to_owned();
+        }
         settings.saves_dir = configured_dir
             .or(saved_dir)
             .unwrap_or_else(detect_saves_dir);
@@ -264,7 +267,12 @@ impl<S: SettingsStore> AppSettings<S> {
             settings.saves_dir = local_path(dir);
         }
         if let Some(language) = update.language.as_deref().filter(|l| !l.trim().is_empty()) {
-            settings.language = Language::parse(language);
+            let language = Language::parse(language);
+            // the default message follows the language; a custom one is kept
+            if settings.backup.git_message == default_git_message(settings.language) {
+                settings.backup.git_message = default_git_message(language).to_owned();
+            }
+            settings.language = language;
         }
         if let Some(language) = update
             .item_language
@@ -330,6 +338,7 @@ impl<S: SettingsStore> AppSettings<S> {
                 return Err(SettingsError::BackupDirInsideSaves);
             }
         }
+        let default_message = default_git_message(settings.language);
         let backup = &mut settings.backup;
         backup.enabled = enabled;
         backup.dir = dir;
@@ -348,7 +357,7 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(message) = &update.git_message {
             // blank message: back to the default one
             backup.git_message = if message.trim().is_empty() {
-                DEFAULT_GIT_MESSAGE.to_owned()
+                default_message.to_owned()
             } else {
                 message.trim().to_owned()
             };
@@ -596,6 +605,12 @@ pub(crate) fn absolute(path: &Path) -> PathBuf {
 static DAILY_TIME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new("^([01]?[0-9]|2[0-3]):([0-5][0-9])$").expect("valid pattern"));
 
+/// The default template of the commit message in `language`: « Sauvegarde D2R du {date} à
+/// {time} ({trigger}) » in French.
+pub fn default_git_message(language: Language) -> &'static str {
+    text(language, "git.defaultMessage")
+}
+
 /// Whether a commit message is one non-blank line of at most [`MAX_GIT_MESSAGE`] UTF-16
 /// units once trimmed.
 pub fn is_valid_git_message(message: &str) -> bool {
@@ -612,10 +627,9 @@ mod tests {
     use tracing::Level;
 
     use super::{
-        AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_GIT_MESSAGE,
-        DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings,
-        SettingsError, SettingsUpdate, TimeOfDay, detect_saves_dir, is_valid_git_message,
-        local_path,
+        AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE,
+        MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
+        detect_saves_dir, is_valid_git_message, local_path,
     };
     use crate::settings::settings_store::StoredSettings;
     use crate::testing::log_capture::captured;
@@ -623,6 +637,12 @@ mod tests {
     use crate::testing::settings_store::FakeSettingsStore;
 
     /// Folder found by the detection.
+    /// The default commit message of the French interface.
+    const FRENCH_MESSAGE: &str = "Sauvegarde D2R du {date} à {time} ({trigger})";
+
+    /// The default commit message of the English interface.
+    const ENGLISH_MESSAGE: &str = "D2R backup of {date} at {time} ({trigger})";
+
     fn detected() -> PathBuf {
         PathBuf::from("detected")
     }
@@ -658,7 +678,7 @@ mod tests {
             game_interval_minutes: 30,
             daily_time: "22:00".to_owned(),
             git: false,
-            git_message: DEFAULT_GIT_MESSAGE.to_owned(),
+            git_message: FRENCH_MESSAGE.to_owned(),
             git_ssh_key: String::new(),
         }
     }
@@ -707,7 +727,8 @@ mod tests {
         assert_eq!(settings.mule_regex, DEFAULT_MULE_REGEX);
         assert_eq!(settings.backup.game_interval_minutes, 0);
         assert_eq!(settings.backup.daily_time, "22:00");
-        assert_eq!(settings.backup.git_message, DEFAULT_GIT_MESSAGE);
+        // the default message of the language, English here
+        assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
     }
 
     #[test]
@@ -824,6 +845,53 @@ mod tests {
             }
         );
         assert_eq!(store.saved(), []);
+    }
+
+    #[test]
+    fn without_message_the_default_one_is_that_of_the_language_of_the_file() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            language: Some("en".to_owned()),
+            ..StoredSettings::default()
+        });
+        let settings = settings(&configured(""), &store);
+        assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
+    }
+
+    #[test]
+    fn a_change_of_language_replaces_the_default_message_but_never_a_custom_one() {
+        let (settings, _) = app_settings();
+        let language = |language: &str| SettingsUpdate {
+            language: Some(language.to_owned()),
+            ..SettingsUpdate::default()
+        };
+        let message =
+            |settings: &AppSettings<FakeSettingsStore>| settings.current().backup.git_message;
+        assert_eq!(settings.update(&language("en")), Ok(()));
+        assert_eq!(message(&settings), ENGLISH_MESSAGE);
+        assert_eq!(settings.update(&language("fr")), Ok(()));
+        assert_eq!(message(&settings), FRENCH_MESSAGE);
+        // the default of the other language, typed by the user: kept
+        let typed = BackupUpdate {
+            git_message: Some(ENGLISH_MESSAGE.to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&typed), Ok(()));
+        assert_eq!(settings.update(&language("fr")), Ok(()));
+        assert_eq!(message(&settings), ENGLISH_MESSAGE);
+        let custom = BackupUpdate {
+            git_message: Some("Copie du {date}".to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&custom), Ok(()));
+        assert_eq!(settings.update(&language("en")), Ok(()));
+        assert_eq!(message(&settings), "Copie du {date}");
+        // a blank message: the default one of the language of the moment
+        let blank = BackupUpdate {
+            git_message: Some(" ".to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&blank), Ok(()));
+        assert_eq!(message(&settings), ENGLISH_MESSAGE);
     }
 
     #[test]
@@ -953,7 +1021,11 @@ mod tests {
             scan_interval_minutes: 0,
             live_scan_seconds: 30,
             mule_regex: "^Stock".to_owned(),
-            backup: default_backup(),
+            // the default message follows the language
+            backup: Backup {
+                git_message: ENGLISH_MESSAGE.to_owned(),
+                ..default_backup()
+            },
         };
         assert_eq!(settings.current(), expected);
         assert_eq!(store.saved(), std::slice::from_ref(&expected));
@@ -1172,7 +1244,7 @@ mod tests {
             ..BackupUpdate::default()
         };
         assert_eq!(settings.update_backup(&blank), Ok(()));
-        assert_eq!(settings.current().backup.git_message, DEFAULT_GIT_MESSAGE);
+        assert_eq!(settings.current().backup.git_message, FRENCH_MESSAGE);
     }
 
     #[test]
@@ -1376,8 +1448,8 @@ mod tests {
         let backup = settings.current().backup;
         assert_eq!((backup.dir.as_str(), backup.daily_time.as_str()), ("", ""));
         assert_eq!(backup.game_interval_minutes, 0);
-        // a blank message: back to the default one
-        assert_eq!(backup.git_message, DEFAULT_GIT_MESSAGE);
+        // a blank message: back to the default one of the language
+        assert_eq!(backup.git_message, FRENCH_MESSAGE);
         assert_eq!(backup.daily(), None);
         assert!(!backup.active());
     }

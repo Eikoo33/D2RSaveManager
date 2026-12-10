@@ -458,9 +458,8 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
             setup(&temp, &repo, &["rev-parse", "HEAD"]),
             setup(&temp, &remote, &["rev-parse", "main"])
         );
-        assert!(
-            setup(&temp, &repo, &["log", "-1", "--format=%s"]).starts_with("Sauvegarde D2R du ")
-        );
+        // the default message of the interface language, English here
+        assert!(setup(&temp, &repo, &["log", "-1", "--format=%s"]).starts_with("D2R backup of "));
         assert_eq!(
             setup(&temp, &repo, &["log", "-1", "--skip=1", "--format=%s"]),
             "Copie Manual"
