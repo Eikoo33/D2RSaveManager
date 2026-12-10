@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
-use axum::http::header::CONTENT_TYPE;
+use axum::http::header::{ALLOW, CONTENT_TYPE};
 use d2r_app::backup::{BackupRun, BackupTrigger};
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
@@ -41,6 +41,8 @@ use crate::views::{BackupRunRow, ScanRun};
 struct Answer {
     status: u16,
     content_type: Option<String>,
+    /// The `Allow` header, if any.
+    allow: Option<String>,
     body: Value,
 }
 
@@ -60,10 +62,13 @@ async fn call(app: &Arc<FakeApp>, method: &str, uri: &str) -> Answer {
         .unwrap();
     let response = router(FakeApp::state(app)).oneshot(request).await.unwrap();
     let status = response.status().as_u16();
-    let content_type = response
-        .headers()
-        .get(CONTENT_TYPE)
-        .map(|value| value.to_str().unwrap().to_owned());
+    let header = |name| {
+        response
+            .headers()
+            .get(name)
+            .map(|value: &axum::http::HeaderValue| value.to_str().unwrap().to_owned())
+    };
+    let (content_type, allow) = (header(CONTENT_TYPE), header(ALLOW));
     let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     let body = if bytes.is_empty() {
         Value::Null
@@ -73,6 +78,7 @@ async fn call(app: &Arc<FakeApp>, method: &str, uri: &str) -> Answer {
     Answer {
         status,
         content_type,
+        allow,
         body,
     }
 }
@@ -141,31 +147,52 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
     })
 }
 
-// ------------------------------------------------------------------ errors of Spring
+// ------------------------------------------------------------------ errors of the HTTP layer
 
 #[tokio::test]
-async fn an_unknown_route_answers_like_spring() {
+async fn an_unknown_route_is_not_found_naming_the_method_and_the_path() {
+    // golden `api/en/error-route-unknown.json`
     let app = Arc::new(FakeApp::new());
     let answer = get(&app, "/api/nope?x=1").await;
     assert_eq!(answer.status, 404);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
-    assert_eq!(answer.text(), spring_error(404, "Not Found", "/api/nope"));
-    let root = get(&app, "/").await;
-    assert_eq!(root.text(), spring_error(404, "Not Found", "/"));
-    // no trailing slash matching, like Spring 6
+    assert_eq!(
+        answer.text(),
+        r#"{"code":"ROUTE_NOT_FOUND","message":"Unknown route: GET /api/nope","timestamp":"2026-01-01T00:00:00.000Z"}"#
+    );
+    let root = call(&app, "POST", "/").await;
+    assert_eq!(root.body["message"], "Unknown route: POST /");
+    // no trailing slash matching
     assert_eq!(get(&app, "/api/status/").await.status, 404);
+    // in the interface language
+    let mut french = FakeApp::new();
+    french.settings.language = Language::Fr;
+    let answer = get(&Arc::new(french), "/api/nope").await;
+    assert_eq!(answer.body["message"], "Route inconnue : GET /api/nope");
 }
 
 #[tokio::test]
-async fn a_method_that_the_route_does_not_serve_answers_like_spring() {
+async fn a_method_that_the_route_does_not_serve_is_not_allowed_with_the_methods_it_serves() {
     // golden `api/en/error-method-not-allowed.json`
     let app = Arc::new(FakeApp::new());
     let answer = call(&app, "DELETE", "/api/status?x=1").await;
     assert_eq!(answer.status, 405);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.allow.as_deref(), Some("GET,HEAD"));
     assert_eq!(
         answer.text(),
-        spring_error(405, "Method Not Allowed", "/api/status")
+        r#"{"code":"METHOD_NOT_ALLOWED","message":"Method DELETE not allowed on /api/status","timestamp":"2026-01-01T00:00:00.000Z"}"#
+    );
+    // a path served with several methods lists them all
+    let folder = call(&app, "GET", "/api/folders/Archive").await;
+    assert_eq!(folder.allow.as_deref(), Some("PATCH,DELETE"));
+    // in the interface language
+    let mut french = FakeApp::new();
+    french.settings.language = Language::Fr;
+    let answer = call(&Arc::new(french), "POST", "/api/status").await;
+    assert_eq!(
+        answer.body["message"],
+        "Méthode POST non autorisée sur /api/status"
     );
 }
 

@@ -1,5 +1,5 @@
-//! The refusals of the application: a `{ code, message, timestamp }` body and the HTTP status of
-//! its code.
+//! The refusals of the application and of the HTTP layer: a `{ code, message, timestamp }` body
+//! and the HTTP status of its code.
 
 use axum::http::StatusCode;
 use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
@@ -9,15 +9,37 @@ use serde::Serialize;
 
 use crate::json_time::rfc3339_millis;
 
-/// Body of an application error, written `code`, `message`, then `timestamp`.
+/// Body of an error, written `code`, `message`, then `timestamp`; its code is an application
+/// [`ErrorCode`] or an [`HttpErrorCode`].
 #[derive(Debug, PartialEq, Serialize)]
-pub(crate) struct ErrorBody {
-    /// Code of the error (`NOT_FOUND`, `BAD_REQUEST`, `FILE_EXISTS`…).
-    pub code: ErrorCode,
+pub(crate) struct ErrorBody<C = ErrorCode> {
+    /// Code of the error (`NOT_FOUND`, `BAD_REQUEST`, `ROUTE_NOT_FOUND`…).
+    pub code: C,
     /// Message in the interface language.
     pub message: String,
     /// When it was answered (RFC 3339, UTC, milliseconds).
     pub timestamp: String,
+}
+
+/// Refusals of the HTTP layer itself, before any use case: their codes complete the
+/// application's [`ErrorCode`] in the same `code` field.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub(crate) enum HttpErrorCode {
+    /// No route serves the path.
+    RouteNotFound,
+    /// The route of the path does not serve the method.
+    MethodNotAllowed,
+}
+
+impl HttpErrorCode {
+    /// HTTP status of the refusal.
+    pub(crate) fn status(self) -> StatusCode {
+        match self {
+            HttpErrorCode::RouteNotFound => StatusCode::NOT_FOUND,
+            HttpErrorCode::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
+        }
+    }
 }
 
 /// Body of an error that Spring handled itself (`DefaultErrorAttributes`), written

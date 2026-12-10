@@ -16,9 +16,10 @@ info:
     - all objects are closed (`additionalProperties: false`): an extra field is an error;
     - a field that can be `null` declares it in its type; the fields of the responses are all present
       (`required`), `null` included;
-    - two error formats: `ApiError` `{ code, message, timestamp }` (application errors, `message` in the language of
-      the interface) and `SpringError` `{ timestamp, status, error, path }` (errors of the HTTP layer, in the format
-      of the former backend: missing required parameter, malformed JSON, unknown route, method not allowed);
+    - two error formats: `ApiError` `{ code, message, timestamp }` (errors of the application and of the HTTP layer:
+      unknown route, method not allowed; `message` in the language of the interface) and `SpringError`
+      `{ timestamp, status, error, path }` (the other errors of the HTTP layer, in the format of the former backend:
+      missing required parameter, malformed JSON);
     - a route absent from this contract answers like `components/responses/UnknownRoute` (404), a method absent
       from a route like `components/responses/MethodNotAllowed` (405).
 servers:
@@ -540,21 +541,26 @@ components:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { const: IO_ERROR } }
     UnknownRoute:
-      description: Unknown route (404 of the HTTP layer), for any path absent from this contract
+      description: Unknown route (404 of the HTTP layer), for any path absent from this contract; the message names the method and the path
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '#/components/schemas/SpringError'
-              - properties: { status: { const: 404 }, error: { const: Not Found } }
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { const: ROUTE_NOT_FOUND } }
     MethodNotAllowed:
-      description: Method not allowed (405 of the HTTP layer), for any method absent from a route of this contract
+      description: Method not allowed (405 of the HTTP layer), for any method absent from a route of this contract; the message names the method and the path
+      headers:
+        Allow:
+          description: 'methods that the route serves, comma-separated, without spaces (`GET,HEAD` for a reading route, `PATCH,DELETE` for `/folders/{name}`)'
+          required: true
+          schema: { type: string }
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '#/components/schemas/SpringError'
-              - properties: { status: { const: 405 }, error: { const: Method Not Allowed } }
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { const: METHOD_NOT_ALLOWED } }
     UnsupportedMediaType:
       description: Body sent without Content-Type or with a type other than JSON (415 of the HTTP layer, with an `Accept` header listing `application/json, application/*+json`)
       content:
@@ -567,7 +573,7 @@ components:
   schemas:
     # ---------------------------------------------------------------- errors
     ApiError:
-      description: Application error, always `code`, `message`, then `timestamp`
+      description: Error of the application or of the HTTP layer, always `code`, `message`, then `timestamp`
       type: object
       additionalProperties: false
       required: [code, message, timestamp]
@@ -588,12 +594,14 @@ components:
         - FOLDER_EXISTS      # 409
         - FOLDER_NOT_EMPTY   # 409
         - IO_ERROR           # 500
+        - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
+        - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
     BadRequestError:
       allOf:
         - $ref: '#/components/schemas/ApiError'
         - properties: { code: { const: BAD_REQUEST } }
     SpringError:
-      description: Error of the HTTP layer, in the format of the former backend (without `message`)
+      description: Other errors of the HTTP layer, in the format of the former backend (without `message`)
       type: object
       additionalProperties: false
       required: [timestamp, status, error, path]

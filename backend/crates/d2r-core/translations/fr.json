@@ -38,6 +38,8 @@
   "error.folderName.invalid": "Nom de dossier invalide : « {name} »",
   "error.folderName.missing": "Nom de dossier manquant",
   "error.folderName.reserved": "Nom réservé par Windows : « {name} »",
+  "error.http.methodNotAllowed": "Méthode {method} non autorisée sur {path}",
+  "error.http.routeNotFound": "Route inconnue : {method} {path}",
   "error.notFound.character": "Personnage introuvable : {name}",
   "error.notFound.set": "Set inconnu : {key}",
   "error.notFound.unique": "Objet unique introuvable : {id}",

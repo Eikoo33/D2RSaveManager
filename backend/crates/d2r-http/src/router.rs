@@ -24,9 +24,11 @@ use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::{Settings, default_git_message};
 use d2r_app::time::timestamp::Timestamp;
+use d2r_core::translations::text_with;
 use serde::{Deserialize, Serialize};
 
-use crate::api_error::{ApiError, SpringErrorBody};
+use crate::api_error::{ApiError, ErrorBody, HttpErrorCode, SpringErrorBody};
+use crate::json_time::rfc3339_millis;
 use crate::params::{Query, boolean, number, required_number};
 use crate::ports::ApiState;
 use crate::views::{
@@ -508,13 +510,35 @@ fn scan_settings(settings: &Settings) -> ScanSettings {
 }
 
 /// A path that no route serves.
-async fn unknown_route(State(state): State<ApiState>, uri: Uri) -> Response {
-    spring_error(&state, StatusCode::NOT_FOUND, &uri)
+async fn unknown_route(State(state): State<ApiState>, method: Method, uri: Uri) -> Response {
+    let key = "error.http.routeNotFound";
+    http_error(&state, HttpErrorCode::RouteNotFound, key, &method, &uri)
 }
 
-/// A method that the route of the path does not serve.
-async fn method_not_allowed(State(state): State<ApiState>, uri: Uri) -> Response {
-    spring_error(&state, StatusCode::METHOD_NOT_ALLOWED, &uri)
+/// A method that the route of the path does not serve; axum adds the `Allow` header, the
+/// methods that the route serves.
+async fn method_not_allowed(State(state): State<ApiState>, method: Method, uri: Uri) -> Response {
+    let key = "error.http.methodNotAllowed";
+    http_error(&state, HttpErrorCode::MethodNotAllowed, key, &method, &uri)
+}
+
+/// A refusal of the HTTP layer, its message (`key`) naming the method and the path of the
+/// request (without its query string) in the interface language.
+fn http_error(
+    state: &ApiState,
+    code: HttpErrorCode,
+    key: &str,
+    method: &Method,
+    uri: &Uri,
+) -> Response {
+    let language = state.app.settings().language;
+    let message = text_with(language, key, &[("method", method), ("path", &uri.path())]);
+    let body = ErrorBody {
+        code,
+        message,
+        timestamp: rfc3339_millis(state.app.now()),
+    };
+    json(code.status(), &body)
 }
 
 /// The answer to a refused request.

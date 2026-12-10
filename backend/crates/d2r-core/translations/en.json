@@ -38,6 +38,8 @@
   "error.folderName.invalid": "Invalid folder name: “{name}”",
   "error.folderName.missing": "Missing folder name",
   "error.folderName.reserved": "Name reserved by Windows: “{name}”",
+  "error.http.methodNotAllowed": "Method {method} not allowed on {path}",
+  "error.http.routeNotFound": "Unknown route: {method} {path}",
   "error.notFound.character": "Character not found: {name}",
   "error.notFound.set": "Unknown set: {key}",
   "error.notFound.unique": "Unique item not found: {id}",

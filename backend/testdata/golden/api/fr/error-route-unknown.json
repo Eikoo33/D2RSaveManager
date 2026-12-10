@@ -9,10 +9,9 @@
     "status": 404,
     "contentType": "application/json",
     "body": {
-      "timestamp": "<TIMESTAMP>",
-      "status": 404,
-      "error": "Not Found",
-      "path": "/api/nope"
+      "code": "ROUTE_NOT_FOUND",
+      "message": "Route inconnue : GET /api/nope",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

@@ -9,10 +9,9 @@
     "status": 405,
     "contentType": "application/json",
     "body": {
-      "timestamp": "<TIMESTAMP>",
-      "status": 405,
-      "error": "Method Not Allowed",
-      "path": "/api/characters"
+      "code": "METHOD_NOT_ALLOWED",
+      "message": "Méthode DELETE non autorisée sur /api/characters",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }
