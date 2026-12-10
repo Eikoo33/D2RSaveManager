@@ -1,5 +1,5 @@
-//! Exhaustive pass of `cargo xtask compare --exhaustive`: every datum the Java serves, compared
-//! with the Rust in the four combinations of languages.
+//! Exhaustive pass of `cargo xtask compare --exhaustive`: every datum the reference serves,
+//! compared with the candidate in the four combinations of languages.
 
 use std::collections::BTreeSet;
 
@@ -23,21 +23,26 @@ const STATUS_READS: u32 = 10;
 
 /// Runs the exhaustive pass in each combination of languages, then gives each server its own
 /// languages back.
-pub(super) fn run(found: &mut Comparison, java: &Side, rust: &Side, options: &Exhaustive) {
+pub(super) fn run(
+    found: &mut Comparison,
+    reference: &Side,
+    candidate: &Side,
+    options: &Exhaustive,
+) {
     for (language, item_language) in LANGUAGES {
         let label = format!("{language}/{item_language}");
         let languages = json!({ "language": language, "itemLanguage": item_language });
-        let refused: Vec<String> = [java, rust]
+        let refused: Vec<String> = [reference, candidate]
             .into_iter()
             .filter_map(|side| switch(side, &languages).err())
             .map(|reason| format!("{label}: {reason}"))
             .collect();
         if refused.is_empty() {
-            pass(found, java, rust, &label, options.max_searches);
+            pass(found, reference, candidate, &label, options.max_searches);
         }
         found.gaps.extend(refused);
     }
-    for side in [java, rust] {
+    for side in [reference, candidate] {
         let own = json!({
             "language": side.settings["language"],
             "itemLanguage": side.settings["itemLanguage"]
@@ -89,15 +94,21 @@ const ITEMS: &str = "/api/items";
 const PAGE_SIZE: u64 = 1000;
 
 /// One pass over the data, in the languages the servers are in: the requests are found in the
-/// responses of `java` and sent to both, their gaps labelled `label`. The folders, the
+/// responses of `reference` and sent to both, their gaps labelled `label`. The folders, the
 /// characters of each folder and every character; the stashes and every stash; every page of
 /// items of each scope and of each owner; every unique and every set met in the items; and a
 /// search per item name, `max_searches` at most.
-fn pass(found: &mut Comparison, java: &Side, rust: &Side, label: &str, max_searches: usize) {
+fn pass(
+    found: &mut Comparison,
+    reference: &Side,
+    candidate: &Side,
+    label: &str,
+    max_searches: usize,
+) {
     let mut pass = Pass {
         found,
-        java,
-        rust,
+        reference,
+        candidate,
         label,
     };
     let folders = pass.get("/api/folders", &[]);
@@ -146,13 +157,13 @@ fn pass(found: &mut Comparison, java: &Side, rust: &Side, label: &str, max_searc
 /// A pass under way.
 struct Pass<'a, 'b> {
     found: &'a mut Comparison,
-    java: &'a Side<'b>,
-    rust: &'a Side<'b>,
+    reference: &'a Side<'b>,
+    candidate: &'a Side<'b>,
     label: &'a str,
 }
 
 impl Pass<'_, '_> {
-    /// Compares `GET path?params` and returns the JSON body of the Java's response.
+    /// Compares `GET path?params` and returns the JSON body of the reference's response.
     fn get(&mut self, path: &str, params: &[(&str, &str)]) -> Value {
         let request = GoldenRequest {
             method: "GET".to_owned(),
@@ -169,13 +180,15 @@ impl Pass<'_, '_> {
             bodies: (None, None),
         };
         let prefix = format!("{}: ", self.label);
-        let (body, different) = self.found.record(&step, &prefix, self.java, self.rust);
+        let (body, different) = self
+            .found
+            .record(&step, &prefix, self.reference, self.candidate);
         self.found.tally(self.label, path, different);
         body
     }
 
-    /// Compares every page of the items of `filter`, as many as the first page of the Java
-    /// says, and returns the JSON bodies of the Java's responses.
+    /// Compares every page of the items of `filter`, as many as the first page of the reference
+    /// says, and returns the JSON bodies of the reference's responses.
     fn pages(&mut self, filter: (&str, &str)) -> Vec<Value> {
         let page = |pass: &mut Self, page: u64| {
             pass.get(
@@ -276,13 +289,13 @@ mod tests {
             .collect()
     }
 
-    /// One [`pass`] between `java` and `rust`, with at most `max_searches` searches: number of
-    /// requests compared and gaps.
-    fn one_pass(java: &FakeServer, rust: &FakeServer, max_searches: usize) -> Comparison {
-        let (java, rust) = (of(java), of(rust));
-        let (java, rust) = (
-            Side::read("java", &java).unwrap(),
-            Side::read("rust", &rust).unwrap(),
+    /// One [`pass`] between `reference` and `candidate`, with at most `max_searches` searches:
+    /// number of requests compared and gaps.
+    fn one_pass(reference: &FakeServer, candidate: &FakeServer, max_searches: usize) -> Comparison {
+        let (reference, candidate) = (of(reference), of(candidate));
+        let (reference, candidate) = (
+            Side::read("reference", &reference).unwrap(),
+            Side::read("candidate", &candidate).unwrap(),
         );
         let mut found = Comparison {
             count: 0,
@@ -290,17 +303,20 @@ mod tests {
             skipped: Vec::new(),
             summary: Vec::new(),
         };
-        pass(&mut found, &java, &rust, "en/fr", max_searches);
+        pass(&mut found, &reference, &candidate, "en/fr", max_searches);
         found
     }
 
     #[test]
-    fn every_character_stash_page_owner_unique_set_and_item_name_of_the_java_is_compared() {
-        let (java, rust) = (server(r"C:\java", library), server(r"C:\rust", library));
-        let found = one_pass(&java, &rust, 500);
+    fn every_character_stash_page_owner_unique_set_and_item_name_of_the_reference_is_compared() {
+        let (reference, candidate) = (
+            server(r"C:\reference", library),
+            server(r"C:\candidate", library),
+        );
+        let found = one_pass(&reference, &candidate, 500);
         assert_eq!((found.count, found.gaps), (19, Vec::<String>::new()));
         assert_eq!(
-            targets(&rust),
+            targets(&candidate),
             [
                 "/api/folders",
                 "/api/characters",
@@ -332,27 +348,35 @@ mod tests {
         assert_eq!(searched(&names, 4), ["a", "b", "c", "d"]);
         assert_eq!(searched(&names, 5), ["a", "b", "c", "d", "e"]);
         assert_eq!(searched(&names, 0), Vec::<&str>::new());
-        let (java, rust) = (server(r"C:\java", library), server(r"C:\rust", library));
-        assert_eq!(one_pass(&java, &rust, 1).count, 17);
+        let (reference, candidate) = (
+            server(r"C:\reference", library),
+            server(r"C:\candidate", library),
+        );
+        assert_eq!(one_pass(&reference, &candidate, 1).count, 17);
         assert_eq!(
-            targets(&rust)[16],
+            targets(&candidate)[16],
             "/api/items?q=Immortal%20King%27s%20Will"
         );
     }
 
     #[test]
-    fn a_character_the_rust_lacks_is_a_gap_counted_in_the_summary_of_its_route() {
-        fn rust(target: &str) -> Vec<u8> {
+    fn a_character_the_candidate_lacks_is_a_gap_counted_in_the_summary_of_its_route() {
+        fn candidate(target: &str) -> Vec<u8> {
             match target {
                 "/api/character?folder=Archive&name=Lydia" => json_response(404, &json!({})),
                 _ => library(target),
             }
         }
-        let (java, rust) = (server(r"C:\java", library), server(r"C:\rust", rust));
-        let found = one_pass(&java, &rust, 500);
+        let (reference, candidate) = (
+            server(r"C:\reference", library),
+            server(r"C:\candidate", candidate),
+        );
+        let found = one_pass(&reference, &candidate, 500);
         assert_eq!(
             found.gaps,
-            ["en/fr: GET /api/character?folder=Archive&name=Lydia: status: java 200, rust 404"]
+            [
+                "en/fr: GET /api/character?folder=Archive&name=Lydia: status: reference 200, candidate 404"
+            ]
         );
         let tally = |family: &str, compared, different| Tally {
             label: "en/fr".to_owned(),
@@ -375,15 +399,15 @@ mod tests {
         );
     }
 
-    /// [`compare`] of `java` and `rust` with the exhaustive pass only.
-    fn exhaustive(java: &FakeServer, rust: &FakeServer) -> Comparison {
+    /// [`compare`] of `reference` and `candidate` with the exhaustive pass only.
+    fn exhaustive(reference: &FakeServer, candidate: &FakeServer) -> Comparison {
         let empty = TempDir::new().unwrap();
         let options = Exhaustive { max_searches: 500 };
         compare(
             empty.path(),
             &[],
-            &of(java),
-            &of(rust),
+            &of(reference),
+            &of(candidate),
             Mode::Reads,
             Some(&options),
         )
@@ -416,21 +440,21 @@ mod tests {
 
     #[test]
     fn the_pass_runs_in_the_four_combinations_of_languages_then_each_server_gets_its_own_back() {
-        fn rust(languages: &str, target: &str) -> Vec<u8> {
+        fn candidate(languages: &str, target: &str) -> Vec<u8> {
             match (languages, target) {
                 ("fr/fr", "/api/folders") => json_response(200, &json!({ "target": "?" })),
                 _ => languages_echo(languages, target),
             }
         }
-        let java = multilingual(r"C:\java", ("fr", "en"), languages_echo);
-        let rust = multilingual(r"C:\rust", ("en", "fr"), rust);
-        let found = exhaustive(&java, &rust);
+        let reference = multilingual(r"C:\reference", ("fr", "en"), languages_echo);
+        let candidate = multilingual(r"C:\candidate", ("en", "fr"), candidate);
+        let found = exhaustive(&reference, &candidate);
         assert_eq!(
             (found.count, found.gaps),
             (
                 24,
                 vec![
-                    r#"fr/fr: GET /api/folders: body at /target: java "/api/folders", rust "?""#
+                    r#"fr/fr: GET /api/folders: body at /target: reference "/api/folders", candidate "?""#
                         .to_owned()
                 ]
             )
@@ -462,11 +486,11 @@ mod tests {
                 "GET /api/status".to_owned(),
             ]
         };
-        let mut java_expected = expected.clone();
-        java_expected.extend(restored(r#"{"language":"fr","itemLanguage":"en"}"#));
-        assert_eq!(sent(&java), java_expected);
+        let mut reference_expected = expected.clone();
+        reference_expected.extend(restored(r#"{"language":"fr","itemLanguage":"en"}"#));
+        assert_eq!(sent(&reference), reference_expected);
         expected.extend(restored(r#"{"language":"en","itemLanguage":"fr"}"#));
-        assert_eq!(sent(&rust), expected);
+        assert_eq!(sent(&candidate), expected);
     }
 
     #[test]
@@ -474,25 +498,25 @@ mod tests {
         fn refusing(method: &str, target: &str) -> Vec<u8> {
             match (method, target) {
                 ("PUT", _) => b"garbage".to_vec(),
-                (_, "/api/settings") => json_response(200, &json!({ "savesDir": r"C:\java" })),
+                (_, "/api/settings") => json_response(200, &json!({ "savesDir": r"C:\reference" })),
                 _ => echo(target),
             }
         }
-        let java = FakeServer::serve(|method, target, _| refusing(method, target));
-        // the status of the Rust always shows the interface in English and no item language:
+        let reference = FakeServer::serve(|method, target, _| refusing(method, target));
+        // the status of the candidate always shows the interface in English and no item language:
         // the languages asked are never shown, but its own languages come back
-        let rust = server(r"C:\rust", |target| match target {
+        let candidate = server(r"C:\candidate", |target| match target {
             "/api/status" => json_response(200, &json!({ "language": "en" })),
             _ => echo(target),
         });
-        let found = exhaustive(&java, &rust);
+        let found = exhaustive(&reference, &candidate);
         assert_eq!(found.count, 0);
         let refused = format!(
-            "java: PUT /api/settings: {}: malformed HTTP response",
-            java.authority
+            "reference: PUT /api/settings: {}: malformed HTTP response",
+            reference.authority
         );
         let not_shown = |languages: &str| {
-            format!("rust: languages {languages} not shown by GET /api/status after 10 reads")
+            format!("candidate: languages {languages} not shown by GET /api/status after 10 reads")
         };
         let mut expected = Vec::new();
         for (language, item_language) in [("en", "en"), ("fr", "fr"), ("en", "fr"), ("fr", "en")] {
@@ -506,26 +530,29 @@ mod tests {
         }
         expected.push(format!("restoring the languages: {refused}"));
         assert_eq!(found.gaps, expected);
-        let statuses = sent(&rust)
+        let statuses = sent(&candidate)
             .iter()
             .filter(|request| *request == "GET /api/status")
             .count();
         assert_eq!(statuses, 41);
-        assert!(!sent(&java).contains(&"GET /api/status".to_owned()));
+        assert!(!sent(&reference).contains(&"GET /api/status".to_owned()));
     }
 
     #[test]
     fn the_pass_is_refused_on_the_saves_of_the_game_or_on_a_shared_saves_folder() {
-        for (java_saves, rust_saves) in [
-            (r"C:\Users\me\Saved Games\Diablo II Resurrected", r"C:\rust"),
+        for (reference_saves, candidate_saves) in [
+            (
+                r"C:\Users\me\Saved Games\Diablo II Resurrected",
+                r"C:\candidate",
+            ),
             (r"C:\Copies\Saves", "c:/copies/saves/"),
         ] {
-            let java = multilingual(java_saves, ("en", "en"), languages_echo);
-            let rust = multilingual(rust_saves, ("en", "en"), languages_echo);
-            let found = exhaustive(&java, &rust);
+            let reference = multilingual(reference_saves, ("en", "en"), languages_echo);
+            let candidate = multilingual(candidate_saves, ("en", "en"), languages_echo);
+            let found = exhaustive(&reference, &candidate);
             assert_eq!((found.count, found.gaps.len()), (0, 1), "{:?}", found.gaps);
-            assert_eq!(java.requests().len(), 2);
-            assert_eq!(rust.requests().len(), 2);
+            assert_eq!(reference.requests().len(), 2);
+            assert_eq!(candidate.requests().len(), 2);
         }
     }
 }

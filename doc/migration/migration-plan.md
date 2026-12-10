@@ -363,7 +363,7 @@ The objectives of § 8 are met: start-up under a second, scans faster than the J
   | 11 | Spring's error format `{ timestamp, status, error, path }`, reproduced for the errors Spring handled itself (unknown route, method not allowed, malformed JSON, unsupported media type), folded into the application's format. User decision (2026-12-10): every error, framework and application alike, answers `{ code, message, timestamp }` (the timestamp is added to the application errors too). This changes the API: the front end (`api.ts`), `openapi.yaml` and the golden files follow | `d2r-http`, front end | to do |
 
 - `models.rs` (all the DTOs, a copy of Java's `Models.java`) is split per domain along the way, in increments 1 and 8.
-- `cargo xtask compare`: its `--java` / `--rust` options are renamed to neutral names (for example `--left` / `--right` or `--reference` / `--candidate`) once the Java is gone (user decision, 2026-12-10).
+- `cargo xtask compare`: its `--java` / `--rust` options are renamed to neutral names once the Java is gone (user decision, 2026-12-10). **Done** (2026-12-10): `--reference` / `--candidate`, messages and internal names follow, the old options are refused (exit code 2).
 
 ## 4. The front end during the migration
 

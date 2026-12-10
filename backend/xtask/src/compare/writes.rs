@@ -17,12 +17,12 @@ const RENAMED: &str = "xtask-compare-renamed";
 /// Added to the mule pattern of the settings, then removed: matches no real character.
 const OTHER_MULES: &str = "|^XtaskCompare$";
 
-/// The writes to send to `java` and to `rust`, in order, and those skipped, with why. The
+/// The writes to send to `reference` and to `candidate`, in order, and those skipped, with why. The
 /// characters of both servers are read first.
-pub(super) fn real_writes(java: &Side, rust: &Side) -> (Vec<Step>, Vec<String>) {
+pub(super) fn real_writes(reference: &Side, candidate: &Side) -> (Vec<Step>, Vec<String>) {
     let character = common_character(
-        &java.get_json("/api/characters"),
-        &rust.get_json("/api/characters"),
+        &reference.get_json("/api/characters"),
+        &candidate.get_json("/api/characters"),
     );
     let mut skipped = Vec::new();
     let mut steps = vec![
@@ -40,13 +40,13 @@ pub(super) fn real_writes(java: &Side, rust: &Side) -> (Vec<Step>, Vec<String>) 
         )),
     }
     steps.push(same("DELETE", &format!("/api/folders/{RENAMED}"), None));
-    match settings_steps(java, rust) {
+    match settings_steps(reference, candidate) {
         Some(settings) => steps.extend(settings),
         None => skipped.push(format!(
             "PUT {SETTINGS} skipped: muleRegex missing from the settings"
         )),
     }
-    if java.backup_dir.is_some() && rust.backup_dir.is_some() {
+    if reference.backup_dir.is_some() && candidate.backup_dir.is_some() {
         steps.push(same("POST", "/api/backup/run", None));
     } else {
         skipped.push(
@@ -75,13 +75,13 @@ fn moved(name: &str, from: &str, to: &str) -> Step {
     same("POST", MOVE_ROUTE, Some(body))
 }
 
-/// The first active character of `java` (the answer of `GET /api/characters`) also active in
-/// `rust`, if any.
-fn common_character(java: &Value, rust: &Value) -> Option<String> {
-    let rust_names = active_names(rust);
-    active_names(java)
+/// The first active character of `reference` (the answer of `GET /api/characters`) also active in
+/// `candidate`, if any.
+fn common_character(reference: &Value, candidate: &Value) -> Option<String> {
+    let candidate_names = active_names(candidate);
+    active_names(reference)
         .into_iter()
-        .find(|name| rust_names.contains(name))
+        .find(|name| candidate_names.contains(name))
 }
 
 /// The names of the active characters of `characters`, in order.
@@ -97,24 +97,27 @@ fn active_names(characters: &Value) -> Vec<String> {
 
 /// The settings of each server written with [`OTHER_MULES`] added to their mule pattern, then
 /// as they were, or `None` if a server has no mule pattern.
-fn settings_steps(java: &Side, rust: &Side) -> Option<[Step; 2]> {
-    let (java_mules, rust_mules) = (mules(java)?, mules(rust)?);
+fn settings_steps(reference: &Side, candidate: &Side) -> Option<[Step; 2]> {
+    let (reference_mules, candidate_mules) = (mules(reference)?, mules(candidate)?);
     let with = |side: &Side, mules: &str| {
         let mut settings = side.settings.clone();
         settings["muleRegex"] = Value::from(mules);
         Some(settings.to_string())
     };
-    let settings = |java_mules: &str, rust_mules: &str| Step {
+    let settings = |reference_mules: &str, candidate_mules: &str| Step {
         method: "PUT".to_owned(),
         target: SETTINGS.to_owned(),
-        bodies: (with(java, java_mules), with(rust, rust_mules)),
+        bodies: (
+            with(reference, reference_mules),
+            with(candidate, candidate_mules),
+        ),
     };
     Some([
         settings(
-            &format!("{java_mules}{OTHER_MULES}"),
-            &format!("{rust_mules}{OTHER_MULES}"),
+            &format!("{reference_mules}{OTHER_MULES}"),
+            &format!("{candidate_mules}{OTHER_MULES}"),
         ),
-        settings(&java_mules, &rust_mules),
+        settings(&reference_mules, &candidate_mules),
     ])
 }
 
@@ -150,31 +153,45 @@ mod tests {
         })
     }
 
-    /// The real writes sent to `java` and to `rust`, without golden file: what they found.
-    fn real_writes(java: &FakeServer, rust: &FakeServer) -> (usize, Vec<String>, Vec<String>) {
+    /// The real writes sent to `reference` and to `candidate`, without golden file: what they
+    /// found.
+    fn real_writes(
+        reference: &FakeServer,
+        candidate: &FakeServer,
+    ) -> (usize, Vec<String>, Vec<String>) {
         let empty = TempDir::new().unwrap();
-        let found = compare(empty.path(), &[], &of(java), &of(rust), Mode::Writes, None);
+        let found = compare(
+            empty.path(),
+            &[],
+            &of(reference),
+            &of(candidate),
+            Mode::Writes,
+            None,
+        );
         (found.count, found.gaps, found.skipped)
     }
 
     #[test]
     fn a_folder_a_character_the_settings_and_a_backup_are_written_then_put_back() {
-        let java = configured(
-            r"C:\java",
+        let reference = configured(
+            r"C:\reference",
             json!([
                 { "name": "Lydia", "folder": "Archive" },
                 { "name": "Mule", "folder": "" },
                 { "name": "Eikar", "folder": "" }
             ]),
-            r"D:\java-copies",
+            r"D:\reference-copies",
         );
-        let rust = configured(
-            r"C:\rust",
+        let candidate = configured(
+            r"C:\candidate",
             json!([{ "name": "Eikar", "folder": "" }, { "name": "Mule", "folder": "Archive" }]),
-            r"D:\rust-copies",
+            r"D:\candidate-copies",
         );
-        assert_eq!(real_writes(&java, &rust), (8, Vec::new(), Vec::new()));
-        for (fake, saves_dir) in [(java, r"C:\\java"), (rust, r"C:\\rust")] {
+        assert_eq!(
+            real_writes(&reference, &candidate),
+            (8, Vec::new(), Vec::new())
+        );
+        for (fake, saves_dir) in [(reference, r"C:\\reference"), (candidate, r"C:\\candidate")] {
             let settings = |mules: &str| {
                 format!(
                     r#"PUT /api/settings {{"savesDir":"{saves_dir}","muleRegex":"{mules}","liveScanSeconds":0}}"#
@@ -203,14 +220,14 @@ mod tests {
 
     #[test]
     fn the_writes_a_server_cannot_take_are_skipped_and_said() {
-        let java = configured(
-            r"C:\java",
+        let reference = configured(
+            r"C:\reference",
             json!([{ "name": "Eikar", "folder": "" }]),
             r"D:\c",
         );
-        let rust = server(r"C:\rust", echo);
+        let candidate = server(r"C:\candidate", echo);
         assert_eq!(
-            real_writes(&java, &rust),
+            real_writes(&reference, &candidate),
             (
                 3,
                 Vec::new(),
@@ -224,7 +241,7 @@ mod tests {
             )
         );
         assert_eq!(
-            sent(&rust),
+            sent(&candidate),
             [
                 "GET /api/backup",
                 "GET /api/characters",
@@ -236,10 +253,10 @@ mod tests {
     }
 
     #[test]
-    fn the_settings_and_the_backup_are_skipped_when_the_java_cannot_take_them() {
-        let java = server(r"C:\java", echo);
-        let rust = configured(r"C:\rust", json!([]), r"D:\c");
-        let (count, gaps, skipped) = real_writes(&java, &rust);
+    fn the_settings_and_the_backup_are_skipped_when_the_reference_cannot_take_them() {
+        let reference = server(r"C:\reference", echo);
+        let candidate = configured(r"C:\candidate", json!([]), r"D:\c");
+        let (count, gaps, skipped) = real_writes(&reference, &candidate);
         assert_eq!((count, gaps.len(), skipped.len()), (3, 0, 3), "{gaps:?}");
     }
 }

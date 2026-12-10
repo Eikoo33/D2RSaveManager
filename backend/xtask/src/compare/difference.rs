@@ -13,55 +13,59 @@ const SHOWN: usize = 120;
 #[derive(Debug, PartialEq)]
 pub struct Difference {
     pub pointer: String,
-    pub java: String,
-    pub rust: String,
+    pub reference: String,
+    pub candidate: String,
 }
 
-/// The first difference between `java` and `rust`, members compared in their order, or `None`
-/// if they are equal.
-pub fn first_difference(java: &Value, rust: &Value) -> Option<Difference> {
-    difference_at(String::new(), java, rust)
+/// The first difference between `reference` and `candidate`, members compared in their order, or
+/// `None` if they are equal.
+pub fn first_difference(reference: &Value, candidate: &Value) -> Option<Difference> {
+    difference_at(String::new(), reference, candidate)
 }
 
-/// The first difference between `java` and `rust`, found at `pointer`.
-fn difference_at(pointer: String, java: &Value, rust: &Value) -> Option<Difference> {
-    match (members(java), members(rust)) {
-        (Some(java_members), Some(rust_members)) if java.is_array() == rust.is_array() => {
-            for ((java_name, java_value), (rust_name, rust_value)) in
-                java_members.iter().zip(&rust_members)
+/// The first difference between `reference` and `candidate`, found at `pointer`.
+fn difference_at(pointer: String, reference: &Value, candidate: &Value) -> Option<Difference> {
+    match (members(reference), members(candidate)) {
+        (Some(reference_members), Some(candidate_members))
+            if reference.is_array() == candidate.is_array() =>
+        {
+            for ((reference_name, reference_value), (candidate_name, candidate_value)) in
+                reference_members.iter().zip(&candidate_members)
             {
-                if java_name != rust_name {
+                if reference_name != candidate_name {
                     return Some(Difference {
                         pointer,
-                        java: format!("field {java_name:?}"),
-                        rust: format!("field {rust_name:?}"),
+                        reference: format!("field {reference_name:?}"),
+                        candidate: format!("field {candidate_name:?}"),
                     });
                 }
-                if let Some(found) =
-                    difference_at(child(&pointer, java_name), java_value, rust_value)
-                {
+                if let Some(found) = difference_at(
+                    child(&pointer, reference_name),
+                    reference_value,
+                    candidate_value,
+                ) {
                     return Some(found);
                 }
             }
-            if let Some((name, value)) = java_members.get(rust_members.len()) {
+            if let Some((name, value)) = reference_members.get(candidate_members.len()) {
                 return Some(Difference {
                     pointer: child(&pointer, name),
-                    java: shown(value),
-                    rust: ABSENT.to_owned(),
+                    reference: shown(value),
+                    candidate: ABSENT.to_owned(),
                 });
             }
-            rust_members
-                .get(java_members.len())
+            candidate_members
+                .get(reference_members.len())
                 .map(|(name, value)| Difference {
                     pointer: child(&pointer, name),
-                    java: ABSENT.to_owned(),
-                    rust: shown(value),
+                    reference: ABSENT.to_owned(),
+                    candidate: shown(value),
                 })
         }
-        _ => (java != rust).then(|| Difference {
+        _ => (reference != candidate).then(|| Difference {
             pointer,
-            java: shown(java),
-            rust: shown(rust),
+            reference: shown(reference),
+            candidate: shown(candidate),
         }),
     }
 }
@@ -108,11 +112,11 @@ mod tests {
 
     use super::*;
 
-    fn difference(pointer: &str, java: &str, rust: &str) -> Option<Difference> {
+    fn difference(pointer: &str, reference: &str, candidate: &str) -> Option<Difference> {
         Some(Difference {
             pointer: pointer.to_owned(),
-            java: java.to_owned(),
-            rust: rust.to_owned(),
+            reference: reference.to_owned(),
+            candidate: candidate.to_owned(),
         })
     }
 

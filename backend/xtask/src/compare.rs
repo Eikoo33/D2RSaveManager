@@ -1,12 +1,12 @@
-//! `cargo xtask compare`: the responses of the Java and Rust servers, both already running on
-//! copies of the saves, compared on the read routes (step 7.1 of the migration plan) and, with
-//! `--writes`, on the writes too (step 7.2). The requests are those of the API golden files, in
-//! the order of their index: their `GET` requests or, with the writes, all of them, then real
-//! writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. With
-//! `--exhaustive`, an exhaustive pass follows (`compare/exhaustive.rs`): every datum the Java
-//! serves, in the four combinations of languages. The responses are normalised like the replay
-//! of the golden files before being compared, and so are the time of the next scan and the
-//! backup folder, which depend on each server.
+//! `cargo xtask compare`: the responses of the reference and candidate servers, both already
+//! running on copies of the saves, compared on the read routes (step 7.1 of the migration plan)
+//! and, with `--writes`, on the writes too (step 7.2). The requests are those of the API golden
+//! files, in the order of their index: their `GET` requests or, with the writes, all of them, then
+//! real writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. With
+//! `--exhaustive`, an exhaustive pass follows (`compare/exhaustive.rs`): every datum the reference
+//! serves, in the four combinations of languages. The responses are normalised like the replay of
+//! the golden files before being compared, and so are the time of the next scan and the backup
+//! folder, which depend on each server.
 
 use std::path::Path;
 
@@ -100,15 +100,15 @@ pub struct Tally {
     pub different: usize,
 }
 
-/// Sends the requests of the golden files `requests` of `golden_dir` to `java` and to `rust`,
-/// as `mode` says, then the `exhaustive` pass if asked, and returns what it found. The writes
-/// and the exhaustive pass, which changes the languages, are refused, and nothing is sent, if a
-/// server works on the saves of the game or if both work on the same saves folder.
+/// Sends the requests of the golden files `requests` of `golden_dir` to `reference` and to
+/// `candidate`, as `mode` says, then the `exhaustive` pass if asked, and returns what it found. The
+/// writes and the exhaustive pass, which changes the languages, are refused, and nothing is sent,
+/// if a server works on the saves of the game or if both work on the same saves folder.
 pub fn compare(
     golden_dir: &Path,
     requests: &[&str],
-    java: &Server,
-    rust: &Server,
+    reference: &Server,
+    candidate: &Server,
     mode: Mode,
     exhaustive: Option<&Exhaustive>,
 ) -> Comparison {
@@ -119,63 +119,72 @@ pub fn compare(
         summary: Vec::new(),
     };
     let requests = read_requests(golden_dir, requests, &mut found.gaps);
-    let sides = (Side::read("java", java), Side::read("rust", rust));
-    let (java, rust) = match sides {
-        (Ok(java), Ok(rust)) => (java, rust),
-        (java, rust) => {
-            found.gaps.extend(java.err());
-            found.gaps.extend(rust.err());
+    let sides = (
+        Side::read("reference", reference),
+        Side::read("candidate", candidate),
+    );
+    let (reference, candidate) = match sides {
+        (Ok(reference), Ok(candidate)) => (reference, candidate),
+        (reference, candidate) => {
+            found.gaps.extend(reference.err());
+            found.gaps.extend(candidate.err());
             return found;
         }
     };
     let steps = |requests: &mut dyn Iterator<Item = &GoldenRequest>| -> Vec<Step> {
         requests
-            .map(|request| Step::golden(request, &java, &rust))
+            .map(|request| Step::golden(request, &reference, &candidate))
             .collect()
     };
     let reads = steps(&mut requests.iter().filter(|request| request.method == "GET"));
     if matches!(mode, Mode::Writes) || exhaustive.is_some() {
-        let refused = refused_writes(&java.saves_dir, &rust.saves_dir);
+        let refused = refused_writes(&reference.saves_dir, &candidate.saves_dir);
         if !refused.is_empty() {
             found.gaps.extend(refused);
             return found;
         }
     }
     match mode {
-        Mode::Reads => found.run(&reads, "", &java, &rust),
+        Mode::Reads => found.run(&reads, "", &reference, &candidate),
         Mode::Writes => {
-            found.run(&steps(&mut requests.iter()), "", &java, &rust);
-            let (real, skipped) = writes::real_writes(&java, &rust);
+            found.run(&steps(&mut requests.iter()), "", &reference, &candidate);
+            let (real, skipped) = writes::real_writes(&reference, &candidate);
             found.skipped = skipped;
-            found.run(&real, "", &java, &rust);
-            found.run(&reads, AFTER_THE_WRITES, &java, &rust);
+            found.run(&real, "", &reference, &candidate);
+            found.run(&reads, AFTER_THE_WRITES, &reference, &candidate);
         }
     }
     if let Some(options) = exhaustive {
-        exhaustive::run(&mut found, &java, &rust, options);
+        exhaustive::run(&mut found, &reference, &candidate, options);
     }
     found
 }
 
 impl Comparison {
-    /// Sends `steps` to `java` and to `rust`, in order, and records their gaps, labelled
+    /// Sends `steps` to `reference` and to `candidate`, in order, and records their gaps, labelled
     /// `label`.
-    fn run(&mut self, steps: &[Step], label: &str, java: &Side, rust: &Side) {
+    fn run(&mut self, steps: &[Step], label: &str, reference: &Side, candidate: &Side) {
         for step in steps {
-            self.record(step, label, java, rust);
+            self.record(step, label, reference, candidate);
         }
     }
 
-    /// Sends `step` to `java` and to `rust`, records its gap, labelled `label`, and returns the
-    /// JSON body of the Java's response (`null` if it does not answer one) and whether there is a
-    /// gap.
-    fn record(&mut self, step: &Step, label: &str, java: &Side, rust: &Side) -> (Value, bool) {
-        let (gap, java_body) = step.exchange(java, rust);
+    /// Sends `step` to `reference` and to `candidate`, records its gap, labelled `label`, and
+    /// returns the JSON body of the reference's response (`null` if it does not answer one) and
+    /// whether there is a gap.
+    fn record(
+        &mut self,
+        step: &Step,
+        label: &str,
+        reference: &Side,
+        candidate: &Side,
+    ) -> (Value, bool) {
+        let (gap, reference_body) = step.exchange(reference, candidate);
         let request = format!("{label}{} {}", step.method, step.target);
         let different = gap.is_some();
         self.gaps.extend(gap.map(|gap| format!("{request}: {gap}")));
         self.count += 1;
-        (java_body, different)
+        (reference_body, different)
     }
 
     /// Counts a request of the route `family` compared in the languages `label`, `different`
@@ -205,7 +214,7 @@ impl Comparison {
 
 /// A compared server, with its settings.
 struct Side<'a> {
-    /// `java` or `rust`.
+    /// `reference` or `candidate`.
     name: &'static str,
     server: &'a Server,
     /// Settings, as `GET /api/settings` gives them.
@@ -246,27 +255,27 @@ struct Step {
     method: String,
     /// Path and query.
     target: String,
-    /// JSON bodies sent to the Java and to the Rust, if any.
+    /// JSON bodies sent to the reference and to the candidate, if any.
     bodies: (Option<String>, Option<String>),
 }
 
 impl Step {
     /// The request of a golden file, its body made for the saves folder of each server.
-    fn golden(request: &GoldenRequest, java: &Side, rust: &Side) -> Step {
+    fn golden(request: &GoldenRequest, reference: &Side, candidate: &Side) -> Step {
         Step {
             method: request.method.clone(),
             target: uri(request),
             bodies: (
-                request_body(request, &java.saves_dir),
-                request_body(request, &rust.saves_dir),
+                request_body(request, &reference.saves_dir),
+                request_body(request, &candidate.saves_dir),
             ),
         }
     }
 
-    /// Sends the step to the Java and to the Rust and returns the first gap between their
-    /// responses, or why a server does not answer, or `None`; and the JSON body of the Java's
+    /// Sends the step to the reference and to the candidate and returns the first gap between their
+    /// responses, or why a server does not answer, or `None`; and the JSON body of the reference's
     /// response (`null` if it does not answer one).
-    fn exchange(&self, java: &Side, rust: &Side) -> (Option<String>, Value) {
+    fn exchange(&self, reference: &Side, candidate: &Side) -> (Option<String>, Value) {
         let send_to = |side: &Side, body: &Option<String>| {
             send(
                 &side.server.authority,
@@ -276,15 +285,24 @@ impl Step {
             )
             .map_err(|reason| format!("{}: {reason}", side.name))
         };
-        let responses = (send_to(java, &self.bodies.0), send_to(rust, &self.bodies.1));
+        let responses = (
+            send_to(reference, &self.bodies.0),
+            send_to(candidate, &self.bodies.1),
+        );
         match responses {
-            (Ok(java_response), Ok(rust_response)) => (
-                gap((&java_response, java), (&rust_response, rust)),
-                json(&java_response),
+            (Ok(reference_response), Ok(candidate_response)) => (
+                gap(
+                    (&reference_response, reference),
+                    (&candidate_response, candidate),
+                ),
+                json(&reference_response),
             ),
-            (java_response, rust_response) => {
-                let java_body = java_response.as_ref().map_or(Value::Null, json);
-                (java_response.err().or(rust_response.err()), java_body)
+            (reference_response, candidate_response) => {
+                let reference_body = reference_response.as_ref().map_or(Value::Null, json);
+                (
+                    reference_response.err().or(candidate_response.err()),
+                    reference_body,
+                )
             }
         }
     }
@@ -307,16 +325,21 @@ const AFTER_THE_WRITES: &str = "after the writes: ";
 /// The saves folder of the game, as a [`folder_key`]: the writes are refused under it.
 const GAME_SAVES_DIR: &str = r"saved games\diablo ii resurrected";
 
-/// Why the writes are refused on servers whose saves folders are `java_saves` and `rust_saves`:
-/// none if they may be sent.
-fn refused_writes(java_saves: &str, rust_saves: &str) -> Vec<String> {
-    let mut refused: Vec<String> = [("java", java_saves), ("rust", rust_saves)]
-        .into_iter()
-        .filter(|(_, saves_dir)| folder_key(saves_dir).contains(GAME_SAVES_DIR))
-        .map(|(side, saves_dir)| format!("{side}: {GAME_SAVES}: {saves_dir}"))
-        .collect();
-    if folder_key(java_saves) == folder_key(rust_saves) {
-        refused.push(format!("java and rust: {SAME_SAVES}: {java_saves}"));
+/// Why the writes are refused on servers whose saves folders are `reference_saves` and
+/// `candidate_saves`: none if they may be sent.
+fn refused_writes(reference_saves: &str, candidate_saves: &str) -> Vec<String> {
+    let mut refused: Vec<String> = [
+        ("reference", reference_saves),
+        ("candidate", candidate_saves),
+    ]
+    .into_iter()
+    .filter(|(_, saves_dir)| folder_key(saves_dir).contains(GAME_SAVES_DIR))
+    .map(|(side, saves_dir)| format!("{side}: {GAME_SAVES}: {saves_dir}"))
+    .collect();
+    if folder_key(reference_saves) == folder_key(candidate_saves) {
+        refused.push(format!(
+            "reference and candidate: {SAME_SAVES}: {reference_saves}"
+        ));
     }
     refused
 }
@@ -363,31 +386,38 @@ fn settings(server: &Server) -> Result<(Value, String), String> {
     Ok((settings, saves_dir))
 }
 
-/// The first gap between the responses of the Java and of the Rust, each with its server, or
-/// `None` if they are alike once normalised.
-fn gap(java: (&Response, &Side), rust: (&Response, &Side)) -> Option<String> {
-    let ((java, java_saves), (rust, rust_saves)) = (java, rust);
-    if java.status != rust.status {
+/// The first gap between the responses of the reference and of the candidate, each with its server,
+/// or `None` if they are alike once normalised.
+fn gap(reference: (&Response, &Side), candidate: (&Response, &Side)) -> Option<String> {
+    let ((reference, reference_saves), (candidate, candidate_saves)) = (reference, candidate);
+    if reference.status != candidate.status {
         return Some(format!(
-            "status: java {}, rust {}",
-            java.status, rust.status
+            "status: reference {}, candidate {}",
+            reference.status, candidate.status
         ));
     }
-    if java.content_type != rust.content_type {
+    if reference.content_type != candidate.content_type {
         let shown = |content_type: &Option<String>| content_type.clone().unwrap_or("none".into());
         return Some(format!(
-            "Content-Type: java {}, rust {}",
-            shown(&java.content_type),
-            shown(&rust.content_type)
+            "Content-Type: reference {}, candidate {}",
+            shown(&reference.content_type),
+            shown(&candidate.content_type)
         ));
     }
-    first_difference(&body(java, java_saves), &body(rust, rust_saves)).map(|found| {
+    first_difference(
+        &body(reference, reference_saves),
+        &body(candidate, candidate_saves),
+    )
+    .map(|found| {
         let at = if found.pointer.is_empty() {
             "the root"
         } else {
             &found.pointer
         };
-        format!("body at {at}: java {}, rust {}", found.java, found.rust)
+        format!(
+            "body at {at}: reference {}, candidate {}",
+            found.reference, found.candidate
+        )
     })
 }
 
@@ -451,11 +481,11 @@ mod tests {
     fn compared(
         golden_dir: &Path,
         requests: &[&str],
-        java: &Server,
-        rust: &Server,
+        reference: &Server,
+        candidate: &Server,
         mode: Mode,
     ) -> (usize, Vec<String>) {
-        let found = compare(golden_dir, requests, java, rust, mode, None);
+        let found = compare(golden_dir, requests, reference, candidate, mode, None);
         (found.count, found.gaps)
     }
 
@@ -531,19 +561,19 @@ mod tests {
             ("write", "POST", "/api/rescan", json!({})),
             ("b", "GET", "/api/b", json!({})),
         ]);
-        let java = server(r"C:\java", echo);
-        let rust = server(r"C:\rust", echo);
+        let reference = server(r"C:\reference", echo);
+        let candidate = server(r"C:\candidate", echo);
         assert_eq!(
             compared(
                 dir.path(),
                 &["a", "write", "b"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Reads
             ),
             (2, Vec::<String>::new())
         );
-        for fake in [java, rust] {
+        for fake in [reference, candidate] {
             let targets: Vec<String> = fake
                 .requests()
                 .iter()
@@ -558,23 +588,38 @@ mod tests {
 
     #[test]
     fn the_values_of_the_time_and_the_saves_folders_are_normalised() {
-        fn java(_: &str) -> Vec<u8> {
-            json_response(200, &json!({ "durationMs": 12, "dir": r"C:\java\Archive" }))
+        fn reference(_: &str) -> Vec<u8> {
+            json_response(
+                200,
+                &json!({ "durationMs": 12, "dir": r"C:\reference\Archive" }),
+            )
         }
-        fn rust(_: &str) -> Vec<u8> {
-            json_response(200, &json!({ "durationMs": 7, "dir": r"C:\rust\Archive" }))
+        fn candidate(_: &str) -> Vec<u8> {
+            json_response(
+                200,
+                &json!({ "durationMs": 7, "dir": r"C:\candidate\Archive" }),
+            )
         }
         let dir = goldens(&[("a", "GET", "/api/a", json!({}))]);
-        let (java, rust) = (server(r"C:\java", java), server(r"C:\rust", rust));
+        let (reference, candidate) = (
+            server(r"C:\reference", reference),
+            server(r"C:\candidate", candidate),
+        );
         assert_eq!(
-            compared(dir.path(), &["a"], &of(&java), &of(&rust), Mode::Reads),
+            compared(
+                dir.path(),
+                &["a"],
+                &of(&reference),
+                &of(&candidate),
+                Mode::Reads
+            ),
             (1, Vec::<String>::new())
         );
     }
 
     #[test]
     fn the_time_of_the_next_scan_is_normalised_unless_no_scan_is_planned() {
-        fn java(target: &str) -> Vec<u8> {
+        fn reference(target: &str) -> Vec<u8> {
             let next = if target == "/api/none" {
                 0
             } else {
@@ -582,25 +627,31 @@ mod tests {
             };
             json_response(200, &json!({ "nextScanAt": next }))
         }
-        fn rust(_: &str) -> Vec<u8> {
+        fn candidate(_: &str) -> Vec<u8> {
             json_response(200, &json!({ "nextScanAt": 1796857218748_u64 }))
         }
         let dir = goldens(&[
             ("planned", "GET", "/api/planned", json!({})),
             ("none", "GET", "/api/none", json!({})),
         ]);
-        let (java, rust) = (server(r"C:\java", java), server(r"C:\rust", rust));
+        let (reference, candidate) = (
+            server(r"C:\reference", reference),
+            server(r"C:\candidate", candidate),
+        );
         assert_eq!(
             compared(
                 dir.path(),
                 &["planned", "none"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Reads
             ),
             (
                 2,
-                vec!["GET /api/none: body at /nextScanAt: java 0, rust \"<TIMESTAMP>\"".to_owned()]
+                vec![
+                    "GET /api/none: body at /nextScanAt: reference 0, candidate \"<TIMESTAMP>\""
+                        .to_owned()
+                ]
             )
         );
     }
@@ -627,14 +678,14 @@ mod tests {
             ("backup", "GET", "/api/backup", json!({})),
             ("runs", "GET", "/api/backup/runs", json!({})),
         ]);
-        let java = with_backup(r"C:\java", r"C:\java-backups");
-        let rust = with_backup(r"C:\rust", r"D:\rust\backups");
+        let reference = with_backup(r"C:\reference", r"C:\reference-backups");
+        let candidate = with_backup(r"C:\candidate", r"D:\candidate\backups");
         assert_eq!(
             compared(
                 dir.path(),
                 &["backup", "runs"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Reads
             ),
             (2, Vec::<String>::new())
@@ -644,14 +695,14 @@ mod tests {
     #[test]
     fn a_backup_folder_not_set_replaces_nothing() {
         let dir = goldens(&[("runs", "GET", "/api/backup/runs", json!({}))]);
-        let java = with_backup(r"C:\java", "");
-        let rust = with_backup(r"C:\rust", r"D:\rust\backups");
+        let reference = with_backup(r"C:\reference", "");
+        let candidate = with_backup(r"C:\candidate", r"D:\candidate\backups");
         assert_eq!(
-            compared(dir.path(), &["runs"], &of(&java), &of(&rust), Mode::Reads),
+            compared(dir.path(), &["runs"], &of(&reference), &of(&candidate), Mode::Reads),
             (
                 1,
                 vec![
-                    r#"GET /api/backup/runs: body at /items/0/targetDir: java "\\20261209", rust "<BACKUP_DIR>\\20261209""#
+                    r#"GET /api/backup/runs: body at /items/0/targetDir: reference "\\20261209", candidate "<BACKUP_DIR>\\20261209""#
                         .to_owned()
                 ]
             )
@@ -660,7 +711,7 @@ mod tests {
 
     #[test]
     fn each_request_answered_differently_is_reported_with_its_first_gap() {
-        fn rust(target: &str) -> Vec<u8> {
+        fn candidate(target: &str) -> Vec<u8> {
             match target {
                 "/api/status" => json_response(500, &json!({ "target": target })),
                 "/api/type" => b"HTTP/1.1 200 OK\r\n\r\n{\"target\":\"/api/type\"}".to_vec(),
@@ -678,22 +729,25 @@ mod tests {
             ("body", "GET", "/api/body", json!({})),
             ("text", "GET", "/api/text", json!({})),
         ]);
-        let (java, rust) = (server(r"C:\java", echo), server(r"C:\rust", rust));
+        let (reference, candidate) = (
+            server(r"C:\reference", echo),
+            server(r"C:\candidate", candidate),
+        );
         assert_eq!(
             compared(
                 dir.path(),
                 &["status", "type", "same", "body", "text"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Reads
             ),
             (
                 5,
                 vec![
-                    "GET /api/status: status: java 200, rust 500".to_owned(),
-                    "GET /api/type: Content-Type: java application/json, rust none".to_owned(),
-                    "GET /api/body: body at /target: java \"/api/body\", rust \"other\"".to_owned(),
-                    "GET /api/text: body at the root: java {\"target\":\"/api/text\"}, rust \"oops\""
+                    "GET /api/status: status: reference 200, candidate 500".to_owned(),
+                    "GET /api/type: Content-Type: reference application/json, candidate none".to_owned(),
+                    "GET /api/body: body at /target: reference \"/api/body\", candidate \"other\"".to_owned(),
+                    "GET /api/text: body at the root: reference {\"target\":\"/api/text\"}, candidate \"oops\""
                         .to_owned(),
                 ]
             )
@@ -702,13 +756,13 @@ mod tests {
 
     #[test]
     fn a_request_that_a_server_does_not_answer_is_reported() {
-        fn java(target: &str) -> Vec<u8> {
+        fn reference(target: &str) -> Vec<u8> {
             match target {
                 "/api/b" => b"garbage".to_vec(),
                 _ => echo(target),
             }
         }
-        fn rust(target: &str) -> Vec<u8> {
+        fn candidate(target: &str) -> Vec<u8> {
             match target {
                 "/api/a" | "/api/b" => b"garbage".to_vec(),
                 _ => echo(target),
@@ -719,25 +773,28 @@ mod tests {
             ("b", "GET", "/api/b", json!({})),
             ("c", "GET", "/api/c", json!({})),
         ]);
-        let (java, rust) = (server(r"C:\java", java), server(r"C:\rust", rust));
+        let (reference, candidate) = (
+            server(r"C:\reference", reference),
+            server(r"C:\candidate", candidate),
+        );
         assert_eq!(
             compared(
                 dir.path(),
                 &["a", "b", "c"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Reads
             ),
             (
                 3,
                 vec![
                     format!(
-                        "GET /api/a: rust: {}: malformed HTTP response",
-                        rust.authority
+                        "GET /api/a: candidate: {}: malformed HTTP response",
+                        candidate.authority
                     ),
                     format!(
-                        "GET /api/b: java: {}: malformed HTTP response",
-                        java.authority
+                        "GET /api/b: reference: {}: malformed HTTP response",
+                        reference.authority
                     )
                 ]
             )
@@ -762,8 +819,8 @@ mod tests {
         );
         assert_eq!(count, 0);
         assert_eq!(gaps.len(), 2, "{gaps:?}");
-        assert_eq!(gaps[0], "java: GET /api/settings: no savesDir");
-        let refused = format!("rust: GET /api/settings: {}: ", stopped.authority);
+        assert_eq!(gaps[0], "reference: GET /api/settings: no savesDir");
+        let refused = format!("candidate: GET /api/settings: {}: ", stopped.authority);
         assert!(gaps[1].starts_with(&refused), "{gaps:?}");
         assert_eq!(without_folder.requests().len(), 1);
     }
@@ -772,12 +829,12 @@ mod tests {
     fn a_golden_file_without_request_is_reported_and_the_others_compared() {
         let dir = goldens(&[("a", "GET", "/api/a", json!({}))]);
         std::fs::write(dir.path().join("broken.json"), "{}").unwrap();
-        let (java, rust) = (server(r"C:\java", echo), server(r"C:\rust", echo));
+        let (reference, candidate) = (server(r"C:\reference", echo), server(r"C:\candidate", echo));
         let (count, gaps) = compared(
             dir.path(),
             &["missing", "broken", "a"],
-            &of(&java),
-            &of(&rust),
+            &of(&reference),
+            &of(&candidate),
             Mode::Reads,
         );
         assert_eq!(count, 1);
@@ -795,18 +852,21 @@ mod tests {
     #[test]
     fn the_reads_of_the_golden_files_of_the_api_are_all_compared() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/api/en");
-        let (java, rust) = (server(r"C:\java", echo), server(r"C:\rust", echo));
+        let (reference, candidate) = (server(r"C:\reference", echo), server(r"C:\candidate", echo));
         let (count, gaps) = compared(
             &dir,
             &d2r_replay::API_REQUESTS,
-            &of(&java),
-            &of(&rust),
+            &of(&reference),
+            &of(&candidate),
             Mode::Reads,
         );
         assert_eq!((count, gaps), (72, Vec::<String>::new()));
-        let first = format!("GET /api/status HTTP/1.0\r\nHost: {}\r\n", rust.authority);
-        assert!(rust.requests()[2].starts_with(&first));
-        assert_eq!(rust.requests().len(), 74);
+        let first = format!(
+            "GET /api/status HTTP/1.0\r\nHost: {}\r\n",
+            candidate.authority
+        );
+        assert!(candidate.requests()[2].starts_with(&first));
+        assert_eq!(candidate.requests().len(), 74);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -836,18 +896,18 @@ mod tests {
             ("delete", "DELETE", "/api/folders/Nope", None),
             ("b", "GET", "/api/b", None),
         ]);
-        let (java, rust) = (server(r"C:\java", echo), server(r"D:\rust", echo));
+        let (reference, candidate) = (server(r"C:\reference", echo), server(r"D:\candidate", echo));
         assert_eq!(
             compared(
                 dir.path(),
                 &["a", "put", "delete", "b"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Writes
             ),
             (9, Vec::<String>::new())
         );
-        for (fake, saves_dir) in [(java, r"C:\\java"), (rust, r"D:\\rust")] {
+        for (fake, saves_dir) in [(reference, r"C:\\reference"), (candidate, r"D:\\candidate")] {
             assert_eq!(
                 sent(&fake),
                 [
@@ -871,8 +931,8 @@ mod tests {
     #[test]
     fn the_gaps_of_the_writes_and_of_the_reads_after_them_are_reported() {
         let written = Arc::new(AtomicBool::new(false));
-        let rust = FakeServer::start(move |target| match target {
-            "/api/settings" => json_response(200, &json!({ "savesDir": r"C:\rust" })),
+        let candidate = FakeServer::start(move |target| match target {
+            "/api/settings" => json_response(200, &json!({ "savesDir": r"C:\candidate" })),
             "/api/rescan" => {
                 written.store(true, Ordering::SeqCst);
                 json_response(500, &json!({}))
@@ -882,7 +942,7 @@ mod tests {
             }
             _ => echo(target),
         });
-        let java = server(r"C:\java", |target| match target {
+        let reference = server(r"C:\reference", |target| match target {
             "/api/rescan" => json_response(200, &json!({})),
             _ => echo(target),
         });
@@ -894,15 +954,15 @@ mod tests {
             compared(
                 dir.path(),
                 &["a", "rescan"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Writes
             ),
             (
                 6,
                 vec![
-                    "POST /api/rescan: status: java 200, rust 500".to_owned(),
-                    "after the writes: GET /api/a: body at /target: java \"/api/a\", rust \"?\""
+                    "POST /api/rescan: status: reference 200, candidate 500".to_owned(),
+                    "after the writes: GET /api/a: body at /target: reference \"/api/a\", candidate \"?\""
                         .to_owned(),
                 ]
             )
@@ -911,63 +971,71 @@ mod tests {
 
     #[test]
     fn the_writes_are_refused_on_the_saves_of_the_game() {
-        let java = server(r"C:\Users\me\Saved Games\Diablo II Resurrected", echo);
-        let rust = server("c:/users/me/saved games/diablo ii resurrected/sub", echo);
+        let reference = server(r"C:\Users\me\Saved Games\Diablo II Resurrected", echo);
+        let candidate = server("c:/users/me/saved games/diablo ii resurrected/sub", echo);
         let dir = golden_writes(&[("rescan", "POST", "/api/rescan", None)]);
         assert_eq!(
             compared(
                 dir.path(),
                 &["rescan"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Writes
             ),
             (
                 0,
                 vec![
                     format!(
-                        "java: {GAME_SAVES}: {}",
+                        "reference: {GAME_SAVES}: {}",
                         r"C:\Users\me\Saved Games\Diablo II Resurrected"
                     ),
                     format!(
-                        "rust: {GAME_SAVES}: c:/users/me/saved games/diablo ii resurrected/sub"
+                        "candidate: {GAME_SAVES}: c:/users/me/saved games/diablo ii resurrected/sub"
                     ),
                 ]
             )
         );
-        assert_eq!(java.requests().len(), 2);
-        assert_eq!(rust.requests().len(), 2);
+        assert_eq!(reference.requests().len(), 2);
+        assert_eq!(candidate.requests().len(), 2);
     }
 
     #[test]
     fn the_writes_are_refused_when_both_servers_share_their_saves_folder() {
-        let java = server(r"C:\Copies\Saves\", echo);
-        let rust = server("c:/copies/saves", echo);
+        let reference = server(r"C:\Copies\Saves\", echo);
+        let candidate = server("c:/copies/saves", echo);
         let dir = golden_writes(&[("rescan", "POST", "/api/rescan", None)]);
         assert_eq!(
             compared(
                 dir.path(),
                 &["rescan"],
-                &of(&java),
-                &of(&rust),
+                &of(&reference),
+                &of(&candidate),
                 Mode::Writes
             ),
             (
                 0,
-                vec![format!(r"java and rust: {SAME_SAVES}: C:\Copies\Saves\")]
+                vec![format!(
+                    r"reference and candidate: {SAME_SAVES}: C:\Copies\Saves\"
+                )]
             )
         );
-        assert_eq!(java.requests().len(), 2);
-        assert_eq!(rust.requests().len(), 2);
+        assert_eq!(reference.requests().len(), 2);
+        assert_eq!(candidate.requests().len(), 2);
     }
 
     #[test]
     fn the_reads_alone_are_allowed_on_the_saves_of_the_game() {
         let saves = r"C:\Users\me\Saved Games\Diablo II Resurrected";
-        let (java, rust) = (server(saves, echo), server(saves, echo));
+        let (reference, candidate) = (server(saves, echo), server(saves, echo));
         let dir = golden_writes(&[("a", "GET", "/api/a", None)]);
         assert_eq!(
-            compared(dir.path(), &["a"], &of(&java), &of(&rust), Mode::Reads),
+            compared(
+                dir.path(),
+                &["a"],
+                &of(&reference),
+                &of(&candidate),
+                Mode::Reads
+            ),
             (1, Vec::<String>::new())
         );
     }
@@ -975,16 +1043,16 @@ mod tests {
     #[test]
     fn the_golden_files_of_the_api_are_all_compared_with_the_writes() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/api/en");
-        let (java, rust) = (server(r"C:\java", echo), server(r"C:\rust", echo));
+        let (reference, candidate) = (server(r"C:\reference", echo), server(r"C:\candidate", echo));
         let (count, gaps) = compared(
             &dir,
             &d2r_replay::API_REQUESTS,
-            &of(&java),
-            &of(&rust),
+            &of(&reference),
+            &of(&candidate),
             Mode::Writes,
         );
         assert_eq!((count, gaps), (171, Vec::<String>::new()));
-        let requests = rust.requests();
+        let requests = candidate.requests();
         assert!(requests[74].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
         assert!(requests[97].starts_with("POST /api/rescan HTTP/1.0\r\n"));
         assert!(requests[98].starts_with("GET /api/characters HTTP/1.0\r\n"));
@@ -1018,23 +1086,29 @@ mod tests {
 
     #[test]
     fn the_command_says_when_the_responses_are_alike() {
-        let (java, rust) = (server(r"C:\java", echo), server(r"C:\rust", echo));
+        let (reference, candidate) = (server(r"C:\reference", echo), server(r"C:\candidate", echo));
         assert_eq!(
-            xtask(&["compare", "--java", &url(&java), "--rust", &url(&rust)]),
+            xtask(&[
+                "compare",
+                "--reference",
+                &url(&reference),
+                "--candidate",
+                &url(&candidate)
+            ]),
             (0, "SAME RESPONSES (96 requests)\n".to_owned())
         );
     }
 
     #[test]
     fn the_command_sends_the_writes_then_the_reads_again_when_asked() {
-        let (java, rust) = (server(r"C:\java", echo), server(r"C:\rust", echo));
+        let (reference, candidate) = (server(r"C:\reference", echo), server(r"C:\candidate", echo));
         assert_eq!(
             xtask(&[
                 "compare",
-                "--java",
-                &url(&java),
-                "--rust",
-                &url(&rust),
+                "--reference",
+                &url(&reference),
+                "--candidate",
+                &url(&candidate),
                 "--writes"
             ]),
             (
@@ -1064,18 +1138,27 @@ mod tests {
 
     #[test]
     fn the_command_prints_each_gap_then_their_count() {
-        fn rust(target: &str) -> Vec<u8> {
+        fn candidate(target: &str) -> Vec<u8> {
             match target {
                 "/api/status" => json_response(500, &json!({ "target": target })),
                 _ => echo(target),
             }
         }
-        let (java, rust) = (server(r"C:\java", echo), server(r"C:\rust", rust));
+        let (reference, candidate) = (
+            server(r"C:\reference", echo),
+            server(r"C:\candidate", candidate),
+        );
         assert_eq!(
-            xtask(&["compare", "--java", &url(&java), "--rust", &url(&rust)]),
+            xtask(&[
+                "compare",
+                "--reference",
+                &url(&reference),
+                "--candidate",
+                &url(&candidate)
+            ]),
             (
                 1,
-                "GET /api/status: status: java 200, rust 500\n1 gap(s)\n".to_owned()
+                "GET /api/status: status: reference 200, candidate 500\n1 gap(s)\n".to_owned()
             )
         );
     }
@@ -1084,15 +1167,15 @@ mod tests {
     fn the_command_refuses_the_port_of_the_installed_application() {
         let (code, text) = xtask(&[
             "compare",
-            "--java",
+            "--reference",
             "http://127.0.0.1:8080",
-            "--rust",
+            "--candidate",
             "http://127.0.0.1:18192",
         ]);
         assert_eq!(code, 2);
         assert!(
             text.starts_with(
-                "error: invalid value 'http://127.0.0.1:8080' for '--java <URL>': port 8080 is \
+                "error: invalid value 'http://127.0.0.1:8080' for '--reference <URL>': port 8080 is \
                  the installed application's"
             ),
             "{text}"
@@ -1101,15 +1184,55 @@ mod tests {
 
     #[test]
     fn the_command_needs_both_servers() {
-        let (code, text) = xtask(&["compare", "--java", "http://127.0.0.1:18191"]);
+        let (code, text) = xtask(&["compare", "--reference", "http://127.0.0.1:18191"]);
         assert_eq!(code, 2);
         assert!(
             text.ends_with(
-                "\n\nUsage: cargo xtask compare --java <URL> --rust <URL>\n\n\
+                "\n\nUsage: cargo xtask compare --reference <URL> --candidate <URL>\n\n\
                  For more information, try '--help'.\n"
             ),
             "{text}"
         );
+    }
+
+    #[test]
+    fn the_command_no_longer_accepts_the_options_of_the_java_and_rust_servers() {
+        for (refused, args) in [
+            (
+                "--java",
+                [
+                    "--java",
+                    "http://127.0.0.1:18191",
+                    "--rust",
+                    "http://127.0.0.1:18192",
+                ],
+            ),
+            (
+                "--rust",
+                [
+                    "--reference",
+                    "http://127.0.0.1:18191",
+                    "--rust",
+                    "http://127.0.0.1:18192",
+                ],
+            ),
+            (
+                "--java",
+                [
+                    "--java",
+                    "http://127.0.0.1:18191",
+                    "--candidate",
+                    "http://127.0.0.1:18192",
+                ],
+            ),
+        ] {
+            let (code, text) = xtask(&[&["compare"][..], &args[..]].concat());
+            assert_eq!(code, 2);
+            assert!(
+                text.starts_with(&format!("error: unexpected argument '{refused}' found")),
+                "{text}"
+            );
+        }
     }
 
     /// Answers its target, whatever the languages.
@@ -1119,8 +1242,8 @@ mod tests {
 
     #[test]
     fn the_command_compares_every_datum_in_the_four_combinations_of_languages_when_asked() {
-        let java = multilingual(r"C:\java", ("en", "en"), targets_echo);
-        let rust = multilingual(r"C:\rust", ("en", "en"), targets_echo);
+        let reference = multilingual(r"C:\reference", ("en", "en"), targets_echo);
+        let candidate = multilingual(r"C:\candidate", ("en", "en"), targets_echo);
         let mut expected = String::new();
         for languages in ["en/en", "fr/fr", "en/fr", "fr/en"] {
             for (family, compared) in [
@@ -1138,10 +1261,10 @@ mod tests {
         assert_eq!(
             xtask(&[
                 "compare",
-                "--java",
-                &url(&java),
-                "--rust",
-                &url(&rust),
+                "--reference",
+                &url(&reference),
+                "--candidate",
+                &url(&candidate),
                 "--exhaustive"
             ]),
             (0, expected)
@@ -1150,17 +1273,17 @@ mod tests {
 
     #[test]
     fn the_command_sends_the_writes_before_the_exhaustive_pass_and_shows_200_gaps_at_most() {
-        fn rust(_: &str, target: &str) -> Vec<u8> {
-            json_response(200, &json!({ "target": format!("rust {target}") }))
+        fn candidate(_: &str, target: &str) -> Vec<u8> {
+            json_response(200, &json!({ "target": format!("candidate {target}") }))
         }
-        let java = multilingual(r"C:\java", ("en", "en"), targets_echo);
-        let rust = multilingual(r"C:\rust", ("en", "en"), rust);
+        let reference = multilingual(r"C:\reference", ("en", "en"), targets_echo);
+        let candidate = multilingual(r"C:\candidate", ("en", "en"), candidate);
         let (code, text) = xtask(&[
             "compare",
-            "--java",
-            &url(&java),
-            "--rust",
-            &url(&rust),
+            "--reference",
+            &url(&reference),
+            "--candidate",
+            &url(&candidate),
             "--writes",
             "--exhaustive",
             "--max-searches",
@@ -1189,9 +1312,9 @@ mod tests {
     fn the_cap_of_the_searches_needs_the_exhaustive_pass() {
         let (code, text) = xtask(&[
             "compare",
-            "--java",
+            "--reference",
             "http://127.0.0.1:18191",
-            "--rust",
+            "--candidate",
             "http://127.0.0.1:18192",
             "--max-searches",
             "7",
@@ -1211,8 +1334,8 @@ mod tests {
         assert_eq!(code, 0);
         for option in [
             "      --exhaustive        Also compare every character, stash, page of items, \
-             unique and set, and a search per item name, found in the responses of the Java, \
-             in the four combinations of languages (en/en, fr/fr, en/fr, fr/en). It changes \
+             unique and set, and a search per item name, found in the responses of the \
+             reference, in the four combinations of languages (en/en, fr/fr, en/fr, fr/en). It changes \
              the languages of the servers, given back at the end: start both on disposable \
              COPIES of the saves only\n",
             "      --max-searches <N>  Searches per item name in each combination of \

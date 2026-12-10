@@ -46,23 +46,23 @@ enum Command {
     },
     /// Start-up time, scan duration and peak memory of a server command
     Measure(measure::Arguments),
-    /// Responses of the Java and Rust servers compared on the same API requests
+    /// Responses of a reference and a candidate server compared on the same API requests
     Compare {
-        /// Base URL of the Java server, http://host:port
+        /// Base URL of the reference server, http://host:port
         #[arg(long, value_name = "URL", value_parser = Server::parse)]
-        java: Server,
-        /// Base URL of the Rust server, http://host:port
+        reference: Server,
+        /// Base URL of the candidate server, http://host:port
         #[arg(long, value_name = "URL", value_parser = Server::parse)]
-        rust: Server,
+        candidate: Server,
         /// Also send the writes of the golden files, then the reads again. They change the
         /// saves, the settings and the backups of the servers: start both on disposable COPIES
         /// of the saves only
         #[arg(long)]
         writes: bool,
         /// Also compare every character, stash, page of items, unique and set, and a search per
-        /// item name, found in the responses of the Java, in the four combinations of languages
-        /// (en/en, fr/fr, en/fr, fr/en). It changes the languages of the servers, given back at
-        /// the end: start both on disposable COPIES of the saves only
+        /// item name, found in the responses of the reference, in the four combinations of
+        /// languages (en/en, fr/fr, en/fr, fr/en). It changes the languages of the servers, given
+        /// back at the end: start both on disposable COPIES of the saves only
         #[arg(long)]
         exhaustive: bool,
         /// Searches per item name in each combination of languages, at most, spread over the
@@ -118,8 +118,8 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
         }
         Command::Measure(arguments) => return measure::run(&arguments, output),
         Command::Compare {
-            java,
-            rust,
+            reference,
+            candidate,
             writes,
             exhaustive,
             max_searches,
@@ -130,8 +130,8 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
             let found = compare::compare(
                 &golden_dir,
                 &d2r_replay::API_REQUESTS,
-                &java,
-                &rust,
+                &reference,
+                &candidate,
                 mode,
                 exhaustive.as_ref(),
             );
@@ -218,7 +218,7 @@ Commands:
   mutants        Mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
   mutants-check  Survivors of the shard reports compared to quality/mutants-survivors.txt
   measure        Start-up time, scan duration and peak memory of a server command
-  compare        Responses of the Java and Rust servers compared on the same API requests
+  compare        Responses of a reference and a candidate server compared on the same API requests
 
 Options:
   -h, --help  Print help

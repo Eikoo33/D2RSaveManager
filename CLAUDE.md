@@ -24,7 +24,7 @@ cd backend && cargo.exe test --workspace        # Rust tests
 cd backend && cargo.exe xtask verify            # Rust: fmt, clippy, tests, coverage, mutations, cargo deny: the authoritative check
 cd backend && cargo.exe xtask verify --without-mutants  # the same without the mutations
 cd backend && cargo.exe xtask measure --port <p> -- <server command>  # start-up, scans, memory of a server on a copy (never 8080)
-cd backend && cargo.exe xtask compare --java <url> --rust <url> [--writes] [--exhaustive [--max-searches N]]  # responses of two servers compared (--writes: disposable copies only)
+cd backend && cargo.exe xtask compare --reference <url> --candidate <url> [--writes] [--exhaustive [--max-searches N]]  # responses of two servers compared (--writes: disposable copies only)
 cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
 ```
