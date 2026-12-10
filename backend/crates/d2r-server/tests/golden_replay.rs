@@ -1,6 +1,8 @@
-//! Replay of the API golden files (`golden/api/<language>/`, copied into
-//! `backend/testdata/golden/api/`) against the assembled application, in the state the Java
-//! `ApiGoldenFilesTest` recorded them in (see `golden/README.md`).
+//! Replay of the API golden files (`backend/testdata/golden/api/<language>/`) against the
+//! assembled application, on a copy of the reference saves, in the state they were recorded in.
+//!
+//! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the exchange produced instead
+//! of being compared (`Replay::update`); an exchange outside the API contract still fails.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -23,6 +25,9 @@ const SAVED_AT_MILLIS: u64 = 1_767_225_600_000;
 /// Archive folder of the copy, which holds a second copy of [`ARCHIVED`].
 const ARCHIVE: &str = "Archive";
 const ARCHIVED: &str = "Lydia.d2s";
+
+/// Rewrites the golden files instead of comparing them when it is `1`.
+const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
 
 /// The game is never running.
 struct StoppedGame;
@@ -121,6 +126,7 @@ async fn replay_language(language: &str) {
             saves_dir: &saves_dir,
             build: BUILD,
             contract: &contract,
+            update: std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1"),
         },
     )
     .await;
@@ -128,7 +134,7 @@ async fn replay_language(language: &str) {
     let report: Vec<String> = failures.iter().map(ToString::to_string).collect();
     assert!(
         failures.is_empty(),
-        "{} exchanges differ from golden/api/{language}:\n{}",
+        "{} exchanges differ from testdata/golden/api/{language}:\n{}",
         failures.len(),
         report.join("\n")
     );

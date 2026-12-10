@@ -1,5 +1,5 @@
 //! The API contract (`openapi.yaml`, copied byte for byte from `doc/technical/` into
-//! `backend/testdata/`) is validated by the API golden files of the Java server
+//! `backend/testdata/`) is validated by the API golden files
 //! (`backend/testdata/golden/api/en|fr/`): each exchange (request, HTTP status, Content-Type,
 //! body) complies with the operation of its method and path, and each operation of the
 //! contract is exercised by at least one golden file.
@@ -20,7 +20,7 @@ fn contract() -> Contract {
     Contract::parse(&yaml).unwrap()
 }
 
-/// The golden exchanges, with their path relative to `golden/api/`.
+/// The golden exchanges, with their path relative to `testdata/golden/api/`.
 fn golden_exchanges() -> Vec<(String, Value)> {
     let mut exchanges = Vec::new();
     for language in ["en", "fr"] {

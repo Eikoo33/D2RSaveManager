@@ -1,7 +1,7 @@
 //! OpenAPI 3.1 contract of the API (`doc/technical/openapi.yaml`, copied into
 //! `backend/testdata/`) and check of an exchange in the shape of the golden files
-//! (`golden/api/<language>/*.json`: request, HTTP status, Content-Type, body) against the
-//! operation of its method and path.
+//! (`backend/testdata/golden/api/<language>/*.json`: request, HTTP status, Content-Type, body)
+//! against the operation of its method and path.
 //!
 //! The schemas are validated by hand (module `schema`): the contract uses a small subset of JSON
 //! Schema 2020-12, and no code is generated from it. A path absent from the contract must answer
@@ -36,7 +36,7 @@ const SAVES_DIR: &str = "<SAVES_DIR>";
 /// text too).
 const SAVES_DIR_VALUE: &str = "C:/Users/player/Saved Games/Diablo II Resurrected";
 
-/// Markers of the values that depend on the time or the machine (`golden/README.md`).
+/// Markers of the values that depend on the time or the machine (`d2r_replay::normalise`).
 const MARKERS: [&str; 3] = ["<TIMESTAMP>", "<DURATION>", "<REVISION>"];
 
 /// The contract, read from its YAML text.
@@ -810,7 +810,7 @@ components:
     }
 
     /// The golden files replace the values that depend on the machine or the time by markers
-    /// (`golden/README.md`): the schema applies to a plausible value of the real type instead.
+    /// (`d2r_replay::normalise`): the schema applies to a plausible value of the real type instead.
     #[test]
     fn markers_become_typed_values_of_their_field() {
         let typed = |field: &str, schema: Value| {

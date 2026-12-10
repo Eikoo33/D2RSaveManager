@@ -217,7 +217,7 @@ Never run the development application on your real saves: use a copy of them (se
 The backend has been rewritten in **Rust**, on the `migration-langage` branch. The Vue front end is kept and the API did not change. Main points:
 - **a native binary**, without a runtime, Windows only;
 - **hexagonal architecture**: `d2r-save` (save reading) and `d2r-core` (item description, search) hold the domain, `d2r-app` the use cases and their ports, `d2r-infra` and `d2r-http` the adapters, `d2r-server` the assembly;
-- **proved equivalent**: on the reference saves, the reading, the item descriptions and every API response match the frozen reference outputs (`golden/`) character for character, in English and French; on copies of the real saves, the responses of the former and the new backend were compared route by route;
+- **proved equivalent**: on the reference saves, the reading, the item descriptions and every API response match the reference outputs (golden files, `backend/testdata/golden/`) character for character, in English and French; on copies of the real saves, the responses of the former and the new backend were compared route by route;
 - **no more database**: the application works on an in-memory snapshot; only the scan and backup histories are kept, in `history/scans.json` and `history/backups.json`;
 - **faster and lighter**: start-up in about 0.2 s, scans about 3 times faster, about 30 MiB of memory.
 

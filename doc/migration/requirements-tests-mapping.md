@@ -11,7 +11,7 @@ Each `EF-` / `RG-` / `ENF-` requirement of the specification must be verified by
 Columns:
 - **Tests Rust**: `crate::module::test` for a unit test (`d2r-app::archive::a_conflict_moves_nothing_at_all` is in `backend/crates/d2r-app/src/archive.rs`), `crate::file` for an integration test of `backend/crates/<crate>/tests/<file>.rs` (`d2r-save::golden_parse`), `xtask::module` for the gate tool (`backend/xtask/src/`).
 - **Tests front**: `file › describe › it`. The files are in `frontend/src/`.
-- **Golden**: files of [golden/](../../golden/README.md) that pin the requirement (`api/*/…`: the same file in `en` and in `fr`); the Rust tests read their copies in `backend/testdata/golden/`.
+- **Golden**: files of [backend/testdata/golden/](../../backend/testdata/golden/README.md) that pin the requirement (`api/*/…`: the same file in `en` and in `fr`).
 - **Status**: **covered** (a test verifies everything it says), **partial** (part of it is verified by no test, see [Requirements without tests](#requirements-without-tests)), **not covered**, or **removed** (removed from the specification, identifier kept).
 - The tests cited are the 1 to 5 most telling of each column, not a complete list. "—" in the Rust column: the requirement is carried by the front alone.
 

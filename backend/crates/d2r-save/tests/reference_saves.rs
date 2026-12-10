@@ -1,5 +1,5 @@
 //! Reading of the reference saves (copies of real saves, read only), checked against a few
-//! values of `golden/parse/<name>.json`.
+//! values of `backend/testdata/golden/parse/<name>.json`.
 
 use std::path::Path;
 

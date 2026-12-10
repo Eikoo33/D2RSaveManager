@@ -52,7 +52,7 @@ The domain knows neither HTTP, nor the files, nor the system.
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json` and histories in JSON, git process, D2R process detection, system clock, rolling log file | `d2r-app` | `jiff`, `serde`, `serde_json`, `sysinfo` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message }` errors and framework answers in the format of the former backend; OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, wiring of the adapters to the use cases (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
-| `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
+| `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
 ### Architecture rules
@@ -76,7 +76,7 @@ backend/
   deny.toml, about.toml, about.hbs   allowed licences (cargo deny), licence notice of the installer (cargo about)
   quality/                  ledgers of the gates (coverage-ledger.txt, mutants-survivors.txt), see testing.md
   .cargo/mutants.toml       mutation scope of cargo-mutants
-  testdata/                 reference saves, golden files and copy of the OpenAPI contract read by the tests
+  testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
     d2r-save/     save format, without I/O (bytes in, model out): bit_reader, huffman, codec_tables (stat widths,
                   item families per version 97 / 99 / 105), txt_table, item, character (read_d2s, v97 to v105),
@@ -144,7 +144,6 @@ frontend/src/
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 
-golden/             frozen reference outputs (see golden/README.md); the Rust tests read their copies in backend/testdata/
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 ```
 

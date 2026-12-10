@@ -57,4 +57,4 @@ What changed from one version to the next.
 
 - [README.md](README.md): presentation and user guide for humans, last three versions.
 - [CLAUDE.md](CLAUDE.md): working instructions for Claude Code (mandatory rules, conventions, pitfalls).
-- [golden/README.md](golden/README.md): the frozen reference outputs (golden files) and their copies read by the Rust tests.
+- [backend/testdata/golden/README.md](backend/testdata/golden/README.md): the reference outputs (golden files) read by the Rust tests, their format, normalisations and update mode (`D2R_GOLDEN_UPDATE=1`).

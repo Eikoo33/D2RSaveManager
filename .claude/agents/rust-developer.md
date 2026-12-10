@@ -50,5 +50,5 @@ Arrête-toi après chaque étape et rends compte à l'orchestrateur : étape, fi
 ## Interdits
 
 - Ne touche jamais aux vraies sauvegardes (`C:\Users\*\Saved Games\Diablo II Resurrected`) ni à leur dépôt git.
-- Ne modifie ni `frontend/`, ni `golden/` ; ne commite pas, ne pousse pas, ne tue aucun processus que tu n'as pas lancé.
+- Ne modifie pas `frontend/` ; ne régénère les fichiers golden (`D2R_GOLDEN_UPDATE=1`) que si l'orchestrateur le demande ; ne commite pas, ne pousse pas, ne tue aucun processus que tu n'as pas lancé.
 - Si une décision n'est couverte ni par `doc/` ni par la demande (comportement métier, format, dépendance), arrête-toi et pose la question à l'orchestrateur au lieu de choisir.

@@ -871,7 +871,7 @@ mod tests {
                 item.inv_height,
             )
         };
-        // values of the Java golden files (golden/describe/)
+        // values of the golden files (testdata/golden/describe/)
         assert_eq!(summary("r30"), (Category::Rune, None, 63, 1, 1));
         assert_eq!(
             summary("hax"),

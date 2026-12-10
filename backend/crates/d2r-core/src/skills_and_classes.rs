@@ -247,7 +247,7 @@ mod tests {
         assert_eq!(tables.class_def(2), None);
     }
 
-    /// Values of `GameDataTest` and of the `golden/describe/` files (« Level 1 Teleport »,
+    /// Values of `GameDataTest` and of the `testdata/golden/describe/` files (« Level 1 Teleport »,
     /// « +1 to Bind Demon (Warlock Only) »).
     #[test]
     fn skills_of_the_game() {

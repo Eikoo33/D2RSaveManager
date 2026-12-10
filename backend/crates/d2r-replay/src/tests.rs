@@ -101,6 +101,17 @@ impl Goldens {
 /// The failures of the replay of `requests` from `goldens` against `router`, on the contract
 /// `yaml`.
 async fn run_on(yaml: &str, router: Router, goldens: &Goldens, requests: &[&str]) -> Vec<Failure> {
+    run_with(yaml, router, goldens, requests, false).await
+}
+
+/// [`run_on`], the golden files rewritten if `update`.
+async fn run_with(
+    yaml: &str,
+    router: Router,
+    goldens: &Goldens,
+    requests: &[&str],
+    update: bool,
+) -> Vec<Failure> {
     let contract = Contract::parse(yaml).unwrap();
     let setup = Replay {
         golden_dir: goldens.path(),
@@ -108,12 +119,66 @@ async fn run_on(yaml: &str, router: Router, goldens: &Goldens, requests: &[&str]
         saves_dir: SAVES_DIR,
         build: BUILD,
         contract: &contract,
+        update,
     };
     replay(router, &setup).await
 }
 
 async fn run(router: Router, goldens: &Goldens, requests: &[&str]) -> Vec<Failure> {
     run_on(YAML, router, goldens, requests).await
+}
+
+/// [`run`], the golden files rewritten with the exchanges produced.
+async fn run_updating(router: Router, goldens: &Goldens, requests: &[&str]) -> Vec<Failure> {
+    run_with(YAML, router, goldens, requests, true).await
+}
+
+#[tokio::test]
+async fn in_update_mode_a_different_golden_file_is_rewritten_as_produced() {
+    let goldens = Goldens::new(&[(
+        "value",
+        &golden(get("/api/value"), 200, json!({ "a": 1, "b": 2 })),
+    )]);
+    let router = serving(
+        200,
+        Some("application/json"),
+        r#"{"b":3,"scannedAt":42,"path":"C:\\Users\\player\\saves\\x"}"#,
+    );
+    assert_eq!(run_updating(router, &goldens, &["value"]).await, []);
+    let written = std::fs::read_to_string(goldens.path().join("value.json")).unwrap();
+    let expected = golden(
+        get("/api/value"),
+        200,
+        json!({ "b": 3, "scannedAt": "<TIMESTAMP>", "path": "<SAVES_DIR>\\x" }),
+    );
+    assert_eq!(written, expected);
+}
+
+#[tokio::test]
+async fn in_update_mode_a_golden_file_holding_only_its_request_gets_its_response() {
+    let request = serde_json::to_string_pretty(&json!({ "request": get("/api/value") })).unwrap();
+    let goldens = Goldens::new(&[("value", &request)]);
+    let router = serving(200, Some("application/json"), r#"{"a":1}"#);
+    assert_eq!(run_updating(router, &goldens, &["value"]).await, []);
+    let written = std::fs::read_to_string(goldens.path().join("value.json")).unwrap();
+    assert_eq!(written, golden(get("/api/value"), 200, json!({ "a": 1 })));
+}
+
+#[tokio::test]
+async fn in_update_mode_a_response_outside_the_contract_is_still_reported() {
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({})))]);
+    let router = serving(
+        200,
+        Some("application/json"),
+        r#"{"scannedAt":"yesterday"}"#,
+    );
+    assert_eq!(
+        run_updating(router, &goldens, &["value"]).await,
+        [Failure::Contract {
+            name: "value".to_owned(),
+            errors: vec!["/scannedAt: string instead of integer".to_owned()],
+        }]
+    );
 }
 
 #[tokio::test]

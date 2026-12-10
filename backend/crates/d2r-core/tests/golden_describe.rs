@@ -1,9 +1,11 @@
 //! Description of every item of the reference saves compared with
-//! `golden/describe/<language>/<name>.json` (output of the Java backend, copied byte for byte
-//! into `backend/testdata/golden/describe/`), to the character. The calls are those of the Java
-//! `GoldenFilesTest`, the same as `SaveLibrary`: the level of the character (at least 1), 99
-//! for a shared stash. The JSON keys are the names of the Java fields (`DescribedItem`); the
-//! conversion lives here only, the model has no serialization.
+//! `backend/testdata/golden/describe/<language>/<name>.json`, to the character. The calls are
+//! the same as `SaveLibrary`'s: the level of the character (at least 1), 99 for a shared stash.
+//! The JSON keys are the names of the Java fields (`DescribedItem`); the conversion lives here
+//! only, the model has no serialization.
+//!
+//! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the text produced instead of
+//! being compared.
 
 use std::path::{Path, PathBuf};
 
@@ -109,13 +111,21 @@ fn golden_text(value: &Value) -> String {
     serde_json::to_string_pretty(value).unwrap() + "\n"
 }
 
+/// Rewrites the golden files instead of comparing them when it is `1`.
+const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
+
 /// Compares the text produced for `name` with its golden file in `folder`; on a difference,
-/// names the first differing line and its number.
+/// names the first differing line and its number. In update mode, writes it to the golden file
+/// instead.
 fn assert_matches_golden(folder: &str, name: &str, produced: &str) {
     let path = testdata()
         .join("golden/describe")
         .join(folder)
         .join(format!("{name}.json"));
+    if std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1") {
+        std::fs::write(&path, produced).unwrap();
+        return;
+    }
     let expected = std::fs::read_to_string(&path).unwrap();
     let lines = produced.lines().zip(expected.lines());
     for (number, (got, want)) in (1..).zip(lines) {

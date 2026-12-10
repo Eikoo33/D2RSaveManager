@@ -1,10 +1,11 @@
-//! Test bench of the API golden files (`golden/api/<language>/`, copied into
-//! `backend/testdata/golden/api/`): each exchange is replayed against an axum router, without
-//! network, in the order of the Java test `ApiGoldenFilesTest`, and its response compared with
-//! the file after the normalisations of `golden/README.md`; it is also checked against the
-//! OpenAPI contract. The reading of the golden requests, their bodies and the normalisation are
-//! public too: `cargo xtask compare` (step 7 of the migration plan) uses them on two running
-//! servers.
+//! Test bench of the API golden files (`backend/testdata/golden/api/<language>/`): each exchange
+//! is replayed against an axum router, without network, in the order of the Java test
+//! `ApiGoldenFilesTest`, and its response compared with the file after the normalisations of
+//! [`normalise`]; it is also checked against the OpenAPI contract. In update mode
+//! ([`Replay::update`]), the file is rewritten with the exchange produced instead.
+//!
+//! The reading of the golden requests, their bodies and the normalisation are public too:
+//! `cargo xtask compare` (step 7 of the migration plan) uses them on two running servers.
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -48,7 +49,7 @@ const RECORDED_BUILD: &str = "1-dev";
 
 /// What the replay needs besides the router.
 pub struct Replay<'a> {
-    /// Folder of the golden files of a language (`golden/api/en`).
+    /// Folder of the golden files of a language (`backend/testdata/golden/api/en`).
     pub golden_dir: &'a Path,
     /// Names of the exchanges (file names without `.json`), in the order they are sent.
     pub requests: &'a [&'a str],
@@ -58,6 +59,9 @@ pub struct Replay<'a> {
     pub build: &'a str,
     /// The API contract.
     pub contract: &'a Contract,
+    /// Rewrites each golden file that differs with the exchange produced, instead of reporting
+    /// the difference.
+    pub update: bool,
 }
 
 /// An exchange that differs from its golden file.
@@ -144,7 +148,7 @@ pub async fn replay(router: Router, replay: &Replay<'_>) -> Vec<Failure> {
 /// Replays the exchange of the golden file `name` and returns how it differs from it.
 async fn exchange(router: Router, name: String, replay: &Replay<'_>) -> Vec<Failure> {
     let path = replay.golden_dir.join(format!("{name}.json"));
-    let expected = std::fs::read_to_string(path).expect("a readable golden file");
+    let expected = std::fs::read_to_string(&path).expect("a readable golden file");
     let (request, sent) = match read_request(&expected) {
         Ok(read) => read,
         Err(reason) => return vec![Failure::Unreadable { name, reason }],
@@ -166,9 +170,14 @@ async fn exchange(router: Router, name: String, replay: &Replay<'_>) -> Vec<Fail
         normalise(body, replay.saves_dir, Some(replay.build)),
     );
     let actual = serde_json::to_string_pretty(&actual).expect("a JSON value") + "\n";
-    let mut failures: Vec<Failure> = first_difference(&name, &expected, &actual)
-        .into_iter()
-        .collect();
+    let mut failures: Vec<Failure> = if replay.update {
+        std::fs::write(&path, &actual).expect("a writable golden file");
+        Vec::new()
+    } else {
+        first_difference(&name, &expected, &actual)
+            .into_iter()
+            .collect()
+    };
     if !errors.is_empty() {
         failures.push(Failure::Contract { name, errors });
     }

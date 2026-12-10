@@ -11,7 +11,7 @@ D2R Save Manager is a local save manager for Diablo II: Resurrected, for Windows
 - **Clone**: `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` from WSL), where Rust is built with `cargo.exe`.
 - **Languages**:
   - **code is written in English**: identifiers, file and test names, comments and rustdoc (user decision, 2026-12-08). The Rust in `backend/` is entirely in English, and any new code project follows this rule. Outside `frontend/`, every comment that is **added or modified** (`.github/` workflows, scripts, installers, configuration files) is written in English, even in a file still in French. The front end (`frontend/`) stays in French for consistency, for now;
-  - **the documentation is in English** (user decision, 2026-12-09): `README.md`, `CLAUDE.md`, `llm.md`, `doc/` (folder and file names included, `openapi.yaml` included) and `golden/README.md`. French text quoted as data stays as is (fr UI strings, French messages produced by the application, the default git message, game texts);
+  - **the documentation is in English** (user decision, 2026-12-09): `README.md`, `CLAUDE.md`, `llm.md`, `doc/` (folder and file names included, `openapi.yaml` included) and `backend/testdata/golden/README.md`. French text quoted as data stays as is (fr UI strings, French messages produced by the application, the default git message, game texts);
   - remain in **French**: the user interface (i18n en / fr), commit messages and data folders (`donnees/`). Messages printed by `xtask` are in English (`GATES OK`). **Answer the user in French.**
 
 ## Commands
@@ -51,7 +51,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migratio
 - **Update the documentation at the end of every task, without waiting to be asked**, as soon as the change makes it incomplete or wrong. Reread the relevant passages and fix them in the same task:
   - `README.md`: user guide (visible features, installation, getting started, usage, settings and variables, limitations), status of the migration, links to `doc/`; the last three versions of the history, updated at each release. File structure, architecture, storage and API belong in `doc/`, not in the README;
   - `doc/`: the file of the topic touched, according to the [llm.md](llm.md) index (a new document goes into the subfolder of its nature, and relative links start from that subfolder):
-    - `api.md` and `openapi.yaml` for a route, a parameter or an error code (the contract is validated against the golden files: a new route or field requires up-to-date golden files and contract, see `golden/README.md`);
+    - `api.md` and `openapi.yaml` for a route, a parameter or an error code (the contract is validated against the golden files: a new route or field requires up-to-date golden files and contract, see `backend/testdata/golden/README.md`);
     - `data-model.md` and `openapi.yaml` for a DTO or a field;
     - `storage.md` for a file of the data folder (settings, histories, logs) or its format;
     - `business-rules.md` for a business rule;
@@ -90,7 +90,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - `backend/crates/d2r-app`: use cases and ports (traits), one folder per domain (`scan/`, `backup/`, `history/`, `settings/`, `time/`): scan (`SaveLibrary`, immutable snapshot, in-memory parse cache), reads (`models.rs` holds the API DTOs, search index, grouping of copies), archive, backup, git sync, settings; `fake_*` hand-written fakes for the tests.
 - `backend/crates/d2r-infra`: outbound adapters (file system, JSON settings and histories, git process, D2R process detection through `sysinfo`, clock, rolling log file).
 - `backend/crates/d2r-http`: `/api/*` routes (axum). Application errors are returned as `{ code, message }`; the framework-level answers (404, 405, 400, 415) reproduce the format of the former backend (see `doc/technical/api.md`).
-- `backend/crates/d2r-server`: configuration, assembly, timers, single instance, tray icon, the two executables. `d2r-replay`: replay of the API golden files. `xtask`: gates and measurement tools.
+- `backend/crates/d2r-server`: configuration, assembly, timers, single instance, tray icon, the two executables. `d2r-replay`: replay (or, in update mode, rewriting) of the API golden files. `xtask`: gates and measurement tools.
 - `frontend/src/`:
   - `api.ts`: types and REST client;
   - `store.ts`: status, revision, `openOwner` navigation, `isMule`;
@@ -120,7 +120,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Tests**:
   - Rust: hand-written fakes of the ports (no mocking library), files in a temporary folder, never a file outside `backend/` (cargo-mutants tests in a copy of `backend/` alone): reference saves in `backend/testdata/saves/`, golden files in `backend/testdata/golden/`, contract in `backend/testdata/openapi.yaml`;
   - reference saves (copies of real saves, versioned with the user's approval): do not modify them, alter an in-memory copy;
-  - golden files: frozen, they cannot be regenerated until the `--update` mode of step 9 of the migration plan; the copies in `golden/` and `backend/testdata/golden/`, and `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml`, stay identical (check with `cmp`; see `golden/README.md`). An unexpected difference is a bug;
+  - golden files (`backend/testdata/golden/`, owned by the Rust): an unexpected difference is a bug. After an intended change of the output, regenerate them with `D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast` (run it twice if a read-only test failed before its writer), review `git diff testdata/golden` line by line and commit it with the change, together with `openapi.yaml`; `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical (check with `cmp`; see `backend/testdata/golden/README.md`);
   - front end: Vitest (`happy-dom`), files `src/**/<module>.test.ts`, API mocked with `vi.spyOn(api, …)`. Test files are also checked by `vue-tsc`. Under Vitest, an absolute URL in a template (`<img src="/favicon.svg">`) becomes an import, inlined as `data:`: compare it to `import x from '/favicon.svg'`, not to the string.
 - **Error text**: global class `.error-text` (`var(--error)`, in `style.css`), no local red; `--red` is for borders and the game's red.
 - **Buttons**: a text button is framed (`button` style of `style.css`, `small` if compact); `ghost` is reserved for icon-only buttons (✎, 🗑, ✕, ⟳, ⚙, weapons I/II).

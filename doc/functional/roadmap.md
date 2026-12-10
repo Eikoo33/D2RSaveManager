@@ -52,7 +52,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 
 ## Documentation
 
-- [x] **Documentation in English**, replacing French (user's decision, 2026-12-09): `README.md`, `CLAUDE.md`, `llm.md`, `doc/` (folders and files renamed, `openapi.yaml` included) and `golden/README.md`.
+- [x] **Documentation in English**, replacing French (user's decision, 2026-12-09): `README.md`, `CLAUDE.md`, `llm.md`, `doc/` (folders and files renamed, `openapi.yaml` included) and `golden/README.md` (now `backend/testdata/golden/README.md`).
 
 ## Project
 

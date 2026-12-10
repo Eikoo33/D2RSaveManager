@@ -7,8 +7,9 @@ publish.workspace = true
 license.workspace = true
 
 # Test bench of the API golden files (step 6.5 of the migration plan): replays the exchanges
-# of `golden/api/<language>/` against an axum router, without network. A dev-dependency of the
-# crates whose tests replay them (d2r-server): the delivered server never compiles it.
+# of `backend/testdata/golden/api/<language>/` against an axum router, without network, or
+# rewrites them in update mode. A dev-dependency of the crates whose tests replay them
+# (d2r-server): the delivered server never compiles it.
 
 [lints]
 workspace = true

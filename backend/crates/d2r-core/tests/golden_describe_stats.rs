@@ -1,8 +1,10 @@
-//! Description of the stats compared with `golden/describe/stats/<language>.json` (output of
-//! the Java `StatsGolden`, copied byte for byte into `backend/testdata/golden/describe/stats/`),
+//! Description of the stats compared with `backend/testdata/golden/describe/stats/<language>.json`,
 //! to the character. The cases are read back from the golden file (identifier, layer, value,
 //! character level, combinations) and each one is described again by `describe_stats`; the
 //! lines produced must equal the lines of the golden file.
+//!
+//! With `D2R_GOLDEN_UPDATE=1`, the lines of each case of the golden file are rewritten with the
+//! lines produced instead of being compared; the cases themselves stay as they are.
 
 use std::path::{Path, PathBuf};
 
@@ -16,16 +18,23 @@ const STAT_COUNT: usize = 520;
 /// Combinations of stats described together in the golden file.
 const COMBINATION_COUNT: usize = 24;
 
-/// Golden file of the stats in `language`.
-fn golden(language: Language) -> Value {
+/// Rewrites the golden files instead of comparing them when it is `1`.
+const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
+
+/// Path of the golden file of the stats in `language`.
+fn golden_path(language: Language) -> PathBuf {
     let name = match language {
         Language::En => "en",
         Language::Fr => "fr",
     };
-    let path: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
+    Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../testdata/golden/describe/stats")
-        .join(format!("{name}.json"));
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+        .join(format!("{name}.json"))
+}
+
+/// Golden file of the stats in `language`.
+fn golden(language: Language) -> Value {
+    serde_json::from_str(&std::fs::read_to_string(golden_path(language)).unwrap()).unwrap()
 }
 
 fn int(value: &Value, key: &str) -> i32 {
@@ -74,19 +83,14 @@ fn cases(golden: &Value) -> Vec<Case> {
             );
             all.push(Case {
                 context: format!("id {id}, layer {layer}, value {value}, level {level}"),
-                stats: vec![stat(id, layer, value)],
+                stats: case_stats(Some(id), case),
                 character_level: level,
                 expected: lines(case),
             });
         }
     }
     for (index, combination) in combinations.iter().enumerate() {
-        let stats: Vec<ItemStat> = combination["stats"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|s| stat(int(s, "id"), int(s, "layer"), int(s, "value")))
-            .collect();
+        let stats = case_stats(None, combination);
         let level = int(combination, "characterLevel");
         all.push(Case {
             context: format!("combination {index} {stats:?}, level {level}"),
@@ -98,9 +102,50 @@ fn cases(golden: &Value) -> Vec<Case> {
     all
 }
 
+/// Stats of a case or a combination of the golden file.
+fn case_stats(id: Option<i32>, case: &Value) -> Vec<ItemStat> {
+    match id {
+        Some(id) => vec![stat(id, int(case, "layer"), int(case, "value"))],
+        None => case["stats"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| stat(int(s, "id"), int(s, "layer"), int(s, "value")))
+            .collect(),
+    }
+}
+
+/// Rewrites the lines of every case of the golden file in `language` with the lines produced,
+/// in the format of the golden files (`to_string_pretty` followed by a line feed).
+fn update(language: Language) {
+    let describer = ItemDescriber::game();
+    let mut golden = golden(language);
+    let describe = |id: Option<i32>, case: &mut Value| {
+        let stats = case_stats(id, case);
+        let lines = describer.describe_stats(&stats, int(case, "characterLevel"), language);
+        case["lines"] = Value::from(lines);
+    };
+    for entry in golden["stats"].as_array_mut().unwrap() {
+        let id = int(entry, "id");
+        for case in entry["cases"].as_array_mut().unwrap() {
+            describe(Some(id), case);
+        }
+    }
+    for combination in golden["combinations"].as_array_mut().unwrap() {
+        describe(None, combination);
+    }
+    let text = serde_json::to_string_pretty(&golden).unwrap() + "\n";
+    std::fs::write(golden_path(language), text).unwrap();
+}
+
 /// Describes every case of the golden file in `language`; on differences, prints them all
-/// and fails on the first one, with its context.
+/// and fails on the first one, with its context. In update mode, rewrites the golden file
+/// instead ([`update`]).
 fn check(language: Language) {
+    if std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1") {
+        update(language);
+        return;
+    }
     let describer = ItemDescriber::game();
     let differences: Vec<String> = cases(&golden(language))
         .iter()

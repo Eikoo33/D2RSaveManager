@@ -4,12 +4,11 @@ info:
   title: D2R Save Manager
   version: 0.17.0
   description: |
-    Contract of the backend's REST API (routes of `web/ApiController`), written by hand and not generated: it describes what the
-    front end expects and what the Rust backend will have to serve (doc/migration/migration-plan.md, step 0). Detail of the
-    routes: api.md; of the objects: data-model.md.
+    Contract of the backend's REST API (routes of the axum router of `d2r-http`), written by hand and not generated: it describes
+    what the front end expects and what the backend serves. Detail of the routes: api.md; of the objects: data-model.md.
 
-    It is validated by the API golden files (`golden/api/en` and `golden/api/fr`) in
-    `backend/src/test/java/d2r/savemanager/golden/OpenApiContractTest.java`: each frozen response must comply with
+    It is validated against the API golden files (`backend/testdata/golden/api/en` and `api/fr`) by
+    `backend/crates/d2r-http/tests/contract_golden.rs` and the golden replay: each recorded response must comply with
     the operation of its method and path (HTTP code, Content-Type, body), and so must each request (a request
     outside the contract must be rejected with a 4xx code), and each operation must be exercised by at least one golden file.
 
@@ -18,8 +17,8 @@ info:
     - a field that can be `null` declares it in its type; the fields of the responses are all present
       (`required`), `null` included;
     - two error formats: `ApiError` `{ code, message }` (application errors, `message` in the language of
-      the interface) and `SpringError` `{ timestamp, status, error, path }` (errors that Spring handles itself:
-      missing required parameter, malformed JSON, unknown route, method not allowed);
+      the interface) and `SpringError` `{ timestamp, status, error, path }` (errors of the HTTP layer, in the format
+      of the former backend: missing required parameter, malformed JSON, unknown route, method not allowed);
     - a route absent from this contract answers like `components/responses/UnknownRoute` (404), a method absent
       from a route like `components/responses/MethodNotAllowed` (405).
 servers:
@@ -507,7 +506,7 @@ components:
 
   responses:
     BadRequest:
-      description: Request rejected, by the application (`ApiError`) or by Spring (missing parameter, malformed JSON)
+      description: Request rejected, by the application (`ApiError`) or by the HTTP layer (missing parameter, malformed JSON)
       content:
         application/json:
           schema:
@@ -515,12 +514,12 @@ components:
               - $ref: '#/components/schemas/BadRequestError'
               - $ref: '#/components/schemas/SpringError'
     BadRequestApi:
-      description: Request rejected by the application (or wrongly typed parameter, Java message untranslated)
+      description: Request rejected by the application (or wrongly typed parameter, untranslated message)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/BadRequestError' }
     BadRequestSpring:
-      description: Required parameter missing (Spring error)
+      description: Required parameter missing (error of the HTTP layer)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/SpringError' }
@@ -541,7 +540,7 @@ components:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { const: IO_ERROR } }
     UnknownRoute:
-      description: Unknown route (Spring's 404), for any path absent from this contract
+      description: Unknown route (404 of the HTTP layer), for any path absent from this contract
       content:
         application/json:
           schema:
@@ -549,7 +548,7 @@ components:
               - $ref: '#/components/schemas/SpringError'
               - properties: { status: { const: 404 }, error: { const: Not Found } }
     MethodNotAllowed:
-      description: Method not allowed (Spring's 405), for any method absent from a route of this contract
+      description: Method not allowed (405 of the HTTP layer), for any method absent from a route of this contract
       content:
         application/json:
           schema:
@@ -557,7 +556,7 @@ components:
               - $ref: '#/components/schemas/SpringError'
               - properties: { status: { const: 405 }, error: { const: Method Not Allowed } }
     UnsupportedMediaType:
-      description: Body sent without Content-Type or with a type other than JSON (Spring's 415, with an `Accept` header listing `application/json, application/*+json`)
+      description: Body sent without Content-Type or with a type other than JSON (415 of the HTTP layer, with an `Accept` header listing `application/json, application/*+json`)
       content:
         application/json:
           schema:
@@ -576,7 +575,7 @@ components:
         code: { $ref: '#/components/schemas/ErrorCode' }
         message:
           type: string
-          description: in the interface language; Java message, untranslated, for a wrongly typed parameter
+          description: in the interface language; untranslated message for a wrongly typed parameter
     ErrorCode:
       type: string
       enum:
@@ -593,7 +592,7 @@ components:
         - $ref: '#/components/schemas/ApiError'
         - properties: { code: { const: BAD_REQUEST } }
     SpringError:
-      description: Error handled by Spring itself (without `message`)
+      description: Error of the HTTP layer, in the format of the former backend (without `message`)
       type: object
       additionalProperties: false
       required: [timestamp, status, error, path]
@@ -702,7 +701,7 @@ components:
         language: { type: [string, 'null'], enum: [en, fr, null] }
         itemLanguage: { type: [string, 'null'], enum: [en, fr, null] }
         scanIntervalMinutes: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 1440 }
-        muleRegex: { type: [string, 'null'], description: "Java regular expression, case-insensitive" }
+        muleRegex: { type: [string, 'null'], description: "regular expression (Rust `regex` syntax: no lookaround nor back-reference), case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
     ScanRun:
       type: object

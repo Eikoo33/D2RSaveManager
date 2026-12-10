@@ -1,8 +1,8 @@
 //! Index of the API golden files: the requests of `ApiGoldenFilesTest.requests()`, in their
 //! order of execution.
 
-/// Names of the golden exchanges of `golden/api/<language>/`, in the order the Java test sent
-/// them.
+/// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
+/// they are sent (the order the Java test recorded them in).
 pub const API_REQUESTS: [&str; 96] = [
     "status",
     "settings",
@@ -123,7 +123,7 @@ mod tests {
                 .collect();
             let indexed: BTreeSet<String> =
                 index.iter().map(|name| format!("{name}.json")).collect();
-            assert_eq!(indexed, files, "golden/api/{language}");
+            assert_eq!(indexed, files, "testdata/golden/api/{language}");
         }
     }
 }

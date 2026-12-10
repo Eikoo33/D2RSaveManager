@@ -1,10 +1,13 @@
-//! Successful answers of the read routes compared with `golden/api/<language>/<name>.json`
-//! (answers of the Java server, copied byte for byte into `backend/testdata/golden/api/`), to the
-//! character, without HTTP: each request of the index of the Java `ApiGoldenFilesTest` is
-//! answered by the use cases, on the saves of the Java test (the reference saves plus a copy of
-//! `Lydia.d2s` in the archive folder `Archive`, all dated 2026-01-01T00:00:00Z), and written in
-//! the envelope of the golden files. None of these answers holds a value that the Java test
-//! replaces by a marker (`<TIMESTAMP>`, `<REVISION>`…): they are compared as served.
+//! Successful answers of the read routes compared with
+//! `backend/testdata/golden/api/<language>/<name>.json`, to the character, without HTTP: each
+//! successful read request of the golden index is answered by the use cases, on the saves of the
+//! golden replay (the reference saves plus a copy of `Lydia.d2s` in the archive folder
+//! `Archive`, all dated 2026-01-01T00:00:00Z), and written in the envelope of the golden files.
+//! None of these answers holds a value that the replay replaces by a marker (`<TIMESTAMP>`,
+//! `<REVISION>`…): they are compared as served.
+//!
+//! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the text produced instead of
+//! being compared, as the replay of `d2r-server` does for every exchange.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -412,6 +415,9 @@ fn first_difference(produced: &str, expected: &str) -> Option<String> {
     (produced != expected).then(|| "same lines, different line endings".to_owned())
 }
 
+/// Rewrites the golden files instead of comparing them when it is `1`.
+const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
+
 fn check(language: Language, folder: &str) {
     let library = SaveLibrary::new(
         MemoryStore::reference_saves(),
@@ -427,12 +433,18 @@ fn check(language: Language, folder: &str) {
     });
     let describer = ItemDescriber::game();
     let golden = testdata().join("golden/api").join(folder);
+    let update = std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1");
     let differences: Vec<String> = requests()
         .iter()
         .filter_map(|request| {
-            let expected =
-                std::fs::read_to_string(golden.join(format!("{}.json", request.file))).unwrap();
-            first_difference(&answer(&snapshot, &describer, request), &expected)
+            let path = golden.join(format!("{}.json", request.file));
+            let produced = answer(&snapshot, &describer, request);
+            if update {
+                std::fs::write(&path, produced).unwrap();
+                return None;
+            }
+            let expected = std::fs::read_to_string(&path).unwrap();
+            first_difference(&produced, &expected)
                 .map(|difference| format!("{folder}/{}: {difference}", request.file))
         })
         .collect();
