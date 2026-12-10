@@ -108,7 +108,7 @@ backend/
                   temp_dir (folder of a test, deleted when dropped; tests only)
     d2r-http/     inbound HTTP adapter (axum Router): router (route table, Spring-compatible 404 / 405 / 400 / 415
                   answers), router/body.rs (strict JSON bodies), router/settings_update.rs, router/archive.rs,
-                  router/backup_writes.rs, params (query parameters), ports (Application facade, ArchiveCommands,
+                  router/backup_writes.rs, params (typed query extractor `Query<T>`: serde reading of a struct, repeated texts joined by commas, refusal answered before the handler), ports (Application facade, ArchiveCommands,
                   BackupCommands, SettingsCommands), views.rs + views/ (typed `Serialize` DTOs, fields in the served order: state (status, settings, backup), history (scan and backup runs), saves (character, character detail and stash with the error as text), archive (`moved`)),
                   api_error (HTTP status of each code, error bodies `{ code, message }` and the framework's `{ timestamp, status, error, path }`), json_time; contract (OpenAPI validator, test-only feature);
                   fakes (FakeApp and fakes of the command traits, tests only)

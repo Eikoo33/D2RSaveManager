@@ -7,7 +7,6 @@ use serde_json::Value;
 
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error, scan_settings, settings_view, status};
-use crate::params::Params;
 use crate::ports::ApiState;
 
 /// Body of `PUT /api/settings` (`SettingsBody` of the Java): each field absent or `null` is
@@ -27,7 +26,7 @@ struct SettingsBody {
 /// value answered in the interface language.
 pub(super) fn update_settings(
     state: &ApiState,
-    _params: &Params,
+    (): (),
     body: &RequestBody,
 ) -> Result<Value, Failure> {
     let body: SettingsBody = json_body(body)?;
@@ -47,9 +46,9 @@ pub(super) fn update_settings(
 }
 
 /// `POST /api/rescan`: a manual scan, then the status.
-pub(super) fn rescan(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+pub(super) fn rescan(state: &ApiState, (): ()) -> Result<Value, Failure> {
     state.app.rescan(&scan_settings(&state.app.settings()));
-    status(state, params)
+    status(state, ())
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 //! The body of a request read like Spring's `@RequestBody`, its JSON read strictly by serde.
 //!
-//! A route that takes a body is declared with [`Handler::Body`](super::Handler::Body): its
-//! handler receives the [`RequestBody`] and reads it with [`json_body`], whose refusal becomes
+//! A route that takes a body is declared with [`with_body`](super::with_body): its handler
+//! receives the [`RequestBody`] and reads it with [`json_body`], whose refusal becomes
 //! Spring's own error through `?` (`Failure` implements `From<BodyError>`):
 //!
 //! ```text
@@ -12,7 +12,7 @@
 //!     new_name: Option<String>,
 //! }
 //!
-//! fn create_folder(state: &ApiState, _params: &Params, body: &RequestBody) -> Result<Value, Failure> {
+//! fn create_folder(state: &ApiState, (): (), body: &RequestBody) -> Result<Value, Failure> {
 //!     let body: FolderBody = json_body(body)?;
 //!     // ...
 //! }

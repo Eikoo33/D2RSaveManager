@@ -8,15 +8,14 @@ use serde_json::Value;
 
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error, backup};
-use crate::params::Params;
 use crate::ports::ApiState;
 
 /// `POST /api/backup/run`: a copy now, then the overview of the copy.
-pub(super) fn run_backup(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+pub(super) fn run_backup(state: &ApiState, (): ()) -> Result<Value, Failure> {
     let settings = state.app.settings();
     let run = state.app.run_backup(BackupTrigger::Manual);
     run.map_err(|error| app_error(&error, &settings))?;
-    backup(state, params)
+    backup(state, ())
 }
 
 /// `PUT /api/backup`: changes the settings of the copy given by the body, schedules the
@@ -24,7 +23,7 @@ pub(super) fn run_backup(state: &ApiState, params: &Params) -> Result<Value, Fai
 /// interface language.
 pub(super) fn update_backup(
     state: &ApiState,
-    params: &Params,
+    (): (),
     body: &RequestBody,
 ) -> Result<Value, Failure> {
     let request: BackupUpdateRequest = json_body(body)?;
@@ -32,7 +31,7 @@ pub(super) fn update_backup(
     let update = state.app.update_backup(&request.into());
     update.map_err(|error| app_error(&error, &settings))?;
     state.app.reschedule_daily_backup();
-    backup(state, params)
+    backup(state, ())
 }
 
 /// Body of `PUT /api/backup` (`BackupBody` of the Java): absent or `null` = unchanged, the

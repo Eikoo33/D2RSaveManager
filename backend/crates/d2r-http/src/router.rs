@@ -7,12 +7,12 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{RawPathParams, State};
+use axum::extract::{FromRequestParts, State};
 use axum::http::header::{ACCEPT, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
-use d2r_app::error_messages::{ErrorCode, ToErrorReport};
+use d2r_app::error_messages::ToErrorReport;
 use d2r_app::history::history_store::RunPage;
 use d2r_app::scan::Languages;
 use d2r_app::scan::item_search::search_items;
@@ -21,11 +21,11 @@ use d2r_app::scan::read_queries;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::Settings;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::api_error::{ApiError, ErrorBody, SpringErrorBody};
-use crate::params::{ParamError, Params};
+use crate::api_error::{ApiError, SpringErrorBody};
+use crate::params::{Query, boolean, number, required_number};
 use crate::ports::ApiState;
 use crate::views::{
     BackupOverview, BackupRunRow, CharacterDetailView, CharacterView, ScanRun, SettingsView,
@@ -46,19 +46,13 @@ pub(crate) struct Route {
     status: StatusCode,
 }
 
-/// How a route answers.
-#[derive(Clone, Copy)]
-enum Handler {
-    /// From the parameters of the request alone (query and path variables), its body ignored.
-    Query(Read),
-    /// From the parameters and the body of the request (see [`body`]).
-    Body(Write),
-}
+/// How a route answers: its handler, serving the requests of a method with a status of
+/// success.
+type Handler = Box<dyn FnOnce(MethodFilter, StatusCode) -> MethodRouter<ApiState>>;
 
-/// Why a request was refused.
+/// Why a request was refused (a refused parameter is answered by its extractor, see
+/// [`Query`]).
 enum Failure {
-    /// A parameter is missing or wrongly typed.
-    Param(ParamError),
     /// The application refused it.
     App(ApiError),
     /// The body is missing, malformed or not JSON.
@@ -71,18 +65,13 @@ impl From<BodyError> for Failure {
     }
 }
 
-impl From<ParamError> for Failure {
-    fn from(error: ParamError) -> Self {
-        Failure::Param(error)
-    }
-}
+/// A read route: its answer to the parameters `P` of the request (`()`, a [`Query`] or a
+/// [`Path`](axum::extract::Path)), as a JSON body.
+type Read<P> = fn(&ApiState, P) -> Result<Value, Failure>;
 
-/// A read route: its answer to the parameters of the request, as a JSON body.
-type Read = fn(&ApiState, &Params) -> Result<Value, Failure>;
-
-/// A route that reads the body of the request: its answer to the parameters and the body, as
-/// a JSON body.
-type Write = fn(&ApiState, &Params, &RequestBody) -> Result<Value, Failure>;
+/// A route that reads the body of the request: its answer to the parameters `P` and the body,
+/// as a JSON body.
+type Write<P> = fn(&ApiState, P, &RequestBody) -> Result<Value, Failure>;
 
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
@@ -100,30 +89,30 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/unique", unique),
         read("/api/set", set),
         read("/api/items", items),
-        route(Method::PUT, "/api/settings", Handler::Body(update_settings)),
-        route(Method::POST, "/api/rescan", Handler::Query(rescan)),
-        route(Method::PUT, "/api/backup", Handler::Body(update_backup)),
-        route(Method::POST, "/api/backup/run", Handler::Query(run_backup)),
+        route(Method::PUT, "/api/settings", with_body(update_settings)),
+        route(Method::POST, "/api/rescan", without_body(rescan)),
+        route(Method::PUT, "/api/backup", with_body(update_backup)),
+        route(Method::POST, "/api/backup/run", without_body(run_backup)),
         route(
             Method::POST,
             "/api/folders",
-            Handler::Body(archive::create_folder),
+            with_body(archive::create_folder),
         )
         .answering(StatusCode::CREATED),
         route(
             Method::POST,
             "/api/characters/move",
-            Handler::Body(archive::move_characters),
+            with_body(archive::move_characters),
         ),
         route(
             Method::PATCH,
             "/api/folders/{name}",
-            Handler::Body(archive::rename_folder),
+            with_body(archive::rename_folder),
         ),
         route(
             Method::DELETE,
             "/api/folders/{name}",
-            Handler::Query(archive::delete_folder),
+            without_body(archive::delete_folder),
         ),
     ]
 }
@@ -133,7 +122,7 @@ pub fn router(state: ApiState) -> Router {
     let mut router = Router::new();
     for route in routes() {
         let method = MethodFilter::try_from(route.method).expect("a method of the API");
-        router = router.route(route.path, serve(method, route.handler, route.status));
+        router = router.route(route.path, (route.handler)(method, route.status));
     }
     router
         .fallback(unknown_route)
@@ -142,8 +131,8 @@ pub fn router(state: ApiState) -> Router {
 }
 
 /// The `GET` route `path`, answered by `handler`.
-fn read(path: &'static str, handler: Read) -> Route {
-    route(Method::GET, path, Handler::Query(handler))
+fn read<P: Extracted>(path: &'static str, handler: Read<P>) -> Route {
+    route(Method::GET, path, without_body(handler))
 }
 
 /// The route `method path`, answered by `handler`.
@@ -163,31 +152,57 @@ impl Route {
     }
 }
 
-/// The requests of `method` answered by `handler`: its answer to the parameters (and the
-/// body) of the request, or the answer to its refusal.
-fn serve(method: MethodFilter, handler: Handler, status: StatusCode) -> MethodRouter<ApiState> {
-    on(
-        method,
-        move |State(state): State<ApiState>,
-              path: RawPathParams,
-              uri: Uri,
-              headers: HeaderMap,
-              bytes: Bytes| async move {
-            let params = Params::parse(uri.query()).with_path(&path);
-            let answer = match handler {
-                Handler::Query(handler) => handler(&state, &params),
-                Handler::Body(handler) => handler(&state, &params, &RequestBody { headers, bytes }),
-            };
-            match answer {
-                Ok(body) => json(status, &body),
-                Err(failure) => refusal(&state, &uri, failure),
-            }
-        },
-    )
+/// The parameters of a request, as a handler receives them: extracted from its path or its
+/// query string, the extractor answering their refusal.
+trait Extracted: FromRequestParts<ApiState> + Send + 'static {}
+
+impl<P: FromRequestParts<ApiState> + Send + 'static> Extracted for P {}
+
+/// A handler that answers from the parameters of the request alone, its body ignored.
+fn without_body<P: Extracted>(handler: Read<P>) -> Handler {
+    Box::new(move |method, status| {
+        on(
+            method,
+            move |State(state): State<ApiState>, uri: Uri, params: P| async move {
+                answer(&state, &uri, status, handler(&state, params))
+            },
+        )
+    })
+}
+
+/// A handler that answers from the parameters and the body of the request (see [`body`]).
+fn with_body<P: Extracted>(handler: Write<P>) -> Handler {
+    Box::new(move |method, status| {
+        on(
+            method,
+            move |State(state): State<ApiState>,
+                  uri: Uri,
+                  params: P,
+                  headers: HeaderMap,
+                  bytes: Bytes| async move {
+                let body = RequestBody { headers, bytes };
+                answer(&state, &uri, status, handler(&state, params, &body))
+            },
+        )
+    })
+}
+
+/// The answer of a handler to a request to `uri`: its body with `status`, or the answer to its
+/// refusal.
+fn answer(
+    state: &ApiState,
+    uri: &Uri,
+    status: StatusCode,
+    answer: Result<Value, Failure>,
+) -> Response {
+    match answer {
+        Ok(body) => json(status, &body),
+        Err(failure) => refusal(state, uri, failure),
+    }
 }
 
 /// `GET /api/status`.
-fn status(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+fn status(state: &ApiState, (): ()) -> Result<Value, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let archived = snapshot.characters.iter().filter(|c| c.archived).count();
@@ -211,7 +226,7 @@ fn status(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
 }
 
 /// `GET /api/settings`.
-fn settings(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+fn settings(state: &ApiState, (): ()) -> Result<Value, Failure> {
     Ok(settings_view(state.app.settings()))
 }
 
@@ -227,10 +242,26 @@ fn settings_view(settings: Settings) -> Value {
     })
 }
 
+/// Parameters of the pages of a history: `?page=&size=`, page `0` of `20` by default.
+#[derive(Deserialize)]
+struct Paging {
+    #[serde(default, deserialize_with = "number")]
+    page: Option<i32>,
+    #[serde(default, deserialize_with = "number")]
+    size: Option<i32>,
+}
+
+impl Paging {
+    /// The page and its size.
+    fn page_and_size(&self) -> (i32, i32) {
+        (self.page.unwrap_or(0), self.size.unwrap_or(20))
+    }
+}
+
 /// `GET /api/scans?page=&size=`: a page of the history of the scans, their read errors in the
 /// interface language.
-fn scans(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let (page, size) = (params.int_or("page", 0)?, params.int_or("size", 20)?);
+fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<Value, Failure> {
+    let (page, size) = paging.page_and_size();
     let language = state.app.settings().language;
     let runs = state.app.scan_page(page, size);
     Ok(to_json(RunPage {
@@ -246,7 +277,7 @@ fn scans(state: &ApiState, params: &Params) -> Result<Value, Failure> {
 }
 
 /// `GET /api/backup`.
-fn backup(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+fn backup(state: &ApiState, (): ()) -> Result<Value, Failure> {
     let settings = state.app.settings();
     let saves_dir = std::path::absolute(&settings.saves_dir).unwrap_or(settings.saves_dir);
     let backup = settings.backup;
@@ -269,8 +300,8 @@ fn backup(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
 }
 
 /// `GET /api/backup/runs?page=&size=`: a page of the history of the copies.
-fn backup_runs(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let (page, size) = (params.int_or("page", 0)?, params.int_or("size", 20)?);
+fn backup_runs(state: &ApiState, Query(paging): Query<Paging>) -> Result<Value, Failure> {
+    let (page, size) = paging.page_and_size();
     let runs = state.app.backup_page(page, size);
     Ok(to_json(RunPage {
         items: runs.items.iter().map(BackupRunRow::of).collect(),
@@ -281,13 +312,22 @@ fn backup_runs(state: &ApiState, params: &Params) -> Result<Value, Failure> {
 }
 
 /// `GET /api/folders`.
-fn folders(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+fn folders(state: &ApiState, (): ()) -> Result<Value, Failure> {
     Ok(to_json(&current_snapshot(state).folders))
 }
 
+/// Parameters of `GET /api/characters`.
+#[derive(Deserialize)]
+struct CharactersParams {
+    /// Folder of the characters, empty for the root.
+    folder: Option<String>,
+}
+
 /// `GET /api/characters?folder=`: all of them, or those of `folder` (empty: the root).
-fn characters(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let folder = params.text("folder");
+fn characters(
+    state: &ApiState,
+    Query(CharactersParams { folder }): Query<CharactersParams>,
+) -> Result<Value, Failure> {
     let snapshot = current_snapshot(state);
     let language = snapshot.languages.ui;
     let characters = read_queries::characters(&snapshot, folder.as_deref());
@@ -297,10 +337,21 @@ fn characters(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     Ok(to_json(characters.collect::<Vec<_>>()))
 }
 
+/// Parameters of `GET /api/character`.
+#[derive(Deserialize)]
+struct CharacterParams {
+    /// Folder of the character, none or empty for the root.
+    folder: Option<String>,
+    /// Name of the character.
+    name: String,
+}
+
 /// `GET /api/character?folder=&name=`.
-fn character(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let folder = params.text_or("folder", "");
-    let name = params.required_text("name")?;
+fn character(
+    state: &ApiState,
+    Query(CharacterParams { folder, name }): Query<CharacterParams>,
+) -> Result<Value, Failure> {
+    let folder = folder.unwrap_or_default();
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let detail = read_queries::character(&snapshot, &folder, &name)
@@ -312,7 +363,7 @@ fn character(state: &ApiState, params: &Params) -> Result<Value, Failure> {
 }
 
 /// `GET /api/stashes`.
-fn stashes(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
+fn stashes(state: &ApiState, (): ()) -> Result<Value, Failure> {
     let snapshot = current_snapshot(state);
     let language = snapshot.languages.ui;
     let stashes = snapshot
@@ -322,27 +373,52 @@ fn stashes(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
     Ok(to_json(stashes.collect::<Vec<_>>()))
 }
 
+/// Parameters of `GET /api/stash`.
+#[derive(Deserialize)]
+struct StashParams {
+    /// Identifier of the stash.
+    id: String,
+}
+
 /// `GET /api/stash?id=`: the items of a stash, none if it is unknown.
-fn stash(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let id = params.required_text("id")?;
+fn stash(
+    state: &ApiState,
+    Query(StashParams { id }): Query<StashParams>,
+) -> Result<Value, Failure> {
     Ok(to_json(read_queries::owner_items(
         &current_snapshot(state),
         &id,
     )))
 }
 
+/// Parameters of `GET /api/unique`.
+#[derive(Deserialize)]
+struct UniqueParams {
+    /// Number of the unique.
+    #[serde(deserialize_with = "required_number")]
+    id: i32,
+}
+
 /// `GET /api/unique?id=`.
-fn unique(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let id = params.required_int("id")?;
+fn unique(
+    state: &ApiState,
+    Query(UniqueParams { id }): Query<UniqueParams>,
+) -> Result<Value, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let unique = read_queries::unique_info(&snapshot, id).map_err(|e| app_error(&e, &settings))?;
     Ok(to_json(unique))
 }
 
+/// Parameters of `GET /api/set`.
+#[derive(Deserialize)]
+struct SetParams {
+    /// Key of the set.
+    key: String,
+}
+
 /// `GET /api/set?key=`.
-fn set(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let key = params.required_text("key")?;
+fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<Value, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     let set = read_queries::set_info(&snapshot, &state.describer, &key)
@@ -350,30 +426,51 @@ fn set(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     Ok(to_json(set))
 }
 
-/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=`,
-/// the parameters read in their Java order (the first wrongly typed one is refused).
-fn items(state: &ApiState, params: &Params) -> Result<Value, Failure> {
+/// Parameters of `GET /api/items`, in their Java order (the first wrongly typed one is
+/// refused).
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ItemParams {
+    q: Option<String>,
+    category: Option<String>,
+    code: Option<String>,
+    quality: Option<String>,
+    scope: Option<String>,
+    owner: Option<String>,
+    #[serde(default, deserialize_with = "boolean")]
+    ethereal: Option<bool>,
+    #[serde(default, deserialize_with = "number")]
+    min_sockets: Option<i32>,
+    sort: Option<String>,
+    #[serde(default, deserialize_with = "number")]
+    page: Option<i32>,
+    #[serde(default, deserialize_with = "number")]
+    size: Option<i32>,
+}
+
+/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=`.
+fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<Value, Failure> {
     let query = ItemQuery {
-        q: params.text("q"),
-        category: params.text("category"),
-        code: params.text("code"),
-        quality: params.text("quality"),
-        scope: match params.text("scope").as_deref() {
+        q: params.q,
+        category: params.category,
+        code: params.code,
+        quality: params.quality,
+        scope: match params.scope.as_deref() {
             Some("active") => Scope::Active,
             Some("archived") => Scope::Archived,
             _ => Scope::All,
         },
-        owner: params.text("owner"),
-        ethereal: params.optional_bool("ethereal")?,
-        min_sockets: params.optional_int("minSockets")?,
-        sort: match params.text("sort").as_deref() {
+        owner: params.owner,
+        ethereal: params.ethereal,
+        min_sockets: params.min_sockets,
+        sort: match params.sort.as_deref() {
             Some("owner") => Sort::Owner,
             Some("quality") => Sort::Quality,
             Some("level") => Sort::Level,
             _ => Sort::Name,
         },
-        page: params.int_or("page", 0)?,
-        size: params.int_or("size", 100)?,
+        page: params.page.unwrap_or(0),
+        size: params.size.unwrap_or(100),
     };
     Ok(to_json(search_items(
         &current_snapshot(state).items,
@@ -425,14 +522,6 @@ async fn method_not_allowed(State(state): State<ApiState>, uri: Uri) -> Response
 /// The answer to a refused request.
 fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
     match failure {
-        Failure::Param(ParamError::Missing) => spring_error(state, StatusCode::BAD_REQUEST, uri),
-        Failure::Param(ParamError::Invalid(message)) => {
-            let body = ErrorBody {
-                code: ErrorCode::BadRequest,
-                message,
-            };
-            json(StatusCode::BAD_REQUEST, &body)
-        }
         Failure::App(error) => json(error.status, &error.body),
         Failure::Body(BodyError::Unreadable) => spring_error(state, StatusCode::BAD_REQUEST, uri),
         Failure::Body(BodyError::UnsupportedMediaType) => {
@@ -446,13 +535,13 @@ fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
 
 /// An error that Spring handled itself (`DefaultErrorAttributes`): `timestamp` (now, in UTC),
 /// `status`, `error` (its reason phrase), `path` (without the query string).
-fn spring_error(state: &ApiState, status: StatusCode, uri: &Uri) -> Response {
+pub(crate) fn spring_error(state: &ApiState, status: StatusCode, uri: &Uri) -> Response {
     let body = SpringErrorBody::of(status, state.app.now_millis(), uri.path());
     json(status, &body)
 }
 
 /// A JSON answer.
-fn json(status: StatusCode, body: &impl Serialize) -> Response {
+pub(crate) fn json(status: StatusCode, body: &impl Serialize) -> Response {
     let body = serde_json::to_vec(body).expect("a JSON value");
     (status, [(CONTENT_TYPE, "application/json")], body).into_response()
 }

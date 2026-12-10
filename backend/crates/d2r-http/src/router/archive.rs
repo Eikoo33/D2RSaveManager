@@ -8,16 +8,19 @@ use d2r_app::error_messages::NoCharacterSelected;
 use serde::Deserialize;
 use serde_json::Value;
 
+use axum::extract::Path as PathParam;
+
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error, snapshot, to_json};
-use crate::params::Params;
 use crate::ports::{ApiState, Application};
 use crate::views::Moved;
 
 /// `DELETE /api/folders/{name}`: the folders once the folder `name` is deleted.
-pub(super) fn delete_folder(state: &ApiState, params: &Params) -> Result<Value, Failure> {
-    let name = params.path("name");
-    folders_after(state, |app, saves_dir| app.delete_folder(saves_dir, name))
+pub(super) fn delete_folder(
+    state: &ApiState,
+    PathParam(name): PathParam<String>,
+) -> Result<Value, Failure> {
+    folders_after(state, |app, saves_dir| app.delete_folder(saves_dir, &name))
 }
 
 /// Body of `POST /api/characters/move` (`MoveBody` of the Java).
@@ -46,7 +49,7 @@ pub(super) struct MovedCharacter {
 /// `POST /api/characters/move`: `{ moved }`, the characters moved as the body asks.
 pub(super) fn move_characters(
     state: &ApiState,
-    _params: &Params,
+    (): (),
     body: &RequestBody,
 ) -> Result<Value, Failure> {
     let request: MoveRequest = json_body(body)?;
@@ -84,7 +87,7 @@ pub(super) struct CreateFolder {
 /// `201 Created`).
 pub(super) fn create_folder(
     state: &ApiState,
-    _params: &Params,
+    (): (),
     body: &RequestBody,
 ) -> Result<Value, Failure> {
     let request: CreateFolder = json_body(body)?;
@@ -107,14 +110,13 @@ pub(super) struct RenameFolder {
 /// asks.
 pub(super) fn rename_folder(
     state: &ApiState,
-    params: &Params,
+    PathParam(name): PathParam<String>,
     body: &RequestBody,
 ) -> Result<Value, Failure> {
     let request: RenameFolder = json_body(body)?;
-    let name = params.path("name");
     folders_after(state, |app, saves_dir| {
         let force = request.force.unwrap_or_default();
-        app.rename_folder(saves_dir, name, request.new_name.as_deref(), force)
+        app.rename_folder(saves_dir, &name, request.new_name.as_deref(), force)
     })
 }
 
