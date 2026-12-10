@@ -2,7 +2,7 @@
 # workspace, runs the full CI again (mutations included), builds the Windows setup of the Rust backend, then
 # publishes a GitHub release with this setup.
 #   git tag 0.18 && git push git@github.com:Eikoo33/D2RSaveManager.git <branch> 0.18
-# Tag X.Y matches version X.Y.0 of [workspace.package] in rust/Cargo.toml, and the setup name carries that version.
+# Tag X.Y matches version X.Y.0 of [workspace.package] in backend/Cargo.toml, and the setup name carries that version.
 name: Release
 
 on:
@@ -43,13 +43,13 @@ jobs:
           git checkout -q FETCH_HEAD
           git log -1 --format='%H %s'
       - id: v
-        name: Compare the tag with the version of rust/Cargo.toml
+        name: Compare the tag with the version of backend/Cargo.toml
         run: |
           # same extraction as installer/windows/build.sh, which names the setup after this version
-          VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' rust/Cargo.toml)"
-          echo "Tag $TAG, rust/Cargo.toml $VERSION"
+          VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' backend/Cargo.toml)"
+          echo "Tag $TAG, backend/Cargo.toml $VERSION"
           if [ -z "$VERSION" ] || { [ "$VERSION" != "$TAG" ] && [ "$VERSION" != "$TAG.0" ]; }; then
-            echo "::error::Tag $TAG does not match version '$VERSION' of [workspace.package] in rust/Cargo.toml"
+            echo "::error::Tag $TAG does not match version '$VERSION' of [workspace.package] in backend/Cargo.toml"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -81,13 +81,13 @@ jobs:
           git checkout -q FETCH_HEAD
           git log -1 --format='%H %s'
       - name: Rust toolchain (stable from rust-toolchain.toml)
-        working-directory: rust
+        working-directory: backend
         run: |
           stable=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
           rustup toolchain install "$stable" --profile minimal
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: backend
           key: release
       # licence notice of the embedded crates (cargo about generate, run by build.sh): same version as locally,
       # a prebuilt binary checked by the action

@@ -16,7 +16,7 @@ if not exist "%RUN%" mkdir "%RUN%"
 where cargo >nul 2>nul || (echo cargo not found ^(install rustup^) & exit /b 1)
 
 echo Building the backend (cargo build --release)...
-pushd "%ROOT%rust" || exit /b 1
+pushd "%ROOT%backend" || exit /b 1
 cargo build --release --locked -p d2r-server || (popd & exit /b 1)
 popd
 
@@ -37,7 +37,7 @@ if defined BUILD_FRONT (
 )
 
 rem Run copies, so that a rebuild while the server runs does not disturb it
-copy /y "%ROOT%rust\target\release\d2r-server.exe" "%RUN%\d2r-server.exe" >nul || exit /b 1
+copy /y "%ROOT%backend\target\release\d2r-server.exe" "%RUN%\d2r-server.exe" >nul || exit /b 1
 if exist "%RUN%\web" rmdir /s /q "%RUN%\web"
 xcopy /e /i /q "%DIST%" "%RUN%\web" >nul || exit /b 1
 

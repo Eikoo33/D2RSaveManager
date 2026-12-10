@@ -52,7 +52,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 
 - [x] **Project licence**: **Apache-2.0** (user's decision, 2026-12-08). Done:
   - a `LICENSE` file at the root;
-  - the licence field in `frontend/package.json` and the `Cargo.toml` of the `rust/` workspace;
+  - the licence field in `frontend/package.json` and the `Cargo.toml` of the `backend/` workspace;
   - a mention in the README and in the installers;
   - a check of compatibility with the licences already shipped: game data under MIT (`LICENSE-D2ItemToolkit.txt`, `LICENSE-d2s-rs.txt`, kept with the data), dependencies under permissive licences (`cargo deny`: MIT and Apache-2.0, then Unicode-3.0, Zlib and BSD-3-Clause, allowed on 2026-12-09), MinGit (GPLv2) shipped separately in `{app}\git` with its licence.
 

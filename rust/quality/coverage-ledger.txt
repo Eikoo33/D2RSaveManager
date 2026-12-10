@@ -1,8 +1,0 @@
-# Rust coverage ledger (gate 4 of `cargo xtask verify`).
-# Exact set of the files some of whose lines or branches are not covered
-# (`cargo llvm-cov --branch`, toolchain of rust-toolchain-coverage.toml).
-# Format: `key | justification`, the key being the file path relative to rust/
-# ('/' separators), the justification what follows the last ` | `.
-# No DEBT line (the gate refuses a justification starting with DEBT or DETTE). An added line
-# requires a justification and the user's approval; a stale line must be removed (the gate
-# requires it).

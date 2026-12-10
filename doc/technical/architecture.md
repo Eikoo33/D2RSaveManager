@@ -6,7 +6,7 @@ How the code is organised, what each crate and module is responsible for, and th
 
 ## Hexagonal architecture
 
-The Rust backend (`rust/`, Cargo workspace) separates three zones; dependencies always point inwards:
+The Rust backend (`backend/`, Cargo workspace) separates three zones; dependencies always point inwards:
 - **the domain** (`d2r-save`, `d2r-core`): computations, no input / output;
 - **the application** (`d2r-app`): the use cases, and the **ports** (traits) through which they reach the outside world;
 - **the adapters**: inbound (`d2r-http`, the timers and the notification-area icon of `d2r-server`) and outbound (`d2r-infra`), assembled in `d2r-server` by constructor injection.
@@ -16,7 +16,7 @@ The tests of the domain and of the use cases use hand-written fakes of the ports
 ## Tree
 
 ```
-rust/
+backend/
   Cargo.toml                workspace: version, edition 2024, licence, unsafe_code = forbid, profile `mutants`
   rust-toolchain.toml       stable toolchain; rust-toolchain-coverage.toml: pinned nightly for the coverage only
   deny.toml, about.toml, about.hbs   allowed licences (cargo deny), licence notice of the installer (cargo about)
@@ -79,7 +79,7 @@ frontend/src/
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 
-golden/             frozen reference outputs (see golden/README.md); the Rust tests read their copies in rust/testdata/
+golden/             frozen reference outputs (see golden/README.md); the Rust tests read their copies in backend/testdata/
 installer/windows/  Windows installer (in progress, see windows-installer.md)
 ```
 

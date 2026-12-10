@@ -3,10 +3,10 @@
 [← Index](../../llm.md)
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
-- `DescribedItem`: `rust/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `rust/crates/d2r-app/src/models.rs`;
-- the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `rust/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `rust/crates/d2r-app/src/git_sync.rs`;
-- the error body: `rust/crates/d2r-http/src/api_error.rs`.
+- `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`;
+- the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/git_sync.rs`;
+- the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
 The matching TypeScript types are in `frontend/src/api.ts`. The contract of each schema is [openapi.yaml](openapi.yaml).
 

@@ -1,6 +1,6 @@
 # D2R Save Manager
 
-> Local save manager for **Diablo II: Resurrected**, on Windows. It comprises a Rust backend (`rust/`) and a Vue 3 / TypeScript front end (`frontend/`). The backend reads the `.d2s` saves and the `.d2i` shared stashes, describes items as the game does (en or fr), indexes them for search, archives characters in folders invisible to the game and backs up the saves. `backend/` (Java): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
+> Local save manager for **Diablo II: Resurrected**, on Windows. It comprises a Rust backend (`backend/`) and a Vue 3 / TypeScript front end (`frontend/`). The backend reads the `.d2s` saves and the `.d2i` shared stashes, describes items as the game does (en or fr), indexes them for search, archives characters in folders invisible to the game and backs up the saves. The Java backend (then in `backend/`): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
 
 This file is the index of the technical documentation, to be read first by an LLM. Each link leads to a document in the [doc/](doc/) folder, devoted to a single subject and filed in a subfolder by nature: functional, technical, development, installation, migration, versions.
 
@@ -19,10 +19,10 @@ What the application does and what it will do.
 How the application is built.
 
 - [Overview](doc/technical/overview.md): technologies, ports, storage, formats read, general flow.
-- [Architecture](doc/technical/architecture.md): hexagonal architecture, crates and modules of `rust/`, front-end tree, scan cycle (cache, snapshot, revision, triggers), saves backup, HTTP.
+- [Architecture](doc/technical/architecture.md): hexagonal architecture, crates and modules of `backend/`, front-end tree, scan cycle (cache, snapshot, revision, triggers), saves backup, HTTP.
 - [Data model](doc/technical/data-model.md): JSON DTOs (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), values of `location`, meaning of `x`/`y`, equipment slots.
 - [REST API](doc/technical/api.md): `/api/*` routes (including saves backup `/api/backup`), parameters, error formats, search syntax.
-- [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files; copied into `rust/testdata/openapi.yaml`, identical.
+- [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files; copied into `backend/testdata/openapi.yaml`, identical.
 - [Front end](doc/technical/frontend.md): Vue views and components, character sheet (layout, free space of mules), navigation, i18n.
 - [Storage](doc/technical/storage.md): no database; data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.
 - [Configuration](doc/technical/configuration.md): properties (arguments, environment variables, defaults), `settings.json`, logs, single instance, notification-area icon.

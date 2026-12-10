@@ -8,13 +8,13 @@ The detail of what the application does, from the user's point of view, is in th
 
 | Element | Value |
 |---|---|
-| Backend | Rust (stable toolchain pinned in `rust/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden), Cargo workspace `rust/`, hexagonal architecture (see [architecture.md](architecture.md)); HTTP with axum and tokio; Windows only (target `x86_64-pc-windows-msvc`) |
+| Backend | Rust (stable toolchain pinned in `backend/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden), Cargo workspace `backend/`, hexagonal architecture (see [architecture.md](architecture.md)); HTTP with axum and tokio; Windows only (target `x86_64-pc-windows-msvc`) |
 | Front | Vue 3.5 (Composition API, `<script setup>`), TypeScript, Vite 8; a single runtime dependency: `vue` |
 | Listening | backend on `127.0.0.1:8080` only, serving the API and, when configured, the compiled front end; in development, the Vite server on `:5173` relays `/api` to the backend |
 | Storage | no database: settings in `settings.json`, scan and backup histories in `history/*.json`, logs in `logs/` of the data folder (see [storage.md](storage.md)); parsed saves cached in memory only |
-| Game data | D2R `.txt` tables and `.json` strings in `rust/crates/d2r-save/donnees/` and `rust/crates/d2r-core/donnees/`, embedded in the executable |
+| Game data | D2R `.txt` tables and `.json` strings in `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`, embedded in the executable |
 | Formats read | `.d2s` v97 to v105 (D2R 1.0 to Reign of the Warlock), `.d2i` (shared stash, normal tabs and the modern materials tab) |
-| Language of the code | English in `rust/` (identifiers, comments, rustdoc, log messages); the front end (`frontend/`) keeps French comments for now; documentation in English, interface in English and French (en / fr) |
+| Language of the code | English in `backend/` (identifiers, comments, rustdoc, log messages); the front end (`frontend/`) keeps French comments for now; documentation in English, interface in English and French (en / fr) |
 | Application languages | two independent settings: `language` (interface, `fr` by default) and `itemLanguage` (item text, `en` by default) |
 | Executables | `d2r-server.exe` (console) and `d2r-save-manager.exe` (no console, launch at logon); see [windows-installer.md](../installation/windows-installer.md) |
 

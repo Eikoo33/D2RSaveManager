@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Renders frontend/public/favicon.svg into d2r-save-manager.ico, written twice: installer/windows/ (icon of
-the setup) and rust/crates/d2r-server/icons/ (embedded in the executables), identical (build.sh checks it).
+the setup) and backend/crates/d2r-server/icons/ (embedded in the executables), identical (build.sh checks it).
 
 Run again (from WSL, `python3 installer/windows/make_icon.py`) whenever the favicon changes.
 Standard library only: headless Edge (Windows) draws the SVG at each size on a transparent
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SVG = ROOT / "frontend/public/favicon.svg"
 WORK = ROOT / "installer/build/icon"
 OUTPUTS = [ROOT / "installer/windows/d2r-save-manager.ico",
-           ROOT / "rust/crates/d2r-server/icons/d2r-save-manager.ico"]
+           ROOT / "backend/crates/d2r-server/icons/d2r-save-manager.ico"]
 
 
 def winpath(path: Path) -> str:

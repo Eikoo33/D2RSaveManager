@@ -1,0 +1,368 @@
+//! Test bench of the API golden files (`golden/api/<language>/`, copied into
+//! `backend/testdata/golden/api/`): each exchange is replayed against an axum router, without
+//! network, in the order of the Java test `ApiGoldenFilesTest`, and its response compared with
+//! the file after the normalisations of `golden/README.md`; it is also checked against the
+//! OpenAPI contract. The reading of the golden requests, their bodies and the normalisation are
+//! public too: `cargo xtask compare` (step 7 of the migration plan) uses them on two running
+//! servers.
+
+use std::collections::BTreeSet;
+use std::fmt;
+use std::path::Path;
+
+use axum::Router;
+use axum::body::{Body, Bytes, to_bytes};
+use axum::http::Request;
+use axum::http::header::CONTENT_TYPE;
+use d2r_http::contract::Contract;
+use serde::Deserialize;
+use serde_json::{Map, Value, json};
+use tower::ServiceExt;
+
+mod index;
+
+pub use index::API_REQUESTS;
+
+/// Stands for the missing line of the shorter text.
+const END_OF_FILE: &str = "<end of file>";
+
+/// Media type of the request bodies.
+const JSON: &str = "application/json";
+
+/// Marker of the saves folder in the golden files.
+const SAVES_DIR: &str = "<SAVES_DIR>";
+
+/// Fields whose value depends on the time or the machine, and their marker in the golden files
+/// (`VOLATILE` of `ApiGoldenFilesTest`).
+const MARKERS: [(&str, &str); 6] = [
+    ("scannedAt", "<TIMESTAMP>"),
+    ("startedAt", "<TIMESTAMP>"),
+    ("timestamp", "<TIMESTAMP>"),
+    ("durationMs", "<DURATION>"),
+    ("revision", "<REVISION>"),
+    ("fingerprint", "<REVISION>"),
+];
+
+/// `build` of the scans in the golden files: the Java server ran outside its jar.
+const RECORDED_BUILD: &str = "1-dev";
+
+/// What the replay needs besides the router.
+pub struct Replay<'a> {
+    /// Folder of the golden files of a language (`golden/api/en`).
+    pub golden_dir: &'a Path,
+    /// Names of the exchanges (file names without `.json`), in the order they are sent.
+    pub requests: &'a [&'a str],
+    /// Saves folder of the application, as it serves it.
+    pub saves_dir: &'a str,
+    /// `build` of the scans served by the application (`1-<version>`), recorded `1-dev`.
+    pub build: &'a str,
+    /// The API contract.
+    pub contract: &'a Contract,
+}
+
+/// An exchange that differs from its golden file.
+#[derive(Debug, PartialEq)]
+pub enum Failure {
+    /// No golden file for this request of the index: nothing was sent.
+    Missing { name: String },
+    /// A golden file whose name is not in the index.
+    Stale { name: String },
+    /// The golden file is not an exchange.
+    Unreadable { name: String, reason: String },
+    /// The body of the response is not JSON.
+    NotJson {
+        name: String,
+        status: u16,
+        body: String,
+    },
+    /// The exchange, as served, deviates from the API contract.
+    Contract { name: String, errors: Vec<String> },
+    /// The response differs from the file from `line` (numbered from 1).
+    Different {
+        name: String,
+        line: usize,
+        expected: String,
+        actual: String,
+    },
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Failure::Missing { name } => write!(f, "{name}: no golden file for this request"),
+            Failure::Stale { name } => {
+                write!(f, "{name}.json: golden file without request in the index")
+            }
+            Failure::Unreadable { name, reason } => {
+                write!(f, "{name}.json: not a golden exchange: {reason}")
+            }
+            Failure::NotJson { name, status, body } => {
+                write!(f, "{name}: HTTP status {status}, body not JSON: {body}")
+            }
+            Failure::Contract { name, errors } => {
+                write!(
+                    f,
+                    "{name}: outside the contract:\n  {}",
+                    errors.join("\n  ")
+                )
+            }
+            Failure::Different {
+                name,
+                line,
+                expected,
+                actual,
+            } => write!(
+                f,
+                "{name}.json, line {line}:\n  expected: {expected}\n  actual:   {actual}"
+            ),
+        }
+    }
+}
+
+/// Replays the exchanges of `replay.requests` against `router`, in order and on the same
+/// application (a write changes what the next requests see), and returns how they differ from
+/// their golden files: empty if they all match. A golden file absent from the index is reported
+/// too.
+pub async fn replay(router: Router, replay: &Replay<'_>) -> Vec<Failure> {
+    let recorded = golden_files(replay.golden_dir);
+    let mut failures: Vec<Failure> = recorded
+        .iter()
+        .filter(|name| !replay.requests.contains(&name.as_str()))
+        .map(|name| Failure::Stale { name: name.clone() })
+        .collect();
+    for name in replay.requests {
+        let name = (*name).to_owned();
+        if recorded.contains(&name) {
+            failures.extend(exchange(router.clone(), name, replay).await);
+        } else {
+            failures.push(Failure::Missing { name });
+        }
+    }
+    failures
+}
+
+/// Replays the exchange of the golden file `name` and returns how it differs from it.
+async fn exchange(router: Router, name: String, replay: &Replay<'_>) -> Vec<Failure> {
+    let path = replay.golden_dir.join(format!("{name}.json"));
+    let expected = std::fs::read_to_string(path).expect("a readable golden file");
+    let (request, sent) = match read_request(&expected) {
+        Ok(read) => read,
+        Err(reason) => return vec![Failure::Unreadable { name, reason }],
+    };
+    let served = send(router, &sent, replay).await;
+    let Ok(body) = serde_json::from_slice::<Value>(&served.body) else {
+        let body = String::from_utf8_lossy(&served.body).into_owned();
+        let status = served.status;
+        return vec![Failure::NotJson { name, status, body }];
+    };
+    // checked as served: a marker would hide the type of its value
+    let errors = replay
+        .contract
+        .check(&envelope(&request, &served, body.clone()))
+        .unwrap_or_else(|error| vec![error.to_string()]);
+    let actual = envelope(
+        &request,
+        &served,
+        normalise(body, replay.saves_dir, Some(replay.build)),
+    );
+    let actual = serde_json::to_string_pretty(&actual).expect("a JSON value") + "\n";
+    let mut failures: Vec<Failure> = first_difference(&name, &expected, &actual)
+        .into_iter()
+        .collect();
+    if !errors.is_empty() {
+        failures.push(Failure::Contract { name, errors });
+    }
+    failures
+}
+
+/// A response of the router.
+struct Served {
+    status: u16,
+    /// `Content-Type` header, if any.
+    content_type: Option<String>,
+    body: Bytes,
+}
+
+/// Names (without `.json`) of the golden files of `folder`, sorted.
+fn golden_files(folder: &Path) -> BTreeSet<String> {
+    std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.is_file())
+        .filter_map(|path| {
+            let name = path.file_name()?.to_string_lossy().into_owned();
+            name.strip_suffix(".json").map(str::to_owned)
+        })
+        .collect()
+}
+
+/// The request of a golden file.
+#[derive(Debug, Deserialize, PartialEq)]
+pub struct GoldenRequest {
+    pub method: String,
+    pub path: String,
+    /// Query parameters, in their order: text only.
+    pub params: Map<String, Value>,
+    /// JSON text sent, or `None`.
+    pub body: Option<String>,
+}
+
+/// The request of the golden file `text`, or why it is not an exchange.
+pub fn golden_request(text: &str) -> Result<GoldenRequest, String> {
+    read_request(text).map(|(_, request)| request)
+}
+
+/// The envelope of a golden file, for its request.
+#[derive(Deserialize)]
+struct GoldenExchange {
+    request: GoldenRequest,
+}
+
+/// The request of the golden file `text`, as written and as read, or why it is not an exchange.
+fn read_request(text: &str) -> Result<(Value, GoldenRequest), String> {
+    let mut golden: Value = serde_json::from_str(text).map_err(|error| error.to_string())?;
+    let exchange = GoldenExchange::deserialize(&golden).map_err(|error| error.to_string())?;
+    let request = exchange.request;
+    if let Some((name, _)) = request.params.iter().find(|(_, value)| !value.is_string()) {
+        return Err(format!("parameter {name} is not text"));
+    }
+    Ok((golden["request"].take(), request))
+}
+
+/// Sends `request` to `router`.
+async fn send(router: Router, request: &GoldenRequest, replay: &Replay<'_>) -> Served {
+    let sent = Request::builder()
+        .method(request.method.as_str())
+        .uri(uri(request));
+    let sent = match request_body(request, replay.saves_dir) {
+        Some(body) => sent.header(CONTENT_TYPE, JSON).body(Body::from(body)),
+        None => sent.body(Body::empty()),
+    }
+    .expect("a request of a golden file");
+    let Ok(response) = router.oneshot(sent).await;
+    let status = response.status().as_u16();
+    let content_type = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_owned);
+    let body = to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("the body of a response");
+    Served {
+        status,
+        content_type,
+        body,
+    }
+}
+
+/// The exchange of `request` answered by `served` with `body`, in the shape of the golden
+/// files.
+fn envelope(request: &Value, served: &Served, body: Value) -> Value {
+    json!({
+        "request": request,
+        "response": { "status": served.status, "contentType": served.content_type, "body": body }
+    })
+}
+
+/// `value` made independent of the time and the machine, like the Java test: the value of a
+/// field of [`MARKERS`] replaced by its marker, `saves_dir` by its marker in the strings and, if
+/// `build` is given, a `build` field equal to it by the recorded one.
+pub fn normalise(value: Value, saves_dir: &str, build: Option<&str>) -> Value {
+    normalise_member(None, value, saves_dir, build)
+}
+
+/// [`normalise`] of `value`, held by the field `key` (`None` at the top or in an array).
+fn normalise_member(
+    key: Option<&str>,
+    value: Value,
+    saves_dir: &str,
+    build: Option<&str>,
+) -> Value {
+    if let Some((_, marker)) = MARKERS.iter().find(|(field, _)| Some(*field) == key) {
+        return Value::from(*marker);
+    }
+    match value {
+        Value::String(text) if key == Some("build") && Some(text.as_str()) == build => {
+            Value::from(RECORDED_BUILD)
+        }
+        Value::String(text) => Value::from(text.replace(saves_dir, SAVES_DIR)),
+        Value::Array(elements) => elements
+            .into_iter()
+            .map(|element| normalise_member(None, element, saves_dir, build))
+            .collect(),
+        Value::Object(members) => members
+            .into_iter()
+            .map(|(name, member)| {
+                let member = normalise_member(Some(&name), member, saves_dir, build);
+                (name, member)
+            })
+            .collect(),
+        other => other,
+    }
+}
+
+/// The JSON body to send for `request`, if any, its saves folder marker replaced by `saves_dir`.
+pub fn request_body(request: &GoldenRequest, saves_dir: &str) -> Option<String> {
+    request
+        .body
+        .as_ref()
+        .map(|body| body.replace(SAVES_DIR, &json_text(saves_dir)))
+}
+
+/// `text` as written inside a JSON string, without the quotes.
+fn json_text(text: &str) -> String {
+    let quoted = Value::from(text).to_string();
+    quoted[1..quoted.len() - 1].to_owned()
+}
+
+/// Path and query string of `request`: its parameters encoded like the Java test, in UTF-8 with
+/// `URLEncoder` and a space as `%20`, in their order.
+pub fn uri(request: &GoldenRequest) -> String {
+    if request.params.is_empty() {
+        return request.path.clone();
+    }
+    let query: Vec<String> = request
+        .params
+        .iter()
+        .map(|(name, value)| {
+            // text only (`read_request`)
+            let value = value.as_str().unwrap_or_default();
+            format!("{}={}", encode(name), encode(value))
+        })
+        .collect();
+    format!("{}?{}", request.path, query.join("&"))
+}
+
+/// `URLEncoder.encode(text, UTF_8)` with a space as `%20`.
+fn encode(text: &str) -> String {
+    form_urlencoded::byte_serialize(text.as_bytes())
+        .collect::<String>()
+        .replace('+', "%20")
+}
+
+/// The first line where `actual` differs from `expected`, or `None` if they are equal.
+fn first_difference(name: &str, expected: &str, actual: &str) -> Option<Failure> {
+    let mut expected_lines = expected.split('\n');
+    let mut actual_lines = actual.split('\n');
+    let mut line = 1;
+    loop {
+        match (expected_lines.next(), actual_lines.next()) {
+            (Some(e), Some(a)) if e == a => line += 1,
+            (None, None) => return None,
+            (e, a) => {
+                return Some(Failure::Different {
+                    name: name.to_owned(),
+                    line,
+                    expected: e.unwrap_or(END_OF_FILE).to_owned(),
+                    actual: a.unwrap_or(END_OF_FILE).to_owned(),
+                });
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

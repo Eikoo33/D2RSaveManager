@@ -40,7 +40,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 WizardSizePercent=110
-; icon of the setup; the executable embeds the same one (rust/crates/d2r-server/icons/)
+; icon of the setup; the executable embeds the same one (backend/crates/d2r-server/icons/)
 SetupIconFile=d2r-save-manager.ico
 UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}

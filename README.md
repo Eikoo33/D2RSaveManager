@@ -81,7 +81,7 @@ The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) install
 
 ### From source
 
-Requirements, on Windows: the Rust toolchain (rustup; the version is pinned in `rust/rust-toolchain.toml`), Visual Studio Build Tools (C++), and **Node.js 20+**.
+Requirements, on Windows: the Rust toolchain (rustup; the version is pinned in `backend/rust-toolchain.toml`), Visual Studio Build Tools (C++), and **Node.js 20+**.
 
 ```bat
 start.cmd
@@ -189,16 +189,16 @@ Full list and details: [configuration.md](doc/technical/configuration.md). Stora
 
 | Part | Technologies |
 |---|---|
-| Backend | Rust (Cargo workspace `rust/`, hexagonal architecture), axum, tokio: binary reading of saves, item description, in-memory index, archiving, backups and git, REST API, notification-area icon |
+| Backend | Rust (Cargo workspace `backend/`, hexagonal architecture), axum, tokio: binary reading of saves, item description, in-memory index, archiving, backups and git, REST API, notification-area icon |
 | Front end | Vue 3.5, TypeScript, Vite 8: interface, drag and drop, en / fr i18n |
 | Game data | D2R `.txt` tables and `.json` strings (items, stats, affixes, uniques, sets, runewords, en / fr texts), embedded in the executable |
 | Windows installer | Inno Setup 6, MinGit (in progress) |
 
-`backend/` (Java): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
+The Java backend (then in `backend/`): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
 
 ```bash
-cd rust && cargo test --workspace        # Rust tests
-cd rust && cargo xtask verify            # format, lints, tests, coverage, mutations, licences: the gates
+cd backend && cargo test --workspace        # Rust tests
+cd backend && cargo xtask verify            # format, lints, tests, coverage, mutations, licences: the gates
 cd frontend && npm install && npm run dev  # front end only, on :5173, /api forwarded to the backend
 cd frontend && npm run test:coverage     # Vitest tests, coverage and gate
 ```
@@ -281,7 +281,7 @@ The last three versions. The full history is in [version-history.md](doc/version
 
 D2R Save Manager is distributed under the [Apache-2.0](LICENSE) licence (full text in `LICENSE`, at the root and in the installation folder). Third-party components keep their own licence, listed below.
 
-The game tables (`rust/crates/d2r-save/donnees/` and `rust/crates/d2r-core/donnees/`) come from:
+The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`) come from:
 
 - [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT): Excel tables and RotW strings;
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions;

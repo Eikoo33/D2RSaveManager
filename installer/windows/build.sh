@@ -2,14 +2,14 @@
 # Builds the Windows setup of the Rust backend: installer/dist/D2RSaveManager-setup-<version>.exe
 #
 # Run under WSL (cargo.exe through interoperability), or under Git Bash on Windows:
-#   1. builds the backend (rust/target/release/d2r-save-manager.exe, without a console), the front end
-#      (frontend/dist) and the licence notice of the embedded crates (rust/THIRD-PARTY-LICENSES.html, cargo about,
+#   1. builds the backend (backend/target/release/d2r-save-manager.exe, without a console), the front end
+#      (frontend/dist) and the licence notice of the embedded crates (backend/THIRD-PARTY-LICENSES.html, cargo about,
 #      not versioned);
 #   2. downloads MinGit (Git for Windows portable, for the commit / push of the saves: d2r.git);
 #   3. prepares installer/build/stage: d2r-save-manager.exe, web/, git/ and the licences (LICENSE of the project,
 #      LICENSE-*.txt of the game data, THIRD-PARTY-LICENSES.html), then checks it;
 #   4. compiles installer/windows/D2RSaveManager.iss with ISCC.exe (Inno Setup 6).
-# The setup version is the one of the Rust workspace (rust/Cargo.toml, [workspace.package]).
+# The setup version is the one of the Rust workspace (backend/Cargo.toml, [workspace.package]).
 # Downloads (MinGit) are kept in installer/.cache.
 # Variables: ISCC (path of ISCC.exe, else looked for in the Windows profiles), SKIP_BUILD=1 (keeps the
 # executable, the front end and the notice already built).
@@ -19,17 +19,17 @@ INST="$ROOT/installer"
 CACHE="$INST/.cache"
 STAGE="$INST/build/stage"
 DIST="$INST/dist"
-RUST="$ROOT/rust"
+BACKEND="$ROOT/backend"
 # the icon of the setup and the one embedded in the executables: two copies written by make_icon.py
 ICON="$INST/windows/d2r-save-manager.ico"
-EXE_ICON="$RUST/crates/d2r-server/icons/d2r-save-manager.ico"
+EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
 # MinGit: Git for Windows portable, made to be embedded (git.exe, ssh.exe, sh). Version and SHA-256 of the
 # official release (notes of https://github.com/git-for-windows/git/releases); change them together.
 MINGIT_VERSION="2.56.1.2"
 MINGIT_URL="https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-$MINGIT_VERSION-64-bit.zip"
 MINGIT_SHA256="e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28"
 # licences of the game data (the same files in d2r-save and d2r-core, which both embed game data)
-GAME_LICENSES="$RUST/crates/d2r-core/donnees"
+GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
 
 # Windows paths: wslpath under WSL, cygpath under Git Bash
 if command -v wslpath >/dev/null; then
@@ -58,17 +58,17 @@ if [ -z "$ISCC" ]; then
 fi
 [ -n "$ISCC" ] && [ -f "$ISCC" ] || { echo "ISCC.exe not found: install Inno Setup 6 (https://jrsoftware.org/isdl.php) or set ISCC"; exit 1; }
 
-VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' "$RUST/Cargo.toml")"
-[ -n "$VERSION" ] || { echo "No version in [workspace.package] of rust/Cargo.toml"; exit 1; }
+VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' "$BACKEND/Cargo.toml")"
+[ -n "$VERSION" ] || { echo "No version in [workspace.package] of backend/Cargo.toml"; exit 1; }
 echo "▸ Version $VERSION"
 cmp -s "$ICON" "$EXE_ICON" || { echo "The two copies of d2r-save-manager.ico differ: run installer/windows/make_icon.py"; exit 1; }
 
 # ---------------------------------------------------------------- 1. backend, front end, notice
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
   echo "▸ Building the backend…"
-  (cd "$RUST" && "$CARGO" build --release --locked -p d2r-server)
+  (cd "$BACKEND" && "$CARGO" build --release --locked -p d2r-server)
   echo "▸ Building the licence notice…"
-  (cd "$RUST" && "$CARGO" about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail \
+  (cd "$BACKEND" && "$CARGO" about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail \
     about.hbs -o THIRD-PARTY-LICENSES.html)
   echo "▸ Building the front end…"
   [ -d "$ROOT/frontend/node_modules" ] || (cd "$ROOT/frontend" && npm ci --no-audit --no-fund)
@@ -85,9 +85,9 @@ echo "$MINGIT_SHA256  $MINGIT_ZIP" | sha256sum -c --quiet - || { echo "MinGit: u
 echo "▸ Preparing the files…"
 rm -rf "$STAGE"
 mkdir -p "$STAGE" "$DIST"
-cp "$RUST/target/release/d2r-save-manager.exe" "$STAGE/"
+cp "$BACKEND/target/release/d2r-save-manager.exe" "$STAGE/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
-cp "$ROOT/LICENSE" "$RUST/THIRD-PARTY-LICENSES.html" \
+cp "$ROOT/LICENSE" "$BACKEND/THIRD-PARTY-LICENSES.html" \
   "$GAME_LICENSES"/LICENSE-*.txt "$STAGE/"
 # MinGit in git/: python under WSL, Expand-Archive under Git Bash (no python on the Windows runner)
 if command -v python3 >/dev/null && [ "$NATIVE" = 0 ]; then

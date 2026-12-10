@@ -25,7 +25,7 @@ command -v npm >/dev/null || { echo "Node.js not found"; exit 1; }
 PORT="${PORT:-8080}"
 
 echo "▸ Building the backend (cargo build --release)…"
-(cd "$ROOT/rust" && cargo.exe build --release --locked -p d2r-server)
+(cd "$ROOT/backend" && cargo.exe build --release --locked -p d2r-server)
 
 DIST="$ROOT/frontend/dist"
 if [ ! -d "$ROOT/frontend/node_modules" ]; then
@@ -40,7 +40,7 @@ if [ "${REBUILD:-0}" = 1 ] || [ ! -f "$DIST/index.html" ] \
 fi
 
 # Run copies, so that a rebuild while the server runs does not disturb it
-cp "$ROOT/rust/target/release/d2r-server.exe" "$RUN/d2r-server.exe"
+cp "$ROOT/backend/target/release/d2r-server.exe" "$RUN/d2r-server.exe"
 rm -rf "$RUN/web"
 cp -r "$DIST" "$RUN/web"
 

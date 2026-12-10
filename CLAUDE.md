@@ -5,12 +5,12 @@ Instructions for Claude Code in this repository. Detailed documentation for huma
 ## Project
 
 D2R Save Manager is a local save manager for Diablo II: Resurrected, for Windows.
-- **Backend**: Rust, Cargo workspace in `rust/` (hexagonal architecture, edition 2024, `unsafe_code = forbid`). It reads `.d2s` and `.d2i` files in binary, describes items as the game does, indexes them in memory, archives characters, backs up the saves and exposes a REST API on `127.0.0.1:8080`. No database: settings and histories are JSON files in the data folder (see `doc/technical/storage.md`). Two executables: `d2r-server.exe` (console) and `d2r-save-manager.exe` (no console, launched at logon, notification-area icon).
+- **Backend**: Rust, Cargo workspace in `backend/` (hexagonal architecture, edition 2024, `unsafe_code = forbid`). It reads `.d2s` and `.d2i` files in binary, describes items as the game does, indexes them in memory, archives characters, backs up the saves and exposes a REST API on `127.0.0.1:8080`. No database: settings and histories are JSON files in the data folder (see `doc/technical/storage.md`). Two executables: `d2r-server.exe` (console) and `d2r-save-manager.exe` (no console, launched at logon, notification-area icon).
 - **Front end**: Vue 3.5, TypeScript and Vite 8. The backend serves the compiled front end; in development, Vite (port 5173) proxies `/api` to the backend.
 - **Migration** (branch `migration-langage`, [plan](doc/migration/migration-plan.md)): steps 0 to 7 done; step 8 (switch-over: installer of the Rust binary, `release.yml`) in progress; step 9 (Rust refactoring) planned. The Java backend was removed on 2026-12-10 (user's request, after the exhaustive comparison gave identical answers); it remains on the `legacy` branch.
 - **Clone**: `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` from WSL), where Rust is built with `cargo.exe`.
 - **Languages**:
-  - **code is written in English**: identifiers, file and test names, comments and rustdoc (user decision, 2026-12-08). The Rust in `rust/` is entirely in English, and any new code project follows this rule. Outside `frontend/`, every comment that is **added or modified** (`.github/` workflows, scripts, installers, configuration files) is written in English, even in a file still in French. The front end (`frontend/`) stays in French for consistency, for now;
+  - **code is written in English**: identifiers, file and test names, comments and rustdoc (user decision, 2026-12-08). The Rust in `backend/` is entirely in English, and any new code project follows this rule. Outside `frontend/`, every comment that is **added or modified** (`.github/` workflows, scripts, installers, configuration files) is written in English, even in a file still in French. The front end (`frontend/`) stays in French for consistency, for now;
   - **the documentation is in English** (user decision, 2026-12-09): `README.md`, `CLAUDE.md`, `llm.md`, `doc/` (folder and file names included, `openapi.yaml` included) and `golden/README.md`. French text quoted as data stays as is (fr UI strings, French messages produced by the application, the default git message, game texts);
   - remain in **French**: the user interface (i18n en / fr), commit messages and data folders (`donnees/`). Messages printed by `xtask` are in English (`GATES OK`). **Answer the user in French.**
 
@@ -19,19 +19,19 @@ D2R Save Manager is a local save manager for Diablo II: Resurrected, for Windows
 ```bash
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
 ./start.sh                                  # builds if needed, then the server on the REAL data, port 8080 (start.cmd from Windows); never for tests
-cd rust && cargo.exe build --release -p d2r-server   # target/release/d2r-server.exe and d2r-save-manager.exe
-cd rust && cargo.exe test --workspace        # Rust tests
-cd rust && cargo.exe xtask verify            # Rust: fmt, clippy, tests, coverage, mutations, cargo deny: the authoritative check
-cd rust && cargo.exe xtask verify --without-mutants  # the same without the mutations
-cd rust && cargo.exe xtask measure --port <p> -- <server command>  # start-up, scans, memory of a server on a copy (never 8080)
-cd rust && cargo.exe xtask compare --java <url> --rust <url> [--writes] [--exhaustive [--max-searches N]]  # responses of two servers compared (--writes: disposable copies only)
+cd backend && cargo.exe build --release -p d2r-server   # target/release/d2r-server.exe and d2r-save-manager.exe
+cd backend && cargo.exe test --workspace        # Rust tests
+cd backend && cargo.exe xtask verify            # Rust: fmt, clippy, tests, coverage, mutations, cargo deny: the authoritative check
+cd backend && cargo.exe xtask verify --without-mutants  # the same without the mutations
+cd backend && cargo.exe xtask measure --port <p> -- <server command>  # start-up, scans, memory of a server on a copy (never 8080)
+cd backend && cargo.exe xtask compare --java <url> --rust <url> [--writes] [--exhaustive [--max-searches N]]  # responses of two servers compared (--writes: disposable copies only)
 cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
 ```
 
 Details (running on a copy, `measure_scan`, WSL pitfalls): [doc/development/development.md](doc/development/development.md). `installer/windows/build.sh` builds the setup of the Rust binary (`installer/dist/`); never run the setup itself on the user's machine without their consent.
 
-GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migration-langage` / PR: front end `npm run test:coverage` + `npm run build` on Ubuntu, and `cargo xtask verify --without-mutants` on `windows-latest`; the full Rust mutation run, in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`, only runs for a release, when `release.yml` calls `ci.yml` with `mutations: true`) and `release.yml` (on a tag push: the tag must match the version of `rust/Cargo.toml`; builds the setup of the Rust binary and publishes the release; no release before the user merges `migration-langage` into `main` themselves). Pushing a tag therefore publishes a release. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/development/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
+GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migration-langage` / PR: front end `npm run test:coverage` + `npm run build` on Ubuntu, and `cargo xtask verify --without-mutants` on `windows-latest`; the full Rust mutation run, in four shards `cargo xtask mutants --shard k/4` gathered by `cargo xtask mutants-check`, only runs for a release, when `release.yml` calls `ci.yml` with `mutations: true`) and `release.yml` (on a tag push: the tag must match the version of `backend/Cargo.toml`; builds the setup of the Rust binary and publishes the release; no release before the user merges `migration-langage` into `main` themselves). Pushing a tag therefore publishes a release. The repository uses SHA-256: `actions/checkout` does not work with it, so jobs do their own `git fetch` (see `doc/development/development.md`). `gh` is in `~/.local/opt/gh/bin` (logged in to the repository's account) to read runs.
 
 ## Mandatory rules
 
@@ -39,7 +39,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migratio
   - all development follows red → green → refactor, in small increments. The floor is 100% line and branch coverage, and the gates of `cargo xtask verify` / `npm run test:coverage` must pass. Code that no test brings into existence has no reason to exist;
   - the main session is the **orchestrator**: it does not write feature code. It splits work into increments and delegates the code to `rust-developer` / `frontend-developer` (Opus, `.claude/agents/`), one increment at a time per agent; by default a single `rust-developer` at a time; several in parallel only when the user explicitly asks, for that request only (independent increments, each in its own worktree created after a commit; user decision, 2026-12-09). Red, green and post-refactor checks are entrusted to `rust-test-runner` / `frontend-test-runner` (Haiku 5.5, `claude-haiku-5-5`, read-only): only their report allows moving on to the next increment. Every test run goes through them, including the full check before a release;
   - ask the user a question as soon as a decision is covered neither by `doc/` nor by the request;
-  - ledgers (`rust/quality/*.txt`, `frontend/coverage-ledger.txt`): exact sets, no thresholds. Never add a `DEBT` line to them (the Rust gate refuses `DEBT`, and still `DETTE`). A new line requires a defensible justification and the user's approval. Remove a line as soon as it is resolved (the gate requires it).
+  - ledgers (`backend/quality/*.txt`, `frontend/coverage-ledger.txt`): exact sets, no thresholds. Never add a `DEBT` line to them (the Rust gate refuses `DEBT`, and still `DETTE`). A new line requires a defensible justification and the user's approval. Remove a line as soon as it is resolved (the gate requires it).
 - **Never modify the real saves** (`C:\Users\*\Saved Games\Diablo II Resurrected`, `/mnt/c/Users/*/Saved Games/Diablo II Resurrected` from WSL). For testing, use a copy of the saves, a temporary `settings.json` (its folder is the data folder: histories, logs, lock), a port other than 8080, `--d2r.tray=false`, and, for save backups, a temporary backup folder outside the copy:
   ```bash
   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
@@ -76,7 +76,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migratio
      - version history entry, summarizing every commit since the previous tag: added at the top of `doc/versions/version-history.md` (full history) and of the README, which only keeps the last three versions;
      - delivered items of `doc/functional/roadmap.md` ticked, then removed;
   2. only finished tasks (final green confirmed by the runner) go into the release. Work in progress stays out and is reported to the user;
-  3. version bumped everywhere: `version` of `[workspace.package]` in `rust/Cargo.toml` (`0.17` ↔ `0.17.0`; the tag must match it), `frontend/package.json` and `package-lock.json`, `info.version` of `doc/technical/openapi.yaml` (and of its copy `rust/testdata/openapi.yaml`, identical: check with `cmp`), and the version of the installer;
+  3. version bumped everywhere: `version` of `[workspace.package]` in `backend/Cargo.toml` (`0.17` ↔ `0.17.0`; the tag must match it), `frontend/package.json` and `package-lock.json`, `info.version` of `doc/technical/openapi.yaml` (and of its copy `backend/testdata/openapi.yaml`, identical: check with `cmp`), and the version of the installer;
   4. full check entrusted to the runners (`cargo xtask verify`, then `npm run test:coverage` and `npm run build`). Their green report is mandatory: never run these tests yourself;
   5. commit `release: D2R Save Manager vX.Y`, tag `X.Y`, push of the branch and of the tag. Pushing a tag publishes the release: only do it on an explicit request;
   6. follow the `release.yml` workflow with `gh`, then report with the release link and the documents modified.
@@ -85,12 +85,12 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` or `migratio
 ## Architecture (landmarks)
 
 Details: [doc/technical/architecture.md](doc/technical/architecture.md).
-- `rust/crates/d2r-save`: save format without I/O (`read_d2s` v97–v105, `read_d2i`, items, Huffman); writing designed but not implemented.
-- `rust/crates/d2r-core`: pure domain: game tables, `describe/` (a parsed item becomes a `DescribedItem`: name, properties, set, unique, inventory size… in a given language), search, labels.
-- `rust/crates/d2r-app`: use cases and ports (traits): scan (`SaveLibrary`, immutable snapshot, in-memory parse cache), reads (`models.rs` holds the API DTOs, search index, grouping of copies), archive, backup, git sync, settings; `fake_*` hand-written fakes for the tests.
-- `rust/crates/d2r-infra`: outbound adapters (file system, JSON settings and histories, git process, D2R process detection through `sysinfo`, clock, rolling log file).
-- `rust/crates/d2r-http`: `/api/*` routes (axum). Application errors are returned as `{ code, message }`; the framework-level answers (404, 405, 400, 415) reproduce the format of the former backend (see `doc/technical/api.md`).
-- `rust/crates/d2r-server`: configuration, assembly, timers, single instance, tray icon, the two executables. `d2r-replay`: replay of the API golden files. `xtask`: gates and measurement tools.
+- `backend/crates/d2r-save`: save format without I/O (`read_d2s` v97–v105, `read_d2i`, items, Huffman); writing designed but not implemented.
+- `backend/crates/d2r-core`: pure domain: game tables, `describe/` (a parsed item becomes a `DescribedItem`: name, properties, set, unique, inventory size… in a given language), search, labels.
+- `backend/crates/d2r-app`: use cases and ports (traits): scan (`SaveLibrary`, immutable snapshot, in-memory parse cache), reads (`models.rs` holds the API DTOs, search index, grouping of copies), archive, backup, git sync, settings; `fake_*` hand-written fakes for the tests.
+- `backend/crates/d2r-infra`: outbound adapters (file system, JSON settings and histories, git process, D2R process detection through `sysinfo`, clock, rolling log file).
+- `backend/crates/d2r-http`: `/api/*` routes (axum). Application errors are returned as `{ code, message }`; the framework-level answers (404, 405, 400, 415) reproduce the format of the former backend (see `doc/technical/api.md`).
+- `backend/crates/d2r-server`: configuration, assembly, timers, single instance, tray icon, the two executables. `d2r-replay`: replay of the API golden files. `xtask`: gates and measurement tools.
 - `frontend/src/`:
   - `api.ts`: types and REST client;
   - `store.ts`: status, revision, `openOwner` navigation, `isMule`;
@@ -118,9 +118,9 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Git of the saves** (`d2r-app` `git_sync`, `d2r-infra` `git_process`): a copy of the real saves contains their `.git`, whose `origin` is the user's real GitHub repository. **Never run a commit / push on a copy that still has this remote**: clone it from a local bare repository (`git clone --bare <copy> <tmp>/remote.git && git clone <tmp>/remote.git <tmp>/saves`) and check `git remote -v`.
 - **Save backups** (`backup`): the backup folder must never be inside the saves folder (the scan would see archive folders there); the backup deletes nothing; hidden folders (the real saves folder contains a `.git`) are ignored.
 - **Tests**:
-  - Rust: hand-written fakes of the ports (no mocking library), files in a temporary folder, never a file outside `rust/` (cargo-mutants tests in a copy of `rust/` alone): reference saves in `rust/testdata/saves/`, golden files in `rust/testdata/golden/`, contract in `rust/testdata/openapi.yaml`;
+  - Rust: hand-written fakes of the ports (no mocking library), files in a temporary folder, never a file outside `backend/` (cargo-mutants tests in a copy of `backend/` alone): reference saves in `backend/testdata/saves/`, golden files in `backend/testdata/golden/`, contract in `backend/testdata/openapi.yaml`;
   - reference saves (copies of real saves, versioned with the user's approval): do not modify them, alter an in-memory copy;
-  - golden files: frozen, they cannot be regenerated until the `--update` mode of step 9 of the migration plan; the copies in `golden/` and `rust/testdata/golden/`, and `doc/technical/openapi.yaml` and `rust/testdata/openapi.yaml`, stay identical (check with `cmp`; see `golden/README.md`). An unexpected difference is a bug;
+  - golden files: frozen, they cannot be regenerated until the `--update` mode of step 9 of the migration plan; the copies in `golden/` and `backend/testdata/golden/`, and `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml`, stay identical (check with `cmp`; see `golden/README.md`). An unexpected difference is a bug;
   - front end: Vitest (`happy-dom`), files `src/**/<module>.test.ts`, API mocked with `vi.spyOn(api, …)`. Test files are also checked by `vue-tsc`. Under Vitest, an absolute URL in a template (`<img src="/favicon.svg">`) becomes an import, inlined as `data:`: compare it to `import x from '/favicon.svg'`, not to the string.
 - **Error text**: global class `.error-text` (`var(--error)`, in `style.css`), no local red; `--red` is for borders and the game's red.
 - **Buttons**: a text button is framed (`button` style of `style.css`, `small` if compact); `ghost` is reserved for icon-only buttons (✎, 🗑, ✕, ⟳, ⚙, weapons I/II).
@@ -128,20 +128,20 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Windows installer** (see `doc/installation/windows-installer.md`):
   - in the `.iss`, a `{ … }` comment ends at the first closing brace; use `//`;
   - in a command line of the `.iss`, a `\` just before a closing quote escapes it: write folder arguments with `/`;
-  - the icon exists twice (`installer/windows/` and `rust/crates/d2r-server/icons/`): regenerate both with `installer/windows/make_icon.py`, `build.sh` refuses different copies;
+  - the icon exists twice (`installer/windows/` and `backend/crates/d2r-server/icons/`): regenerate both with `installer/windows/make_icon.py`, `build.sh` refuses different copies;
   - do not run the setup on the user's machine without their consent: it installs the real application, launched at logon, on port 8080 by default;
   - from WSL, `curl` cannot reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.
 - **Rust from WSL** (`cargo.exe`, see `doc/development/development.md`):
   - a WSL variable only reaches the Windows process through `WSLENV`; a path passed as an argument goes through `wslpath -w`;
   - a Windows tool installed after WSL started (Git for Windows, which `cargo deny` and the golden replay need) is not in the forwarded PATH until WSL restarts: pass `env PATH="<only /mnt/c/… folders, Git included>" WSLENV="PATH/l:$WSLENV" cargo.exe …`; this PATH must also hold `Windows/System32/WindowsPowerShell/v1.0`, otherwise the `measure::system` tests of `xtask` fail (`powershell: cannot be launched`);
   - if `cargo deny` still cannot find `git` with this PATH, run `cargo.exe xtask verify` through `cmd.exe /c` with a Windows-only `set PATH=` (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`);
-  - cargo-mutants outside `xtask verify`: `-f <file>` does not filter in this workspace (it keeps the whole crate): use `--re '<path>'` and check the count with `--list` first; never `--in-place`, and `--output` to a Windows temporary folder outside the repository (`%TEMP%`, e.g. `C:\Users\Alexandre\AppData\Local\Temp\…`): a WSL folder (`\\wsl.localhost\…`) blocks cargo-mutants on its `lock.json`; with `--in-diff`, the patch must be relative to `rust/` (`git diff --relative` from `rust/`, `git add -N` for a new file), otherwise cargo-mutants answers `No mutants to filter` and checks nothing: check the count with `--list`;
+  - cargo-mutants outside `xtask verify`: `-f <file>` does not filter in this workspace (it keeps the whole crate): use `--re '<path>'` and check the count with `--list` first; never `--in-place`, and `--output` to a Windows temporary folder outside the repository (`%TEMP%`, e.g. `C:\Users\Alexandre\AppData\Local\Temp\…`): a WSL folder (`\\wsl.localhost\…`) blocks cargo-mutants on its `lock.json`; with `--in-diff`, the patch must be relative to `backend/` (`git diff --relative` from `backend/`, `git add -N` for a new file), otherwise cargo-mutants answers `No mutants to filter` and checks nothing: check the count with `--list`;
   - the backend is **Windows only** (user decision, 2026-12-09): no `cfg(not(windows))` fallback and no WSL path handling; `unsafe_code` stays `forbid` (the D2R process detection goes through the `sysinfo` crate); log messages are in English;
   - `winit` allows only one event loop per process: a test that runs a real loop (`tray_loop`, the real icon of `tests/notification_area.rs`) is alone in its process or test file; tests that start the backend pass `D2R_TRAY=false` (or a fake `show`), so that no icon stays in the user's notification area;
   - a Rust `main` returns an `ExitCode` (`std::process::exit` loses coverage data under Windows);
-  - `\n` line endings in `rust/` (`rustfmt.toml`, `rust/.gitattributes`), except game data (`crates/*/donnees/**`) and test files (`testdata/**`), as `-text`;
-  - game data: `rust/crates/d2r-save/donnees/` and `rust/crates/d2r-core/donnees/`, embedded in the binary;
-  - dependencies: licences allowed by `rust/deny.toml`, all permissive and compatible with Apache-2.0 (and with AGPL-3.0): `MIT`, `Apache-2.0`, then `Unicode-3.0`, `Zlib` and `BSD-3-Clause` (allowed by the user on 2026-12-09). A duplicate crate version that cannot be avoided goes into `skip` of `deny.toml`, with its reason (`syn@2`, through `sysinfo`). Any other licence is the user's decision; their texts ship with the installer (notice generated by `cargo about` from `rust/about.toml`, whose `accepted` list must stay identical to the `allow` list of `deny.toml`). Procedural-macro crates (`thiserror`, `serde` `derive`) are allowed; errors already written by hand stay as they are.
+  - `\n` line endings in `backend/` (`rustfmt.toml`, `backend/.gitattributes`), except game data (`crates/*/donnees/**`) and test files (`testdata/**`), as `-text`;
+  - game data: `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`, embedded in the binary;
+  - dependencies: licences allowed by `backend/deny.toml`, all permissive and compatible with Apache-2.0 (and with AGPL-3.0): `MIT`, `Apache-2.0`, then `Unicode-3.0`, `Zlib` and `BSD-3-Clause` (allowed by the user on 2026-12-09). A duplicate crate version that cannot be avoided goes into `skip` of `deny.toml`, with its reason (`syn@2`, through `sysinfo`). Any other licence is the user's decision; their texts ship with the installer (notice generated by `cargo about` from `backend/about.toml`, whose `accepted` list must stay identical to the `allow` list of `deny.toml`). Procedural-macro crates (`thiserror`, `serde` `derive`) are allowed; errors already written by hand stay as they are.
 - **Shell scripts**:
   - never write a script containing a heredoc inside a heredoc with the same delimiter: the first `EOF` closes the outer heredoc and bash runs the rest; go through a file written with Write;
 - **Visual check**: a temporary page `frontend/public/zz-shot.html` shows the application in an iframe and clicks through the interface, then headless Edge takes the screenshot (`--headless=new --screenshot=… --virtual-time-budget=…`). Delete this page afterwards. CSS transitions stay frozen in headless mode. Pitfalls:

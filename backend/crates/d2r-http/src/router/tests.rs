@@ -1,0 +1,976 @@
+//! The router answers requests sent without network (`tower::ServiceExt::oneshot`), its
+//! application being a hand-written fake ([`FakeApp`]). The `timestamp` of the errors that
+//! Spring handled itself comes from the clock of the application: the fake one is stopped at
+//! 2026-01-01T00:00:00Z, so the bodies are compared whole, character for character, fields
+//! in their order.
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use axum::body::{Body, to_bytes};
+use axum::http::Request;
+use axum::http::header::CONTENT_TYPE;
+use d2r_app::backup::{BackupRun, BackupTrigger};
+use d2r_app::backup_history::BackupRecord;
+use d2r_app::item_search::search_items;
+use d2r_app::library::{ScanSettings, ScanTrigger};
+use d2r_app::models::{CharacterInfo, FolderInfo, ItemRecord, StashInfo};
+use d2r_app::save_store::SaveStoreError;
+use d2r_app::scan::{Languages, SaveError};
+use d2r_app::scan_history::{FileChange, ScanDetail, ScanRecord};
+use d2r_app::search_index::{IndexedItem, ItemQuery, Scope, Sort};
+use d2r_app::snapshot::Snapshot;
+use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::language::Language;
+use d2r_save::error::ReadError;
+use d2r_save::item::Item;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+use super::{router, routes};
+use crate::contract::Contract;
+use crate::fakes::{FakeApp, NEW_YEAR, empty_snapshot};
+use crate::views::{BackupRunRow, ScanRun};
+
+/// An answer: HTTP status, Content-Type and body (`null` if empty).
+struct Answer {
+    status: u16,
+    content_type: Option<String>,
+    body: Value,
+}
+
+impl Answer {
+    /// The body as served, fields in their order.
+    fn text(&self) -> String {
+        self.body.to_string()
+    }
+}
+
+/// The answer of the router on the application `app` to `method uri`.
+async fn call(app: &Arc<FakeApp>, method: &str, uri: &str) -> Answer {
+    let request = Request::builder()
+        .method(method)
+        .uri(uri)
+        .body(Body::empty())
+        .unwrap();
+    let response = router(FakeApp::state(app)).oneshot(request).await.unwrap();
+    let status = response.status().as_u16();
+    let content_type = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .map(|value| value.to_str().unwrap().to_owned());
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    let body = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes).unwrap()
+    };
+    Answer {
+        status,
+        content_type,
+        body,
+    }
+}
+
+async fn get(app: &Arc<FakeApp>, uri: &str) -> Answer {
+    call(app, "GET", uri).await
+}
+
+/// An error that Spring handled itself, at the time of the fake clock.
+fn spring_error(status: u16, error: &str, path: &str) -> String {
+    format!(
+        r#"{{"timestamp":"2026-01-01T00:00:00.000+00:00","status":{status},"error":"{error}","path":"{path}"}}"#
+    )
+}
+
+/// The character `name` of `folder` (archived if the folder is not the root).
+fn character(folder: &str, name: &str) -> CharacterInfo {
+    CharacterInfo {
+        id: format!("{folder}/{name}"),
+        name: name.to_owned(),
+        folder: folder.to_owned(),
+        archived: !folder.is_empty(),
+        class_id: 7,
+        class_name: "Warlock".to_owned(),
+        level: 95,
+        hardcore: false,
+        dead: false,
+        ladder: false,
+        expansion: true,
+        game_version: 3,
+        game_version_label: "Reign of the Warlock".to_owned(),
+        save_version: 105,
+        last_modified: 0,
+        gold: 0,
+        stash_gold: 0,
+        item_count: 0,
+        files: Vec::new(),
+        error: None,
+        has_mercenary: false,
+    }
+}
+
+/// The item number `n` of `owner_id` (`<folder>/<name>`): an `r08` rune, in the inventory.
+fn item(owner_id: &str, n: usize) -> IndexedItem {
+    let (folder, owner_name) = owner_id.split_once('/').unwrap();
+    IndexedItem::new(ItemRecord {
+        id: format!("{owner_id}#{n}"),
+        item: ItemDescriber::game().describe_item(
+            &Item {
+                code: "r08".to_owned(),
+                ..Item::new(0)
+            },
+            1,
+            Language::En,
+        ),
+        owner_type: "character".to_owned(),
+        owner_id: owner_id.to_owned(),
+        owner_name: owner_name.to_owned(),
+        owner_class: Some("Warlock".to_owned()),
+        folder: folder.to_owned(),
+        archived: !folder.is_empty(),
+        location: "inventory".to_owned(),
+        location_label: "Inventory".to_owned(),
+        x: n as i32,
+        y: 0,
+    })
+}
+
+// ------------------------------------------------------------------ errors of Spring
+
+#[tokio::test]
+async fn an_unknown_route_answers_like_spring() {
+    let app = Arc::new(FakeApp::new());
+    let answer = get(&app, "/api/nope?x=1").await;
+    assert_eq!(answer.status, 404);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.text(), spring_error(404, "Not Found", "/api/nope"));
+    let root = get(&app, "/").await;
+    assert_eq!(root.text(), spring_error(404, "Not Found", "/"));
+    // no trailing slash matching, like Spring 6
+    assert_eq!(get(&app, "/api/status/").await.status, 404);
+}
+
+#[tokio::test]
+async fn a_method_that_the_route_does_not_serve_answers_like_spring() {
+    // golden `api/en/error-method-not-allowed.json`
+    let app = Arc::new(FakeApp::new());
+    let answer = call(&app, "DELETE", "/api/status?x=1").await;
+    assert_eq!(answer.status, 405);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.text(),
+        spring_error(405, "Method Not Allowed", "/api/status")
+    );
+}
+
+// ------------------------------------------------------------------ status and settings
+
+#[tokio::test]
+async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
+    let mut app = FakeApp::new();
+    app.settings.language = Language::Fr;
+    app.settings.scan_interval_minutes = 15;
+    let mut snapshot = empty_snapshot(PathBuf::from("C:/other"));
+    snapshot.root_exists = false;
+    snapshot.fingerprint = -31;
+    snapshot.characters = vec![
+        character("", "Eikar"),
+        character("", "Lydia"),
+        character("Archive", "Lydia"),
+    ];
+    snapshot.items = vec![item("/Eikar", 0), item("/Eikar", 1)];
+    app.snapshot = Arc::new(snapshot);
+    app.last_trigger = Some(ScanTrigger::Manual);
+    app.game_running = true;
+    app.next_run = Some(1_767_225_900_000);
+    app.live = true;
+    let app = Arc::new(app);
+    let answer = get(&app, "/api/status").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.text(),
+        r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true}"#
+    );
+    // the snapshot asked is the one of the settings
+    assert_eq!(
+        *app.scanned_with.lock().unwrap(),
+        vec![ScanSettings {
+            saves_dir: PathBuf::from("C:/saves"),
+            languages: Languages {
+                ui: Language::Fr,
+                items: Language::En,
+            },
+        }]
+    );
+}
+
+#[tokio::test]
+async fn without_a_next_scan_the_status_says_0() {
+    let app = Arc::new(FakeApp::new());
+    let body = get(&app, "/api/status").await.body;
+    assert_eq!(body["nextScanAt"], 0);
+    assert_eq!(body["lastScanTrigger"], "STARTUP");
+    assert_eq!(body["revision"], "0");
+}
+
+#[tokio::test]
+async fn the_settings_are_served_as_they_are() {
+    // golden `api/en/settings.json`
+    let mut app = FakeApp::new();
+    app.settings.item_language = Language::Fr;
+    app.settings.scan_interval_minutes = 5;
+    app.settings.live_scan_seconds = 2;
+    let answer = get(&Arc::new(app), "/api/settings").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.text(),
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2}"#
+    );
+}
+
+// ------------------------------------------------------------------ folders, characters, stashes
+
+/// A snapshot of `C:/saves`, its languages `language`.
+fn snapshot_in(language: Language) -> Snapshot {
+    let mut snapshot = empty_snapshot(PathBuf::from("C:/saves"));
+    snapshot.languages = Languages {
+        ui: language,
+        items: language,
+    };
+    snapshot
+}
+
+/// The fake app, interface and items in `language`, on `snapshot`.
+fn app_with(language: Language, snapshot: Snapshot) -> Arc<FakeApp> {
+    let mut app = FakeApp::new();
+    app.settings.language = language;
+    app.settings.item_language = language;
+    app.snapshot = Arc::new(snapshot);
+    Arc::new(app)
+}
+
+#[tokio::test]
+async fn the_folders_are_those_of_the_snapshot() {
+    let mut snapshot = snapshot_in(Language::En);
+    snapshot.folders = vec![FolderInfo {
+        name: "Archive".to_owned(),
+        label: "Archive".to_owned(),
+        active: false,
+        character_count: 1,
+    }];
+    let answer = get(&app_with(Language::En, snapshot), "/api/folders").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.text(),
+        r#"[{"name":"Archive","label":"Archive","active":false,"characterCount":1}]"#
+    );
+}
+
+/// Snapshot of two active characters, one archived, and the error of `Bad`.
+fn characters_snapshot(language: Language) -> Snapshot {
+    let mut snapshot = snapshot_in(language);
+    let mut bad = character("", "Bad");
+    bad.error = Some(SaveError::Format(ReadError::UnknownStat { id: 9 }));
+    snapshot.characters = vec![bad, character("", "Lydia"), character("Archive", "Lydia")];
+    snapshot
+}
+
+/// Identifiers of the characters of a body.
+fn ids(characters: &Value) -> Vec<&str> {
+    let characters = characters.as_array().unwrap();
+    characters
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect()
+}
+
+#[tokio::test]
+async fn the_characters_are_filtered_by_folder_their_errors_written_as_text() {
+    let app = app_with(Language::Fr, characters_snapshot(Language::Fr));
+    let all = get(&app, "/api/characters").await;
+    assert_eq!(all.status, 200);
+    assert_eq!(all.content_type.as_deref(), Some("application/json"));
+    assert_eq!(ids(&all.body), ["/Bad", "/Lydia", "Archive/Lydia"]);
+    assert_eq!(all.body[0]["error"], "Statistique inconnue : 9");
+    assert_eq!(all.body[1]["error"], Value::Null);
+    // the fields stay in their order
+    let keys: Vec<&String> = all.body[0].as_object().unwrap().keys().collect();
+    assert_eq!(keys[keys.len() - 2..], ["error", "hasMercenary"]);
+    let active = get(&app, "/api/characters?folder=").await.body;
+    assert_eq!(ids(&active), ["/Bad", "/Lydia"]);
+    let archive = get(&app, "/api/characters?folder=Archive").await.body;
+    assert_eq!(ids(&archive), ["Archive/Lydia"]);
+    let unknown = get(&app, "/api/characters?folder=Nope").await;
+    assert_eq!(unknown.text(), "[]");
+}
+
+#[tokio::test]
+async fn a_character_is_found_by_folder_and_name_its_error_written_as_text() {
+    let mut snapshot = characters_snapshot(Language::En);
+    snapshot.items = vec![item("/Bad", 0), item("/Lydia", 0)];
+    let app = app_with(Language::En, snapshot);
+    let answer = get(&app, "/api/character?name=bad").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.body["character"]["id"], "/Bad");
+    assert_eq!(answer.body["character"]["error"], "Unknown stat: 9");
+    assert_eq!(answer.body["items"][0]["id"], "/Bad#0");
+    assert_eq!(answer.body["hiddenCells"], json!([]));
+    let archived = get(&app, "/api/character?folder=Archive&name=Lydia").await;
+    assert_eq!(archived.body["character"]["id"], "Archive/Lydia");
+    assert_eq!(archived.body["character"]["error"], Value::Null);
+}
+
+#[tokio::test]
+async fn an_unknown_character_is_not_found_in_the_interface_language() {
+    // goldens `api/en|fr/error-character-unknown-folder.json`
+    for (language, message) in [
+        (Language::En, "Character not found: Lydia"),
+        (Language::Fr, "Personnage introuvable : Lydia"),
+    ] {
+        let app = app_with(language, characters_snapshot(language));
+        let answer = get(&app, "/api/character?folder=Nope&name=Lydia").await;
+        assert_eq!(answer.status, 404);
+        assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+        assert_eq!(
+            answer.text(),
+            format!(r#"{{"code":"NOT_FOUND","message":"{message}"}}"#)
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_character_without_name_answers_like_spring_before_any_scan() {
+    // golden `api/en/error-character-missing-name.json`
+    let app = Arc::new(FakeApp::new());
+    let answer = get(&app, "/api/character?folder=Archive").await;
+    assert_eq!(answer.status, 400);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.text(),
+        spring_error(400, "Bad Request", "/api/character")
+    );
+    assert!(app.scanned_with.lock().unwrap().is_empty());
+}
+
+/// A shared stash of the root, `error` as its error.
+fn stash(file: &str, error: Option<SaveError>) -> StashInfo {
+    StashInfo {
+        id: format!("/{file}"),
+        name: "Shared stash SC".to_owned(),
+        folder: String::new(),
+        archived: false,
+        file: file.to_owned(),
+        last_modified: 0,
+        tab_count: 8,
+        item_count: 1,
+        error,
+        normal_tabs: 5,
+        materials_tab: true,
+        gold: 0,
+        runes: 0,
+        gems: 0,
+        materials: 0,
+        uniques: 0,
+        sets: 0,
+        runewords: 0,
+    }
+}
+
+#[tokio::test]
+async fn the_stashes_are_those_of_the_snapshot_their_errors_written_as_text() {
+    let mut snapshot = snapshot_in(Language::En);
+    let locked = SaveError::Store(SaveStoreError::Unreadable {
+        file: PathBuf::from("C:/saves/Locked.d2i"),
+        reason: "locked".to_owned(),
+    });
+    snapshot.stashes = vec![stash("Locked.d2i", Some(locked)), stash("Fine.d2i", None)];
+    let answer = get(&app_with(Language::En, snapshot), "/api/stashes").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.body[0]["error"], "C:/saves/Locked.d2i: locked");
+    assert_eq!(answer.body[1]["id"], "/Fine.d2i");
+    assert_eq!(answer.body[1]["error"], Value::Null);
+}
+
+#[tokio::test]
+async fn the_items_of_a_stash_are_listed_none_for_an_unknown_one() {
+    let mut snapshot = snapshot_in(Language::En);
+    snapshot.items = vec![item("/Shared.d2i", 0), item("/Lydia", 0)];
+    let app = app_with(Language::En, snapshot);
+    let answer = get(&app, "/api/stash?id=/Shared.d2i").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    let items = answer.body.as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["id"], "/Shared.d2i#0");
+    // golden `api/en/stash-unknown.json`
+    assert_eq!(get(&app, "/api/stash?id=/Nope.d2i").await.text(), "[]");
+    let missing = get(&app, "/api/stash").await;
+    assert_eq!(missing.status, 400);
+    assert_eq!(
+        missing.text(),
+        spring_error(400, "Bad Request", "/api/stash")
+    );
+}
+
+// ------------------------------------------------------------------ uniques and sets
+
+#[tokio::test]
+async fn a_unique_is_found_by_its_number() {
+    let mut snapshot = snapshot_in(Language::En);
+    let mut copy = item("/Lydia", 0);
+    copy.record.item.unique_id = Some(275);
+    snapshot.items = vec![copy];
+    let answer = get(&app_with(Language::En, snapshot), "/api/unique?id=275").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.body["id"], 275);
+    assert_eq!(answer.body["owners"][0]["itemId"], "/Lydia#0");
+}
+
+#[tokio::test]
+async fn an_unknown_unique_is_not_found_in_the_interface_language() {
+    // goldens `api/en|fr/error-unique-unknown.json`
+    for (language, message) in [
+        (Language::En, "Unique item not found: 1"),
+        (Language::Fr, "Objet unique introuvable : 1"),
+    ] {
+        let answer = get(
+            &app_with(language, snapshot_in(language)),
+            "/api/unique?id=1",
+        )
+        .await;
+        assert_eq!(answer.status, 404);
+        assert_eq!(
+            answer.text(),
+            format!(r#"{{"code":"NOT_FOUND","message":"{message}"}}"#)
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_unique_number_is_required_and_read_like_java() {
+    let app = Arc::new(FakeApp::new());
+    // goldens `api/en/error-unique-missing-id.json`, `api/fr/error-unique-not-a-number.json`
+    for uri in ["/api/unique", "/api/unique?id="] {
+        let answer = get(&app, uri).await;
+        assert_eq!(answer.status, 400, "{uri}");
+        assert_eq!(
+            answer.text(),
+            spring_error(400, "Bad Request", "/api/unique")
+        );
+    }
+    let answer = get(&app, "/api/unique?id=abc").await;
+    assert_eq!(answer.status, 400);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.text(),
+        r#"{"code":"BAD_REQUEST","message":"For input string: \"abc\""}"#
+    );
+    assert!(app.scanned_with.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn a_set_lists_its_members_in_the_language_of_the_items() {
+    let answer = get(
+        &app_with(Language::Fr, snapshot_in(Language::Fr)),
+        "/api/set?key=Immortal%20King",
+    )
+    .await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.body["key"], "Immortal King");
+    assert_eq!(answer.body["name"], "Le Roi immortel");
+    assert_eq!(answer.body["members"].as_array().unwrap().len(), 6);
+}
+
+#[tokio::test]
+async fn an_unknown_set_is_not_found_and_its_key_required() {
+    // goldens `api/en/error-set-unknown.json`, `api/en/error-set-missing-key.json`
+    let app = app_with(Language::En, snapshot_in(Language::En));
+    let unknown = get(&app, "/api/set?key=Nope").await;
+    assert_eq!(unknown.status, 404);
+    assert_eq!(
+        unknown.text(),
+        r#"{"code":"NOT_FOUND","message":"Unknown set: Nope"}"#
+    );
+    let missing = get(&app, "/api/set").await;
+    assert_eq!(missing.status, 400);
+    assert_eq!(missing.text(), spring_error(400, "Bad Request", "/api/set"));
+}
+
+// ------------------------------------------------------------------ item search
+
+/// The item number `n` of `owner_id`, of base `code`, changed by `change` before it is indexed.
+fn item_of(
+    owner_id: &str,
+    n: usize,
+    code: &str,
+    change: impl FnOnce(&mut DescribedItem),
+) -> IndexedItem {
+    let mut record = item(owner_id, n).record;
+    record.item = ItemDescriber::game().describe_item(
+        &Item {
+            code: code.to_owned(),
+            ..Item::new(0)
+        },
+        1,
+        Language::En,
+    );
+    change(&mut record.item);
+    IndexedItem::new(record)
+}
+
+/// Items that each filter and each order of the search tells apart.
+fn searched_items() -> Vec<IndexedItem> {
+    vec![
+        item_of("/Aaron", 0, "r08", |_| {}),
+        item_of("/Aaron", 1, "rin", |item| item.quality = "unique"),
+        item_of("/Zoe", 0, "cm3", |item| item.ethereal = true),
+        item_of("Archive/Zoe", 0, "r09", |item| {
+            item.sockets = 4;
+            item.level_req = Some(60);
+        }),
+    ]
+}
+
+#[tokio::test]
+async fn the_item_search_reads_each_parameter_like_java() {
+    let mut snapshot = snapshot_in(Language::En);
+    snapshot.items = searched_items();
+    let app = app_with(Language::En, snapshot);
+    let items = searched_items();
+    let default = ItemQuery {
+        page: 0,
+        size: 100,
+        ..ItemQuery::default()
+    };
+    let text = |value: &str| Some(value.to_owned());
+    let cases = [
+        (
+            "q=ring",
+            ItemQuery {
+                q: text("ring"),
+                ..default.clone()
+            },
+        ),
+        (
+            "category=ring",
+            ItemQuery {
+                category: text("ring"),
+                ..default.clone()
+            },
+        ),
+        (
+            "category=rune&code=r09",
+            ItemQuery {
+                category: text("rune"),
+                code: text("r09"),
+                ..default.clone()
+            },
+        ),
+        (
+            "quality=unique",
+            ItemQuery {
+                quality: text("unique"),
+                ..default.clone()
+            },
+        ),
+        (
+            "scope=active",
+            ItemQuery {
+                scope: Scope::Active,
+                ..default.clone()
+            },
+        ),
+        (
+            "scope=archived",
+            ItemQuery {
+                scope: Scope::Archived,
+                ..default.clone()
+            },
+        ),
+        (
+            "owner=/Zoe",
+            ItemQuery {
+                owner: text("/Zoe"),
+                ..default.clone()
+            },
+        ),
+        (
+            "ethereal=true",
+            ItemQuery {
+                ethereal: Some(true),
+                ..default.clone()
+            },
+        ),
+        (
+            "minSockets=4",
+            ItemQuery {
+                min_sockets: Some(4),
+                ..default.clone()
+            },
+        ),
+        (
+            "sort=owner",
+            ItemQuery {
+                sort: Sort::Owner,
+                ..default.clone()
+            },
+        ),
+        (
+            "sort=quality",
+            ItemQuery {
+                sort: Sort::Quality,
+                ..default.clone()
+            },
+        ),
+        (
+            "sort=level",
+            ItemQuery {
+                sort: Sort::Level,
+                ..default.clone()
+            },
+        ),
+        (
+            "page=1&size=2",
+            ItemQuery {
+                page: 1,
+                size: 2,
+                ..default.clone()
+            },
+        ),
+    ];
+    let unfiltered = serde_json::to_value(search_items(&items, &default)).unwrap();
+    assert_eq!(get(&app, "/api/items").await.body, unfiltered);
+    for (query, expected) in cases {
+        let answer = get(&app, &format!("/api/items?{query}")).await;
+        assert_eq!(answer.status, 200, "{query}");
+        assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+        let expected = serde_json::to_value(search_items(&items, &expected)).unwrap();
+        assert_eq!(answer.body, expected, "{query}");
+        assert_ne!(answer.body, unfiltered, "{query} changes nothing");
+    }
+    // unknown scope and sort: all the items, by name; empty page and size: their defaults
+    let lenient = "/api/items?scope=nope&sort=nope&page=&size=";
+    assert_eq!(get(&app, lenient).await.body, unfiltered);
+}
+
+#[tokio::test]
+async fn a_wrongly_typed_search_parameter_is_refused_in_the_order_of_java() {
+    // goldens `api/en/error-items-*.json`
+    let app = Arc::new(FakeApp::new());
+    let refused = [
+        (
+            "ethereal=maybe&minSockets=abc",
+            "Invalid boolean value [maybe]",
+        ),
+        ("minSockets=abc&page=x", r#"For input string: \"abc\""#),
+        ("page=x&size=y", r#"For input string: \"x\""#),
+        ("size=y", r#"For input string: \"y\""#),
+    ];
+    for (query, message) in refused {
+        let answer = get(&app, &format!("/api/items?{query}")).await;
+        assert_eq!(answer.status, 400, "{query}");
+        assert_eq!(
+            answer.text(),
+            format!(r#"{{"code":"BAD_REQUEST","message":"{message}"}}"#)
+        );
+    }
+    assert!(app.scanned_with.lock().unwrap().is_empty());
+}
+
+// ------------------------------------------------------------------ histories and backup
+
+/// The scan number `id` of the history, its detail one read error.
+fn scan_record(id: u64) -> ScanRecord {
+    ScanRecord {
+        id,
+        started_at: NEW_YEAR,
+        duration_millis: 42,
+        trigger: ScanTrigger::Startup,
+        saves_dir: "C:/saves".to_owned(),
+        language: Language::En,
+        item_language: Language::En,
+        build: "1-0.17.0".to_owned(),
+        fingerprint: "1f".to_owned(),
+        changed: true,
+        written_files: 1,
+        removed_files: 0,
+        reparsed_files: 1,
+        cached_files: 0,
+        full_rewrite: true,
+        details: vec![ScanDetail {
+            owner_id: "/Bad".to_owned(),
+            change: FileChange::Error(SaveError::Format(ReadError::UnknownStat { id: 9 })),
+        }],
+        character_count: 1,
+        stash_count: 0,
+        item_count: 0,
+        error_count: 1,
+    }
+}
+
+#[tokio::test]
+async fn the_scans_are_served_by_page_their_errors_in_the_interface_language() {
+    let mut app = FakeApp::new();
+    app.settings.language = Language::Fr;
+    app.scan_runs = (1..=3).map(scan_record).collect();
+    let app = Arc::new(app);
+    let runs = |ids: &[u64]| -> Vec<Value> {
+        let runs = ids
+            .iter()
+            .map(|id| ScanRun::of(&scan_record(*id), Language::Fr));
+        runs.map(|run| serde_json::to_value(run).unwrap()).collect()
+    };
+    let answer = get(&app, "/api/scans").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.body,
+        json!({"items": runs(&[3, 2, 1]), "total": 3, "page": 0, "size": 20})
+    );
+    assert_eq!(
+        answer.body["items"][0]["details"],
+        "ERROR\t/Bad\tStatistique inconnue : 9"
+    );
+    let page = get(&app, "/api/scans?page=1&size=2").await.body;
+    assert_eq!(
+        page,
+        json!({"items": runs(&[1]), "total": 3, "page": 1, "size": 2})
+    );
+    // golden `api/en/scans-page-negative-size500.json`: bounded by the history
+    let bounded = get(&app, "/api/scans?page=-1&size=500").await.body;
+    assert_eq!(
+        (&bounded["page"], &bounded["size"]),
+        (&json!(0), &json!(100))
+    );
+    // golden `api/en/error-scans-size-not-a-number.json`
+    let refused = get(&app, "/api/scans?size=x").await;
+    assert_eq!(refused.status, 400);
+    assert_eq!(
+        refused.text(),
+        r#"{"code":"BAD_REQUEST","message":"For input string: \"x\""}"#
+    );
+}
+
+/// The copy number `id` of the history.
+fn backup_record(id: u64) -> BackupRecord {
+    BackupRecord {
+        id,
+        run: BackupRun {
+            started_at: NEW_YEAR,
+            duration_millis: 12,
+            trigger: BackupTrigger::Manual,
+            source_dir: "C:/saves".to_owned(),
+            target_dir: "D:/copies/20260101".to_owned(),
+            created_folder: true,
+            copied_files: 1,
+            unchanged_files: 0,
+            copied_bytes: 10,
+            failed_files: 0,
+            copied_names: Some("A.d2s".to_owned()),
+            error: None,
+            git: None,
+        },
+    }
+}
+
+/// The copies `ids` as served.
+fn backup_rows(ids: &[u64]) -> Vec<Value> {
+    let rows = ids.iter().map(|id| BackupRunRow::of(&backup_record(*id)));
+    rows.map(|row| serde_json::to_value(row).unwrap()).collect()
+}
+
+#[tokio::test]
+async fn the_copies_are_served_by_page() {
+    let mut app = FakeApp::new();
+    app.backup_runs = (1..=3).map(backup_record).collect();
+    let app = Arc::new(app);
+    let answer = get(&app, "/api/backup/runs").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(
+        answer.body,
+        json!({"items": backup_rows(&[3, 2, 1]), "total": 3, "page": 0, "size": 20})
+    );
+    // golden `api/en/backup-runs-page1-size0.json`: a size of 0 counts as 1
+    let page = get(&app, "/api/backup/runs?page=1&size=0").await.body;
+    assert_eq!(
+        page,
+        json!({"items": backup_rows(&[2]), "total": 3, "page": 1, "size": 1})
+    );
+    let refused = get(&app, "/api/backup/runs?page=x").await;
+    assert_eq!(refused.status, 400);
+    assert_eq!(
+        refused.text(),
+        r#"{"code":"BAD_REQUEST","message":"For input string: \"x\""}"#
+    );
+}
+
+#[tokio::test]
+async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
+    let mut app = FakeApp::new();
+    app.settings.backup.enabled = true;
+    app.settings.backup.dir = "D:/copies".to_owned();
+    app.backup_running = true;
+    app.game_running = true;
+    app.next_daily_at = Some(1_767_301_200_000);
+    app.next_game_at = Some(1_767_227_400_000);
+    app.backup_runs = vec![backup_record(1), backup_record(2)];
+    app.git_repo.repo = Some("C:/saves".to_owned());
+    let app = Arc::new(app);
+    let answer = get(&app, "/api/backup").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    let last = backup_rows(&[2]).remove(0);
+    assert_eq!(
+        answer.body,
+        json!({
+            "enabled": true, "dir": "D:/copies", "onStartup": true, "gameIntervalMinutes": 30,
+            "dailyTime": "22:00", "git": false, "gitMessage": "{date}", "gitSshKey": "",
+            "running": true, "gameRunning": true, "nextDailyAt": 1_767_301_200_000_i64,
+            "nextGameAt": 1_767_227_400_000_i64, "lastRun": last,
+            "gitRepo": {"gitFound": true, "repo": "C:/saves", "branch": null, "upstream": null,
+                "error": null}
+        })
+    );
+    // golden `api/en/backup.json`: the fields in their order
+    let keys: Vec<&String> = answer.body.as_object().unwrap().keys().collect();
+    assert_eq!(keys[..3], ["enabled", "dir", "onStartup"]);
+    // the repository of the absolute, normalized save folder
+    assert_eq!(*app.git_asked.lock().unwrap(), [PathBuf::from(r"C:\saves")]);
+}
+
+#[tokio::test]
+async fn without_copy_nor_schedule_the_backup_overview_says_0_and_null() {
+    // golden `api/en/backup.json`
+    let mut app = FakeApp::new();
+    app.settings.saves_dir = PathBuf::from(r"saves\.\old\..\new");
+    let app = Arc::new(app);
+    let body = get(&app, "/api/backup").await.body;
+    assert_eq!(
+        (&body["nextDailyAt"], &body["nextGameAt"], &body["lastRun"]),
+        (&json!(0), &json!(0), &Value::Null)
+    );
+    let absolute = std::env::current_dir().unwrap().join(r"saves\new");
+    assert_eq!(*app.git_asked.lock().unwrap(), [absolute]);
+}
+
+// ------------------------------------------------------------------ contract
+
+/// The contract `backend/testdata/openapi.yaml`.
+pub(super) fn contract() -> Contract {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/openapi.yaml");
+    Contract::parse(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+#[tokio::test]
+async fn the_routes_are_all_the_operations_of_the_contract() {
+    let served: BTreeSet<String> = routes()
+        .iter()
+        .map(|route| format!("{} {}", route.method, route.path))
+        .collect();
+    assert_eq!(served, contract().operations());
+    // each route of the table is served by the router (neither 404 nor 405)
+    let app = Arc::new(FakeApp::new());
+    for route in routes() {
+        let status = call(&app, route.method.as_str(), route.path).await.status;
+        assert!(
+            matches!(status, 200 | 400),
+            "{} {}: {status}",
+            route.method,
+            route.path
+        );
+    }
+}
+
+/// A fake app whose snapshot, histories and backup fill every kind of answer.
+fn filled_app() -> Arc<FakeApp> {
+    let mut snapshot = characters_snapshot(Language::En);
+    snapshot.folders = vec![FolderInfo {
+        name: String::new(),
+        label: "Active characters".to_owned(),
+        active: true,
+        character_count: 2,
+    }];
+    snapshot.stashes = vec![stash("Shared.d2i", None)];
+    snapshot.items = searched_items();
+    snapshot.items[1].record.item.unique_id = Some(275);
+    let mut app = FakeApp::new();
+    app.snapshot = Arc::new(snapshot);
+    app.next_run = Some(1_767_225_900_000);
+    app.scan_runs = vec![scan_record(1), scan_record(2)];
+    app.backup_runs = vec![backup_record(1)];
+    app.next_daily_at = Some(1_767_301_200_000);
+    Arc::new(app)
+}
+
+/// A request checked against the contract: method, path and parameters.
+type ContractRequest = (
+    &'static str,
+    &'static str,
+    &'static [(&'static str, &'static str)],
+);
+
+#[tokio::test]
+async fn the_answers_respect_the_contract() {
+    let app = filled_app();
+    let requests: [ContractRequest; 22] = [
+        ("GET", "/api/status", &[]),
+        ("GET", "/api/settings", &[]),
+        ("GET", "/api/scans", &[("page", "-1"), ("size", "500")]),
+        ("GET", "/api/scans", &[("size", "x")]),
+        ("GET", "/api/backup", &[]),
+        ("GET", "/api/backup/runs", &[("page", "0"), ("size", "5")]),
+        ("GET", "/api/folders", &[]),
+        ("GET", "/api/characters", &[("folder", "")]),
+        ("GET", "/api/character", &[("name", "Bad")]),
+        (
+            "GET",
+            "/api/character",
+            &[("folder", "Nope"), ("name", "Lydia")],
+        ),
+        ("GET", "/api/character", &[]),
+        ("GET", "/api/stashes", &[]),
+        ("GET", "/api/stash", &[("id", "/Shared.d2i")]),
+        ("GET", "/api/unique", &[("id", "275")]),
+        ("GET", "/api/unique", &[("id", "abc")]),
+        ("GET", "/api/set", &[("key", "Immortal King")]),
+        ("GET", "/api/set", &[("key", "Nope")]),
+        ("GET", "/api/items", &[("q", "rune"), ("size", "2")]),
+        ("GET", "/api/items", &[("ethereal", "maybe")]),
+        ("GET", "/api/nope", &[]),
+        ("DELETE", "/api/characters", &[]),
+        ("GET", "/api/stash", &[]),
+    ];
+    let contract = contract();
+    for (method, path, params) in requests {
+        let query = form_urlencoded::Serializer::new(String::new())
+            .extend_pairs(params)
+            .finish();
+        let answer = call(&app, method, &format!("{path}?{query}")).await;
+        let exchange = json!({
+            "request": {
+                "method": method,
+                "path": path,
+                "params": params.iter().map(|(n, v)| (n.to_string(), json!(v))).collect::<serde_json::Map<_, _>>(),
+                "body": null,
+            },
+            "response": {
+                "status": answer.status,
+                "contentType": answer.content_type,
+                "body": answer.body,
+            },
+        });
+        let errors = contract.check(&exchange).unwrap();
+        assert!(errors.is_empty(), "{method} {path} {params:?}: {errors:?}");
+    }
+}
