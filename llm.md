@@ -19,7 +19,7 @@ What the application does and what it will do.
 How the application is built.
 
 - [Overview](doc/technical/overview.md): technologies, ports, storage, formats read, general flow.
-- [Architecture](doc/technical/architecture.md): hexagonal architecture, crates and modules of `backend/`, front-end tree, scan cycle (cache, snapshot, revision, triggers), saves backup, HTTP.
+- [Architecture](doc/technical/architecture.md): hexagonal architecture (diagram, table of the crates and their dependencies, architecture rules), crates and modules of `backend/`, front-end tree, scan cycle (cache, snapshot, revision, triggers), saves backup, HTTP.
 - [Data model](doc/technical/data-model.md): JSON DTOs (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), values of `location`, meaning of `x`/`y`, equipment slots.
 - [REST API](doc/technical/api.md): `/api/*` routes (including saves backup `/api/backup`), parameters, error formats, search syntax.
 - [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files; copied into `backend/testdata/openapi.yaml`, identical.

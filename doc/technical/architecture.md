@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The design decisions (hexagonal architecture, ports, typed errors) are recorded in § 2 of the [migration plan](../migration/migration-plan.md).
+How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The history of the design decisions (hexagonal architecture, ports, typed errors) is in § 2 of the [migration plan](../migration/migration-plan.md).
 
 ## Hexagonal architecture
 
@@ -11,7 +11,61 @@ The Rust backend (`backend/`, Cargo workspace) separates three zones; dependenci
 - **the application** (`d2r-app`): the use cases, and the **ports** (traits) through which they reach the outside world;
 - **the adapters**: inbound (`d2r-http`, the timers and the notification-area icon of `d2r-server`) and outbound (`d2r-infra`), assembled in `d2r-server` by constructor injection.
 
-The tests of the domain and of the use cases use hand-written fakes of the ports (no mocking library). Errors are typed `enum`s; only the inbound adapters turn them into `{ code, message }`. The language is always an argument: there is no global current language.
+The domain knows neither HTTP, nor the files, nor the system.
+
+```
+                       inbound adapters (requests from outside)
+        ┌───────────────────────┬──────────────────────┬───────────────────────┐
+        │ d2r-http (axum)       │ d2r-server: timers   │ d2r-server: icon of   │
+        │ /api routes, JSON,    │ scan, live scan,     │ the notification area │
+        │ { code, message }     │ backups              │ (open, rescan, back   │
+        │ errors                │                      │ up, quit)             │
+        └───────────┬───────────┴──────────┬───────────┴───────────┬───────────┘
+                    ▼                      ▼                       ▼
+        ┌──────────────────────────────────────────────────────────────────────┐
+        │ d2r-app: use cases (scan, list, search, archive, back up, configure, │
+        │ histories) + ports (traits) + API DTOs + typed errors                │
+        └───────────┬──────────────────────────────────────────────┬───────────┘
+                    ▼                                              ▼
+        ┌──────────────────────────┐            ┌──────────────────────────────┐
+        │ d2r-core: pure domain    │            │ d2r-infra: outbound adapters │
+        │ game tables, item        │            │ (implement the ports): files,│
+        │ description, search,     │            │ settings and histories JSON, │
+        │ labels, name rules       │            │ git process, D2R process,    │
+        └───────────┬──────────────┘            │ clock, log file              │
+                    ▼                           └──────────────────────────────┘
+        ┌──────────────────────────┐
+        │ d2r-save: format of the  │     d2r-server assembles everything: configuration,
+        │ .d2s / .d2i saves        │     single instance, clean stop, --quit / --open,
+        │ (reading; writing        │     two executables (d2r-server.exe, d2r-save-manager.exe)
+        │ designed, not written)   │
+        └──────────────────────────┘     tooling: d2r-replay (golden files), xtask (gates, measure, compare)
+```
+
+### Crates
+
+| Crate | Zone | Role | Depends on (workspace) | Main external crates |
+|---|---|---|---|---|
+| `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included); writing designed (§ 2 bis of the migration plan), not implemented | — | `serde` |
+| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names) | `d2r-save` | `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`); API DTOs (`models`); typed errors and their en / fr texts; `fake_*` fakes for the tests | `d2r-core`, `d2r-save` | `regex`, `serde`, `tracing` |
+| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json` and histories in JSON, git process, D2R process detection, system clock, rolling log file | `d2r-app` | `jiff`, `serde`, `serde_json`, `sysinfo` |
+| `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message }` errors and framework answers in the format of the former backend; OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
+| `d2r-server` | assembly, inbound adapters | configuration, wiring of the adapters to the use cases (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
+| `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
+| `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
+
+### Architecture rules
+
+- **No logic in the inbound adapters.** A route, a timer or a menu item of the icon calls a use case of `d2r-app`; any other inbound adapter would call the same use cases.
+- **The API DTOs live in `d2r-app`** (`models`); `d2r-http` only adds the views specific to HTTP (status, settings, backup, histories) and the HTTP status of the errors.
+- **The language is a parameter, not a global state**: each use case receives the languages (`Languages { ui, items }`) as an argument.
+- **The snapshot is immutable** and replaced as a whole (`Arc<Snapshot>` held by `SaveLibrary`): reads never block a scan, and concurrent accesses share a single scan.
+- **Errors are typed** in the domain and the application (`enum`s carrying their data); only the inbound adapters translate them, into `{ code, message }` for HTTP.
+- **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
+- **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes); the domain and the use cases stay synchronous, the server runs them on blocking threads.
+- **The save format is a separate library** (`d2r-save`): it knows neither the application, nor the item description, nor the disk; it receives bytes, and reading or moving files stays in `d2r-infra`.
+- **No `unsafe`** (`unsafe_code = forbid` for the whole workspace): system access goes through crates (`sysinfo`, `tray-icon`, `winit`, `tokio`) or the standard library.
 
 ## Tree
 
@@ -80,7 +134,7 @@ frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 
 golden/             frozen reference outputs (see golden/README.md); the Rust tests read their copies in backend/testdata/
-installer/windows/  Windows installer (in progress, see windows-installer.md)
+installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 ```
 
 ## Scan cycle
