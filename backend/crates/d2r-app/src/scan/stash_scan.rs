@@ -170,12 +170,16 @@ fn stack(
     number: usize,
     item: &Item,
     languages: Languages,
-) -> (ItemRecord, i32) {
-    let quantity = item.stack_size.or(item.quantity).unwrap_or(1);
+) -> (ItemRecord, u16) {
+    let quantity = item
+        .stack_size
+        .map(u16::from)
+        .or(item.quantity)
+        .unwrap_or(1);
     let described = describer.describe_item(item, STASH_LEVEL, languages.items);
     let location = materials_location(described.category);
     let described = DescribedItem {
-        quantity: Some(quantity.max(0)),
+        quantity: Some(i32::from(quantity)),
         ..described
     };
     (
@@ -327,7 +331,7 @@ mod tests {
     }
 
     /// Item `code` stored at the column `x` and the row `y`.
-    fn item(code: &str, x: i32, y: i32) -> Item {
+    fn item(code: &str, x: u16, y: u16) -> Item {
         Item {
             code: code.to_owned(),
             x,
@@ -414,7 +418,7 @@ mod tests {
     }
 
     /// Stack `code` of the materials tab, its size and quantity read in the file.
-    fn stack(code: &str, stack_size: Option<i32>, quantity: Option<i32>) -> Item {
+    fn stack(code: &str, stack_size: Option<u8>, quantity: Option<u16>) -> Item {
         Item {
             stack_size,
             quantity,
@@ -434,7 +438,7 @@ mod tests {
                         stack("glb", Some(21), Some(4)),
                         stack("r33", Some(0), None),
                         stack("toa", None, Some(3)),
-                        stack("r32", None, Some(-2)),
+                        stack("r32", None, Some(0)),
                         stack("gzv", None, None),
                     ],
                 ),

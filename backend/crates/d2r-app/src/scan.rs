@@ -105,8 +105,8 @@ impl Owner<'_> {
 /// Column and row of an item in its grid; for an equipped item, its slot number and 0.
 pub(crate) fn position(item: &Item) -> (i32, i32) {
     if item.mode == 1 {
-        (item.body_location, 0)
+        (i32::from(item.body_location), 0)
     } else {
-        (item.x, item.y)
+        (i32::from(item.x), i32::from(item.y))
     }
 }

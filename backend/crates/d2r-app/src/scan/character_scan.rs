@@ -693,7 +693,7 @@ mod tests {
     }
 
     /// Item `code` in `mode` (0 stored, 1 equipped…), body slot, column, row and store page.
-    fn item(code: &str, mode: i32, body_location: i32, x: i32, y: i32, page: i32) -> Item {
+    fn item(code: &str, mode: i32, body_location: u8, x: u16, y: u16, page: i32) -> Item {
         Item {
             code: code.to_owned(),
             mode,

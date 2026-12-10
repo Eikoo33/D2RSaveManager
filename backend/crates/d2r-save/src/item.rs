@@ -93,11 +93,11 @@ pub struct Item {
     /// Mode: 0 stored, 1 equipped, 3 on the ground…
     pub mode: i32,
     /// Body location (equipped item).
-    pub body_location: i32,
+    pub body_location: u8,
     /// Column (or x coordinate on the ground).
-    pub x: i32,
+    pub x: u16,
     /// Row (or y coordinate on the ground).
-    pub y: i32,
+    pub y: u16,
     /// Storage page: 0 inventory, 3 cube, 4 stash, -1 none.
     pub page: i32,
     /// Compact item.
@@ -135,13 +135,13 @@ pub struct Item {
     /// Current durability.
     pub durability: Option<i32>,
     /// Quantity (stackable items).
-    pub quantity: Option<i32>,
+    pub quantity: Option<u16>,
     /// Advanced stack size (versions 100 and later).
-    pub stack_size: Option<i32>,
-    /// Number of sockets.
-    pub total_sockets: i32,
+    pub stack_size: Option<u8>,
+    /// Number of sockets, on the `Save Bits` of the sockets stat.
+    pub total_sockets: u32,
     /// Number of filled sockets (socketed items that follow).
-    pub filled_sockets: i32,
+    pub filled_sockets: u8,
     /// Difficulty of a quest item, -1 otherwise.
     pub quest_difficulty: i32,
     /// Graphic variant (charms, rings, amulets, jewels…), from 0 to 7, -1 otherwise.
@@ -247,7 +247,8 @@ pub fn read_item(
     for _ in 0..socketed {
         item.socketed.push(read_item(reader, version, tables)?);
     }
-    item.filled_sockets = socketed as i32;
+    // 3 bits: the count fits a byte
+    item.filled_sockets = socketed as u8;
     Ok(item)
 }
 
@@ -327,7 +328,7 @@ fn read_complete(
     read_quantity(reader, item, base, version)?;
     if item.flags & FLAG_SOCKETED != 0 {
         let stat = tables.stat(STAT_SOCKETS)?;
-        item.total_sockets = reader.read_bits(stat.save_bits)? as i32;
+        item.total_sockets = reader.read_bits(stat.save_bits)?;
     }
     let set_mask = if item.quality == QUALITY_SET {
         reader.read_bits(5)?
@@ -486,7 +487,7 @@ fn read_quantity(
         base.stackable
     };
     if present {
-        item.quantity = Some(reader.read_bits(9)? as i32);
+        item.quantity = Some(reader.read_bits(9)? as u16);
     }
     Ok(())
 }
@@ -540,12 +541,12 @@ fn paired_stats(id: u32) -> &'static [u32] {
 fn read_position(reader: &mut BitReader<'_>, item: &mut Item) -> Result<(), ReadError> {
     item.mode = reader.read_bits(3)? as i32;
     if item.mode == 3 {
-        item.x = i32::from(reader.read_u16()?);
-        item.y = i32::from(reader.read_u16()?);
+        item.x = reader.read_u16()?;
+        item.y = reader.read_u16()?;
     } else {
-        item.body_location = reader.read_bits(4)? as i32;
-        item.x = reader.read_bits(4)? as i32;
-        item.y = reader.read_bits(4)? as i32;
+        item.body_location = reader.read_bits(4)? as u8;
+        item.x = reader.read_bits(4)? as u16;
+        item.y = reader.read_bits(4)? as u16;
         item.page = reader.read_bits(3)? as i32 - 1;
     }
     Ok(())
@@ -590,7 +591,7 @@ fn read_stack_size(
         _ => reader.read_bool()?,
     };
     if present {
-        item.stack_size = Some(i32::from(reader.read_u8()?));
+        item.stack_size = Some(reader.read_u8()?);
     }
     Ok(())
 }
@@ -644,7 +645,7 @@ pub(crate) mod tests {
     }
 
     /// The expected rune: every field, with the Java default values.
-    pub(crate) fn expected_rune(x: i32) -> Item {
+    pub(crate) fn expected_rune(x: u16) -> Item {
         Item {
             flags: COMPACT,
             code: "r08".to_owned(),
@@ -1212,7 +1213,7 @@ pub(crate) mod tests {
                 .bytes;
             assert_eq!(
                 read(105, &item).unwrap().quantity,
-                Some(quantity as i32),
+                Some(quantity as u16),
                 "{code}"
             );
         }

@@ -151,8 +151,14 @@ impl ItemDescriber<'_> {
             defense: item.defense,
             durability: item.durability,
             max_durability: item.max_durability,
-            quantity: item.stack_size.filter(|&size| size > 0).or(item.quantity),
-            sockets: item.total_sockets,
+            // converted to the current types of `DescribedItem` until they turn unsigned
+            quantity: item
+                .stack_size
+                .filter(|&size| size > 0)
+                .map(u16::from)
+                .or(item.quantity)
+                .map(i32::from),
+            sockets: item.total_sockets as i32,
             properties: self.describe_stats(&stats, character_level, language),
             set_bonuses,
             socketed: children
@@ -564,7 +570,7 @@ mod tests {
 
     #[test]
     fn the_socketed_items_are_described_in_the_order_of_the_sockets() {
-        let rune = |code: &str, x: i32| Item {
+        let rune = |code: &str, x: u16| Item {
             x,
             ..item(code, QUALITY_NORMAL)
         };

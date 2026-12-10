@@ -13,7 +13,7 @@ use crate::translations::{text, text_with};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Location {
     /// Worn by the character, with the slot number of the game (1 head … 12 left swap hand).
-    Equipped(i32),
+    Equipped(u8),
     /// In the belt.
     Belt,
     /// Held by the cursor.
@@ -85,9 +85,8 @@ impl Location {
         let key = match self {
             Location::Equipped(slot) => {
                 // a slot outside the game values (damaged file) is unknown
-                let name = usize::try_from(slot)
-                    .ok()
-                    .and_then(|slot| slot.checked_sub(1))
+                let name = usize::from(slot)
+                    .checked_sub(1)
                     .and_then(|index| BODY_SLOTS.get(index))
                     .map_or("?", |&key| text(language, key));
                 return text_with(language, "location.equipped", &[("slot", &name)]);
@@ -172,7 +171,7 @@ mod tests {
     use crate::codec_tables::Category;
     use crate::language::Language;
 
-    fn item(mode: i32, body_location: i32, page: i32) -> Item {
+    fn item(mode: i32, body_location: u8, page: i32) -> Item {
         let mut item = Item::new(0);
         item.mode = mode;
         item.body_location = body_location;
@@ -297,7 +296,7 @@ mod tests {
         let slots = [
             Location::Equipped(0),
             Location::Equipped(13),
-            Location::Equipped(-1),
+            Location::Equipped(u8::MAX),
         ];
         assert_eq!(labels(&slots, Language::En), ["Equipped — ?"; 3]);
         assert_eq!(labels(&slots, Language::Fr), ["Équipé — ?"; 3]);
