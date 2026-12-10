@@ -136,7 +136,7 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
         archived: !folder.is_empty(),
         location: "inventory".to_owned(),
         location_label: "Inventory".to_owned(),
-        x: n as i32,
+        x: n as u16,
         y: 0,
     })
 }

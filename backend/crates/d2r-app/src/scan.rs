@@ -82,7 +82,7 @@ impl Owner<'_> {
         number: usize,
         item: DescribedItem,
         location: Location,
-        (x, y): (i32, i32),
+        (x, y): (u16, u16),
         ui: Language,
     ) -> ItemRecord {
         ItemRecord {
@@ -103,10 +103,10 @@ impl Owner<'_> {
 }
 
 /// Column and row of an item in its grid; for an equipped item, its slot number and 0.
-pub(crate) fn position(item: &Item) -> (i32, i32) {
+pub(crate) fn position(item: &Item) -> (u16, u16) {
     if item.mode == 1 {
-        (i32::from(item.body_location), 0)
+        (u16::from(item.body_location), 0)
     } else {
-        (i32::from(item.x), i32::from(item.y))
+        (item.x, item.y)
     }
 }

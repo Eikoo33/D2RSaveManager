@@ -255,7 +255,7 @@ mod tests {
         record(owner_id, n, |_| {})
     }
 
-    fn cells(x: i32) -> OccupiedCells {
+    fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
             location: "inventory".to_owned(),
             x,

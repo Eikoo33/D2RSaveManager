@@ -153,7 +153,7 @@ mod tests {
     }
 
     /// An item of `owner_id`, at column `x` of the inventory.
-    fn item(owner_id: &str, x: i32) -> ItemRecord {
+    fn item(owner_id: &str, x: u16) -> ItemRecord {
         ItemRecord {
             id: format!("{owner_id}#{x}"),
             item: ItemDescriber::game().describe_item(

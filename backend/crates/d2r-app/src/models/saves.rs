@@ -115,13 +115,13 @@ pub struct OccupiedCells {
     /// Key of the grid.
     pub location: String,
     /// Column of the top left cell.
-    pub x: i32,
+    pub x: u16,
     /// Row of the top left cell.
-    pub y: i32,
+    pub y: u16,
     /// Width, in cells.
-    pub width: i32,
+    pub width: u32,
     /// Height, in cells.
-    pub height: i32,
+    pub height: u32,
 }
 
 /// A save folder: the root (active characters) or an archive folder.

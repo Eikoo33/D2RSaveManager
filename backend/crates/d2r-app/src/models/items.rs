@@ -28,9 +28,9 @@ pub struct ItemRecord {
     /// Label of the location, in the interface language.
     pub location_label: String,
     /// Column in the grid (inventory, stash, cube); slot number of an equipped item.
-    pub x: i32,
+    pub x: u16,
     /// Row in the grid; 0 for an equipped item.
-    pub y: i32,
+    pub y: u16,
 }
 
 /// A page of an item search, with the facets of the items found.

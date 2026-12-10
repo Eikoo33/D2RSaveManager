@@ -136,9 +136,8 @@ fn readable(
             location: record.location.clone(),
             x: record.x,
             y: record.y,
-            // signed until `OccupiedCells` turns unsigned
-            width: record.item.inv_width as i32,
-            height: record.item.inv_height as i32,
+            width: record.item.inv_width,
+            height: record.item.inv_height,
         })
         .collect();
     items.retain(|record| !is_hidden(record));
@@ -370,7 +369,7 @@ mod tests {
     }
 
     /// Number, location, label, column, row and name of each record.
-    fn places(items: &[ItemRecord]) -> Vec<(&str, &str, &str, i32, i32, &str)> {
+    fn places(items: &[ItemRecord]) -> Vec<(&str, &str, &str, u16, u16, &str)> {
         items
             .iter()
             .map(|r| {

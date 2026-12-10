@@ -341,7 +341,7 @@ mod tests {
     }
 
     /// Number, location, label, column, row, name and quantity of a record.
-    type Place<'a> = (&'a str, &'a str, &'a str, i32, i32, &'a str, Option<u16>);
+    type Place<'a> = (&'a str, &'a str, &'a str, u16, u16, &'a str, Option<u16>);
 
     /// Places of records.
     fn places<'a>(items: impl IntoIterator<Item = &'a ItemRecord>) -> Vec<Place<'a>> {
