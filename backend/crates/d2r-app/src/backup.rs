@@ -146,7 +146,6 @@ pub struct BackupService<T, G, C, S> {
     /// Held during a copy: two copies never overlap.
     exclusive: Mutex<()>,
     running: AtomicBool,
-    last_run_at: Mutex<Option<i64>>,
     runs: Sender<BackupRun>,
 }
 
@@ -167,7 +166,6 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             settings,
             exclusive: Mutex::new(()),
             running: AtomicBool::new(false),
-            last_run_at: Mutex::new(None),
             runs,
         }
     }
@@ -175,14 +173,6 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
     /// Whether a copy is running.
     pub fn is_running(&self) -> bool {
         self.running.load(Ordering::SeqCst)
-    }
-
-    /// Start of the last copy since the backend started, none before the first one.
-    pub fn last_run_at(&self) -> Option<i64> {
-        *self
-            .last_run_at
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Copies the saves (`trigger`), then commits and pushes them if git is active. The
@@ -280,10 +270,6 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             error: error.map(cut),
             git,
         };
-        *self
-            .last_run_at
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = Some(started_at);
         // sent before the copy stops running, the lock held: the history has the copy as soon
         // as it is no longer seen running, and the copies arrive in their order; a history
         // that no longer receives them does not stop the copies
@@ -413,6 +399,8 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::mpsc::{self, Sender};
     use std::sync::{Arc, Mutex};
+    use std::thread;
+    use std::time::Duration;
 
     use tracing::Level;
 
@@ -602,7 +590,6 @@ mod tests {
             );
             assert_eq!(target.copies(), []);
             assert_eq!(git.calls(), []);
-            assert_eq!(service.last_run_at(), None);
         }
     }
 
@@ -635,7 +622,6 @@ mod tests {
                 format!("Backup of the saves (MANUAL) to {DAY}: 2 file(s) copied, 0 unchanged")
             )]
         );
-        assert_eq!(service.last_run_at(), Some(T0));
         assert!(!service.is_running());
     }
 
@@ -691,6 +677,36 @@ mod tests {
         service.run(BackupTrigger::Startup).expect("run");
         assert_eq!(*seen.lock().expect("seen"), Some(true));
         assert!(!service.is_running());
+    }
+
+    #[test]
+    fn two_copies_asked_together_never_overlap() {
+        let target = FakeTarget::default().with_folder(SAVES);
+        let service = Arc::new(backups(
+            &configured("C:\\copies", false),
+            &target,
+            &no_git(),
+        ));
+        let (overlap, overlap_rx) = mpsc::channel();
+        let second = Arc::clone(&service);
+        target.state().during_copy = Some(Box::new(move || {
+            let (done, done_rx) = mpsc::channel();
+            let thread = thread::spawn(move || {
+                second.run(BackupTrigger::Manual).expect("run");
+                let _ = done.send(());
+            });
+            // a second copy that does not wait for this one ends now, during this copy; one
+            // that waits only starts once this copy is over
+            let ended = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+            overlap.send((ended, thread)).expect("test waiting");
+        }));
+        service.run(BackupTrigger::Startup).expect("run");
+        let (ended, thread) = overlap_rx
+            .recv_timeout(Duration::from_secs(10))
+            .expect("second copy asked");
+        thread.join().expect("second copy");
+        assert!(!ended, "the second copy ran during the first one");
+        assert_eq!(target.copies().len(), 2);
     }
 
     #[test]

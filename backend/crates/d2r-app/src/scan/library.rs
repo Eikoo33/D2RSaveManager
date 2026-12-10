@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use serde::{Deserialize, Serialize};
@@ -66,20 +66,25 @@ pub struct ScanRun {
 }
 
 /// The library of the saves, read through `store`; each scan is sent to `runs`.
+///
+/// Two locks: `scanning`, held during a scan, makes the scans one at a time; `published`,
+/// held only to read or replace the snapshot, lets a read of a fresh snapshot go without
+/// waiting for a scan in progress. `scanning` is always taken first: `published` is never
+/// held while taking `scanning`, so the two cannot deadlock.
 pub struct SaveLibrary<S, C> {
     store: S,
     clock: C,
     describer: ItemDescriber<'static>,
-    state: Mutex<State>,
+    published: RwLock<Published>,
+    scanning: Mutex<SaveCache>,
     runs: Sender<ScanRun>,
 }
 
-/// The last snapshot, the trigger of the last scan and the analyses of the save files.
+/// The last snapshot and the trigger of the last scan, published together once per scan.
 #[derive(Default)]
-struct State {
+struct Published {
     snapshot: Option<Arc<Snapshot>>,
     last_trigger: Option<ScanTrigger>,
-    cache: SaveCache,
 }
 
 impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
@@ -95,35 +100,41 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             store,
             clock,
             describer,
-            state: Mutex::default(),
+            published: RwLock::default(),
+            scanning: Mutex::default(),
             runs,
         }
     }
 
     /// The current snapshot, scanned first if there is none or if it was taken with other
-    /// settings: on the first access (`Startup`), or after a change (`Change`).
+    /// settings: on the first access (`Startup`), or after a change (`Change`). A fresh
+    /// snapshot is given at once, even while a scan runs; otherwise the scan in progress is
+    /// waited for, and shared if it gives a fresh snapshot.
     pub fn current(&self, settings: &ScanSettings) -> Arc<Snapshot> {
-        let mut state = self.state();
-        match &state.snapshot {
-            Some(snapshot) if is_fresh(snapshot, settings) => Arc::clone(snapshot),
-            _ => {
-                let trigger = match state.last_trigger {
-                    None => ScanTrigger::Startup,
-                    Some(_) => ScanTrigger::Change,
-                };
-                self.refresh_locked(&mut state, settings, trigger)
-            }
+        if let Some(snapshot) = self.fresh(settings) {
+            return snapshot;
         }
+        let mut cache = self.scanning();
+        if let Some(snapshot) = self.fresh(settings) {
+            return snapshot;
+        }
+        let trigger = match self.published().last_trigger {
+            None => ScanTrigger::Startup,
+            Some(_) => ScanTrigger::Change,
+        };
+        self.refresh_locked(&mut cache, settings, trigger)
     }
 
-    /// Forgets the snapshot: the next access scans again.
+    /// Forgets the snapshot: the next access scans again. A scan in progress is waited for,
+    /// so that its snapshot, read before the change, is forgotten too.
     pub fn invalidate(&self) {
-        self.state().snapshot = None;
+        let _scanning = self.scanning();
+        self.published_mut().snapshot = None;
     }
 
     /// Scans now, whatever the snapshot, with the trigger `trigger`.
     pub fn refresh(&self, settings: &ScanSettings, trigger: ScanTrigger) {
-        self.refresh_locked(&mut self.state(), settings, trigger);
+        self.refresh_locked(&mut self.scanning(), settings, trigger);
     }
 
     /// Scans with the trigger `trigger` only if the saves changed since the last scan (added,
@@ -131,33 +142,56 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
     /// only lists the folders and reads the date and size of the saves, it can run every
     /// two seconds. Whether a scan took place.
     pub fn refresh_if_changed(&self, settings: &ScanSettings, trigger: ScanTrigger) -> bool {
-        let mut state = self.state();
-        if let Some(snapshot) = &state.snapshot
-            && is_fresh(snapshot, settings)
+        let mut cache = self.scanning();
+        if let Some(snapshot) = self.fresh(settings)
             && quick_fingerprint(&self.store, &settings.saves_dir, settings.languages)
                 == snapshot.fingerprint
         {
             return false;
         }
-        self.refresh_locked(&mut state, settings, trigger);
+        self.refresh_locked(&mut cache, settings, trigger);
         true
     }
 
     /// Trigger of the last scan, none before the first one.
     pub fn last_trigger(&self) -> Option<ScanTrigger> {
-        self.state().last_trigger
+        self.published().last_trigger
     }
 
-    /// The state, locked; a thread that panicked while holding it left it whole, as it is
-    /// only replaced once a scan is done.
-    fn state(&self) -> MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    /// The published snapshot, if it was taken with `settings`.
+    fn fresh(&self, settings: &ScanSettings) -> Option<Arc<Snapshot>> {
+        self.published()
+            .snapshot
+            .as_ref()
+            .filter(|snapshot| is_fresh(snapshot, settings))
+            .cloned()
     }
 
-    /// Scans with the lock held, keeps the snapshot and logs the result.
+    /// The cache of the analyses, locked for a scan; a thread that panicked while holding it
+    /// left it usable, as an entry is only replaced once a save is read.
+    fn scanning(&self) -> MutexGuard<'_, SaveCache> {
+        self.scanning.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The published snapshot, read; it is only replaced whole.
+    fn published(&self) -> RwLockReadGuard<'_, Published> {
+        self.published
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The published snapshot, to replace.
+    fn published_mut(&self) -> RwLockWriteGuard<'_, Published> {
+        self.published
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Scans with `scanning` held, sends the run, then publishes the snapshot and logs the
+    /// result.
     fn refresh_locked(
         &self,
-        state: &mut State,
+        cache: &mut SaveCache,
         settings: &ScanSettings,
         trigger: ScanTrigger,
     ) -> Arc<Snapshot> {
@@ -168,11 +202,9 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             &self.clock,
             &settings.saves_dir,
             settings.languages,
-            &mut state.cache,
+            cache,
         ));
-        state.snapshot = Some(Arc::clone(&snapshot));
-        state.last_trigger = Some(trigger);
-        let stats = state.cache.take_stats();
+        let stats = cache.take_stats();
         tracing::info!(
             "Scan ({}): {} characters, {} items in {} ms ({} files read again, {} taken from the cache)",
             trigger.name(),
@@ -182,14 +214,19 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             stats.reread,
             stats.from_cache
         );
-        // sent with the lock held, so that the runs arrive in the order of the scans; a
-        // history that no longer receives them does not stop the scans
+        // sent with `scanning` held, so that the runs arrive in the order of the scans, and
+        // before the snapshot is published, so that a reader who sees it finds its run in
+        // the channel; a history that no longer receives them does not stop the scans
         let _ = self.runs.send(ScanRun {
             trigger,
             started_at: start,
             snapshot: Arc::clone(&snapshot),
             stats,
         });
+        *self.published_mut() = Published {
+            snapshot: Some(Arc::clone(&snapshot)),
+            last_trigger: Some(trigger),
+        };
         snapshot
     }
 }
@@ -204,6 +241,7 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::{Arc, Mutex, mpsc};
     use std::thread;
+    use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
@@ -521,5 +559,163 @@ mod tests {
             .collect();
         assert!(snapshots.iter().all(|s| Arc::ptr_eq(s, &snapshots[0])));
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Startup));
+    }
+
+    /// Bound of every wait of the concurrency tests: a test that fails never hangs.
+    const WAIT: Duration = Duration::from_secs(10);
+
+    /// The gate of [`Gated`]: told when a listing reaches it, then held until released.
+    struct Gate {
+        reached: mpsc::Sender<()>,
+        released: mpsc::Receiver<()>,
+    }
+
+    /// Fake store whose next listing, once armed, stops the scan until the test releases it.
+    struct Gated {
+        store: FakeStore,
+        gate: Mutex<Option<Gate>>,
+    }
+
+    impl Gated {
+        fn new(store: FakeStore) -> Self {
+            Gated {
+                store,
+                gate: Mutex::new(None),
+            }
+        }
+
+        /// Stops the next listing: the first receiver tells it is reached, the sender
+        /// releases it.
+        fn arm(&self) -> (mpsc::Receiver<()>, mpsc::Sender<()>) {
+            let (reached, reached_rx) = mpsc::channel();
+            let (release, released) = mpsc::channel();
+            *self.gate.lock().expect("gate") = Some(Gate { reached, released });
+            (reached_rx, release)
+        }
+    }
+
+    impl SaveStore for Gated {
+        fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
+            let gate = self.gate.lock().expect("gate").take();
+            if let Some(gate) = gate {
+                gate.reached.send(()).expect("test waiting");
+                let _ = gate.released.recv_timeout(WAIT);
+            }
+            self.store.list(folder)
+        }
+
+        fn is_regular_file(&self, path: &Path) -> bool {
+            self.store.is_regular_file(path)
+        }
+
+        fn is_directory(&self, path: &Path) -> bool {
+            self.store.is_directory(path)
+        }
+
+        fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
+            self.store.metadata(path)
+        }
+
+        fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
+            self.store.read(path)
+        }
+    }
+
+    /// Library of a gated store, whose scans are sent to `runs`.
+    fn gated_sending(runs: mpsc::Sender<ScanRun>) -> Arc<SaveLibrary<Gated, FakeClock>> {
+        Arc::new(SaveLibrary::new(
+            Gated::new(FakeStore::new(&["Azula.d2s"], &[])),
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+            runs,
+        ))
+    }
+
+    /// Library of a gated store, whose scans nobody receives.
+    fn gated_library() -> Arc<SaveLibrary<Gated, FakeClock>> {
+        gated_sending(mpsc::channel().0)
+    }
+
+    #[test]
+    fn a_read_of_a_fresh_snapshot_does_not_wait_for_a_scan_in_progress() {
+        let library = gated_library();
+        let first = library.current(&settings());
+        let (reached, release) = library.store.arm();
+        let scan = {
+            let library = Arc::clone(&library);
+            thread::spawn(move || library.refresh(&settings(), ScanTrigger::Manual))
+        };
+        reached.recv_timeout(WAIT).expect("scan started");
+        let (read, read_rx) = mpsc::channel();
+        let reader = {
+            let library = Arc::clone(&library);
+            thread::spawn(move || {
+                let _ = read.send((library.current(&settings()), library.last_trigger()));
+            })
+        };
+        let seen = read_rx.recv_timeout(WAIT);
+        release.send(()).expect("scan waiting");
+        scan.join().expect("scan thread");
+        reader.join().expect("reader thread");
+        let (snapshot, trigger) = seen.expect("the read waited for the scan");
+        assert!(Arc::ptr_eq(&snapshot, &first));
+        assert_eq!(trigger, Some(ScanTrigger::Startup));
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
+    }
+
+    #[test]
+    fn an_invalidation_during_a_scan_is_not_lost() {
+        let library = gated_library();
+        library.current(&settings());
+        let (reached, release) = library.store.arm();
+        let scan = {
+            let library = Arc::clone(&library);
+            thread::spawn(move || library.refresh(&settings(), ScanTrigger::Manual))
+        };
+        reached.recv_timeout(WAIT).expect("scan started");
+        let (done, done_rx) = mpsc::channel();
+        let invalidation = {
+            let library = Arc::clone(&library);
+            thread::spawn(move || {
+                library.invalidate();
+                let _ = done.send(());
+            })
+        };
+        // an invalidation that does not wait for the scan ends now, before the scan
+        // publishes its snapshot; one that waits is let through by the release
+        let _ = done_rx.recv_timeout(Duration::from_millis(200));
+        release.send(()).expect("scan waiting");
+        scan.join().expect("scan thread");
+        invalidation.join().expect("invalidation thread");
+        library.current(&settings());
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Change));
+    }
+
+    #[test]
+    fn a_read_without_snapshot_shares_the_scan_in_progress() {
+        let (runs, received) = mpsc::channel();
+        let library = gated_sending(runs);
+        let (reached, release) = library.store.arm();
+        let scan = {
+            let library = Arc::clone(&library);
+            thread::spawn(move || library.refresh(&settings(), ScanTrigger::Manual))
+        };
+        reached.recv_timeout(WAIT).expect("scan started");
+        let (read, read_rx) = mpsc::channel();
+        let reader = {
+            let library = Arc::clone(&library);
+            thread::spawn(move || {
+                let _ = read.send(library.current(&settings()));
+            })
+        };
+        // without snapshot, the read waits for the scan in progress
+        assert!(read_rx.recv_timeout(Duration::from_millis(200)).is_err());
+        release.send(()).expect("scan waiting");
+        scan.join().expect("scan thread");
+        reader.join().expect("reader thread");
+        let shared = read_rx.recv_timeout(WAIT).expect("read");
+        assert!(Arc::ptr_eq(&shared, &library.current(&settings())));
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
+        assert_eq!(received.try_iter().count(), 1);
     }
 }
