@@ -34,17 +34,17 @@ pub struct RunPage<T> {
     /// Number of records over all the pages.
     pub total: usize,
     /// Number of the page, from 0.
-    pub page: i32,
+    pub page: u32,
     /// Size of a page.
-    pub size: i32,
+    pub size: u32,
 }
 
 /// The page `page` (0 if negative) of `size` records (brought between 1 and 100) of `runs`,
 /// which go from the oldest to the most recent, like `Math.max(0, page)` and `pageSize` of
 /// the Java controller.
 pub fn page_of<T: Clone>(runs: &[T], page: i32, size: i32) -> RunPage<T> {
-    let page = page.max(0);
-    let size = size.clamp(1, 100);
+    let page = page.max(0).unsigned_abs();
+    let size = size.clamp(1, 100).unsigned_abs();
     let skipped = page as usize * size as usize;
     RunPage {
         items: runs

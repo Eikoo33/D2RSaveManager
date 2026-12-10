@@ -11,9 +11,9 @@ use crate::models::items::{Facet, ItemGroup, ItemPage, ItemRecord};
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
 
 /// Entries per page when none is asked.
-const DEFAULT_PAGE_SIZE: i32 = 100;
+const DEFAULT_PAGE_SIZE: u32 = 100;
 /// Most entries per page.
-const MAX_PAGE_SIZE: i32 = 1000;
+const MAX_PAGE_SIZE: u32 = 1000;
 /// Qualities in the order of their facet and of the sort by quality.
 const QUALITY_ORDER: [&str; 10] = [
     "unique", "set", "runeword", "rare", "crafted", "magic", "tempered", "superior", "normal",
@@ -70,13 +70,13 @@ pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
 
 /// Page and size asked by `query`: a negative page is the first, a size of 0 or less is the
 /// default one, and a size is at most [`MAX_PAGE_SIZE`].
-fn page_bounds(query: &ItemQuery) -> (i32, i32) {
+fn page_bounds(query: &ItemQuery) -> (u32, u32) {
     let size = if query.size <= 0 {
         DEFAULT_PAGE_SIZE
     } else {
-        query.size.min(MAX_PAGE_SIZE)
+        query.size.unsigned_abs().min(MAX_PAGE_SIZE)
     };
-    (query.page.max(0), size)
+    (query.page.max(0).unsigned_abs(), size)
 }
 
 /// The copies of `sorted` grouped by [`group_key`], each group where its first copy is; in a
@@ -397,7 +397,7 @@ mod tests {
                 (0, 1, 1),
                 (0, 1000, 1000),
                 (0, 1000, 1000),
-                (i32::MAX, 1000, 0)
+                (i32::MAX.unsigned_abs(), 1000, 0)
             ]
         );
     }

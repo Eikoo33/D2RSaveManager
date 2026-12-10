@@ -42,9 +42,9 @@ pub struct ItemPage {
     /// Number of entries (groups of copies) found.
     pub entry_total: usize,
     /// Number of the page, from 0.
-    pub page: i32,
+    pub page: u32,
     /// Entries per page.
-    pub size: i32,
+    pub size: u32,
     /// Entries of the page.
     pub entries: Vec<ItemGroup>,
     /// Categories of the items found, whatever the category asked.
