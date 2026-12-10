@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The history of the design decisions (hexagonal architecture, ports, typed errors) is in § 2 of the [migration plan](../migration/migration-plan.md).
+How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The history of the design decisions (hexagonal architecture, ports, typed errors) is in § 2 of the [migration plan](../migration/migration-plan.md). The refactorings identified but not started are listed in the [refactoring backlog](refactoring-backlog.md).
 
 ## Hexagonal architecture
 
