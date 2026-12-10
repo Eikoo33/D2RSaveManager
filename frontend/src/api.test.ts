@@ -61,17 +61,36 @@ describe('erreurs', () => {
     expect([err.status, err.code, err.message]).toEqual([409, 'GAME_RUNNING', 'Le jeu est lancé'])
   })
 
-  it('garde un code et un message génériques pour une erreur JSON incomplète', async () => {
-    stubFetch({}, 404)
+  it("reprend le code et le message d'une erreur qui porte aussi son horodatage", async () => {
+    stubFetch({ code: 'NOT_FOUND', message: 'Personnage introuvable', timestamp: '2026-12-10T10:00:00Z' }, 404)
     const err = await api.stash('x').catch((e) => e)
-    expect([err.status, err.code, err.message]).toEqual([404, 'ERROR', 'Erreur 404'])
+    expect([err.status, err.code, err.message]).toEqual([404, 'NOT_FOUND', 'Personnage introuvable'])
   })
 
-  it("garde un code et un message génériques pour une erreur qui n'est pas du JSON", async () => {
+  it("garde un code générique et un message traduit pour une erreur JSON incomplète", async () => {
+    stubFetch({}, 404)
+    const err = await api.stash('x').catch((e) => e)
+    expect([err.status, err.code, err.message]).toEqual([404, 'ERROR', 'Error 404'])
+  })
+
+  it('garde un code générique et un message traduit pour une erreur du framework sans message', async () => {
+    stubFetch({ timestamp: '2026-12-10T10:00:00Z', status: 405, error: 'Method Not Allowed', path: '/api/status' }, 405)
+    const err = await api.status().catch((e) => e)
+    expect([err.status, err.code, err.message]).toEqual([405, 'ERROR', 'Error 405'])
+  })
+
+  it("garde un code générique et un message traduit pour une erreur qui n'est pas du JSON", async () => {
     stubFetch('<html>Bad Gateway</html>', 502)
     const err = await api.status().catch((e) => e)
     expect(err).toBeInstanceOf(ApiError)
-    expect([err.status, err.code, err.message]).toEqual([502, 'ERROR', 'Erreur 502'])
+    expect([err.status, err.code, err.message]).toEqual([502, 'ERROR', 'Error 502'])
+  })
+
+  it("traduit le message générique dans la langue de l'interface", async () => {
+    store.status = { language: 'fr' } as Status
+    stubFetch('<html>Bad Gateway</html>', 502)
+    const err = await api.status().catch((e) => e)
+    expect(err.message).toBe('Erreur 502')
   })
 })
 

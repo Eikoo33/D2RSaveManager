@@ -21,6 +21,7 @@ const en = {
   'banner.noSaves': 'Saves folder not found:',
   'change': 'Change',
   'offline': 'Backend unreachable: is it running?',
+  'httpError': 'Error {status}',
 
   // dialogues
   'cancel': 'Cancel',
@@ -363,6 +364,7 @@ const fr: Record<Key, string> = {
   'banner.noSaves': 'Dossier des sauvegardes introuvable :',
   'change': 'Changer',
   'offline': 'Backend injoignable : est-il démarré ?',
+  'httpError': 'Erreur {status}',
 
   'cancel': 'Annuler',
   'confirm': 'Confirmer',

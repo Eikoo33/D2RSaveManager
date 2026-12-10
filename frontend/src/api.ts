@@ -363,7 +363,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   }
   if (!res.ok) {
     let code = 'ERROR'
-    let message = `Erreur ${res.status}`
+    let message = t('httpError', { status: res.status })
     try {
       const data = await res.json()
       code = data.code ?? code
