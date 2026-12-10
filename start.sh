@@ -50,4 +50,12 @@ ARGS=(--server.port="$PORT" "--spring.web.resources.static-locations=file:$(wslp
 echo "▸ Starting the backend on http://127.0.0.1:$PORT (Ctrl+C to stop)"
 echo "  If the application already runs on the same data folder, its interface opens instead."
 cd "$RUN"
-exec ./d2r-server.exe "${ARGS[@]}" "$@"
+# Ctrl+C typed in a WSL terminal does not stop a Windows process cleanly (it is ignored or kills it,
+# depending on the terminal): the server runs in its own session, out of reach of Ctrl+C, and the
+# script asks it to stop through its named pipe (--quit, same data folder as the extra arguments).
+setsid ./d2r-server.exe "${ARGS[@]}" "$@" </dev/null &
+SERVER=$!
+trap 'echo "▸ Stopping the backend…"; ./d2r-server.exe --quit "$@"' INT TERM
+wait "$SERVER" || true
+trap - INT TERM
+wait "$SERVER" 2>/dev/null || true

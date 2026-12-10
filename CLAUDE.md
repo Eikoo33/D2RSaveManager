@@ -132,6 +132,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
   - do not run the setup on the user's machine without their consent: it installs the real application, launched at logon, on port 8080 by default;
   - from WSL, `curl` cannot reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.
 - **Rust from WSL** (`cargo.exe`, see `doc/development/development.md`):
+  - Ctrl+C typed in a WSL terminal does not stop a Windows process cleanly (ignored or killed outright, depending on the terminal): `start.sh` runs the server under `setsid` and stops it with `--quit` on Ctrl+C;
   - a WSL variable only reaches the Windows process through `WSLENV`; a path passed as an argument goes through `wslpath -w`;
   - a Windows tool installed after WSL started (Git for Windows, which `cargo deny` and the golden replay need) is not in the forwarded PATH until WSL restarts: pass `env PATH="<only /mnt/c/… folders, Git included>" WSLENV="PATH/l:$WSLENV" cargo.exe …`; this PATH must also hold `Windows/System32/WindowsPowerShell/v1.0`, otherwise the `measure::system` tests of `xtask` fail (`powershell: cannot be launched`);
   - if `cargo deny` still cannot find `git` with this PATH, run `cargo.exe xtask verify` through `cmd.exe /c` with a Windows-only `set PATH=` (`.cargo\bin`, `Program Files\Git\cmd`, `System32`, `Windows`);
