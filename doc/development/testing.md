@@ -236,6 +236,7 @@ Decisions taken:
 - (2026-12-07) we keep a debt ledger rather than block the gates until real 100%; the tests on real saves are excluded from the gates;
 - (2026-12-08) Rust: 100% of lines and branches, mutations, exact ledgers empty at the start, plus `clippy -D warnings`, `rustfmt` and `cargo deny`; the gate tool (`xtask`) is itself within the mutation scope; the mutation scope was then extended crate by crate to the whole workspace;
 - (2026-12-09) per increment, the mutations of the diff only; the full mutation run in four CI shards, for a release only;
+- (2026-12-10) the full mutation run is disabled for releases for now (`release.yml` passes `mutations: false`; user decision): the mutations of each increment's diff remain the mutation check;
 - the gates run in the GitHub Actions CI (`.github/workflows/ci.yml`: `npm run test:coverage` and `npm run build`, `cargo xtask verify --without-mutants` on Windows).
 
 Open decisions, to be asked of the user when the time comes:

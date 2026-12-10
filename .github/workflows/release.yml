@@ -1,5 +1,5 @@
 # Release: on the push of a version tag (0.18, 0.19…), checks that the tag matches the version of the Rust
-# workspace, runs the full CI again (mutations included), builds the Windows setup of the Rust backend, then
+# workspace, runs the full CI again (without the full mutation run for now: user decision, 2026-12-10), builds the Windows setup of the Rust backend, then
 # publishes a GitHub release with this setup. A release is always made from main: the tagged commit must be in
 # the history of main, otherwise the workflow stops (user rule, 2026-12-10).
 #   git tag 0.18 && git push git@github.com:Eikoo33/D2RSaveManager.git main 0.18
@@ -70,7 +70,8 @@ jobs:
     needs: version
     uses: ./.github/workflows/ci.yml
     with:
-      mutations: true
+      # Full mutation run disabled for now (user decision, 2026-12-10): set back to true to run it again.
+      mutations: false
 
   windows:
     name: Setup Windows (Inno Setup)

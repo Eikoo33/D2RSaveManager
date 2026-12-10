@@ -7,7 +7,8 @@
 #   coverage, cargo deny).
 # The full mutation run of the Rust backend (four shards) only runs when release.yml calls this workflow with
 # `mutations: true` (user decision, 2026-12-09: about 40 min per shard, Windows minutes of a private repository);
-# during development, the mutations of each increment's diff are run locally.
+# during development, the mutations of each increment's diff are run locally. release.yml passes
+# `mutations: false` for now (user decision, 2026-12-10).
 # Also called by release.yml before building the installer.
 name: CI
 
