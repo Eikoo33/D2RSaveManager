@@ -37,3 +37,7 @@ d2r-replay = { path = "../d2r-replay" }
 tempfile = "3.27.0"
 d2r-app = { path = "../d2r-app", features = ["log-capture"] }
 tokio = { version = "1.54.1", default-features = false, features = ["macros", "sync"] }
+
+[build-dependencies]
+# The icon of the project embedded in both executables (build.rs, resources.rc).
+embed-resource = "3.0.12"

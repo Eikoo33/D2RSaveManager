@@ -244,3 +244,44 @@ fn quit_from_either_executable_stops_the_backend_of_the_data_folder() {
         "{server_logs}"
     );
 }
+
+/// The identifiers of the types of the resources of the Windows executable at `path`, read
+/// from the root of its resource section, which it must have.
+fn resource_types(path: &str) -> Vec<u32> {
+    let image = fs::read(path).unwrap();
+    let word = |at: usize| u16::from_le_bytes([image[at], image[at + 1]]);
+    let dword = |at: usize| u32::from_le_bytes(image[at..at + 4].try_into().unwrap());
+    let pe = dword(0x3c) as usize;
+    let optional = pe + 4 + 20;
+    // the data directories follow the optional header fields, longer in PE32+
+    const PE32_PLUS: u16 = 0x20b;
+    let directories = optional + if word(optional) == PE32_PLUS { 112 } else { 96 };
+    // the resource table is the third directory: its address, none (0) without resources
+    let rva = dword(directories + 16);
+    let sections = optional + usize::from(word(pe + 4 + 16));
+    let root = (0..usize::from(word(pe + 4 + 2)))
+        .map(|index| sections + 40 * index)
+        .find_map(|section| {
+            let (virtual_size, address) = (dword(section + 8), dword(section + 12));
+            (address..address + virtual_size)
+                .contains(&rva)
+                .then(|| (rva - address + dword(section + 20)) as usize)
+        })
+        .expect("the section of the resources");
+    // after the directory header (16 bytes), the named entries then the identified ones,
+    // 8 bytes each, the identifier first
+    let (named, identified) = (usize::from(word(root + 12)), usize::from(word(root + 14)));
+    (named..named + identified)
+        .map(|entry| dword(root + 16 + 8 * entry))
+        .collect()
+}
+
+#[test]
+fn both_executables_carry_the_icon_of_the_project() {
+    // the icon shown by the Explorer, the taskbar and the list of the installed programs
+    const RT_GROUP_ICON: u32 = 14;
+    for program in [SERVER, AT_LOGON] {
+        let types = resource_types(program);
+        assert!(types.contains(&RT_GROUP_ICON), "{program}: {types:?}");
+    }
+}
