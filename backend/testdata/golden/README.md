@@ -104,6 +104,6 @@ The replacement is done by field name, at any depth of the body. `cargo xtask co
 ### Notes
 
 - Two error formats coexist: `{ code, message }` (application errors, always `code` then `message`) and `{ timestamp, status, error, path }` (errors of the HTTP layer: missing required parameter, malformed JSON, unknown route, method not allowed; without `message`).
-- An invalid numeric or boolean parameter goes through the first format: the message is untranslated (`For input string: "abc"`, `Invalid boolean value [maybe]`).
+- An invalid numeric or boolean parameter goes through the first format, its message in the interface language naming the parameter and its value (`Invalid value of id: 'abc' (integer expected)`, `Invalid value of ethereal: 'maybe' (true or false expected)`).
 - `GET /api/stash` on an unknown stash returns `200 []`, not an error.
 - The field order of a scan (`ScanRun`) is not alphabetical nor that of a declaration: `startedAt` … `errorCount` first, then the other fields in alphabetical order (`cachedFiles`, `changed`, `details`, `fullRewrite`, `id`…). The other DTOs keep the order of their fields.

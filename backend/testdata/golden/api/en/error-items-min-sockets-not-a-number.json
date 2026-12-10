@@ -12,7 +12,7 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "For input string: \"abc\""
+      "message": "Invalid value of minSockets: 'abc' (integer expected)"
     }
   }
 }

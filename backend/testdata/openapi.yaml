@@ -514,7 +514,7 @@ components:
               - $ref: '#/components/schemas/BadRequestError'
               - $ref: '#/components/schemas/SpringError'
     BadRequestApi:
-      description: Request rejected by the application (or wrongly typed parameter, untranslated message)
+      description: Request rejected by the application (or wrongly typed parameter)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/BadRequestError' }
@@ -575,7 +575,7 @@ components:
         code: { $ref: '#/components/schemas/ErrorCode' }
         message:
           type: string
-          description: in the interface language; untranslated message for a wrongly typed parameter
+          description: in the interface language
     ErrorCode:
       type: string
       enum:

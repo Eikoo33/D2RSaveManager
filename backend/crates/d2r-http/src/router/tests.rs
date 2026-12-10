@@ -456,9 +456,9 @@ async fn an_unknown_unique_is_not_found_in_the_interface_language() {
 }
 
 #[tokio::test]
-async fn a_unique_number_is_required_and_read_like_java() {
+async fn a_unique_number_is_required_and_a_decimal_integer() {
     let app = Arc::new(FakeApp::new());
-    // goldens `api/en/error-unique-missing-id.json`, `api/fr/error-unique-not-a-number.json`
+    // goldens `api/en/error-unique-missing-id.json`, `api/en|fr/error-unique-not-a-number.json`
     for uri in ["/api/unique", "/api/unique?id="] {
         let answer = get(&app, uri).await;
         assert_eq!(answer.status, 400, "{uri}");
@@ -467,14 +467,27 @@ async fn a_unique_number_is_required_and_read_like_java() {
             spring_error(400, "Bad Request", "/api/unique")
         );
     }
-    let answer = get(&app, "/api/unique?id=abc").await;
-    assert_eq!(answer.status, 400);
-    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
-    assert_eq!(
-        answer.text(),
-        r#"{"code":"BAD_REQUEST","message":"For input string: \"abc\""}"#
-    );
     assert!(app.scanned_with.lock().unwrap().is_empty());
+    for (language, message) in [
+        (
+            Language::En,
+            "Invalid value of id: 'abc' (integer expected)",
+        ),
+        (
+            Language::Fr,
+            "Valeur invalide pour id : « abc » (nombre entier attendu)",
+        ),
+    ] {
+        let app = app_with(language, snapshot_in(language));
+        let answer = get(&app, "/api/unique?id=abc").await;
+        assert_eq!(answer.status, 400);
+        assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+        assert_eq!(
+            answer.text(),
+            format!(r#"{{"code":"BAD_REQUEST","message":"{message}"}}"#)
+        );
+        assert!(app.scanned_with.lock().unwrap().is_empty());
+    }
 }
 
 #[tokio::test]
@@ -664,17 +677,23 @@ async fn the_item_search_reads_each_parameter_like_java() {
 }
 
 #[tokio::test]
-async fn a_wrongly_typed_search_parameter_is_refused_in_the_order_of_java() {
+async fn a_wrongly_typed_search_parameter_is_refused_in_the_order_of_the_fields() {
     // goldens `api/en/error-items-*.json`
     let app = Arc::new(FakeApp::new());
     let refused = [
         (
             "ethereal=maybe&minSockets=abc",
-            "Invalid boolean value [maybe]",
+            "Invalid value of ethereal: 'maybe' (true or false expected)",
         ),
-        ("minSockets=abc&page=x", r#"For input string: \"abc\""#),
-        ("page=x&size=y", r#"For input string: \"x\""#),
-        ("size=y", r#"For input string: \"y\""#),
+        (
+            "minSockets=abc&page=x",
+            "Invalid value of minSockets: 'abc' (integer expected)",
+        ),
+        (
+            "page=x&size=y",
+            "Invalid value of page: 'x' (integer expected)",
+        ),
+        ("size=y", "Invalid value of size: 'y' (integer expected)"),
     ];
     for (query, message) in refused {
         let answer = get(&app, &format!("/api/items?{query}")).await;
@@ -752,12 +771,12 @@ async fn the_scans_are_served_by_page_their_errors_in_the_interface_language() {
         (&bounded["page"], &bounded["size"]),
         (&json!(0), &json!(100))
     );
-    // golden `api/en/error-scans-size-not-a-number.json`
+    // golden `api/fr/error-scans-size-not-a-number.json`
     let refused = get(&app, "/api/scans?size=x").await;
     assert_eq!(refused.status, 400);
     assert_eq!(
         refused.text(),
-        r#"{"code":"BAD_REQUEST","message":"For input string: \"x\""}"#
+        r#"{"code":"BAD_REQUEST","message":"Valeur invalide pour size : « x » (nombre entier attendu)"}"#
     );
 }
 
@@ -811,7 +830,7 @@ async fn the_copies_are_served_by_page() {
     assert_eq!(refused.status, 400);
     assert_eq!(
         refused.text(),
-        r#"{"code":"BAD_REQUEST","message":"For input string: \"x\""}"#
+        r#"{"code":"BAD_REQUEST","message":"Invalid value of page: 'x' (integer expected)"}"#
     );
 }
 

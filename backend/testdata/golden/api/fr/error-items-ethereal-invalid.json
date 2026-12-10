@@ -12,7 +12,7 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Invalid boolean value [maybe]"
+      "message": "Valeur invalide pour ethereal : « maybe » (true ou false attendu)"
     }
   }
 }

@@ -12,7 +12,7 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "For input string: \"x\""
+      "message": "Valeur invalide pour page : « x » (nombre entier attendu)"
     }
   }
 }

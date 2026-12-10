@@ -4,8 +4,9 @@
 //! - a text field (`String`, required, or `Option<String>`) takes the values of a repeated
 //!   parameter joined by commas, an empty value included;
 //! - a number or a boolean field ([`number`], [`required_number`], [`boolean`]) takes its
-//!   first value, none if empty, and a wrongly typed value is refused with the message of the
-//!   Java conversion, untranslated;
+//!   first value, none if empty: a decimal integer (surrounding whitespace ignored) or exactly
+//!   `true` / `false`; a wrongly typed value is refused with an [`InvalidParameter`] naming the
+//!   parameter and its value, in the interface language;
 //! - a default value is applied by the handler (`unwrap_or`), so that an empty number takes it.
 //!
 //! ```text
@@ -29,13 +30,12 @@ use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 use axum::http::{StatusCode, Uri};
 use axum::response::Response;
-use d2r_app::error_messages::ErrorCode;
-use d2r_app::java_text::{is_java_whitespace, trim as java_trim};
-use serde::Deserialize;
-use serde::de::value::{MapDeserializer, SeqDeserializer};
+use d2r_app::error_messages::{InvalidParameter, ParameterType, ToErrorReport};
+use d2r_core::language::Language;
+use serde::de::value::MapDeserializer;
 use serde::de::{self, DeserializeOwned, Deserializer, IntoDeserializer, Visitor};
 
-use crate::api_error::ErrorBody;
+use crate::api_error::ApiError;
 use crate::ports::ApiState;
 use crate::router::{json, spring_error};
 
@@ -44,16 +44,21 @@ use crate::router::{json, spring_error};
 pub(crate) enum ParamError {
     /// A required parameter is absent (Spring's own `400`, `{ timestamp, status, error, path }`).
     Missing,
-    /// A value cannot be converted: the message of the Java conversion (`{ code: BAD_REQUEST,
-    /// message }`).
-    Invalid(String),
+    /// A value is not of the type of its parameter (`{ code: BAD_REQUEST, message }`).
+    Invalid(InvalidParameter),
+    /// The parameters cannot be read into the struct asked for, a mistake of its declaration
+    /// (answered like a missing parameter).
+    Unreadable(String),
 }
 
 impl fmt::Display for ParamError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ParamError::Missing => f.write_str("a required parameter is missing"),
-            ParamError::Invalid(message) => f.write_str(message),
+            ParamError::Invalid(parameter) => {
+                f.write_str(&parameter.to_error_report(Language::En).message)
+            }
+            ParamError::Unreadable(message) => f.write_str(message),
         }
     }
 }
@@ -62,7 +67,7 @@ impl std::error::Error for ParamError {}
 
 impl de::Error for ParamError {
     fn custom<T: fmt::Display>(message: T) -> Self {
-        ParamError::Invalid(message.to_string())
+        ParamError::Unreadable(message.to_string())
     }
 
     fn missing_field(_field: &'static str) -> Self {
@@ -72,7 +77,7 @@ impl de::Error for ParamError {
 
 /// Extractor of the query-string parameters read into the struct `T` (see [`read_query`]); a
 /// refused parameter is answered like the former server: a missing one with Spring's own
-/// `400`, a wrongly typed one with `{ code: BAD_REQUEST, message }`.
+/// `400`, a wrongly typed one with `{ code: BAD_REQUEST, message }` in the interface language.
 pub(crate) struct Query<T>(pub T);
 
 impl<T: DeserializeOwned + Send> FromRequestParts<ApiState> for Query<T> {
@@ -89,13 +94,12 @@ impl<T: DeserializeOwned + Send> FromRequestParts<ApiState> for Query<T> {
 /// The answer to the refused parameter of a request to `uri`.
 fn refusal(state: &ApiState, uri: &Uri, error: ParamError) -> Response {
     match error {
-        ParamError::Missing => spring_error(state, StatusCode::BAD_REQUEST, uri),
-        ParamError::Invalid(message) => {
-            let body = ErrorBody {
-                code: ErrorCode::BadRequest,
-                message,
-            };
-            json(StatusCode::BAD_REQUEST, &body)
+        ParamError::Missing | ParamError::Unreadable(_) => {
+            spring_error(state, StatusCode::BAD_REQUEST, uri)
+        }
+        ParamError::Invalid(parameter) => {
+            let error = ApiError::of(&parameter, state.app.settings().language);
+            json(error.status, &error.body)
         }
     }
 }
@@ -116,7 +120,7 @@ impl<'de> Deserializer<'de> for QueryString {
 
     /// Parameters are only read into a struct.
     fn deserialize_any<V: Visitor<'de>>(self, _visitor: V) -> Result<V::Value, ParamError> {
-        Err(ParamError::Invalid(
+        Err(ParamError::Unreadable(
             "parameters are read into a struct".to_owned(),
         ))
     }
@@ -135,7 +139,13 @@ impl<'de> Deserializer<'de> for QueryString {
                 .filter(|(name, _)| name == field)
                 .map(|(_, value)| value.clone())
                 .collect();
-            (!values.is_empty()).then_some((*field, Values(values)))
+            (!values.is_empty()).then_some((
+                *field,
+                Values {
+                    name: field,
+                    values,
+                },
+            ))
         });
         visitor.visit_map(MapDeserializer::new(present))
     }
@@ -147,8 +157,30 @@ impl<'de> Deserializer<'de> for QueryString {
     }
 }
 
-/// The values of a parameter present in the query string, in their order.
-struct Values(Vec<String>);
+/// The values of the parameter `name` present in the query string, in their order.
+struct Values {
+    name: &'static str,
+    values: Vec<String>,
+}
+
+impl Values {
+    /// The first value, none if empty.
+    fn first(&self) -> Option<&str> {
+        self.values
+            .first()
+            .map(String::as_str)
+            .filter(|value| !value.is_empty())
+    }
+
+    /// The refusal of `value`, not of the type `expected`.
+    fn invalid(&self, value: &str, expected: ParameterType) -> ParamError {
+        ParamError::Invalid(InvalidParameter {
+            name: self.name,
+            value: value.to_owned(),
+            expected,
+        })
+    }
+}
 
 impl IntoDeserializer<'_, ParamError> for Values {
     type Deserializer = Self;
@@ -163,12 +195,7 @@ impl<'de> Deserializer<'de> for Values {
 
     /// A text: the values joined by commas.
     fn deserialize_any<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, ParamError> {
-        visitor.visit_string(self.0.join(","))
-    }
-
-    /// The values, in their order.
-    fn deserialize_seq<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, ParamError> {
-        visitor.visit_seq(SeqDeserializer::new(self.0.into_iter()))
+        visitor.visit_string(self.values.join(","))
     }
 
     /// Present, so some.
@@ -176,20 +203,39 @@ impl<'de> Deserializer<'de> for Values {
         visitor.visit_some(self)
     }
 
+    /// The first value as an integer, none if empty.
+    fn deserialize_i32<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, ParamError> {
+        match self.first() {
+            None => visitor.visit_none(),
+            Some(value) => match value.trim().parse() {
+                Ok(number) => visitor.visit_i32(number),
+                Err(_) => Err(self.invalid(value, ParameterType::Integer)),
+            },
+        }
+    }
+
+    /// The first value as a boolean, none if empty.
+    fn deserialize_bool<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, ParamError> {
+        match self.first() {
+            None => visitor.visit_none(),
+            Some(value) => match value.parse() {
+                Ok(boolean) => visitor.visit_bool(boolean),
+                Err(_) => Err(self.invalid(value, ParameterType::Boolean)),
+            },
+        }
+    }
+
     serde::forward_to_deserialize_any! {
-        bool i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 char str string bytes byte_buf
-        unit unit_struct newtype_struct tuple tuple_struct map struct enum identifier
+        i8 i16 i64 i128 u8 u16 u32 u64 u128 f32 f64 char str string bytes byte_buf
+        unit unit_struct newtype_struct seq tuple tuple_struct map struct enum identifier
         ignored_any
     }
 }
 
-/// A number parameter (`#[serde(default, deserialize_with = "number")]`): its first value read
-/// like Spring, none if empty.
+/// A number parameter (`#[serde(default, deserialize_with = "number")]`): its first value, a
+/// decimal integer, none if empty.
 pub(crate) fn number<'de, D: Deserializer<'de>>(values: D) -> Result<Option<i32>, D::Error> {
-    let first = first_value(values)?;
-    first
-        .map(|value| parse_int(&value).map_err(de::Error::custom))
-        .transpose()
+    values.deserialize_i32(OptionalInteger)
 }
 
 /// A required number parameter (`#[serde(deserialize_with = "required_number")]`): missing if
@@ -198,90 +244,64 @@ pub(crate) fn required_number<'de, D: Deserializer<'de>>(values: D) -> Result<i3
     number(values)?.ok_or_else(|| de::Error::missing_field("number"))
 }
 
-/// A boolean parameter (`#[serde(default, deserialize_with = "boolean")]`): its first value
-/// read like Spring, none if empty or blank.
+/// A boolean parameter (`#[serde(default, deserialize_with = "boolean")]`): its first value,
+/// `true` or `false`, none if empty.
 pub(crate) fn boolean<'de, D: Deserializer<'de>>(values: D) -> Result<Option<bool>, D::Error> {
-    match first_value(values)? {
-        Some(value) => parse_bool(&value).map_err(de::Error::custom),
-        None => Ok(None),
+    values.deserialize_bool(OptionalBoolean)
+}
+
+/// Visitor of an integer, none if absent.
+struct OptionalInteger;
+
+impl Visitor<'_> for OptionalInteger {
+    type Value = Option<i32>;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("an integer")
+    }
+
+    fn visit_none<E>(self) -> Result<Option<i32>, E> {
+        Ok(None)
+    }
+
+    fn visit_i32<E>(self, number: i32) -> Result<Option<i32>, E> {
+        Ok(Some(number))
     }
 }
 
-/// The first value of a parameter, none if empty.
-fn first_value<'de, D: Deserializer<'de>>(values: D) -> Result<Option<String>, D::Error> {
-    let values = Vec::<String>::deserialize(values)?;
-    Ok(values.into_iter().next().filter(|value| !value.is_empty()))
-}
+/// Visitor of a boolean, none if absent.
+struct OptionalBoolean;
 
-/// A number like Spring's `NumberUtils.parseNumber`: all the whitespace removed, then
-/// `Integer.decode` for a hexadecimal value (`0x1F`, `0X1F`, `#1F`, after an optional `-`),
-/// `Integer.valueOf` otherwise; the error is the message of the Java exception.
-fn parse_int(source: &str) -> Result<i32, String> {
-    let trimmed: String = source.chars().filter(|c| !is_java_whitespace(*c)).collect();
-    let unsigned = trimmed.strip_prefix('-').unwrap_or(&trimmed);
-    let hex = ["0x", "0X", "#"]
-        .iter()
-        .find_map(|prefix| unsigned.strip_prefix(prefix));
-    match hex {
-        None => java_parse_int(&trimmed, 10),
-        Some(digits) if digits.starts_with(['-', '+']) => {
-            Err("Sign character in wrong position".to_owned())
-        }
-        Some(digits) => {
-            let sign = if unsigned.len() < trimmed.len() {
-                "-"
-            } else {
-                ""
-            };
-            java_parse_int(&format!("{sign}{digits}"), 16)
-        }
-    }
-}
+impl Visitor<'_> for OptionalBoolean {
+    type Value = Option<bool>;
 
-/// `Integer.parseInt(text, radix)` of Java, the digits in ASCII.
-fn java_parse_int(text: &str, radix: u32) -> Result<i32, String> {
-    let error = || {
-        let radix = if radix == 10 {
-            String::new()
-        } else {
-            format!(" under radix {radix}")
-        };
-        format!("For input string: \"{text}\"{radix}")
-    };
-    let (negative, digits) = match text.strip_prefix('-') {
-        Some(digits) => (true, digits),
-        None => (false, text.strip_prefix('+').unwrap_or(text)),
-    };
-    if digits.is_empty() {
-        return Err(error());
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a boolean")
     }
-    let mut value: i64 = 0;
-    for c in digits.chars() {
-        let digit = c.to_digit(radix).ok_or_else(error)?;
-        value = value * i64::from(radix) + i64::from(digit);
-        if value > 1 << 31 {
-            return Err(error());
-        }
-    }
-    i32::try_from(if negative { -value } else { value }).map_err(|_| error())
-}
 
-/// A boolean like Spring's `StringToBooleanConverter`: trimmed, case ignored, `true`, `on`,
-/// `yes`, `1` or `false`, `off`, `no`, `0`; none if blank.
-fn parse_bool(source: &str) -> Result<Option<bool>, String> {
-    match java_trim(source).to_lowercase().as_str() {
-        "" => Ok(None),
-        "true" | "on" | "yes" | "1" => Ok(Some(true)),
-        "false" | "off" | "no" | "0" => Ok(Some(false)),
-        _ => Err(format!("Invalid boolean value [{source}]")),
+    fn visit_none<E>(self) -> Result<Option<bool>, E> {
+        Ok(None)
+    }
+
+    fn visit_bool<E>(self, boolean: bool) -> Result<Option<bool>, E> {
+        Ok(Some(boolean))
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use serde::Deserialize;
+    use std::sync::Arc;
 
-    use super::{ParamError, boolean, number, parse_bool, parse_int, read_query, required_number};
+    use axum::http::{StatusCode, Uri};
+    use d2r_app::error_messages::{InvalidParameter, ParameterType};
+    use serde::Deserialize;
+    use serde::de::Visitor;
+
+    use super::{
+        OptionalBoolean, OptionalInteger, ParamError, boolean, number, read_query, refusal,
+        required_number,
+    };
+    use crate::fakes::FakeApp;
 
     /// Text parameters: optional, and required.
     #[derive(Debug, Deserialize, PartialEq)]
@@ -312,8 +332,13 @@ mod tests {
         assert_eq!(read_query::<Texts>(None), Err(ParamError::Missing));
     }
 
-    fn invalid(message: &str) -> ParamError {
-        ParamError::Invalid(message.to_owned())
+    /// The refusal of the parameter `name`, whose `value` is not of the type `expected`.
+    fn invalid(name: &'static str, value: &str, expected: ParameterType) -> ParamError {
+        ParamError::Invalid(InvalidParameter {
+            name,
+            value: value.to_owned(),
+            expected,
+        })
     }
 
     /// Typed parameters, optional.
@@ -326,44 +351,113 @@ mod tests {
         min_sockets: Option<i32>,
     }
 
+    /// The typed parameters of `query`.
+    fn typed(query: &str) -> Result<Typed, ParamError> {
+        read_query(Some(query))
+    }
+
     #[test]
     fn a_typed_parameter_takes_its_first_value_none_if_absent_or_empty() {
-        let typed = |ethereal, min_sockets| Typed {
-            ethereal,
-            min_sockets,
-        };
         let cases = [
-            ("", typed(None, None)),
-            ("ethereal=&minSockets=", typed(None, None)),
-            ("ethereal=%20&minSockets=&minSockets=4", typed(None, None)),
+            ("", None, None),
+            ("ethereal=&minSockets=", None, None),
             (
-                "minSockets=4&minSockets=x&ethereal=Yes&ethereal=x",
-                typed(Some(true), Some(4)),
+                "ethereal=&ethereal=true&minSockets=&minSockets=4",
+                None,
+                None,
             ),
-            ("ethereal=off&minSockets=0x1F", typed(Some(false), Some(31))),
+            (
+                "minSockets=4&minSockets=x&ethereal=true&ethereal=x",
+                Some(true),
+                Some(4),
+            ),
+            ("ethereal=false&minSockets=0", Some(false), Some(0)),
         ];
-        for (query, expected) in cases {
-            assert_eq!(read_query(Some(query)), Ok(expected), "{query}");
+        for (query, ethereal, min_sockets) in cases {
+            let expected = Typed {
+                ethereal,
+                min_sockets,
+            };
+            assert_eq!(typed(query), Ok(expected), "{query}");
+        }
+    }
+
+    #[test]
+    fn a_number_is_a_decimal_integer_its_surrounding_whitespace_ignored() {
+        let cases = [
+            ("275", 275),
+            ("%2B7", 7),
+            ("-3", -3),
+            ("010", 10),
+            ("%204%09", 4),
+            ("5%C2%A0", 5),
+            ("2147483647", i32::MAX),
+            ("-2147483648", i32::MIN),
+        ];
+        for (value, expected) in cases {
+            let query = format!("minSockets={value}");
+            assert_eq!(
+                typed(&query).map(|t| t.min_sockets),
+                Ok(Some(expected)),
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_number_that_is_not_a_decimal_integer_is_refused_with_its_value() {
+        let refused = [
+            ("abc", "abc"),
+            ("0x1F", "0x1F"),
+            ("%231F", "#1F"),
+            ("1%202", "1 2"),
+            ("1.5", "1.5"),
+            ("1e3", "1e3"),
+            ("-", "-"),
+            ("%20", " "),
+            ("2147483648", "2147483648"),
+            ("-2147483649", "-2147483649"),
+        ];
+        for (encoded, value) in refused {
+            let query = format!("minSockets={encoded}");
+            assert_eq!(
+                typed(&query),
+                Err(invalid("minSockets", value, ParameterType::Integer)),
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_boolean_is_exactly_true_or_false() {
+        assert_eq!(typed("ethereal=true").map(|t| t.ethereal), Ok(Some(true)));
+        assert_eq!(typed("ethereal=false").map(|t| t.ethereal), Ok(Some(false)));
+        for (encoded, value) in [
+            ("maybe", "maybe"),
+            ("TRUE", "TRUE"),
+            ("False", "False"),
+            ("on", "on"),
+            ("yes", "yes"),
+            ("1", "1"),
+            ("0", "0"),
+            ("%20true", " true"),
+            ("%20", " "),
+        ] {
+            let query = format!("ethereal={encoded}");
+            assert_eq!(
+                typed(&query),
+                Err(invalid("ethereal", value, ParameterType::Boolean)),
+                "{value}"
+            );
         }
     }
 
     #[test]
     fn a_wrongly_typed_parameter_is_refused_in_the_order_of_the_fields() {
-        let refused = [
-            ("minSockets=abc", r#"For input string: "abc""#),
-            ("ethereal=maybe", "Invalid boolean value [maybe]"),
-            (
-                "minSockets=abc&ethereal=maybe",
-                "Invalid boolean value [maybe]",
-            ),
-        ];
-        for (query, message) in refused {
-            assert_eq!(
-                read_query::<Typed>(Some(query)),
-                Err(invalid(message)),
-                "{query}"
-            );
-        }
+        assert_eq!(
+            typed("minSockets=abc&ethereal=maybe"),
+            Err(invalid("ethereal", "maybe", ParameterType::Boolean))
+        );
     }
 
     /// A required number.
@@ -379,112 +473,60 @@ mod tests {
         assert_eq!(id(""), Err(ParamError::Missing));
         assert_eq!(id("id="), Err(ParamError::Missing));
         assert_eq!(id("id=275&id=x"), Ok(275));
-        assert_eq!(id("id=%20"), Err(invalid(r#"For input string: """#)));
+        assert_eq!(
+            id("id=%20"),
+            Err(invalid("id", " ", ParameterType::Integer))
+        );
     }
 
     #[test]
     fn parameters_are_only_read_into_a_struct() {
         assert_eq!(
             read_query::<String>(Some("q=ring")),
-            Err(invalid("parameters are read into a struct"))
+            Err(ParamError::Unreadable(
+                "parameters are read into a struct".to_owned()
+            ))
         );
     }
 
     #[test]
-    fn a_refused_parameter_tells_why() {
+    fn the_visitors_only_take_their_type() {
+        let unreadable = |expected: &str| {
+            ParamError::Unreadable(format!("invalid type: string \"x\", expected {expected}"))
+        };
+        let integer = OptionalInteger.visit_str::<ParamError>("x");
+        assert_eq!(integer, Err(unreadable("an integer")));
+        let boolean = OptionalBoolean.visit_str::<ParamError>("x");
+        assert_eq!(boolean, Err(unreadable("a boolean")));
+    }
+
+    #[test]
+    fn a_refused_parameter_tells_why_in_english() {
         let missing = ParamError::Missing.to_string();
         assert_eq!(missing, "a required parameter is missing");
         assert_eq!(
-            invalid("Invalid boolean value [x]").to_string(),
-            "Invalid boolean value [x]"
+            invalid("ethereal", "x", ParameterType::Boolean).to_string(),
+            "Invalid value of ethereal: 'x' (true or false expected)"
         );
+        assert_eq!(ParamError::Unreadable("why".to_owned()).to_string(), "why");
     }
 
-    #[test]
-    fn a_decimal_number_is_read_like_integer_value_of() {
-        assert_eq!(parse_int("275"), Ok(275));
-        assert_eq!(parse_int("+7"), Ok(7));
-        assert_eq!(parse_int("-3"), Ok(-3));
-        assert_eq!(parse_int("010"), Ok(10));
-        assert_eq!(parse_int("2147483647"), Ok(i32::MAX));
-        assert_eq!(parse_int("-2147483648"), Ok(i32::MIN));
-        let refused = [
-            "",
-            "-",
-            "+",
-            "2147483648",
-            "-2147483649",
-            "1.5",
-            "1e3",
-            "99999999999",
-        ];
-        // far beyond an i64 too
-        let beyond = "123456789012345678901234567890";
-        for refused in refused.into_iter().chain([beyond]) {
-            assert_eq!(
-                parse_int(refused),
-                Err(format!("For input string: \"{refused}\"")),
-                "{refused}"
-            );
-        }
-    }
-
-    #[test]
-    fn all_the_whitespace_is_removed_first() {
-        assert_eq!(parse_int(" 1 2\t"), Ok(12));
-        assert_eq!(parse_int("\u{2003}5\u{1F}"), Ok(5));
-        // not whitespace for Java: the non-breaking space
-        assert_eq!(
-            parse_int("5\u{A0}"),
-            Err("For input string: \"5\u{A0}\"".to_owned())
+    #[tokio::test]
+    async fn an_unreadable_struct_is_answered_like_a_missing_parameter() {
+        let app = Arc::new(FakeApp::new());
+        let uri: Uri = "/api/items?q=ring".parse().expect("a URI");
+        let missing = refusal(&FakeApp::state(&app), &uri, ParamError::Missing);
+        let unreadable = refusal(
+            &FakeApp::state(&app),
+            &uri,
+            ParamError::Unreadable("why".to_owned()),
         );
-        assert_eq!(parse_int(" x "), Err(r#"For input string: "x""#.to_owned()));
-    }
-
-    #[test]
-    fn a_hexadecimal_number_is_read_like_integer_decode() {
-        assert_eq!(parse_int("0x1F"), Ok(31));
-        assert_eq!(parse_int("0Xff"), Ok(255));
-        assert_eq!(parse_int("#10"), Ok(16));
-        assert_eq!(parse_int("-0x10"), Ok(-16));
-        assert_eq!(parse_int("0x7fffffff"), Ok(i32::MAX));
-        assert_eq!(parse_int("-0x80000000"), Ok(i32::MIN));
-        // `+` is not a prefix of a hexadecimal value for Spring: read as a decimal one
-        assert_eq!(
-            parse_int("+0x10"),
-            Err(r#"For input string: "+0x10""#.to_owned())
-        );
-        let refused = [
-            ("0x", r#"For input string: "" under radix 16"#),
-            ("-#", r#"For input string: "-" under radix 16"#),
-            ("0xZZ", r#"For input string: "ZZ" under radix 16"#),
-            ("-0xZZ", r#"For input string: "-ZZ" under radix 16"#),
-            (
-                "0x80000000",
-                r#"For input string: "80000000" under radix 16"#,
-            ),
-            ("0x-1", "Sign character in wrong position"),
-            ("#+1", "Sign character in wrong position"),
-        ];
-        for (source, message) in refused {
-            assert_eq!(parse_int(source), Err(message.to_owned()), "{source}");
-        }
-    }
-
-    #[test]
-    fn a_boolean_is_read_like_spring() {
-        for yes in ["true", "TRUE", " on ", "Yes", "1"] {
-            assert_eq!(parse_bool(yes), Ok(Some(true)), "{yes}");
-        }
-        for no in ["false", "Off", "no", "0"] {
-            assert_eq!(parse_bool(no), Ok(Some(false)), "{no}");
-        }
-        assert_eq!(parse_bool(""), Ok(None));
-        assert_eq!(parse_bool(" \t"), Ok(None));
-        assert_eq!(
-            parse_bool(" maybe"),
-            Err("Invalid boolean value [ maybe]".to_owned())
-        );
-        assert_eq!(parse_bool("2"), Err("Invalid boolean value [2]".to_owned()));
+        assert_eq!(unreadable.status(), StatusCode::BAD_REQUEST);
+        let body = |answer: axum::response::Response| async move {
+            axum::body::to_bytes(answer.into_body(), usize::MAX)
+                .await
+                .expect("a body")
+        };
+        assert_eq!(body(unreadable).await, body(missing).await);
     }
 }
