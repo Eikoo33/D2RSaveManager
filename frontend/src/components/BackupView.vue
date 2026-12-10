@@ -10,7 +10,7 @@ import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } fr
 // ------------------------------------------------------------------ état
 const overview = ref<BackupOverview | null>(null)
 
-// formulaire de copie : rempli au chargement, jamais écrasé par le rafraîchissement
+// formulaire de copie : rempli au chargement ; le rafraîchissement n'y change que le message de commit non modifié
 const enabled = ref(false)
 const dir = ref('')
 const onStartup = ref(true)
@@ -21,6 +21,8 @@ const git = ref(false)
 /** modèle du message de commit par défaut, servi par le backend dans la langue de l'interface */
 const defaultGitMessage = computed(() => overview.value?.defaultGitMessage ?? '')
 const gitMessage = ref('')
+/** dernier message de commit reçu de l'API : le champ qui le contient encore n'a pas été modifié */
+const receivedGitMessage = ref('')
 const gitMessageExample = computed(() => {
   const d = new Date()
   const p = (n: number) => String(n).padStart(2, '0')
@@ -74,7 +76,14 @@ function fillBackupForm(o: BackupOverview) {
   if (o.dailyTime) dailyTime.value = o.dailyTime.padStart(5, '0')
   git.value = o.git
   gitMessage.value = o.gitMessage
+  receivedGitMessage.value = o.gitMessage
   gitSshKey.value = o.gitSshKey
+}
+
+/** le champ du message suit la réponse de l'API, sauf si l'utilisateur l'a modifié */
+function followGitMessage(o: BackupOverview) {
+  if (gitMessage.value === receivedGitMessage.value) gitMessage.value = o.gitMessage
+  receivedGitMessage.value = o.gitMessage
 }
 
 /** dépôt git du dossier des sauvegardes, en une ligne */
@@ -138,11 +147,12 @@ async function load() {
   }
 }
 
-/** rafraîchit l'état et l'historique (page courante), sans toucher aux formulaires */
+/** rafraîchit l'état et l'historique (page courante) ; du formulaire, seul le message de commit suit */
 async function refresh() {
   try {
     const [o] = await Promise.all([api.backup(), loadRuns()])
     overview.value = o
+    followGitMessage(o)
   } catch {
     // backend arrêté : la bannière de l'en-tête le signale déjà
   }
@@ -200,6 +210,7 @@ async function runBackup() {
   try {
     const o = await api.runBackup()
     overview.value = o
+    followGitMessage(o)
     page.value = 0
     await loadRuns()
     // une copie manuelle est toujours enregistrée : lastRun est celle qui vient d'avoir lieu

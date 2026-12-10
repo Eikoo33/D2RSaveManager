@@ -324,6 +324,32 @@ describe('message de commit', () => {
     expect(placeholder()).toBe('après copie')
   })
 
+  it('le champ non modifié suit le message relu périodiquement', async () => {
+    const w = await view({ git: true, gitMessage: 'ancien' })
+    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'nouveau' })
+    vi.advanceTimersByTime(5000)
+    await flushPromises()
+    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('nouveau')
+  })
+
+  it("une saisie en cours n'est jamais écrasée par le message relu", async () => {
+    const w = await view({ git: true, gitMessage: 'ancien' })
+    const input = w.get<HTMLInputElement>('.msg-line input')
+    await input.setValue('mon message')
+    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'nouveau' })
+    vi.advanceTimersByTime(5000)
+    await flushPromises()
+    expect(input.element.value).toBe('mon message')
+  })
+
+  it('le champ non modifié suit le message de la réponse de « Back up now »', async () => {
+    const w = await view({ git: true, gitMessage: 'ancien' })
+    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), gitMessage: 'nouveau', lastRun: run(1) })
+    await runButton(w).trigger('click')
+    await flushPromises()
+    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('nouveau')
+  })
+
   it('grise le message et son bouton quand git est décoché', async () => {
     const w = await view({ gitMessage: 'mon message' })
     expect(w.get('.msg-line input').attributes('disabled')).toBe('')
