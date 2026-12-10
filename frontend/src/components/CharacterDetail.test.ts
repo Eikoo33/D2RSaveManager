@@ -58,6 +58,23 @@ describe("pastilles d'or de la fiche personnage", () => {
   })
 })
 
+describe("pastilles d'état de la fiche personnage", () => {
+  const veteran = { ...CHARACTER, hardcore: true, ladder: true }
+
+  it('en anglais, « Hardcore » et « Ladder »', async () => {
+    const w = mount(CharacterDetail, { props: { character: veteran, folders: [] } })
+    await flushPromises()
+    expect(badges(w)).toEqual(expect.arrayContaining(['Hardcore', 'Ladder']))
+  })
+
+  it('en français, les termes du jeu : « Extrême » et « Tournoi »', async () => {
+    store.status = { language: 'fr', muleRegex: '' } as Status
+    const w = mount(CharacterDetail, { props: { character: veteran, folders: [] } })
+    await flushPromises()
+    expect(badges(w)).toEqual(expect.arrayContaining(['Extrême', 'Tournoi']))
+  })
+})
+
 describe("ligne des pastilles d'or", () => {
   it("place l'or sous les pastilles d'état d'une mule archivée, dans une ligne à part", async () => {
     store.status = { language: 'en', muleRegex: '^Mule' } as Status

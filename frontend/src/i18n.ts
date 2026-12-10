@@ -198,6 +198,11 @@ const en = {
   'chars.dropHint': 'Drag characters here from “Active characters”.',
   'chars.level': 'lvl {n}',
   'dead': 'Dead',
+  'hardcore': 'Hardcore',
+  'hardcoreShort': 'HC',
+  'ladder': 'Ladder',
+  'rotw': 'RotW',
+  'rotwTitle': 'Reign of the Warlock',
   'partial': '⚠ partial read',
   'chars.items': '{n} items',
   'stash.section': 'Shared stash',
@@ -536,6 +541,11 @@ const fr: Record<Key, string> = {
   'chars.dropHint': 'Glissez des personnages ici depuis « Personnages actifs ».',
   'chars.level': 'niv. {n}',
   'dead': 'Mort',
+  'hardcore': 'Extrême',
+  'hardcoreShort': 'Extrême',
+  'ladder': 'Tournoi',
+  'rotw': 'RotW',
+  'rotwTitle': 'Reign of the Warlock',
   'partial': '⚠ lecture partielle',
   'chars.items': '{n} objets',
   'stash.section': 'Coffre partagé',
@@ -683,8 +693,8 @@ const DICTS: Record<Lang, Record<Key, string>> = { en, fr }
 
 /** Exemples de recherche proposés dans l'onglet Objets, dans la langue des objets. */
 export const SEARCH_EXAMPLES: Record<Lang, string[]> = {
-  en: ['shako', 'ber|jah', '"all resistances"', 'grand charm life', 'ethereal socketed', '-normal rune'],
-  fr: ['shako', 'ber|jah', '"toutes les résistances"', 'charme majeur vie', 'éthéré serti', '-normal rune'],
+  en: ['harlequin', 'ber|jah', '"all resistances"', 'grand charm life', 'ethereal socketed', '-normal rune'],
+  fr: ['arlequin', 'ber|jah', '"toutes les résistances"', 'charme majeur vie', 'éthéré serti', '-normal rune'],
 }
 
 /** Langue de l'interface : celle des réglages du backend, le français par défaut. */

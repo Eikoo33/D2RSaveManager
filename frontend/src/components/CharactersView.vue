@@ -447,10 +447,10 @@ function onMoved() {
                     </span>
                     {{ t(spaceFor(c) === 1 ? 'chars.spaceBadgeOne' : 'chars.spaceBadge', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') }) }}
                   </span>
-                  <span v-if="c.hardcore" class="badge hc">HC</span>
+                  <span v-if="c.hardcore" class="badge hc">{{ t('hardcoreShort') }}</span>
                   <span v-if="c.hardcore && c.dead" class="badge dead">{{ t('dead') }}</span>
-                  <span v-if="c.ladder" class="badge">Ladder</span>
-                  <span v-if="c.gameVersion === 3" class="badge" title="Reign of the Warlock">RotW</span>
+                  <span v-if="c.ladder" class="badge">{{ t('ladder') }}</span>
+                  <span v-if="c.gameVersion === 3" class="badge" :title="t('rotwTitle')">{{ t('rotw') }}</span>
                   <span v-if="c.error" class="badge warn" :title="c.error">{{ t('partial') }}</span>
                   <span class="badge">{{ t('chars.items', { n: c.itemCount }) }}</span>
                 </div>

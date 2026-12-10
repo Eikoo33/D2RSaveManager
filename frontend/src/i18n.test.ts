@@ -90,6 +90,11 @@ describe('traductions', () => {
     expect(SEARCH_EXAMPLES.en).toContain('"all resistances"')
     expect(SEARCH_EXAMPLES.fr).toContain('"toutes les résistances"')
   })
+
+  it("le premier exemple cherche l'unique Harlequin Crest, « Cimier arlequin » en français", () => {
+    expect(SEARCH_EXAMPLES.en[0]).toBe('harlequin')
+    expect(SEARCH_EXAMPLES.fr[0]).toBe('arlequin')
+  })
 })
 
 describe('formats', () => {

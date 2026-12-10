@@ -843,3 +843,24 @@ describe('onglet Characters', () => {
     })
   })
 })
+
+describe("pastilles d'état des cartes de personnage", () => {
+  const tags = (w: W) => w.get('article.card').findAll('.tags .badge')
+
+  beforeEach(() => {
+    vi.mocked(api.characters).mockResolvedValue([character('Azula', { hardcore: true, ladder: true, gameVersion: 3 })])
+  })
+
+  it('en anglais, « HC », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
+    const w = await view()
+    expect(tags(w).map((b) => b.text())).toEqual(['HC', 'Ladder', 'RotW', '3 items'])
+    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+  })
+
+  it('en français, les termes du jeu « Extrême » et « Tournoi » ; RotW reste un nom propre', async () => {
+    store.status = { language: 'fr', muleRegex: '' } as Status
+    const w = await view()
+    expect(tags(w).map((b) => b.text())).toEqual(['Extrême', 'Tournoi', 'RotW', '3 objets'])
+    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+  })
+})

@@ -178,9 +178,9 @@ async function restore() {
         </div>
         <div v-if="mule || character.hardcore || character.ladder || character.archived" class="badges">
           <span v-if="mule" class="badge mule">{{ t('mule.badge') }}</span>
-          <span v-if="character.hardcore" class="badge hc">Hardcore</span>
+          <span v-if="character.hardcore" class="badge hc">{{ t('hardcore') }}</span>
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
-          <span v-if="character.ladder" class="badge">Ladder</span>
+          <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
           <span v-if="character.archived" class="badge archived">{{ t('detail.archived', { folder: character.folder }) }}</span>
         </div>
         <div class="badges gold">
