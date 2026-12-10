@@ -1,16 +1,16 @@
 @echo off
 rem Starts the Rust backend from a Windows terminal, on the user's real data (saves folder and data
-rem folder of the installed application), and serves the built front end on http://127.0.0.1:%PORT%.
+rem folder of the installed application), and serves the built front end on http://127.0.0.1:%D2R_PORT%.
 rem Builds what is missing first: the Rust release build (cargo is incremental) and the front end
 rem (npm ci if node_modules is missing, npm run build if dist is missing or REBUILD=1).
 rem node_modules is platform-specific: if it was installed from WSL, delete it before building here.
-rem Variables: D2R_SAVES_DIR (saves folder), PORT (default 8080), REBUILD=1 (rebuild the front end).
+rem Variables: D2R_SAVES_DIR (saves folder), D2R_PORT (default 8080), REBUILD=1 (rebuild the front end).
 rem Extra arguments are passed to the server (for example --d2r.settings-file=C:\tmp\settings.json --d2r.tray=false).
 rem The server runs in the foreground, in this console: Ctrl+C stops it cleanly.
 setlocal
 set "ROOT=%~dp0"
 set "RUN=%ROOT%.run"
-if not defined PORT set "PORT=8080"
+if not defined D2R_PORT set "D2R_PORT=8080"
 if not exist "%RUN%" mkdir "%RUN%"
 
 where cargo >nul 2>nul || (echo cargo not found ^(install rustup^) & exit /b 1)
@@ -43,11 +43,11 @@ xcopy /e /i /q "%DIST%" "%RUN%\web" >nul || exit /b 1
 
 set "WEB=%RUN:\=/%/web/"
 
-echo Starting the backend on http://127.0.0.1:%PORT% (Ctrl+C to stop)
+echo Starting the backend on http://127.0.0.1:%D2R_PORT% (Ctrl+C to stop)
 echo   If the application already runs on the same data folder, its interface opens instead.
 cd /d "%RUN%"
 if defined D2R_SAVES_DIR (
-  "%RUN%\d2r-server.exe" --server.port=%PORT% "--spring.web.resources.static-locations=file:%WEB%" "--d2r.saves-dir=%D2R_SAVES_DIR%" %*
+  "%RUN%\d2r-server.exe" --d2r.port=%D2R_PORT% "--d2r.web-dir=%WEB%" "--d2r.saves-dir=%D2R_SAVES_DIR%" %*
 ) else (
-  "%RUN%\d2r-server.exe" --server.port=%PORT% "--spring.web.resources.static-locations=file:%WEB%" %*
+  "%RUN%\d2r-server.exe" --d2r.port=%D2R_PORT% "--d2r.web-dir=%WEB%" %*
 )

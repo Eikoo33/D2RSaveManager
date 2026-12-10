@@ -292,7 +292,7 @@ mod tests {
                     .display()
                     .to_string(),
             ),
-            ("PORT".to_owned(), port.to_owned()),
+            ("D2R_PORT".to_owned(), port.to_owned()),
             ("D2R_TRAY".to_owned(), "false".to_owned()),
         ])
     }
@@ -581,7 +581,7 @@ mod tests {
 
     /// Runs `--quit` with `variables`, checked to never listen.
     fn quit_with(variables: HashMap<String, String>) -> ExitCode {
-        let port = variables["PORT"].parse().ok();
+        let port = variables["D2R_PORT"].parse().ok();
         let show = icon(TrayAction::Open, &Arc::default());
         let listened = Arc::new(AtomicBool::new(false));
         let shutdown = noting(&listened);

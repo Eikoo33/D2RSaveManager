@@ -173,4 +173,4 @@ installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, 
 
 ## HTTP
 
-`d2r-server` `server` listens with axum on `server.address:server.port`; the API router of `d2r-http` runs on blocking threads, and the other paths serve the compiled front end (`tower-http` `ServeDir`) when `spring.web.resources.static-locations` is set. The router only depends on the `Application` facade (plus the command traits), implemented in `d2r-server` `services` over the real services and by a hand-written fake (`FakeApp`) in the router tests. Routes: [api.md](api.md).
+`d2r-server` `server` listens with axum on `d2r.address:d2r.port`; the API router of `d2r-http` runs on blocking threads, and the other paths serve the compiled front end (`tower-http` `ServeDir`) when `d2r.web-dir` is set. The router only depends on the `Application` facade (plus the command traits), implemented in `d2r-server` `services` over the real services and by a hand-written fake (`FakeApp`) in the router tests. Routes: [api.md](api.md).

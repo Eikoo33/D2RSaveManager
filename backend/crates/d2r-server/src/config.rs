@@ -1,8 +1,6 @@
 //! Configuration of the executable: each property is read from the arguments
 //! (`--name=value`, then `-Dname=value` that the Windows setup passes), then from its
-//! environment variables, then takes its default. The property names (`server.port`,
-//! `spring.web.resources.static-locations`…) are those that earlier versions read, kept for
-//! the setup and the users' shortcuts.
+//! environment variables, then takes its default. Any other argument is ignored.
 
 use std::fmt;
 use std::path::PathBuf;
@@ -20,12 +18,11 @@ pub struct Config {
     pub git: String,
     /// `GIT_SSH_COMMAND` is in the environment: the ssh chosen by the user, kept for the push.
     pub git_ssh_command: bool,
-    /// Address the server listens on (`server.address`).
+    /// Address the server listens on (`d2r.address`).
     pub address: String,
-    /// Port the server listens on, 0 = any free port (`server.port`).
+    /// Port the server listens on, 0 = any free port (`d2r.port`).
     pub port: u16,
-    /// Folder of the compiled front end, none = the API only
-    /// (`spring.web.resources.static-locations`).
+    /// Folder of the compiled front end, none = the API only (`d2r.web-dir`).
     pub web_dir: Option<PathBuf>,
     /// Windows profile of the user (`USERPROFILE`), where the folder of the saves is looked for.
     pub user_profile: Option<PathBuf>,
@@ -121,9 +118,9 @@ impl Config {
             git_ssh_command: env("GIT_SSH_COMMAND").is_some(),
             address: text(&ADDRESS).unwrap_or_else(|| ADDRESS.default.to_owned()),
             port,
-            web_dir: text(&STATIC_LOCATIONS)
-                .filter(|location| !location.trim().is_empty())
-                .map(|location| PathBuf::from(location.strip_prefix("file:").unwrap_or(&location))),
+            web_dir: text(&WEB_DIR)
+                .filter(|folder| !folder.trim().is_empty())
+                .map(PathBuf::from),
             user_profile: env("USERPROFILE").map(PathBuf::from),
             user_home,
             log_max_size_mb,
@@ -132,115 +129,114 @@ impl Config {
     }
 }
 
-/// A property: its name, its environment variables (the first one set wins) and its default.
+/// A property: its name, its environment variable and its default.
 struct Property {
     name: &'static str,
-    env: &'static [&'static str],
+    env: &'static str,
     default: &'static str,
 }
 
 const SAVES_DIR: Property = Property {
     name: "d2r.saves-dir",
-    env: &["D2R_SAVES_DIR"],
+    env: "D2R_SAVES_DIR",
     default: "",
 };
 const LANGUAGE: Property = Property {
     name: "d2r.language",
-    env: &["D2R_LANGUAGE"],
+    env: "D2R_LANGUAGE",
     default: "fr",
 };
 const ITEM_LANGUAGE: Property = Property {
     name: "d2r.item-language",
-    env: &["D2R_ITEM_LANGUAGE"],
+    env: "D2R_ITEM_LANGUAGE",
     default: "en",
 };
 const SCAN_INTERVAL: Property = Property {
     name: "d2r.scan.interval-minutes",
-    env: &["D2R_SCAN_INTERVAL"],
+    env: "D2R_SCAN_INTERVAL",
     default: "10",
 };
 const LIVE_SECONDS: Property = Property {
     name: "d2r.scan.live-seconds",
-    env: &["D2R_LIVE_SCAN_SECONDS"],
+    env: "D2R_LIVE_SCAN_SECONDS",
     default: "2",
 };
 const MULE_REGEX: Property = Property {
     name: "d2r.mule-regex",
-    env: &["D2R_MULE_REGEX"],
+    env: "D2R_MULE_REGEX",
     default: "^(Mule|Toto)",
 };
 const BACKUP_ENABLED: Property = Property {
     name: "d2r.backup.enabled",
-    env: &["D2R_BACKUP_ENABLED"],
+    env: "D2R_BACKUP_ENABLED",
     default: "false",
 };
 const BACKUP_DIR: Property = Property {
     name: "d2r.backup.dir",
-    env: &["D2R_BACKUP_DIR"],
+    env: "D2R_BACKUP_DIR",
     default: "",
 };
 const BACKUP_ON_STARTUP: Property = Property {
     name: "d2r.backup.on-startup",
-    env: &["D2R_BACKUP_ON_STARTUP"],
+    env: "D2R_BACKUP_ON_STARTUP",
     default: "true",
 };
 const BACKUP_GAME_INTERVAL: Property = Property {
     name: "d2r.backup.game-interval-minutes",
-    env: &["D2R_BACKUP_GAME_INTERVAL"],
+    env: "D2R_BACKUP_GAME_INTERVAL",
     default: "30",
 };
 const BACKUP_DAILY_TIME: Property = Property {
     name: "d2r.backup.daily-time",
-    env: &["D2R_BACKUP_DAILY_TIME"],
+    env: "D2R_BACKUP_DAILY_TIME",
     default: "22:00",
 };
 const BACKUP_GIT: Property = Property {
     name: "d2r.backup.git",
-    env: &["D2R_BACKUP_GIT"],
+    env: "D2R_BACKUP_GIT",
     default: "false",
 };
 const BACKUP_GIT_MESSAGE: Property = Property {
     name: "d2r.backup.git-message",
-    env: &["D2R_BACKUP_GIT_MESSAGE"],
+    env: "D2R_BACKUP_GIT_MESSAGE",
     default: "",
 };
 const GIT: Property = Property {
     name: "d2r.git",
-    env: &["D2R_GIT"],
+    env: "D2R_GIT",
     default: "",
 };
 const SETTINGS_FILE: Property = Property {
     name: "d2r.settings-file",
-    env: &["D2R_SETTINGS_FILE"],
+    env: "D2R_SETTINGS_FILE",
     default: "",
 };
 // added after the former backend: the size of the log file, which its Windows service rolled
 const LOG_MAX_SIZE: Property = Property {
     name: "d2r.log.max-size-mb",
-    env: &["D2R_LOG_MAX_SIZE_MB"],
+    env: "D2R_LOG_MAX_SIZE_MB",
     default: "10",
 };
 // added after the former backend: the icon of the notification area, off for a session-less
 // run (a service)
 const TRAY: Property = Property {
     name: "d2r.tray",
-    env: &["D2R_TRAY"],
+    env: "D2R_TRAY",
     default: "true",
 };
-// `SERVER_PORT` wins over `PORT`
 const PORT: Property = Property {
-    name: "server.port",
-    env: &["SERVER_PORT", "PORT"],
+    name: "d2r.port",
+    env: "D2R_PORT",
     default: "8080",
 };
 const ADDRESS: Property = Property {
-    name: "server.address",
-    env: &["SERVER_ADDRESS"],
+    name: "d2r.address",
+    env: "D2R_ADDRESS",
     default: "127.0.0.1",
 };
-const STATIC_LOCATIONS: Property = Property {
-    name: "spring.web.resources.static-locations",
-    env: &["SPRING_WEB_RESOURCES_STATIC_LOCATIONS"],
+const WEB_DIR: Property = Property {
+    name: "d2r.web-dir",
+    env: "D2R_WEB_DIR",
     default: "",
 };
 
@@ -252,7 +248,7 @@ struct Source<'a> {
 
 impl Source<'_> {
     /// The value of `property`: its last `--name=` argument, else its last `-Dname=`
-    /// argument, else its first environment variable set; none if it is given nowhere.
+    /// argument, else its environment variable; none if it is given nowhere.
     fn value(&self, property: &Property) -> Option<String> {
         let argument = |prefix: &str| {
             let prefix = format!("{prefix}{}=", property.name);
@@ -264,7 +260,7 @@ impl Source<'_> {
         };
         argument("--")
             .or_else(|| argument("-D"))
-            .or_else(|| property.env.iter().find_map(|name| (self.env)(name)))
+            .or_else(|| (self.env)(property.env))
     }
 }
 
@@ -346,9 +342,9 @@ mod tests {
                 ("D2R_GIT", r"C:\git\git.exe"),
                 ("GIT_SSH_COMMAND", "ssh -v"),
                 ("D2R_SETTINGS_FILE", r"C:\data\settings.json"),
-                ("PORT", "18191"),
-                ("SERVER_ADDRESS", "::1"),
-                ("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", r"C:\app\web"),
+                ("D2R_PORT", "18191"),
+                ("D2R_ADDRESS", "::1"),
+                ("D2R_WEB_DIR", r"C:\app\web"),
                 ("USERPROFILE", r"C:\Users\profile"),
                 ("D2R_LOG_MAX_SIZE_MB", "25"),
                 ("D2R_TRAY", "false"),
@@ -388,32 +384,44 @@ mod tests {
     }
 
     #[test]
-    fn server_port_wins_over_port() {
-        let config = read(&[], &[("PORT", "1"), ("SERVER_PORT", "2")]).unwrap();
-        assert_eq!(config.port, 2);
+    fn the_former_names_of_the_port_address_and_web_folder_are_ignored() {
+        assert_eq!(
+            read(
+                &[
+                    "--server.port=1",
+                    "-Dserver.address=::1",
+                    "--spring.web.resources.static-locations=file:C:/app/web/",
+                ],
+                &[
+                    ("PORT", "2"),
+                    ("SERVER_PORT", "3"),
+                    ("SERVER_ADDRESS", "::1"),
+                    ("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", "C:/app/web"),
+                ],
+            ),
+            read(&[], &[])
+        );
     }
 
     #[test]
-    fn a_file_static_location_is_the_folder_after_its_prefix() {
-        let config = read(
-            &[],
-            &[("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", "file:C:/app/web/")],
-        )
-        .unwrap();
-        assert_eq!(config.web_dir, Some(PathBuf::from("C:/app/web/")));
+    fn the_web_folder_is_a_plain_folder_with_or_without_a_final_slash() {
+        for folder in ["C:/app/web/", "C:/app/web", "file:C:/app/web/"] {
+            let config = read(&[&format!("--d2r.web-dir={folder}")], &[]).unwrap();
+            assert_eq!(config.web_dir, Some(PathBuf::from(folder)));
+        }
     }
 
     #[test]
-    fn a_blank_static_location_serves_no_front_end() {
-        let config = read(&[], &[("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", " ")]).unwrap();
+    fn a_blank_web_folder_serves_no_front_end() {
+        let config = read(&[], &[("D2R_WEB_DIR", " ")]).unwrap();
         assert_eq!(config.web_dir, None);
     }
 
     #[test]
     fn a_double_dash_argument_wins_over_a_jvm_property_which_wins_over_a_variable() {
-        let both = read(&["--server.port=1", "-Dserver.port=2"], &[("PORT", "3")]).unwrap();
+        let both = read(&["--d2r.port=1", "-Dd2r.port=2"], &[("D2R_PORT", "3")]).unwrap();
         assert_eq!(both.port, 1);
-        let jvm = read(&["-Dserver.port=2"], &[("PORT", "3")]).unwrap();
+        let jvm = read(&["-Dd2r.port=2"], &[("D2R_PORT", "3")]).unwrap();
         assert_eq!(jvm.port, 2);
     }
 
@@ -431,7 +439,7 @@ mod tests {
 
     #[test]
     fn the_last_occurrence_of_an_argument_wins() {
-        let config = read(&["--server.port=1", "--server.port=2"], &[]).unwrap();
+        let config = read(&["--d2r.port=1", "--d2r.port=2"], &[]).unwrap();
         assert_eq!(config.port, 2);
     }
 
@@ -451,14 +459,14 @@ mod tests {
     #[test]
     fn other_arguments_are_ignored() {
         assert_eq!(
-            read(&["-jar", "--unknown=1", "--server.port", "-Xmx1g"], &[]),
+            read(&["-jar", "--unknown=1", "--d2r.port", "-Xmx1g"], &[]),
             read(&[], &[])
         );
     }
 
     #[test]
     fn integers_are_trimmed_and_may_be_signed() {
-        let config = read(&[], &[("D2R_SCAN_INTERVAL", " -3 "), ("PORT", "+80")]).unwrap();
+        let config = read(&[], &[("D2R_SCAN_INTERVAL", " -3 "), ("D2R_PORT", "+80")]).unwrap();
         assert_eq!(config.configured.scan_interval_minutes, -3);
         assert_eq!(config.port, 80);
     }
@@ -494,9 +502,9 @@ mod tests {
             ("D2R_BACKUP_ON_STARTUP", "d2r.backup.on-startup", ""),
             ("D2R_BACKUP_GIT", "d2r.backup.git", "2"),
             ("D2R_TRAY", "d2r.tray", "none"),
-            ("PORT", "server.port", "abc"),
-            ("PORT", "server.port", "65536"),
-            ("PORT", "server.port", "-1"),
+            ("D2R_PORT", "d2r.port", "abc"),
+            ("D2R_PORT", "d2r.port", "65536"),
+            ("D2R_PORT", "d2r.port", "-1"),
             ("D2R_LOG_MAX_SIZE_MB", "d2r.log.max-size-mb", "0"),
             ("D2R_LOG_MAX_SIZE_MB", "d2r.log.max-size-mb", "ten"),
         ] {
@@ -514,9 +522,9 @@ mod tests {
     #[test]
     fn an_error_names_the_property_and_its_value() {
         let error = ConfigError {
-            property: "server.port",
+            property: "d2r.port",
             value: "abc".to_owned(),
         };
-        assert_eq!(error.to_string(), "Invalid value of server.port: 'abc'");
+        assert_eq!(error.to_string(), "Invalid value of d2r.port: 'abc'");
     }
 }

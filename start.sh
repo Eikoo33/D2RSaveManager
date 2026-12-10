@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Starts the Rust backend from WSL, on the user's real data (saves folder and data folder of the
-# installed application), and serves the built front end on http://127.0.0.1:$PORT.
+# installed application), and serves the built front end on http://127.0.0.1:$D2R_PORT.
 # Builds what is missing or out of date first: the Rust release build (cargo is incremental) and the
 # front end (npm ci if node_modules is missing, npm run build if dist is missing or older than the sources).
-# Variables: D2R_SAVES_DIR (saves folder, Windows path), PORT (default 8080), REBUILD=1 (rebuild the front end).
+# Variables: D2R_SAVES_DIR (saves folder, Windows path), D2R_PORT (default 8080), REBUILD=1 (rebuild the front end).
 # Extra arguments are passed to the server (for example --d2r.settings-file=C:\\tmp\\settings.json --d2r.tray=false).
 # The server runs in the foreground, in a console: Ctrl+C stops it cleanly.
 set -euo pipefail
@@ -22,7 +22,7 @@ export PATH
 command -v cargo.exe >/dev/null || { echo "cargo.exe not found (install rustup under Windows)"; exit 1; }
 command -v npm >/dev/null || { echo "Node.js not found"; exit 1; }
 
-PORT="${PORT:-8080}"
+D2R_PORT="${D2R_PORT:-8080}"
 
 echo "▸ Building the backend (cargo build --release)…"
 (cd "$ROOT/backend" && cargo.exe build --release --locked -p d2r-server)
@@ -44,10 +44,10 @@ cp "$ROOT/backend/target/release/d2r-server.exe" "$RUN/d2r-server.exe"
 rm -rf "$RUN/web"
 cp -r "$DIST" "$RUN/web"
 
-ARGS=(--server.port="$PORT" "--spring.web.resources.static-locations=file:$(wslpath -m "$RUN/web")/")
+ARGS=(--d2r.port="$D2R_PORT" "--d2r.web-dir=$(wslpath -m "$RUN/web")/")
 [ -n "${D2R_SAVES_DIR:-}" ] && ARGS+=("--d2r.saves-dir=$D2R_SAVES_DIR")
 
-echo "▸ Starting the backend on http://127.0.0.1:$PORT (Ctrl+C to stop)"
+echo "▸ Starting the backend on http://127.0.0.1:$D2R_PORT (Ctrl+C to stop)"
 echo "  If the application already runs on the same data folder, its interface opens instead."
 cd "$RUN"
 # Ctrl+C typed in a WSL terminal does not stop a Windows process cleanly (it is ignored or kills it,

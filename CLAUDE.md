@@ -44,8 +44,8 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
 - **Never modify the real saves** (`C:\Users\*\Saved Games\Diablo II Resurrected`, `/mnt/c/Users/*/Saved Games/Diablo II Resurrected` from WSL). For testing, use a copy of the saves, a temporary `settings.json` (its folder is the data folder: histories, logs, lock), a port other than 8080, `--d2r.tray=false`, and, for save backups, a temporary backup folder outside the copy:
   ```bash
   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-    --d2r.settings-file='C:\path\to\tmp\settings.json' --server.port=18192 --d2r.tray=false \
-    --spring.web.resources.static-locations='file:C:/path/to/copy-of-dist/'
+    --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
+    --d2r.web-dir='C:/path/to/copy-of-dist/'
   ```
   Serve a **copy** of `frontend/dist/` (and run a copy of a built executable rather than `target/` itself when a rebuild may happen), so that a rebuild does not disturb the process.
 - **Only kill processes you started.** Note their PIDs; the user may have the application open on 8080/5173.
@@ -152,5 +152,5 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Shell scripts**:
   - never write a script containing a heredoc inside a heredoc with the same delimiter: the first `EOF` closes the outer heredoc and bash runs the rest; go through a file written with Write;
 - **Visual check**: a temporary page `frontend/public/zz-shot.html` shows the application in an iframe and clicks through the interface, then headless Edge takes the screenshot (`--headless=new --screenshot=… --virtual-time-budget=…`). Delete this page afterwards. CSS transitions stay frozen in headless mode. Pitfalls:
-  - Vite refuses a second server on the project if the user has their own running (`Found another Vite dev process`): do not work around it, have the test backend serve a copy of the built front end (`--spring.web.resources.static-locations=file:<copy of dist>/`, the `zz-shot.html` page included);
+  - Vite refuses a second server on the project if the user has their own running (`Found another Vite dev process`): do not work around it, have the test backend serve a copy of the built front end (`--d2r.web-dir=<copy of dist>/`, the `zz-shot.html` page included);
   - delete the old screenshot before taking a new one, otherwise an Edge failure goes unnoticed.

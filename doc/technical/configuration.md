@@ -9,10 +9,10 @@ Properties of the backend (`d2r-server`, module `config`) and `settings.json`. T
 Each property is read, in this order:
 1. its last `--name=value` argument;
 2. else its last `-Dname=value` argument (a form kept for the Windows setup, which passes the settings file that way);
-3. else its environment variable (the first one set, for `server.port`);
+3. else its environment variable;
 4. else its default.
 
-An invalid value (a port or an interval that is not an integer, a boolean other than `true` / `false` / `on` / `off` / `yes` / `no` / `1` / `0`, a log size under 1) refuses to start, with the name of the property and the value (`Invalid value of server.port: 'abc'`). Integers are trimmed and may be signed. Unknown arguments are ignored. The configuration is tested without starting the server.
+An invalid value (a port or an interval that is not an integer, a boolean other than `true` / `false` / `on` / `off` / `yes` / `no` / `1` / `0`, a log size under 1) refuses to start, with the name of the property and the value (`Invalid value of d2r.port: 'abc'`). Integers are trimmed and may be signed. Unknown arguments are ignored, the names read by versions up to 0.17 included (`server.port`, `server.address`, `spring.web.resources.static-locations` and their variables `SERVER_PORT`, `PORT`, `SERVER_ADDRESS`, `SPRING_WEB_RESOURCES_STATIC_LOCATIONS`) too: they were renamed without compatibility (user decision, 2026-12-10). The configuration is tested without starting the server.
 
 | Property | Variable | Default |
 |---|---|---|
@@ -33,11 +33,9 @@ An invalid value (a port or an interval that is not an integer, a boolean other 
 | `d2r.settings-file` | `D2R_SETTINGS_FILE` | `%USERPROFILE%\.d2r-save-manager\settings.json`; its folder is the **data folder** (see [storage.md](storage.md)) |
 | `d2r.log.max-size-mb` | `D2R_LOG_MAX_SIZE_MB` | `10` (size of the log file before it rolls, in MiB, at least 1) |
 | `d2r.tray` | `D2R_TRAY` | `true` (notification-area icon; `false` for the tests or a run without a session) |
-| `server.port` | `SERVER_PORT`, then `PORT` | `8080` (0 = any free port) |
-| `server.address` | `SERVER_ADDRESS` | `127.0.0.1` |
-| `spring.web.resources.static-locations` | `SPRING_WEB_RESOURCES_STATIC_LOCATIONS` | none: the backend only serves the API. `file:<folder>/` (or `<folder>`) serves the compiled front end of that folder on every path outside `/api` |
-
-The names `server.*` and `spring.web.resources.static-locations` (and their variables) come from the former backend; they are kept so that the installers and the scripts need no change.
+| `d2r.port` | `D2R_PORT` | `8080` (0 = any free port) |
+| `d2r.address` | `D2R_ADDRESS` | `127.0.0.1` |
+| `d2r.web-dir` | `D2R_WEB_DIR` | none: the backend only serves the API. A folder (`C:/app/web/` or `C:/app/web`, final slash optional; no `file:` prefix) serves the compiled front end of that folder on every path outside `/api` |
 
 Other variables read:
 - `GIT_SSH_COMMAND`: if it is present (even empty), the push without an SSH key keeps it and does not add `BatchMode=yes` (see [business-rules.md](../functional/business-rules.md));
@@ -58,7 +56,7 @@ Written to the console (`d2r-server.exe`; `d2r-save-manager.exe` only when its o
 
 ## Single instance
 
-Only one backend runs per data folder: it holds an exclusive lock on `d2r-save-manager.lock` of that folder (the system releases it when the process ends, even abruptly; the file stays and can be deleted). A second launch on the same folder starts nothing: it opens the interface of the running one in the default browser (`http://<server.address>:<server.port>/` of its own configuration, `127.0.0.1` / `::1` for a generic address `0.0.0.0` / `::`) and ends with success.
+Only one backend runs per data folder: it holds an exclusive lock on `d2r-save-manager.lock` of that folder (the system releases it when the process ends, even abruptly; the file stays and can be deleted). A second launch on the same folder starts nothing: it opens the interface of the running one in the default browser (`http://<d2r.address>:<d2r.port>/` of its own configuration, `127.0.0.1` / `::1` for a generic address `0.0.0.0` / `::`) and ends with success.
 
 ## Notification-area icon
 

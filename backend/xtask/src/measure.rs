@@ -16,7 +16,7 @@ const STARTUP_TIMEOUT: Duration = Duration::from_secs(120);
 /// Arguments of `cargo xtask measure`.
 #[derive(clap::Args)]
 pub struct Arguments {
-    /// Port the server listens on (PORT is set to it), 8080 refused
+    /// Port the server listens on (D2R_PORT is set to it), 8080 refused
     #[arg(long, value_parser = parse_port)]
     pub port: u16,
     /// Variable added to the environment of the server

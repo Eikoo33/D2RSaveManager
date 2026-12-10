@@ -33,7 +33,7 @@ fn variables(dir: &Path, port: &str) -> Vec<(String, String)> {
             "D2R_SETTINGS_FILE".to_owned(),
             path(dir.join("data").join("settings.json")),
         ),
-        ("PORT".to_owned(), port.to_owned()),
+        ("D2R_PORT".to_owned(), port.to_owned()),
         // no icon: a test never shows one in the notification area of the session
         ("D2R_TRAY".to_owned(), "false".to_owned()),
     ]
@@ -64,10 +64,7 @@ fn executable(program: &str, variables: &[(String, String)]) -> Command {
     let mut command = Command::new(program);
     for (name, _) in std::env::vars_os() {
         let name = name.to_string_lossy().to_uppercase();
-        if ["D2R_", "SERVER_", "SPRING_", "PORT"]
-            .iter()
-            .any(|prefix| name.starts_with(prefix))
-        {
+        if name.starts_with("D2R_") {
             command.env_remove(name);
         }
     }
@@ -110,7 +107,7 @@ fn an_invalid_configuration_stops_either_executable_with_a_failure() {
         assert!(!output.status.success(), "exit status: {}", output.status);
         let logs = String::from_utf8_lossy(&output.stdout);
         assert!(
-            logs.contains("Invalid value of server.port: 'abc'"),
+            logs.contains("Invalid value of d2r.port: 'abc'"),
             "{program}: {logs}"
         );
     }

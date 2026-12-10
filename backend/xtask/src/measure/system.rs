@@ -6,9 +6,9 @@ use std::time::{Duration, Instant};
 use super::{Arguments, Clock, Launcher, Server};
 
 /// Launches the server command as a child process, with the variables given, without
-/// `SERVER_PORT` and `SERVER_ADDRESS` (inherited or given: they would move the server off
-/// `127.0.0.1:<port>`) and with `PORT` set to the measured port (whatever the variables say). Its outputs go to the standard error, so that
-/// the standard output only carries the summary.
+/// `D2R_ADDRESS` (inherited or given: it would move the server off `127.0.0.1:<port>`) and
+/// with `D2R_PORT` set to the measured port (whatever the variables say). Its outputs go to
+/// the standard error, so that the standard output only carries the summary.
 pub struct SystemLauncher;
 
 impl Launcher for SystemLauncher {
@@ -17,9 +17,8 @@ impl Launcher for SystemLauncher {
         let child = Command::new(program)
             .args(&arguments.command[1..])
             .envs(arguments.variables.iter().cloned())
-            .env_remove("SERVER_PORT")
-            .env_remove("SERVER_ADDRESS")
-            .env("PORT", arguments.port.to_string())
+            .env_remove("D2R_ADDRESS")
+            .env("D2R_PORT", arguments.port.to_string())
             .stdin(Stdio::null())
             .stdout(std::io::stderr())
             .stderr(std::io::stderr())
@@ -123,26 +122,26 @@ mod tests {
     }
 
     #[test]
-    fn the_server_is_launched_with_port_set_to_the_measured_port() {
+    fn the_server_is_launched_with_d2r_port_set_to_the_measured_port() {
         let mut server = SystemLauncher
-            .launch(&arguments(42, &["cmd", "/c", "exit", "%PORT%"]))
+            .launch(&arguments(42, &["cmd", "/c", "exit", "%D2R_PORT%"]))
             .unwrap();
         assert_eq!(exit_status(&mut *server), "exit code: 42");
     }
 
     #[test]
-    fn the_variables_given_are_added_to_the_environment_but_port_stays_the_measured_one() {
-        let mut arguments = arguments(42, &["cmd", "/c", "exit", "%D2R_MEASURE_VALUE%%PORT%"]);
+    fn the_variables_given_are_added_to_the_environment_but_d2r_port_stays_the_measured_one() {
+        let mut arguments = arguments(42, &["cmd", "/c", "exit", "%D2R_MEASURE_VALUE%%D2R_PORT%"]);
         arguments.variables = vec![
             ("D2R_MEASURE_VALUE".to_string(), "7".to_string()),
-            ("PORT".to_string(), "1".to_string()),
+            ("D2R_PORT".to_string(), "1".to_string()),
         ];
         let mut server = SystemLauncher.launch(&arguments).unwrap();
         assert_eq!(exit_status(&mut *server), "exit code: 742");
     }
 
     #[test]
-    fn server_port_and_server_address_are_removed_from_the_environment() {
+    fn d2r_address_is_removed_from_the_environment() {
         let mut arguments = arguments(
             42,
             &[
@@ -150,24 +149,15 @@ mod tests {
                 "/c",
                 "if",
                 "defined",
-                "SERVER_PORT",
-                "(exit",
-                "1)",
-                "else",
-                "if",
-                "defined",
-                "SERVER_ADDRESS",
+                "D2R_ADDRESS",
                 "(exit",
                 "2)",
                 "else",
                 "exit",
-                "%PORT%",
+                "%D2R_PORT%",
             ],
         );
-        arguments.variables = vec![
-            ("SERVER_PORT".to_string(), "5".to_string()),
-            ("SERVER_ADDRESS".to_string(), "::1".to_string()),
-        ];
+        arguments.variables = vec![("D2R_ADDRESS".to_string(), "::1".to_string())];
         let mut server = SystemLauncher.launch(&arguments).unwrap();
         assert_eq!(exit_status(&mut *server), "exit code: 42");
     }

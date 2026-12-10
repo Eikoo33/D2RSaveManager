@@ -513,7 +513,7 @@ Options:
                  Arguments:\n  \
                  <COMMAND>...  Server command and its arguments\n\n\
                  Options:\n      \
-                 --port <PORT>       Port the server listens on (PORT is set to it), 8080 refused\n      \
+                 --port <PORT>       Port the server listens on (D2R_PORT is set to it), 8080 refused\n      \
                  --env <NAME=VALUE>  Variable added to the environment of the server\n  \
                  -h, --help              Print help\n"
                     .to_string()

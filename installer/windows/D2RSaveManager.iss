@@ -185,8 +185,8 @@ var
 begin
   Web := ExpandConstant('{app}\web\');
   StringChangeEx(Web, '\', '/', True);
-  Result := '--server.port=' + Trim(PortEdit.Text)
-    + ' "--spring.web.resources.static-locations=file:' + Web + '"'
+  Result := '--d2r.port=' + Trim(PortEdit.Text)
+    + ' "--d2r.web-dir=' + Web + '"'
     + ' "--d2r.git=' + ExpandConstant('{app}\git\cmd\git.exe') + '"';
 end;
 

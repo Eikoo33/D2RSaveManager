@@ -86,7 +86,7 @@ Requirements, on Windows: the Rust toolchain (rustup; the version is pinned in `
 ```bat
 start.cmd
 ```
-or, from WSL, `./start.sh`. The script builds what is missing or out of date (the Rust release build, the front-end dependencies and `npm run build`), then starts the server in the console on your real data, on port 8080. Variables: `D2R_SAVES_DIR` (saves folder), `PORT`, `REBUILD=1` (rebuild the front end); extra arguments are passed to the server. `node_modules` is specific to the system that installed it: if you switch between `start.cmd` and `start.sh`, delete it first.
+or, from WSL, `./start.sh`. The script builds what is missing or out of date (the Rust release build, the front-end dependencies and `npm run build`), then starts the server in the console on your real data, on port 8080. Variables: `D2R_SAVES_DIR` (saves folder), `D2R_PORT`, `REBUILD=1` (rebuild the front end); extra arguments are passed to the server. `node_modules` is specific to the system that installed it: if you switch between `start.cmd` and `start.sh`, delete it first.
 
 Then open http://127.0.0.1:8080/. The backend serves the interface and the API on a single port, listening on `127.0.0.1` only, shows an icon in the notification area and stops with Ctrl+C or Quit in the icon menu. `d2r-save-manager.exe`, built alongside, is the same program without a console, for the launch at logon. A second launch only opens the interface of the running one.
 
@@ -173,7 +173,8 @@ The saves folder is chosen in this order:
 | `D2R_SETTINGS_FILE` | settings file, whose folder is the data folder | `%USERPROFILE%\.d2r-save-manager\settings.json` |
 | `D2R_LOG_MAX_SIZE_MB` | size of the log file before it rolls | `10` |
 | `D2R_TRAY` | notification-area icon | `true` |
-| `PORT` / `SERVER_ADDRESS` | port and listening address | `8080` / `127.0.0.1` |
+| `D2R_PORT` / `D2R_ADDRESS` | port and listening address | `8080` / `127.0.0.1` |
+| `D2R_WEB_DIR` | folder of the compiled front end served by the backend | none (API only) |
 
 Full list and details: [configuration.md](doc/technical/configuration.md). Storage: [storage.md](doc/technical/storage.md).
 
