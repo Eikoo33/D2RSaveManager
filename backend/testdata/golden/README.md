@@ -94,7 +94,7 @@ Only these values are replaced; everything else is served as is.
 | Where | Value | Replaced by | Reason |
 |---|---|---|---|
 | any string of the body | path of the saves folder (`savesDir` of `/api/status`, `/api/settings`, the scans) | `<SAVES_DIR>` (the rest of the string is kept) | temporary folder of the test |
-| any `scannedAt` field (`/api/status`), `startedAt` (scans), `timestamp` (errors of the HTTP layer) | date | `"<TIMESTAMP>"` (string, even in place of a number) | time of the test |
+| any `scannedAt` field (`/api/status`), `startedAt` (scans), `timestamp` (errors of the HTTP layer) | date | `"<TIMESTAMP>"` (string, even in place of a number) | time of the test; a `startedAt` or `timestamp` is only replaced if it has the format of the API, `2026-01-01T10:15:30.120Z` (RFC 3339, UTC, three fraction digits): another value is kept, so the replay reports it as a difference |
 | any `durationMs` field (scans) | duration | `"<DURATION>"` | duration of the scan |
 | any `revision` field (`/api/status`) or `fingerprint` (scans) | fingerprint | `"<REVISION>"` | computed from the absolute paths of the files |
 | any `build` field (scans) | build of the application | `1-dev` | version of the application |

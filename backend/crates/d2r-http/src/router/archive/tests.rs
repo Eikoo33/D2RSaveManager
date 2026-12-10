@@ -500,7 +500,7 @@ async fn the_router_moves_the_characters_of_the_json_body() {
 
 /// An error that Spring handled itself on `path`, at the time of the fake clock.
 fn spring_error(status: u16, error: &str, path: &str) -> Value {
-    json!({"timestamp": "2026-01-01T00:00:00.000+00:00", "status": status, "error": error,
+    json!({"timestamp": "2026-01-01T00:00:00.000Z", "status": status, "error": error,
         "path": path})
 }
 

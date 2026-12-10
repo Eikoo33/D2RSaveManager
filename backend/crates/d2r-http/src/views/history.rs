@@ -12,7 +12,7 @@ use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
 use serde::Serialize;
 
-use crate::json_time::iso_instant;
+use crate::json_time::rfc3339_millis;
 
 /// A scan of the history, as the API serves it (port of the entity `ScanRun`): the
 /// parameters of its Java constructor first, then its other properties in alphabetical order,
@@ -105,7 +105,7 @@ impl ScanRun {
     /// The scan `record`, the messages of its read errors in `language`.
     pub fn of(record: &ScanRecord, language: Language) -> Self {
         ScanRun {
-            started_at: iso_instant(record.started_at),
+            started_at: rfc3339_millis(record.started_at),
             duration_ms: millis::of(record.duration),
             trigger_type: record.trigger,
             saves_dir: record.saves_dir.clone(),
@@ -147,7 +147,7 @@ impl BackupRunRow {
             git_status: git.map(|git| git.status),
             id: record.id,
             source_dir: run.source_dir.clone(),
-            started_at: iso_instant(run.started_at),
+            started_at: rfc3339_millis(run.started_at),
             target_dir: run.target_dir.clone(),
             trigger_type: run.trigger,
             unchanged_files: run.unchanged_files,
@@ -353,7 +353,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&BackupRunRow::of(&copy(Some(git)))).expect("serializable"),
-            r#"{"copiedBytes":4096,"copiedFiles":2,"copiedNames":"A.d2s\nB.d2s","createdFolder":true,"durationMs":12,"error":"C.d2s : locked","failedFiles":1,"gitCommit":"abc1234","gitMessage":"no upstream branch","gitStatus":"COMMITTED","id":4,"sourceDir":"C:/saves","startedAt":"2026-01-01T00:00:00Z","targetDir":"D:/copies/20260101","triggerType":"GAME_STOP","unchangedFiles":3}"#
+            r#"{"copiedBytes":4096,"copiedFiles":2,"copiedNames":"A.d2s\nB.d2s","createdFolder":true,"durationMs":12,"error":"C.d2s : locked","failedFiles":1,"gitCommit":"abc1234","gitMessage":"no upstream branch","gitStatus":"COMMITTED","id":4,"sourceDir":"C:/saves","startedAt":"2026-01-01T00:00:00.000Z","targetDir":"D:/copies/20260101","triggerType":"GAME_STOP","unchangedFiles":3}"#
         );
     }
 

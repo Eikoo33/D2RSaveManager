@@ -114,7 +114,7 @@ backend/
                   answers), router/body.rs (strict JSON bodies), router/settings_update.rs, router/archive.rs,
                   router/backup_writes.rs, params (typed query extractor `Query<T>`: serde reading of a struct, repeated texts joined by commas, refusal answered before the handler), ports (Application facade, ArchiveCommands,
                   BackupCommands, SettingsCommands), views.rs + views/ (typed `Serialize` DTOs, fields in the served order: state (status, settings, backup), history (scan and backup runs), saves (character, character detail and stash with the error as text), archive (`moved`), of_snapshot (owning envelopes of the views that borrow the snapshot); every handler returns its typed struct, serialised once by the router),
-                  api_error (HTTP status of each code, error bodies `{ code, message }` and the framework's `{ timestamp, status, error, path }`), json_time; contract (OpenAPI validator, test-only feature);
+                  api_error (HTTP status of each code, error bodies `{ code, message }` and the framework's `{ timestamp, status, error, path }`), json_time (`rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z`); contract (OpenAPI validator, test-only feature);
                   fakes (FakeApp and fakes of the command traits, tests only)
     d2r-server/   assembly and life cycle: config, services (adapters wired to the use cases, Application
                   implemented), shared, timer (tokio tasks of the schedulers), server (axum + front-end files),

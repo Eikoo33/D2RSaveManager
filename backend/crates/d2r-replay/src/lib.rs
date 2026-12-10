@@ -44,6 +44,24 @@ const MARKERS: [(&str, &str); 6] = [
     ("fingerprint", "<REVISION>"),
 ];
 
+/// Fields of [`MARKERS`] that hold a date of the API, only normalised in its format.
+const DATES: [&str; 2] = ["startedAt", "timestamp"];
+
+/// Format of a date of the API, RFC 3339 in UTC with milliseconds: `0` stands for a digit.
+const DATE_FORMAT: &[u8] = b"0000-00-00T00:00:00.000Z";
+
+/// Whether `text` is a date of the API (`2026-01-01T10:15:30.120Z`).
+fn is_api_date(text: &str) -> bool {
+    text.len() == DATE_FORMAT.len()
+        && text.bytes().zip(DATE_FORMAT).all(|(byte, &expected)| {
+            if expected == b'0' {
+                byte.is_ascii_digit()
+            } else {
+                byte == expected
+            }
+        })
+}
+
 /// `build` of the scans in the golden files: the Java server ran outside its jar.
 const RECORDED_BUILD: &str = "1-dev";
 
@@ -277,8 +295,10 @@ fn envelope(request: &Value, served: &Served, body: Value) -> Value {
 }
 
 /// `value` made independent of the time and the machine, like the Java test: the value of a
-/// field of [`MARKERS`] replaced by its marker, `saves_dir` by its marker in the strings and, if
-/// `build` is given, a `build` field equal to it by the recorded one.
+/// field of [`MARKERS`] replaced by its marker (a date of [`DATES`] only in the format of the
+/// API, `2026-01-01T10:15:30.120Z`: another value is kept, so that it differs from the golden
+/// file), `saves_dir` by its marker in the strings and, if `build` is given, a `build` field
+/// equal to it by the recorded one.
 pub fn normalise(value: Value, saves_dir: &str, build: Option<&str>) -> Value {
     normalise_member(None, value, saves_dir, build)
 }
@@ -290,8 +310,12 @@ fn normalise_member(
     saves_dir: &str,
     build: Option<&str>,
 ) -> Value {
-    if let Some((_, marker)) = MARKERS.iter().find(|(field, _)| Some(*field) == key) {
-        return Value::from(*marker);
+    if let Some((field, marker)) = MARKERS.iter().find(|(field, _)| Some(*field) == key) {
+        // a date out of the format of the API is left as served, so that it differs
+        let unformatted = DATES.contains(field) && !value.as_str().is_some_and(is_api_date);
+        if !unformatted {
+            return Value::from(*marker);
+        }
     }
     match value {
         Value::String(text) if key == Some("build") && Some(text.as_str()) == build => {

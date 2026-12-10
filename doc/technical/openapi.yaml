@@ -597,7 +597,7 @@ components:
       additionalProperties: false
       required: [timestamp, status, error, path]
       properties:
-        timestamp: { type: string, format: date-time }
+        timestamp: { type: string, format: date-time, description: 'RFC 3339 UTC, three fraction digits: 2026-01-01T10:15:30.120Z' }
         status: { type: integer, minimum: 400, maximum: 599 }
         error: { type: string, description: 'HTTP label (Bad Request, Not Found…)' }
         path: { type: string, description: "path of the request, without the query string" }
@@ -711,7 +711,7 @@ components:
                  characterCount, stashCount, itemCount, errorCount]
       properties:
         id: { type: integer, format: int64, minimum: 1 }
-        startedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, description: 'RFC 3339 UTC, three fraction digits: 2026-01-01T10:15:30.120Z' }
         durationMs: { type: integer, format: int64, minimum: 0 }
         triggerType: { $ref: '#/components/schemas/ScanTrigger' }
         savesDir: { type: string }
@@ -799,7 +799,7 @@ components:
                  unchangedFiles, copiedBytes, failedFiles, copiedNames, error, gitStatus, gitCommit, gitMessage]
       properties:
         id: { type: integer, format: int64, minimum: 1 }
-        startedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, description: 'RFC 3339 UTC, three fraction digits: 2026-01-01T10:15:30.120Z' }
         durationMs: { type: integer, format: int64, minimum: 0 }
         triggerType: { $ref: '#/components/schemas/BackupTrigger' }
         sourceDir: { type: string }

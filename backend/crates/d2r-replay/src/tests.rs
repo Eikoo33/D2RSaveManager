@@ -322,7 +322,7 @@ async fn the_values_of_the_time_and_the_machine_are_normalised_at_any_depth() {
     let served = r#"{
         "scannedAt": 1767225600123,
         "revision": "13a495f17d0471ce",
-        "timestamp": null,
+        "timestamp": "2026-12-09T10:00:00.250Z",
         "runs": [{
             "startedAt": "2026-12-09T10:00:00.000Z",
             "durationMs": 136,
@@ -634,5 +634,39 @@ fn a_normalised_value_keeps_its_build_unless_it_is_the_one_given() {
     assert_eq!(
         normalise(served, r"C:\saves", Some("1-0.16.0"))["other"],
         json!({ "build": "1-dev" })
+    );
+}
+
+#[test]
+fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
+    let dates = [
+        "2026-01-01T00:00:00.000+00:00",
+        "2026-01-01T00:00:00Z",
+        "2026-01-01T00:00:00.12Z",
+        "2026-01-01 00:00:00.000Z",
+        "2026-01-0xT00:00:00.000Z",
+        "2026-01-01T00:00:00.0000",
+        "x2026-01-01T00:00:00.000Z",
+    ];
+    for date in dates {
+        let served = json!({ "timestamp": date, "startedAt": date });
+        assert_eq!(
+            normalise(served.clone(), "C:\\saves", None),
+            served,
+            "{date}"
+        );
+    }
+    assert_eq!(
+        normalise(
+            json!({ "timestamp": null, "startedAt": 0 }),
+            "C:\\saves",
+            None
+        ),
+        json!({ "timestamp": null, "startedAt": 0 })
+    );
+    let served = json!({ "timestamp": "2026-12-31T23:59:59.999Z" });
+    assert_eq!(
+        normalise(served, "C:\\saves", None),
+        json!({ "timestamp": "<TIMESTAMP>" })
     );
 }

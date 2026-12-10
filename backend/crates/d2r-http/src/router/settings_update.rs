@@ -203,7 +203,7 @@ mod tests {
     /// clock.
     fn spring_error(status: u16, error: &str) -> String {
         format!(
-            r#"{{"timestamp":"2026-01-01T00:00:00.000+00:00","status":{status},"error":"{error}","path":"/api/settings"}}"#
+            r#"{{"timestamp":"2026-01-01T00:00:00.000Z","status":{status},"error":"{error}","path":"/api/settings"}}"#
         )
     }
 

@@ -1,29 +1,14 @@
-//! Dates written in JSON like the Java server (Jackson): an `Instant` (dates of the histories)
-//! and a `java.util.Date` (the `timestamp` of the errors that Spring handled itself), both in
-//! UTC.
+//! Dates written in JSON by the API: RFC 3339 in UTC, with three fraction digits
+//! (`2026-01-01T10:15:30.120Z`), for the `timestamp` of the errors and the `startedAt` of the
+//! histories.
 
 use d2r_app::time::local_time::DateTime;
 use d2r_app::time::timestamp::Timestamp;
 
-/// `at` like an `Instant` written by Jackson (`DateTimeFormatter.ISO_INSTANT`):
-/// `2026-01-01T10:15:30Z`, the milliseconds only if there are some
-/// (`2026-01-01T10:15:30.120Z`).
-pub fn iso_instant(at: Timestamp) -> String {
+/// `at` in RFC 3339, UTC, the milliseconds always written: `2026-01-01T10:15:30.000Z`.
+pub fn rfc3339_millis(at: Timestamp) -> String {
     let millis = at.as_millis();
-    let fraction = millis.rem_euclid(1000);
-    let fraction = if fraction == 0 {
-        String::new()
-    } else {
-        format!(".{fraction:03}")
-    };
-    format!("{}{fraction}Z", date_time(millis))
-}
-
-/// `at` like a `java.util.Date` written by Jackson (`StdDateFormat`, time zone UTC):
-/// `2026-01-01T10:15:30.000+00:00`, the milliseconds always written.
-pub fn java_date(at: Timestamp) -> String {
-    let millis = at.as_millis();
-    format!("{}.{:03}+00:00", date_time(millis), millis.rem_euclid(1000))
+    format!("{}.{:03}Z", date_time(millis), millis.rem_euclid(1000))
 }
 
 /// `2026-01-01T10:15:30`: date and time of `millis`, to the second.
@@ -42,30 +27,16 @@ mod tests {
     /// 2026-01-01T00:00:00Z.
     const NEW_YEAR: i64 = 1_767_225_600_000;
 
-    fn iso_instant(millis: i64) -> String {
-        super::iso_instant(Timestamp::from_millis(millis))
-    }
-
-    fn java_date(millis: i64) -> String {
-        super::java_date(Timestamp::from_millis(millis))
+    fn rfc3339_millis(millis: i64) -> String {
+        super::rfc3339_millis(Timestamp::from_millis(millis))
     }
 
     #[test]
-    fn an_instant_without_milliseconds_has_no_fraction() {
-        assert_eq!(iso_instant(NEW_YEAR), "2026-01-01T00:00:00Z");
-    }
-
-    #[test]
-    fn an_instant_writes_its_milliseconds_on_three_digits() {
+    fn a_date_is_written_in_utc_with_its_milliseconds_on_three_digits() {
+        assert_eq!(rfc3339_millis(NEW_YEAR), "2026-01-01T00:00:00.000Z");
+        assert_eq!(rfc3339_millis(NEW_YEAR + 5), "2026-01-01T00:00:00.005Z");
         let millis = NEW_YEAR + ((10 * 60 + 15) * 60 + 30) * 1000 + 120;
-        assert_eq!(iso_instant(millis), "2026-01-01T10:15:30.120Z");
-        assert_eq!(iso_instant(NEW_YEAR + 5), "2026-01-01T00:00:00.005Z");
-    }
-
-    #[test]
-    fn a_date_always_writes_its_milliseconds_and_the_utc_offset() {
-        assert_eq!(java_date(NEW_YEAR), "2026-01-01T00:00:00.000+00:00");
-        let millis = NEW_YEAR - 1;
-        assert_eq!(java_date(millis), "2025-12-31T23:59:59.999+00:00");
+        assert_eq!(rfc3339_millis(millis), "2026-01-01T10:15:30.120Z");
+        assert_eq!(rfc3339_millis(NEW_YEAR - 1), "2025-12-31T23:59:59.999Z");
     }
 }

@@ -7,7 +7,7 @@ use d2r_app::time::timestamp::Timestamp;
 use d2r_core::language::Language;
 use serde::Serialize;
 
-use crate::json_time::java_date;
+use crate::json_time::rfc3339_millis;
 
 /// Body of an application error, written `code` then `message`.
 #[derive(Debug, PartialEq, Serialize)]
@@ -22,7 +22,7 @@ pub(crate) struct ErrorBody {
 /// `timestamp`, `status`, `error`, `path`.
 #[derive(Debug, PartialEq, Serialize)]
 pub(crate) struct SpringErrorBody<'a> {
-    /// When it was answered, like a `java.util.Date` in UTC.
+    /// When it was answered, in RFC 3339 UTC with milliseconds.
     pub timestamp: String,
     /// HTTP status.
     pub status: u16,
@@ -36,7 +36,7 @@ impl<'a> SpringErrorBody<'a> {
     /// The error `status` answered at `now` to the request of `path`.
     pub(crate) fn of(status: StatusCode, now: Timestamp, path: &'a str) -> Self {
         SpringErrorBody {
-            timestamp: java_date(now),
+            timestamp: rfc3339_millis(now),
             status: status.as_u16(),
             error: status.canonical_reason(),
             path,
@@ -211,7 +211,7 @@ mod tests {
         );
         assert_eq!(
             serde_json::to_string(&body).expect("serializable"),
-            r#"{"timestamp":"2026-01-01T00:00:00.250+00:00","status":405,"error":"Method Not Allowed","path":"/api/status"}"#
+            r#"{"timestamp":"2026-01-01T00:00:00.250Z","status":405,"error":"Method Not Allowed","path":"/api/status"}"#
         );
     }
 }

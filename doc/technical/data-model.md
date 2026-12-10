@@ -90,7 +90,7 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan }   // liveScan: continuous scan active (game running); lastScanTrigger: STARTUP | SCHEDULED | MANUAL | CHANGE | LIVE
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds }
-ScanRun         { id, startedAt (ISO), durationMs, triggerType, savesDir, language, itemLanguage, build, fingerprint,
+ScanRun         { id, startedAt (RFC 3339 UTC, 3 fraction digits: 2026-01-01T10:15:30.120Z), durationMs, triggerType, savesDir, language, itemLanguage, build, fingerprint,
                   changed, writtenFiles, removedFiles, characterCount, stashCount, itemCount, errorCount,
                   reparsedFiles, cachedFiles,  // saves re-read from disk / taken from the in-memory cache
                   fullRewrite,                 // every save counted as rewritten (folder, language or build changed, or no history file)
@@ -111,7 +111,7 @@ GitRepo         { gitFound,                  // false: git command not found
                   upstream,                  // tracked remote branch (origin/main), null = no push
                   error }
 RunPage<T>      { items: T[], total, page, size }   // paginated histories (/api/scans, /api/backup/runs), most recent first
-BackupRun       { id, startedAt (ISO), durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
+BackupRun       { id, startedAt (same format), durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
                   unchangedFiles, copiedBytes, failedFiles,
                   copiedNames,               // relative paths copied, one per line (cut at 3,900 UTF-16 units, final line "…"), null if none
                   error,                     // blocking error, or first failure on a file
