@@ -35,7 +35,7 @@ function overview(gitRepo: Partial<GitRepo>): BackupOverview {
 function run(id: number, over: Partial<BackupRun> = {}): BackupRun {
   return {
     id,
-    startedAt: '2026-12-08T09:05:00',
+    startedAt: new Date(2026, 11, 8, 9, 5).toISOString(),
     durationMs: 250,
     triggerType: 'MANUAL',
     sourceDir: '/saves',
@@ -507,7 +507,7 @@ describe('historique des copies', () => {
     runs.mockResolvedValue(
       pageOf([
         run(9, {
-          startedAt: NOW.getTime(),
+          startedAt: NOW.toISOString(),
           durationMs: 1530,
           triggerType: 'DAILY',
           targetDir: 'D:\\Backups\\20261208',

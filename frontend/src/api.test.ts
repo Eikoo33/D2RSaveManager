@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { api, ApiError, instantMs } from './api'
-import type { Status } from './api'
+import type { ApiInstant, Status } from './api'
 import { store } from './store'
 
 /** réponse simulée du backend */
@@ -62,7 +62,7 @@ describe('erreurs', () => {
   })
 
   it("reprend le code et le message d'une erreur qui porte aussi son horodatage", async () => {
-    stubFetch({ code: 'NOT_FOUND', message: 'Personnage introuvable', timestamp: '2026-12-10T10:00:00Z' }, 404)
+    stubFetch({ code: 'NOT_FOUND', message: 'Personnage introuvable', timestamp: '2026-12-10T10:00:00.000Z' }, 404)
     const err = await api.stash('x').catch((e) => e)
     expect([err.status, err.code, err.message]).toEqual([404, 'NOT_FOUND', 'Personnage introuvable'])
   })
@@ -73,10 +73,10 @@ describe('erreurs', () => {
     expect([err.status, err.code, err.message]).toEqual([404, 'ERROR', 'Error 404'])
   })
 
-  it('garde un code générique et un message traduit pour une erreur du framework sans message', async () => {
-    stubFetch({ timestamp: '2026-12-10T10:00:00Z', status: 405, error: 'Method Not Allowed', path: '/api/status' }, 405)
-    const err = await api.status().catch((e) => e)
-    expect([err.status, err.code, err.message]).toEqual([405, 'ERROR', 'Error 405'])
+  it("ne reprend pas un code seul : un corps sans message n'est pas une erreur de l'API", async () => {
+    stubFetch({ code: 'NOT_FOUND', timestamp: '2026-12-10T10:00:00.000Z' }, 404)
+    const err = await api.stash('x').catch((e) => e)
+    expect([err.status, err.code, err.message]).toEqual([404, 'ERROR', 'Error 404'])
   })
 
   it("garde un code générique et un message traduit pour une erreur qui n'est pas du JSON", async () => {
@@ -167,8 +167,8 @@ describe('routes', () => {
 })
 
 describe('dates du backend', () => {
-  it('lit un instant en millisecondes ou en texte ISO', () => {
-    expect(instantMs(1765119840000)).toBe(1765119840000)
-    expect(instantMs('2025-12-07T15:04:00Z')).toBe(1765119840000)
+  it('lit un instant RFC 3339 UTC à millisecondes', () => {
+    expectTypeOf<ApiInstant>().toEqualTypeOf<string>()
+    expect(instantMs('2025-12-07T15:04:00.120Z')).toBe(1765119840120)
   })
 })

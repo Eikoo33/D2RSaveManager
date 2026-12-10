@@ -10,7 +10,7 @@ const NEXT = new Date(2026, 11, 7, 15, 14).getTime()
 function run(id: number, over: Partial<ScanRun> = {}): ScanRun {
   return {
     id,
-    startedAt: SCANNED,
+    startedAt: new Date(SCANNED).toISOString(),
     durationMs: 250,
     triggerType: 'MANUAL',
     savesDir: '/saves',
@@ -36,7 +36,7 @@ const pageOf = (items: ScanRun[], total = items.length, page = 0, size = 20): Ru
 })
 
 const CHANGED = run(7, {
-  startedAt: '2026-12-07T14:04:00Z',
+  startedAt: '2026-12-07T14:04:00.000Z',
   durationMs: 1530,
   triggerType: 'STARTUP',
   changed: true,

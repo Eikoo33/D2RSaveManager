@@ -37,8 +37,8 @@ export interface Settings {
   liveScanSeconds: number
 }
 
-/** date renvoyée par le backend (Instant) : texte ISO ou millisecondes */
-export type ApiInstant = string | number
+/** instant écrit en texte par le backend : RFC 3339 UTC à trois décimales (2026-01-01T10:15:30.120Z) */
+export type ApiInstant = string
 
 /** un scan des sauvegardes (résumé enregistré dans l'historique des scans) */
 export interface ScanRun {
@@ -144,7 +144,7 @@ export interface RunPage<T> {
 }
 
 export function instantMs(v: ApiInstant): number {
-  return typeof v === 'number' ? v : Date.parse(v)
+  return Date.parse(v)
 }
 
 export interface FolderInfo {
@@ -342,6 +342,33 @@ export interface MoveResult {
   files: string[]
 }
 
+/** codes d'erreur du backend : ceux de l'application, puis ceux de la couche HTTP */
+export type ApiErrorCode =
+  | 'BAD_REQUEST'
+  | 'NOT_FOUND'
+  | 'GAME_RUNNING'
+  | 'SAME_FOLDER'
+  | 'FILE_EXISTS'
+  | 'FOLDER_EXISTS'
+  | 'FOLDER_NOT_EMPTY'
+  | 'IO_ERROR'
+  | 'ROUTE_NOT_FOUND'
+  | 'METHOD_NOT_ALLOWED'
+  | 'MALFORMED_BODY'
+  | 'UNSUPPORTED_MEDIA_TYPE'
+  | 'MISSING_PARAMETER'
+  | 'PAYLOAD_TOO_LARGE'
+
+/** corps de toute réponse d'erreur du backend, application comme couche HTTP */
+export interface ApiErrorBody {
+  code: ApiErrorCode
+  /** dans la langue de l'interface */
+  message: string
+  /** moment de la réponse */
+  timestamp: ApiInstant
+}
+
+/** erreur d'un appel : `code` est un ApiErrorCode, ou OFFLINE (backend injoignable, status 0), ou ERROR (corps illisible) */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -350,6 +377,12 @@ export class ApiError extends Error {
   ) {
     super(message)
   }
+}
+
+/** corps d'erreur de l'API : code et message présents (sinon réponse d'un intermédiaire, sans corps exploitable) */
+function isApiErrorBody(data: unknown): data is ApiErrorBody {
+  const body = data as Partial<ApiErrorBody> | null
+  return typeof body?.code === 'string' && typeof body.message === 'string'
 }
 
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
@@ -364,16 +397,9 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
     throw new ApiError(0, 'OFFLINE', t('offline'))
   }
   if (!res.ok) {
-    let code = 'ERROR'
-    let message = t('httpError', { status: res.status })
-    try {
-      const data = await res.json()
-      code = data.code ?? code
-      message = data.message ?? message
-    } catch {
-      // réponse non JSON
-    }
-    throw new ApiError(res.status, code, message)
+    const data: unknown = await res.json().catch(() => null)
+    if (isApiErrorBody(data)) throw new ApiError(res.status, data.code, data.message)
+    throw new ApiError(res.status, 'ERROR', t('httpError', { status: res.status }))
   }
   return (await res.json()) as T
 }
