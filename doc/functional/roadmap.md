@@ -42,6 +42,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 ## Quality and technical
 
 - [ ] Add Stryker (mutation tests) to the front end (open decision, see [testing.md](../development/testing.md)).
+- [ ] **Debt (set aside on 2026-12-10)**: `d2r-infra` `git_process::tests::a_git_without_answer_is_stopped_with_its_children` fails intermittently when the machine is loaded (other cargo builds in parallel): a child of git (`sleep 3; echo late > late.txt`) sometimes survives the stop after the 1 s time-out and writes `late.txt`. It passes 20 times out of 20 on an idle machine. To find out whether `stop_with_children` can miss a child started late (a real bug: an orphaned ssh after a time-out) or only the test's timing is fragile, preferably by simulating the delay in the test rather than by loading the machine. Until then, a failure of this test alone in `cargo xtask verify` is rerun before concluding.
 
 ## Documentation
 
