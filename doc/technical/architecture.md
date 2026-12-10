@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The history of the design decisions (hexagonal architecture, ports, typed errors) is in § 2 of the [migration plan](../migration/migration-plan.md). The refactorings identified but not started are listed in the [refactoring backlog](refactoring-backlog.md).
+How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The refactorings identified but not started are listed in the [refactoring backlog](refactoring-backlog.md).
 
 ## Hexagonal architecture
 
@@ -46,7 +46,7 @@ The domain knows neither HTTP, nor the files, nor the system.
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included); writing designed (§ 2 bis of the migration plan), not implemented | — | `serde` |
+| `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included); writing designed, not implemented | — | `serde` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names) | `d2r-save` | `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`); API DTOs (`models`); typed errors and their en / fr texts; `testing` module (hand-written fakes and `log_capture`, `testing` feature) for the tests | `d2r-core`, `d2r-save` | `regex`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json` and histories in JSON, git process, D2R process detection, system clock, rolling log file | `d2r-app` | `jiff`, `serde`, `serde_json`, `sysinfo` |
@@ -82,7 +82,7 @@ backend/
     d2r-save/     save format, without I/O (bytes in, model out): bit_reader, huffman, codec_tables (stat widths,
                   item families per version 97 / 99 / 105), txt_table, item, character (read_d2s, v97 to v105),
                   stash (read_d2i, materials tab included), error (ReadError); donnees/codec/ (embedded tables).
-                  Writing is designed (§ 2 bis of the migration plan), not implemented; bit_writer only serves the tests
+                  Writing is designed, not implemented; bit_writer only serves the tests
     d2r-core/     pure domain: codec_tables (description side), string_table (en / fr strings), affixes, runewords,
                   uniques_and_sets, skills_and_classes, language, describe/ (text_format, name, stat, stats,
                   described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),

@@ -4,7 +4,7 @@
 
 The application is delivered for Windows only. The backend is a native Rust executable, with no runtime to install; it serves the compiled Vue front end itself, on a single port that only listens on `127.0.0.1`.
 
-> **State (2026-12-10)**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered (step 8 of the [migration plan](../migration/migration-plan.md)); `release.yml` builds that installer, which no release has published yet.
+> **State (2026-12-10)**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered; `release.yml` builds that installer, which no release has published yet.
 
 ## Executables
 
@@ -19,7 +19,7 @@ A test reads the subsystem in the PE header of each executable (`crates/d2r-serv
 
 ## Life cycle
 
-- **Launch at logon** (decision 7 of the migration plan, instead of the former Windows service): the program runs with the user's account, so their SSH keys, their git configuration, their "Saved Games" folder and their network drives are available without any particular setting. It stops when the session closes.
+- **Launch at logon** (instead of the former Windows service): the program runs with the user's account, so their SSH keys, their git configuration, their "Saved Games" folder and their network drives are available without any particular setting. It stops when the session closes.
 - **Single instance**: one backend per data folder (lock on `d2r-save-manager.lock`); a second launch opens the interface of the running one in the browser and ends (see [configuration.md](../technical/configuration.md#single-instance)).
 - **Clean stop**: Ctrl+C, Ctrl+Break, the console closing, Quit in the icon menu: the server waits for the requests in progress, a scan or a backup in progress ends, then the lock is released. Windows kills the process about 5 s after its console closes; when the session closes, Windows kills the backend without notice (session end not captured, user decision 2026-12-10, to keep `unsafe_code` forbidden): each file stays consistent (temporary file then rename), but a backup in progress may stay partial and a git `index.lock` may remain.
 - **`--quit`** (either executable): asks the instance running on the same data folder to stop cleanly, then waits until it has released its lock, for at most 10 s; exit code 0 if it stopped or if none was running, 1 if it still runs after 10 s or if the request failed. It starts no server, scan or backup and writes its logs to the console only. The request goes through a Windows named pipe, `\\.\pipe\d2r-save-manager-<FNV-1a hash of the canonical data folder>`, created by the instance once it holds the lock (user decision, 2026-12-10: a pipe and not an HTTP route, which any web page could call); the instance logs `Stopping: asked by --quit`. A second `--quit` sent at the same time waits for the stop already asked. If the pipe cannot be created, the instance logs it and keeps serving. Used by the installer before an update or an uninstallation.
@@ -53,4 +53,4 @@ The installer rewrites the keys of `settings.json` it sets and keeps the others:
 
 ## Signing and updates
 
-The executables and the installer are not signed (decision 8 of the migration plan): Windows SmartScreen shows a warning at the first launch. Automatic updates are a long-term idea, with a Tauri desktop client ([roadmap](../functional/roadmap.md#long-term-not-decided)).
+The executables and the installer are not signed (decision of the migration): Windows SmartScreen shows a warning at the first launch. Automatic updates are a long-term idea, with a Tauri desktop client ([roadmap](../functional/roadmap.md#long-term-not-decided)).

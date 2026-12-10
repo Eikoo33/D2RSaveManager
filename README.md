@@ -215,7 +215,7 @@ Never run the development application on your real saves: use a copy of them (se
 
 ## Migration to Rust (in progress)
 
-The backend has been rewritten in **Rust** (merged into `main` on 2026-12-10). The Vue front end is kept; the API kept its contract during the rewrite and only changes, since step 9, by decisions listed in the plan. Main points:
+The backend has been rewritten in **Rust** (merged into `main` on 2026-12-10). The Vue front end is kept; the API kept its contract during the rewrite and only changes, since step 9, by decisions listed below. Main points:
 - **a native binary**, without a runtime, Windows only;
 - **hexagonal architecture**: `d2r-save` (save reading) and `d2r-core` (item description, search) hold the domain, `d2r-app` the use cases and their ports, `d2r-infra` and `d2r-http` the adapters, `d2r-server` the assembly;
 - **proved equivalent**: on the reference saves, the reading, the item descriptions and every API response match the reference outputs (golden files, `backend/testdata/golden/`) character for character, in English and French; on copies of the real saves, the responses of the former and the new backend were compared route by route;
@@ -223,8 +223,6 @@ The backend has been rewritten in **Rust** (merged into `main` on 2026-12-10). T
 - **faster and lighter**: start-up in about 0.2 s, scans about 3 times faster, about 30 MiB of memory.
 
 **Status:** steps 0 to 7 done (reference frozen, gates, reading, description, search, writes, HTTP API, parallel running); step 8 in progress: logs in a file rolled by size, single instance, clean stop, notification-area icon and two executables delivered (`d2r-server.exe` in a console, `d2r-save-manager.exe` without a console for the launch at logon); Windows installer of the Rust binary delivered; its first release is made on request. Step 9 (refactoring, giving the Rust code its own shape) is done; what it changes for you: every message of the backend in the interface language (the save reading errors were always in French), invalid search parameters refused with a clear message instead of being guessed, no-break spaces trimmed from what you type, a default commit message in each language, every API error in one format `{ code, message, timestamp }` with a translated message (see [api.md](doc/technical/api.md)), and the launch properties renamed `d2r.port`, `d2r.address` and `d2r.web-dir` (variables `D2R_PORT`, `D2R_ADDRESS`, `D2R_WEB_DIR`; the former `server.port`, `PORT`… are no longer read). A Tauri desktop client is a long-term idea of the [roadmap](doc/functional/roadmap.md#long-term-not-decided).
-
-Details, steps and decisions: [migration plan](doc/migration/migration-plan.md).
 
 ## Documentation
 
@@ -245,9 +243,6 @@ The index of the technical documentation is [llm.md](llm.md). The main documents
   - [development](doc/development/development.md);
   - [testing strategy](doc/development/testing.md).
 - **Installation:** [Windows delivery](doc/installation/windows-installer.md).
-- **Migration:**
-  - [migration plan](doc/migration/migration-plan.md);
-  - [requirements → tests mapping](doc/migration/requirements-tests-mapping.md).
 - **Versions:** [full version history](doc/versions/version-history.md).
 
 ## Version history

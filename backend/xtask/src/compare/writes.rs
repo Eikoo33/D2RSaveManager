@@ -1,5 +1,4 @@
-//! Real writes of `cargo xtask compare --writes`, outside the golden files (step 7.2 of the
-//! migration plan): an archive folder created, renamed and deleted, a character archived into
+//! Real writes of `cargo xtask compare --writes`, outside the golden files: an archive folder created, renamed and deleted, a character archived into
 //! it then restored, the settings written with another mule pattern then as they were, and a
 //! backup run if both servers have a backup folder. They leave the copies as they were found,
 //! but for the backup.

@@ -1,6 +1,6 @@
 //! `cargo xtask compare`: the responses of the reference and candidate servers, both already
-//! running on copies of the saves, compared on the read routes (step 7.1 of the migration plan)
-//! and, with `--writes`, on the writes too (step 7.2). The requests are those of the API golden
+//! running on copies of the saves, compared on the read routes
+//! and, with `--writes`, on the writes too. The requests are those of the API golden
 //! files, in the order of their index: their `GET` requests or, with the writes, all of them, then
 //! real writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. With
 //! `--exhaustive`, an exhaustive pass follows (`compare/exhaustive.rs`): every datum the reference

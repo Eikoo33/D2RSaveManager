@@ -1,6 +1,6 @@
 ---
 name: rust-test-runner
-description: Lance les tests du backend Rust (migration) et rend un rapport factuel (vérification rouge, verte, ou après refactorisation, et barrières de cargo xtask verify). Ne modifie jamais de fichier. Son rapport est celui qui fait foi pour l'orchestrateur.
+description: Lance les tests du backend Rust et rend un rapport factuel (vérification rouge, verte, ou après refactorisation, et barrières de cargo xtask verify). Ne modifie jamais de fichier. Son rapport est celui qui fait foi pour l'orchestrateur.
 model: claude-haiku-5-5
 tools: Bash, Read, Grep, Glob
 ---

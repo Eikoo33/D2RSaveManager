@@ -5,7 +5,7 @@
 //! ([`Replay::update`]), the file is rewritten with the exchange produced instead.
 //!
 //! The reading of the golden requests, their bodies and the normalisation are public too:
-//! `cargo xtask compare` (step 7 of the migration plan) uses them on two running servers.
+//! `cargo xtask compare` uses them on two running servers.
 
 use std::collections::BTreeSet;
 use std::fmt;

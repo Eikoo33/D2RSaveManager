@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Refactorings of the Rust code (`backend/`), identified after step 9 of the [migration plan](../migration/migration-plan.md). They are code-quality work with no user-visible change, so they are kept here rather than in the [roadmap](../functional/roadmap.md) (user decision, 2026-12-10). **None is started.** The findings (§ 1 to 8) are turned into an [implementation plan](#implementation-plan) of 8 batches and 34 increments, whose scope and open decisions are still to be settled by the user. Each one follows the usual rules when it is taken up: strict TDD, one increment at a time, `cargo xtask verify`, documents of its category updated, then the item is removed from this list.
+> Refactorings of the Rust code (`backend/`), identified after step 9 of the migration. They are code-quality work with no user-visible change, so they are kept here rather than in the [roadmap](../functional/roadmap.md) (user decision, 2026-12-10). **None is started.** The findings (§ 1 to 8) are turned into an [implementation plan](#implementation-plan) of 8 batches and 34 increments, whose scope and open decisions are still to be settled by the user. Each one follows the usual rules when it is taken up: strict TDD, one increment at a time, `cargo xtask verify`, documents of its category updated, then the item is removed from this list.
 
 ## 1. Game tables duplicated between `d2r-save` and `d2r-core`
 
