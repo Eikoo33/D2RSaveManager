@@ -28,7 +28,7 @@ Syntax of `q` (normalised without accents or capitals, over name, base, properti
 
 | Example | Meaning |
 |---|---|
-| `shako` | a word starts with "shako" |
+| `harlequin` | a word starts with "harlequin" |
 | `fire resist` | both terms (AND) |
 | `ber\|jah` | either one (OR), no spaces around `\|` |
 | `ring -magic` | excludes "magic" |

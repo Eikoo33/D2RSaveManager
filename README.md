@@ -103,7 +103,7 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 | Example | Meaning |
 |---|---|
-| `shako` | items with a word starting with "shako" (accents and case ignored) |
+| `harlequin` | items with a word starting with "harlequin" (accents and case ignored) |
 | `fire resist` | both terms (AND) |
 | `ber \| jah` | either one (OR) |
 | `ring -magic` | excludes "magic" |
