@@ -6,12 +6,13 @@ use std::path::Path;
 use d2r_app::archive::{ArchiveError, CharacterRef};
 use d2r_app::error_messages::NoCharacterSelected;
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error, snapshot, to_json};
 use crate::params::Params;
 use crate::ports::{ApiState, Application};
+use crate::views::Moved;
 
 /// `DELETE /api/folders/{name}`: the folders once the folder `name` is deleted.
 pub(super) fn delete_folder(state: &ApiState, params: &Params) -> Result<Value, Failure> {
@@ -69,7 +70,7 @@ pub(super) fn move_characters(
             request.force.unwrap_or_default(),
         )
         .map_err(|error| app_error(&error, &settings))?;
-    Ok(json!({ "moved": moved }))
+    Ok(to_json(Moved { moved }))
 }
 
 /// Body of `POST /api/folders` (`FolderBody` of the Java).

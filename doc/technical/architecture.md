@@ -58,7 +58,7 @@ The domain knows neither HTTP, nor the files, nor the system.
 ### Architecture rules
 
 - **No logic in the inbound adapters.** A route, a timer or a menu item of the icon calls a use case of `d2r-app`; any other inbound adapter would call the same use cases.
-- **The API DTOs live in `d2r-app`** (`models`); `d2r-http` only adds the views specific to HTTP (status, settings, backup, histories) and the HTTP status of the errors.
+- **The API DTOs live in `d2r-app`** (`models`); `d2r-http` only adds the views specific to HTTP (status, settings, backup, histories, and the character and stash views whose error becomes a text in the interface language) and the HTTP status of the errors; every body is a typed `Serialize` struct, no hand-built `serde_json::Value`.
 - **The language is a parameter, not a global state**: each use case receives the languages (`Languages { ui, items }`) as an argument.
 - **The snapshot is immutable** and replaced as a whole (`Arc<Snapshot>` held by `SaveLibrary`): reads never block a scan, and concurrent accesses share a single scan.
 - **Errors are typed** in the domain and the application (`enum`s carrying their data); only the inbound adapters translate them, into `{ code, message }` for HTTP.
@@ -109,8 +109,8 @@ backend/
     d2r-http/     inbound HTTP adapter (axum Router): router (route table, Spring-compatible 404 / 405 / 400 / 415
                   answers), router/body.rs (strict JSON bodies), router/settings_update.rs, router/archive.rs,
                   router/backup_writes.rs, params (query parameters), ports (Application facade, ArchiveCommands,
-                  BackupCommands, SettingsCommands), views (DTOs of status, settings, backup, histories),
-                  api_error (HTTP status of each code), json_time; contract (OpenAPI validator, test-only feature);
+                  BackupCommands, SettingsCommands), views.rs + views/ (typed `Serialize` DTOs, fields in the served order: state (status, settings, backup), history (scan and backup runs), saves (character, character detail and stash with the error as text), archive (`moved`)),
+                  api_error (HTTP status of each code, error bodies `{ code, message }` and the framework's `{ timestamp, status, error, path }`), json_time; contract (OpenAPI validator, test-only feature);
                   fakes (FakeApp and fakes of the command traits, tests only)
     d2r-server/   assembly and life cycle: config, services (adapters wired to the use cases, Application
                   implemented), shared, timer (tokio tasks of the schedulers), server (axum + front-end files),

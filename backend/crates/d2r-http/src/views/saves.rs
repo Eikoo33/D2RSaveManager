@@ -1,0 +1,316 @@
+//! Characters and shared stashes (`/api/characters`, `/api/character`, `/api/stashes`), as
+//! served: the fields of the application models, their read error written as its message in
+//! the interface language, like the Java (which kept the text of the exception).
+
+use d2r_app::error_messages::save_error_message;
+use d2r_app::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells, StashInfo};
+use d2r_app::scan::SaveError;
+use d2r_core::language::Language;
+use serde::Serialize;
+
+/// A character, as served (`CharacterInfo`, its error as a text).
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CharacterView<'a> {
+    /// `<folder>/<name>`, the folder empty for the active characters.
+    pub id: &'a str,
+    /// Name of the save file, without its extension.
+    pub name: &'a str,
+    /// Archive folder, empty for the active characters.
+    pub folder: &'a str,
+    /// The character lies in an archive folder.
+    pub archived: bool,
+    /// Class identifier, -1 if the file could not be read.
+    pub class_id: i32,
+    /// Name of the class in the interface language, `?` if unknown.
+    pub class_name: &'a str,
+    /// Character level.
+    pub level: u8,
+    /// Hardcore character.
+    pub hardcore: bool,
+    /// The character has died.
+    pub dead: bool,
+    /// Ladder character.
+    pub ladder: bool,
+    /// Lord of Destruction (or later) character.
+    pub expansion: bool,
+    /// 1 classic, 2 Lord of Destruction, 3 Reign of the Warlock.
+    pub game_version: u8,
+    /// Name of the game version, empty when unknown.
+    pub game_version_label: &'a str,
+    /// Save format version.
+    pub save_version: u32,
+    /// Date of the last modification of the save, in milliseconds since 1970.
+    pub last_modified: i64,
+    /// Gold carried.
+    pub gold: u32,
+    /// Gold in the personal stash.
+    pub stash_gold: u32,
+    /// Number of listed items.
+    pub item_count: usize,
+    /// Names of the files of the character, filters excluded.
+    pub files: &'a [String],
+    /// Message of the error that prevented reading the save or its items, if any.
+    pub error: Option<String>,
+    /// The character has a mercenary (hired, alive or dead).
+    pub has_mercenary: bool,
+}
+
+impl<'a> CharacterView<'a> {
+    /// The character `character`, the message of its error in `language`.
+    pub fn of(character: &'a CharacterInfo, language: Language) -> Self {
+        CharacterView {
+            id: &character.id,
+            name: &character.name,
+            folder: &character.folder,
+            archived: character.archived,
+            class_id: character.class_id,
+            class_name: &character.class_name,
+            level: character.level,
+            hardcore: character.hardcore,
+            dead: character.dead,
+            ladder: character.ladder,
+            expansion: character.expansion,
+            game_version: character.game_version,
+            game_version_label: &character.game_version_label,
+            save_version: character.save_version,
+            last_modified: character.last_modified,
+            gold: character.gold,
+            stash_gold: character.stash_gold,
+            item_count: character.item_count,
+            files: &character.files,
+            error: error_text(character.error.as_ref(), language),
+            has_mercenary: character.has_mercenary,
+        }
+    }
+}
+
+/// Detail of a character, as served (`CharacterDetail`, the error of the character as a
+/// text).
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CharacterDetailView<'a> {
+    /// The character.
+    pub character: CharacterView<'a>,
+    /// Its listed items.
+    pub items: &'a [ItemRecord],
+    /// Cells taken by its hidden items.
+    pub hidden_cells: &'a [OccupiedCells],
+}
+
+impl<'a> CharacterDetailView<'a> {
+    /// The detail `detail`, the message of the error of its character in `language`.
+    pub fn of(detail: &'a CharacterDetail, language: Language) -> Self {
+        CharacterDetailView {
+            character: CharacterView::of(&detail.character, language),
+            items: &detail.items,
+            hidden_cells: &detail.hidden_cells,
+        }
+    }
+}
+
+/// A shared stash, as served (`StashInfo`, its error as a text).
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StashView<'a> {
+    /// `<folder>/<file name>`, the folder empty for the active stashes.
+    pub id: &'a str,
+    /// Name of the stash in the interface language (mode and format).
+    pub name: &'a str,
+    /// Archive folder, empty for the active stashes.
+    pub folder: &'a str,
+    /// The stash lies in an archive folder.
+    pub archived: bool,
+    /// Name of the file.
+    pub file: &'a str,
+    /// Date of the last modification of the file, in milliseconds since 1970.
+    pub last_modified: i64,
+    /// Tabs shown: the normal ones, plus Runes / Gems / Materials with a materials tab.
+    pub tab_count: u32,
+    /// Number of listed items.
+    pub item_count: usize,
+    /// Message of the error that prevented reading the file or the items of one of its tabs,
+    /// if any.
+    pub error: Option<String>,
+    /// Normal tabs, empty ones included.
+    pub normal_tabs: u32,
+    /// Modern stash with a materials tab (Runes / Gems / Materials shown even empty).
+    pub materials_tab: bool,
+    /// Gold of all the tabs.
+    pub gold: u64,
+    /// Runes: a stack of the materials tab counts its quantity, an item of a normal tab one.
+    pub runes: i64,
+    /// Gems, counted like the runes.
+    pub gems: i64,
+    /// Materials of the materials tab, by quantity.
+    pub materials: i64,
+    /// Unique items, all tabs.
+    pub uniques: i64,
+    /// Set items, all tabs.
+    pub sets: i64,
+    /// Runewords, all tabs.
+    pub runewords: i64,
+}
+
+impl<'a> StashView<'a> {
+    /// The stash `stash`, the message of its error in `language`.
+    pub fn of(stash: &'a StashInfo, language: Language) -> Self {
+        StashView {
+            id: &stash.id,
+            name: &stash.name,
+            folder: &stash.folder,
+            archived: stash.archived,
+            file: &stash.file,
+            last_modified: stash.last_modified,
+            tab_count: stash.tab_count,
+            item_count: stash.item_count,
+            error: error_text(stash.error.as_ref(), language),
+            normal_tabs: stash.normal_tabs,
+            materials_tab: stash.materials_tab,
+            gold: stash.gold,
+            runes: stash.runes,
+            gems: stash.gems,
+            materials: stash.materials,
+            uniques: stash.uniques,
+            sets: stash.sets,
+            runewords: stash.runewords,
+        }
+    }
+}
+
+/// The message of `error` in `language`, none without error.
+fn error_text(error: Option<&SaveError>, language: Language) -> Option<String> {
+    error.map(|error| save_error_message(error, language))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use d2r_app::models::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
+    use d2r_app::save_store::SaveStoreError;
+    use d2r_app::scan::SaveError;
+    use d2r_core::language::Language;
+    use d2r_save::error::ReadError;
+
+    use super::{CharacterDetailView, CharacterView, StashView};
+
+    /// An archived character, every field distinct.
+    fn character(error: Option<SaveError>) -> CharacterInfo {
+        CharacterInfo {
+            id: "Old/Eikar".to_owned(),
+            name: "Eikar".to_owned(),
+            folder: "Old".to_owned(),
+            archived: true,
+            class_id: 4,
+            class_name: "Barbarian".to_owned(),
+            level: 87,
+            hardcore: true,
+            dead: false,
+            ladder: true,
+            expansion: true,
+            game_version: 3,
+            game_version_label: "Reign of the Warlock".to_owned(),
+            save_version: 105,
+            last_modified: 1_767_225_600_000,
+            gold: 12,
+            stash_gold: 345,
+            item_count: 6,
+            files: vec!["Eikar.d2s".to_owned(), "Eikar.key".to_owned()],
+            error,
+            has_mercenary: true,
+        }
+    }
+
+    #[test]
+    fn a_character_is_written_with_its_error_as_a_message_in_the_language_asked() {
+        let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
+        assert_eq!(
+            serde_json::to_string(&CharacterView::of(&info, Language::Fr)).expect("serializable"),
+            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasMercenary":true}"#
+        );
+    }
+
+    #[test]
+    fn a_character_without_error_is_written_like_the_application_models_it() {
+        let info = character(None);
+        assert_eq!(
+            serde_json::to_string(&CharacterView::of(&info, Language::En)).expect("serializable"),
+            serde_json::to_string(&info).expect("serializable")
+        );
+    }
+
+    #[test]
+    fn the_detail_of_a_character_is_written_with_the_error_of_its_character_as_a_message() {
+        let detail = CharacterDetail {
+            character: character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 }))),
+            items: Vec::new(),
+            hidden_cells: vec![OccupiedCells {
+                location: "inventory".to_owned(),
+                x: 1,
+                y: 2,
+                width: 1,
+                height: 3,
+            }],
+        };
+        let character = CharacterView::of(&detail.character, Language::En);
+        assert_eq!(
+            serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
+                .expect("serializable"),
+            format!(
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}]}}"#,
+                serde_json::to_string(&character).expect("serializable")
+            )
+        );
+        assert!(
+            serde_json::to_string(&character)
+                .expect("serializable")
+                .contains(r#""error":"Unknown stat: 9""#)
+        );
+    }
+
+    /// An archived stash, every field distinct.
+    fn stash(error: Option<SaveError>) -> StashInfo {
+        StashInfo {
+            id: "Old/SharedStashSoftCoreV2.d2i".to_owned(),
+            name: "Softcore".to_owned(),
+            folder: "Old".to_owned(),
+            archived: true,
+            file: "SharedStashSoftCoreV2.d2i".to_owned(),
+            last_modified: 1_767_225_600_000,
+            tab_count: 7,
+            item_count: 41,
+            error,
+            normal_tabs: 4,
+            materials_tab: true,
+            gold: 2_500_000,
+            runes: 11,
+            gems: 12,
+            materials: 13,
+            uniques: 14,
+            sets: 15,
+            runewords: 16,
+        }
+    }
+
+    #[test]
+    fn a_stash_is_written_with_its_error_as_a_message_in_the_language_asked() {
+        let info = stash(Some(SaveError::Store(SaveStoreError::Unreadable {
+            file: PathBuf::from("C:/saves/Old/SharedStashSoftCoreV2.d2i"),
+            reason: "locked".to_owned(),
+        })));
+        assert_eq!(
+            serde_json::to_string(&StashView::of(&info, Language::En)).expect("serializable"),
+            r#"{"id":"Old/SharedStashSoftCoreV2.d2i","name":"Softcore","folder":"Old","archived":true,"file":"SharedStashSoftCoreV2.d2i","lastModified":1767225600000,"tabCount":7,"itemCount":41,"error":"C:/saves/Old/SharedStashSoftCoreV2.d2i: locked","normalTabs":4,"materialsTab":true,"gold":2500000,"runes":11,"gems":12,"materials":13,"uniques":14,"sets":15,"runewords":16}"#
+        );
+    }
+
+    #[test]
+    fn a_stash_without_error_is_written_like_the_application_models_it() {
+        let info = stash(None);
+        assert_eq!(
+            serde_json::to_string(&StashView::of(&info, Language::Fr)).expect("serializable"),
+            serde_json::to_string(&info).expect("serializable")
+        );
+    }
+}

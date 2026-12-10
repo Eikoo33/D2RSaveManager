@@ -12,25 +12,25 @@ use axum::http::header::{ACCEPT, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
-use d2r_app::error_messages::{ErrorCode, ToErrorReport, save_error_message};
+use d2r_app::error_messages::{ErrorCode, ToErrorReport};
 use d2r_app::history::history_store::RunPage;
-use d2r_app::models::CharacterInfo;
+use d2r_app::scan::Languages;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
-use d2r_app::scan::{Languages, SaveError};
 use d2r_app::settings::Settings;
-use d2r_core::language::Language;
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
-use crate::api_error::{ApiError, ErrorBody};
-use crate::json_time::java_date;
+use crate::api_error::{ApiError, ErrorBody, SpringErrorBody};
 use crate::params::{ParamError, Params};
 use crate::ports::ApiState;
-use crate::views::{BackupOverview, BackupRunRow, ScanRun, SettingsView, Status};
+use crate::views::{
+    BackupOverview, BackupRunRow, CharacterDetailView, CharacterView, ScanRun, SettingsView,
+    StashView, Status,
+};
 use backup_writes::{run_backup, update_backup};
 use body::{BodyError, RequestBody};
 use settings_update::{rescan, update_settings};
@@ -291,8 +291,10 @@ fn characters(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     let snapshot = current_snapshot(state);
     let language = snapshot.languages.ui;
     let characters = read_queries::characters(&snapshot, folder.as_deref());
-    let characters = characters.into_iter().map(|c| character_json(c, language));
-    Ok(Value::Array(characters.collect()))
+    let characters = characters
+        .into_iter()
+        .map(|c| CharacterView::of(c, language));
+    Ok(to_json(characters.collect::<Vec<_>>()))
 }
 
 /// `GET /api/character?folder=&name=`.
@@ -303,9 +305,10 @@ fn character(state: &ApiState, params: &Params) -> Result<Value, Failure> {
     let snapshot = snapshot(state, &settings);
     let detail = read_queries::character(&snapshot, &folder, &name)
         .map_err(|error| app_error(&error, &settings))?;
-    let mut body = to_json(&detail);
-    body["character"] = character_json(&detail.character, snapshot.languages.ui);
-    Ok(body)
+    Ok(to_json(CharacterDetailView::of(
+        &detail,
+        snapshot.languages.ui,
+    )))
 }
 
 /// `GET /api/stashes`.
@@ -315,8 +318,8 @@ fn stashes(state: &ApiState, _params: &Params) -> Result<Value, Failure> {
     let stashes = snapshot
         .stashes
         .iter()
-        .map(|stash| with_error_text(to_json(stash), stash.error.as_ref(), language));
-    Ok(Value::Array(stashes.collect()))
+        .map(|stash| StashView::of(stash, language));
+    Ok(to_json(stashes.collect::<Vec<_>>()))
 }
 
 /// `GET /api/stash?id=`: the items of a stash, none if it is unknown.
@@ -376,20 +379,6 @@ fn items(state: &ApiState, params: &Params) -> Result<Value, Failure> {
         &current_snapshot(state).items,
         &query,
     )))
-}
-
-/// A character, the message of its error (if any) in `language`.
-fn character_json(character: &CharacterInfo, language: Language) -> Value {
-    with_error_text(to_json(character), character.error.as_ref(), language)
-}
-
-/// `body` (a character or a stash), its `error` written as the message of `error` in
-/// `language`, like the Java (which kept the text of the exception).
-fn with_error_text(mut body: Value, error: Option<&SaveError>, language: Language) -> Value {
-    if let Some(error) = error {
-        body["error"] = save_error_message(error, language).into();
-    }
-    body
 }
 
 /// The snapshot of the saves for the current settings.
@@ -458,12 +447,7 @@ fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
 /// An error that Spring handled itself (`DefaultErrorAttributes`): `timestamp` (now, in UTC),
 /// `status`, `error` (its reason phrase), `path` (without the query string).
 fn spring_error(state: &ApiState, status: StatusCode, uri: &Uri) -> Response {
-    let body = json!({
-        "timestamp": java_date(state.app.now_millis()),
-        "status": status.as_u16(),
-        "error": status.canonical_reason(),
-        "path": uri.path(),
-    });
+    let body = SpringErrorBody::of(status, state.app.now_millis(), uri.path());
     json(status, &body)
 }
 
