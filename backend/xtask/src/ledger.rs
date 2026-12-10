@@ -7,9 +7,8 @@ use std::collections::BTreeMap;
 /// Separator between the key and the justification (its last occurrence on the line).
 pub const SEPARATOR: &str = " | ";
 
-/// Debt keywords refused at the start of a justification: `DEBT`, and `DETTE`, the keyword
-/// of the Java ledgers, so that a line copied from them cannot slip through.
-const REFUSED_KEYWORDS: [&str; 2] = ["DEBT", "DETTE"];
+/// Debt keyword refused at the start of a justification.
+const REFUSED_KEYWORD: &str = "DEBT";
 
 /// Start of the [`compare`] message for a gap found but missing from the ledger.
 pub const UNLISTED_GAP: &str = "gap missing from the ledger: ";
@@ -25,8 +24,8 @@ pub struct Ledger {
 
 impl Ledger {
     /// Parses a ledger: the key is what precedes the last separator of the line (it may
-    /// contain some), the justification what follows it, mandatory and never starting with a
-    /// [`REFUSED_KEYWORDS`] keyword.
+    /// contain some), the justification what follows it, mandatory and never starting with
+    /// [`REFUSED_KEYWORD`].
     pub fn parse(text: &str) -> Result<Ledger, String> {
         let mut keys = Vec::new();
         for (index, line) in text.lines().enumerate() {
@@ -44,12 +43,9 @@ impl Ledger {
                     "line {number}: missing justification (expected format \"key | justification\")"
                 ));
             };
-            if let Some(keyword) = REFUSED_KEYWORDS
-                .iter()
-                .find(|keyword| justification.starts_with(**keyword))
-            {
+            if justification.starts_with(REFUSED_KEYWORD) {
                 return Err(format!(
-                    "line {number}: a {keyword} justification is no longer allowed"
+                    "line {number}: a {REFUSED_KEYWORD} justification is no longer allowed"
                 ));
             }
             keys.push(key.to_string());
@@ -145,9 +141,9 @@ mod tests {
     }
 
     #[test]
-    fn a_dette_justification_of_the_java_ledgers_is_still_refused() {
-        let error = Ledger::parse("a.rs | DETTE : later\n").unwrap_err();
-        assert_eq!(error, "line 1: a DETTE justification is no longer allowed");
+    fn a_justification_starting_with_dette_is_an_ordinary_justification() {
+        let ledger = Ledger::parse("a.rs | DETTE : later\n").unwrap();
+        assert_eq!(ledger.keys(), strings(&["a.rs"]));
     }
 
     #[test]

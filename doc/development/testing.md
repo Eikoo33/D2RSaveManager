@@ -53,7 +53,7 @@ Common format: one line per exception, `key | justification`. Blank lines and `#
 | `backend/quality/coverage-ledger.txt` | path from `backend/` (`xtask/src/main.rs`) |
 | `backend/quality/mutants-survivors.txt` | `<file>: <description>` (`xtask/src/ledger.rs: replace > with >= in compare`); the key is what precedes the **last** ` \| `, because a description may contain one |
 
-All three ledgers are empty today. The Rust ledgers started empty (step 1 of the migration) and have never had a `DEBT` line (nor `DETTE`, the keyword of the Java ledgers): `xtask` refuses both.
+All three ledgers are empty today. The Rust ledgers started empty (step 1 of the migration) and have never had a `DEBT` line: `xtask` refuses it.
 
 The justifications that start with **`DEBT`** count what is left to do (the inventory of 2026-12-07, code written before this strategy); they justify nothing. Rules:
 
@@ -148,6 +148,7 @@ The justifications that start with **`DEBT`** count what is left to do (the inve
 | 2026-12-10 (step 9, increment 7: golden files owned by the Rust) | unchanged | `d2r-replay`: `Replay::update` and 3 tests (`in_update_mode_a_different_golden_file_is_rewritten_as_produced`, `…_holding_only_its_request_gets_its_response`, `…_a_response_outside_the_contract_is_still_reported`); the golden tests of `d2r-save`, `d2r-core`, `d2r-app` and `d2r-server` rewrite their file when `D2R_GOLDEN_UPDATE=1`. The update mode run on the current code leaves `backend/testdata/golden/` unchanged; the root `golden/` folder is removed. 1206 tests (1 ignored) |
 | 2026-12-10 (step 9: `compare --reference / --candidate`) | unchanged | `xtask` `cli`, `compare` and its submodules: calls, expected messages and test names follow the renaming (`reference` / `candidate` instead of `java` / `rust`); new test `the_command_no_longer_accepts_the_options_of_the_java_and_rust_servers` (old options refused, exit code 2). 174 `xtask` tests; mutations of the diff: 0 missed |
 | 2026-12-10 (step 9, increment 2: `testing` module) | unchanged | No test added or removed: the fakes of `d2r-app` and `log_capture` move into `testing/` (feature `testing` instead of `log-capture`), imports follow. Still 1203 tests (1 ignored); the five fakes are excluded from mutations in `mutants.toml`, so the mutant list is unchanged |
+| 2026-12-10 (keyword `DETTE` dropped) | header of `coverage-ledger.txt` | `xtask` `ledger`: `a_dette_justification_of_the_java_ledgers_is_still_refused` replaced by `a_justification_starting_with_dette_is_an_ordinary_justification`; only `DEBT` is refused (constant `REFUSED_KEYWORD`); headers of `backend/quality/*.txt` without `DETTE`. 1213 tests (1 ignored), `cargo xtask verify --without-mutants` green, mutant list unchanged |
 | 2026-12-10 (step 9, increment 8: typed DTOs) | unchanged | `d2r-http`: 7 tests (6 in `views/saves.rs` and `views/archive.rs`: character with an error text, character and stash without error serialised like their model, character detail, `Moved`; 1 in `api_error`: `SpringErrorBody`), each checking the whole JSON string, so the field order; `views.rs` split into `views/`. 1214 tests (1 ignored), golden files unchanged; mutations of the diff: 34, 28 caught, 6 unviable, 0 missed |
 
 ### Order of paydown

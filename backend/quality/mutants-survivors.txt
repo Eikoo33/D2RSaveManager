@@ -3,6 +3,6 @@
 # .cargo/mutants.toml); equivalent mutants only, any other one is killed by a test.
 # Format: `key | justification`, the key being `<file relative to backend/>: <description
 # shown by cargo-mutants>` (without line nor column), the justification what follows the
-# last ` | `. No DEBT line (the gate refuses a justification starting with DEBT or DETTE). An
+# last ` | `. No DEBT line (the gate refuses a justification starting with DEBT). An
 # added line requires a justification and the user's approval; a stale line must be removed
 # (the gate requires it).
