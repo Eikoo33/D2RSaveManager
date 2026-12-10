@@ -291,8 +291,7 @@ describe('bandeaux et réglages', () => {
     vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
     const w = await open()
     const banner = w.get('.banner.error')
-    expect(banner.text()).toBe('The Java backend is not responding. Start it (./start.sh) and reload the page.')
-    expect(banner.get('code').text()).toBe('./start.sh')
+    expect(banner.text()).toBe('The backend is not responding. Start it and reload the page.')
     expect(w.find('.banner.warn').exists()).toBe(false)
   })
 

@@ -317,7 +317,10 @@ describe('clé SSH du push', () => {
     expect(input.attributes('placeholder')).toBe('C:\\Users\\<you>\\.ssh\\id_ed25519')
     expect(input.attributes('spellcheck')).toBe('false')
     expect(input.element.disabled).toBe(false)
-    expect(field.get('small').text()).toContain('without a passphrase')
+    expect(field.get('small').text()).toBe(
+      'Path of the private key (without a passphrase) used for the push. '
+        + 'Empty: SSH configuration of the account running the application.',
+    )
   })
 
   it('est désactivé quand git est décoché', async () => {

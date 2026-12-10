@@ -91,7 +91,10 @@ describe('onglet Scans', () => {
     const w = await view()
     expect(scans).toHaveBeenCalledWith(0, 20)
     expect(w.get('h2').text()).toBe('Scans of the saves')
-    expect(w.get('.intro').text()).toMatch(/^A scan reads the saves/)
+    expect(w.get('.intro').text()).toBe(
+      'A scan reads the saves and keeps them in memory; its summary is recorded in the scan history. '
+        + 'Only the date and size of the files are read as long as nothing changes.',
+    )
     expect(w.findAll('.state-line').map((s) => s.text())).toEqual([
       'Last scan: 12/07/2026, 03:04 PM',
       'next automatic scan: 12/07/2026, 03:14 PM',
@@ -141,7 +144,7 @@ describe('onglet Scans', () => {
     const [first, second] = (await view()).findAll('li.run')
     const title = (li: typeof first) => li.get('.files-title').text().replace(/\s+/g, ' ')
     expect(title(first)).toBe(
-      '3 save(s) read from disk, 5 from the cache · whole database rewritten · /saves',
+      '3 save(s) read from disk, 5 from the cache · All saves were rewritten · /saves',
     )
     expect(
       first.findAll('.files li').map((li) => [
@@ -158,7 +161,7 @@ describe('onglet Scans', () => {
     ])
     expect(title(second)).toBe('0 save(s) read from disk, 4 from the cache · /saves')
     expect(second.find('.files ul').exists()).toBe(false)
-    expect(second.get('.files > .faint:last-child').text()).toBe('No file added, modified or removed in the database.')
+    expect(second.get('.files > .faint:last-child').text()).toBe('No file added, modified or removed.')
   })
 
   it('montre tel quel un statut ou un déclencheur inconnu, et les autres libellés connus', async () => {
@@ -179,6 +182,10 @@ describe('onglet Scans', () => {
     store.status = { language: 'fr', scannedAt: SCANNED, nextScanAt: 0, liveScan: false } as Status
     const w = await view()
     expect(w.get('h2').text()).toBe('Scans des sauvegardes')
+    expect(w.get('.intro').text()).toBe(
+      'Un scan lit les sauvegardes et les garde en mémoire ; son résumé est enregistré dans l\'historique des scans. '
+        + 'Tant que rien ne change, seules la date et la taille des fichiers sont lues.',
+    )
     expect(w.findAll('.state-line').map((s) => s.text())).toEqual([
       'Dernier scan : 07/12/2026 15:04',
       'scan automatique désactivé',
@@ -197,6 +204,7 @@ describe('onglet Scans', () => {
     ])
     expect(rows(w)[0][3]).toBe('2 fichier(s) réécrit(s), 1 retiré(s) · 1 fichier(s) illisible(s)')
     expect(rows(w)[0][4]).toBe('1,5 s')
+    expect(w.get('li.run .files-title').text().replace(/\s+/g, ' ')).toContain(' · Toutes les sauvegardes ont été réécrites · ')
   })
 
   it('signale le scan en continu quand le jeu est lancé', async () => {

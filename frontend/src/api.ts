@@ -1,5 +1,5 @@
 import { t } from './i18n'
-// Client de l'API du backend Java (relayée par Vite sur /api).
+// Client de l'API du backend (relayée par Vite sur /api).
 
 export interface Status {
   savesDir: string
@@ -40,7 +40,7 @@ export interface Settings {
 /** date renvoyée par le backend (Instant) : texte ISO ou millisecondes */
 export type ApiInstant = string | number
 
-/** un scan des sauvegardes (historique enregistré en base) */
+/** un scan des sauvegardes (résumé enregistré dans l'historique des scans) */
 export interface ScanRun {
   id: number
   startedAt: ApiInstant

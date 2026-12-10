@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
 
+// délai propre à ce test : il importe dynamiquement toute l'application, ce qui est lent sur /mnt/c
 it("monte l'application dans l'élément #app de la page", async () => {
   // aucun backend : les appels à l'API restent en attente, la page affiche son état initial (en français par défaut)
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
@@ -14,4 +15,4 @@ it("monte l'application dans l'élément #app de la page", async () => {
     'Scans',
   ])
   vi.unstubAllGlobals()
-})
+}, 30_000)
