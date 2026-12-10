@@ -112,7 +112,7 @@ fn readable(
         }
     }
     items.retain(|record| !is_hidden(record));
-    let count = |filter: fn(&ItemRecord) -> bool| -> i64 {
+    let count = |filter: fn(&ItemRecord) -> bool| -> u64 {
         items
             .iter()
             .filter(|record| filter(record))
@@ -121,7 +121,7 @@ fn readable(
                     record.location.as_str(),
                     "stash-runes" | "stash-gems" | "stash-materials"
                 ) {
-                    i64::from(record.item.quantity.unwrap_or(0))
+                    u64::from(record.item.quantity.unwrap_or(0))
                 } else {
                     1
                 }

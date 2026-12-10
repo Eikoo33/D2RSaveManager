@@ -140,17 +140,17 @@ pub struct StashView<'a> {
     /// Gold of all the tabs.
     pub gold: u64,
     /// Runes: a stack of the materials tab counts its quantity, an item of a normal tab one.
-    pub runes: i64,
+    pub runes: u64,
     /// Gems, counted like the runes.
-    pub gems: i64,
+    pub gems: u64,
     /// Materials of the materials tab, by quantity.
-    pub materials: i64,
+    pub materials: u64,
     /// Unique items, all tabs.
-    pub uniques: i64,
+    pub uniques: u64,
     /// Set items, all tabs.
-    pub sets: i64,
+    pub sets: u64,
     /// Runewords, all tabs.
-    pub runewords: i64,
+    pub runewords: u64,
 }
 
 impl<'a> StashView<'a> {
