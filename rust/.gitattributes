@@ -4,7 +4,7 @@
 # Game data (crates/*/donnees/): byte-for-byte copies of the game files, embedded with
 # include_str!; some have CRLF line endings, which git must not convert.
 crates/*/donnees/** -text
-# Reference saves (testdata/saves/): byte-for-byte copies of backend/src/test/resources/saves/,
+# Reference saves (testdata/saves/): copies of real saves (versioned with the user's approval),
 # binary files that git must not convert.
 testdata/** -text
 # Icon of the notification area (crates/d2r-server/icons/): raw RGBA pixels, binary.

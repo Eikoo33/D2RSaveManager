@@ -1,2 +1,0 @@
-name	code	type
-Test Armor	qar	tors

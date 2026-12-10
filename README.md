@@ -194,7 +194,7 @@ Full list and details: [configuration.md](doc/technical/configuration.md). Stora
 | Game data | D2R `.txt` tables and `.json` strings (items, stats, affixes, uniques, sets, runewords, en / fr texts), embedded in the executable |
 | Windows installer | Inno Setup 6, MinGit (in progress) |
 
-`backend/` (Java): awaiting deletion, kept on the `legacy` branch.
+`backend/` (Java): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
 
 ```bash
 cd rust && cargo test --workspace        # Rust tests

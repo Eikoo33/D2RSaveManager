@@ -1,6 +1,6 @@
 # D2R Save Manager
 
-> Local save manager for **Diablo II: Resurrected**, on Windows. It comprises a Rust backend (`rust/`) and a Vue 3 / TypeScript front end (`frontend/`). The backend reads the `.d2s` saves and the `.d2i` shared stashes, describes items as the game does (en or fr), indexes them for search, archives characters in folders invisible to the game and backs up the saves. `backend/` (Java): awaiting deletion, kept on the `legacy` branch.
+> Local save manager for **Diablo II: Resurrected**, on Windows. It comprises a Rust backend (`rust/`) and a Vue 3 / TypeScript front end (`frontend/`). The backend reads the `.d2s` saves and the `.d2i` shared stashes, describes items as the game does (en or fr), indexes them for search, archives characters in folders invisible to the game and backs up the saves. `backend/` (Java): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
 
 This file is the index of the technical documentation, to be read first by an LLM. Each link leads to a document in the [doc/](doc/) folder, devoted to a single subject and filed in a subfolder by nature: functional, technical, development, installation, migration, versions.
 

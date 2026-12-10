@@ -1,5 +1,0 @@
-# Mutants PIT survivants ou non couverts (code qui écrit sur le disque). Ensemble exact (multi-ensemble),
-# vérifié par PitSurvivorLedgerTest. Format : Classe#méthode | mutateur | description | justification.
-# « DETTE » = inventaire du 2026-12-07, à résorber en écrivant le test qui tue le mutant. Un nouveau
-# survivant n'entre ici qu'avec une justification qu'un relecteur peut contester (ex. mutant équivalent).
-
