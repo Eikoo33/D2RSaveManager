@@ -18,7 +18,9 @@ use tower::ServiceExt;
 use super::super::router;
 use super::super::tests::contract;
 use super::{CreateFolder, MoveRequest, MovedCharacter, RenameFolder};
-use crate::fakes::{ArchiveCommand, FakeApp, NEW_YEAR_TEXT, empty_snapshot, error_at_fake_time};
+use crate::fakes::{
+    ArchiveCommand, FakeApp, NEW_YEAR_TEXT, empty_snapshot, error_at_fake_time, error_now,
+};
 
 /// The answer of the router on `app` to `method uri`, without body: its status and body.
 async fn serve(app: &Arc<FakeApp>, method: &str, uri: &str) -> (u16, Value) {
@@ -502,14 +504,8 @@ async fn the_router_moves_the_characters_of_the_json_body() {
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
-/// An error that Spring handled itself on `path`, at the time of the fake clock.
-fn spring_error(status: u16, error: &str, path: &str) -> Value {
-    json!({"timestamp": "2026-01-01T00:00:00.000Z", "status": status, "error": error,
-        "path": path})
-}
-
 #[tokio::test]
-async fn an_unreadable_or_non_json_body_answers_like_spring_without_any_command() {
+async fn an_unreadable_or_non_json_body_is_refused_without_any_command() {
     let app = Arc::new(app_with_folders());
     let bodies = [
         (
@@ -529,17 +525,27 @@ async fn an_unreadable_or_non_json_body_answers_like_spring_without_any_command(
             r#"{"newName":"Old","force":1}"#,
         ),
     ];
+    let not_json = error_now(
+        "UNSUPPORTED_MEDIA_TYPE",
+        "Unsupported content type: the body must be JSON (application/json)",
+    );
     for (method, path, wrong) in bodies {
-        for body in ["{", wrong] {
-            assert_eq!(
-                send_json(&app, method, path, body).await,
-                (400, spring_error(400, "Bad Request", path)),
-                "{method} {path} {body}"
-            );
-        }
+        let malformed = error_now(
+            "MALFORMED_BODY",
+            "Invalid JSON body: EOF while parsing an object at line 1 column 1",
+        );
+        assert_eq!(
+            send_json(&app, method, path, "{").await,
+            (400, malformed),
+            "{method} {path}"
+        );
+        let (status, body) = send_json(&app, method, path, wrong).await;
+        assert_eq!((status, &body["code"]), (400, &json!("MALFORMED_BODY")));
+        let message = body["message"].as_str().unwrap();
+        assert!(message.starts_with("Invalid JSON body: "), "{message}");
         assert_eq!(
             send(&app, method, path, Some("text/plain"), "{}").await,
-            (415, spring_error(415, "Unsupported Media Type", path)),
+            (415, not_json.clone()),
             "{method} {path}"
         );
     }

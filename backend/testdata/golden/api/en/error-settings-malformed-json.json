@@ -9,10 +9,9 @@
     "status": 400,
     "contentType": "application/json",
     "body": {
-      "timestamp": "<TIMESTAMP>",
-      "status": 400,
-      "error": "Bad Request",
-      "path": "/api/settings"
+      "code": "MALFORMED_BODY",
+      "message": "Invalid JSON body: EOF while parsing an object at line 1 column 1",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

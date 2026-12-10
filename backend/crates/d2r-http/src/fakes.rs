@@ -44,6 +44,11 @@ pub(crate) fn error_at_fake_time(body: &Value) -> Value {
     body
 }
 
+/// The body of an error answered at the time of the fake clock.
+pub(crate) fn error_now(code: &str, message: &str) -> Value {
+    serde_json::json!({ "code": code, "message": message, "timestamp": NEW_YEAR_TEXT })
+}
+
 /// The answers of the application, and what the router asked it.
 pub(crate) struct FakeApp {
     pub settings: Settings,

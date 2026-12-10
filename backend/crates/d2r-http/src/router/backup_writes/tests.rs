@@ -16,7 +16,7 @@ use tower::ServiceExt;
 
 use super::BackupUpdateRequest;
 use crate::contract::Contract;
-use crate::fakes::{BackupCommand, FakeApp, error_at_fake_time};
+use crate::fakes::{BackupCommand, FakeApp, error_at_fake_time, error_now};
 use crate::router::router;
 
 /// The update read from the JSON body `body`.
@@ -331,30 +331,29 @@ async fn the_answers_of_the_writes_of_the_copy_respect_the_contract() {
     }
 }
 
-/// An error that Spring handled itself on `PUT /api/backup`, at the time of the fake clock.
-fn spring_error(status: u16, error: &str) -> Value {
-    json!({
-        "timestamp": "2026-01-01T00:00:00.000Z",
-        "status": status,
-        "error": error,
-        "path": "/api/backup",
-    })
-}
-
 #[tokio::test]
-async fn an_unreadable_or_non_json_change_of_the_copy_is_refused_like_spring_before_any_command() {
+async fn an_unreadable_or_non_json_change_of_the_copy_is_refused_before_any_command() {
     let app = Arc::new(FakeApp::new());
-    let bad_request = (400, spring_error(400, "Bad Request"));
-    assert_eq!(put_backup(&app, "{").await, bad_request);
-    assert_eq!(put_backup(&app, r#"{"enabled":"true"}"#).await, bad_request);
+    let malformed = |message| (400, error_now("MALFORMED_BODY", message));
+    assert_eq!(
+        put_backup(&app, "{").await,
+        malformed("Invalid JSON body: EOF while parsing an object at line 1 column 1")
+    );
+    assert_eq!(
+        put_backup(&app, r#"{"enabled":"true"}"#).await,
+        malformed(
+            "Invalid JSON body: invalid type: string \"true\", expected a boolean at line 1 column 17"
+        )
+    );
     assert_eq!(
         send(&app, "PUT", "/api/backup", None, "").await,
-        bad_request
+        malformed("Missing JSON body")
     );
     for content_type in [None, Some("text/plain")] {
+        let message = "Unsupported content type: the body must be JSON (application/json)";
         assert_eq!(
             send(&app, "PUT", "/api/backup", content_type, "{}").await,
-            (415, spring_error(415, "Unsupported Media Type"))
+            (415, error_now("UNSUPPORTED_MEDIA_TYPE", message))
         );
     }
     assert_eq!(*app.backup_commands.received.lock().unwrap(), []);

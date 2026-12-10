@@ -1,8 +1,9 @@
-//! The axum router of the API (port of `ApiController`): the routes, their parameters and
-//! bodies read like Spring, the application errors written `{ code, message }` and the errors
-//! that Spring handled itself (unknown route, method not allowed, required parameter missing,
-//! body missing, malformed or not JSON) written `{ timestamp, status, error, path }`.
+//! The axum router of the API: the routes, their parameters and bodies, the errors of the
+//! application and of the HTTP layer (unknown route, method not allowed, body missing,
+//! malformed or not JSON) written `{ code, message, timestamp }`, and a missing required
+//! parameter written `{ timestamp, status, error, path }` like the former backend.
 
+use std::fmt::Display;
 use std::sync::Arc;
 
 use axum::Router;
@@ -24,7 +25,7 @@ use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::{Settings, default_git_message};
 use d2r_app::time::timestamp::Timestamp;
-use d2r_core::translations::text_with;
+use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
 
 use crate::api_error::{ApiError, ErrorBody, HttpErrorCode, SpringErrorBody};
@@ -173,8 +174,8 @@ fn without_body<P: Extracted, R: Answered>(handler: Read<P, R>) -> Handler {
     Box::new(move |method, status| {
         on(
             method,
-            move |State(state): State<ApiState>, uri: Uri, params: P| async move {
-                answer(&state, &uri, status, handler(&state, params))
+            move |State(state): State<ApiState>, params: P| async move {
+                answer(&state, status, handler(&state, params))
             },
         )
     })
@@ -185,29 +186,23 @@ fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
     Box::new(move |method, status| {
         on(
             method,
-            move |State(state): State<ApiState>,
-                  uri: Uri,
-                  params: P,
-                  headers: HeaderMap,
-                  bytes: Bytes| async move {
+            move |State(state): State<ApiState>, params: P, headers: HeaderMap, bytes: Bytes| async move {
                 let body = RequestBody { headers, bytes };
-                answer(&state, &uri, status, handler(&state, params, &body))
+                answer(&state, status, handler(&state, params, &body))
             },
         )
     })
 }
 
-/// The answer of a handler to a request to `uri`: its body with `status`, or the answer to its
-/// refusal.
+/// The answer of a handler: its body with `status`, or the answer to its refusal.
 fn answer(
     state: &ApiState,
-    uri: &Uri,
     status: StatusCode,
     answer: Result<impl Serialize, Failure>,
 ) -> Response {
     match answer {
         Ok(body) => json(status, &body),
-        Err(failure) => refusal(state, uri, failure),
+        Err(failure) => refusal(state, failure),
     }
 }
 
@@ -511,28 +506,26 @@ fn scan_settings(settings: &Settings) -> ScanSettings {
 
 /// A path that no route serves.
 async fn unknown_route(State(state): State<ApiState>, method: Method, uri: Uri) -> Response {
-    let key = "error.http.routeNotFound";
-    http_error(&state, HttpErrorCode::RouteNotFound, key, &method, &uri)
+    let message = request_text(&state, "error.http.routeNotFound", &method, &uri);
+    http_error(&state, HttpErrorCode::RouteNotFound, message)
 }
 
 /// A method that the route of the path does not serve; axum adds the `Allow` header, the
 /// methods that the route serves.
 async fn method_not_allowed(State(state): State<ApiState>, method: Method, uri: Uri) -> Response {
-    let key = "error.http.methodNotAllowed";
-    http_error(&state, HttpErrorCode::MethodNotAllowed, key, &method, &uri)
+    let message = request_text(&state, "error.http.methodNotAllowed", &method, &uri);
+    http_error(&state, HttpErrorCode::MethodNotAllowed, message)
 }
 
-/// A refusal of the HTTP layer, its message (`key`) naming the method and the path of the
-/// request (without its query string) in the interface language.
-fn http_error(
-    state: &ApiState,
-    code: HttpErrorCode,
-    key: &str,
-    method: &Method,
-    uri: &Uri,
-) -> Response {
-    let language = state.app.settings().language;
-    let message = text_with(language, key, &[("method", method), ("path", &uri.path())]);
+/// The text `key` in the interface language, naming the method and the path of the request
+/// (without its query string).
+fn request_text(state: &ApiState, key: &str, method: &Method, uri: &Uri) -> String {
+    let values: [(&str, &dyn Display); 2] = [("method", method), ("path", &uri.path())];
+    text_with(state.app.settings().language, key, &values)
+}
+
+/// A refusal of the HTTP layer, with its message.
+fn http_error(state: &ApiState, code: HttpErrorCode, message: String) -> Response {
     let body = ErrorBody {
         code,
         message,
@@ -542,12 +535,29 @@ fn http_error(
 }
 
 /// The answer to a refused request.
-fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
+fn refusal(state: &ApiState, failure: Failure) -> Response {
     match failure {
         Failure::App(error) => json(error.status, &error.body(state.app.now())),
-        Failure::Body(BodyError::Unreadable) => spring_error(state, StatusCode::BAD_REQUEST, uri),
-        Failure::Body(BodyError::UnsupportedMediaType) => {
-            let mut answer = spring_error(state, StatusCode::UNSUPPORTED_MEDIA_TYPE, uri);
+        Failure::Body(error) => body_refusal(state, error),
+    }
+}
+
+/// The answer to a refused body, its message in the interface language.
+fn body_refusal(state: &ApiState, error: BodyError) -> Response {
+    let language = state.app.settings().language;
+    match error {
+        BodyError::Missing => {
+            let message = text(language, "error.http.missingBody").to_owned();
+            http_error(state, HttpErrorCode::MalformedBody, message)
+        }
+        BodyError::Malformed(detail) => {
+            let values: [(&str, &dyn Display); 1] = [("detail", &detail)];
+            let message = text_with(language, "error.http.malformedBody", &values);
+            http_error(state, HttpErrorCode::MalformedBody, message)
+        }
+        BodyError::UnsupportedMediaType => {
+            let message = text(language, "error.http.unsupportedMediaType").to_owned();
+            let mut answer = http_error(state, HttpErrorCode::UnsupportedMediaType, message);
             let accept = HeaderValue::from_static("application/json, application/*+json");
             answer.headers_mut().insert(ACCEPT, accept);
             answer

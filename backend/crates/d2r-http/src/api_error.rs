@@ -30,6 +30,10 @@ pub(crate) enum HttpErrorCode {
     RouteNotFound,
     /// The route of the path does not serve the method.
     MethodNotAllowed,
+    /// The JSON body is absent, malformed or of the wrong type.
+    MalformedBody,
+    /// The body is not declared JSON.
+    UnsupportedMediaType,
 }
 
 impl HttpErrorCode {
@@ -38,6 +42,8 @@ impl HttpErrorCode {
         match self {
             HttpErrorCode::RouteNotFound => StatusCode::NOT_FOUND,
             HttpErrorCode::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
+            HttpErrorCode::MalformedBody => StatusCode::BAD_REQUEST,
+            HttpErrorCode::UnsupportedMediaType => StatusCode::UNSUPPORTED_MEDIA_TYPE,
         }
     }
 }

@@ -69,7 +69,7 @@ mod tests {
 
     use super::super::router;
     use super::super::tests::contract;
-    use crate::fakes::{FakeApp, SettingsCommand};
+    use crate::fakes::{FakeApp, SettingsCommand, error_now};
 
     /// An answer: HTTP status, its headers and its body as served.
     struct Answer {
@@ -199,34 +199,59 @@ mod tests {
         );
     }
 
-    /// An error that Spring handled itself on `PUT /api/settings`, at the time of the fake
-    /// clock.
-    fn spring_error(status: u16, error: &str) -> String {
-        format!(
-            r#"{{"timestamp":"2026-01-01T00:00:00.000Z","status":{status},"error":"{error}","path":"/api/settings"}}"#
-        )
-    }
-
     #[tokio::test]
-    async fn a_malformed_or_missing_body_answers_like_spring_without_any_change() {
-        // golden `api/en/error-settings-malformed-json.json`, and the Java server without body
+    async fn a_malformed_or_missing_body_is_refused_with_the_reason_without_any_change() {
+        // golden `api/en/error-settings-malformed-json.json`
         let app = Arc::new(FakeApp::new());
-        for answer in [
-            put_settings(&app, "{").await,
-            put_settings(&app, r#"{"scanIntervalMinutes":"15"}"#).await,
-            send(&app, "PUT", "/api/settings", None, "").await,
+        for (answer, message) in [
+            (
+                put_settings(&app, "{").await,
+                "Invalid JSON body: EOF while parsing an object at line 1 column 1",
+            ),
+            (
+                put_settings(&app, r#"{"scanIntervalMinutes":"15"}"#).await,
+                "Invalid JSON body: invalid type: string \"15\", expected i32 at line 1 column 27",
+            ),
+            (
+                send(&app, "PUT", "/api/settings", None, "").await,
+                "Missing JSON body",
+            ),
         ] {
             assert_eq!(answer.status, 400);
             assert_eq!(answer.content_type.as_deref(), Some("application/json"));
             assert_eq!(answer.accept, None);
-            assert_eq!(answer.body, spring_error(400, "Bad Request"));
+            let expected = error_now("MALFORMED_BODY", message).to_string();
+            assert_eq!(answer.body, expected);
         }
         assert!(app.settings_commands.received.lock().unwrap().is_empty());
     }
 
     #[tokio::test]
-    async fn a_body_that_is_not_json_answers_like_spring_with_the_types_accepted() {
-        // the Java server on `PUT /api/settings` without Content-Type or in `text/plain`
+    async fn the_refusal_of_a_body_is_in_the_language_of_the_interface() {
+        // golden `api/fr/error-settings-malformed-json.json`; the text of serde_json stays in
+        // English
+        let mut french = FakeApp::new();
+        french.settings.language = Language::Fr;
+        let app = Arc::new(french);
+        let malformed = put_settings(&app, "{").await;
+        let expected = "Corps JSON invalide : EOF while parsing an object at line 1 column 1";
+        assert_eq!(
+            malformed.body,
+            error_now("MALFORMED_BODY", expected).to_string()
+        );
+        let missing = put_settings(&app, "").await;
+        let expected = error_now("MALFORMED_BODY", "Corps JSON absent").to_string();
+        assert_eq!(missing.body, expected);
+        let not_json = send(&app, "PUT", "/api/settings", Some("text/plain"), "{}").await;
+        let expected =
+            "Type de contenu non pris en charge : le corps doit être en JSON (application/json)";
+        let expected = error_now("UNSUPPORTED_MEDIA_TYPE", expected).to_string();
+        assert_eq!(not_json.body, expected);
+    }
+
+    #[tokio::test]
+    async fn a_body_that_is_not_json_is_unsupported_with_the_types_accepted() {
+        // `PUT /api/settings` without Content-Type or in `text/plain`
         let app = Arc::new(FakeApp::new());
         for content_type in [None, Some("text/plain")] {
             let answer = send(&app, "PUT", "/api/settings", content_type, "{}").await;
@@ -236,7 +261,9 @@ mod tests {
                 answer.accept.as_deref(),
                 Some("application/json, application/*+json")
             );
-            assert_eq!(answer.body, spring_error(415, "Unsupported Media Type"));
+            let message = "Unsupported content type: the body must be JSON (application/json)";
+            let expected = error_now("UNSUPPORTED_MEDIA_TYPE", message).to_string();
+            assert_eq!(answer.body, expected);
         }
         assert!(app.settings_commands.received.lock().unwrap().is_empty());
     }

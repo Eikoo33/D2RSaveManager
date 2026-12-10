@@ -17,9 +17,9 @@ info:
     - a field that can be `null` declares it in its type; the fields of the responses are all present
       (`required`), `null` included;
     - two error formats: `ApiError` `{ code, message, timestamp }` (errors of the application and of the HTTP layer:
-      unknown route, method not allowed; `message` in the language of the interface) and `SpringError`
-      `{ timestamp, status, error, path }` (the other errors of the HTTP layer, in the format of the former backend:
-      missing required parameter, malformed JSON);
+      unknown route, method not allowed, absent or malformed JSON body, body not declared JSON; `message` in the
+      language of the interface) and `SpringError` `{ timestamp, status, error, path }` (missing required parameter,
+      in the format of the former backend);
     - a route absent from this contract answers like `components/responses/UnknownRoute` (404), a method absent
       from a route like `components/responses/MethodNotAllowed` (405).
 servers:
@@ -398,7 +398,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UniqueInfo' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /set:
@@ -507,7 +507,15 @@ components:
 
   responses:
     BadRequest:
-      description: Request rejected, by the application (`ApiError`) or by the HTTP layer (missing parameter, malformed JSON)
+      description: 'Request rejected by the application (`BAD_REQUEST`), or JSON body absent, malformed or of the wrong type (`MALFORMED_BODY`, the message giving the English text of the JSON reader: `Invalid JSON body: EOF while parsing an object at line 1 column 1`, `Missing JSON body`)'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { enum: [BAD_REQUEST, MALFORMED_BODY] } }
+    BadRequestQuery:
+      description: Required parameter missing (error of the HTTP layer) or wrongly typed parameter (`ApiError`)
       content:
         application/json:
           schema:
@@ -562,13 +570,18 @@ components:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { const: METHOD_NOT_ALLOWED } }
     UnsupportedMediaType:
-      description: Body sent without Content-Type or with a type other than JSON (415 of the HTTP layer, with an `Accept` header listing `application/json, application/*+json`)
+      description: Body sent without Content-Type or with a type other than JSON (415 of the HTTP layer)
+      headers:
+        Accept:
+          description: 'the JSON types accepted: `application/json, application/*+json`'
+          required: true
+          schema: { type: string }
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '#/components/schemas/SpringError'
-              - properties: { status: { const: 415 }, error: { const: Unsupported Media Type } }
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { const: UNSUPPORTED_MEDIA_TYPE } }
 
   schemas:
     # ---------------------------------------------------------------- errors
@@ -596,12 +609,14 @@ components:
         - IO_ERROR           # 500
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
+        - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
+        - UNSUPPORTED_MEDIA_TYPE # 415 of the HTTP layer: body not declared JSON (`Accept` header)
     BadRequestError:
       allOf:
         - $ref: '#/components/schemas/ApiError'
         - properties: { code: { const: BAD_REQUEST } }
     SpringError:
-      description: Other errors of the HTTP layer, in the format of the former backend (without `message`)
+      description: Missing required parameter (error of the HTTP layer), in the format of the former backend (without `message`)
       type: object
       additionalProperties: false
       required: [timestamp, status, error, path]

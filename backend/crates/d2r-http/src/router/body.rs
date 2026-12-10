@@ -1,8 +1,8 @@
-//! The body of a request read like Spring's `@RequestBody`, its JSON read strictly by serde.
+//! The body of a request, its JSON read strictly by serde.
 //!
 //! A route that takes a body is declared with [`with_body`](super::with_body): its handler
-//! receives the [`RequestBody`] and reads it with [`json_body`], whose refusal becomes
-//! Spring's own error through `?` (`Failure` implements `From<BodyError>`):
+//! receives the [`RequestBody`] and reads it with [`json_body`], whose refusal becomes an error
+//! of the HTTP layer through `?` (`Failure` implements `From<BodyError>`):
 //!
 //! ```text
 //! #[derive(Deserialize)]
@@ -22,7 +22,7 @@
 //! being none, and the unknown fields are ignored, like the Java server. Unlike Jackson, the
 //! values are not coerced (user decision, 2026-12-09): a text for a number or a boolean, a
 //! number or a boolean for a text, a decimal for an integer, a repeated field are refused
-//! with Spring's `400`.
+//! with a `400` (`MALFORMED_BODY`) giving the text of serde_json.
 
 use axum::body::Bytes;
 use axum::http::header::CONTENT_TYPE;
@@ -40,27 +40,32 @@ pub(crate) struct RequestBody {
 /// Why a body was refused.
 #[derive(Debug, PartialEq)]
 pub(crate) enum BodyError {
-    /// Missing, malformed or of the wrong type: Spring's own `400`.
-    Unreadable,
-    /// Not of a JSON type: Spring's own `415`.
+    /// Absent or empty: `400`.
+    Missing,
+    /// Malformed, or of the wrong type: `400`, with the English text of serde_json.
+    Malformed(String),
+    /// Not of a JSON type: `415`.
     UnsupportedMediaType,
 }
 
 /// The UTF-8 byte order mark, skipped by Jackson.
 const BYTE_ORDER_MARK: &[u8] = "\u{FEFF}".as_bytes();
 
-/// The body of `request` read as `T`, like Spring: a body that is not declared JSON is
-/// unsupported (`415`), except a missing body without Content-Type, which is unreadable
-/// (`400`) like a missing, malformed or wrongly typed JSON body.
+/// The body of `request` read as `T`: a body that is not declared JSON is unsupported
+/// (`415`), except a missing body without Content-Type, which is missing (`400`) like an empty
+/// JSON body; a malformed or wrongly typed JSON body is malformed (`400`).
 pub(crate) fn json_body<T: DeserializeOwned>(request: &RequestBody) -> Result<T, BodyError> {
     match request.headers.get(CONTENT_TYPE) {
-        None if request.bytes.is_empty() => return Err(BodyError::Unreadable),
+        None if request.bytes.is_empty() => {}
         Some(content_type) if is_json(content_type) => {}
         _ => return Err(BodyError::UnsupportedMediaType),
     }
+    if request.bytes.is_empty() {
+        return Err(BodyError::Missing);
+    }
     let bytes = request.bytes.strip_prefix(BYTE_ORDER_MARK);
     let bytes = bytes.unwrap_or(&request.bytes);
-    serde_json::from_slice(bytes).map_err(|_| BodyError::Unreadable)
+    serde_json::from_slice(bytes).map_err(|error| BodyError::Malformed(error.to_string()))
 }
 
 /// Whether `content_type` is a JSON type, like the Jackson converter of Spring:
@@ -174,20 +179,37 @@ mod tests {
     }
 
     #[test]
-    fn a_missing_body_is_unreadable_with_or_without_content_type() {
-        // `PUT /api/settings` without body on the Java server: 400, not 415, even without
-        // Content-Type
-        assert_eq!(
-            read(Some("application/json"), ""),
-            Err(BodyError::Unreadable)
-        );
-        assert_eq!(read(None, ""), Err(BodyError::Unreadable));
+    fn a_missing_body_is_missing_with_or_without_content_type() {
+        // 400, not 415, even without Content-Type
+        assert_eq!(read(Some("application/json"), ""), Err(BodyError::Missing));
+        assert_eq!(read(None, ""), Err(BodyError::Missing));
+    }
+
+    /// Whether `body` is refused as malformed.
+    fn is_malformed(body: Result<Folder, BodyError>) -> bool {
+        matches!(body, Err(BodyError::Malformed(_)))
     }
 
     #[test]
-    fn a_malformed_body_or_one_that_is_not_an_object_is_unreadable() {
-        // golden `api/en/error-settings-malformed-json.json` (`{`), and the Java server on the
-        // others
+    fn a_malformed_body_tells_the_text_of_serde_json() {
+        // golden `api/en/error-settings-malformed-json.json` (`{`)
+        let malformed = |detail: &str| Err(BodyError::Malformed(detail.to_owned()));
+        assert_eq!(
+            read_json("{"),
+            malformed("EOF while parsing an object at line 1 column 1")
+        );
+        assert_eq!(
+            read_json(r#"{"count":"30"}"#),
+            malformed("invalid type: string \"30\", expected i32 at line 1 column 13")
+        );
+        assert_eq!(
+            read_json(r#"{"name":"a","name":"b"}"#),
+            malformed("duplicate field `name` at line 1 column 18")
+        );
+    }
+
+    #[test]
+    fn a_malformed_body_or_one_that_is_not_an_object_is_malformed() {
         for body in [
             "{",
             "  ",
@@ -205,13 +227,10 @@ mod tests {
             r#"{"name":["a"]}"#,
             r#"{"name":{}}"#,
         ] {
-            assert_eq!(read_json(body), Err(BodyError::Unreadable), "{body}");
+            assert!(is_malformed(read_json(body)), "{body}");
         }
         let invalid_utf8 = request(Some("application/json"), b"{\"name\":\"\xff\"}");
-        assert_eq!(
-            json_body::<Folder>(&invalid_utf8),
-            Err(BodyError::Unreadable)
-        );
+        assert!(is_malformed(json_body::<Folder>(&invalid_utf8)));
     }
 
     #[test]
@@ -229,7 +248,7 @@ mod tests {
             r#"{"force":1}"#,
             r#"{"name":"a","name":"b"}"#,
         ] {
-            assert_eq!(read_json(body), Err(BodyError::Unreadable), "{body}");
+            assert!(is_malformed(read_json(body)), "{body}");
         }
     }
 
