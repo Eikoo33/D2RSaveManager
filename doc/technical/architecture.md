@@ -100,20 +100,27 @@ backend/
                     log_capture (test helper, `log-capture` feature); fake_* (hand-written fakes, tests only)
     d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,
                   json_settings_store, json_history_store, git_process (ProcessGit), game_probe (ProcessProbe,
-                  sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size)
+                  sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size);
+                  temp_dir (folder of a test, deleted when dropped; tests only)
     d2r-http/     inbound HTTP adapter (axum Router): router (route table, Spring-compatible 404 / 405 / 400 / 415
                   answers), router/body.rs (strict JSON bodies), router/settings_update.rs, router/archive.rs,
                   router/backup_writes.rs, params (query parameters), ports (Application facade, ArchiveCommands,
                   BackupCommands, SettingsCommands), views (DTOs of status, settings, backup, histories),
-                  api_error (HTTP status of each code), json_time; contract (OpenAPI validator, test-only feature)
+                  api_error (HTTP status of each code), json_time; contract (OpenAPI validator, test-only feature);
+                  fakes (FakeApp and fakes of the command traits, tests only)
     d2r-server/   assembly and life cycle: config, services (adapters wired to the use cases, Application
                   implemented), shared, timer (tokio tasks of the schedulers), server (axum + front-end files),
-                  startup (launch), single_instance, stop_signal, logging, browser, tray / tray_loop /
-                  notification_area (icon and menu); src/main.rs (d2r-server.exe) and
-                  src/bin/d2r-save-manager.rs (no console); icons/tray-32.rgba
-    d2r-replay/   test bench of the API golden files (replay against a Router, normalisations), also used by
-                  `cargo xtask compare`
-  xtask/          development tasks: verify (gates), mutants / mutants-check (shards), measure, compare
+                  startup (launch, --open), single_instance, stop_signal, quit (--quit through a named pipe of
+                  the data folder), logging, browser, tray (menu) / tray_loop (winit event loop: TrayLoop,
+                  ApplicationHandler run by run_app) / notification_area (the real icon, tray-icon);
+                  http_client and temp_dir (tests only); src/main.rs (d2r-server.exe) and
+                  src/bin/d2r-save-manager.rs (no console); build.rs + resources.rc (icon embedded in both
+                  executables, embed-resource); icons/ (d2r-save-manager.ico, tray-32.rgba)
+    d2r-replay/   test bench of the API golden files (replay against a Router, normalisations; index: the
+                  golden requests in their order), also used by `cargo xtask compare`
+  xtask/          development tasks: verify (gates: fmt, clippy, tests, coverage, ledgers, mutations, cargo deny),
+                  mutants / mutants-check (CI shards), measure (start-up, scans, memory), compare (two servers,
+                  --writes, --exhaustive)
 
 frontend/src/
   api.ts            TypeScript types of the DTOs + REST client
