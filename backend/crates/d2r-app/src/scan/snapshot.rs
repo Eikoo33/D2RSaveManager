@@ -8,7 +8,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::save_files::{base_name, extension};
 
-use crate::models::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
+use crate::models::saves::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::scan_character;
@@ -376,7 +376,7 @@ mod tests {
     use tracing::Level;
 
     use super::{Snapshot, java_path_hash, quick_fingerprint, scan_saves};
-    use crate::models::FolderInfo;
+    use crate::models::saves::FolderInfo;
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
     use crate::scan::parse_cache::{CacheStats, SaveCache};

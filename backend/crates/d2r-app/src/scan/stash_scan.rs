@@ -10,7 +10,8 @@ use d2r_core::scan_labels::{Location, materials_location, stash_name};
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TAB_MATERIALS, TAB_NORMAL};
 
-use crate::models::{ItemRecord, StashInfo};
+use crate::models::items::ItemRecord;
+use crate::models::saves::StashInfo;
 use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::save_files::file_name;
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
@@ -237,7 +238,8 @@ mod tests {
     use d2r_save::stash::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
-    use crate::models::{ItemRecord, StashInfo};
+    use crate::models::items::ItemRecord;
+    use crate::models::saves::StashInfo;
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};

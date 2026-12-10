@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use d2r_app::models::CharacterDetail;
+use d2r_app::models::saves::CharacterDetail;
 use d2r_app::scan::read_queries;
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_core::language::Language;
@@ -92,8 +92,9 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::Arc;
 
-    use d2r_app::models::{
-        CharacterDetail, CharacterInfo, FolderInfo, ItemRecord, OccupiedCells, StashInfo,
+    use d2r_app::models::items::ItemRecord;
+    use d2r_app::models::saves::{
+        CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
     use d2r_app::scan::search_index::IndexedItem;
     use d2r_app::scan::snapshot::Snapshot;

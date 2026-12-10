@@ -11,7 +11,8 @@ use d2r_core::string_table::StringTable;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
-use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
+use crate::models::items::ItemRecord;
+use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{equals_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
@@ -205,7 +206,8 @@ mod tests {
     use d2r_save::item::{Item, ItemStat};
 
     use super::{Source, readable, scan_character};
-    use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
+    use crate::models::items::ItemRecord;
+    use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};

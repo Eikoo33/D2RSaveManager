@@ -89,7 +89,7 @@ backend/
                   donnees/excel/ and donnees/strings/ (embedded tables)
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs holds the use case
                   and declares the submodules of its folder):
-                    root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models (API DTOs),
+                    root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models.rs + models/ (API DTOs: saves, items, sets_and_uniques, archive),
                           error_messages (codes and en / fr texts of the typed errors), java_text,
                           testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, settings_store, history_store (hand-written fakes of the ports), log_capture;
                     scan.rs + scan/: scan, character_scan, stash_scan, cached_read, parse_cache (in memory),

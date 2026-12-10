@@ -1,7 +1,7 @@
 //! Answer of the archiving that is not a list of folders (`POST /api/characters/move`), as
 //! served.
 
-use d2r_app::models::MoveResult;
+use d2r_app::models::archive::MoveResult;
 use serde::Serialize;
 
 /// The characters moved (`{ moved }`).
@@ -13,7 +13,7 @@ pub struct Moved {
 
 #[cfg(test)]
 mod tests {
-    use d2r_app::models::MoveResult;
+    use d2r_app::models::archive::MoveResult;
 
     use super::Moved;
 

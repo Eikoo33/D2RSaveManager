@@ -21,7 +21,7 @@ use d2r_save::error::ReadError;
 use d2r_save::item::Item;
 use serde::{Serialize, Serializer};
 
-use crate::models::ItemRecord;
+use crate::models::items::ItemRecord;
 use crate::save_store::SaveStoreError;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.

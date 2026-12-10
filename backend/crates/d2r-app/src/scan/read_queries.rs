@@ -7,9 +7,9 @@ use std::collections::HashMap;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::search::normalize;
 
-use crate::models::{
-    CharacterDetail, CharacterInfo, ItemRecord, SetInfo, SetMember, SetOwner, UniqueInfo,
-};
+use crate::models::items::ItemRecord;
+use crate::models::saves::{CharacterDetail, CharacterInfo};
+use crate::models::sets_and_uniques::{SetInfo, SetMember, SetOwner, UniqueInfo};
 use crate::scan::save_files::{equals_ignore_case, java_key};
 use crate::scan::snapshot::Snapshot;
 
@@ -187,7 +187,9 @@ mod tests {
     use super::{
         NotFound, character, character_counts, characters, owner_items, set_info, unique_info,
     };
-    use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells, SetOwner};
+    use crate::models::items::ItemRecord;
+    use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::sets_and_uniques::SetOwner;
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;

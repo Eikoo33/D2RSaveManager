@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use d2r_core::codec_tables::Category;
 use d2r_core::search::normalize;
 
-use crate::models::{Facet, ItemGroup, ItemPage, ItemRecord};
+use crate::models::items::{Facet, ItemGroup, ItemPage, ItemRecord};
 use crate::scan::save_files::java_key;
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
 
@@ -297,7 +297,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::search_items;
-    use crate::models::{Facet, ItemPage, ItemRecord};
+    use crate::models::items::{Facet, ItemPage, ItemRecord};
     use crate::scan::search_index::{IndexedItem, ItemQuery, Sort};
 
     /// The item number `n` of the active character Azula, named `name`, changed by `change`.

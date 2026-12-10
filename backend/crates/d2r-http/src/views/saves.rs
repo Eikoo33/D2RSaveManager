@@ -3,7 +3,8 @@
 //! the interface language, like the Java (which kept the text of the exception).
 
 use d2r_app::error_messages::save_error_message;
-use d2r_app::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells, StashInfo};
+use d2r_app::models::items::ItemRecord;
+use d2r_app::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
 use d2r_app::scan::SaveError;
 use d2r_core::language::Language;
 use serde::Serialize;
@@ -187,7 +188,7 @@ fn error_text(error: Option<&SaveError>, language: Language) -> Option<String> {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_app::models::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
+    use d2r_app::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;

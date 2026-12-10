@@ -13,7 +13,7 @@ use d2r_app::backup::{BackupError, BackupService, BackupTrigger};
 use d2r_app::history::backup_history::{BackupHistory, BackupRecord};
 use d2r_app::history::history_store::RunPage;
 use d2r_app::history::scan_history::{ScanHistory, ScanRecord};
-use d2r_app::models::MoveResult;
+use d2r_app::models::archive::MoveResult;
 use d2r_app::scan::Languages;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use d2r_app::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};

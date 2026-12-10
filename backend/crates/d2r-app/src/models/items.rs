@@ -1,0 +1,181 @@
+//! Items found by the search: where each one lies, the rows of results and the facets.
+
+use d2r_core::describe::described_item::DescribedItem;
+use serde::Serialize;
+
+/// An item and where it lies.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemRecord {
+    /// `<owner id>#<number of the item in its file>`.
+    pub id: String,
+    /// Description of the item, in the language of the items.
+    pub item: DescribedItem,
+    /// `character` or `stash`.
+    pub owner_type: String,
+    /// Identifier of the owner.
+    pub owner_id: String,
+    /// Name of the owner.
+    pub owner_name: String,
+    /// Class of the owner, none for a stash.
+    pub owner_class: Option<String>,
+    /// Archive folder of the owner, empty for the active ones.
+    pub folder: String,
+    /// The owner lies in an archive folder.
+    pub archived: bool,
+    /// Key of the location (`equipped`, `inventory`…).
+    pub location: String,
+    /// Label of the location, in the interface language.
+    pub location_label: String,
+    /// Column in the grid (inventory, stash, cube); slot number of an equipped item.
+    pub x: i32,
+    /// Row in the grid; 0 for an equipped item.
+    pub y: i32,
+}
+
+/// A page of an item search, with the facets of the items found.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemPage {
+    /// Number of items found.
+    pub total: usize,
+    /// Number of entries (groups of copies) found.
+    pub entry_total: usize,
+    /// Number of the page, from 0.
+    pub page: i32,
+    /// Entries per page.
+    pub size: i32,
+    /// Entries of the page.
+    pub entries: Vec<ItemGroup>,
+    /// Categories of the items found, whatever the category asked.
+    pub categories: Vec<Facet>,
+    /// Qualities of the items found, whatever the quality asked.
+    pub qualities: Vec<Facet>,
+    /// Owners of the items found.
+    pub owners: Vec<Facet>,
+    /// Base types of the category asked, whatever the codes asked; empty without a category.
+    pub codes: Vec<Facet>,
+}
+
+/// A row of results: an item, or all the copies of a same unique, set item or runeword.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct ItemGroup {
+    /// `unique:<id>`, `set:<id>`, `runeword:<normalized name>` or `item:<item id>`.
+    pub key: String,
+    /// The copies.
+    pub items: Vec<ItemRecord>,
+}
+
+/// A value of a facet, with its number of items.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Facet {
+    /// Value to filter with.
+    pub key: String,
+    /// Label of the value.
+    pub label: String,
+    /// Number of items.
+    pub count: usize,
+}
+
+#[cfg(test)]
+pub(super) mod tests {
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+    use d2r_save::item::Item;
+
+    use super::{Facet, ItemGroup, ItemPage, ItemRecord};
+
+    pub(crate) fn rune() -> ItemRecord {
+        ItemRecord {
+            id: "Mules/Azula#0".to_owned(),
+            item: ItemDescriber::game().describe_item(
+                &Item {
+                    code: "r08".to_owned(),
+                    ..Item::new(0)
+                },
+                95,
+                Language::En,
+            ),
+            owner_type: "character".to_owned(),
+            owner_id: "Mules/Azula".to_owned(),
+            owner_name: "Azula".to_owned(),
+            owner_class: Some("Warlock".to_owned()),
+            folder: "Mules".to_owned(),
+            archived: true,
+            location: "inventory".to_owned(),
+            location_label: "Inventory".to_owned(),
+            x: 2,
+            y: 3,
+        }
+    }
+
+    #[test]
+    fn an_item_record_is_written_with_the_names_of_the_api() {
+        let record = rune();
+        let item = serde_json::to_string(&record.item).expect("serializable");
+        assert_eq!(
+            serde_json::to_string(&record).expect("serializable"),
+            format!(
+                r#"{{"id":"Mules/Azula#0","item":{item},"ownerType":"character","ownerId":"Mules/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"Mules","archived":true,"location":"inventory","locationLabel":"Inventory","x":2,"y":3}}"#
+            )
+        );
+    }
+
+    #[test]
+    fn a_facet_is_written_with_the_names_of_the_api() {
+        // golden `api/en/items-q-shako.json`
+        let facet = Facet {
+            key: "helm".to_owned(),
+            label: "Helms".to_owned(),
+            count: 3,
+        };
+        assert_eq!(
+            serde_json::to_string(&facet).expect("serializable"),
+            r#"{"key":"helm","label":"Helms","count":3}"#
+        );
+    }
+
+    #[test]
+    fn an_item_group_is_written_with_the_names_of_the_api() {
+        let record = rune();
+        let item = serde_json::to_string(&record).expect("serializable");
+        let group = ItemGroup {
+            key: "item:Mules/Azula#0".to_owned(),
+            items: vec![record],
+        };
+        assert_eq!(
+            serde_json::to_string(&group).expect("serializable"),
+            format!(r#"{{"key":"item:Mules/Azula#0","items":[{item}]}}"#)
+        );
+    }
+
+    fn facet(key: &str, count: usize) -> Facet {
+        Facet {
+            key: key.to_owned(),
+            label: key.to_uppercase(),
+            count,
+        }
+    }
+
+    #[test]
+    fn an_item_page_is_written_with_the_names_of_the_api() {
+        let page = ItemPage {
+            total: 3,
+            entry_total: 1,
+            page: 0,
+            size: 100,
+            entries: vec![ItemGroup {
+                key: "unique:248".to_owned(),
+                items: Vec::new(),
+            }],
+            categories: vec![facet("helm", 3)],
+            qualities: vec![facet("unique", 3)],
+            owners: vec![facet("/Eikar", 1)],
+            codes: vec![facet("uap", 2)],
+        };
+        assert_eq!(
+            serde_json::to_string(&page).expect("serializable"),
+            r#"{"total":3,"entryTotal":1,"page":0,"size":100,"entries":[{"key":"unique:248","items":[]}],"categories":[{"key":"helm","label":"HELM","count":3}],"qualities":[{"key":"unique","label":"UNIQUE","count":3}],"owners":[{"key":"/Eikar","label":"/EIKAR","count":1}],"codes":[{"key":"uap","label":"UAP","count":2}]}"#
+        );
+    }
+}

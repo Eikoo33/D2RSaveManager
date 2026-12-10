@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use d2r_app::archive::{ArchiveError, CharacterRef};
-use d2r_app::models::MoveResult;
+use d2r_app::models::archive::MoveResult;
 
 /// The archiving, as the routes command it.
 pub trait ArchiveCommands {
