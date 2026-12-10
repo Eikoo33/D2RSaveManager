@@ -1,4 +1,4 @@
-//! Data of the API (port of the Java `Models`), without logic.
+//! Data of the API, without logic.
 
 pub mod archive;
 pub mod items;

@@ -3,8 +3,7 @@
 use crate::time::local_time::DateTime;
 use crate::time::timestamp::Timestamp;
 
-/// The current time, and the time zone of the machine (like a `java.time.Clock`, which
-/// carries its zone): the dates shown to the user are in local time.
+/// The current time, and the time zone of the machine: the dates shown to the user are in local time.
 pub trait Clock {
     /// Now.
     fn now(&self) -> Timestamp;

@@ -1,5 +1,4 @@
-//! Rules on the names of the save files and folders, without input-output (port of the pure
-//! part of `SaveFiles`): base name and extension, extensions of a character's files, names
+//! Rules on the names of the save files and folders, without input-output: base name and extension, extensions of a character's files, names
 //! that cannot be an archive folder, validation of an archive folder name (Windows rules).
 
 use crate::text::utf16_len;

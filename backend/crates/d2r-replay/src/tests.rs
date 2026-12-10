@@ -67,7 +67,7 @@ fn serving(status: u16, content_type: Option<&'static str>, body: &'static str) 
     })
 }
 
-/// Text of a golden file, as the Java test writes it.
+/// Text of a golden file, as it is written.
 fn golden(request: Value, status: u16, body: Value) -> String {
     let exchange = json!({
         "request": request,
@@ -250,7 +250,7 @@ fn echoing_query() -> Router {
 }
 
 #[tokio::test]
-async fn the_parameters_are_sent_encoded_like_java_in_their_order() {
+async fn the_parameters_are_sent_percent_encoded_in_their_order() {
     let request = json!({
         "method": "GET",
         "path": "/api/value",

@@ -1,4 +1,4 @@
-//! Scan of a shared stash (port of `SaveLibrary.scanStash`): its `.d2i` as read, its
+//! Scan of a shared stash: its `.d2i` as read, its
 //! information and counters, and its items described and located.
 
 use std::path::Path;
@@ -644,7 +644,7 @@ mod tests {
     }
 
     #[test]
-    fn the_reference_stash_gives_the_information_of_the_java_golden() {
+    fn the_reference_stash_gives_the_information_of_its_golden() {
         // golden `api/en/stashes.json`
         assert_eq!(
             modern(ENGLISH).stash,
@@ -672,7 +672,7 @@ mod tests {
     }
 
     #[test]
-    fn the_reference_stash_gives_the_items_of_the_java_golden() {
+    fn the_reference_stash_gives_the_items_of_its_golden() {
         // golden `api/en/stash-ModernSharedStashSoftCoreV2.json`
         let scanned = modern(ENGLISH);
         assert_eq!(

@@ -1,12 +1,12 @@
-//! Schedule of the scans (port of the Java `ScanScheduler`): a scan at startup, then every
+//! Schedule of the scans: a scan at startup, then every
 //! `scanIntervalMinutes` minutes (0 = disabled), and, while the game runs, a check of the saves
 //! every `liveScanSeconds` seconds (0 = disabled) that only scans if one of them changed. Both
 //! intervals can be changed while the application runs.
 //!
 //! The scheduler only decides: the timers that call [`ScanScheduler::scan_if_due`] and
 //! [`ScanScheduler::live_check_if_due`] at the times given by [`ScanScheduler::next_run`] and
-//! [`ScanScheduler::next_live_check`] are those of the executable, two threads like the pool of
-//! the Java scheduler: the live check is not held up behind a periodic scan.
+//! [`ScanScheduler::next_live_check`] are those of the executable, on two threads: the live
+//! check is not held up behind a periodic scan.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -63,7 +63,7 @@ impl<S, C, T: SettingsStore> LibraryScans<S, C, T> {
     }
 }
 
-/// Changes the settings given by `update` (port of `PUT /api/settings`), then schedules again
+/// Changes the settings given by `update` (`PUT /api/settings`), then schedules again
 /// the periodic scan and the live check of `scheduler` if their interval changed; the settings
 /// after the change.
 pub fn update_settings<S: SettingsStore, T: Scans, G: GameProbe, C: Clock>(

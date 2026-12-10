@@ -1,4 +1,4 @@
-//! Item search (port of `searchItems` of the Java `SaveLibrary`): the items kept by the
+//! Item search: the items kept by the
 //! filters, their facets, their copies grouped, sorted and paged.
 
 use std::cmp::Reverse;

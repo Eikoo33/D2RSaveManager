@@ -1,4 +1,4 @@
-//! Description of the items: port of the Java `describe` package.
+//! Description of the items: name, properties, set, unique, inventory size… in a language.
 
 pub mod described_item;
 pub mod item_describer;

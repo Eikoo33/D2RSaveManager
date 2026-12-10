@@ -6,7 +6,7 @@ use crate::settings::Settings;
 
 /// Values read from the file of the settings, each one absent if the file has no such key or
 /// if its value is not of the expected type (string, integer, boolean): such a value is
-/// ignored, like in Java.
+/// ignored.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct StoredSettings {
     /// `savesDir`.
@@ -15,9 +15,9 @@ pub struct StoredSettings {
     pub language: Option<String>,
     /// `itemLanguage`.
     pub item_language: Option<String>,
-    /// `scanIntervalMinutes`, a number brought to an `int` like `Number.intValue` in Java.
+    /// `scanIntervalMinutes`, a number brought to an `i32`.
     pub scan_interval_minutes: Option<i32>,
-    /// `liveScanSeconds`, a number brought to an `int` like `Number.intValue` in Java.
+    /// `liveScanSeconds`, a number brought to an `i32`.
     pub live_scan_seconds: Option<i32>,
     /// `muleRegex`.
     pub mule_regex: Option<String>,
@@ -27,7 +27,7 @@ pub struct StoredSettings {
     pub backup_dir: Option<String>,
     /// `backupOnStartup`.
     pub backup_on_startup: Option<bool>,
-    /// `backupGameIntervalMinutes`, a number brought to an `int` like `Number.intValue`.
+    /// `backupGameIntervalMinutes`, a number brought to an `i32`.
     pub backup_game_interval_minutes: Option<i32>,
     /// `backupDailyTime`.
     pub backup_daily_time: Option<String>,

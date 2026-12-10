@@ -1,5 +1,4 @@
-//! Text of a stat: port of the private `describe` method of the Java `ItemDescriber`, with the
-//! choice of the key and of the value of a stat described alone (`describeStats`).
+//! Text of a stat, with the choice of the key and of the value of a stat described alone.
 
 use super::item_describer::ItemDescriber;
 use super::text_format::{Arg, format, plain};

@@ -1,5 +1,5 @@
-//! Full description of an item: port of `describe`, `setName`, `setMembers` and of the
-//! `DescribedItem` and `SetMemberDef` records of the Java `ItemDescriber`.
+//! Full description of an item (`DescribedItem`), the name of its set and the members of a
+//! set (`SetMemberDef`).
 
 use d2r_save::item::{
     FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, QUALITY_SET, QUALITY_UNIQUE,
@@ -95,7 +95,7 @@ impl ItemDescriber<'_> {
     ///
     /// # Panics
     ///
-    /// If the code of the item is unknown, like the Java: the reading refuses such an item.
+    /// If the code of the item is unknown: the reading refuses such an item.
     pub fn describe_item(
         &self,
         item: &Item,
@@ -181,7 +181,7 @@ impl ItemDescriber<'_> {
     ///
     /// # Panics
     ///
-    /// If the base of a set item is unknown, like the Java: the tables of the game have none.
+    /// If the base of a set item is unknown: the tables of the game have none.
     pub fn set_members(&self, set_key: &str, language: Language) -> Vec<SetMemberDef> {
         self.uniques_and_sets
             .set_members(set_key)
@@ -250,7 +250,7 @@ mod tests {
     const UNKNOWN: i32 = 9999;
     const MAVINAS_BATTLE_HYMN: &str = "M'avina's Battle Hymn";
 
-    /// Identified item of the code and quality, with the Java default values.
+    /// Identified item of the code and quality, the other fields at their default values.
     fn item(code: &str, quality: i32) -> Item {
         Item {
             code: code.to_owned(),
@@ -294,7 +294,7 @@ mod tests {
 
     #[test]
     fn a_described_item_is_written_with_the_names_and_values_of_the_api() {
-        // like the Perfect Topaz socketed in the Harlequin Crest of the Java golden
+        // like the Perfect Topaz socketed in the Harlequin Crest of the golden
         // `character-Eikar.json`
         let topaz = english(&item("gpy", QUALITY_NORMAL));
         assert_eq!(

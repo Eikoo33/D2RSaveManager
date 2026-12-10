@@ -1,10 +1,10 @@
-//! Settings of the application (port of the Java `AppSettings`): folder of the saves, language
+//! Settings of the application: folder of the saves, language
 //! of the interface and of the items, interval of the scan, continuous scan, pattern of the
 //! mules and copy of the saves. The configured values (environment) are the defaults, the
 //! file of the settings (`SettingsStore` port) wins over them, except for the folder of the
 //! saves, where a configured folder wins over the file (`RG-REG-01`).
 //!
-//! Unlike Java, there is no current language: setting the language of the interface changes
+//! There is no current language: setting the language of the interface changes
 //! no global state, the language is passed as an argument to the use cases.
 
 pub mod settings_store;
@@ -134,7 +134,7 @@ pub struct ConfiguredSettings {
 }
 
 impl Default for ConfiguredSettings {
-    /// The defaults of the Java `application.properties`.
+    /// The defaults of the configuration: no folder, English, a scan every 15 minutes…
     fn default() -> Self {
         ConfiguredSettings {
             saves_dir: String::new(),
@@ -461,9 +461,9 @@ pub enum SettingsError {
 const GAME_FOLDER: &str = "Diablo II Resurrected";
 
 /// Looks for the folder of the saves of the game: in the Windows profile (`USERPROFILE`,
-/// if set), then in the home folder; failing that, the one of the home folder. Unlike the
-/// Java, which also ran under WSL, the folders of the Windows users seen from WSL
-/// (`/mnt/c/Users`) are not looked at: the backend runs on Windows only.
+/// if set), then in the home folder; failing that, the one of the home folder. The folders
+/// of the Windows users seen from WSL (`/mnt/c/Users`) are not looked at: the backend runs
+/// on Windows only.
 pub fn detect_saves_dir(
     store: &dyn SaveStore,
     user_profile: Option<&Path>,
@@ -479,9 +479,8 @@ pub fn detect_saves_dir(
         .unwrap_or(home)
 }
 
-/// A path typed by the user, trimmed (`RG-REG-02`). Unlike the Java, which also ran under
-/// WSL and turned a Windows path `F:\folder` into `/mnt/f/folder`, the backend runs on
-/// Windows only: the path is kept as typed.
+/// A path typed by the user, trimmed (`RG-REG-02`). The backend runs on Windows only: the
+/// path is kept as typed, a Windows path `F:\folder` is not turned into a WSL path.
 pub fn local_path(path: &str) -> PathBuf {
     path_of(path.trim())
 }
@@ -560,9 +559,8 @@ fn clamp_live(seconds: i32) -> i32 {
 
 /// Whether `regex`, trimmed, is a valid case insensitive pattern for the `regex` crate.
 ///
-/// Deviation from Java (decision of the user, 2026-12-09): the Java validated the pattern
-/// with `java.util.regex`; a pattern with a lookaround or a back-reference, accepted there,
-/// is refused here.
+/// A pattern with a lookaround or a back-reference, which the `regex` crate does not
+/// support, is refused (decision of the user, 2026-12-09; earlier versions accepted it).
 fn is_valid_regex(regex: &str) -> bool {
     mule_regex(regex).is_ok()
 }
@@ -654,7 +652,7 @@ mod tests {
         PathBuf::from("detected")
     }
 
-    /// Configured values like those of the Java `application.properties`, with a folder.
+    /// The default configured values, with a folder.
     fn configured(saves_dir: &str) -> ConfiguredSettings {
         ConfiguredSettings {
             saves_dir: saves_dir.to_owned(),
@@ -691,7 +689,7 @@ mod tests {
     }
 
     #[test]
-    fn the_defaults_are_those_of_the_java_application_properties() {
+    fn the_defaults_are_those_of_the_configuration() {
         assert_eq!(ConfiguredSettings::default(), configured(""));
     }
 
@@ -1185,7 +1183,7 @@ mod tests {
     }
 
     #[test]
-    fn a_pattern_that_only_java_accepts_is_refused() {
+    fn a_pattern_with_a_lookaround_or_a_back_reference_is_refused() {
         let (settings, _) = app_settings();
         for pattern in ["^(?!Mule)", "(a)\\1"] {
             let update = SettingsUpdate {
@@ -1486,7 +1484,7 @@ mod tests {
     }
 
     #[test]
-    fn an_update_of_the_copy_is_validated_in_the_order_of_the_java() {
+    fn an_update_of_the_copy_is_validated_field_by_field_in_a_fixed_order() {
         let (settings, store) = windows_settings();
         let refused = |update: BackupUpdate| settings.update_backup(&update).unwrap_err();
         let interval = SettingsError::BackupIntervalOutOfRange {

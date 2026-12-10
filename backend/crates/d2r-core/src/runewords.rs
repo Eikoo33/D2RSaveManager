@@ -1,4 +1,4 @@
-//! Runewords of the game (`runes.txt`). Port of the matching part of the Java `GameData`.
+//! Runewords of the game (`runes.txt`).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -41,8 +41,7 @@ impl Runewords {
     ///
     /// # Panics
     ///
-    /// If the key of a name is not in `strings`, like the Java loading (the game files have
-    /// every key).
+    /// If the key of a name is not in `strings` (the game files have every key).
     pub fn parse(runes: &str, strings: &StringTable) -> Runewords {
         let table = TxtTable::parse(runes);
         let mut runewords = Vec::new();

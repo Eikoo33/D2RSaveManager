@@ -1,4 +1,4 @@
-//! The save library (port of the snapshot cycle of `SaveLibrary`): the snapshot of the last
+//! The save library: the snapshot of the last
 //! scan, shared between threads, rebuilt on demand or when it no longer matches the settings.
 
 use std::path::PathBuf;

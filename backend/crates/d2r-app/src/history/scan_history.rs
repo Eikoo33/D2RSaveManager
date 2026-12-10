@@ -1,8 +1,7 @@
-//! History of the scans (port of the `scan_run` table written by `ScanStore`), kept in a file
-//! of the data folder instead of a database. Each scan is compared with the saves of the
+//! History of the scans, kept in a file of the data folder. Each scan is compared with the saves of the
 //! previous one, by their signatures: the new, modified and removed saves are detailed, and
 //! everything counts as rewritten when the folder, a language or the build changed since the
-//! last scan that changed something (like a full rewrite of the Java database).
+//! last scan that changed something.
 
 use std::collections::BTreeMap;
 use std::sync::mpsc::Receiver;
@@ -20,7 +19,7 @@ use crate::scan::SaveError;
 use crate::scan::library::{ScanRun, ScanTrigger};
 use crate::time::timestamp::Timestamp;
 
-/// Version of what the history compares, like `ScanStore.buildStamp`: a new version of the
+/// Version of what the history compares: a new version of the
 /// application counts every save as rewritten.
 pub const BUILD: &str = concat!("1-", env!("CARGO_PKG_VERSION"));
 
@@ -82,7 +81,7 @@ pub struct ScanRecord {
     pub item_language: Language,
     /// [`BUILD`] of the application.
     pub build: String,
-    /// Fingerprint of the saves, in hexadecimal like `Long.toHexString`.
+    /// Fingerprint of the saves: its 64 bits in lower case hexadecimal, without leading zeros.
     pub fingerprint: String,
     /// At least one save new, modified, rewritten or removed.
     pub changed: bool,
@@ -467,7 +466,7 @@ mod tests {
     }
 
     #[test]
-    fn the_fingerprint_is_written_like_a_java_long_in_hexadecimal() {
+    fn the_fingerprint_is_written_as_its_64_bits_in_hexadecimal() {
         let history = history_of(FakeHistoryStore::default());
         let mut snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         Arc::get_mut(&mut snapshot).expect("alone").fingerprint = -2;

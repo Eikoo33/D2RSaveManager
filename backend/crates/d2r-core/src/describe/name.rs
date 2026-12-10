@@ -1,5 +1,4 @@
-//! Name of an item: port of `buildName`, `magicName`, `rareAffix` and of the ear name of the
-//! Java `ItemDescriber`.
+//! Name of an item: base, magic, rare, set, unique and runeword names, and the ear name.
 
 use d2r_save::item::{
     FLAG_RUNEWORD, Item, QUALITY_CRAFTED, QUALITY_INFERIOR, QUALITY_MAGIC, QUALITY_RARE,
@@ -15,7 +14,7 @@ impl<'a> ItemDescriber<'a> {
     ///
     /// # Panics
     ///
-    /// If the code of the item is unknown, like the Java: the reading refuses such an item.
+    /// If the code of the item is unknown: the reading refuses such an item.
     pub fn name(&self, item: &Item, language: Language) -> String {
         let base = self.codec.item(&item.code).expect("base of a read item");
         let base_raw = self.text(&base.name_key, language);
@@ -117,7 +116,7 @@ mod tests {
     use crate::describe::item_describer::ItemDescriber;
     use crate::language::Language::{En, Fr};
 
-    /// Item of the code and quality, with the Java default values.
+    /// Item of the code and quality, the other fields at their default values.
     fn item(code: &str, quality: i32) -> Item {
         Item {
             code: code.to_owned(),

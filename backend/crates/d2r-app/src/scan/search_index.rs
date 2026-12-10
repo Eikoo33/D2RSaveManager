@@ -1,5 +1,4 @@
-//! Search index of the items (port of `IndexedItem` and `searchText` of the Java
-//! `SaveLibrary`): each listed item with the text the search looks into.
+//! Search index of the items: each listed item with the text the search looks into.
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::search::{matches, parse_query, words};
@@ -52,7 +51,7 @@ pub enum Sort {
     Level,
 }
 
-/// An item search (port of `ItemQuery`): its filters, its order and its page.
+/// An item search: its filters, its order and its page.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ItemQuery {
     /// Searched text, in the syntax of `parse_query`; none or blank for all.

@@ -1,4 +1,4 @@
-//! Scan of a character (port of `SaveLibrary.scanCharacter`): its `.d2s` read through the
+//! Scan of a character: its `.d2s` read through the
 //! `SaveStore` port, its information, and its items described and located.
 
 use std::path::{Path, PathBuf};
@@ -387,7 +387,7 @@ mod tests {
 
     #[test]
     fn each_item_is_numbered_in_its_file_located_and_described_but_the_potions() {
-        // like the Java golden `character-Eikar.json`: the belt potions keep their number
+        // like the golden `character-Eikar.json`: the belt potions keep their number
         assert_eq!(
             places(&eikar("", ENGLISH).items),
             [

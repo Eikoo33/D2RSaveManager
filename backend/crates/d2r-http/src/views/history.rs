@@ -14,9 +14,9 @@ use serde::Serialize;
 
 use crate::json_time::rfc3339_millis;
 
-/// A scan of the history, as the API serves it (port of the entity `ScanRun`): the
-/// parameters of its Java constructor first, then its other properties in alphabetical order,
-/// like Jackson.
+/// A scan of the history, as the API serves it: its fields in the order of the format kept
+/// from earlier versions: from the start to the error count in a fixed order, then from the
+/// cached files on in alphabetical order.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ScanRun {
@@ -62,8 +62,8 @@ pub struct ScanRun {
     pub written_files: usize,
 }
 
-/// A copy of the history, as the API serves it (port of the entity `BackupRun`): its
-/// properties in alphabetical order, like Jackson (its Java constructor is not public).
+/// A copy of the history, as the API serves it: its fields in alphabetical order (the format
+/// kept from earlier versions).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupRunRow {
@@ -252,7 +252,7 @@ mod tests {
     }
 
     #[test]
-    fn a_scan_is_flattened_in_the_order_of_jackson() {
+    fn a_scan_is_flattened_in_the_order_of_its_format() {
         // golden `api/en/scans.json`, markers replaced
         let run = ScanRun::of(&scan(vec![line("/Eikar", FileChange::New)]), Language::En);
         assert_eq!(

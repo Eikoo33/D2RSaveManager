@@ -1,4 +1,4 @@
-//! Labels of the scan, without input-output (port of the static part of `SaveLibrary`): where
+//! Labels of the scan, without input-output: where
 //! an item lies (key of the API and label), tab of the materials tab, name of the game version
 //! and name of a shared stash. The language is an argument, the texts are in the translation
 //! files ([`crate::translations`]).
@@ -147,7 +147,7 @@ pub fn game_version_label(version: u8, language: Language) -> &'static str {
 }
 
 /// Name of a shared stash from its file name: hardcore or softcore, and legacy format when the
-/// name does not start with `modern` (case ignored, as `toLowerCase(Locale.ROOT)`).
+/// name does not start with `modern` (case ignored, independently of the locale).
 pub fn stash_name(file_name: &str, language: Language) -> String {
     let lower = file_name.to_lowercase();
     let mode = if lower.contains("hardcore") {

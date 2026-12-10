@@ -48,7 +48,7 @@ pub(crate) struct Route {
     /// `/api/status`.
     pub path: &'static str,
     handler: Handler,
-    /// Status of its answers (`@ResponseStatus`): `200 OK` unless declared otherwise.
+    /// Status of its answers: `200 OK` unless declared otherwise.
     status: StatusCode,
 }
 
@@ -437,7 +437,7 @@ fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<S
         .map_err(|error| app_error(&error, &settings))
 }
 
-/// Parameters of `GET /api/items`, in their Java order (the first wrongly typed one is
+/// Parameters of `GET /api/items`, in a fixed order (the first wrongly typed one is
 /// refused).
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

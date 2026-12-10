@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use super::history::BackupRunRow;
 
-/// State of the manager (`GET /api/status`, port of `Status`).
+/// State of the manager (`GET /api/status`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
@@ -30,7 +30,7 @@ pub struct Status {
     pub item_count: usize,
     /// End of the last scan, in milliseconds since 1970.
     pub scanned_at: i64,
-    /// Fingerprint of the saves, in hexadecimal like `Long.toHexString`.
+    /// Fingerprint of the saves: its 64 bits in lower case hexadecimal, without leading zeros.
     pub revision: String,
     /// What started the last scan.
     pub last_scan_trigger: Option<ScanTrigger>,
@@ -44,7 +44,7 @@ pub struct Status {
     pub live_scan: bool,
 }
 
-/// The settings (`GET /api/settings`, port of `SettingsBody`).
+/// The settings (`GET /api/settings`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsView {
@@ -62,7 +62,7 @@ pub struct SettingsView {
     pub live_scan_seconds: i32,
 }
 
-/// Settings and state of the copy of the saves (`GET /api/backup`, port of `BackupOverview`).
+/// Settings and state of the copy of the saves (`GET /api/backup`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupOverview {

@@ -1,5 +1,4 @@
-//! Reading of a save through the cache of the analysed files (port of `SaveLibrary.cached` and
-//! `logReload`): the file is read and analysed only on a cache miss, and each read is logged.
+//! Reading of a save through the cache of the analysed files: the file is read and analysed only on a cache miss, and each read is logged.
 
 use std::path::Path;
 use std::sync::Arc;

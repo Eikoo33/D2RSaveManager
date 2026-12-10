@@ -34,8 +34,8 @@ pub(super) fn update_backup(
     backup(state, ())
 }
 
-/// Body of `PUT /api/backup` (`BackupBody` of the Java): absent or `null` = unchanged, the
-/// unknown fields ignored like Jackson, the values read strictly (see [`json_body`]).
+/// Body of `PUT /api/backup`: absent or `null` = unchanged, the unknown fields ignored, the
+/// values read strictly (see [`json_body`]).
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct BackupUpdateRequest {

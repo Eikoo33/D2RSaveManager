@@ -466,12 +466,20 @@ Options:
     fn measure_refuses_port_8080_an_invalid_variable_or_a_missing_command() {
         for (args, error) in [
             (
-                &["measure", "--port", "8080", "--", "java"][..],
+                &["measure", "--port", "8080", "--", "d2r-server.exe"][..],
                 "invalid value '8080' for '--port <PORT>': \
                  8080 is the port of the installed application",
             ),
             (
-                &["measure", "--port", "18191", "--env", "NAME", "--", "java"][..],
+                &[
+                    "measure",
+                    "--port",
+                    "18191",
+                    "--env",
+                    "NAME",
+                    "--",
+                    "d2r-server.exe",
+                ][..],
                 "invalid value 'NAME' for '--env <NAME=VALUE>': expected NAME=VALUE",
             ),
             (
@@ -479,7 +487,7 @@ Options:
                 "the following required arguments were not provided:",
             ),
             (
-                &["measure", "--", "java"][..],
+                &["measure", "--", "d2r-server.exe"][..],
                 "the following required arguments were not provided:",
             ),
         ] {

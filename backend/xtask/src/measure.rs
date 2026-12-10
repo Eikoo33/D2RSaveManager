@@ -626,8 +626,8 @@ mod tests {
             Ok(("D2R_SAVES_DIR".to_string(), "C:\\copy".to_string()))
         );
         assert_eq!(
-            parse_variable("JAVA_OPTS=-Da=b"),
-            Ok(("JAVA_OPTS".to_string(), "-Da=b".to_string()))
+            parse_variable("D2R_OPTIONS=-Da=b"),
+            Ok(("D2R_OPTIONS".to_string(), "-Da=b".to_string()))
         );
         assert_eq!(
             parse_variable("EMPTY="),

@@ -1,4 +1,4 @@
-//! Copy of the saves (port of the Java `BackupService`): the folder of the saves, archive
+//! Copy of the saves: the folder of the saves, archive
 //! folders included and hidden folders (`.git`…) excluded, is copied into
 //! `<folder of the copies>/YYYYMMDD`, at the local date of the day. Only the new or modified
 //! files are copied, nothing is ever deleted, and each file is written whole or not at all
@@ -917,7 +917,7 @@ mod tests {
     }
 
     #[test]
-    fn the_names_of_the_triggers_are_those_of_the_java() {
+    fn the_names_of_the_triggers_are_in_screaming_snake_case() {
         let names = [
             BackupTrigger::Startup,
             BackupTrigger::GameStart,

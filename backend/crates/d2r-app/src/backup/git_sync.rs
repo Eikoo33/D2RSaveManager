@@ -1,4 +1,4 @@
-//! Commit and push of the folder of the saves after a copy (port of the Java `GitSync`), when
+//! Commit and push of the folder of the saves after a copy, when
 //! it is in a git repository, with the git of the machine or the one of `D2R_GIT` (its
 //! configuration, its credentials). Only this folder is concerned: `git add` and
 //! `git commit` are limited to it (`-- .`), even if it is only a part of the repository. The
@@ -738,7 +738,7 @@ mod tests {
             french.detect(&dir()).error.as_deref(),
             Some("commande git introuvable")
         );
-        // a first command without answer is also a missing git, like in Java
+        // a first command without answer is also a missing git
         let silent = FakeGit::flow(vec![("*", Err(GitCallError::NoAnswer))]);
         assert!(!sync(&silent).detect(&dir()).git_found);
     }
@@ -1321,7 +1321,7 @@ mod tests {
     }
 
     #[test]
-    fn the_names_of_the_outcomes_are_those_of_the_java() {
+    fn the_names_of_the_outcomes_are_in_screaming_snake_case() {
         let names = [
             GitStatus::Nothing,
             GitStatus::Committed,

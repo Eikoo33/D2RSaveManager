@@ -26,7 +26,7 @@ use d2r_core::language::Language;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
-/// Date of every save of the Java test, in milliseconds since 1970.
+/// Date of every save of the golden files, in milliseconds since 1970.
 const SAVED_AT: i64 = 1_767_225_600_000;
 
 /// Folder `backend/testdata/`.
@@ -34,7 +34,7 @@ fn testdata() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata")
 }
 
-/// The saves of the Java test, in memory under `saves`.
+/// The saves of the golden files, in memory under `saves`.
 struct MemoryStore {
     files: BTreeMap<PathBuf, Vec<u8>>,
     folders: Vec<PathBuf>,
@@ -122,7 +122,7 @@ fn get(file: &str, path: &'static str, params: &[(&'static str, &str)]) -> Reque
     }
 }
 
-/// The successful read requests of the index of `ApiGoldenFilesTest.requests()`, in its order.
+/// The successful read requests of the index of the golden files, in its order.
 fn requests() -> Vec<Request> {
     let mut r = vec![
         get("folders", "/api/folders", &[]),
@@ -277,7 +277,7 @@ impl Request {
             .map(|(_, value)| value.clone())
     }
 
-    /// The item search of the parameters, with the defaults of the Java `ApiController`.
+    /// The item search of the parameters, with the defaults of `GET /api/items`.
     fn item_query(&self) -> ItemQuery {
         let number = |name, default| self.param(name).map_or(default, |v| v.parse().unwrap());
         ItemQuery {

@@ -1,4 +1,4 @@
-//! Read queries on a snapshot (port of the read methods of the Java `SaveLibrary`): the
+//! Read queries on a snapshot: the
 //! characters, the detail of one, the items of an owner, the copies of a unique or of a set,
 //! the number of characters of each folder.
 

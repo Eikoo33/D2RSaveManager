@@ -70,7 +70,7 @@ fn copy_saves(dir: &Path) {
     }
 }
 
-/// The configuration of `ApiGoldenFilesTest`: everything in `dir`, interface and items in
+/// The configuration of the golden files: everything in `dir`, interface and items in
 /// `language`, scans and copies disabled, the other settings at their defaults.
 fn config(dir: &Path, saves: &Path, language: &str) -> Config {
     let args: Vec<String> = [

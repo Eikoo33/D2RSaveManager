@@ -1,5 +1,4 @@
-//! Logs of the backend (port of the Spring Boot logging and of the logs of the Windows
-//! service): the events from `INFO` up, timed in local time, written to the console and to a
+//! Logs of the backend: the events from `INFO` up, timed in local time, written to the console and to a
 //! file rolled by size in the `logs` folder of the data folder.
 
 use std::fmt;
@@ -68,7 +67,7 @@ pub fn dispatch(file: Option<LogFile<'_>>, console: BoxMakeWriter, clock: LogClo
     logs
 }
 
-/// Times a line of the logs in local time, like Spring Boot: `2026-12-09T22:01:35.823+01:00`.
+/// Times a line of the logs in local time, with its offset: `2026-12-09T22:01:35.823+01:00`.
 #[derive(Clone)]
 struct LocalTimer(LogClock);
 

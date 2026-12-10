@@ -1,5 +1,5 @@
 //! Unique items, set items and set names of the game (`uniqueitems.txt`, `setitems.txt`,
-//! `sets.txt`). Port of the matching part of the Java `GameData`.
+//! `sets.txt`).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;

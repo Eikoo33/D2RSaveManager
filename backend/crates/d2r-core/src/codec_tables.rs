@@ -1,7 +1,6 @@
 //! Codec tables of the current game version (105), on the description side: stats with
 //! their description fields and description groups, base items with their name, types,
-//! category, tier, required level and inventory size. Port of the Java `CodecTables`; the
-//! game files are those of `d2r-save`, read with its `TxtTable`.
+//! category, tier, required level and inventory size. The game files are those of `d2r-save`, read with its `TxtTable`.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -166,7 +165,7 @@ impl Category {
     }
 }
 
-/// A category is written as its key of the game (`char`, `poti`…), like the Java.
+/// A category is written as its key of the game (`char`, `poti`…).
 impl Serialize for Category {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.serialize_str(self.code())
@@ -277,9 +276,8 @@ impl CodecTables {
 type Stats = (Box<[Option<StatDef>]>, HashMap<i32, Vec<i32>>);
 
 /// One stat per identifier, taken from `*ID`, else `ID`, else the row number: the last row
-/// of an identifier wins, but each row with a positive `dgrp` joins its group, as in Java.
-/// An identifier outside 0..512 panics, like the exception of the Java loading: the game
-/// file has none.
+/// of an identifier wins, but each row with a positive `dgrp` joins its group.
+/// An identifier outside 0..512 panics: the game file has none.
 fn parse_stats(itemstatcost: &str) -> Stats {
     let table = TxtTable::parse(itemstatcost);
     let mut stats: Box<[Option<StatDef>]> =
@@ -910,7 +908,6 @@ mod tests {
         assert_eq!(game.item("zzzz"), None);
     }
 
-    /// Labels of the Java `GameData.CATEGORIES`.
     #[test]
     fn labels_of_the_categories_in_french_and_in_english() {
         let labels: Vec<_> = Category::PRIORITY

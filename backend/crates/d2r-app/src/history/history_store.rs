@@ -24,7 +24,7 @@ pub trait HistoryStore {
     fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()>;
 }
 
-/// A page of a history (port of `RunPage`): `items` from the most recent, `total` over all
+/// A page of a history: `items` from the most recent, `total` over all
 /// the pages.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -40,8 +40,7 @@ pub struct RunPage<T> {
 }
 
 /// The page `page` (0 if negative) of `size` records (brought between 1 and 100) of `runs`,
-/// which go from the oldest to the most recent, like `Math.max(0, page)` and `pageSize` of
-/// the Java controller.
+/// which go from the oldest to the most recent.
 pub fn page_of<T: Clone>(runs: &[T], page: i32, size: i32) -> RunPage<T> {
     let page = page.max(0).unsigned_abs();
     let size = size.clamp(1, 100).unsigned_abs();
@@ -103,7 +102,7 @@ mod tests {
     }
 
     #[test]
-    fn a_page_is_written_in_json_like_the_java() {
+    fn a_page_is_written_in_json_with_its_items_total_page_and_size() {
         let json = serde_json::to_string(&page_of(&[7], 0, 20)).expect("written");
         assert_eq!(json, r#"{"items":[7],"total":1,"page":0,"size":20}"#);
     }

@@ -585,7 +585,7 @@ fn searched_items() -> Vec<IndexedItem> {
 }
 
 #[tokio::test]
-async fn the_item_search_reads_each_parameter_like_java() {
+async fn the_item_search_reads_each_parameter_with_its_default() {
     let mut snapshot = snapshot_in(Language::En);
     snapshot.items = searched_items();
     let app = app_with(Language::En, snapshot);

@@ -1,5 +1,4 @@
-//! History of the copies of the saves (port of the `backup_run` table of `BackupService`),
-//! kept in a file of the data folder instead of a database.
+//! History of the copies of the saves, kept in a file of the data folder.
 
 use std::sync::mpsc::Receiver;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -9,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::backup::BackupRun;
 use crate::history::history_store::{HistoryStore, RunPage, page_of};
 
-/// Number of the most recent copies kept, like `HISTORY` of the Java `BackupService`.
+/// Number of the most recent copies kept.
 const HISTORY: u64 = 500;
 
 /// A copy, as kept in the history.

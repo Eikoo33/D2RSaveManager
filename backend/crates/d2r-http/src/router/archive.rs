@@ -1,4 +1,4 @@
-//! The archiving routes (port of the archiving part of `ApiController`): characters moved,
+//! The archiving routes: characters moved,
 //! archive folders created, renamed and deleted, each answered with what the saves became.
 
 use std::path::Path;
@@ -22,7 +22,7 @@ pub(super) fn delete_folder(
     folders_after(state, |app, saves_dir| app.delete_folder(saves_dir, &name))
 }
 
-/// Body of `POST /api/characters/move` (`MoveBody` of the Java).
+/// Body of `POST /api/characters/move`.
 #[derive(Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct MoveRequest {
@@ -36,7 +36,7 @@ pub(super) struct MoveRequest {
     pub force: Option<bool>,
 }
 
-/// A character of a [`MoveRequest`] (`CharacterRef` of the Java).
+/// A character of a [`MoveRequest`].
 #[derive(Debug, Deserialize, PartialEq)]
 pub(super) struct MovedCharacter {
     /// Its folder, none or empty for the active characters.
@@ -75,7 +75,7 @@ pub(super) fn move_characters(
     Ok(Moved { moved })
 }
 
-/// Body of `POST /api/folders` (`FolderBody` of the Java).
+/// Body of `POST /api/folders`.
 #[derive(Debug, Deserialize, PartialEq)]
 pub(super) struct CreateFolder {
     /// Name of the new folder.
@@ -95,7 +95,7 @@ pub(super) fn create_folder(
     })
 }
 
-/// Body of `PATCH /api/folders/{name}` (`FolderBody` of the Java).
+/// Body of `PATCH /api/folders/{name}`.
 #[derive(Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct RenameFolder {

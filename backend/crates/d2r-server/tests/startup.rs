@@ -100,7 +100,7 @@ fn an_invalid_configuration_stops_either_executable_with_a_failure() {
         let variables = variables(&dir, "abc");
         assert_eq!(port_read(&variables), None);
         let server = executable(program, &variables)
-            // ignored, like Spring ignores an unknown property
+            // an unknown property is ignored
             .arg("--unknown=1")
             .spawn()
             .expect("launching the executable");

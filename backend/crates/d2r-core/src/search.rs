@@ -1,7 +1,4 @@
 //! Text search: normalization of the searched text and of the query, query syntax and matching.
-//! Port of the pure part of the Java `SaveLibrary` search (`normalize`, `words`, `parseQuery`,
-//! `matches`).
-//!
 //! Query syntax: words separated by spaces (all required), "exact phrases" in double quotes,
 //! alternatives with `|`, exclusion with `-word`. Each word is searched at the start of a word.
 
@@ -140,7 +137,7 @@ mod tests {
         Term::Exclude(String::from(word))
     }
 
-    /// `SearchTestAccess.matches` of the Java tests: the query parsed, then matched.
+    /// The query parsed, then matched.
     fn matches_query(text: &str, query: &str) -> bool {
         matches(text, &parse_query(Some(query)))
     }

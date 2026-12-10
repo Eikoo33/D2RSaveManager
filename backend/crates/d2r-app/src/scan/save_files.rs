@@ -1,5 +1,5 @@
-//! Save files and folders through the `SaveStore` port (port of the input-output part of the
-//! Java `SaveFiles`): files of a character, archive folders, resolution of a folder name.
+//! Save files and folders through the `SaveStore` port: files of a character, archive folders,
+//! resolution of a folder name.
 
 use std::path::{Path, PathBuf};
 

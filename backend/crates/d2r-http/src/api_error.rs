@@ -89,7 +89,7 @@ impl ApiError {
     }
 }
 
-/// HTTP status that the Java answered with for `code`.
+/// HTTP status of the answer for `code`.
 fn status(code: ErrorCode) -> StatusCode {
     match code {
         ErrorCode::BadRequest => StatusCode::BAD_REQUEST,
@@ -120,7 +120,7 @@ mod tests {
 
     use super::{ApiError, ErrorBody, status};
 
-    /// Every code, with the HTTP status of the Java.
+    /// Every code, with its HTTP status.
     const STATUSES: [(ErrorCode, u16); 8] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
@@ -133,7 +133,7 @@ mod tests {
     ];
 
     #[test]
-    fn each_code_is_answered_with_the_status_of_the_java() {
+    fn each_code_is_answered_with_its_http_status() {
         for (code, expected) in STATUSES {
             assert_eq!(status(code).as_u16(), expected, "{code:?}");
         }
@@ -207,7 +207,7 @@ mod tests {
     }
 
     #[test]
-    fn an_input_output_error_is_logged_like_the_java() {
+    fn an_input_output_error_is_logged_with_its_cause() {
         let error = ArchiveError::CannotCreateFolder(SaveStoreError::Unlistable {
             folder: PathBuf::from(r"C:\saves\New"),
             reason: "denied".to_owned(),

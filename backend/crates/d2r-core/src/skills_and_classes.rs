@@ -1,5 +1,4 @@
 //! Skills and character classes of the game (`skills.txt`, `skilldesc.txt`, `charstats.txt`).
-//! Port of the matching part of the Java `GameData`.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -247,7 +246,7 @@ mod tests {
         assert_eq!(tables.class_def(2), None);
     }
 
-    /// Values of `GameDataTest` and of the `testdata/golden/describe/` files (« Level 1 Teleport »,
+    /// Values of the `testdata/golden/describe/` files (« Level 1 Teleport »,
     /// « +1 to Bind Demon (Warlock Only) »).
     #[test]
     fn skills_of_the_game() {

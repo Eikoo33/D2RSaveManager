@@ -1,5 +1,5 @@
 //! Affixes of the item names: magic prefixes and suffixes, rare names and low quality
-//! names. Port of the matching part of the Java `GameData`.
+//! names.
 
 use std::sync::LazyLock;
 

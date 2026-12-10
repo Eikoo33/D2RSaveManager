@@ -1,4 +1,4 @@
-//! Walk of the save folder (port of `SaveLibrary.scan`): the root, then its archive folders,
+//! Walk of the save folder: the root, then its archive folders,
 //! each character and shared stash scanned, gathered in an immutable snapshot.
 
 use std::collections::HashMap;
@@ -252,7 +252,7 @@ impl Walk<'_> {
 
 /// The fingerprint that `scan_saves` would give `root` of `store`, computed from the listing
 /// and the metadata of the saves only, without reading them nor logging: -1 if `root` cannot
-/// be listed (port of `quickFingerprint`).
+/// be listed.
 pub(crate) fn quick_fingerprint(store: &dyn SaveStore, root: &Path, languages: Languages) -> i64 {
     if !store.is_directory(root) {
         return 0;
@@ -601,7 +601,7 @@ mod tests {
 
     #[test]
     fn the_hash_of_a_path_folds_its_bytes() {
-        // the bytes of the path, unsigned, with the overflows of an `int`
+        // the bytes of the path, unsigned, with the overflows of an `i32`
         assert_eq!(path_hash(Path::new("saves")), 109_211_286);
         assert_eq!(path_hash(Path::new("\u{E9}")), 0xC3 * 31 + 0xA9);
         assert_eq!(

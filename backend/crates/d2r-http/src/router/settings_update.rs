@@ -9,7 +9,7 @@ use super::{Failure, app_error, scan_settings, settings_view, status};
 use crate::ports::ApiState;
 use crate::views::{SettingsView, Status};
 
-/// Body of `PUT /api/settings` (`SettingsBody` of the Java): each field absent or `null` is
+/// Body of `PUT /api/settings`: each field absent or `null` is
 /// unchanged.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

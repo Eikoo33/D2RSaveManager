@@ -1,5 +1,4 @@
-//! Life cycle of the backend (port of `D2rSaveManagerApplication` and of the start and stop
-//! of the Spring beans): configuration, services, listening, start of the schedulers and of
+//! Life cycle of the backend: configuration, services, listening, start of the schedulers and of
 //! their timers, serving until the shutdown, end of the work in progress.
 
 use std::future::{Future, poll_fn};
@@ -68,7 +67,7 @@ pub fn launch() -> ExitCode {
 /// `install_logs` (to the console, and to the log file of the data folder once the
 /// configuration is read), until the future
 /// given by `shutdown` for the address listened on completes. Failure if the configuration
-/// is invalid or if the address cannot be listened on, like Spring refusing to start.
+/// is invalid or if the address cannot be listened on.
 /// A backend already running on the same data folder is not started again: its interface
 /// is given to `browser` instead. With `--open`, the interface of the backend started is
 /// given to `browser` once it listens.

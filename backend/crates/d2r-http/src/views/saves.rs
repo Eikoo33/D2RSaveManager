@@ -1,6 +1,6 @@
 //! Characters and shared stashes (`/api/characters`, `/api/character`, `/api/stashes`), as
 //! served: the fields of the application models, their read error written as its message in
-//! the interface language, like the Java (which kept the text of the exception).
+//! the interface language.
 
 use d2r_app::error_messages::save_error_message;
 use d2r_app::models::items::ItemRecord;

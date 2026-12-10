@@ -1,7 +1,7 @@
 //! Description of every item of the reference saves compared with
 //! `backend/testdata/golden/describe/<language>/<name>.json`, to the character. The calls are
-//! the same as `SaveLibrary`'s: the level of the character (at least 1), 99 for a shared stash.
-//! The JSON keys are the names of the Java fields (`DescribedItem`); the conversion lives here
+//! the same as the scan's: the level of the character (at least 1), 99 for a shared stash.
+//! The JSON keys are those of the golden files (`camelCase`); the conversion lives here
 //! only, the model has no serialization.
 //!
 //! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the text produced instead of
@@ -18,7 +18,7 @@ use d2r_save::item::Item;
 use d2r_save::stash::read_d2i;
 use serde_json::{Value, json};
 
-/// Level passed to the description of the items of a shared stash, as `SaveLibrary.scanStash`.
+/// Level passed to the description of the items of a shared stash, as by the scan.
 const STASH_LEVEL: i32 = 99;
 
 /// Folder `backend/testdata/`.
@@ -26,7 +26,7 @@ fn testdata() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata")
 }
 
-/// Name of a tier in the Java `DescribedItem`.
+/// Name of a tier in the golden files.
 fn tier_name(tier: Tier) -> &'static str {
     match tier {
         Tier::Normal => "normal",
@@ -35,7 +35,7 @@ fn tier_name(tier: Tier) -> &'static str {
     }
 }
 
-/// JSON of a described item: one key per field of the Java `DescribedItem`, `null` for an
+/// JSON of a described item: one key per field of `DescribedItem`, `null` for an
 /// absent value, the socketed items described the same way.
 fn described_value(item: &DescribedItem) -> Value {
     let socketed: Vec<Value> = item.socketed.iter().map(described_value).collect();

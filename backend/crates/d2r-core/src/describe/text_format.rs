@@ -1,8 +1,8 @@
 //! Formatting of the game texts: printf formats (`%+d to Strength`), positional arguments
 //! (`%0%% chance to cast level %1 %2`) and French agreement rules (`a0n1:%1 %0` with variants
-//! `[ms]solide[fs]solide…`). Port of the Java `TextFormat`.
+//! `[ms]solide[fs]solide…`).
 //!
-//! The cases that the game tables never contain panic, like the Java: an agreement rule without
+//! The cases that the game tables never contain panic: an agreement rule without
 //! noun, an argument index out of range, a `%` at the end of a format.
 
 use d2r_save::txt_table::trim;
@@ -53,8 +53,8 @@ fn variants(text: &str) -> Vec<(&str, &str)> {
     result
 }
 
-/// Removes the color codes: `ÿc` and the character after it. Java's `ÿc.` keeps a code followed
-/// by a line terminator; no game text has one.
+/// Removes the color codes: `ÿc` and the character after it, whatever it is (a line
+/// terminator included; no game text has one).
 fn remove_colors(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;

@@ -1,5 +1,4 @@
-//! Messages of the typed errors, in the interface language (port of the messages of the Java
-//! exceptions and of the codes of `ApiExceptionHandler`): each refusal of a use case is
+//! Messages of the typed errors, in the interface language: each refusal of a use case is
 //! reported as a code (`NOT_FOUND`, `FILE_EXISTS`…) and a message; the inbound adapters choose
 //! how to answer it (the HTTP status is chosen by `d2r-http`).
 
@@ -19,7 +18,7 @@ use crate::scan::SaveError;
 use crate::scan::read_queries::NotFound;
 use crate::settings::SettingsError;
 
-/// Code of a refusal, written like the Java (`NOT_FOUND`, `FILE_EXISTS`…).
+/// Code of a refusal, written in screaming snake case (`NOT_FOUND`, `FILE_EXISTS`…).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ErrorCode {
@@ -115,7 +114,7 @@ impl ToErrorReport for BackupError {
     }
 }
 
-/// A move of characters asked without any character (refused by the Java controller).
+/// A move of characters asked without any character (refused before any command).
 #[derive(Debug, PartialEq)]
 pub struct NoCharacterSelected;
 
@@ -294,8 +293,8 @@ fn folder_name_message(error: &FolderNameError, language: Language) -> String {
     }
 }
 
-/// Message of a failure of the store: its path and the reason given by the system, like
-/// the message of a Java `FileSystemException` (`<path>: <reason>`).
+/// Message of a failure of the store: its path and the reason given by the system
+/// (`<path>: <reason>`).
 fn store_message(failure: &SaveStoreError) -> String {
     format!("{}: {}", store_path(failure).display(), failure.reason())
 }
@@ -547,7 +546,7 @@ mod tests {
     }
 
     #[test]
-    fn the_refused_archiving_operations_answer_as_the_java() {
+    fn the_refused_archiving_operations_answer_the_golden_errors() {
         let named = |name: &str| name.to_owned();
         let cases = [
             (
@@ -793,7 +792,7 @@ mod tests {
                 "Section d'objets attendue (JM), trouvé 0x4e4a",
             ]
         );
-        // without leading zeros, like `Integer.toHexString`
+        // in lower case hexadecimal, without leading zeros
         assert_eq!(
             read_messages(&ReadError::ItemListExpected { found: 0x00A }),
             [

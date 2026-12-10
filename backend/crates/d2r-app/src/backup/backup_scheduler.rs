@@ -1,4 +1,4 @@
-//! Schedule of the copies of the saves (port of the Java `BackupScheduler`), following the
+//! Schedule of the copies of the saves, following the
 //! settings: at the start of the backend (`backupOnStartup`); while the game runs
 //! (`backupGameIntervalMinutes` > 0): when it starts, every N minutes, then when it stops; and
 //! every day at `backupDailyTime` (local time), whether the game runs or not. Nothing is done

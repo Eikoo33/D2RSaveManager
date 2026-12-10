@@ -1,4 +1,4 @@
-//! Archiving of the characters (port of the Java `ArchiveService`): all the files of a
+//! Archiving of the characters: all the files of a
 //! character move together between the root of the saves (seen by the game) and the archive
 //! folders (ignored by the game), and the archive folders are created, renamed and deleted.
 //! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
@@ -101,7 +101,7 @@ impl<S: SaveStore, C: Clock> Invalidate for SaveLibrary<S, C> {
 
 /// Archiving through the store `store`, refused while the game seen by `game` runs, and
 /// invalidating `library` once the disk changed. Its operations take `&mut self`: one at a
-/// time, like the `synchronized` methods of the Java.
+/// time.
 pub struct ArchiveService<S, G, L> {
     store: S,
     game: G,
@@ -970,7 +970,7 @@ mod tests {
                 reason: "refused".to_owned()
             }))
         );
-        // like the Java, the folder stays under its temporary name
+        // the folder stays under its temporary name
         assert_eq!(fixture.disk.names(SAVES), [".rename-RUNES"]);
         assert_eq!(fixture.invalidations(), 1);
     }

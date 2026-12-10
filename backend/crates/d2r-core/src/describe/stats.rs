@@ -1,9 +1,8 @@
-//! Properties of an item: port of `describeStats` and `pair` of the Java `ItemDescriber`.
+//! Properties of an item: each stat described, the stats of a group paired into one line.
 //!
-//! Departures from the Java, without effect on the tables of the game: stats 56, 59, 159 and
-//! 160 (lengths and throw damages) have no description function, so they are never marked as
-//! consumed; the secondary damages are paired without checking first that one of them is
-//! present, which `pair` already does.
+//! Stats 56, 59, 159 and 160 (lengths and throw damages) have no description function, so they
+//! are never marked as consumed; the secondary damages are paired without checking first that
+//! one of them is present, which `pair` already does.
 
 use std::cmp::Reverse;
 

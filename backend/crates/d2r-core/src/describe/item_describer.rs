@@ -1,4 +1,4 @@
-//! Describer of the items: port of the Java `ItemDescriber`. It borrows the game tables, so
+//! Describer of the items. It borrows the game tables, so
 //! that a test can swap one of them for a small table.
 
 use crate::affixes::Affixes;

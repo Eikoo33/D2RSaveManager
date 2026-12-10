@@ -12,8 +12,8 @@ use serde_json::{Map, Value};
 /// Line separator of Windows (the backend runs on Windows only).
 const LINE_SEPARATOR: &str = "\r\n";
 
-/// `settings.json`, in the format of the former backend (Jackson's pretty printer), which the
-/// installers read back.
+/// `settings.json`, in the format written by earlier versions (one key per line, `" : "`
+/// between a key and its value, two spaces of indent, `\r\n`), which the installers read back.
 #[derive(Clone, Debug)]
 pub struct JsonSettingsStore {
     file: PathBuf,
@@ -138,7 +138,7 @@ fn json(settings: &Settings) -> String {
     )
 }
 
-/// A JSON string escaped like Jackson with `ESCAPE_NON_ASCII`: short escapes for the quote,
+/// A JSON string escaped to ASCII: short escapes for the quote,
 /// the backslash and the usual controls, `\u00XX` for the other controls, and `\uXXXX`
 /// (upper case) for each UTF-16 unit beyond ASCII; DEL stays as it is.
 fn quoted(text: &str) -> String {
@@ -208,9 +208,8 @@ mod tests {
         }
     }
 
-    /// The lines of a file written by Jackson on Windows, separated by `\r\n`, without line
-    /// break at the end.
-    fn jackson(lines: &[&str]) -> String {
+    /// The lines of a settings file, separated by `\r\n`, without line break at the end.
+    fn crlf_lines(lines: &[&str]) -> String {
         lines.join("\r\n")
     }
 
@@ -221,7 +220,7 @@ mod tests {
         let written = fs::read_to_string(dir.path().join("settings.json")).expect("read");
         assert_eq!(
             written,
-            jackson(&[
+            crlf_lines(&[
                 "{",
                 "  \"savesDir\" : \"C:\\\\Users\\\\Me\\\\Saved Games\\\\Diablo II Resurrected\",",
                 "  \"language\" : \"fr\",",
@@ -243,7 +242,7 @@ mod tests {
     }
 
     #[test]
-    fn the_strings_are_escaped_like_jackson() {
+    fn the_strings_are_escaped_to_ascii() {
         let dir = TempDir::new();
         let mut settings = settings();
         settings.mule_regex = "\"\\/\n\t\r\u{8}\u{c}\u{1}\u{1f}\u{7f}😀<>&'~ ".to_owned();

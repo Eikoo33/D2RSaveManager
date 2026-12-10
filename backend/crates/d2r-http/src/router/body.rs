@@ -18,9 +18,9 @@
 //! }
 //! ```
 //!
-//! The body is a JSON object (a Java `record`): each field is an `Option`, absent or `null`
-//! being none, and the unknown fields are ignored, like the Java server. Unlike Jackson, the
-//! values are not coerced (user decision, 2026-12-09): a text for a number or a boolean, a
+//! The body is a JSON object: each field is an `Option`, absent or `null` being none, and the
+//! unknown fields are ignored. The values are not coerced (user decision, 2026-12-09; earlier
+//! versions coerced them): a text for a number or a boolean, a
 //! number or a boolean for a text, a decimal for an integer, a repeated field are refused
 //! with a `400` (`MALFORMED_BODY`) giving the text of serde_json.
 //!
@@ -68,7 +68,7 @@ impl From<BytesRejection> for BodyError {
     }
 }
 
-/// The UTF-8 byte order mark, skipped by Jackson.
+/// The UTF-8 byte order mark, skipped at the start of a body.
 const BYTE_ORDER_MARK: &[u8] = "\u{FEFF}".as_bytes();
 
 /// The body of `request` read as `T`: a body that is not declared JSON is unsupported
@@ -156,8 +156,7 @@ mod tests {
 
     #[test]
     fn a_body_that_is_not_declared_json_is_refused_as_unsupported() {
-        // `curl -X PUT /api/settings` on the Java server: 415 without Content-Type or with
-        // another one, even if the body is valid JSON or empty
+        // 415 without Content-Type or with another one, even if the body is valid JSON or empty
         for (content_type, body) in [
             (None, "{}"),
             (Some("text/plain"), "{}"),
@@ -254,8 +253,8 @@ mod tests {
     }
 
     #[test]
-    fn a_value_is_not_coerced_to_the_type_of_its_field_unlike_jackson() {
-        // deviations decided on 2026-12-09: Jackson accepted all of these
+    fn a_value_is_not_coerced_to_the_type_of_its_field() {
+        // decided on 2026-12-09: earlier versions accepted all of these
         for body in [
             r#"{"count":"30"}"#,
             r#"{"count":""}"#,

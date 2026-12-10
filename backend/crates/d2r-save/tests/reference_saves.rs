@@ -6,7 +6,7 @@ use std::path::Path;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::stash::{TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
 
-/// Bytes of a save of `backend/testdata/saves/` (copies of `backend/src/test/resources/saves/` of the former Java backend).
+/// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
 fn bytes(name: &str) -> Vec<u8> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../testdata/saves")

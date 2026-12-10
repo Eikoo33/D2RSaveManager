@@ -221,7 +221,7 @@ async fn a_rename_is_not_forced_unless_asked_and_its_refusal_is_answered() {
 #[tokio::test]
 async fn creating_a_folder_answers_the_folders_read_after_the_creation() {
     let app = Arc::new(app_with_folders());
-    // answered `201 Created`, like the Java
+    // answered `201 Created`
     let body = r#"{"name":"Archive"}"#;
     assert_eq!(
         send_json(&app, "POST", "/api/folders", body).await,
@@ -237,7 +237,7 @@ async fn creating_a_folder_answers_the_folders_read_after_the_creation() {
 
 #[tokio::test]
 async fn a_refused_creation_answers_the_golden_errors() {
-    // the request of each golden file commanded as read, its refusal answered as the Java
+    // the request of each golden file commanded as read, its refusal answered as recorded
     for language in ["en", "fr"] {
         let cases = [
             (
@@ -282,7 +282,7 @@ async fn a_refused_creation_answers_the_golden_errors() {
 
 #[tokio::test]
 async fn a_move_without_any_character_is_refused_before_any_command() {
-    // golden `error-move-no-character`, and a body without `characters` (null for the Java)
+    // golden `error-move-no-character`, and a body without `characters` (read as none)
     for language in ["en", "fr"] {
         let exchange = golden(language, "error-move-no-character");
         for body in [body_text(&exchange), "{}"] {
@@ -299,7 +299,7 @@ async fn a_move_without_any_character_is_refused_before_any_command() {
 #[tokio::test]
 async fn a_refused_move_answers_the_golden_errors() {
     // the request of each golden file commanded as read (neither created nor forced), its
-    // refusal answered as the Java
+    // refusal answered as recorded
     let moved = |folder: &str, name: &str| CharacterRef {
         folder: Some(folder.to_owned()),
         name: name.to_owned(),
@@ -393,7 +393,7 @@ async fn a_move_without_target_goes_to_the_active_characters() {
 }
 
 #[test]
-fn the_bodies_are_read_with_the_java_names_and_unknown_fields_ignored() {
+fn the_bodies_are_read_with_their_camel_case_names_and_unknown_fields_ignored() {
     let request: MoveRequest = serde_json::from_str(
         r#"{"characters":[{"name":"Eikar","extra":1}],"target":"T","createTarget":true,"force":false,"x":null}"#,
     )
@@ -500,7 +500,7 @@ async fn the_router_moves_the_characters_of_the_json_body() {
         force: true,
     };
     assert_eq!(*app.archive.received.lock().unwrap(), [(command, 0)]);
-    // the Java answers the moves without reading the folders again
+    // the moves are answered without reading the folders again
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 

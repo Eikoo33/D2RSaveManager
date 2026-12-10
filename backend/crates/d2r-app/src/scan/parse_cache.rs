@@ -1,4 +1,4 @@
-//! Cache of the analysed save files (port of `ParseCache`), in memory only: an entry is reused
+//! Cache of the analysed save files, in memory only: an entry is reused
 //! as long as the date and the size of its file have not changed, so a scan only reads again
 //! the saves modified since the previous one.
 

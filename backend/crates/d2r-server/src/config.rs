@@ -1,7 +1,8 @@
-//! Configuration of the executable (port of `application.properties` and of the Spring
-//! property sources): each property is read from the arguments (`--name=value`, then the
-//! JVM-like `-Dname=value` that the Windows setup passes), then from its environment
-//! variables, then takes its default (that of the former backend's `application.properties`).
+//! Configuration of the executable: each property is read from the arguments
+//! (`--name=value`, then `-Dname=value` that the Windows setup passes), then from its
+//! environment variables, then takes its default. The property names (`server.port`,
+//! `spring.web.resources.static-locations`…) are those that earlier versions read, kept for
+//! the setup and the users' shortcuts.
 
 use std::fmt;
 use std::path::PathBuf;
@@ -36,7 +37,7 @@ pub struct Config {
     pub tray: bool,
 }
 
-/// A property whose value cannot be converted, like Spring refusing to start.
+/// A property whose value cannot be converted: the backend refuses to start.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ConfigError {
     /// Name of the property.
@@ -226,7 +227,7 @@ const TRAY: Property = Property {
     env: &["D2R_TRAY"],
     default: "true",
 };
-// `SERVER_*`: the relaxed binding of Spring, which wins over `application.properties`
+// `SERVER_PORT` wins over `PORT`
 const PORT: Property = Property {
     name: "server.port",
     env: &["SERVER_PORT", "PORT"],
@@ -267,12 +268,12 @@ impl Source<'_> {
     }
 }
 
-/// An `int` converted like Spring: trimmed, decimal, optionally signed.
+/// An `i32`: trimmed, decimal, optionally signed.
 fn parse_int(value: &str) -> Option<i32> {
     value.trim().parse().ok()
 }
 
-/// A `boolean` converted like Spring's `StringToBooleanConverter`.
+/// A `boolean`: `true`, `on`, `yes`, `1` or `false`, `off`, `no`, `0`, trimmed, any case.
 fn parse_bool(value: &str) -> Option<bool> {
     match value.trim().to_lowercase().as_str() {
         "true" | "on" | "yes" | "1" => Some(true),
@@ -387,13 +388,13 @@ mod tests {
     }
 
     #[test]
-    fn server_port_wins_over_port_like_the_relaxed_binding_of_spring() {
+    fn server_port_wins_over_port() {
         let config = read(&[], &[("PORT", "1"), ("SERVER_PORT", "2")]).unwrap();
         assert_eq!(config.port, 2);
     }
 
     #[test]
-    fn a_file_location_of_spring_is_the_folder_after_its_prefix() {
+    fn a_file_static_location_is_the_folder_after_its_prefix() {
         let config = read(
             &[],
             &[("SPRING_WEB_RESOURCES_STATIC_LOCATIONS", "file:C:/app/web/")],
@@ -463,7 +464,7 @@ mod tests {
     }
 
     #[test]
-    fn booleans_are_read_like_spring() {
+    fn booleans_are_read_as_true_on_yes_one_or_false_off_no_zero() {
         for (text, expected) in [
             ("true", true),
             (" On ", true),
@@ -480,7 +481,7 @@ mod tests {
     }
 
     #[test]
-    fn an_invalid_value_refuses_to_start_like_spring() {
+    fn an_invalid_value_refuses_to_start() {
         for (name, property, value) in [
             ("D2R_SCAN_INTERVAL", "d2r.scan.interval-minutes", "ten"),
             ("D2R_LIVE_SCAN_SECONDS", "d2r.scan.live-seconds", ""),

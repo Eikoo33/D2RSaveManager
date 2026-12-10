@@ -1,4 +1,4 @@
-//! Whether Diablo II: Resurrected is running (port of the Java `GameProcess`): the archiving
+//! Whether Diablo II: Resurrected is running: the archiving
 //! refuses to move files the game could write, and the schedulers scan and copy the saves
 //! while it runs. The `GameProbe` port looks for the process; its adapter lives in
 //! `d2r-infra`.
@@ -48,7 +48,7 @@ impl<P: GameProbe, C: Clock> GameProbe for GameProcess<P, C> {
             return running;
         }
         let running = self.probe.is_running();
-        // like the Java, the answer is dated at the end of the probe
+        // the answer is dated at the end of the probe
         *checked = Some((self.clock.now(), running));
         running
     }

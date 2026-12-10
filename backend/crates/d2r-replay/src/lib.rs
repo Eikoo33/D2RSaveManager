@@ -1,6 +1,6 @@
 //! Test bench of the API golden files (`backend/testdata/golden/api/<language>/`): each exchange
-//! is replayed against an axum router, without network, in the order of the Java test
-//! `ApiGoldenFilesTest`, and its response compared with the file after the normalisations of
+//! is replayed against an axum router, without network, in the order they were recorded in,
+//! and its response compared with the file after the normalisations of
 //! [`normalise`]; it is also checked against the OpenAPI contract. In update mode
 //! ([`Replay::update`]), the file is rewritten with the exchange produced instead.
 //!
@@ -33,8 +33,7 @@ const JSON: &str = "application/json";
 /// Marker of the saves folder in the golden files.
 const SAVES_DIR: &str = "<SAVES_DIR>";
 
-/// Fields whose value depends on the time or the machine, and their marker in the golden files
-/// (`VOLATILE` of `ApiGoldenFilesTest`).
+/// Fields whose value depends on the time or the machine, and their marker in the golden files.
 const MARKERS: [(&str, &str); 6] = [
     ("scannedAt", "<TIMESTAMP>"),
     ("startedAt", "<TIMESTAMP>"),
@@ -62,7 +61,7 @@ fn is_api_date(text: &str) -> bool {
         })
 }
 
-/// `build` of the scans in the golden files: the Java server ran outside its jar.
+/// `build` of the scans in the golden files, as recorded by a development build.
 const RECORDED_BUILD: &str = "1-dev";
 
 /// What the replay needs besides the router.
@@ -294,7 +293,7 @@ fn envelope(request: &Value, served: &Served, body: Value) -> Value {
     })
 }
 
-/// `value` made independent of the time and the machine, like the Java test: the value of a
+/// `value` made independent of the time and the machine: the value of a
 /// field of [`MARKERS`] replaced by its marker (a date of [`DATES`] only in the format of the
 /// API, `2026-01-01T10:15:30.120Z`: another value is kept, so that it differs from the golden
 /// file), `saves_dir` by its marker in the strings and, if `build` is given, a `build` field
@@ -351,8 +350,8 @@ fn json_text(text: &str) -> String {
     quoted[1..quoted.len() - 1].to_owned()
 }
 
-/// Path and query string of `request`: its parameters encoded like the Java test, in UTF-8 with
-/// `URLEncoder` and a space as `%20`, in their order.
+/// Path and query string of `request`: its parameters percent-encoded in UTF-8, a space as
+/// `%20`, in their order.
 pub fn uri(request: &GoldenRequest) -> String {
     if request.params.is_empty() {
         return request.path.clone();
@@ -369,7 +368,7 @@ pub fn uri(request: &GoldenRequest) -> String {
     format!("{}?{}", request.path, query.join("&"))
 }
 
-/// `URLEncoder.encode(text, UTF_8)` with a space as `%20`.
+/// `text` percent-encoded in UTF-8 as a form value, a space as `%20`.
 fn encode(text: &str) -> String {
     form_urlencoded::byte_serialize(text.as_bytes())
         .collect::<String>()

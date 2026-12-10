@@ -1,4 +1,4 @@
-//! The HTTP server (port of the embedded Tomcat of Spring): the router of the API, run on the
+//! The HTTP server: the router of the API, run on the
 //! blocking threads, and the files of the compiled front end on the other paths.
 
 use std::convert::Infallible;

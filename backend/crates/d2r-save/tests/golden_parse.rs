@@ -1,6 +1,6 @@
 //! Reading of the reference saves compared with `backend/testdata/golden/parse/<name>.json`, to
-//! the character. The JSON keys are the names of the fields of the former Java backend
-//! (`ParsedCharacter`, `ParsedItem`, `D2iParser.StashTab`); the conversion lives here only,
+//! the character. The JSON keys are those of the golden files, in the format recorded by
+//! earlier versions (`ParsedCharacter`, `ParsedItem`, `StashTab`); the conversion lives here only,
 //! the model has no serialization.
 //!
 //! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the text produced instead of

@@ -83,7 +83,7 @@ pub struct ItemStat {
     pub value: i32,
 }
 
-/// Raw item, as decoded from a save (port of `ParsedItem`).
+/// Raw item, as decoded from a save.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
     /// Flags, without low quality nor 0x80000.

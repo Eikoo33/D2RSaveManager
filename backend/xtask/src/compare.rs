@@ -1196,7 +1196,7 @@ mod tests {
     }
 
     #[test]
-    fn the_command_no_longer_accepts_the_options_of_the_java_and_rust_servers() {
+    fn the_command_refuses_the_removed_server_options() {
         for (refused, args) in [
             (
                 "--java",
