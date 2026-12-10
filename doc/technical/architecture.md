@@ -133,7 +133,9 @@ backend/
 frontend/src/
   api.ts            TypeScript types of the DTOs + REST client
   store.ts          global state: status, revision, toasts, navigate/openOwner, muleRegex()/isMule()
-  i18n.ts           typed en/fr dictionaries, t(), formatNumber, formatDate
+  i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tItem(), formatNumber, formatDate…
+  locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
+                    examples, size units
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
                     jewels by image variant or by unique (assets/charms, assets/jewelry + index.json), own image
                     of uniques and set pieces (assets/uniques + index.json), base items (assets/bases + index.json)

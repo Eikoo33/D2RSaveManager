@@ -1,13 +1,13 @@
-import { t } from './i18n'
+import { t, type Lang } from './i18n'
 // Client de l'API du backend (relayée par Vite sur /api).
 
 export interface Status {
   savesDir: string
   savesDirExists: boolean
   /** langue de l'interface */
-  language: 'fr' | 'en'
+  language: Lang
   /** langue des objets (noms, propriétés…) */
-  itemLanguage: 'fr' | 'en'
+  itemLanguage: Lang
   gameRunning: boolean
   characterCount: number
   archivedCount: number
@@ -29,8 +29,8 @@ export interface Status {
 
 export interface Settings {
   savesDir: string
-  language: 'fr' | 'en'
-  itemLanguage: 'fr' | 'en'
+  language: Lang
+  itemLanguage: Lang
   scanIntervalMinutes: number
   muleRegex: string
   /** scan en continu pendant que le jeu tourne, en secondes, 0 = désactivé */

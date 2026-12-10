@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type Settings, type Status } from '../api'
+import { LANGUAGES } from '../i18n'
 import { store } from '../store'
 import SettingsDialog from './SettingsDialog.vue'
 
@@ -34,6 +35,24 @@ beforeEach(() => {
 })
 
 describe('réglages', () => {
+  it('propose dans les deux listes une option par langue de la liste, avec son nom dans sa langue', async () => {
+    // une langue de plus dans la liste suffit à la proposer
+    const langues = LANGUAGES as Record<string, (typeof LANGUAGES)['en']>
+    langues.xx = { ...LANGUAGES.en, name: 'Xxlingua' }
+    try {
+      const w = await open()
+      const options = w.findAll('select').map((s) => s.findAll('option').map((o) => [o.attributes('value'), o.text()]))
+      const attendu = [
+        ['en', 'English'],
+        ['fr', 'Français'],
+        ['xx', 'Xxlingua'],
+      ]
+      expect(options).toEqual([attendu, attendu])
+    } finally {
+      delete langues.xx
+    }
+  })
+
   it("affiche les libellés et l'aide dans la langue de l'interface", async () => {
     const w = await open()
     expect(w.get('h3').text()).toBe('Settings')

@@ -98,12 +98,12 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - `frontend/src/`:
   - `api.ts`: types and REST client;
   - `store.ts`: status, revision, `openOwner` navigation, `isMule`;
-  - `i18n.ts`: `t()` and the typed en / fr dictionaries;
+  - `i18n.ts`: `LANGUAGES` (single list of the languages, `Lang` type), `t()` / `tItem()`, formats; `locales/<code>.ts`: one file per language (name, locale, dictionary, search examples, size units), `en.ts` defines the keys;
   - `components/`: the views.
 
 ## Conventions and pitfalls
 
-- **i18n**: every key must exist in `en` **and** in `fr` (typed dictionaries, otherwise vue-tsc fails). Use `t('key', { param })`.
+- **i18n**: every key must exist in every language: `locales/en.ts` defines the keys, the other `locales/<code>.ts` type their dictionary `Record<Key, string>` (otherwise vue-tsc fails), checked again by the parity test of `i18n.test.ts`. Use `t('key', { param })`. The languages are listed only in `LANGUAGES` (`i18n.ts`): never write `'fr' | 'en'`, use `Lang`. Adding a language: a `locales/<code>.ts` file and one entry in `LANGUAGES` (see `doc/technical/frontend.md`); the backend also needs its `translations/<code>.json` and the game tables only hold `enUS` / `frFR`.
 - **Backend texts**: every text the backend writes for the user goes into `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (same keys, same `{parameters}`, keys sorted, each key used as a literal in `crates/*/src`: tests of `d2r_core::translations` check all four), looked up with `translations::text` / `text_with`; never a French / English pair in the code. Logs and game texts excepted.
 - **Two languages**:
   - `language` (interface): site texts (`t()`, `lang`), locations, tabs, classes, errors;

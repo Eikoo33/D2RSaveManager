@@ -1,7 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
 import { api, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
-import { SEARCH_EXAMPLES } from '../i18n'
+import { LANGUAGES } from '../i18n'
 import { store } from '../store'
 import ItemsView from './ItemsView.vue'
 
@@ -26,7 +26,7 @@ describe('boutons à texte des filtres', () => {
     const w = mount(ItemsView)
     await flushPromises()
     const examples = w.findAll('.examples button')
-    expect(examples.map((b) => b.text())).toEqual(SEARCH_EXAMPLES.en)
+    expect(examples.map((b) => b.text())).toEqual(LANGUAGES.en.searchExamples)
     for (const b of examples) expect(b.classes()).toEqual(['small'])
     const reset = w.findAll('.filters > button').at(-1)!
     expect(reset.text()).toBe('Reset filters')

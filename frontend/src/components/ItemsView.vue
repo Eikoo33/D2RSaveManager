@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
-import { itemLang, SEARCH_EXAMPLES, t } from '../i18n'
+import { itemLang, LANGUAGES, t } from '../i18n'
 import ItemTooltip from './ItemTooltip.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
@@ -146,7 +146,7 @@ function onKey(e: KeyboardEvent) {
   else if (e.key === 'ArrowUp') selectByKey(list[Math.max(0, i - 1)], e)
 }
 
-const EXAMPLES = computed(() => SEARCH_EXAMPLES[itemLang.value])
+const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
 
 <template>

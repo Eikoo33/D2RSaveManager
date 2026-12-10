@@ -7,8 +7,8 @@ import {
   formatNumber,
   itemLang,
   lang,
+  LANGUAGES,
   locale,
-  SEARCH_EXAMPLES,
   t,
   tItem,
   type Key,
@@ -87,13 +87,43 @@ describe('traductions', () => {
   })
 
   it('propose des exemples de recherche dans chaque langue des objets', () => {
-    expect(SEARCH_EXAMPLES.en).toContain('"all resistances"')
-    expect(SEARCH_EXAMPLES.fr).toContain('"toutes les résistances"')
+    expect(LANGUAGES.en.searchExamples).toContain('"all resistances"')
+    expect(LANGUAGES.fr.searchExamples).toContain('"toutes les résistances"')
   })
 
   it("le premier exemple cherche l'unique Harlequin Crest, « Cimier arlequin » en français", () => {
-    expect(SEARCH_EXAMPLES.en[0]).toBe('harlequin')
-    expect(SEARCH_EXAMPLES.fr[0]).toBe('arlequin')
+    expect(LANGUAGES.en.searchExamples[0]).toBe('harlequin')
+    expect(LANGUAGES.fr.searchExamples[0]).toBe('arlequin')
+  })
+})
+
+/** paramètres `{nom}` d'un texte, triés */
+const params = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+
+describe('liste des langues', () => {
+  it('donne pour chaque langue son nom dans sa propre langue et sa locale', () => {
+    expect(Object.entries(LANGUAGES).map(([code, l]) => [code, l.name, l.locale])).toEqual([
+      ['en', 'English', 'en-US'],
+      ['fr', 'Français', 'fr-FR'],
+    ])
+  })
+
+  it("traduit dans chaque langue toutes les clés de l'anglais, sans texte vide et avec les mêmes paramètres", () => {
+    const reference = LANGUAGES.en.messages
+    for (const [code, l] of Object.entries(LANGUAGES)) {
+      expect(Object.keys(l.messages).sort(), code).toEqual(Object.keys(reference).sort())
+      for (const [key, text] of Object.entries(l.messages)) {
+        expect(text, `${code} ${key}`).not.toBe('')
+        expect(params(text), `${code} ${key}`).toEqual(params(reference[key as Key]))
+      }
+    }
+  })
+
+  it('donne à chaque langue des exemples de recherche et quatre unités de taille', () => {
+    for (const l of Object.values(LANGUAGES)) {
+      expect(l.searchExamples.length).toBeGreaterThan(0)
+      expect(l.byteUnits).toHaveLength(4)
+    }
   })
 })
 

@@ -2,12 +2,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
 import { changed, refreshStatus, toast, toastError } from '../store'
-import { itemLang, lang, t } from '../i18n'
+import { itemLang, LANGUAGES, lang, t, type Lang } from '../i18n'
 
 const emit = defineEmits<{ close: [] }>()
 const savesDir = ref('')
-const language = ref<'fr' | 'en'>(lang.value)
-const itemLanguage = ref<'fr' | 'en'>(itemLang.value)
+const language = ref<Lang>(lang.value)
+const itemLanguage = ref<Lang>(itemLang.value)
 const muleRegex = ref('^(Mule|Toto)')
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
 const muleError = computed(() => {
@@ -73,15 +73,13 @@ async function save() {
       <label>
         <span>{{ t('settings.language') }}</span>
         <select v-model="language">
-          <option value="en">English</option>
-          <option value="fr">Français</option>
+          <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
         </select>
       </label>
       <label>
         <span>{{ t('settings.itemLanguage') }}</span>
         <select v-model="itemLanguage">
-          <option value="en">English</option>
-          <option value="fr">Français</option>
+          <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
         </select>
         <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
       </label>
