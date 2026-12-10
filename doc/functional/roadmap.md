@@ -74,8 +74,8 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - [x] step 5: writes and system;
   - [x] step 6: HTTP API;
   - [x] step 7: running in parallel;
-  - [ ] step 8: switch-over and Windows delivery (single instance, clean stop, notification-area icon and two executables delivered; installer of the Rust binary in progress).
-  - [ ] step 9: Rust refactoring (phase A without visible change, phase B once the Java is removed, which the user decides).
+  - [ ] step 8: switch-over and Windows delivery (single instance, clean stop, notification-area icon and two executables and installer of the Rust binary delivered; first release after the merge into `main`).
+  - [ ] step 9: Rust refactoring, in progress since 2026-12-10 (the Java was removed the same day).
   - **Chosen language**: **Rust** (a single lightweight executable, without a runtime). C# / .NET was ruled out (Vue interface to redo or kept in a WebView2). A Tauri desktop client is a [long-term idea](#long-term-not-decided), not a commitment.
   - **Points evaluated before the decision**, all settled in the plan (§ 6 and § 7):
     - functional coverage: the [functional specification](functional-specification.md) serves as a checklist, each `EF-` / `RG-` / `ENF-` requirement having to be carried over or explicitly dropped;
