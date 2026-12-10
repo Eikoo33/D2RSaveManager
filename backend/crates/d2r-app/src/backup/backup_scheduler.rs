@@ -10,6 +10,7 @@
 //! executable.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use crate::backup::game_process::GameProbe;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
@@ -17,9 +18,10 @@ use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, TimeOfDay};
 use crate::time::clock::Clock;
 use crate::time::local_time::DAY_MILLIS;
+use crate::time::timestamp::Timestamp;
 
-/// Delay between two checks of the game, in milliseconds.
-const GAME_CHECK_MILLIS: i64 = 15_000;
+/// Delay between two checks of the game.
+const GAME_CHECK: Duration = Duration::from_secs(15);
 
 /// The copies the scheduler starts.
 pub trait Backups {
@@ -31,12 +33,12 @@ pub trait Backups {
 #[derive(Default)]
 struct State {
     /// Time of the next daily copy, none if there is none.
-    next_daily_at: Option<i64>,
+    next_daily_at: Option<Timestamp>,
     /// Time of the next check of the game, none before the start.
-    next_game_check: Option<i64>,
+    next_game_check: Option<Timestamp>,
     /// Time of the last copy started by the game (launch or interval), none if the game did
     /// not run at the last check.
-    last_game_backup: Option<i64>,
+    last_game_backup: Option<Timestamp>,
 }
 
 /// Schedule of the copies of `backups`, following `settings`, while the game seen by `game`
@@ -65,7 +67,7 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
     /// then copies at once (`Startup`) if the copy is active and asked at startup.
     pub fn start(&self) {
         self.reschedule_daily();
-        self.state().next_game_check = Some(self.clock.now_millis() + GAME_CHECK_MILLIS);
+        self.state().next_game_check = Some(self.clock.now() + GAME_CHECK);
         let backup = self.settings.current().backup;
         if backup.active() && backup.on_startup {
             self.run(BackupTrigger::Startup);
@@ -84,15 +86,15 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
         }
     }
 
-    /// Time of the next daily copy, in milliseconds since 1970; none if there is none.
-    pub fn next_daily_at(&self) -> Option<i64> {
+    /// Time of the next daily copy; none if there is none.
+    pub fn next_daily_at(&self) -> Option<Timestamp> {
         self.state().next_daily_at
     }
 
     /// Copies (`Daily`) if the time of the daily copy has come, then schedules the next one
     /// from the end of this one.
     pub fn daily_if_due(&self) {
-        let now = self.clock.now_millis();
+        let now = self.clock.now();
         if !self.state().next_daily_at.is_some_and(|at| now >= at) {
             return;
         }
@@ -101,21 +103,20 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
         self.schedule_daily();
     }
 
-    /// Time of the next check of the game, in milliseconds since 1970; none before the
-    /// start.
-    pub fn next_game_check(&self) -> Option<i64> {
+    /// Time of the next check of the game; none before the start.
+    pub fn next_game_check(&self) -> Option<Timestamp> {
         self.state().next_game_check
     }
 
     /// Checks the game ([`BackupScheduler::game_check`]) if its time has come, then schedules
     /// the next check 15 seconds after the end of this one.
     pub fn game_check_if_due(&self) {
-        let now = self.clock.now_millis();
+        let now = self.clock.now();
         if !self.state().next_game_check.is_some_and(|at| now >= at) {
             return;
         }
         self.game_check();
-        self.state().next_game_check = Some(self.clock.now_millis() + GAME_CHECK_MILLIS);
+        self.state().next_game_check = Some(self.clock.now() + GAME_CHECK);
     }
 
     /// Copies linked to the game: at its launch (`GameStart`), every N minutes (`Game`), at
@@ -128,8 +129,8 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
             return;
         }
         let running = self.game.is_running();
-        let now = self.clock.now_millis();
-        let interval = i64::from(backup.game_interval_minutes) * 60_000;
+        let now = self.clock.now();
+        let interval = game_interval(backup.game_interval_minutes);
         let trigger = {
             let mut state = self.state();
             match (running, state.last_game_backup) {
@@ -153,11 +154,11 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
 
     /// Time of the next copy while the game runs, none if it does not run or if there is no
     /// such copy.
-    pub fn next_game_at(&self) -> Option<i64> {
+    pub fn next_game_at(&self) -> Option<Timestamp> {
         let backup = self.settings.current().backup;
         let last = self.state().last_game_backup?;
         (backup.active() && backup.game_interval_minutes > 0)
-            .then(|| last + i64::from(backup.game_interval_minutes) * 60_000)
+            .then(|| last + game_interval(backup.game_interval_minutes))
     }
 
     /// Computes the time of the next daily copy following the current settings; its time of
@@ -170,9 +171,14 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
     }
 
     /// The first instant strictly after now at the local time `time`.
-    fn next_local(&self, time: TimeOfDay) -> i64 {
-        let now = self.clock.now_millis();
-        let offset = |millis: i64| i64::from(self.clock.utc_offset_seconds(millis)) * 1000;
+    fn next_local(&self, time: TimeOfDay) -> Timestamp {
+        let now = self.clock.now().as_millis();
+        let offset = |millis: i64| {
+            i64::from(
+                self.clock
+                    .utc_offset_seconds(Timestamp::from_millis(millis)),
+            ) * 1000
+        };
         let local_now = now + offset(now);
         let mut local = local_now - local_now.rem_euclid(DAY_MILLIS)
             + (i64::from(time.hour) * 60 + i64::from(time.minute)) * 60_000;
@@ -180,7 +186,7 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
             local += DAY_MILLIS;
         }
         // the offset of that day, which may differ from today's (summer time)
-        local - offset(local - offset(now))
+        Timestamp::from_millis(local - offset(local - offset(now)))
     }
 
     /// Copies with the trigger `trigger` if the copy is still active; a refusal is logged.
@@ -198,10 +204,16 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
     }
 }
 
+/// The interval of the copies while the game runs, of `minutes` (more than 0).
+fn game_interval(minutes: i32) -> Duration {
+    Duration::from_mins(u64::from(minutes.unsigned_abs()))
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
+    use std::time::Duration;
 
     use tracing::Level;
 
@@ -212,6 +224,7 @@ mod tests {
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
     use crate::testing::settings_store::FakeSettingsStore;
+    use crate::time::timestamp::Timestamp;
 
     use BackupTrigger::{Daily, Game, GameStart, GameStop, Startup};
 
@@ -263,8 +276,8 @@ mod tests {
                 return Err(BackupError::NoBackupFolder);
             }
             Ok(BackupRun {
-                started_at: 0,
-                duration_millis: 0,
+                started_at: Timestamp::from_millis(0),
+                duration: Duration::ZERO,
                 trigger,
                 source_dir: String::new(),
                 target_dir: String::new(),
@@ -368,8 +381,14 @@ mod tests {
         let f = fixture(true, true, 30, "22:00");
         let ((), logs) = captured(|| f.scheduler.start());
         assert_eq!(f.backups.triggers(), [Startup]);
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 12 * HOUR));
-        assert_eq!(f.scheduler.next_game_check(), Some(T0 + 15_000));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 12 * HOUR)
+        );
+        assert_eq!(
+            f.scheduler.next_game_check().map(Timestamp::as_millis),
+            Some(T0 + 15_000)
+        );
         assert_eq!(
             logs,
             [(Level::INFO, "Daily backup of the saves at 22:00".to_owned())]
@@ -381,7 +400,10 @@ mod tests {
         let f = fixture(true, false, 30, "22:00");
         f.scheduler.start();
         assert_eq!(f.backups.triggers(), []);
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 12 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 12 * HOUR)
+        );
     }
 
     #[test]
@@ -389,22 +411,34 @@ mod tests {
         let f = fixture(false, true, 30, "22:00");
         f.scheduler.start();
         assert_eq!(f.backups.triggers(), []);
-        assert_eq!(f.scheduler.next_daily_at(), None);
-        assert_eq!(f.scheduler.next_game_check(), Some(T0 + 15_000));
+        assert_eq!(f.scheduler.next_daily_at().map(Timestamp::as_millis), None);
+        assert_eq!(
+            f.scheduler.next_game_check().map(Timestamp::as_millis),
+            Some(T0 + 15_000)
+        );
     }
 
     #[test]
     fn the_next_daily_copy_is_today_or_tomorrow() {
         let f = fixture(true, false, 30, "22:00");
         f.scheduler.reschedule_daily();
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 12 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 12 * HOUR)
+        );
         // at 22:00 exactly, the next one is tomorrow
         f.clock.set(T0 + 12 * HOUR);
         f.scheduler.reschedule_daily();
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 36 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 36 * HOUR)
+        );
         f.clock.set(T0 + 13 * HOUR);
         f.scheduler.reschedule_daily();
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 36 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 36 * HOUR)
+        );
         // just before midnight, local time
         f.clock.set(T0 + 13 * HOUR + 59 * MINUTE + 59_900);
         f.update(BackupUpdate {
@@ -412,27 +446,33 @@ mod tests {
             ..BackupUpdate::default()
         });
         f.scheduler.reschedule_daily();
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 14 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 14 * HOUR)
+        );
     }
 
     #[test]
     fn there_is_no_daily_copy_without_time_or_when_the_copy_is_disabled() {
         let f = fixture(true, false, 30, "");
         let ((), logs) = captured(|| f.scheduler.reschedule_daily());
-        assert_eq!(f.scheduler.next_daily_at(), None);
+        assert_eq!(f.scheduler.next_daily_at().map(Timestamp::as_millis), None);
         assert_eq!(logs, []);
         f.update(BackupUpdate {
             daily_time: Some("22:00".to_owned()),
             ..BackupUpdate::default()
         });
         f.scheduler.reschedule_daily();
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 12 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 12 * HOUR)
+        );
         f.update(BackupUpdate {
             enabled: Some(false),
             ..BackupUpdate::default()
         });
         f.scheduler.reschedule_daily();
-        assert_eq!(f.scheduler.next_daily_at(), None);
+        assert_eq!(f.scheduler.next_daily_at().map(Timestamp::as_millis), None);
     }
 
     #[test]
@@ -441,7 +481,10 @@ mod tests {
         f.clock.set(T0 + 13 * HOUR + 59 * MINUTE + 59_900);
         f.scheduler.reschedule_daily();
         let midnight = T0 + 14 * HOUR;
-        assert_eq!(f.scheduler.next_daily_at(), Some(midnight));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(midnight)
+        );
         f.scheduler.daily_if_due();
         assert_eq!(f.backups.triggers(), []);
         f.clock.set(midnight);
@@ -451,7 +494,10 @@ mod tests {
             .during_next_run(move || clock.set(midnight + 1000));
         let ((), logs) = captured(|| f.scheduler.daily_if_due());
         assert_eq!(f.backups.triggers(), [Daily]);
-        assert_eq!(f.scheduler.next_daily_at(), Some(midnight + 24 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(midnight + 24 * HOUR)
+        );
         assert_eq!(logs, []);
     }
 
@@ -470,7 +516,7 @@ mod tests {
                 .expect("valid");
         });
         f.scheduler.daily_if_due();
-        assert_eq!(f.scheduler.next_daily_at(), None);
+        assert_eq!(f.scheduler.next_daily_at().map(Timestamp::as_millis), None);
         // nothing scheduled: nothing due
         f.clock.set(T0 + 48 * HOUR);
         f.scheduler.daily_if_due();
@@ -487,7 +533,10 @@ mod tests {
             ..BackupUpdate::default()
         });
         f.scheduler.reschedule_daily();
-        assert_eq!(f.scheduler.next_daily_at(), Some(T0 + 26 * HOUR));
+        assert_eq!(
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(T0 + 26 * HOUR)
+        );
         f.clock.set(T0 + 14 * HOUR);
         f.scheduler.daily_if_due();
         assert_eq!(f.backups.triggers(), []);
@@ -514,7 +563,7 @@ mod tests {
         scheduler.reschedule_daily();
         // 2026-03-28 14:00 local (UTC+1): 22:00 local is 21:00 UTC, the same day
         assert_eq!(
-            scheduler.next_daily_at(),
+            scheduler.next_daily_at().map(Timestamp::as_millis),
             Some(1_774_746_000_000 - 4 * HOUR)
         );
         let after = FakeClock::new(1_774_746_000_000 - 2 * HOUR, 0).in_zone(paris);
@@ -527,7 +576,7 @@ mod tests {
         scheduler.reschedule_daily();
         // 2026-03-29 22:00 local is at UTC+2: 20:00 UTC
         assert_eq!(
-            scheduler.next_daily_at(),
+            scheduler.next_daily_at().map(Timestamp::as_millis),
             Some(1_774_746_000_000 + 19 * HOUR)
         );
     }
@@ -538,7 +587,7 @@ mod tests {
         f.scheduler.reschedule_daily();
         // tomorrow 07:05 local, 21 h 05 after 10:00
         assert_eq!(
-            f.scheduler.next_daily_at(),
+            f.scheduler.next_daily_at().map(Timestamp::as_millis),
             Some(T0 + 21 * HOUR + 5 * MINUTE)
         );
     }
@@ -561,28 +610,37 @@ mod tests {
         );
         scheduler.reschedule_daily();
         // 01:30 local is still at UTC+1: 00:30 UTC
-        assert_eq!(scheduler.next_daily_at(), Some(SWITCH - 30 * MINUTE));
+        assert_eq!(
+            scheduler.next_daily_at().map(Timestamp::as_millis),
+            Some(SWITCH - 30 * MINUTE)
+        );
     }
 
     #[test]
     fn the_game_is_copied_at_its_launch_every_interval_and_at_its_closing() {
         let f = fixture(true, false, 30, "22:00");
-        assert_eq!(f.scheduler.next_game_at(), None);
+        assert_eq!(f.scheduler.next_game_at().map(Timestamp::as_millis), None);
         f.game.set_running(true);
         f.scheduler.game_check();
         assert_eq!(f.backups.triggers(), [GameStart]);
-        assert_eq!(f.scheduler.next_game_at(), Some(T0 + 30 * MINUTE));
+        assert_eq!(
+            f.scheduler.next_game_at().map(Timestamp::as_millis),
+            Some(T0 + 30 * MINUTE)
+        );
         f.clock.set(T0 + 30 * MINUTE - 1);
         f.scheduler.game_check();
         assert_eq!(f.backups.triggers(), [GameStart]);
         f.clock.set(T0 + 30 * MINUTE);
         f.scheduler.game_check();
         assert_eq!(f.backups.triggers(), [GameStart, Game]);
-        assert_eq!(f.scheduler.next_game_at(), Some(T0 + 60 * MINUTE));
+        assert_eq!(
+            f.scheduler.next_game_at().map(Timestamp::as_millis),
+            Some(T0 + 60 * MINUTE)
+        );
         f.game.set_running(false);
         f.scheduler.game_check();
         assert_eq!(f.backups.triggers(), [GameStart, Game, GameStop]);
-        assert_eq!(f.scheduler.next_game_at(), None);
+        assert_eq!(f.scheduler.next_game_at().map(Timestamp::as_millis), None);
         f.scheduler.game_check();
         assert_eq!(f.backups.triggers().len(), 3);
     }
@@ -598,7 +656,7 @@ mod tests {
             game_interval_minutes: Some(0),
             ..BackupUpdate::default()
         });
-        assert_eq!(f.scheduler.next_game_at(), None);
+        assert_eq!(f.scheduler.next_game_at().map(Timestamp::as_millis), None);
         let probes = f.game.probes();
         f.scheduler.game_check();
         assert_eq!(f.game.probes(), probes);
@@ -608,14 +666,14 @@ mod tests {
             game_interval_minutes: Some(30),
             ..BackupUpdate::default()
         });
-        assert_eq!(f.scheduler.next_game_at(), None);
+        assert_eq!(f.scheduler.next_game_at().map(Timestamp::as_millis), None);
         f.scheduler.game_check();
         assert_eq!(f.backups.triggers(), [GameStart, GameStart]);
         f.update(BackupUpdate {
             enabled: Some(false),
             ..BackupUpdate::default()
         });
-        assert_eq!(f.scheduler.next_game_at(), None);
+        assert_eq!(f.scheduler.next_game_at().map(Timestamp::as_millis), None);
         f.scheduler.game_check();
         assert_eq!(f.backups.triggers().len(), 2);
         f.update(BackupUpdate {
@@ -656,14 +714,20 @@ mod tests {
                 "Backup of the saves failed (GAME_START): NoBackupFolder".to_owned()
             )]
         );
-        assert_eq!(f.scheduler.next_game_at(), Some(T0 + 30 * MINUTE));
+        assert_eq!(
+            f.scheduler.next_game_at().map(Timestamp::as_millis),
+            Some(T0 + 30 * MINUTE)
+        );
     }
 
     #[test]
     fn the_game_is_checked_every_15_seconds_after_the_end_of_the_previous_check() {
         let f = fixture(true, false, 30, "22:00");
         f.game.set_running(true);
-        assert_eq!(f.scheduler.next_game_check(), None);
+        assert_eq!(
+            f.scheduler.next_game_check().map(Timestamp::as_millis),
+            None
+        );
         f.scheduler.game_check_if_due();
         assert_eq!(f.game.probes(), 0);
         f.scheduler.start();
@@ -675,6 +739,9 @@ mod tests {
         f.backups.during_next_run(move || clock.set(T0 + 20_000));
         f.scheduler.game_check_if_due();
         assert_eq!(f.backups.triggers(), [GameStart]);
-        assert_eq!(f.scheduler.next_game_check(), Some(T0 + 35_000));
+        assert_eq!(
+            f.scheduler.next_game_check().map(Timestamp::as_millis),
+            Some(T0 + 35_000)
+        );
     }
 }

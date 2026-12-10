@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::time::timestamp::Timestamp;
+
 /// Error of the save files port.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SaveStoreError {
@@ -47,8 +49,8 @@ impl SaveStoreError {
 /// Date and size of a file.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FileMetadata {
-    /// Date of the last modification, in milliseconds since 1970.
-    pub modified: i64,
+    /// Date of the last modification.
+    pub modified: Timestamp,
     /// Size, in bytes.
     pub size: u64,
 }

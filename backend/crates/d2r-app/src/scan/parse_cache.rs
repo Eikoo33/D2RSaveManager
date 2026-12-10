@@ -165,9 +165,10 @@ mod tests {
 
     use super::{CacheStats, ParseCache, SaveCache};
     use crate::save_store::FileMetadata;
+    use crate::time::timestamp::Timestamp;
 
     const SAVED: FileMetadata = FileMetadata {
-        modified: 1_767_225_600_000,
+        modified: Timestamp::from_millis(1_767_225_600_000),
         size: 8,
     };
 
@@ -189,7 +190,7 @@ mod tests {
         let path = Path::new("saves/Azula.d2s");
         cache.put(path, SAVED, "Azula");
         let later = FileMetadata {
-            modified: SAVED.modified + 1,
+            modified: Timestamp::from_millis(SAVED.modified.as_millis() + 1),
             ..SAVED
         };
         let bigger = FileMetadata {
@@ -218,7 +219,7 @@ mod tests {
         let mut cache = ParseCache::default();
         cache.put(Path::new("saves/Azula.d2s"), SAVED, "Azula");
         let later = FileMetadata {
-            modified: SAVED.modified + 1,
+            modified: Timestamp::from_millis(SAVED.modified.as_millis() + 1),
             ..SAVED
         };
         let bigger = FileMetadata {
@@ -266,7 +267,7 @@ mod tests {
         cache.put(lea, SAVED, "Lea");
         cache.begin_scan();
         let later = FileMetadata {
-            modified: SAVED.modified + 1,
+            modified: Timestamp::from_millis(SAVED.modified.as_millis() + 1),
             ..SAVED
         };
         // seen whether reused or not

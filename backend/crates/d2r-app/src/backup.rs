@@ -13,6 +13,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use d2r_core::language::Language;
 use serde::{Deserialize, Serialize};
@@ -24,13 +25,13 @@ use crate::save_store::FileMetadata;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, absolute, is_inside, local_path};
 use crate::time::clock::Clock;
-use crate::time::local_time::DateTime;
+use crate::time::timestamp::Timestamp;
 
 /// Longest list of the names of the copied files, in UTF-16 units, before it is cut.
 const NAMES_MAX: usize = 3900;
-/// Difference of modification dates still seen as the same date, in milliseconds: some file
-/// systems round the dates to the second.
-const MTIME_TOLERANCE_MILLIS: i64 = 1000;
+/// Difference of modification dates still seen as the same date: some file systems round the
+/// dates to the second.
+const MTIME_TOLERANCE: Duration = Duration::from_secs(1);
 
 /// Suffix of the temporary file a file is copied to before it replaces its copy.
 pub const TEMPORARY_SUFFIX: &str = ".d2rtmp";
@@ -107,10 +108,11 @@ pub enum BackupError {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupRun {
-    /// Start, in milliseconds since 1970.
-    pub started_at: i64,
-    /// Duration, in milliseconds.
-    pub duration_millis: i64,
+    /// Start.
+    pub started_at: Timestamp,
+    /// Duration, written in milliseconds.
+    #[serde(rename = "durationMillis", with = "crate::time::millis")]
+    pub duration: Duration,
     /// What started it.
     pub trigger: BackupTrigger,
     /// Folder of the saves copied.
@@ -188,7 +190,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
         if is_blank(&backup.dir) {
             return Err(BackupError::NoBackupFolder);
         }
-        let started_at = self.clock.now_millis();
+        let started_at = self.clock.now();
         let source = absolute(&settings.saves_dir);
         let target = absolute(&local_path(&backup.dir)).join(self.local_day(started_at));
         let language = settings.language;
@@ -257,7 +259,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
         }
         let run = BackupRun {
             started_at,
-            duration_millis: self.clock.now_millis() - started_at,
+            duration: self.clock.now().saturating_duration_since(started_at),
             trigger,
             source_dir: source.display().to_string(),
             target_dir,
@@ -278,10 +280,9 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
         Ok(run)
     }
 
-    /// Local date of `millis` as `YYYYMMDD`.
-    fn local_day(&self, millis: i64) -> String {
-        let offset = i64::from(self.clock.utc_offset_seconds(millis)) * 1000;
-        let date = DateTime::of(millis + offset);
+    /// Local date of `at` as `YYYYMMDD`.
+    fn local_day(&self, at: Timestamp) -> String {
+        let date = self.clock.local_date_time(at);
         format!("{:04}{:02}{:02}", date.year, date.month, date.day)
     }
 }
@@ -390,7 +391,11 @@ impl CopyReport {
 /// Whether the copy of a file, of date and size `copy`, is up to date with the file of the
 /// saves, of date and size `saved` (`RG-COP-01`): same size, dates less than a second apart.
 pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
-    saved.size == copy.size && (saved.modified - copy.modified).abs() < MTIME_TOLERANCE_MILLIS
+    // one of the two is zero: the later date minus the earlier one
+    let apart = |a: Timestamp, b: Timestamp| a.saturating_duration_since(b) < MTIME_TOLERANCE;
+    saved.size == copy.size
+        && apart(saved.modified, copy.modified)
+        && apart(copy.modified, saved.modified)
 }
 
 #[cfg(test)]
@@ -415,6 +420,7 @@ mod tests {
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
     use crate::testing::settings_store::FakeSettingsStore;
+    use crate::time::timestamp::Timestamp;
 
     /// 2026-12-09 23:30 UTC: 2026-12-10 00:30 at UTC+1.
     const T0: i64 = 1_796_859_000_000;
@@ -553,8 +559,8 @@ mod tests {
     /// A run of the copy into [`DAY`] that did nothing.
     fn empty_run(trigger: BackupTrigger) -> BackupRun {
         BackupRun {
-            started_at: T0,
-            duration_millis: 250,
+            started_at: Timestamp::from_millis(T0),
+            duration: Duration::from_millis(250),
             trigger,
             source_dir: SAVES.to_owned(),
             target_dir: DAY.to_owned(),
@@ -959,6 +965,22 @@ mod tests {
     }
 
     #[test]
+    fn a_copy_that_ends_before_its_start_lasted_no_time() {
+        // the clock went back during the copy
+        let configured = configured("C:\\copies", false);
+        let settings = AppSettings::new(&configured, FakeSettingsStore::empty(), PathBuf::new);
+        let service = BackupService::new(
+            Arc::new(settings),
+            FakeTarget::default().with_folder(SAVES),
+            no_git(),
+            FakeClock::new(T0, -250),
+            mpsc::channel().0,
+        );
+        let run = service.run(BackupTrigger::Manual).expect("copied");
+        assert_eq!(run.duration, Duration::ZERO);
+    }
+
+    #[test]
     fn a_run_is_written_in_json_with_camel_case_keys_and_read_back() {
         let run = BackupRun {
             copied_names: Some("Azula.d2s".to_owned()),
@@ -1045,7 +1067,10 @@ mod tests {
 
     #[test]
     fn a_copy_is_up_to_date_with_the_same_size_and_a_date_less_than_a_second_apart() {
-        let file = |modified, size| FileMetadata { modified, size };
+        let file = |modified, size| FileMetadata {
+            modified: Timestamp::from_millis(modified),
+            size,
+        };
         let saved = file(10_000, 6);
         assert!(is_unchanged(saved, file(10_999, 6)));
         assert!(is_unchanged(saved, file(9_001, 6)));

@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use d2r_app::backup::BackupTrigger;
 use d2r_app::scan::library::ScanTrigger;
+use d2r_app::time::timestamp::Timestamp;
 
 /// A job the schedulers run on their own time.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -29,11 +30,11 @@ impl Job {
 
 /// The jobs, as the timer runs them.
 pub trait Jobs: Send + Sync + 'static {
-    /// Now, in milliseconds since 1970.
-    fn now(&self) -> i64;
+    /// Now.
+    fn now(&self) -> Timestamp;
 
-    /// When `job` is due next, in milliseconds since 1970; none if it is not scheduled.
-    fn next_at(&self, job: Job) -> Option<i64>;
+    /// When `job` is due next; none if it is not scheduled.
+    fn next_at(&self, job: Job) -> Option<Timestamp>;
 
     /// Runs `job` if it is due, and schedules its next run.
     fn run_if_due(&self, job: Job);
@@ -44,12 +45,11 @@ pub trait Jobs: Send + Sync + 'static {
 /// settings) or a change of the clock is seen at most that late. A job that panics is
 /// logged, and the timer goes on.
 pub async fn repeat<J: Jobs>(jobs: Arc<J>, job: Job, longest_sleep: Duration) {
-    let longest = i64::try_from(longest_sleep.as_millis()).unwrap_or(i64::MAX);
     loop {
-        let wait = jobs
-            .next_at(job)
-            .map_or(longest, |at| (at - jobs.now()).clamp(0, longest));
-        tokio::time::sleep(Duration::from_millis(wait as u64)).await;
+        let wait = jobs.next_at(job).map_or(longest_sleep, |at| {
+            at.saturating_duration_since(jobs.now()).min(longest_sleep)
+        });
+        tokio::time::sleep(wait).await;
         let runner = Arc::clone(&jobs);
         if let Err(error) = tokio::task::spawn_blocking(move || runner.run_if_due(job)).await {
             log_failure(job, &error);
@@ -107,6 +107,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_app::testing::log_capture::captured;
+    use d2r_app::time::timestamp::Timestamp;
     use tracing::Level;
 
     use super::{
@@ -144,13 +145,13 @@ mod tests {
     }
 
     impl Jobs for FakeJobs {
-        fn now(&self) -> i64 {
-            self.now
+        fn now(&self) -> Timestamp {
+            Timestamp::from_millis(self.now)
         }
 
-        fn next_at(&self, job: Job) -> Option<i64> {
+        fn next_at(&self, job: Job) -> Option<Timestamp> {
             self.asked.lock().unwrap().push(job);
-            self.due
+            self.due.map(Timestamp::from_millis)
         }
 
         fn run_if_due(&self, job: Job) {

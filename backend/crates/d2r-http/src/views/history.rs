@@ -7,6 +7,7 @@ use d2r_app::error_messages::save_error_message;
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
 use d2r_app::scan::library::ScanTrigger;
+use d2r_app::time::millis;
 use d2r_core::language::Language;
 use serde::Serialize;
 
@@ -104,7 +105,7 @@ impl ScanRun {
     pub fn of(record: &ScanRecord, language: Language) -> Self {
         ScanRun {
             started_at: iso_instant(record.started_at),
-            duration_ms: record.duration_millis,
+            duration_ms: millis::of(record.duration),
             trigger_type: record.trigger,
             saves_dir: record.saves_dir.clone(),
             language: record.language,
@@ -137,7 +138,7 @@ impl BackupRunRow {
             copied_files: run.copied_files,
             copied_names: run.copied_names.clone(),
             created_folder: run.created_folder,
-            duration_ms: run.duration_millis,
+            duration_ms: millis::of(run.duration),
             error: run.error.clone(),
             failed_files: run.failed_files,
             git_commit: git.and_then(|git| git.commit.clone()),
@@ -197,6 +198,7 @@ fn change_name(change: &FileChange) -> &'static str {
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
+    use std::time::Duration;
 
     use d2r_app::backup::git_sync::{GitResult, GitStatus};
     use d2r_app::backup::{BackupRun, BackupTrigger};
@@ -205,6 +207,7 @@ mod tests {
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::scan::library::ScanTrigger;
+    use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
     use d2r_save::error::ReadError;
 
@@ -216,8 +219,8 @@ mod tests {
     fn scan(details: Vec<ScanDetail>) -> ScanRecord {
         ScanRecord {
             id: 3,
-            started_at: NEW_YEAR + 250,
-            duration_millis: 42,
+            started_at: Timestamp::from_millis(NEW_YEAR + 250),
+            duration: Duration::from_millis(42),
             trigger: ScanTrigger::Manual,
             saves_dir: "C:/saves".to_owned(),
             language: Language::En,
@@ -321,8 +324,8 @@ mod tests {
         BackupRecord {
             id: 4,
             run: BackupRun {
-                started_at: NEW_YEAR,
-                duration_millis: 12,
+                started_at: Timestamp::from_millis(NEW_YEAR),
+                duration: Duration::from_millis(12),
                 trigger: BackupTrigger::GameStop,
                 source_dir: "C:/saves".to_owned(),
                 target_dir: "D:/copies/20260101".to_owned(),

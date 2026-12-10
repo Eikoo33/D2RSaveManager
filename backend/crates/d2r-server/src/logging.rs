@@ -7,7 +7,6 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use d2r_app::time::clock::Clock;
-use d2r_app::time::local_time::DateTime;
 use d2r_infra::rolling_file::RollingFile;
 use tracing::Dispatch;
 use tracing_subscriber::filter::LevelFilter;
@@ -75,9 +74,9 @@ struct LocalTimer(LogClock);
 
 impl FormatTime for LocalTimer {
     fn format_time(&self, w: &mut Writer<'_>) -> fmt::Result {
-        let millis = self.0.now_millis();
-        let offset = self.0.utc_offset_seconds(millis);
-        let local = DateTime::of(millis + i64::from(offset) * 1000);
+        let now = self.0.now();
+        let offset = self.0.utc_offset_seconds(now);
+        let local = self.0.local_date_time(now);
         let sign = if offset < 0 { '-' } else { '+' };
         let offset_minutes = offset.unsigned_abs() / 60;
         write!(
@@ -89,7 +88,7 @@ impl FormatTime for LocalTimer {
             local.hour,
             local.minute,
             local.second,
-            millis.rem_euclid(1000),
+            now.as_millis().rem_euclid(1000),
             offset_minutes / 60,
             offset_minutes % 60
         )
@@ -109,6 +108,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use d2r_app::time::clock::Clock;
+    use d2r_app::time::timestamp::Timestamp;
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
     use super::{LogClock, LogFile, dispatch};
@@ -121,12 +121,12 @@ mod tests {
     }
 
     impl Clock for StoppedClock {
-        fn now_millis(&self) -> i64 {
-            self.millis
+        fn now(&self) -> Timestamp {
+            Timestamp::from_millis(self.millis)
         }
 
-        fn utc_offset_seconds(&self, millis: i64) -> i32 {
-            assert_eq!(millis, self.millis);
+        fn utc_offset_seconds(&self, at: Timestamp) -> i32 {
+            assert_eq!(at.as_millis(), self.millis);
             self.offset
         }
     }

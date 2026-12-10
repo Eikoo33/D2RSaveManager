@@ -101,7 +101,7 @@ backend/
                           port GameProbe);
                     history.rs + history/: history_store (port), scan_history, backup_history;
                     settings.rs + settings/: settings (AppSettings, detect_saves_dir), settings_store (port);
-                    time.rs + time/: clock (port), local_time
+                    time.rs + time/: clock (port `Clock`: `now`, `utc_offset_seconds`, `local_date_time`), timestamp (`Timestamp`: an instant in milliseconds since 1970, serialised as such), millis (a `Duration` as milliseconds, serde; a negative value read as 0), local_time; instants and durations are `Timestamp` / `Duration` inside, milliseconds only at the edges (`d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`)
     d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,
                   json_settings_store, json_history_store, git_process (ProcessGit), game_probe (ProcessProbe,
                   sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size);

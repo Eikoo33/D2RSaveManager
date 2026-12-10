@@ -20,6 +20,7 @@ use d2r_app::scan::read_queries::{character, characters, owner_items, set_info, 
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::time::clock::Clock;
+use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use serde::ser::SerializeMap;
@@ -80,7 +81,7 @@ impl SaveStore for MemoryStore {
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
         Ok(FileMetadata {
-            modified: SAVED_AT,
+            modified: Timestamp::from_millis(SAVED_AT),
             size: self.files[path].len() as u64,
         })
     }
@@ -94,11 +95,11 @@ impl SaveStore for MemoryStore {
 struct StoppedClock;
 
 impl Clock for StoppedClock {
-    fn now_millis(&self) -> i64 {
-        0
+    fn now(&self) -> Timestamp {
+        Timestamp::from_millis(0)
     }
 
-    fn utc_offset_seconds(&self, _millis: i64) -> i32 {
+    fn utc_offset_seconds(&self, _at: Timestamp) -> i32 {
         0
     }
 }

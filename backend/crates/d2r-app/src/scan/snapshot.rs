@@ -18,12 +18,14 @@ use crate::scan::search_index::IndexedItem;
 use crate::scan::stash_scan::scan_stash;
 use crate::scan::{Languages, SaveError};
 use crate::time::clock::Clock;
+use crate::time::millis;
+use crate::time::timestamp::Timestamp;
 
 /// What a scan of the save folder found; never changed once built.
 #[derive(Debug, PartialEq)]
 pub struct Snapshot {
-    /// End of the scan (its start if the root is absent), in milliseconds since 1970.
-    pub scanned_at: i64,
+    /// End of the scan (its start if the root is absent).
+    pub scanned_at: Timestamp,
     /// Fingerprint of the save files: changes when one is added, modified, moved or deleted.
     pub fingerprint: i64,
     /// The save folder.
@@ -68,7 +70,7 @@ pub fn scan_saves(
     languages: Languages,
     cache: &mut SaveCache,
 ) -> Snapshot {
-    let start = clock.now_millis();
+    let start = clock.now();
     let mut walk = Walk {
         store,
         reader: Reader {
@@ -110,11 +112,11 @@ pub fn scan_saves(
     }
     walk.cache.end_scan();
     let mut snapshot = walk.snapshot;
-    snapshot.scanned_at = clock.now_millis();
+    snapshot.scanned_at = clock.now();
     tracing::debug!(
         "Analysis of {} in {} ms: {} characters, {} items",
         root.display(),
-        snapshot.scanned_at - start,
+        millis::of(snapshot.scanned_at.saturating_duration_since(start)),
         snapshot.characters.len(),
         snapshot.items.len()
     );
@@ -209,7 +211,7 @@ impl Walk<'_> {
             owner_id: detail.character.id.clone(),
             value: format!(
                 "{}:{}:{}",
-                metadata.modified,
+                metadata.modified.as_millis(),
                 metadata.size,
                 detail.character.files.join("|")
             ),
@@ -239,7 +241,7 @@ impl Walk<'_> {
         );
         self.snapshot.signatures.push(Signature {
             owner_id: scanned.stash.id.clone(),
-            value: format!("{}:{}", metadata.modified, metadata.size),
+            value: format!("{}:{}", metadata.modified.as_millis(), metadata.size),
         });
         self.snapshot
             .items
@@ -323,7 +325,7 @@ fn add_to_fingerprint(fingerprint: i64, file: &Path, metadata: FileMetadata) -> 
     fingerprint
         .wrapping_mul(31)
         .wrapping_add(i64::from(java_path_hash(file)) * 31)
-        .wrapping_add(metadata.modified.wrapping_mul(17))
+        .wrapping_add(metadata.modified.as_millis().wrapping_mul(17))
         .wrapping_add(metadata.size as i64)
 }
 
@@ -384,6 +386,7 @@ mod tests {
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
+    use crate::time::timestamp::Timestamp;
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,
@@ -419,7 +422,7 @@ mod tests {
         assert_eq!(
             scan(&store, &saves("Absent"), ENGLISH),
             Snapshot {
-                scanned_at: 1000,
+                scanned_at: Timestamp::from_millis(1000),
                 fingerprint: 0,
                 root: saves("Absent"),
                 languages: ENGLISH,
@@ -526,7 +529,10 @@ mod tests {
     fn a_scan_of_an_existing_folder_is_dated_at_its_end() {
         let store = FakeStore::new(&["Azula.d2s"], &[]);
         // started at 1000, the save read from 1025 to 1050
-        assert_eq!(scan(&store, &saves(""), ENGLISH).scanned_at, 1075);
+        assert_eq!(
+            scan(&store, &saves(""), ENGLISH).scanned_at.as_millis(),
+            1075
+        );
     }
 
     #[test]

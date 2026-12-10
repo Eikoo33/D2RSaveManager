@@ -103,6 +103,7 @@ impl<H: HistoryStore> BackupHistory<H> {
 mod tests {
     use std::ops::Deref;
     use std::sync::mpsc::{self, Sender};
+    use std::time::Duration;
 
     use tracing::Level;
 
@@ -110,12 +111,13 @@ mod tests {
     use crate::backup::{BackupRun, BackupTrigger};
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
+    use crate::time::timestamp::Timestamp;
 
     /// A copy started at `started_at` that copied nothing.
     fn run(started_at: i64) -> BackupRun {
         BackupRun {
-            started_at,
-            duration_millis: 250,
+            started_at: Timestamp::from_millis(started_at),
+            duration: Duration::from_millis(250),
             trigger: BackupTrigger::Daily,
             source_dir: "C:\\D2R\\saves".to_owned(),
             target_dir: "C:\\copies\\20261210".to_owned(),
@@ -289,7 +291,7 @@ mod tests {
             .expect("written")
             .runs
             .iter()
-            .map(|r| (r.id, r.run.started_at))
+            .map(|r| (r.id, r.run.started_at.as_millis()))
             .collect();
         assert_eq!(written, [(1, 10), (2, 20)]);
     }

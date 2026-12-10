@@ -4,9 +4,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use crate::time::clock::Clock;
+use crate::time::timestamp::Timestamp;
 
 /// Clock whose readings start at `start` and advance by `step`, in a time zone given by a
-/// function (UTC by default). Its clones share its readings.
+/// function (UTC by default); all in milliseconds, for short tests. Its clones share its
+/// readings.
 #[derive(Clone)]
 pub struct FakeClock {
     next: Arc<AtomicI64>,
@@ -36,11 +38,11 @@ impl FakeClock {
 }
 
 impl Clock for FakeClock {
-    fn now_millis(&self) -> i64 {
-        self.next.fetch_add(self.step, Ordering::SeqCst)
+    fn now(&self) -> Timestamp {
+        Timestamp::from_millis(self.next.fetch_add(self.step, Ordering::SeqCst))
     }
 
-    fn utc_offset_seconds(&self, millis: i64) -> i32 {
-        (self.zone)(millis)
+    fn utc_offset_seconds(&self, at: Timestamp) -> i32 {
+        (self.zone)(at.as_millis())
     }
 }

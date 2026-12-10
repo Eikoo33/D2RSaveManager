@@ -2,7 +2,7 @@
 //! the local time first.
 
 /// Date and time of the day of an instant.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DateTime {
     pub year: i64,
     pub month: i64,

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
 
-use crate::system_clock::epoch_millis;
+use crate::system_clock::timestamp_of;
 
 /// Save files read and written with `std::fs`.
 #[derive(Clone, Copy, Debug, Default)]
@@ -34,7 +34,7 @@ impl SaveStore for FsSaveStore {
         fs::metadata(path)
             .and_then(|metadata| {
                 metadata.modified().map(|modified| FileMetadata {
-                    modified: epoch_millis(modified),
+                    modified: timestamp_of(modified),
                     size: metadata.len(),
                 })
             })
@@ -89,6 +89,7 @@ mod tests {
     use std::time::{Duration, UNIX_EPOCH};
 
     use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
+    use d2r_app::time::timestamp::Timestamp;
 
     use super::FsSaveStore;
     use crate::temp_dir::TempDir;
@@ -169,7 +170,7 @@ mod tests {
             assert_eq!(
                 FsSaveStore.metadata(&file),
                 Ok(FileMetadata {
-                    modified,
+                    modified: Timestamp::from_millis(modified),
                     size: content.len() as u64
                 })
             );

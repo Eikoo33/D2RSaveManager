@@ -12,6 +12,8 @@ use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::parse_cache::ParseCache;
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;
+use crate::time::millis;
+use crate::time::timestamp::Timestamp;
 
 /// Analysis of the content of a save file.
 pub(crate) trait Analysis {
@@ -72,10 +74,10 @@ impl Reader<'_> {
         }
         // why read again: a modified save (already known), a new one, or an empty cache
         let modified_file = cache.known(file);
-        let start = self.clock.now_millis();
+        let start = self.clock.now();
         let bytes = self.store.read(file)?;
         let analysis = cache.put(file, metadata, T::analyse(&bytes));
-        let millis = self.clock.now_millis() - start;
+        let millis = millis::of(self.clock.now().saturating_duration_since(start));
         let why = if modified_file {
             format!("modified on {}", self.local_date_time(metadata.modified))
         } else {
@@ -93,17 +95,15 @@ impl Reader<'_> {
         Ok(analysis)
     }
 
-    /// `millis` since 1970 as `yyyy-MM-dd HH:mm:ss`, in the local time of the clock at that
-    /// instant (like `DateTimeFormatter.withZone(ZoneId.systemDefault())` in Java).
-    fn local_date_time(&self, millis: i64) -> String {
-        let offset = self.clock.utc_offset_seconds(millis);
-        format_date_time(millis + i64::from(offset) * 1000)
+    /// `at` as `yyyy-MM-dd HH:mm:ss`, in the local time of the clock at that instant (like
+    /// `DateTimeFormatter.withZone(ZoneId.systemDefault())` in Java).
+    fn local_date_time(&self, at: Timestamp) -> String {
+        format_date_time(self.clock.local_date_time(at))
     }
 }
 
-/// `millis` since 1970 as `yyyy-MM-dd HH:mm:ss`, read on a clock at UTC.
-pub(crate) fn format_date_time(millis: i64) -> String {
-    let time = DateTime::of(millis);
+/// `time` as `yyyy-MM-dd HH:mm:ss`.
+pub(crate) fn format_date_time(time: DateTime) -> String {
     format!(
         "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
         time.year, time.month, time.day, time.hour, time.minute, time.second
@@ -126,6 +126,8 @@ mod tests {
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::{Logged, captured};
     use crate::testing::save_store::{FakeStore, saves};
+    use crate::time::local_time::DateTime;
+    use crate::time::timestamp::Timestamp;
 
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
     const MODERN: &[u8] =
@@ -208,7 +210,7 @@ mod tests {
         let store = store("Eikar.d2s", Ok(EIKAR.to_vec()));
         let mut cache = Characters::default();
         let old = FileMetadata {
-            modified: 0,
+            modified: Timestamp::from_millis(0),
             size: 0,
         };
         for cold in [false, true] {
@@ -242,7 +244,7 @@ mod tests {
                 FakeStore::new(&[], &[]).with_file("Eikar.d2s", Ok(EIKAR.to_vec()), modified);
             let mut cache = Characters::default();
             let old = FileMetadata {
-                modified: 0,
+                modified: Timestamp::from_millis(0),
                 size: 0,
             };
             cache.put(&saves("Eikar.d2s"), old, Ok(Character::default()));
@@ -332,7 +334,7 @@ mod tests {
             1_767_225_599_000,
             4_107_542_400_000,
         ]
-        .map(format_date_time);
+        .map(|millis| format_date_time(DateTime::of(millis)));
         assert_eq!(
             dates,
             [

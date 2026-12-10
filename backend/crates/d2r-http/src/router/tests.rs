@@ -7,6 +7,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
@@ -21,6 +22,7 @@ use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::search_index::{IndexedItem, ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, SaveError};
+use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
@@ -102,7 +104,7 @@ fn character(folder: &str, name: &str) -> CharacterInfo {
         game_version: 3,
         game_version_label: "Reign of the Warlock".to_owned(),
         save_version: 105,
-        last_modified: 0,
+        last_modified: Timestamp::from_millis(0),
         gold: 0,
         stash_gold: 0,
         item_count: 0,
@@ -185,7 +187,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     app.snapshot = Arc::new(snapshot);
     app.last_trigger = Some(ScanTrigger::Manual);
     app.game_running = true;
-    app.next_run = Some(1_767_225_900_000);
+    app.next_run = Some(Timestamp::from_millis(1_767_225_900_000));
     app.live = true;
     let app = Arc::new(app);
     let answer = get(&app, "/api/status").await;
@@ -367,7 +369,7 @@ fn stash(file: &str, error: Option<SaveError>) -> StashInfo {
         folder: String::new(),
         archived: false,
         file: file.to_owned(),
-        last_modified: 0,
+        last_modified: Timestamp::from_millis(0),
         tab_count: 8,
         item_count: 1,
         error,
@@ -712,8 +714,8 @@ async fn a_wrongly_typed_search_parameter_is_refused_in_the_order_of_the_fields(
 fn scan_record(id: u64) -> ScanRecord {
     ScanRecord {
         id,
-        started_at: NEW_YEAR,
-        duration_millis: 42,
+        started_at: Timestamp::from_millis(NEW_YEAR),
+        duration: Duration::from_millis(42),
         trigger: ScanTrigger::Startup,
         saves_dir: "C:/saves".to_owned(),
         language: Language::En,
@@ -785,8 +787,8 @@ fn backup_record(id: u64) -> BackupRecord {
     BackupRecord {
         id,
         run: BackupRun {
-            started_at: NEW_YEAR,
-            duration_millis: 12,
+            started_at: Timestamp::from_millis(NEW_YEAR),
+            duration: Duration::from_millis(12),
             trigger: BackupTrigger::Manual,
             source_dir: "C:/saves".to_owned(),
             target_dir: "D:/copies/20260101".to_owned(),
@@ -841,8 +843,8 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     app.settings.backup.dir = "D:/copies".to_owned();
     app.backup_running = true;
     app.game_running = true;
-    app.next_daily_at = Some(1_767_301_200_000);
-    app.next_game_at = Some(1_767_227_400_000);
+    app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
+    app.next_game_at = Some(Timestamp::from_millis(1_767_227_400_000));
     app.backup_runs = vec![backup_record(1), backup_record(2)];
     app.git_repo.repo = Some("C:/saves".to_owned());
     let app = Arc::new(app);
@@ -925,10 +927,10 @@ fn filled_app() -> Arc<FakeApp> {
     snapshot.items[1].record.item.unique_id = Some(275);
     let mut app = FakeApp::new();
     app.snapshot = Arc::new(snapshot);
-    app.next_run = Some(1_767_225_900_000);
+    app.next_run = Some(Timestamp::from_millis(1_767_225_900_000));
     app.scan_runs = vec![scan_record(1), scan_record(2)];
     app.backup_runs = vec![backup_record(1)];
-    app.next_daily_at = Some(1_767_301_200_000);
+    app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
     Arc::new(app)
 }
 

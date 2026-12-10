@@ -6,8 +6,9 @@ use std::path::{Path, PathBuf};
 
 use d2r_app::backup::{BackupTarget, CopyFailure, CopyReport, TEMPORARY_SUFFIX, is_unchanged};
 use d2r_app::save_store::FileMetadata;
+use d2r_app::time::timestamp::Timestamp;
 
-use crate::system_clock::epoch_millis;
+use crate::system_clock::timestamp_of;
 
 /// Copy of the saves with `std::fs`.
 #[derive(Clone, Copy, Debug, Default)]
@@ -96,7 +97,9 @@ impl Walk<'_> {
 /// Size and date of a file.
 fn size_and_date(metadata: &Metadata) -> FileMetadata {
     FileMetadata {
-        modified: metadata.modified().map_or(0, epoch_millis),
+        modified: metadata
+            .modified()
+            .map_or(Timestamp::from_millis(0), timestamp_of),
         size: metadata.len(),
     }
 }

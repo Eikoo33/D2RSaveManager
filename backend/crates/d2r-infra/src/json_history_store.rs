@@ -106,11 +106,13 @@ mod tests {
     use std::collections::BTreeMap;
     use std::fs;
     use std::path::PathBuf;
+    use std::time::Duration;
 
     use d2r_app::backup::{BackupRun, BackupTrigger};
     use d2r_app::history::backup_history::{BackupHistoryData, BackupRecord};
     use d2r_app::history::history_store::HistoryStore;
     use d2r_app::history::scan_history::{ScanBase, ScanHistoryData};
+    use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
 
     use super::JsonHistoryStore;
@@ -134,8 +136,8 @@ mod tests {
             runs: vec![BackupRecord {
                 id: 1,
                 run: BackupRun {
-                    started_at: 10,
-                    duration_millis: 250,
+                    started_at: Timestamp::from_millis(10),
+                    duration: Duration::from_millis(250),
                     trigger: BackupTrigger::Manual,
                     source_dir: "C:\\Saves".to_owned(),
                     target_dir: "D:\\Copies\\20261209".to_owned(),

@@ -86,7 +86,7 @@ impl GitClient for ProcessGit {
             let _ = io::copy(&mut reader, &mut io::sink());
             let _ = sender.send(output);
         });
-        let deadline = Instant::now() + Duration::from_secs(call.timeout_seconds);
+        let deadline = Instant::now() + call.timeout;
         let status = loop {
             if let Some(status) = child.try_wait().map_err(not_started)? {
                 break status;
@@ -194,7 +194,7 @@ mod tests {
             dir: dir.to_path_buf(),
             args: args.iter().map(|&arg| arg.to_owned()).collect(),
             ssh_command: None,
-            timeout_seconds: 10,
+            timeout: Duration::from_secs(10),
         }
     }
 
@@ -267,7 +267,7 @@ mod tests {
     fn git_reads_nothing_from_the_console() {
         let dir = TempDir::new();
         let read = GitCall {
-            timeout_seconds: 5,
+            timeout: Duration::from_secs(5),
             ..shell(dir.path(), "cat")
         };
         assert_eq!(git(&dir).run(&read).expect("run").code, 0);
@@ -287,7 +287,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         let dir = TempDir::new();
         fs::write(dir.path().join("console.ps1"), CONSOLE_PROCESSES).expect("script");
         let listed = GitCall {
-            timeout_seconds: 60,
+            timeout: Duration::from_secs(60),
             ..shell(
                 dir.path(),
                 "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File console.ps1",
@@ -329,7 +329,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
     fn a_git_without_answer_is_stopped_with_its_children() {
         let dir = TempDir::new();
         let late = GitCall {
-            timeout_seconds: 1,
+            timeout: Duration::from_secs(1),
             ..shell(dir.path(), "sleep 3; echo late > late.txt")
         };
         assert_eq!(git(&dir).run(&late), Err(GitCallError::NoAnswer));

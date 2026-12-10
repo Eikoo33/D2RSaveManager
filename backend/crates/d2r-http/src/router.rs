@@ -22,6 +22,7 @@ use d2r_app::scan::read_queries;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::Settings;
+use d2r_app::time::timestamp::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::api_error::{ApiError, SpringErrorBody};
@@ -221,11 +222,12 @@ fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
         character_count: snapshot.characters.len() - archived,
         archived_count: archived,
         item_count: snapshot.items.len(),
-        scanned_at: snapshot.scanned_at,
+        scanned_at: snapshot.scanned_at.as_millis(),
         revision: format!("{:x}", snapshot.fingerprint),
         last_scan_trigger: state.app.last_scan_trigger(),
         scan_interval_minutes: settings.scan_interval_minutes,
-        next_scan_at: state.app.next_scan_at().unwrap_or(0),
+        // 0: no scan scheduled
+        next_scan_at: state.app.next_scan_at().map_or(0, Timestamp::as_millis),
         mule_regex: settings.mule_regex,
         live_scan: state.app.is_live_scan(),
     })
@@ -298,8 +300,15 @@ fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
         git_ssh_key: backup.git_ssh_key,
         running: state.app.is_backup_running(),
         game_running: state.app.is_game_running(),
-        next_daily_at: state.app.next_daily_backup_at().unwrap_or(0),
-        next_game_at: state.app.next_game_backup_at().unwrap_or(0),
+        // 0: no copy scheduled
+        next_daily_at: state
+            .app
+            .next_daily_backup_at()
+            .map_or(0, Timestamp::as_millis),
+        next_game_at: state
+            .app
+            .next_game_backup_at()
+            .map_or(0, Timestamp::as_millis),
         last_run: state.app.last_backup().as_ref().map(BackupRunRow::of),
         git_repo: state.app.git_repo(&saves_dir),
     })
@@ -523,7 +532,7 @@ fn refusal(state: &ApiState, uri: &Uri, failure: Failure) -> Response {
 /// An error that Spring handled itself (`DefaultErrorAttributes`): `timestamp` (now, in UTC),
 /// `status`, `error` (its reason phrase), `path` (without the query string).
 pub(crate) fn spring_error(state: &ApiState, status: StatusCode, uri: &Uri) -> Response {
-    let body = SpringErrorBody::of(status, state.app.now_millis(), uri.path());
+    let body = SpringErrorBody::of(status, state.app.now(), uri.path());
     json(status, &body)
 }
 

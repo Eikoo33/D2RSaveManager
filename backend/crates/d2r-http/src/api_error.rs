@@ -3,6 +3,7 @@
 
 use axum::http::StatusCode;
 use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
+use d2r_app::time::timestamp::Timestamp;
 use d2r_core::language::Language;
 use serde::Serialize;
 
@@ -32,11 +33,10 @@ pub(crate) struct SpringErrorBody<'a> {
 }
 
 impl<'a> SpringErrorBody<'a> {
-    /// The error `status` answered at `now_millis` (milliseconds since 1970) to the request of
-    /// `path`.
-    pub(crate) fn of(status: StatusCode, now_millis: i64, path: &'a str) -> Self {
+    /// The error `status` answered at `now` to the request of `path`.
+    pub(crate) fn of(status: StatusCode, now: Timestamp, path: &'a str) -> Self {
         SpringErrorBody {
-            timestamp: java_date(now_millis),
+            timestamp: java_date(now),
             status: status.as_u16(),
             error: status.canonical_reason(),
             path,
@@ -91,6 +91,7 @@ mod tests {
     use d2r_app::error_messages::ErrorCode;
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::testing::log_capture::captured;
+    use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
     use serde_json::Value;
     use tracing::Level;
@@ -205,7 +206,7 @@ mod tests {
         // golden `api/en/error-method-not-allowed.json`, the date at 2026-01-01T00:00:00.250Z
         let body = SpringErrorBody::of(
             StatusCode::METHOD_NOT_ALLOWED,
-            1_767_225_600_250,
+            Timestamp::from_millis(1_767_225_600_250),
             "/api/status",
         );
         assert_eq!(

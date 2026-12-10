@@ -16,6 +16,7 @@ use d2r_app::history::scan_history::ScanRecord;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::Settings;
+use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 
 mod archive_commands;
@@ -37,8 +38,8 @@ pub trait Application: ArchiveCommands + SettingsCommands + BackupCommands + Sen
     /// Trigger of the last scan, none before the first one (`SaveLibrary`).
     fn last_scan_trigger(&self) -> Option<ScanTrigger>;
 
-    /// Next automatic scan, in milliseconds since 1970; none if disabled (`ScanScheduler`).
-    fn next_scan_at(&self) -> Option<i64>;
+    /// Next automatic scan; none if disabled (`ScanScheduler`).
+    fn next_scan_at(&self) -> Option<Timestamp>;
 
     /// Whether the continuous scan is active, the game running (`ScanScheduler`).
     fn is_live_scan(&self) -> bool;
@@ -57,12 +58,11 @@ pub trait Application: ArchiveCommands + SettingsCommands + BackupCommands + Sen
     /// The last copy, none before the first one (`BackupHistory`).
     fn last_backup(&self) -> Option<BackupRecord>;
 
-    /// Next daily copy, in milliseconds since 1970; none if disabled (`BackupScheduler`).
-    fn next_daily_backup_at(&self) -> Option<i64>;
+    /// Next daily copy; none if disabled (`BackupScheduler`).
+    fn next_daily_backup_at(&self) -> Option<Timestamp>;
 
-    /// Next copy while the game runs, in milliseconds since 1970; none if there is none
-    /// (`BackupScheduler`).
-    fn next_game_backup_at(&self) -> Option<i64>;
+    /// Next copy while the game runs; none if there is none (`BackupScheduler`).
+    fn next_game_backup_at(&self) -> Option<Timestamp>;
 
     /// The git repository that holds `dir`, the detection cached for a while (`GitSync`).
     fn git_repo(&self, dir: &Path) -> GitRepo;
@@ -70,8 +70,8 @@ pub trait Application: ArchiveCommands + SettingsCommands + BackupCommands + Sen
     /// Whether the game is running (the game probe).
     fn is_game_running(&self) -> bool;
 
-    /// Now, in milliseconds since 1970 (the clock).
-    fn now_millis(&self) -> i64;
+    /// Now (the clock).
+    fn now(&self) -> Timestamp;
 }
 
 /// What the routes read, shared by all the requests.

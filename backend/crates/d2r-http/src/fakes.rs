@@ -12,6 +12,7 @@ use d2r_app::scan::Languages;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::{Backup, Settings};
+use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 
@@ -34,13 +35,13 @@ pub(crate) struct FakeApp {
     pub snapshot: Arc<Snapshot>,
     pub last_trigger: Option<ScanTrigger>,
     pub game_running: bool,
-    pub next_run: Option<i64>,
+    pub next_run: Option<Timestamp>,
     pub live: bool,
     pub scan_runs: Vec<ScanRecord>,
     pub backup_running: bool,
     pub backup_runs: Vec<BackupRecord>,
-    pub next_daily_at: Option<i64>,
-    pub next_game_at: Option<i64>,
+    pub next_daily_at: Option<Timestamp>,
+    pub next_game_at: Option<Timestamp>,
     pub git_repo: GitRepo,
     /// Settings of each snapshot asked.
     pub scanned_with: Mutex<Vec<ScanSettings>>,
@@ -114,7 +115,7 @@ impl FakeApp {
 /// A snapshot of `root` without any save.
 pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
     Snapshot {
-        scanned_at: NEW_YEAR,
+        scanned_at: Timestamp::from_millis(NEW_YEAR),
         fingerprint: 0,
         root,
         languages: Languages {
@@ -145,7 +146,7 @@ impl Application for FakeApp {
         self.last_trigger
     }
 
-    fn next_scan_at(&self) -> Option<i64> {
+    fn next_scan_at(&self) -> Option<Timestamp> {
         self.next_run
     }
 
@@ -169,11 +170,11 @@ impl Application for FakeApp {
         self.backup_runs.last().cloned()
     }
 
-    fn next_daily_backup_at(&self) -> Option<i64> {
+    fn next_daily_backup_at(&self) -> Option<Timestamp> {
         self.next_daily_at
     }
 
-    fn next_game_backup_at(&self) -> Option<i64> {
+    fn next_game_backup_at(&self) -> Option<Timestamp> {
         self.next_game_at
     }
 
@@ -186,7 +187,7 @@ impl Application for FakeApp {
         self.game_running
     }
 
-    fn now_millis(&self) -> i64 {
-        NEW_YEAR
+    fn now(&self) -> Timestamp {
+        Timestamp::from_millis(NEW_YEAR)
     }
 }

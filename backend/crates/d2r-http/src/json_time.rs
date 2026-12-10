@@ -3,11 +3,13 @@
 //! UTC.
 
 use d2r_app::time::local_time::DateTime;
+use d2r_app::time::timestamp::Timestamp;
 
-/// `millis` (milliseconds since 1970) like an `Instant` written by Jackson
-/// (`DateTimeFormatter.ISO_INSTANT`): `2026-01-01T10:15:30Z`, the milliseconds only if there
-/// are some (`2026-01-01T10:15:30.120Z`).
-pub fn iso_instant(millis: i64) -> String {
+/// `at` like an `Instant` written by Jackson (`DateTimeFormatter.ISO_INSTANT`):
+/// `2026-01-01T10:15:30Z`, the milliseconds only if there are some
+/// (`2026-01-01T10:15:30.120Z`).
+pub fn iso_instant(at: Timestamp) -> String {
+    let millis = at.as_millis();
     let fraction = millis.rem_euclid(1000);
     let fraction = if fraction == 0 {
         String::new()
@@ -17,9 +19,10 @@ pub fn iso_instant(millis: i64) -> String {
     format!("{}{fraction}Z", date_time(millis))
 }
 
-/// `millis` like a `java.util.Date` written by Jackson (`StdDateFormat`, time zone UTC):
+/// `at` like a `java.util.Date` written by Jackson (`StdDateFormat`, time zone UTC):
 /// `2026-01-01T10:15:30.000+00:00`, the milliseconds always written.
-pub fn java_date(millis: i64) -> String {
+pub fn java_date(at: Timestamp) -> String {
+    let millis = at.as_millis();
     format!("{}.{:03}+00:00", date_time(millis), millis.rem_euclid(1000))
 }
 
@@ -34,10 +37,18 @@ fn date_time(millis: i64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{iso_instant, java_date};
+    use d2r_app::time::timestamp::Timestamp;
 
     /// 2026-01-01T00:00:00Z.
     const NEW_YEAR: i64 = 1_767_225_600_000;
+
+    fn iso_instant(millis: i64) -> String {
+        super::iso_instant(Timestamp::from_millis(millis))
+    }
+
+    fn java_date(millis: i64) -> String {
+        super::java_date(Timestamp::from_millis(millis))
+    }
 
     #[test]
     fn an_instant_without_milliseconds_has_no_fraction() {

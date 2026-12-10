@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use crate::time::timestamp::Timestamp;
 
 /// Root of the fake store, always a folder.
 pub const SAVES: &str = "saves";
@@ -48,13 +49,16 @@ impl FakeStore {
     }
 
     /// Adds a file, relative to `saves`: its content or the reason why it cannot be read, and
-    /// its date; its size is the length of its content.
+    /// its date (in milliseconds since 1970); its size is the length of its content.
     pub fn with_file(mut self, file: &str, content: Result<Vec<u8>, &str>, modified: i64) -> Self {
         let size = content.as_ref().map_or(0, |bytes| bytes.len() as u64);
         self.files.push(FakeFile {
             path: saves(file),
             content: content.map_err(str::to_owned),
-            metadata: FileMetadata { modified, size },
+            metadata: FileMetadata {
+                modified: Timestamp::from_millis(modified),
+                size,
+            },
         });
         self
     }
@@ -133,7 +137,7 @@ impl SaveStore for FakeStore {
         }
         if self.directories.iter().any(|d| d == path) {
             return Ok(FileMetadata {
-                modified: 0,
+                modified: Timestamp::from_millis(0),
                 size: 0,
             });
         }

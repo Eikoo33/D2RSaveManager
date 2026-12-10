@@ -9,6 +9,7 @@
 //! the Java scheduler: the live check is not held up behind a periodic scan.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use crate::backup::game_process::GameProbe;
 use crate::save_store::SaveStore;
@@ -17,6 +18,7 @@ use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, Settings, SettingsError, SettingsUpdate};
 use crate::time::clock::Clock;
+use crate::time::timestamp::Timestamp;
 
 /// The scans the scheduler starts.
 pub trait Scans {
@@ -84,19 +86,19 @@ pub fn update_settings<S: SettingsStore, T: Scans, G: GameProbe, C: Clock>(
 /// The periodic scan.
 #[derive(Default)]
 struct Periodic {
-    /// Interval in milliseconds, none if disabled.
-    interval: Option<i64>,
+    /// Interval, none if disabled.
+    interval: Option<Duration>,
     /// Time of the next scan, none if disabled.
-    next_run: Option<i64>,
+    next_run: Option<Timestamp>,
 }
 
 /// The live check.
 #[derive(Default)]
 struct Live {
-    /// Delay between two checks in seconds, 0 if disabled.
-    seconds: i32,
+    /// Delay between two checks, zero if disabled.
+    delay: Duration,
     /// Time of the next check, none if disabled.
-    next_check: Option<i64>,
+    next_check: Option<Timestamp>,
     /// The game was running at the last check.
     live: bool,
 }
@@ -139,9 +141,9 @@ impl<T: Scans, G: GameProbe, C: Clock> ScanScheduler<T, G, C> {
             tracing::info!("Automatic scan disabled");
             return;
         }
-        let interval = i64::from(minutes) * 60_000;
+        let interval = Duration::from_mins(u64::from(minutes.unsigned_abs()));
         periodic.interval = Some(interval);
-        periodic.next_run = Some(self.clock.now_millis() + interval);
+        periodic.next_run = Some(self.clock.now() + interval);
         tracing::info!("Automatic scan every {minutes} min");
     }
 
@@ -154,17 +156,17 @@ impl<T: Scans, G: GameProbe, C: Clock> ScanScheduler<T, G, C> {
             tracing::info!("Live scan disabled");
             return;
         }
-        live.seconds = seconds;
-        live.next_check = Some(self.clock.now_millis() + i64::from(seconds) * 1000);
+        live.delay = Duration::from_secs(u64::from(seconds.unsigned_abs()));
+        live.next_check = Some(self.clock.now() + live.delay);
     }
 
-    /// Time of the next periodic scan, in milliseconds since 1970; none if it is disabled.
-    pub fn next_run(&self) -> Option<i64> {
+    /// Time of the next periodic scan; none if it is disabled.
+    pub fn next_run(&self) -> Option<Timestamp> {
         self.periodic().next_run
     }
 
-    /// Time of the next live check, in milliseconds since 1970; none if it is disabled.
-    pub fn next_live_check(&self) -> Option<i64> {
+    /// Time of the next live check; none if it is disabled.
+    pub fn next_live_check(&self) -> Option<Timestamp> {
         self.live().next_check
     }
 
@@ -176,7 +178,7 @@ impl<T: Scans, G: GameProbe, C: Clock> ScanScheduler<T, G, C> {
     /// Scans (`Scheduled`) if the time of the periodic scan has come, then schedules the next
     /// one an interval after the end of this one.
     pub fn scan_if_due(&self) {
-        let now = self.clock.now_millis();
+        let now = self.clock.now();
         if !self.periodic().next_run.is_some_and(|at| now >= at) {
             return;
         }
@@ -184,7 +186,7 @@ impl<T: Scans, G: GameProbe, C: Clock> ScanScheduler<T, G, C> {
         self.scans.refresh(ScanTrigger::Scheduled);
         let mut periodic = self.periodic();
         if let Some(interval) = periodic.interval {
-            periodic.next_run = Some(self.clock.now_millis() + interval);
+            periodic.next_run = Some(self.clock.now() + interval);
         }
     }
 
@@ -192,7 +194,7 @@ impl<T: Scans, G: GameProbe, C: Clock> ScanScheduler<T, G, C> {
     /// logged), scans (`Live`) if it runs and if a save changed, then schedules the next check
     /// a delay after the end of this one.
     pub fn live_check_if_due(&self) {
-        let now = self.clock.now_millis();
+        let now = self.clock.now();
         let running = {
             let mut live = self.live();
             if !live.next_check.is_some_and(|at| now >= at) {
@@ -204,7 +206,7 @@ impl<T: Scans, G: GameProbe, C: Clock> ScanScheduler<T, G, C> {
                 if running {
                     tracing::info!(
                         "Game started: live scan of the saves (every {} s)",
-                        live.seconds
+                        live.delay.as_secs()
                     );
                 } else {
                     tracing::info!("Game closed: back to the periodic scan");
@@ -217,8 +219,8 @@ impl<T: Scans, G: GameProbe, C: Clock> ScanScheduler<T, G, C> {
             self.scans.refresh_if_changed(ScanTrigger::Live);
         }
         let mut live = self.live();
-        if live.seconds > 0 {
-            live.next_check = Some(self.clock.now_millis() + i64::from(live.seconds) * 1000);
+        if !live.delay.is_zero() {
+            live.next_check = Some(self.clock.now() + live.delay);
         }
     }
 
@@ -252,6 +254,7 @@ mod tests {
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
     use crate::testing::settings_store::FakeSettingsStore;
+    use crate::time::timestamp::Timestamp;
 
     const T0: i64 = 1_781_517_600_000;
     const MINUTE: i64 = 60_000;
@@ -353,7 +356,10 @@ mod tests {
         scheduler.scan_if_due();
         scheduler.live_check_if_due();
         assert_eq!(
-            (scheduler.next_run(), scheduler.next_live_check()),
+            (
+                scheduler.next_run().map(Timestamp::as_millis),
+                scheduler.next_live_check().map(Timestamp::as_millis)
+            ),
             (None, None)
         );
         assert!(!scheduler.is_live());
@@ -368,8 +374,14 @@ mod tests {
         let (scheduler, scans, _, _) = scheduler();
         let ((), logged) = captured(|| scheduler.start(10, 2));
         assert_eq!(scans.refreshed(), [ScanTrigger::Startup]);
-        assert_eq!(scheduler.next_run(), Some(T0 + 10 * MINUTE));
-        assert_eq!(scheduler.next_live_check(), Some(T0 + 2000));
+        assert_eq!(
+            scheduler.next_run().map(Timestamp::as_millis),
+            Some(T0 + 10 * MINUTE)
+        );
+        assert_eq!(
+            scheduler.next_live_check().map(Timestamp::as_millis),
+            Some(T0 + 2000)
+        );
         assert_eq!(logged, [info("Automatic scan every 10 min")]);
     }
 
@@ -385,7 +397,10 @@ mod tests {
         scans.during_next_scan(move || ending.set(T0 + MINUTE + 500));
         scheduler.scan_if_due();
         assert_eq!(scans.refreshed(), [ScanTrigger::Scheduled]);
-        assert_eq!(scheduler.next_run(), Some(T0 + 2 * MINUTE + 500));
+        assert_eq!(
+            scheduler.next_run().map(Timestamp::as_millis),
+            Some(T0 + 2 * MINUTE + 500)
+        );
         scheduler.scan_if_due();
         assert_eq!(scans.refreshed(), [ScanTrigger::Scheduled]);
     }
@@ -396,7 +411,10 @@ mod tests {
         scheduler.reschedule(10);
         clock.set(T0 + MINUTE);
         let ((), logged) = captured(|| scheduler.reschedule(5));
-        assert_eq!(scheduler.next_run(), Some(T0 + 6 * MINUTE));
+        assert_eq!(
+            scheduler.next_run().map(Timestamp::as_millis),
+            Some(T0 + 6 * MINUTE)
+        );
         assert_eq!(logged, [info("Automatic scan every 5 min")]);
         clock.set(T0 + 6 * MINUTE);
         scheduler.scan_if_due();
@@ -408,7 +426,7 @@ mod tests {
         let (scheduler, scans, _, clock) = scheduler();
         scheduler.reschedule(1);
         let ((), logged) = captured(|| scheduler.reschedule(0));
-        assert_eq!(scheduler.next_run(), None);
+        assert_eq!(scheduler.next_run().map(Timestamp::as_millis), None);
         assert_eq!(logged, [info("Automatic scan disabled")]);
         clock.set(T0 + 1000 * MINUTE);
         scheduler.scan_if_due();
@@ -424,7 +442,7 @@ mod tests {
         scans.during_next_scan(move || settings.reschedule(0));
         scheduler.scan_if_due();
         assert_eq!(scans.refreshed(), [ScanTrigger::Scheduled]);
-        assert_eq!(scheduler.next_run(), None);
+        assert_eq!(scheduler.next_run().map(Timestamp::as_millis), None);
     }
 
     #[test]
@@ -476,7 +494,10 @@ mod tests {
         scans.during_next_scan(move || ending.set(T0 + 3400));
         scheduler.live_check_if_due();
         assert_eq!(scans.checked(), [ScanTrigger::Live]);
-        assert_eq!(scheduler.next_live_check(), Some(T0 + 6400));
+        assert_eq!(
+            scheduler.next_live_check().map(Timestamp::as_millis),
+            Some(T0 + 6400)
+        );
         scheduler.live_check_if_due();
         assert_eq!(game.asked(), 1);
     }
@@ -491,7 +512,7 @@ mod tests {
         assert!(scheduler.is_live());
         let ((), logged) = captured(|| scheduler.reschedule_live(0));
         assert!(!scheduler.is_live());
-        assert_eq!(scheduler.next_live_check(), None);
+        assert_eq!(scheduler.next_live_check().map(Timestamp::as_millis), None);
         assert_eq!(logged, [info("Live scan disabled")]);
         clock.set(T0 + 1000 * MINUTE);
         scheduler.live_check_if_due();
@@ -504,7 +525,10 @@ mod tests {
         scheduler.reschedule_live(2);
         clock.set(T0 + 1000);
         let ((), logged) = captured(|| scheduler.reschedule_live(5));
-        assert_eq!(scheduler.next_live_check(), Some(T0 + 6000));
+        assert_eq!(
+            scheduler.next_live_check().map(Timestamp::as_millis),
+            Some(T0 + 6000)
+        );
         assert_eq!(logged, []);
         clock.set(T0 + 5999);
         scheduler.live_check_if_due();
@@ -521,7 +545,7 @@ mod tests {
         scans.during_next_scan(move || settings.reschedule_live(0));
         scheduler.live_check_if_due();
         assert_eq!(scans.checked(), [ScanTrigger::Live]);
-        assert_eq!(scheduler.next_live_check(), None);
+        assert_eq!(scheduler.next_live_check().map(Timestamp::as_millis), None);
         assert!(!scheduler.is_live());
     }
 
@@ -548,8 +572,14 @@ mod tests {
         let (updated, logged) = captured(|| update_settings(&settings, &scheduler, &interval));
         assert_eq!(updated.map(|s| s.scan_interval_minutes), Ok(5));
         assert_eq!(logged, [info("Automatic scan every 5 min")]);
-        assert_eq!(scheduler.next_run(), Some(T0 + 1000 + 5 * MINUTE));
-        assert_eq!(scheduler.next_live_check(), Some(T0 + 2000));
+        assert_eq!(
+            scheduler.next_run().map(Timestamp::as_millis),
+            Some(T0 + 1000 + 5 * MINUTE)
+        );
+        assert_eq!(
+            scheduler.next_live_check().map(Timestamp::as_millis),
+            Some(T0 + 2000)
+        );
         let live = SettingsUpdate {
             scan_interval_minutes: Some(5),
             live_scan_seconds: Some(4),
@@ -559,8 +589,14 @@ mod tests {
         let (updated, logged) = captured(|| update_settings(&settings, &scheduler, &live));
         assert_eq!(updated.map(|s| s.live_scan_seconds), Ok(4));
         assert_eq!(logged, []);
-        assert_eq!(scheduler.next_run(), Some(T0 + 1000 + 5 * MINUTE));
-        assert_eq!(scheduler.next_live_check(), Some(T0 + 5500));
+        assert_eq!(
+            scheduler.next_run().map(Timestamp::as_millis),
+            Some(T0 + 1000 + 5 * MINUTE)
+        );
+        assert_eq!(
+            scheduler.next_live_check().map(Timestamp::as_millis),
+            Some(T0 + 5500)
+        );
     }
 
     #[test]
@@ -578,8 +614,14 @@ mod tests {
             update_settings(&settings, &scheduler, &refused),
             Err(SettingsError::LiveScanOutOfRange { max: 3600 })
         );
-        assert_eq!(scheduler.next_run(), Some(T0 + 10 * MINUTE));
-        assert_eq!(scheduler.next_live_check(), Some(T0 + 2000));
+        assert_eq!(
+            scheduler.next_run().map(Timestamp::as_millis),
+            Some(T0 + 10 * MINUTE)
+        );
+        assert_eq!(
+            scheduler.next_live_check().map(Timestamp::as_millis),
+            Some(T0 + 2000)
+        );
     }
 
     #[test]

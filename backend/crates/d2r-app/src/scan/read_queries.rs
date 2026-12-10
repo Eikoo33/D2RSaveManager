@@ -191,6 +191,7 @@ mod tests {
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
+    use crate::time::timestamp::Timestamp;
 
     /// The character `name` of `folder`.
     fn info(folder: &str, name: &str) -> CharacterInfo {
@@ -209,7 +210,7 @@ mod tests {
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
             save_version: 105,
-            last_modified: 0,
+            last_modified: Timestamp::from_millis(0),
             gold: 0,
             stash_gold: 0,
             item_count: 0,
@@ -265,7 +266,7 @@ mod tests {
     /// A snapshot of `characters` and of `items`.
     fn snapshot(characters: Vec<CharacterInfo>, items: Vec<IndexedItem>) -> Snapshot {
         Snapshot {
-            scanned_at: 0,
+            scanned_at: Timestamp::from_millis(0),
             fingerprint: 0,
             root: PathBuf::from("saves"),
             languages: Languages {

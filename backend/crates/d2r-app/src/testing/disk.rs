@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
 use crate::scan::save_files::equals_ignore_case;
+use crate::time::timestamp::Timestamp;
 
 /// Files (their content) and folders (no content), by path.
 type Entries = BTreeMap<PathBuf, Option<Vec<u8>>>;
@@ -113,7 +114,7 @@ impl SaveStore for FakeDisk {
     fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
         let size = self.entries()[path].as_ref().map_or(0, Vec::len);
         Ok(FileMetadata {
-            modified: 0,
+            modified: Timestamp::from_millis(0),
             size: size as u64,
         })
     }

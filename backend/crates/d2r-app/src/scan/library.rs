@@ -13,6 +13,8 @@ use crate::scan::Languages;
 use crate::scan::parse_cache::{CacheStats, SaveCache};
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
 use crate::time::clock::Clock;
+use crate::time::millis;
+use crate::time::timestamp::Timestamp;
 
 /// What started a scan, written in JSON as its name.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -57,8 +59,8 @@ pub struct ScanSettings {
 pub struct ScanRun {
     /// What started it.
     pub trigger: ScanTrigger,
-    /// Start of the scan, in milliseconds since 1970; it ends at `snapshot.scanned_at`.
-    pub started_at: i64,
+    /// Start of the scan; it ends at `snapshot.scanned_at`.
+    pub started_at: Timestamp,
     /// What it found.
     pub snapshot: Arc<Snapshot>,
     /// Saves read again and taken from the cache.
@@ -195,7 +197,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         settings: &ScanSettings,
         trigger: ScanTrigger,
     ) -> Arc<Snapshot> {
-        let start = self.clock.now_millis();
+        let start = self.clock.now();
         let snapshot = Arc::new(scan_saves(
             &self.store,
             &self.describer,
@@ -210,7 +212,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             trigger.name(),
             snapshot.characters.len(),
             snapshot.items.len(),
-            snapshot.scanned_at - start,
+            millis::of(snapshot.scanned_at.saturating_duration_since(start)),
             stats.reread,
             stats.from_cache
         );
@@ -254,6 +256,7 @@ mod tests {
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
+    use crate::time::timestamp::Timestamp;
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,
@@ -403,13 +406,13 @@ mod tests {
             [
                 ScanRun {
                     trigger: ScanTrigger::Startup,
-                    started_at: 1000,
+                    started_at: Timestamp::from_millis(1000),
                     snapshot: Arc::clone(&first),
                     stats: stats(1, 0),
                 },
                 ScanRun {
                     trigger: ScanTrigger::Manual,
-                    started_at: 1125,
+                    started_at: Timestamp::from_millis(1125),
                     snapshot: Arc::clone(&second),
                     stats: stats(0, 1),
                 },
@@ -417,7 +420,10 @@ mod tests {
         );
         assert!(Arc::ptr_eq(&sent[0].snapshot, &first));
         assert!(Arc::ptr_eq(&sent[1].snapshot, &second));
-        assert_eq!((first.scanned_at, second.scanned_at), (1100, 1175));
+        assert_eq!(
+            [first.scanned_at, second.scanned_at].map(Timestamp::as_millis),
+            [1100, 1175]
+        );
     }
 
     #[test]

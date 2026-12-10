@@ -42,9 +42,8 @@ pub trait TrayFacade: Send + Sync {
 /// The last copy, as the menu shows it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LastCopy {
-    /// Start, in milliseconds since 1970 on the clocks of the machine's time zone (local
-    /// time).
-    pub local_at: i64,
+    /// Start, in local time.
+    pub at: DateTime,
     /// The copy, or one of its files, failed.
     pub failed: bool,
 }
@@ -107,7 +106,7 @@ impl Tray {
         let last_copy = self.app.last_copy().map_or_else(
             || text("No backup yet", "Aucune copie").to_owned(),
             |last| {
-                let local = DateTime::of(last.local_at);
+                let local = last.at;
                 let label = text("Last backup:", "Dernière copie :");
                 let failed = if last.failed {
                     text(" (failed)", " (échec)")
@@ -166,6 +165,7 @@ mod tests {
     use std::sync::atomic::Ordering;
 
     use d2r_app::testing::log_capture::captured;
+    use d2r_app::time::local_time::DateTime;
     use tracing::Level;
 
     use super::fakes::{FakeApp, FakeBrowser, tray};
@@ -178,7 +178,7 @@ mod tests {
             game_running: true,
             // 2026-01-01T14:05:00 local time
             last_copy: Some(LastCopy {
-                local_at: 1_767_276_300_000,
+                at: DateTime::of(1_767_276_300_000),
                 failed: false,
             }),
             ..FakeApp::default()
@@ -202,7 +202,7 @@ mod tests {
         let browser = Arc::default();
         let app = FakeApp {
             last_copy: Some(LastCopy {
-                local_at: 1_767_276_300_000,
+                at: DateTime::of(1_767_276_300_000),
                 failed: true,
             }),
             ..FakeApp::default()
@@ -231,7 +231,7 @@ mod tests {
         let app = FakeApp {
             game_running: true,
             last_copy: Some(LastCopy {
-                local_at: 1_767_276_300_000,
+                at: DateTime::of(1_767_276_300_000),
                 failed: true,
             }),
             ..FakeApp::default()

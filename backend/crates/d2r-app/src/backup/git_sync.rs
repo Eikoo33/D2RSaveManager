@@ -15,6 +15,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use d2r_core::language::Language;
 use serde::{Deserialize, Serialize};
@@ -26,17 +27,18 @@ use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, DEFAULT_GIT_MESSAGE, local_path};
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;
+use crate::time::timestamp::Timestamp;
 
-/// Time limit of a git command, in seconds.
-const TIMEOUT_SECONDS: u64 = 60;
-/// Time limit of a push, in seconds.
-const PUSH_TIMEOUT_SECONDS: u64 = 180;
+/// Time limit of a git command.
+const TIMEOUT: Duration = Duration::from_secs(60);
+/// Time limit of a push.
+const PUSH_TIMEOUT: Duration = Duration::from_secs(180);
 /// ssh of the machine without question: a passphrase or an unknown host key makes the push
 /// fail at once instead of waiting for the time limit.
 const BATCH_SSH_COMMAND: &str = "ssh -o BatchMode=yes";
-/// How long a detection is reused for the same folder, in milliseconds (the **Backups** tab
-/// asks every 5 seconds).
-const CACHE_MILLIS: i64 = 30_000;
+/// How long a detection is reused for the same folder (the **Backups** tab asks every 5
+/// seconds).
+const CACHE: Duration = Duration::from_secs(30);
 /// Identity of the commits when the repository has none (the system account of the Windows
 /// service has none).
 const FALLBACK_IDENTITY: [&str; 4] = [
@@ -96,8 +98,8 @@ pub struct GitCall {
     pub args: Vec<String>,
     /// `GIT_SSH_COMMAND` of the process, none to keep the ssh of the machine.
     pub ssh_command: Option<String>,
-    /// Time limit, in seconds.
-    pub timeout_seconds: u64,
+    /// Time limit.
+    pub timeout: Duration,
 }
 
 /// What a git command wrote (output and errors mixed, at most 8000 bytes) and its exit code.
@@ -151,7 +153,7 @@ impl GitRepo {
 }
 
 /// The last detection: folder, repository and time.
-type Cached = (PathBuf, GitRepo, i64);
+type Cached = (PathBuf, GitRepo, Timestamp);
 
 /// Commits and pushes of the folder of the saves through `client`, the files seen by `files`,
 /// at the time of `clock`, with the SSH key of `settings` and the `known_hosts` of `data_dir`.
@@ -191,10 +193,10 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
 
     /// Like [`GitSync::detect`], kept 30 seconds for the same folder.
     pub fn detect_cached(&self, dir: &Path) -> GitRepo {
-        let now = self.clock.now_millis();
+        let now = self.clock.now();
         if let Some((cached_dir, repo, at)) = &*self.cache()
             && cached_dir == dir
-            && now - at < CACHE_MILLIS
+            && now.saturating_duration_since(*at) < CACHE
         {
             return repo.clone();
         }
@@ -308,8 +310,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         let staged = self.git(dir, &["diff", "--cached", "--quiet", "--", "."])?;
         let mut commit = None;
         if staged.code == 1 {
-            let now = self.clock.now_millis();
-            let local = now + i64::from(self.clock.utc_offset_seconds(now)) * 1000;
+            let local = self.clock.local_date_time(self.clock.now());
             let message = message(template, local, trigger, language);
             let origin = format!("D2R Save Manager ({})", trigger.name());
             let email = self.git(dir, &["config", "user.email"])?;
@@ -323,7 +324,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             // repository are staged
             let committed = self.run(
                 dir,
-                TIMEOUT_SECONDS,
+                TIMEOUT,
                 identity,
                 &[
                     "commit", "--quiet", "-m", &message, "-m", &origin, "--", ".",
@@ -364,13 +365,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             });
         }
         let machine_ssh = self.machine_ssh(dir)?;
-        let push = self.run(
-            dir,
-            PUSH_TIMEOUT_SECONDS,
-            &[],
-            &["push", "--quiet"],
-            machine_ssh,
-        )?;
+        let push = self.run(dir, PUSH_TIMEOUT, &[], &["push", "--quiet"], machine_ssh)?;
         if push.code != 0 {
             return Ok(GitResult {
                 commit,
@@ -398,16 +393,16 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
 
     /// Runs `git <args>` in `dir` with the time limit of a command.
     fn git(&self, dir: &Path, args: &[&str]) -> Result<GitOutput, Failure> {
-        self.run(dir, TIMEOUT_SECONDS, &[], args, None)
+        self.run(dir, TIMEOUT, &[], args, None)
     }
 
-    /// Runs `git <options> <args>` in `dir`, stopped after `timeout_seconds`, with the SSH
+    /// Runs `git <options> <args>` in `dir`, stopped after `timeout`, with the SSH
     /// key of the settings if there is one, else with `machine_ssh` (none: the ssh chosen
     /// by the machine); `args` starts with the command.
     fn run(
         &self,
         dir: &Path,
-        timeout_seconds: u64,
+        timeout: Duration,
         options: &[&str],
         args: &[&str],
         machine_ssh: Option<&str>,
@@ -428,12 +423,12 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
                     &self.data_dir.join("known_hosts"),
                 ))
             },
-            timeout_seconds,
+            timeout,
         };
         self.client.run(&call).map_err(|error| Failure {
             error,
             command: args[0].to_owned(),
-            timeout_seconds,
+            timeout,
         })
     }
 
@@ -442,7 +437,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         match &failure.error {
             GitCallError::NotStarted { reason } => reason.clone(),
             GitCallError::NoAnswer => {
-                let (command, seconds) = (&failure.command, failure.timeout_seconds);
+                let (command, seconds) = (&failure.command, failure.timeout.as_secs());
                 match language {
                     Language::En => format!("git {command}: no answer after {seconds} s"),
                     Language::Fr => format!("git {command} : pas de réponse en {seconds} s"),
@@ -460,7 +455,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
 struct Failure {
     error: GitCallError,
     command: String,
-    timeout_seconds: u64,
+    timeout: Duration,
 }
 
 /// The command `what` refused, with its output (or its code if it wrote nothing); logged.
@@ -500,10 +495,10 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> CommitSaves for Git
 
 /// The commit message of `template`: `{date}` (07/12/2026), `{time}` (22:00:00) and
 /// `{trigger}` (label of `trigger` in `language`) are replaced; a blank template gives the
-/// default message. `local_millis` is the time, read on a clock at UTC.
+/// default message. `when` is the local time.
 pub fn message(
     template: &str,
-    local_millis: i64,
+    when: DateTime,
     trigger: BackupTrigger,
     language: Language,
 ) -> String {
@@ -512,7 +507,6 @@ pub fn message(
     } else {
         java_trim(template)
     };
-    let when = DateTime::of(local_millis);
     template
         .replace(
             "{date}",
@@ -564,6 +558,7 @@ mod tests {
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, saves};
     use crate::testing::settings_store::FakeSettingsStore;
+    use crate::time::local_time::DateTime;
 
     use BackupTrigger::{Daily, Game, GameStart, GameStop, Manual, Startup};
 
@@ -930,7 +925,7 @@ mod tests {
         for call in git.calls() {
             assert_eq!(call.dir, dir());
             let push = call.args == ["push", "--quiet"];
-            assert_eq!(call.timeout_seconds, if push { 180 } else { 60 });
+            assert_eq!(call.timeout.as_secs(), if push { 180 } else { 60 });
         }
     }
 
@@ -1260,7 +1255,7 @@ mod tests {
     #[test]
     fn the_message_replaces_the_date_the_time_and_the_trigger() {
         // 2026-12-07 22:05:09, read at UTC
-        let when = T0 + 3_600_000;
+        let when = DateTime::of(T0 + 3_600_000);
         assert_eq!(
             message(" Copie {trigger} du {date} à {time} ", when, Daily, En),
             "Copie Daily du 07/12/2026 à 22:05:09"
@@ -1279,7 +1274,7 @@ mod tests {
     fn the_labels_of_the_triggers_follow_the_language_of_the_interface() {
         let triggers = [Startup, GameStart, Game, GameStop, Daily, Manual];
         assert_eq!(
-            triggers.map(|trigger| message("{trigger}", 0, trigger, En)),
+            triggers.map(|trigger| message("{trigger}", DateTime::of(0), trigger, En)),
             [
                 "Startup",
                 "Game launched",
@@ -1290,7 +1285,7 @@ mod tests {
             ]
         );
         assert_eq!(
-            triggers.map(|trigger| message("{trigger}", 0, trigger, Fr)),
+            triggers.map(|trigger| message("{trigger}", DateTime::of(0), trigger, Fr)),
             [
                 "Démarrage",
                 "Jeu lancé",

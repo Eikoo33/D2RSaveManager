@@ -74,7 +74,7 @@ impl<'a> CharacterView<'a> {
             game_version: character.game_version,
             game_version_label: &character.game_version_label,
             save_version: character.save_version,
-            last_modified: character.last_modified,
+            last_modified: character.last_modified.as_millis(),
             gold: character.gold,
             stash_gold: character.stash_gold,
             item_count: character.item_count,
@@ -161,7 +161,7 @@ impl<'a> StashView<'a> {
             folder: &stash.folder,
             archived: stash.archived,
             file: &stash.file,
-            last_modified: stash.last_modified,
+            last_modified: stash.last_modified.as_millis(),
             tab_count: stash.tab_count,
             item_count: stash.item_count,
             error: error_text(stash.error.as_ref(), language),
@@ -190,6 +190,7 @@ mod tests {
     use d2r_app::models::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
+    use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
     use d2r_save::error::ReadError;
 
@@ -212,7 +213,7 @@ mod tests {
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
             save_version: 105,
-            last_modified: 1_767_225_600_000,
+            last_modified: Timestamp::from_millis(1_767_225_600_000),
             gold: 12,
             stash_gold: 345,
             item_count: 6,
@@ -277,7 +278,7 @@ mod tests {
             folder: "Old".to_owned(),
             archived: true,
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
-            last_modified: 1_767_225_600_000,
+            last_modified: Timestamp::from_millis(1_767_225_600_000),
             tab_count: 7,
             item_count: 41,
             error,

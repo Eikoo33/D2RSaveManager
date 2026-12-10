@@ -4,11 +4,13 @@
 //! `d2r-infra`.
 
 use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
 
 use crate::time::clock::Clock;
+use crate::time::timestamp::Timestamp;
 
-/// How long an answer of the probe is reused, in milliseconds.
-const CACHE_MILLIS: i64 = 3000;
+/// How long an answer of the probe is reused.
+const CACHE: Duration = Duration::from_secs(3);
 
 /// Port to the processes of the system.
 pub trait GameProbe {
@@ -21,7 +23,7 @@ pub struct GameProcess<P, C> {
     probe: P,
     clock: C,
     /// Time of the last probe and its answer, none before the first one.
-    checked: Mutex<Option<(i64, bool)>>,
+    checked: Mutex<Option<(Timestamp, bool)>>,
 }
 
 impl<P: GameProbe, C: Clock> GameProcess<P, C> {
@@ -39,15 +41,15 @@ impl<P: GameProbe, C: Clock> GameProbe for GameProcess<P, C> {
     /// The answer of the probe, asked again if the last one is 3 seconds old or more.
     fn is_running(&self) -> bool {
         let mut checked = self.checked.lock().unwrap_or_else(PoisonError::into_inner);
-        let now = self.clock.now_millis();
+        let now = self.clock.now();
         if let Some((at, running)) = *checked
-            && now - at < CACHE_MILLIS
+            && now.saturating_duration_since(at) < CACHE
         {
             return running;
         }
         let running = self.probe.is_running();
         // like the Java, the answer is dated at the end of the probe
-        *checked = Some((self.clock.now_millis(), running));
+        *checked = Some((self.clock.now(), running));
         running
     }
 }

@@ -14,6 +14,7 @@ use crate::models::{ItemRecord, StashInfo};
 use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::save_files::file_name;
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
+use crate::time::timestamp::Timestamp;
 
 /// A scanned shared stash.
 #[derive(Debug, PartialEq)]
@@ -194,8 +195,8 @@ struct Source {
     folder: String,
     /// Name of the file.
     file: String,
-    /// Date of the file, in milliseconds since 1970.
-    last_modified: i64,
+    /// Date of the file.
+    last_modified: Timestamp,
 }
 
 /// A stash whose file could not be read: no tab, no item.
@@ -240,6 +241,7 @@ mod tests {
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
+    use crate::time::timestamp::Timestamp;
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,
@@ -276,7 +278,7 @@ mod tests {
                     folder: "Mules".to_owned(),
                     archived: true,
                     file: "SharedStashHardCoreV2.d2i".to_owned(),
-                    last_modified: 1_767_225_600_000,
+                    last_modified: Timestamp::from_millis(1_767_225_600_000),
                     tab_count: 0,
                     item_count: 0,
                     error: Some(SaveError::Store(SaveStoreError::Unreadable {
@@ -306,7 +308,7 @@ mod tests {
             name: "Shared stash SC (legacy)".to_owned(),
             folder: String::new(),
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
-            last_modified: 0,
+            last_modified: Timestamp::from_millis(0),
         };
         readable(&ItemDescriber::game(), source, &tabs, languages)
     }
@@ -646,7 +648,7 @@ mod tests {
                 folder: String::new(),
                 archived: false,
                 file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
-                last_modified: 1_767_225_600_000,
+                last_modified: Timestamp::from_millis(1_767_225_600_000),
                 tab_count: 8,
                 item_count: 187,
                 error: None,

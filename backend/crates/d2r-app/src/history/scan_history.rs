@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 use std::sync::mpsc::Receiver;
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use d2r_core::language::Language;
 use d2r_save::error::ReadError;
@@ -17,6 +18,7 @@ use crate::history::history_store::{RunPage, page_of};
 use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
 use crate::scan::library::{ScanRun, ScanTrigger};
+use crate::time::timestamp::Timestamp;
 
 /// Version of what the history compares, like `ScanStore.buildStamp`: a new version of the
 /// application counts every save as rewritten.
@@ -65,10 +67,11 @@ pub struct ScanDetail {
 pub struct ScanRecord {
     /// Number of the scan, from 1, never reused.
     pub id: u64,
-    /// Start, in milliseconds since 1970.
-    pub started_at: i64,
-    /// Duration, in milliseconds.
-    pub duration_millis: i64,
+    /// Start.
+    pub started_at: Timestamp,
+    /// Duration, written in milliseconds.
+    #[serde(rename = "durationMillis", with = "crate::time::millis")]
+    pub duration: Duration,
     /// What started it.
     pub trigger: ScanTrigger,
     /// The save folder.
@@ -209,7 +212,9 @@ impl<H: HistoryStore> ScanHistory<H> {
         data.runs.push(ScanRecord {
             id,
             started_at: run.started_at,
-            duration_millis: snapshot.scanned_at - run.started_at,
+            duration: snapshot
+                .scanned_at
+                .saturating_duration_since(run.started_at),
             trigger: run.trigger,
             saves_dir: base.saves_dir.clone(),
             language: base.language,
@@ -276,6 +281,7 @@ mod tests {
     use std::path::Path;
     use std::sync::Arc;
     use std::sync::mpsc::{self, Sender};
+    use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
@@ -294,6 +300,7 @@ mod tests {
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
+    use crate::time::timestamp::Timestamp;
 
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
@@ -346,7 +353,7 @@ mod tests {
     fn run_of(trigger: ScanTrigger, snapshot: &Arc<Snapshot>) -> ScanRun {
         ScanRun {
             trigger,
-            started_at: 900,
+            started_at: Timestamp::from_millis(900),
             snapshot: Arc::clone(snapshot),
             stats: CacheStats {
                 reread: 2,
@@ -409,8 +416,8 @@ mod tests {
             record,
             ScanRecord {
                 id: 1,
-                started_at: 900,
-                duration_millis: snapshot.scanned_at - 900,
+                started_at: Timestamp::from_millis(900),
+                duration: Duration::from_millis(snapshot.scanned_at.as_millis() as u64 - 900),
                 trigger: ScanTrigger::Scheduled,
                 saves_dir: SAVES.to_owned(),
                 language: Language::En,
@@ -448,6 +455,15 @@ mod tests {
                 runs: vec![record],
             })
         );
+    }
+
+    #[test]
+    fn a_scan_that_ends_before_its_start_lasted_no_time() {
+        // the clock went back during the scan
+        let history = history_of(FakeHistoryStore::default());
+        let mut snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
+        Arc::get_mut(&mut snapshot).expect("alone").scanned_at = Timestamp::from_millis(850);
+        assert_eq!(record(&history, &snapshot).duration, Duration::ZERO);
     }
 
     #[test]
@@ -731,7 +747,14 @@ mod tests {
         let runs: Vec<_> = page
             .items
             .iter()
-            .map(|r| (r.trigger, r.started_at, r.reparsed_files, r.cached_files))
+            .map(|r| {
+                (
+                    r.trigger,
+                    r.started_at.as_millis(),
+                    r.reparsed_files,
+                    r.cached_files,
+                )
+            })
             .collect();
         assert_eq!(
             runs,

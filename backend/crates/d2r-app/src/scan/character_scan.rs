@@ -15,6 +15,7 @@ use crate::models::{CharacterDetail, CharacterInfo, ItemRecord, OccupiedCells};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{equals_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
+use crate::time::timestamp::Timestamp;
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
 /// characters), as read from its file (`read`); `metadata` are those of the file,
@@ -59,8 +60,8 @@ struct Source {
     folder: String,
     /// Names of the files of the character.
     files: Vec<String>,
-    /// Date of the save, in milliseconds since 1970.
-    last_modified: i64,
+    /// Date of the save.
+    last_modified: Timestamp,
 }
 
 /// Detail of a character whose save could not be read: no class, no item.
@@ -208,6 +209,7 @@ mod tests {
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
+    use crate::time::timestamp::Timestamp;
 
     /// Defense per character level, in eighths.
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
@@ -263,7 +265,7 @@ mod tests {
                     game_version: 0,
                     game_version_label: String::new(),
                     save_version: 0,
-                    last_modified: 1_767_225_600_000,
+                    last_modified: Timestamp::from_millis(1_767_225_600_000),
                     gold: 0,
                     stash_gold: 0,
                     item_count: 0,
@@ -353,7 +355,7 @@ mod tests {
                 game_version: 3,
                 game_version_label: "Reign of the Warlock".to_owned(),
                 save_version: 105,
-                last_modified: 1_767_225_600_000,
+                last_modified: Timestamp::from_millis(1_767_225_600_000),
                 gold: 123_191,
                 stash_gold: 2_500_000,
                 item_count: 31,
@@ -683,7 +685,7 @@ mod tests {
             name: "Azula".to_owned(),
             folder: String::new(),
             files: vec!["Azula.d2s".to_owned()],
-            last_modified: 0,
+            last_modified: Timestamp::from_millis(0),
         };
         readable(&ItemDescriber::game(), source, &character, languages)
     }

@@ -5,6 +5,7 @@ use d2r_core::describe::described_item::DescribedItem;
 use serde::Serialize;
 
 use crate::scan::SaveError;
+use crate::time::timestamp::Timestamp;
 
 /// A character, as listed.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -38,8 +39,8 @@ pub struct CharacterInfo {
     pub game_version_label: String,
     /// Save format version.
     pub save_version: u32,
-    /// Date of the last modification of the save, in milliseconds since 1970.
-    pub last_modified: i64,
+    /// Date of the last modification of the save.
+    pub last_modified: Timestamp,
     /// Gold carried.
     pub gold: u32,
     /// Gold in the personal stash.
@@ -68,8 +69,8 @@ pub struct StashInfo {
     pub archived: bool,
     /// Name of the file.
     pub file: String,
-    /// Date of the last modification of the file, in milliseconds since 1970.
-    pub last_modified: i64,
+    /// Date of the last modification of the file.
+    pub last_modified: Timestamp,
     /// Tabs shown: the normal ones, plus Runes / Gems / Materials with a materials tab.
     pub tab_count: u32,
     /// Number of listed items.
@@ -311,6 +312,7 @@ mod tests {
     };
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
+    use crate::time::timestamp::Timestamp;
 
     fn info(error: Option<SaveError>) -> CharacterInfo {
         CharacterInfo {
@@ -328,7 +330,7 @@ mod tests {
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
             save_version: 105,
-            last_modified: 1_767_225_600_000,
+            last_modified: Timestamp::from_millis(1_767_225_600_000),
             gold: 12,
             stash_gold: 34,
             item_count: 1,
@@ -438,7 +440,7 @@ mod tests {
             folder: String::new(),
             archived: false,
             file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
-            last_modified: 1_767_225_600_000,
+            last_modified: Timestamp::from_millis(1_767_225_600_000),
             tab_count: 8,
             item_count: 187,
             error,

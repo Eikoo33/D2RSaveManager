@@ -98,6 +98,7 @@ mod tests {
     use d2r_app::scan::search_index::IndexedItem;
     use d2r_app::scan::snapshot::Snapshot;
     use d2r_app::scan::{Languages, SaveError};
+    use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
     use d2r_save::error::ReadError;
@@ -140,7 +141,7 @@ mod tests {
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
             save_version: 105,
-            last_modified: 0,
+            last_modified: Timestamp::from_millis(0),
             gold: 0,
             stash_gold: 0,
             item_count: 0,
@@ -236,7 +237,7 @@ mod tests {
             folder: String::new(),
             archived: false,
             file: file.to_owned(),
-            last_modified: 0,
+            last_modified: Timestamp::from_millis(0),
             tab_count: 7,
             item_count: 0,
             error: Some(SaveError::Format(ReadError::UnknownStat { id: 9 })),

@@ -23,7 +23,7 @@ The data folder is the folder of `settings.json` (`JsonSettingsStore::data_dir`)
 ## History files
 
 Written by `d2r-infra` `JsonHistoryStore` (port `HistoryStore` of `d2r-app`):
-- each file is a JSON object whose first field is `"version": 1`, then the content in camelCase, dates in milliseconds since 1970;
+- each file is a JSON object whose first field is `"version": 1`, then the content in camelCase, dates in milliseconds since 1970 and durations (`durationMillis`) in milliseconds; a negative duration, written by an older version if the system clock went back during a scan or a backup, is read as 0 (and written back as 0; user decision, 2026-12-10);
 - each write goes to a temporary file of the same folder, then renamed: a file is never left half-written;
 - the two files are independent: an unreadable file (not JSON, another version, unknown field) is logged as a warning and its history starts empty, without touching the other; a missing file is an empty history, without a warning;
 - a write that fails is logged, and the record stays in memory until the next write.

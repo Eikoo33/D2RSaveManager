@@ -22,6 +22,7 @@ use d2r_app::settings::{
     AppSettings, BackupUpdate, Settings, SettingsError, SettingsUpdate, detect_saves_dir,
 };
 use d2r_app::time::clock::Clock;
+use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
@@ -161,11 +162,11 @@ impl Services {
 }
 
 impl Jobs for Services {
-    fn now(&self) -> i64 {
-        self.clock.now_millis()
+    fn now(&self) -> Timestamp {
+        self.clock.now()
     }
 
-    fn next_at(&self, job: Job) -> Option<i64> {
+    fn next_at(&self, job: Job) -> Option<Timestamp> {
         match job {
             Job::Scan => self.scans.next_run(),
             Job::LiveScan => self.scans.next_live_check(),
@@ -271,7 +272,7 @@ impl Application for Services {
         self.library.last_trigger()
     }
 
-    fn next_scan_at(&self) -> Option<i64> {
+    fn next_scan_at(&self) -> Option<Timestamp> {
         self.scans.next_run()
     }
 
@@ -295,11 +296,11 @@ impl Application for Services {
         self.copy_history.last()
     }
 
-    fn next_daily_backup_at(&self) -> Option<i64> {
+    fn next_daily_backup_at(&self) -> Option<Timestamp> {
         self.copy_schedule.next_daily_at()
     }
 
-    fn next_game_backup_at(&self) -> Option<i64> {
+    fn next_game_backup_at(&self) -> Option<Timestamp> {
         self.copy_schedule.next_game_at()
     }
 
@@ -311,7 +312,7 @@ impl Application for Services {
         self.game.is_running()
     }
 
-    fn now_millis(&self) -> i64 {
+    fn now(&self) -> Timestamp {
         Jobs::now(self)
     }
 }
@@ -322,12 +323,9 @@ impl TrayFacade for Services {
     }
 
     fn last_copy(&self) -> Option<LastCopy> {
-        self.last_backup().map(|last| {
-            let started = last.run.started_at;
-            LastCopy {
-                local_at: started + i64::from(self.clock.utc_offset_seconds(started)) * 1000,
-                failed: last.run.error.is_some(),
-            }
+        self.last_backup().map(|last| LastCopy {
+            at: self.clock.local_date_time(last.run.started_at),
+            failed: last.run.error.is_some(),
         })
     }
 
@@ -357,7 +355,7 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
-    use std::time::{SystemTime, UNIX_EPOCH};
+    use std::time::Duration;
 
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupError;
@@ -367,6 +365,7 @@ mod tests {
     use d2r_app::scan::library::{ScanSettings, ScanTrigger};
     use d2r_app::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
     use d2r_app::time::clock::Clock;
+    use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
     use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
     use d2r_infra::system_clock::SystemClock;
@@ -387,12 +386,9 @@ mod tests {
         }
     }
 
-    /// Milliseconds since 1970.
-    fn now() -> i64 {
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_millis() as i64
+    /// Now, on the clock of the system.
+    fn now() -> Timestamp {
+        SystemClock::local().now()
     }
 
     /// A folder of saves `saves`, the data in `data`, all in a temporary folder.
@@ -607,7 +603,8 @@ mod tests {
             BackupTrigger::GameStart
         );
         let next = services.next_game_backup_at().unwrap();
-        assert!((before + 30 * 60_000..=now() + 30 * 60_000).contains(&next));
+        let interval = Duration::from_mins(30);
+        assert!((before + interval..=now() + interval).contains(&next));
     }
 
     #[test]
@@ -629,7 +626,7 @@ mod tests {
     fn the_time_is_the_one_of_the_system() {
         let services = Fixture::new().services();
         let before = now();
-        let time = services.now_millis();
+        let time = Application::now(&services);
         assert!((before..=now()).contains(&time));
     }
 
@@ -642,7 +639,8 @@ mod tests {
 
         assert_eq!(services.last_scan_trigger(), Some(ScanTrigger::Startup));
         let next = services.next_scan_at().unwrap();
-        assert!((before + 10 * 60_000..=now() + 10 * 60_000).contains(&next));
+        let interval = Duration::from_mins(10);
+        assert!((before + interval..=now() + interval).contains(&next));
         assert_eq!(services.next_at(Job::Scan), Some(next));
         assert_eq!(services.next_at(Job::LiveScan), None);
     }
@@ -671,9 +669,7 @@ mod tests {
         assert!(!services.is_live_scan());
 
         fs::write(fixture.path("saves/Hero.d2s"), b"save").unwrap();
-        std::thread::sleep(std::time::Duration::from_millis(
-            (due - now()).max(0) as u64 + 50,
-        ));
+        std::thread::sleep(due.saturating_duration_since(now()) + Duration::from_millis(50));
         services.run_if_due(Job::LiveScan);
 
         assert!(services.is_live_scan());
@@ -696,7 +692,8 @@ mod tests {
         assert!(daily > before);
         assert_eq!(services.next_at(Job::DailyBackup), Some(daily));
         let game = services.next_at(Job::GameBackup).unwrap();
-        assert!((before + 15_000..=now() + 15_000).contains(&game));
+        let check = Duration::from_secs(15);
+        assert!((before + check..=now() + check).contains(&game));
     }
 
     #[test]
@@ -725,7 +722,8 @@ mod tests {
 
         assert_eq!(settings.scan_interval_minutes, 20);
         let next = services.next_scan_at().unwrap();
-        assert!((before + 20 * 60_000..=now() + 20 * 60_000).contains(&next));
+        let interval = Duration::from_mins(20);
+        assert!((before + interval..=now() + interval).contains(&next));
     }
 
     #[test]
@@ -867,11 +865,10 @@ mod tests {
         let last = services.last_backup().unwrap();
         assert_eq!(last.run.trigger, BackupTrigger::Manual);
         let started = last.run.started_at;
-        let offset = SystemClock::local().utc_offset_seconds(started);
         assert_eq!(
             services.last_copy(),
             Some(LastCopy {
-                local_at: started + i64::from(offset) * 1000,
+                at: SystemClock::local().local_date_time(started),
                 failed: false,
             })
         );
