@@ -352,6 +352,7 @@ impl TrayFacade for Services {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::ops::Deref;
     use std::path::PathBuf;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -393,7 +394,7 @@ mod tests {
 
     /// A folder of saves `saves`, the data in `data`, all in a temporary folder.
     struct Fixture {
-        dir: TempDir,
+        dir: Arc<TempDir>,
         config: Config,
         game: Arc<FakeGame>,
     }
@@ -401,7 +402,7 @@ mod tests {
     impl Fixture {
         /// The saves in an empty `saves` folder, nothing scheduled nor copied, git missing.
         fn new() -> Self {
-            let dir = TempDir::new();
+            let dir = Arc::new(TempDir::new());
             fs::create_dir(dir.path().join("saves")).unwrap();
             let config = Config {
                 configured: ConfiguredSettings {
@@ -440,8 +441,27 @@ mod tests {
             self
         }
 
-        fn services(&self) -> Services {
-            Services::new(&self.config, self.game.clone())
+        /// The services of the fixture; they keep its folder until they are dropped, even
+        /// after the fixture, since they write their histories there.
+        fn services(&self) -> TestServices {
+            TestServices {
+                services: Services::new(&self.config, self.game.clone()),
+                _dir: Arc::clone(&self.dir),
+            }
+        }
+    }
+
+    /// Services that keep the folder of their fixture; dropped before it.
+    struct TestServices {
+        services: Services,
+        _dir: Arc<TempDir>,
+    }
+
+    impl Deref for TestServices {
+        type Target = Services;
+
+        fn deref(&self) -> &Services {
+            &self.services
         }
     }
 
@@ -464,6 +484,18 @@ mod tests {
                 items: settings.item_language,
             },
         }
+    }
+
+    #[test]
+    fn the_folder_of_a_test_is_deleted_once_its_services_are_dropped_even_after_its_fixture() {
+        let fixture = Fixture::new();
+        let root = fixture.dir.path().to_path_buf();
+        let services = fixture.services();
+        drop(fixture);
+        // the history of the scans written in the data folder
+        services.start_scans();
+        drop(services);
+        assert!(!root.exists(), "{} left behind", root.display());
     }
 
     #[test]
@@ -626,7 +658,7 @@ mod tests {
     fn the_time_is_the_one_of_the_system() {
         let services = Fixture::new().services();
         let before = now();
-        let time = Application::now(&services);
+        let time = Application::now(&*services);
         assert!((before..=now()).contains(&time));
     }
 
