@@ -1,0 +1,101 @@
+# Release procedure
+
+[← Index](../../llm.md)
+
+How a version of D2R Save Manager is published, from the request to the GitHub release. A release is made on an explicit request only ("release X.Y"), always from `main` (user rule, 2026-12-10). Pushing a tag publishes the release: there is no draft step.
+
+## Versions and tags
+
+- **Version numbers**: `X.Y` (for example `1.0`, `1.1`), or `X.Y.Z` for a fix release (for example `0.15.1`).
+- **The tag carries the version**:
+  - tag `X.Y` for version `X.Y.0`;
+  - tag `X.Y.Z` for version `X.Y.Z`.
+
+  The version is the `version` of `[workspace.package]` in `backend/Cargo.toml`. `release.yml` refuses a tag that does not match it.
+- **The tagged commit must be on `main`**: `release.yml` checks it and stops otherwise.
+- **History**: versions `0.1` to `0.17` belong to the Java backend. `1.0` is the first release of the Rust backend.
+
+## Procedure
+
+Before starting:
+- the working tree of `main` is clean;
+- only finished tasks go in, meaning tasks whose final green the runner has confirmed;
+- work in progress stays out and is reported to the user.
+
+### 1. Documentation
+
+1. **README title**: `# D2R Save Manager — vX.Y`.
+2. **Version history**:
+   - an entry `## X.Y` is added at the top of [version-history.md](../versions/version-history.md). It summarises every commit since the previous tag (`git log --oneline <previous tag>..HEAD`): visible changes, API, configuration, fixes, CI, tests (counts);
+   - the same entry, as `### X.Y`, is added at the top of the "Version history" section of the README, which keeps only the last three versions: the oldest one is removed from it.
+3. **[Roadmap](../functional/roadmap.md)**: the delivered items are ticked, then removed. A section left empty is removed.
+4. **`README.md`, `doc/`, `llm.md` and `CLAUDE.md`**: checked against the changes of the version, and updated where they are out of date.
+
+### 2. Version bump
+
+The new version goes everywhere:
+
+| File | Field |
+|---|---|
+| `backend/Cargo.toml` | `version` of `[workspace.package]` (`X.Y.0`) |
+| `backend/Cargo.lock` | refreshed by `cargo.exe update --workspace --offline` (only the lines of the workspace crates change) |
+| `frontend/package.json` | `version` |
+| `frontend/package-lock.json` | `version`, twice (root and `packages[""]`) |
+| `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` | `info.version`; the two files stay identical (`cmp`) |
+| installer | nothing to change: `installer/windows/build.sh` reads the version of `backend/Cargo.toml` and names the setup `D2RSaveManager-setup-<version>.exe` |
+
+No golden file depends on the version: the `build` field of the status is normalised during the replay.
+
+### 3. Full check
+
+Every run goes through the runners. Their green report is mandatory before the commit.
+
+1. `cargo xtask verify --without-mutants` (rust-test-runner). The full mutation run is disabled for releases for now (user decision, 2026-12-10); the mutations of each increment's diff remain the mutation check.
+2. `npm run test:coverage`, then `npm run build` (frontend-test-runner), run alone: a front-end test run started while the Rust gates load the machine can fail on timing tests.
+
+### 4. Commit, tag and push
+
+```bash
+git commit -m "release: D2R Save Manager vX.Y"   # body: one bullet per element, documents modified
+git tag X.Y
+git push git@github.com:Eikoo33/D2RSaveManager.git main X.Y
+```
+
+The push goes through SSH, since HTTPS has no credentials.
+
+### 5. Following the workflow
+
+`release.yml` starts on the push of the tag:
+
+1. **`version`**: the tag is compared with `backend/Cargo.toml`, and the tagged commit must be in the history of `main`.
+2. **`ci`**: `ci.yml` is called with `mutations: false`. It runs the front end on Ubuntu and `cargo xtask verify --without-mutants` on Windows.
+3. **`windows`**: builds the setup on `windows-latest`:
+   - Rust toolchain of `rust-toolchain.toml`;
+   - `cargo-about` 0.9.3;
+   - Node 22;
+   - Inno Setup;
+   - MinGit;
+   - `installer/windows/build.sh`.
+4. **`publish`**: creates the GitHub release `D2R Save Manager X.Y`, with the setup attached and notes generated from the commits. If the release already exists, the setup replaces the previous file.
+
+Follow it with `gh` (`~/.local/opt/gh/bin`):
+
+```bash
+gh run list --workflow release.yml --limit 1
+gh run watch <id> --exit-status
+gh release view X.Y
+```
+
+Then report to the user, with the release link and the documents modified.
+
+### 6. If the workflow fails
+
+- **Failure before `publish`** (version, CI, setup build): nothing is published.
+  - fix the cause on `main` (commit, runners), then publish the same tag again from the Actions tab: `Release` › `Run workflow`, input `tag` = `X.Y` (`workflow_dispatch`);
+  - run by hand, the workflow file is taken from `main`, but the code it builds (`installer/windows/build.sh` included) is that of the tag. A fix of `release.yml` is therefore enough. A fix of the code or of the build script needs a new tagged commit: either a new version (`X.Y.1`), or, only with the user's agreement, the tag `X.Y` deleted and pushed again on the fixed commit.
+- **Failure in `publish`**: run the workflow again (`gh run rerun <id> --failed`); the existing release is completed rather than duplicated.
+
+## After the release
+
+- **Pending phrases**: documents that announced the release as pending are updated (`release.yml` "has not run yet", "first release on request"…).
+- **Installation**: the user installs the setup themselves. Never run it on their machine without their consent: it installs the real application, launched at logon, on port 8080 by default.

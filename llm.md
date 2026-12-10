@@ -34,12 +34,13 @@ Build, run and test.
 
 - [Development](doc/development/development.md): Rust on Windows through `cargo.exe` from WSL, commands, running on a copy of the saves, `cargo xtask measure` / `compare`, CI and release.
 - [Test strategy](doc/development/testing.md): TDD, coverage gates (`cargo llvm-cov`, Vitest) and mutation gates (`cargo-mutants`), `cargo xtask verify`, gap ledgers (empty), test conventions, orchestrated agents (Opus developers, Haiku 5.5 runners).
+- [Release procedure](doc/development/release.md): versions and tags, documentation, version bump, full check by the runners, commit / tag / push, following `release.yml`, what to do if it fails, after the release.
 
 ### Installation ([doc/installation/](doc/installation/))
 
 Windows delivery (the Linux delivery has been removed).
 
-- [Windows delivery](doc/installation/windows-installer.md): the two executables, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary (delivered; first release on request).
+- [Windows delivery](doc/installation/windows-installer.md): the two executables, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary (published since 1.0).
 
 ### Versions ([doc/versions/](doc/versions/))
 

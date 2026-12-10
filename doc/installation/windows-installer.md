@@ -4,7 +4,7 @@
 
 The application is delivered for Windows only. The backend is a native Rust executable, with no runtime to install; it serves the compiled Vue front end itself, on a single port that only listens on `127.0.0.1`.
 
-> **State (2026-12-10)**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered; `release.yml` builds that installer, which no release has published yet.
+> **State (2026-12-10)**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered; `release.yml` builds that installer, published since version 1.0 (`D2RSaveManager-setup-1.0.0.exe`).
 
 ## Executables
 
@@ -47,7 +47,7 @@ Inno Setup script `installer/windows/D2RSaveManager.iss`, built by `installer/wi
 
 **Icon**: `installer/windows/make_icon.py` (Python standard library and headless Edge, from WSL) renders `frontend/public/favicon.svg` into a multi-size `.ico` and writes **both** copies, `installer/windows/d2r-save-manager.ico` and `backend/crates/d2r-server/icons/d2r-save-manager.ico`; `build.sh` stops if `cmp` finds them different.
 
-**Release**: `.github/workflows/release.yml`, on the push of a tag `X.Y` (it must match `X.Y.0` of `backend/Cargo.toml`, and its commit must be on `main`: a release is always made from `main`), reruns the CI (without the full mutation run for now: `mutations: false`, user decision of 2026-12-10), then builds the setup on `windows-latest` (toolchain of `rust-toolchain.toml`, `cargo-about` 0.9.3, Node 22, Inno Setup, MinGit) and publishes the release. It can only be checked by a real tag: rc.exe found by `embed-resource`, Inno Setup on the runner and the publication itself are unverified until then. The first release is made from `main` on the user's request.
+**Release**: `.github/workflows/release.yml`, on the push of a tag `X.Y` (it must match `X.Y.0` of `backend/Cargo.toml`, and its commit must be on `main`: a release is always made from `main`), reruns the CI (without the full mutation run for now: `mutations: false`, user decision of 2026-12-10), then builds the setup on `windows-latest` (toolchain of `rust-toolchain.toml`, `cargo-about` 0.9.3, Node 22, Inno Setup, MinGit) and publishes the release. Its first run, for version 1.0 on 2026-12-10, checked the parts that only a real tag can check: rc.exe found by `embed-resource`, Inno Setup on the runner and the publication. The procedure is in [release.md](../development/release.md).
 
 The installer rewrites the keys of `settings.json` it sets and keeps the others: it re-reads the file line by line, which relies on the format written by the backend (one key per line, non-ASCII escaped; see [configuration.md](../technical/configuration.md)).
 

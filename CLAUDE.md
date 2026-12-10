@@ -72,7 +72,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
   If nothing needs updating, check it anyway. In the report, list the documents modified.
 - **Commit messages** (in English, since 2026-12-10): type header followed by ":" (`feat:`, `fix:`, `update:`, `add:`, `docs:`, `ci:`, `test:`, `refactor:`, `release:`) then the description; in the body, one bullet per element of the commit (interface, fixes, CI / installers, tests, documents modified).
 - **CI and releases only on `main`** (user rule, 2026-12-10): no CI workflow runs on a branch other than `main` (`ci.yml` triggers on pushes to `main` and PRs targeting `main` only; never add another branch to its triggers), and a release is always made from `main`: the tagged commit must be on `main` (checked by `release.yml`). Work branches (worktree branches) are checked locally by the runners.
-- **Release** (request "release X.Y"), always from `main`, in this order:
+- **Release** (request "release X.Y"), always from `main`, in this order (details, version files and failure handling: [doc/development/release.md](doc/development/release.md)):
   1. check and update `README.md`, `doc/`, `llm.md` and `CLAUDE.md`:
      - README title at the new version;
      - version history entry, summarizing every commit since the previous tag: added at the top of `doc/versions/version-history.md` (full history) and of the README, which only keeps the last three versions;
