@@ -2,6 +2,7 @@
 //! and the facade of the routes ([`Application`]) over them.
 
 use std::path::Path;
+use std::sync::mpsc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_app::archive::{ArchiveError, ArchiveService, CharacterRef};
@@ -57,9 +58,9 @@ pub struct Services {
     settings: Arc<SettingsService>,
     library: Arc<Library>,
     scans: Scans,
-    scan_history: Arc<ScanHistory<JsonHistoryStore>>,
+    scan_history: ScanHistory<JsonHistoryStore>,
     copies: Arc<Copies>,
-    copy_history: Arc<BackupHistory<JsonHistoryStore>>,
+    copy_history: BackupHistory<JsonHistoryStore>,
     copy_schedule: CopySchedule,
     git: Arc<Git>,
     game: Arc<Game>,
@@ -82,11 +83,14 @@ impl Services {
             )
         }));
         let histories = JsonHistoryStore::new(&data_dir);
-        let scan_history = Arc::new(ScanHistory::new(histories.clone()));
-        let library = Arc::new(
-            SaveLibrary::new(FsSaveStore, clock.clone(), ItemDescriber::game())
-                .with_listener(scan_history.clone()),
-        );
+        let (scan_runs, scans_received) = mpsc::channel();
+        let scan_history = ScanHistory::new(histories.clone(), scans_received);
+        let library = Arc::new(SaveLibrary::new(
+            FsSaveStore,
+            clock.clone(),
+            ItemDescriber::game(),
+            scan_runs,
+        ));
         let game = Arc::new(GameProcess::new(Shared(probe), clock.clone()));
         let scans = ScanScheduler::new(
             LibraryScans {
@@ -104,16 +108,15 @@ impl Services {
             data_dir,
             config.git_ssh_command,
         ));
-        let copy_history = Arc::new(BackupHistory::new(histories));
-        let copies = Arc::new(
-            BackupService::new(
-                settings.clone(),
-                FsBackupTarget,
-                Shared(git.clone()),
-                clock.clone(),
-            )
-            .with_listener(copy_history.clone()),
-        );
+        let (copy_runs, copies_received) = mpsc::channel();
+        let copy_history = BackupHistory::new(histories, copies_received);
+        let copies = Arc::new(BackupService::new(
+            settings.clone(),
+            FsBackupTarget,
+            Shared(git.clone()),
+            clock.clone(),
+            copy_runs,
+        ));
         let copy_schedule = BackupScheduler::new(
             settings.clone(),
             Shared(copies.clone()),
@@ -147,11 +150,13 @@ impl Services {
         let settings = self.settings.current();
         self.scans
             .start(settings.scan_interval_minutes, settings.live_scan_seconds);
+        self.scan_history.record_received();
     }
 
     /// Schedules the copies following the settings, then copies at once if asked at startup.
     pub fn start_backups(&self) {
         self.copy_schedule.start();
+        self.copy_history.record_received();
     }
 }
 
@@ -176,6 +181,8 @@ impl Jobs for Services {
             Job::DailyBackup => self.copy_schedule.daily_if_due(),
             Job::GameBackup => self.copy_schedule.game_check_if_due(),
         }
+        self.scan_history.record_received();
+        self.copy_history.record_received();
     }
 }
 
@@ -186,6 +193,7 @@ impl SettingsCommands for Services {
 
     fn rescan(&self, settings: &ScanSettings) {
         self.library.refresh(settings, ScanTrigger::Manual);
+        self.scan_history.record_received();
     }
 }
 
@@ -199,7 +207,9 @@ impl BackupCommands for Services {
     }
 
     fn run_backup(&self, trigger: BackupTrigger) -> Result<(), BackupError> {
-        self.copies.run(trigger).map(|_| ())
+        let run = self.copies.run(trigger);
+        self.copy_history.record_received();
+        run.map(|_| ())
     }
 }
 
@@ -252,7 +262,9 @@ impl Application for Services {
     }
 
     fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot> {
-        self.library.current(settings)
+        let snapshot = self.library.current(settings);
+        self.scan_history.record_received();
+        snapshot
     }
 
     fn last_scan_trigger(&self) -> Option<ScanTrigger> {
@@ -437,6 +449,15 @@ mod tests {
         }
     }
 
+    /// Number of the runs with the trigger `trigger` in the file `history/<name>.json` of the
+    /// data folder of `fixture`, as written on the disk (0 without file).
+    fn written(fixture: &Fixture, name: &str, trigger: &str) -> usize {
+        fs::read_to_string(fixture.path(&format!("data/history/{name}.json")))
+            .unwrap_or_default()
+            .matches(&format!("\"trigger\":\"{trigger}\""))
+            .count()
+    }
+
     /// The scan settings of `services`.
     fn scan_settings(services: &Services) -> ScanSettings {
         let settings = services.settings();
@@ -486,6 +507,38 @@ mod tests {
         assert_eq!(page.total, 1);
         assert_eq!(page.items[0].trigger, ScanTrigger::Startup);
         assert!(fixture.path("data/history/scans.json").is_file());
+    }
+
+    #[test]
+    fn each_scan_is_written_to_the_history_file_before_its_call_returns() {
+        let fixture = Fixture::new();
+        let services = fixture.services();
+        services.snapshot(&scan_settings(&services));
+        assert_eq!(written(&fixture, "scans", "STARTUP"), 1);
+        services.rescan(&scan_settings(&services));
+        services.rescan_now();
+        assert_eq!(written(&fixture, "scans", "MANUAL"), 2);
+        // a snapshot taken after a change
+        services
+            .create_folder(&fixture.path("saves"), Some("New"))
+            .unwrap();
+        services.snapshot(&scan_settings(&services));
+        assert_eq!(written(&fixture, "scans", "CHANGE"), 1);
+
+        let fixture = Fixture::new();
+        fixture.services().start_scans();
+        assert_eq!(written(&fixture, "scans", "STARTUP"), 1);
+    }
+
+    #[test]
+    fn each_copy_is_written_to_the_history_file_before_its_call_returns() {
+        let fixture = Fixture::new().with_copies(true);
+        let services = fixture.services();
+        services.start_backups();
+        assert_eq!(written(&fixture, "backups", "STARTUP"), 1);
+        services.run_backup(BackupTrigger::Manual).unwrap();
+        services.backup_now().unwrap();
+        assert_eq!(written(&fixture, "backups", "MANUAL"), 2);
     }
 
     #[test]
@@ -607,7 +660,7 @@ mod tests {
     }
 
     #[test]
-    fn the_live_check_sees_the_game_once_due() {
+    fn the_live_check_sees_the_game_once_due_and_scans_a_changed_save() {
         let mut fixture = Fixture::new();
         fixture.config.configured.live_scan_seconds = 1;
         fixture.game.0.store(true, Ordering::SeqCst);
@@ -617,6 +670,7 @@ mod tests {
         services.run_if_due(Job::LiveScan);
         assert!(!services.is_live_scan());
 
+        fs::write(fixture.path("saves/Hero.d2s"), b"save").unwrap();
         std::thread::sleep(std::time::Duration::from_millis(
             (due - now()).max(0) as u64 + 50,
         ));
@@ -624,6 +678,7 @@ mod tests {
 
         assert!(services.is_live_scan());
         assert!(services.next_at(Job::LiveScan).unwrap() > due);
+        assert_eq!(written(&fixture, "scans", "LIVE"), 1);
     }
 
     #[test]

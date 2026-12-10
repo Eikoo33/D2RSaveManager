@@ -2,6 +2,7 @@
 //! scan, shared between threads, rebuilt on demand or when it no longer matches the settings.
 
 use std::path::PathBuf;
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -51,32 +52,26 @@ pub struct ScanSettings {
     pub languages: Languages,
 }
 
-/// A finished scan, as told to the listeners of the library.
-pub struct ScanReport<'a> {
+/// A finished scan, sent by the library to the history of the scans.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ScanRun {
     /// What started it.
     pub trigger: ScanTrigger,
     /// Start of the scan, in milliseconds since 1970; it ends at `snapshot.scanned_at`.
     pub started_at: i64,
     /// What it found.
-    pub snapshot: &'a Snapshot,
+    pub snapshot: Arc<Snapshot>,
     /// Saves read again and taken from the cache.
     pub stats: CacheStats,
 }
 
-/// Told of each finished scan (port of `ScanListener`), for example to record it in the
-/// history of the scans.
-pub trait ScanListener: Send + Sync {
-    /// Called once the snapshot of the scan is in place.
-    fn on_scan(&self, report: &ScanReport<'_>);
-}
-
-/// The library of the saves, read through `store`.
+/// The library of the saves, read through `store`; each scan is sent to `runs`.
 pub struct SaveLibrary<S, C> {
     store: S,
     clock: C,
     describer: ItemDescriber<'static>,
     state: Mutex<State>,
-    listeners: Vec<Arc<dyn ScanListener>>,
+    runs: Sender<ScanRun>,
 }
 
 /// The last snapshot, the trigger of the last scan and the analyses of the save files.
@@ -88,21 +83,21 @@ struct State {
 }
 
 impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
-    /// Library without snapshot: the first access scans.
-    pub fn new(store: S, clock: C, describer: ItemDescriber<'static>) -> Self {
+    /// Library without snapshot: the first access scans. Each scan is sent to `runs`, in the
+    /// order of the scans; the scans go on if nobody receives them any more.
+    pub fn new(
+        store: S,
+        clock: C,
+        describer: ItemDescriber<'static>,
+        runs: Sender<ScanRun>,
+    ) -> Self {
         SaveLibrary {
             store,
             clock,
             describer,
             state: Mutex::default(),
-            listeners: Vec::new(),
+            runs,
         }
-    }
-
-    /// The same library, telling `listener` of each scan, after the listeners already added.
-    pub fn with_listener(mut self, listener: Arc<dyn ScanListener>) -> Self {
-        self.listeners.push(listener);
-        self
     }
 
     /// The current snapshot, scanned first if there is none or if it was taken with other
@@ -187,15 +182,14 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             stats.reread,
             stats.from_cache
         );
-        let report = ScanReport {
+        // sent with the lock held, so that the runs arrive in the order of the scans; a
+        // history that no longer receives them does not stop the scans
+        let _ = self.runs.send(ScanRun {
             trigger,
             started_at: start,
-            snapshot: &snapshot,
+            snapshot: Arc::clone(&snapshot),
             stats,
-        };
-        for listener in &self.listeners {
-            listener.on_scan(&report);
-        }
+        });
         snapshot
     }
 }
@@ -208,14 +202,14 @@ fn is_fresh(snapshot: &Snapshot, settings: &ScanSettings) -> bool {
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
-    use std::sync::{Arc, Mutex};
+    use std::sync::{Arc, Mutex, mpsc};
     use std::thread;
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
     use tracing::Level;
 
-    use super::{SaveLibrary, ScanListener, ScanReport, ScanSettings, ScanTrigger};
+    use super::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
     use crate::scan::Languages;
     use crate::scan::parse_cache::CacheStats;
@@ -238,9 +232,15 @@ mod tests {
         }
     }
 
-    /// Library of `store`, the clock starting at 1000 and advancing by 25 ms.
+    /// Library of `store`, the clock starting at 1000 and advancing by 25 ms, whose scans
+    /// nobody receives.
     fn library(store: FakeStore) -> SaveLibrary<FakeStore, FakeClock> {
-        SaveLibrary::new(store, FakeClock::new(1000, 25), ItemDescriber::game())
+        SaveLibrary::new(
+            store,
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+            mpsc::channel().0,
+        )
     }
 
     #[test]
@@ -346,37 +346,40 @@ mod tests {
         );
     }
 
-    /// Listener that keeps the trigger, the start, the end and the statistics of each scan.
-    #[derive(Default)]
-    struct Recorder(Mutex<Vec<(ScanTrigger, i64, i64, CacheStats)>>);
-
-    impl ScanListener for Recorder {
-        fn on_scan(&self, report: &ScanReport<'_>) {
-            self.0.lock().expect("scans").push((
-                report.trigger,
-                report.started_at,
-                report.snapshot.scanned_at,
-                report.stats,
-            ));
-        }
-    }
-
     #[test]
-    fn each_listener_is_told_of_each_scan_in_order() {
-        let first = Arc::new(Recorder::default());
-        let second = Arc::new(Recorder::default());
-        let library = library(FakeStore::new(&["Azula.d2s"], &[]))
-            .with_listener(first.clone())
-            .with_listener(second.clone());
-        library.current(&settings());
+    fn each_scan_is_sent_with_its_snapshot_in_the_order_of_the_scans() {
+        let (runs, received) = mpsc::channel();
+        let library = SaveLibrary::new(
+            FakeStore::new(&["Azula.d2s"], &[]),
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+            runs,
+        );
+        let first = library.current(&settings());
         library.refresh(&settings(), ScanTrigger::Manual);
+        let second = library.current(&settings());
+        let sent: Vec<ScanRun> = received.try_iter().collect();
         let stats = |reread, from_cache| CacheStats { reread, from_cache };
-        let expected = [
-            (ScanTrigger::Startup, 1000, 1100, stats(1, 0)),
-            (ScanTrigger::Manual, 1125, 1175, stats(0, 1)),
-        ];
-        assert_eq!(*first.0.lock().expect("scans"), expected);
-        assert_eq!(*second.0.lock().expect("scans"), expected);
+        assert_eq!(
+            sent,
+            [
+                ScanRun {
+                    trigger: ScanTrigger::Startup,
+                    started_at: 1000,
+                    snapshot: Arc::clone(&first),
+                    stats: stats(1, 0),
+                },
+                ScanRun {
+                    trigger: ScanTrigger::Manual,
+                    started_at: 1125,
+                    snapshot: Arc::clone(&second),
+                    stats: stats(0, 1),
+                },
+            ]
+        );
+        assert!(Arc::ptr_eq(&sent[0].snapshot, &first));
+        assert!(Arc::ptr_eq(&sent[1].snapshot, &second));
+        assert_eq!((first.scanned_at, second.scanned_at), (1100, 1175));
     }
 
     #[test]
@@ -453,6 +456,7 @@ mod tests {
             store.clone(),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
+            mpsc::channel().0,
         );
         assert!(library.refresh_if_changed(&settings(), ScanTrigger::Live));
         let first = library.current(&settings());

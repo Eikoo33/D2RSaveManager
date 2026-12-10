@@ -11,6 +11,7 @@ pub mod git_sync;
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_core::language::Language;
@@ -95,12 +96,6 @@ pub trait CommitSaves {
     fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult;
 }
 
-/// Told of each copy that ran, for example to record it in the history of the copies.
-pub trait BackupListener: Send + Sync {
-    /// Called at the end of the copy `run`.
-    fn on_backup(&self, run: &BackupRun);
-}
-
 /// A copy that could not start.
 #[derive(Clone, Debug, PartialEq)]
 pub enum BackupError {
@@ -141,7 +136,8 @@ pub struct BackupRun {
     pub git: Option<GitResult>,
 }
 
-/// The copies of the saves of `settings`, into `target`, committed by `git`, dated by `clock`.
+/// The copies of the saves of `settings`, into `target`, committed by `git`, dated by `clock`;
+/// each copy that ran is sent to `runs`.
 pub struct BackupService<T, G, C, S> {
     target: T,
     git: G,
@@ -151,12 +147,19 @@ pub struct BackupService<T, G, C, S> {
     exclusive: Mutex<()>,
     running: AtomicBool,
     last_run_at: Mutex<Option<i64>>,
-    listeners: Vec<Arc<dyn BackupListener>>,
+    runs: Sender<BackupRun>,
 }
 
 impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<T, G, C, S> {
-    /// The copies of the saves of `settings`.
-    pub fn new(settings: Arc<AppSettings<S>>, target: T, git: G, clock: C) -> Self {
+    /// The copies of the saves of `settings`; each copy that ran is sent to `runs`, in the
+    /// order of the copies, and the copies go on if nobody receives them any more.
+    pub fn new(
+        settings: Arc<AppSettings<S>>,
+        target: T,
+        git: G,
+        clock: C,
+        runs: Sender<BackupRun>,
+    ) -> Self {
         BackupService {
             target,
             git,
@@ -165,14 +168,8 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             exclusive: Mutex::new(()),
             running: AtomicBool::new(false),
             last_run_at: Mutex::new(None),
-            listeners: Vec::new(),
+            runs,
         }
-    }
-
-    /// The same copies, telling `listener` of each run, after the listeners already added.
-    pub fn with_listener(mut self, listener: Arc<dyn BackupListener>) -> Self {
-        self.listeners.push(listener);
-        self
     }
 
     /// Whether a copy is running.
@@ -287,9 +284,10 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             .last_run_at
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = Some(started_at);
-        for listener in &self.listeners {
-            listener.on_backup(&run);
-        }
+        // sent before the copy stops running, the lock held: the history has the copy as soon
+        // as it is no longer seen running, and the copies arrive in their order; a history
+        // that no longer receives them does not stop the copies
+        let _ = self.runs.send(run.clone());
         self.running.store(false, Ordering::SeqCst);
         Ok(run)
     }
@@ -413,13 +411,14 @@ pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
 mod tests {
     use std::collections::HashSet;
     use std::path::{Path, PathBuf};
+    use std::sync::mpsc::{self, Sender};
     use std::sync::{Arc, Mutex};
 
     use tracing::Level;
 
     use super::{
-        BackupError, BackupListener, BackupRun, BackupService, BackupTarget, BackupTrigger,
-        CommitSaves, CopyFailure, CopyReport, NAMES_MAX, is_unchanged,
+        BackupError, BackupRun, BackupService, BackupTarget, BackupTrigger, CommitSaves,
+        CopyFailure, CopyReport, NAMES_MAX, is_unchanged,
     };
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
@@ -536,16 +535,27 @@ mod tests {
 
     type Service = BackupService<FakeTarget, FakeGit, FakeClock, FakeSettingsStore>;
 
-    /// The copies of `configured` into `target`, committed by `git`; each reading of the clock
-    /// is 250 ms after the previous one, at UTC+1.
-    fn backups(configured: &ConfiguredSettings, target: &FakeTarget, git: &FakeGit) -> Service {
+    /// The copies of `configured` into `target`, committed by `git`, sent to `runs`; each
+    /// reading of the clock is 250 ms after the previous one, at UTC+1.
+    fn sending(
+        configured: &ConfiguredSettings,
+        target: &FakeTarget,
+        git: &FakeGit,
+        runs: Sender<BackupRun>,
+    ) -> Service {
         let settings = AppSettings::new(configured, FakeSettingsStore::empty(), PathBuf::new);
         BackupService::new(
             Arc::new(settings),
             target.clone(),
             git.clone(),
             FakeClock::new(T0, 250).in_zone(|_| 3600),
+            runs,
         )
+    }
+
+    /// The copies of [`sending`], that nobody receives.
+    fn backups(configured: &ConfiguredSettings, target: &FakeTarget, git: &FakeGit) -> Service {
+        sending(configured, target, git, mpsc::channel().0)
     }
 
     fn no_git() -> FakeGit {
@@ -629,33 +639,24 @@ mod tests {
         assert!(!service.is_running());
     }
 
-    /// Listener that keeps each run it is told of.
-    #[derive(Default)]
-    struct Recorder(Mutex<Vec<BackupRun>>);
-
-    impl BackupListener for Recorder {
-        fn on_backup(&self, run: &BackupRun) {
-            self.0.lock().expect("runs").push(run.clone());
-        }
-    }
-
     #[test]
-    fn each_listener_is_told_of_each_run_but_not_of_a_refused_one() {
+    fn each_copy_that_ran_is_sent_in_order_but_not_a_refused_one() {
         let target = FakeTarget::default().with_folder(SAVES).with_folder(DAY);
-        let (first, second) = (Arc::new(Recorder::default()), Arc::new(Recorder::default()));
-        let service = backups(&configured("C:\\copies", false), &target, &no_git())
-            .with_listener(first.clone())
-            .with_listener(second.clone());
-        let runs = [
+        let (runs, received) = mpsc::channel();
+        let service = sending(
+            &configured("C:\\copies", false),
+            &target,
+            &no_git(),
+            runs.clone(),
+        );
+        let ran = [
             service.run(BackupTrigger::Startup).expect("run"),
             service.run(BackupTrigger::Manual).expect("run"),
         ];
-        assert_eq!(*first.0.lock().expect("runs"), runs);
-        assert_eq!(*second.0.lock().expect("runs"), runs);
-        let refused =
-            backups(&configured("", false), &target, &no_git()).with_listener(first.clone());
+        assert_eq!(received.try_iter().collect::<Vec<_>>(), ran);
+        let refused = sending(&configured("", false), &target, &no_git(), runs);
         assert!(refused.run(BackupTrigger::Manual).is_err());
-        assert_eq!(first.0.lock().expect("runs").len(), 2);
+        assert_eq!(received.try_iter().count(), 0);
     }
 
     #[test]

@@ -26,7 +26,7 @@ Browser ──/api──▶ d2r-server (axum) ──▶ d2r-http router ──�
                                                               ├─▶ ArchiveService: file moves (d2r-app → FsSaveStore)
                                                               └─▶ AppSettings: settings.json (d2r-app → JsonSettingsStore)
 timers ─▶ ScanScheduler ─▶ SaveLibrary.refresh ─▶ d2r-save (read_d2s / read_d2i) ─▶ d2r-core (describe) ─▶ snapshot + index
-                                               └─▶ ScanHistory ─▶ history/scans.json
+                                               └─▶ (mpsc channel) ScanHistory ─▶ history/scans.json
 timers ─▶ BackupScheduler ─▶ BackupService ─▶ <backup folder>/YYYYMMDD (new or modified files) ─▶ GitSync ─▶ history/backups.json
 notification-area icon ─▶ the same services (open, back up, rescan, status, quit)
 ```

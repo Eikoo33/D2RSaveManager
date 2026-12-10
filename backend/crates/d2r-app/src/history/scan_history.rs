@@ -5,6 +5,7 @@
 //! last scan that changed something (like a full rewrite of the Java database).
 
 use std::collections::BTreeMap;
+use std::sync::mpsc::Receiver;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use d2r_core::language::Language;
@@ -15,7 +16,7 @@ use crate::history::history_store::HistoryStore;
 use crate::history::history_store::{RunPage, page_of};
 use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
-use crate::scan::library::{ScanListener, ScanReport, ScanTrigger};
+use crate::scan::library::{ScanRun, ScanTrigger};
 
 /// Version of what the history compares, like `ScanStore.buildStamp`: a new version of the
 /// application counts every save as rewritten.
@@ -132,35 +133,51 @@ pub struct ScanHistoryData {
     pub runs: Vec<ScanRecord>,
 }
 
-/// The history of the scans, kept through `store`.
+/// The history of the scans, kept through `store`, of the scans received from `runs`.
 pub struct ScanHistory<H> {
     store: H,
-    data: Mutex<ScanHistoryData>,
+    state: Mutex<State>,
+}
+
+/// The history and the scans not yet recorded.
+struct State {
+    data: ScanHistoryData,
+    runs: Receiver<ScanRun>,
 }
 
 impl<H: HistoryStore> ScanHistory<H> {
-    /// The history read from `store`; an unreadable history is logged and starts empty.
-    pub fn new(store: H) -> Self {
+    /// The history read from `store`, of the scans received from `runs` (those of the
+    /// library); an unreadable history is logged and starts empty.
+    pub fn new(store: H, runs: Receiver<ScanRun>) -> Self {
         let data = store.load_scans().unwrap_or_else(|reason| {
             tracing::warn!("The history of the scans cannot be read, it starts empty: {reason}");
             None
         });
         ScanHistory {
             store,
-            data: Mutex::new(data.unwrap_or_default()),
+            state: Mutex::new(State {
+                data: data.unwrap_or_default(),
+                runs,
+            }),
         }
     }
 
-    /// Records the scan of `report` and writes the history; a failed write is logged.
-    pub fn record(&self, report: &ScanReport<'_>) {
-        let snapshot = report.snapshot;
+    /// Records the scans received and not yet recorded, in the order of the scans, writing
+    /// the history after each one; a failed write is logged. Each reading of the history
+    /// records them first.
+    pub fn record_received(&self) {
+        drop(self.state());
+    }
+
+    /// Records the scan `run` in `data` and writes the history; a failed write is logged.
+    fn record(&self, data: &mut ScanHistoryData, run: &ScanRun) {
+        let snapshot = &run.snapshot;
         let base = ScanBase {
             saves_dir: snapshot.root.display().to_string(),
             language: snapshot.languages.ui,
             item_language: snapshot.languages.items,
             build: BUILD.to_owned(),
         };
-        let mut data = self.data();
         let full = data.last_written.as_ref() != Some(&base);
         let mut previous = if full {
             BTreeMap::new()
@@ -191,9 +208,9 @@ impl<H: HistoryStore> ScanHistory<H> {
         let id = data.runs.last().map_or(1, |run| run.id + 1);
         data.runs.push(ScanRecord {
             id,
-            started_at: report.started_at,
-            duration_millis: snapshot.scanned_at - report.started_at,
-            trigger: report.trigger,
+            started_at: run.started_at,
+            duration_millis: snapshot.scanned_at - run.started_at,
+            trigger: run.trigger,
             saves_dir: base.saves_dir.clone(),
             language: base.language,
             item_language: base.item_language,
@@ -202,8 +219,8 @@ impl<H: HistoryStore> ScanHistory<H> {
             changed,
             written_files: written,
             removed_files: previous.len(),
-            reparsed_files: report.stats.reread,
-            cached_files: report.stats.from_cache,
+            reparsed_files: run.stats.reread,
+            cached_files: run.stats.from_cache,
             full_rewrite: full,
             details,
             character_count: snapshot.characters.len(),
@@ -222,26 +239,25 @@ impl<H: HistoryStore> ScanHistory<H> {
         // without change, only the scans of ids above `id - HISTORY` (RG-BD-02), without going
         // below 0
         data.runs.retain(|run| run.changed || run.id + HISTORY > id);
-        if let Err(error) = self.store.save_scans(&data) {
+        if let Err(error) = self.store.save_scans(data) {
             tracing::warn!("Cannot write the history of the scans: {error}");
         }
     }
 
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
     pub fn page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
-        page_of(&self.data().runs, page, size)
+        page_of(&self.state().data.runs, page, size)
     }
 
-    /// The data, locked; a thread that panicked while holding it left it whole, as a record
-    /// is only added once complete.
-    fn data(&self) -> MutexGuard<'_, ScanHistoryData> {
-        self.data.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-}
-
-impl<H: HistoryStore + Send + Sync> ScanListener for ScanHistory<H> {
-    fn on_scan(&self, report: &ScanReport<'_>) {
-        self.record(report);
+    /// The state, locked, once the scans received are recorded; a thread that panicked while
+    /// holding it left it whole, as a record is only added once complete.
+    fn state(&self) -> MutexGuard<'_, State> {
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let State { data, runs } = &mut *state;
+        for run in runs.try_iter() {
+            self.record(data, &run);
+        }
+        state
     }
 }
 
@@ -256,8 +272,10 @@ fn detail(owner_id: &str, change: FileChange) -> ScanDetail {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
+    use std::ops::Deref;
     use std::path::Path;
     use std::sync::Arc;
+    use std::sync::mpsc::{self, Sender};
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
@@ -268,7 +286,7 @@ mod tests {
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
     use crate::save_store::SaveStoreError;
-    use crate::scan::library::{SaveLibrary, ScanReport, ScanSettings, ScanTrigger};
+    use crate::scan::library::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::{Languages, SaveError};
@@ -289,15 +307,52 @@ mod tests {
     };
 
     /// Snapshot of the folder `root` of `store`, scanned in `languages`, from 1000 by 25 ms.
-    fn scanned(store: &FakeStore, root: &Path, languages: Languages) -> Snapshot {
-        scan_saves(
+    fn scanned(store: &FakeStore, root: &Path, languages: Languages) -> Arc<Snapshot> {
+        Arc::new(scan_saves(
             store,
             &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
             root,
             languages,
             &mut SaveCache::default(),
-        )
+        ))
+    }
+
+    /// A history and the sending end of its scans.
+    struct Recorded {
+        history: ScanHistory<FakeHistoryStore>,
+        runs: Sender<ScanRun>,
+    }
+
+    impl Deref for Recorded {
+        type Target = ScanHistory<FakeHistoryStore>;
+
+        fn deref(&self) -> &Self::Target {
+            &self.history
+        }
+    }
+
+    /// The history read from `store`, with the sending end of its scans.
+    fn history_of(store: FakeHistoryStore) -> Recorded {
+        let (runs, received) = mpsc::channel();
+        Recorded {
+            history: ScanHistory::new(store, received),
+            runs,
+        }
+    }
+
+    /// The scan `snapshot` started at 900 with the trigger `trigger`, 2 saves read again and 1
+    /// from the cache.
+    fn run_of(trigger: ScanTrigger, snapshot: &Arc<Snapshot>) -> ScanRun {
+        ScanRun {
+            trigger,
+            started_at: 900,
+            snapshot: Arc::clone(snapshot),
+            stats: CacheStats {
+                reread: 2,
+                from_cache: 1,
+            },
+        }
     }
 
     /// Eikar and Lydia, and the shared stash, at the root.
@@ -308,17 +363,12 @@ mod tests {
             .with_file("Shared.d2i", Ok(MODERN.to_vec()), 7)
     }
 
-    /// Records the scan `snapshot` started at 900, 2 saves read again and 1 from the cache.
-    fn record(history: &ScanHistory<FakeHistoryStore>, snapshot: &Snapshot) -> ScanRecord {
-        history.record(&ScanReport {
-            trigger: ScanTrigger::Scheduled,
-            started_at: 900,
-            snapshot,
-            stats: CacheStats {
-                reread: 2,
-                from_cache: 1,
-            },
-        });
+    /// Sends the scheduled scan `snapshot` ([`run_of`]) to `history`; its record.
+    fn record(history: &Recorded, snapshot: &Arc<Snapshot>) -> ScanRecord {
+        history
+            .runs
+            .send(run_of(ScanTrigger::Scheduled, snapshot))
+            .expect("history alive");
         history.page(0, 1).items.remove(0)
     }
 
@@ -348,7 +398,7 @@ mod tests {
     #[test]
     fn the_first_scan_rewrites_every_save_and_is_written_to_the_store() {
         let store = FakeHistoryStore::default();
-        let history = ScanHistory::new(store.clone());
+        let history = history_of(store.clone());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         let record = record(&history, &snapshot);
         let rewritten = |id: &str| ScanDetail {
@@ -402,15 +452,15 @@ mod tests {
 
     #[test]
     fn the_fingerprint_is_written_like_a_java_long_in_hexadecimal() {
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         let mut snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
-        snapshot.fingerprint = -2;
+        Arc::get_mut(&mut snapshot).expect("alone").fingerprint = -2;
         assert_eq!(record(&history, &snapshot).fingerprint, "fffffffffffffffe");
     }
 
     #[test]
     fn a_scan_that_finds_the_same_saves_changes_nothing() {
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         record(&history, &snapshot);
         let second = record(&history, &snapshot);
@@ -429,7 +479,7 @@ mod tests {
 
     #[test]
     fn the_errors_come_first_then_the_new_and_modified_saves_then_the_removed_ones() {
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         record(
             &history,
             &scanned(&first_saves(), Path::new(SAVES), ENGLISH),
@@ -472,7 +522,7 @@ mod tests {
         let files = FakeStore::new(&[], &["Mules"])
             .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 5)
             .with_file("Mules/Lydia.d2s", Ok(LYDIA.to_vec()), 5);
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         record(&history, &scanned(&files, Path::new(SAVES), ENGLISH));
         let french = |ui, items| Languages { ui, items };
         for (root, languages) in [
@@ -493,7 +543,7 @@ mod tests {
             signatures: BTreeMap::from([("/Eikar".to_owned(), "5:1952:Eikar.d2s".to_owned())]),
             runs: Vec::new(),
         };
-        let history = ScanHistory::new(FakeHistoryStore::default().with_scans(older));
+        let history = history_of(FakeHistoryStore::default().with_scans(older));
         let files = FakeStore::new(&[], &[]).with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 5);
         let record = record(&history, &scanned(&files, Path::new(SAVES), ENGLISH));
         assert_eq!(
@@ -505,7 +555,7 @@ mod tests {
     #[test]
     fn a_full_rewrite_without_saves_changes_nothing_and_keeps_the_base_of_the_last_change() {
         let store = FakeHistoryStore::default();
-        let history = ScanHistory::new(store.clone());
+        let history = history_of(store.clone());
         let files = first_saves();
         record(&history, &scanned(&files, Path::new(SAVES), ENGLISH));
         let empty = record(&history, &scanned(&files, &saves("Absent"), ENGLISH));
@@ -540,7 +590,7 @@ mod tests {
 
     #[test]
     fn only_the_scans_without_change_beyond_the_last_2000_are_removed() {
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         let template = record(&history, &snapshot);
         let runs = (1..=2000)
@@ -551,7 +601,7 @@ mod tests {
             ..ScanHistoryData::default()
         };
         let store = FakeHistoryStore::default().with_scans(older);
-        let history = ScanHistory::new(store.clone());
+        let history = history_of(store.clone());
         // 2001 removes the scan 1, without change
         assert_eq!(record(&history, &snapshot).id, 2001);
         assert_eq!(history.page(0, 1).total, 2000);
@@ -569,7 +619,7 @@ mod tests {
 
     #[test]
     fn a_scan_that_only_removes_saves_changes_something() {
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         record(
             &history,
             &scanned(&first_saves(), Path::new(SAVES), ENGLISH),
@@ -587,7 +637,7 @@ mod tests {
 
     #[test]
     fn the_scans_without_change_are_removed_2000_numbers_after_theirs() {
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         let template = record(&history, &snapshot);
         let older = ScanHistoryData {
@@ -597,7 +647,7 @@ mod tests {
             ..ScanHistoryData::default()
         };
         let store = FakeHistoryStore::default().with_scans(older);
-        let history = ScanHistory::new(store.clone());
+        let history = history_of(store.clone());
         assert_eq!(record(&history, &snapshot).id, 7000);
         let runs = store.scans().expect("written").runs;
         assert_eq!((runs.len(), runs[0].id), (2000, 5001));
@@ -606,7 +656,7 @@ mod tests {
     #[test]
     fn an_unreadable_history_is_logged_and_starts_empty() {
         let (history, logs) =
-            captured(|| ScanHistory::new(FakeHistoryStore::default().unreadable("invalid JSON")));
+            captured(|| history_of(FakeHistoryStore::default().unreadable("invalid JSON")));
         assert_eq!(
             logs,
             [(
@@ -624,13 +674,13 @@ mod tests {
 
     #[test]
     fn an_absent_history_starts_empty_without_log() {
-        let (history, logs) = captured(|| ScanHistory::new(FakeHistoryStore::default()));
+        let (history, logs) = captured(|| history_of(FakeHistoryStore::default()));
         assert_eq!((logs, history.page(0, 20).total), (Vec::new(), 0));
     }
 
     #[test]
     fn a_history_that_cannot_be_written_is_logged_and_kept_in_memory() {
-        let history = ScanHistory::new(FakeHistoryStore::default().unwritable());
+        let history = history_of(FakeHistoryStore::default().unwritable());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         let (record, logs) = captured(|| record(&history, &snapshot));
         assert_eq!(
@@ -645,7 +695,7 @@ mod tests {
 
     #[test]
     fn the_pages_hold_the_most_recent_scans_first() {
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         (0..3).for_each(|_| {
             record(&history, &snapshot);
@@ -661,15 +711,16 @@ mod tests {
     }
 
     #[test]
-    fn the_scans_of_the_library_are_recorded() {
+    fn the_scans_of_the_library_are_recorded_through_its_channel() {
         let store = FakeHistoryStore::default();
-        let history = Arc::new(ScanHistory::new(store.clone()));
+        let (runs, received) = mpsc::channel();
+        let history = ScanHistory::new(store.clone(), received);
         let library = SaveLibrary::new(
             FakeStore::new(&[], &[]).with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 5),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-        )
-        .with_listener(history.clone());
+            runs,
+        );
         let settings = ScanSettings {
             saves_dir: Path::new(SAVES).to_path_buf(),
             languages: ENGLISH,
@@ -693,6 +744,30 @@ mod tests {
     }
 
     #[test]
+    fn the_scans_received_are_recorded_in_their_order_and_written_without_a_reading() {
+        let store = FakeHistoryStore::default();
+        let history = history_of(store.clone());
+        history.record_received();
+        assert_eq!(store.scans(), None);
+        let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
+        for trigger in [ScanTrigger::Live, ScanTrigger::Change] {
+            history
+                .runs
+                .send(run_of(trigger, &snapshot))
+                .expect("history alive");
+        }
+        history.record_received();
+        let written: Vec<_> = store
+            .scans()
+            .expect("written")
+            .runs
+            .iter()
+            .map(|r| (r.id, r.trigger))
+            .collect();
+        assert_eq!(written, [(1, ScanTrigger::Live), (2, ScanTrigger::Change)]);
+    }
+
+    #[test]
     fn the_history_is_written_in_json_with_the_whole_errors_and_read_back() {
         let error = |change| ScanDetail {
             owner_id: "/Azula".to_owned(),
@@ -713,7 +788,7 @@ mod tests {
             error(FileChange::Rewritten),
             error(FileChange::Removed),
         ];
-        let history = ScanHistory::new(FakeHistoryStore::default());
+        let history = history_of(FakeHistoryStore::default());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         let record = ScanRecord {
             details,

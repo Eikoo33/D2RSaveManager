@@ -1,11 +1,12 @@
 //! History of the copies of the saves (port of the `backup_run` table of `BackupService`),
 //! kept in a file of the data folder instead of a database.
 
+use std::sync::mpsc::Receiver;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
-use crate::backup::{BackupListener, BackupRun};
+use crate::backup::BackupRun;
 use crate::history::history_store::{HistoryStore, RunPage, page_of};
 
 /// Number of the most recent copies kept, like `HISTORY` of the Java `BackupService`.
@@ -29,65 +30,80 @@ pub struct BackupHistoryData {
     pub runs: Vec<BackupRecord>,
 }
 
-/// The history of the copies, kept through `store`.
+/// The history of the copies, kept through `store`, of the copies received from `runs`.
 pub struct BackupHistory<H> {
     store: H,
-    data: Mutex<BackupHistoryData>,
+    state: Mutex<State>,
+}
+
+/// The history and the copies not yet recorded.
+struct State {
+    data: BackupHistoryData,
+    runs: Receiver<BackupRun>,
 }
 
 impl<H: HistoryStore> BackupHistory<H> {
-    /// The history read from `store`; an unreadable history is logged and starts empty.
-    pub fn new(store: H) -> Self {
+    /// The history read from `store`, of the copies received from `runs` (those of the
+    /// backup service); an unreadable history is logged and starts empty.
+    pub fn new(store: H, runs: Receiver<BackupRun>) -> Self {
         let data = store.load_backups().unwrap_or_else(|reason| {
             tracing::warn!("The history of the copies cannot be read, it starts empty: {reason}");
             None
         });
         BackupHistory {
             store,
-            data: Mutex::new(data.unwrap_or_default()),
+            state: Mutex::new(State {
+                data: data.unwrap_or_default(),
+                runs,
+            }),
         }
     }
 
-    /// Records the copy `run` and writes the history; a failed write is logged.
-    pub fn record(&self, run: &BackupRun) {
-        let mut data = self.data();
+    /// Records the copies received and not yet recorded, in the order of the copies, writing
+    /// the history after each one; a failed write is logged. Each reading of the history
+    /// records them first.
+    pub fn record_received(&self) {
+        drop(self.state());
+    }
+
+    /// Records the copy `run` in `data` and writes the history; a failed write is logged.
+    fn record(&self, data: &mut BackupHistoryData, run: BackupRun) {
         let id = data.runs.last().map_or(1, |last| last.id + 1);
-        data.runs.push(BackupRecord {
-            id,
-            run: run.clone(),
-        });
+        data.runs.push(BackupRecord { id, run });
         // the 500 most recent: ids above `id - HISTORY`, without going below 0
         data.runs.retain(|record| record.id + HISTORY > id);
-        if let Err(error) = self.store.save_backups(&data) {
+        if let Err(error) = self.store.save_backups(data) {
             tracing::warn!("Cannot write the history of the copies: {error}");
         }
     }
 
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
     pub fn page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
-        page_of(&self.data().runs, page, size)
+        page_of(&self.state().data.runs, page, size)
     }
 
     /// The last copy recorded, none before the first one (`lastRun` of `GET /api/backup`).
     pub fn last(&self) -> Option<BackupRecord> {
-        self.data().runs.last().cloned()
+        self.state().data.runs.last().cloned()
     }
 
-    /// The data, locked; a thread that panicked while holding it left it whole, as a record
-    /// is only added once complete.
-    fn data(&self) -> MutexGuard<'_, BackupHistoryData> {
-        self.data.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-}
-
-impl<H: HistoryStore + Send + Sync> BackupListener for BackupHistory<H> {
-    fn on_backup(&self, run: &BackupRun) {
-        self.record(run);
+    /// The state, locked, once the copies received are recorded; a thread that panicked
+    /// while holding it left it whole, as a record is only added once complete.
+    fn state(&self) -> MutexGuard<'_, State> {
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let State { data, runs } = &mut *state;
+        for run in runs.try_iter() {
+            self.record(data, run);
+        }
+        state
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::ops::Deref;
+    use std::sync::mpsc::{self, Sender};
+
     use tracing::Level;
 
     use super::{BackupHistory, BackupHistoryData, BackupRecord};
@@ -114,6 +130,36 @@ mod tests {
         }
     }
 
+    /// A history and the sending end of its copies.
+    struct Recorded {
+        history: BackupHistory<FakeHistoryStore>,
+        runs: Sender<BackupRun>,
+    }
+
+    impl Deref for Recorded {
+        type Target = BackupHistory<FakeHistoryStore>;
+
+        fn deref(&self) -> &Self::Target {
+            &self.history
+        }
+    }
+
+    impl Recorded {
+        /// Sends the copy `run` to the history.
+        fn send(&self, run: BackupRun) {
+            self.runs.send(run).expect("history alive");
+        }
+    }
+
+    /// The history read from `store`, with the sending end of its copies.
+    fn history_of(store: FakeHistoryStore) -> Recorded {
+        let (runs, received) = mpsc::channel();
+        Recorded {
+            history: BackupHistory::new(store, received),
+            runs,
+        }
+    }
+
     fn record(id: u64) -> BackupRecord {
         BackupRecord {
             id,
@@ -124,10 +170,11 @@ mod tests {
     #[test]
     fn each_copy_is_numbered_and_written_to_the_store() {
         let store = FakeHistoryStore::default();
-        let history = BackupHistory::new(store.clone());
+        let history = history_of(store.clone());
         assert_eq!(history.last(), None);
-        history.record(&run(10));
-        history.record(&run(20));
+        history.send(run(10));
+        history.send(run(20));
+        history.record_received();
         let expected = [
             BackupRecord {
                 id: 1,
@@ -156,9 +203,9 @@ mod tests {
         let older = BackupHistoryData {
             runs: vec![record(6), record(7)],
         };
-        let history = BackupHistory::new(FakeHistoryStore::default().with_backups(older));
+        let history = history_of(FakeHistoryStore::default().with_backups(older));
         assert_eq!(history.last(), Some(record(7)));
-        history.record(&run(99));
+        history.send(run(99));
         assert_eq!(history.last().map(|r| r.id), Some(8));
         assert_eq!(history.page(0, 20).total, 3);
     }
@@ -168,8 +215,9 @@ mod tests {
         let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
             runs: (1..=500).map(record).collect(),
         });
-        let history = BackupHistory::new(store.clone());
-        history.record(&run(501));
+        let history = history_of(store.clone());
+        history.send(run(501));
+        history.record_received();
         let runs = store.backups().expect("written").runs;
         assert_eq!((runs.len(), runs[0].id, runs[499].id), (500, 2, 501));
     }
@@ -179,8 +227,9 @@ mod tests {
         let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
             runs: (1000..1500).map(record).collect(),
         });
-        let history = BackupHistory::new(store.clone());
-        history.record(&run(1500));
+        let history = history_of(store.clone());
+        history.send(run(1500));
+        history.record_received();
         let runs = store.backups().expect("written").runs;
         assert_eq!((runs.len(), runs[0].id, runs[499].id), (500, 1001, 1500));
     }
@@ -190,15 +239,16 @@ mod tests {
         let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
             runs: (1..=499).map(record).collect(),
         });
-        let history = BackupHistory::new(store.clone());
-        history.record(&run(500));
+        let history = history_of(store.clone());
+        history.send(run(500));
+        history.record_received();
         assert_eq!(store.backups().expect("written").runs.len(), 500);
     }
 
     #[test]
     fn an_unreadable_history_is_logged_and_starts_empty() {
         let (history, logs) =
-            captured(|| BackupHistory::new(FakeHistoryStore::default().unreadable("invalid JSON")));
+            captured(|| history_of(FakeHistoryStore::default().unreadable("invalid JSON")));
         assert_eq!(
             logs,
             [(
@@ -212,8 +262,9 @@ mod tests {
 
     #[test]
     fn a_history_that_cannot_be_written_is_logged_and_kept_in_memory() {
-        let history = BackupHistory::new(FakeHistoryStore::default().unwritable());
-        let ((), logs) = captured(|| history.record(&run(10)));
+        let history = history_of(FakeHistoryStore::default().unwritable());
+        history.send(run(10));
+        let ((), logs) = captured(|| history.record_received());
         assert_eq!(
             logs,
             [(
@@ -225,18 +276,22 @@ mod tests {
     }
 
     #[test]
-    fn the_copies_of_the_service_are_recorded_through_its_listener() {
-        use crate::backup::BackupListener;
-        let history = BackupHistory::new(FakeHistoryStore::default());
-        let listener: &dyn BackupListener = &history;
-        listener.on_backup(&run(10));
-        assert_eq!(
-            history.last(),
-            Some(BackupRecord {
-                id: 1,
-                run: run(10)
-            })
-        );
+    fn the_copies_received_are_recorded_in_their_order_and_written_without_a_reading() {
+        let store = FakeHistoryStore::default();
+        let history = history_of(store.clone());
+        history.record_received();
+        assert_eq!(store.backups(), None);
+        history.send(run(10));
+        history.send(run(20));
+        history.record_received();
+        let written: Vec<_> = store
+            .backups()
+            .expect("written")
+            .runs
+            .iter()
+            .map(|r| (r.id, r.run.started_at))
+            .collect();
+        assert_eq!(written, [(1, 10), (2, 20)]);
     }
 
     #[test]
