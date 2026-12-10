@@ -56,7 +56,7 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::Arc;
 
-    use axum::body::{Body, to_bytes};
+    use axum::body::{Body, Bytes, to_bytes};
     use axum::http::header::{ACCEPT, CONTENT_TYPE};
     use axum::http::{HeaderName, Request};
     use d2r_app::scan::Languages;
@@ -268,6 +268,64 @@ mod tests {
         assert!(app.settings_commands.received.lock().unwrap().is_empty());
     }
 
+    /// A JSON body of `size` bytes: a mule pattern of `a`.
+    fn body_of(size: usize) -> String {
+        let frame = r#"{"muleRegex":""}"#;
+        format!(r#"{{"muleRegex":"{}"}}"#, "a".repeat(size - frame.len()))
+    }
+
+    #[tokio::test]
+    async fn a_body_larger_than_2_mb_is_too_large_without_any_change() {
+        // the limit is 2 MiB, 2,097,152 bytes
+        let app = Arc::new(FakeApp::new());
+        let largest = put_settings(&app, &body_of(2 * 1024 * 1024)).await;
+        assert_eq!(largest.status, 200);
+        let answer = put_settings(&app, &body_of(2 * 1024 * 1024 + 1)).await;
+        assert_eq!(answer.status, 413);
+        assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+        let message = "Request body too large (limit: 2 MB)";
+        let expected = error_now("PAYLOAD_TOO_LARGE", message).to_string();
+        assert_eq!(answer.body, expected);
+        // only the body of the largest one reached the application
+        assert_eq!(app.settings_commands.received.lock().unwrap().len(), 1);
+        // in the interface language, even if the body is not declared JSON
+        let mut french = FakeApp::new();
+        french.settings.language = Language::Fr;
+        let app = Arc::new(french);
+        let body = body_of(3 * 1024 * 1024);
+        let answer = send(&app, "PUT", "/api/settings", Some("text/plain"), &body).await;
+        assert_eq!(answer.status, 413);
+        let message = "Corps de requête trop volumineux (limite : 2 Mo)";
+        assert_eq!(
+            answer.body,
+            error_now("PAYLOAD_TOO_LARGE", message).to_string()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_body_that_cannot_be_read_is_malformed_with_the_reason() {
+        // a connection cut during the body: its stream fails (a stream of axum, each of its
+        // chunks answered by an error)
+        let cut = tower::service_fn(|_: Result<Bytes, axum::Error>| async {
+            Err::<Bytes, _>(std::io::Error::other("connection cut"))
+        });
+        let chunks = cut.call_all(Body::from("{").into_data_stream());
+        let request = Request::builder()
+            .method("PUT")
+            .uri("/api/settings")
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from_stream(chunks))
+            .unwrap();
+        let app = Arc::new(FakeApp::new());
+        let response = router(FakeApp::state(&app)).oneshot(request).await.unwrap();
+        assert_eq!(response.status().as_u16(), 400);
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let message = "Invalid JSON body: Failed to buffer the request body: connection cut";
+        let expected = error_now("MALFORMED_BODY", message).to_string();
+        assert_eq!(String::from_utf8(body.to_vec()).unwrap(), expected);
+        assert!(app.settings_commands.received.lock().unwrap().is_empty());
+    }
+
     #[tokio::test]
     async fn the_answers_respect_the_contract() {
         let mut refusing = FakeApp::new();
@@ -275,6 +333,7 @@ mod tests {
             Some(SettingsError::ScanIntervalOutOfRange { max: 1440 });
         let apps = [Arc::new(FakeApp::new()), Arc::new(refusing)];
         let contract = contract();
+        let too_large = body_of(2 * 1024 * 1024 + 1);
         for app in &apps {
             // the content type of a body: JSON, or none (415)
             let json = Some("application/json");
@@ -287,6 +346,7 @@ mod tests {
                 ),
                 ("PUT", "/api/settings", json, Some("{")),
                 ("PUT", "/api/settings", None, Some("{}")),
+                ("PUT", "/api/settings", json, Some(too_large.as_str())),
                 ("POST", "/api/rescan", None, None),
             ] {
                 let answer = send(app, method, path, content_type, body.unwrap_or_default()).await;
@@ -299,7 +359,8 @@ mod tests {
                     },
                 });
                 let errors = contract.check(&exchange).unwrap();
-                assert!(errors.is_empty(), "{method} {path} {body:?}: {errors:?}");
+                let start = body.map(|body| body.chars().take(40).collect::<String>());
+                assert!(errors.is_empty(), "{method} {path} {start:?}: {errors:?}");
             }
         }
     }

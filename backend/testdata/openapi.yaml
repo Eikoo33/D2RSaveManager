@@ -17,8 +17,8 @@ info:
     - a field that can be `null` declares it in its type; the fields of the responses are all present
       (`required`), `null` included;
     - a single error format: `ApiError` `{ code, message, timestamp }` (errors of the application and of the HTTP
-      layer: unknown route, method not allowed, absent or malformed JSON body, body not declared JSON, missing
-      required parameter; `message` in the language of the interface);
+      layer: unknown route, method not allowed, absent or malformed JSON body, body not declared JSON, body larger
+      than 2 MB, missing required parameter; `message` in the language of the interface);
     - a route absent from this contract answers like `components/responses/UnknownRoute` (404), a method absent
       from a route like `components/responses/MethodNotAllowed` (405).
 servers:
@@ -76,6 +76,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Settings' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
 
   /rescan:
@@ -138,6 +139,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BackupOverview' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
 
   /backup/run:
@@ -197,6 +199,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
@@ -232,6 +235,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FolderList' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
@@ -331,6 +335,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MoveResponse' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
@@ -576,6 +581,14 @@ components:
             allOf:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { const: UNSUPPORTED_MEDIA_TYPE } }
+    PayloadTooLarge:
+      description: Body larger than 2 MB, 2,097,152 bytes (413 of the HTTP layer), whatever its Content-Type
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { const: PAYLOAD_TOO_LARGE } }
 
   schemas:
     # ---------------------------------------------------------------- errors
@@ -606,6 +619,7 @@ components:
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
         - UNSUPPORTED_MEDIA_TYPE # 415 of the HTTP layer: body not declared JSON (`Accept` header)
         - MISSING_PARAMETER  # 400 of the HTTP layer: required parameter of the query absent or empty
+        - PAYLOAD_TOO_LARGE  # 413 of the HTTP layer: body larger than 2 MB
     BadRequestError:
       allOf:
         - $ref: '#/components/schemas/ApiError'

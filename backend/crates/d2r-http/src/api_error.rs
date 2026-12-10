@@ -36,6 +36,8 @@ pub(crate) enum HttpErrorCode {
     UnsupportedMediaType,
     /// A required parameter of the query is absent or empty.
     MissingParameter,
+    /// The body is larger than the limit.
+    PayloadTooLarge,
 }
 
 impl HttpErrorCode {
@@ -47,6 +49,7 @@ impl HttpErrorCode {
             HttpErrorCode::MalformedBody => StatusCode::BAD_REQUEST,
             HttpErrorCode::UnsupportedMediaType => StatusCode::UNSUPPORTED_MEDIA_TYPE,
             HttpErrorCode::MissingParameter => StatusCode::BAD_REQUEST,
+            HttpErrorCode::PayloadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
         }
     }
 }

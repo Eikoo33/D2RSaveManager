@@ -42,6 +42,7 @@
   "error.http.methodNotAllowed": "Méthode {method} non autorisée sur {path}",
   "error.http.missingBody": "Corps JSON absent",
   "error.http.missingParameter": "Paramètre manquant : {name}",
+  "error.http.payloadTooLarge": "Corps de requête trop volumineux (limite : 2 Mo)",
   "error.http.routeNotFound": "Route inconnue : {method} {path}",
   "error.http.unsupportedMediaType": "Type de contenu non pris en charge : le corps doit être en JSON (application/json)",
   "error.notFound.character": "Personnage introuvable : {name}",

@@ -111,11 +111,11 @@ backend/
                   sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size);
                   temp_dir (folder of a test, deleted when dropped; tests only)
     d2r-http/     inbound HTTP adapter (axum Router): router (route table, 404 / 405 answers `ROUTE_NOT_FOUND` /
-                  `METHOD_NOT_ALLOWED`, refused bodies `MALFORMED_BODY` / `UNSUPPORTED_MEDIA_TYPE`), router/body.rs (strict JSON bodies:
-                  missing, malformed with the text of serde_json, or not JSON), router/settings_update.rs, router/archive.rs,
+                  `METHOD_NOT_ALLOWED`, refused bodies `MALFORMED_BODY` / `UNSUPPORTED_MEDIA_TYPE` / `PAYLOAD_TOO_LARGE`), router/body.rs (strict JSON bodies:
+                  missing, malformed with the text of serde_json, not JSON, or larger than axum's 2 MiB limit), router/settings_update.rs, router/archive.rs,
                   router/backup_writes.rs, params (typed query extractor `Query<T>`: serde reading of a struct, repeated texts joined by commas, refusal answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value), ports (Application facade, ArchiveCommands,
                   BackupCommands, SettingsCommands), views.rs + views/ (typed `Serialize` DTOs, fields in the served order: state (status, settings, backup), history (scan and backup runs), saves (character, character detail and stash with the error as text), archive (`moved`), of_snapshot (owning envelopes of the views that borrow the snapshot); every handler returns its typed struct, serialised once by the router),
-                  api_error (HTTP status of each code, error bodies `{ code, message, timestamp }` (the time added when answering, `ApiError::body`), `HttpErrorCode` (codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`)), json_time (`rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z`); contract (OpenAPI validator, test-only feature);
+                  api_error (HTTP status of each code, error bodies `{ code, message, timestamp }` (the time added when answering, `ApiError::body`), `HttpErrorCode` (codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`)), json_time (`rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z`); contract (OpenAPI validator, test-only feature);
                   fakes (FakeApp and fakes of the command traits, tests only)
     d2r-server/   assembly and life cycle: config, services (adapters wired to the use cases, Application
                   implemented), shared, timer (tokio tasks of the schedulers), server (axum + front-end files),

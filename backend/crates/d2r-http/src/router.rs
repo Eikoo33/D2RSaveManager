@@ -1,12 +1,14 @@
 //! The axum router of the API: the routes, their parameters and bodies, the errors of the
 //! application and of the HTTP layer (unknown route, method not allowed, body missing,
-//! malformed or not JSON, required parameter missing) written `{ code, message, timestamp }`.
+//! malformed, not JSON or too large, required parameter missing) written
+//! `{ code, message, timestamp }`.
 
 use std::fmt::Display;
 use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Bytes;
+use axum::extract::rejection::BytesRejection;
 use axum::extract::{FromRequestParts, State};
 use axum::http::header::{ACCEPT, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
@@ -180,14 +182,21 @@ fn without_body<P: Extracted, R: Answered>(handler: Read<P, R>) -> Handler {
     })
 }
 
-/// A handler that answers from the parameters and the body of the request (see [`body`]).
+/// A handler that answers from the parameters and the body of the request (see [`body`]); a
+/// body that axum could not read, too large or cut, is refused before the handler.
 fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
     Box::new(move |method, status| {
         on(
             method,
-            move |State(state): State<ApiState>, params: P, headers: HeaderMap, bytes: Bytes| async move {
-                let body = RequestBody { headers, bytes };
-                answer(&state, status, handler(&state, params, &body))
+            move |State(state): State<ApiState>,
+                  params: P,
+                  headers: HeaderMap,
+                  bytes: Result<Bytes, BytesRejection>| async move {
+                let answered = match bytes {
+                    Ok(bytes) => handler(&state, params, &RequestBody { headers, bytes }),
+                    Err(rejection) => Err(Failure::Body(rejection.into())),
+                };
+                answer(&state, status, answered)
             },
         )
     })
@@ -560,6 +569,10 @@ fn body_refusal(state: &ApiState, error: BodyError) -> Response {
             let accept = HeaderValue::from_static("application/json, application/*+json");
             answer.headers_mut().insert(ACCEPT, accept);
             answer
+        }
+        BodyError::TooLarge => {
+            let message = text(language, "error.http.payloadTooLarge").to_owned();
+            http_error(state, HttpErrorCode::PayloadTooLarge, message)
         }
     }
 }

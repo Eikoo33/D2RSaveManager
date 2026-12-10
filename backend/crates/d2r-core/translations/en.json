@@ -42,6 +42,7 @@
   "error.http.methodNotAllowed": "Method {method} not allowed on {path}",
   "error.http.missingBody": "Missing JSON body",
   "error.http.missingParameter": "Missing parameter: {name}",
+  "error.http.payloadTooLarge": "Request body too large (limit: 2 MB)",
   "error.http.routeNotFound": "Unknown route: {method} {path}",
   "error.http.unsupportedMediaType": "Unsupported content type: the body must be JSON (application/json)",
   "error.notFound.character": "Character not found: {name}",

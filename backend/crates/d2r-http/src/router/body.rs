@@ -23,10 +23,16 @@
 //! values are not coerced (user decision, 2026-12-09): a text for a number or a boolean, a
 //! number or a boolean for a text, a decimal for an integer, a repeated field are refused
 //! with a `400` (`MALFORMED_BODY`) giving the text of serde_json.
+//!
+//! The body is read whole before the handler runs, up to the default limit of axum
+//! (`DefaultBodyLimit`, 2 MiB): a larger one is refused with a `413` (`PAYLOAD_TOO_LARGE`),
+//! whatever its Content-Type, and one that cannot be read (cut connection) with a `400`
+//! (`MALFORMED_BODY`) giving the text of axum.
 
 use axum::body::Bytes;
+use axum::extract::rejection::BytesRejection;
 use axum::http::header::CONTENT_TYPE;
-use axum::http::{HeaderMap, HeaderValue};
+use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use serde::de::DeserializeOwned;
 
 /// The body of a request, as received.
@@ -46,6 +52,20 @@ pub(crate) enum BodyError {
     Malformed(String),
     /// Not of a JSON type: `415`.
     UnsupportedMediaType,
+    /// Larger than the limit of axum, 2 MiB: `413`.
+    TooLarge,
+}
+
+impl From<BytesRejection> for BodyError {
+    /// A body that could not be read: too large beyond the limit, otherwise malformed (cut
+    /// or wrongly encoded), with the English text of axum.
+    fn from(rejection: BytesRejection) -> Self {
+        if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE {
+            BodyError::TooLarge
+        } else {
+            BodyError::Malformed(rejection.body_text())
+        }
+    }
 }
 
 /// The UTF-8 byte order mark, skipped by Jackson.
