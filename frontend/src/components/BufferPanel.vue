@@ -112,10 +112,23 @@ function dragStart(e: DragEvent, entry: BufferedItem) {
 </template>
 
 <style scoped>
+/* chaque bloc sur sa ligne ; tampon vide : le titre et l'invitation sur une seule ligne */
 .buffer-panel {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+.buffer-panel > * {
+  flex: 1 1 100%;
+}
+.buffer-panel > .head:has(+ .empty) {
+  flex: 0 0 auto;
+}
+.buffer-panel > .empty {
+  flex: 1 1 auto;
+  padding: 0;
+  text-align: left;
 }
 .head {
   display: flex;

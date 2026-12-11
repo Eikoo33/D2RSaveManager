@@ -229,6 +229,17 @@ describe('cube et glisser-déposer (onglet Transfert)', () => {
     ])
   })
 
+  it('en glisser-déposer, fixe la largeur de chaque panneau : cases de même taille, passage à la ligne', () => {
+    const w = layout({ items: [], movable: true, hasMercenary: true, showCube: true })
+    expect(w.findAll('section.panel').map((p) => p.attributes('style'))).toEqual([
+      'flex-shrink: 0; flex-basis: 272px;',
+      'flex-shrink: 0; flex-basis: 204px;',
+      'flex-shrink: 0; flex-basis: 340px;',
+      'flex-shrink: 0; flex-basis: 340px;',
+      'flex-shrink: 0; flex-basis: 102px;',
+    ])
+  })
+
   it("envoie l'emplacement du second jeu d'armes quand il est affiché", async () => {
     const w = layout({ items: [rec('swap', 'equipped', 11)], movable: true })
     await w.findAll('.swap button')[1].trigger('click')
