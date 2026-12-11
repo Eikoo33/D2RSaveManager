@@ -27,7 +27,7 @@ pub struct MoveAnswer {
     pub y: u16,
     /// Hash of the item, to give back to the execution.
     pub content_hash: ContentHash,
-    /// Warnings of an equipment (class, strength, dexterity), in this order.
+    /// Warnings of an equipment (class, level, strength, dexterity), in this order.
     pub warnings: Vec<MoveWarning>,
 }
 
@@ -50,6 +50,8 @@ pub struct MoveWarning {
 pub enum WarningKind {
     /// The item is reserved for another class.
     Class,
+    /// The level of the character is below the required level of the item.
+    Level,
     /// The strength of the character is below the requirement.
     Strength,
     /// The dexterity of the character is below the requirement.
@@ -110,6 +112,12 @@ impl MoveWarning {
                 required: None,
                 actual: None,
             },
+            EquipWarning::Level { required, actual } => measured(
+                WarningKind::Level,
+                "itemMove.warning.level",
+                required,
+                actual,
+            ),
             EquipWarning::Strength { required, actual } => measured(
                 WarningKind::Strength,
                 "itemMove.warning.strength",
@@ -272,6 +280,10 @@ mod tests {
                 EquipWarning::Class {
                     required_class_id: 0,
                 },
+                EquipWarning::Level {
+                    required: 42,
+                    actual: 1,
+                },
                 EquipWarning::Strength {
                     required: 100,
                     actual: 50,
@@ -290,6 +302,12 @@ mod tests {
                     "Reserved for the Amazon class.",
                     None,
                     None
+                ),
+                warning(
+                    WarningKind::Level,
+                    "Requires level 42; the character is level 1.",
+                    Some(42),
+                    Some(1)
                 ),
                 warning(
                     WarningKind::Strength,
@@ -313,6 +331,12 @@ mod tests {
                     "Réservé à la classe Amazone.",
                     None,
                     None
+                ),
+                warning(
+                    WarningKind::Level,
+                    "Demande le niveau 42 ; le personnage est au niveau 1.",
+                    Some(42),
+                    Some(1)
                 ),
                 warning(
                     WarningKind::Strength,
@@ -342,6 +366,22 @@ mod tests {
         assert_eq!(
             written,
             r#"[{"kind":"class","message":"Reserved for the Assassin class.","required":null,"actual":null}]"#
+        );
+    }
+
+    #[test]
+    fn a_level_warning_is_written_with_the_kind_level() {
+        let written = serde_json::to_string(&warnings(
+            vec![EquipWarning::Level {
+                required: 45,
+                actual: 1,
+            }],
+            En,
+        ))
+        .expect("serializable");
+        assert_eq!(
+            written,
+            r#"[{"kind":"level","message":"Requires level 45; the character is level 1.","required":45,"actual":1}]"#
         );
     }
 
