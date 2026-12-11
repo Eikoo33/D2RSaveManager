@@ -13,6 +13,7 @@ use d2r_save::item::{Item, Mode};
 use d2r_save::txt_table::TxtTable;
 
 use crate::codec_tables::{CodecTables, ItemBase};
+use crate::mercenaries::{Mercenaries, MercenaryKind};
 use crate::skills_and_classes::CLASS_CODES;
 
 /// A body slot, numbered as in the saves (`Item.body_location`).
@@ -131,8 +132,20 @@ pub enum EquipRefusal {
     QuiverMismatch,
     /// The slots 11 and 12 only exist for an expansion character.
     SwapSlotsNeedExpansion,
-    /// Equipping the mercenary is not supported yet.
-    MercenaryNotSupported,
+    /// The character has no mercenary (`Character.mercenary_type` is `None`).
+    NoMercenary,
+    /// The type of the mercenary is not a mercenary of `hireling.txt`.
+    UnknownMercenary,
+    /// The mercenary does not use this slot: neck, rings, belt, feet, gloves, the other
+    /// weapon set, and the left hand of the rogue and of the desert mercenary.
+    NotAMercenarySlot,
+    /// The mercenary takes this type of item on none of its slots.
+    MercenaryCannotUse,
+    /// The item is restricted to another class than the equivalent class of the mercenary.
+    ClassRestricted {
+        /// Class identifier of the item (`Character.class_id`).
+        required_class_id: u8,
+    },
 }
 
 /// What the preview shows without blocking.
@@ -169,27 +182,20 @@ pub fn check_equip(
     slot: Slot,
 ) -> Result<Vec<EquipWarning>, EquipRefusal> {
     if wearer == Wearer::Mercenary {
-        return Err(EquipRefusal::MercenaryNotSupported);
+        return check_mercenary_equip(tables, character, item, slot);
     }
-    let base = tables.item(&item.code).ok_or(EquipRefusal::UnknownItem)?;
+    let base = equippable_base(tables, item)?;
     let accepted = TYPES.slots(&base.type_code);
-    if accepted.is_empty() {
-        return Err(EquipRefusal::NotEquippable);
-    }
     if !accepted.contains(&slot) {
         return Err(EquipRefusal::WrongSlot { accepted });
     }
-    if worn_on(character, slot).is_some() {
+    if worn_on(&character.items, slot).is_some() {
         return Err(EquipRefusal::SlotTaken);
     }
     if slot.is_swap() && !character.expansion {
         return Err(EquipRefusal::SwapSlotsNeedExpansion);
     }
-    let other_hand = slot
-        .other_hand()
-        .and_then(|hand| worn_on(character, hand))
-        .and_then(|other| tables.item(&other.code));
-    if let Some(other) = other_hand {
+    if let Some(other) = in_other_hand(tables, &character.items, slot) {
         check_hands(class_code(character.class_id), base, other)?;
     }
     let class = TYPES
@@ -207,6 +213,154 @@ pub fn check_equip(
             actual: character.dexterity,
         });
     Ok([class, strength, dexterity].into_iter().flatten().collect())
+}
+
+/// Whether `item` can be equipped by the mercenary of `character` on `slot`. The mercenary
+/// takes on each of its slots the item types of its kind, and no item restricted to another
+/// class than its equivalent class; its strength and dexterity are not read, so it gets no
+/// warning.
+fn check_mercenary_equip(
+    tables: &CodecTables,
+    character: &Character,
+    item: &Item,
+    slot: Slot,
+) -> Result<Vec<EquipWarning>, EquipRefusal> {
+    let mercenary_type = character.mercenary_type.ok_or(EquipRefusal::NoMercenary)?;
+    let mercenary = Mercenaries::game()
+        .mercenary(mercenary_type)
+        .ok_or(EquipRefusal::UnknownMercenary)?;
+    let base = equippable_base(tables, item)?;
+    let slots = mercenary_slots(mercenary.kind);
+    if !slots.iter().any(|takes| takes.slot == slot) {
+        return Err(EquipRefusal::NotAMercenarySlot);
+    }
+    let accepted: Vec<Slot> = slots
+        .iter()
+        .filter(|takes| TYPES.mercenary_takes(takes, base))
+        .map(|takes| takes.slot)
+        .collect();
+    if accepted.is_empty() {
+        return Err(EquipRefusal::MercenaryCannotUse);
+    }
+    if !accepted.contains(&slot) {
+        return Err(EquipRefusal::WrongSlot { accepted });
+    }
+    if let Some(required_class_id) = TYPES
+        .class_id(&base.type_code)
+        .filter(|&class_id| Some(class_id) != mercenary.class_id)
+    {
+        return Err(EquipRefusal::ClassRestricted { required_class_id });
+    }
+    if worn_on(&character.merc_items, slot).is_some() {
+        return Err(EquipRefusal::SlotTaken);
+    }
+    if let Some(other) = in_other_hand(tables, &character.merc_items, slot)
+        && (base.two_handed || other.two_handed)
+    {
+        return Err(EquipRefusal::NeedsBothHands);
+    }
+    Ok(vec![])
+}
+
+/// A slot of a mercenary and the item types it takes there.
+struct MercenarySlot {
+    /// The slot.
+    slot: Slot,
+    /// Roots of the families of item types (`itemtypes.txt`) the slot takes.
+    families: &'static [&'static str],
+    /// Only the one-handed items of these families.
+    one_handed: bool,
+}
+
+/// Any helm, the head of every mercenary.
+const HEAD: MercenarySlot = MercenarySlot {
+    slot: Slot::Head,
+    families: &["helm"],
+    one_handed: false,
+};
+/// Any body armour, the torso of every mercenary.
+const TORSO: MercenarySlot = MercenarySlot {
+    slot: Slot::Torso,
+    families: &["tors"],
+    one_handed: false,
+};
+/// A one-handed sword in the right hand (iron wolf).
+const ONE_HANDED_SWORD: MercenarySlot = MercenarySlot {
+    slot: Slot::RightHand,
+    families: &["swor"],
+    one_handed: true,
+};
+
+/// The slots a mercenary of kind `kind` uses, with what it takes on each: any helm and body
+/// armour; a bow (rogue), a spear, polearm or javelin (desert mercenary), a one-handed sword
+/// and a shield (iron wolf), a sword and a second one-handed sword (barbarian).
+fn mercenary_slots(kind: MercenaryKind) -> &'static [MercenarySlot] {
+    const ROGUE: &[MercenarySlot] = &[
+        HEAD,
+        TORSO,
+        MercenarySlot {
+            slot: Slot::RightHand,
+            families: &["bow"],
+            one_handed: false,
+        },
+    ];
+    const DESERT: &[MercenarySlot] = &[
+        HEAD,
+        TORSO,
+        MercenarySlot {
+            slot: Slot::RightHand,
+            families: &["spea", "pole"],
+            one_handed: false,
+        },
+    ];
+    const IRON_WOLF: &[MercenarySlot] = &[
+        HEAD,
+        TORSO,
+        ONE_HANDED_SWORD,
+        MercenarySlot {
+            slot: Slot::LeftHand,
+            families: &["shld"],
+            one_handed: false,
+        },
+    ];
+    const BARBARIAN: &[MercenarySlot] = &[
+        HEAD,
+        TORSO,
+        MercenarySlot {
+            one_handed: false,
+            ..ONE_HANDED_SWORD
+        },
+        MercenarySlot {
+            slot: Slot::LeftHand,
+            ..ONE_HANDED_SWORD
+        },
+    ];
+    match kind {
+        MercenaryKind::Rogue => ROGUE,
+        MercenaryKind::Desert => DESERT,
+        MercenaryKind::IronWolf => IRON_WOLF,
+        MercenaryKind::Barbarian => BARBARIAN,
+    }
+}
+
+/// Roots of every family of item types a mercenary takes (`MercenarySlot.families`).
+const MERCENARY_FAMILIES: [&str; 7] = ["helm", "tors", "bow", "spea", "pole", "swor", "shld"];
+
+/// The base of `item`, if it is known and goes on a body slot.
+fn equippable_base<'a>(tables: &'a CodecTables, item: &Item) -> Result<&'a ItemBase, EquipRefusal> {
+    let base = tables.item(&item.code).ok_or(EquipRefusal::UnknownItem)?;
+    if TYPES.slots(&base.type_code).is_empty() {
+        return Err(EquipRefusal::NotEquippable);
+    }
+    Ok(base)
+}
+
+/// The base of the item of `items` worn in the other hand of the weapon set of `slot`, if
+/// known.
+fn in_other_hand<'a>(tables: &'a CodecTables, items: &[Item], slot: Slot) -> Option<&'a ItemBase> {
+    slot.other_hand()
+        .and_then(|hand| worn_on(items, hand))
+        .and_then(|other| tables.item(&other.code))
 }
 
 /// Whether a class (code of `charstats.txt`, `None` if unknown) can hold `item` in one hand
@@ -256,10 +410,9 @@ fn class_code(class_id: u8) -> Option<&'static str> {
     CLASS_CODES.get(usize::from(class_id)).copied()
 }
 
-/// The item `character` wears on `slot`.
-fn worn_on(character: &Character, slot: Slot) -> Option<&Item> {
-    character
-        .items
+/// The item of `items` worn on `slot`.
+fn worn_on(items: &[Item], slot: Slot) -> Option<&Item> {
+    items
         .iter()
         .find(|item| item.mode == Mode::Equipped && item.body_location == slot as u8)
 }
@@ -286,6 +439,8 @@ struct EquipmentTypes {
     /// Quivers and the weapons that shoot from them: arrows (`bowq`) for the bows (`bow`),
     /// bolts (`xboq`) for the crossbows (`xbow`).
     quivers: [(HashSet<String>, HashSet<String>); 2],
+    /// Descendants of each root of `MERCENARY_FAMILIES`.
+    mercenary_families: HashMap<&'static str, HashSet<String>>,
 }
 
 impl EquipmentTypes {
@@ -317,7 +472,20 @@ impl EquipmentTypes {
                 (family("bowq"), family("bow")),
                 (family("xboq"), family("xbow")),
             ],
+            mercenary_families: MERCENARY_FAMILIES
+                .into_iter()
+                .map(|root| (root, family(root)))
+                .collect(),
         }
+    }
+
+    /// Whether a mercenary takes `base` on the slot `takes`.
+    fn mercenary_takes(&self, takes: &MercenarySlot, base: &ItemBase) -> bool {
+        let in_family = takes
+            .families
+            .iter()
+            .any(|root| self.mercenary_families[root].contains(&base.type_code));
+        in_family && !(takes.one_handed && base.two_handed)
     }
 
     /// Slots that accept an item of type `type_code`, in the order of their numbers.
@@ -713,17 +881,363 @@ mod tests {
         );
     }
 
+    /// Mercenary types of `hireling.txt` (`Character.mercenary_type`), one of each kind.
+    const ROGUE: u16 = 0;
+    const DESERT: u16 = 6;
+    const IRON_WOLF: u16 = 15;
+    const BARBARIAN_MERCENARY: u16 = 24;
+    /// Every kind of mercenary.
+    const MERCENARIES: [u16; 4] = [ROGUE, DESERT, IRON_WOLF, BARBARIAN_MERCENARY];
+    const NECROMANCER: u8 = 2;
+    const PALADIN: u8 = 3;
+    const DRUID: u8 = 5;
+
+    /// Sorceress whose mercenary of type `mercenary_type` wears `items`, each on its slot; the
+    /// sorceress herself is naked and weak, so that nothing of hers changes the answer.
+    fn mercenary(mercenary_type: u16, items: &[(&str, Slot)]) -> Character {
+        Character {
+            has_mercenary: true,
+            mercenary_type: Some(mercenary_type),
+            merc_items: items.iter().map(|&(code, slot)| worn(code, slot)).collect(),
+            ..with_stats(SORCERESS, 0, 0)
+        }
+    }
+
+    /// Checks the equipping of `code` by the mercenary of `character` on `slot`.
+    fn check_mercenary(
+        character: &Character,
+        code: &str,
+        slot: Slot,
+    ) -> Result<Vec<EquipWarning>, EquipRefusal> {
+        check_equip(
+            CodecTables::game(),
+            character,
+            &item(code),
+            Wearer::Mercenary,
+            slot,
+        )
+    }
+
     #[test]
-    fn equipping_the_mercenary_is_refused() {
+    fn a_character_without_a_mercenary_cannot_equip_one() {
+        let alone = character(SORCERESS, &[]);
         assert_eq!(
-            check_equip(
-                CodecTables::game(),
-                &character(AMAZON, &[]),
-                &item("cap"),
-                Wearer::Mercenary,
-                Slot::Head,
-            ),
-            Err(EquipRefusal::MercenaryNotSupported)
+            check_mercenary(&alone, "cap", Slot::Head),
+            Err(EquipRefusal::NoMercenary)
+        );
+    }
+
+    #[test]
+    fn a_mercenary_type_unknown_to_the_game_is_refused() {
+        // 39: no expansion row of `hireling.txt`
+        assert_eq!(
+            check_mercenary(&mercenary(39, &[]), "cap", Slot::Head),
+            Err(EquipRefusal::UnknownMercenary)
+        );
+    }
+
+    #[test]
+    fn an_unknown_or_unequippable_item_is_refused_to_the_mercenary() {
+        let naked = mercenary(IRON_WOLF, &[]);
+        assert_eq!(
+            check_mercenary(&naked, "zzz", Slot::Head),
+            Err(EquipRefusal::UnknownItem)
+        );
+        assert_eq!(
+            check_mercenary(&naked, "r08", Slot::RightHand),
+            Err(EquipRefusal::NotEquippable)
+        );
+    }
+
+    #[test]
+    fn a_mercenary_has_no_jewellery_gloves_belt_boots_nor_second_weapon_set() {
+        for mercenary_type in MERCENARIES {
+            let naked = mercenary(mercenary_type, &[]);
+            for (code, slot) in [
+                ("amu", Slot::Neck),
+                ("rin", Slot::RightRing),
+                ("rin", Slot::LeftRing),
+                ("lbl", Slot::Belt),
+                ("lbt", Slot::Feet),
+                ("lgl", Slot::Gloves),
+                ("ssd", Slot::RightHandSwap),
+                ("buc", Slot::LeftHandSwap),
+            ] {
+                assert_eq!(
+                    check_mercenary(&naked, code, slot),
+                    Err(EquipRefusal::NotAMercenarySlot),
+                    "mercenary {mercenary_type}, {code} on {slot:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn an_item_no_slot_of_the_mercenary_takes_is_refused() {
+        for mercenary_type in MERCENARIES {
+            let naked = mercenary(mercenary_type, &[]);
+            assert_eq!(
+                check_mercenary(&naked, "rin", Slot::Head),
+                Err(EquipRefusal::MercenaryCannotUse),
+                "mercenary {mercenary_type}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_mercenary_wears_any_helm_circlet_and_body_armour() {
+        for mercenary_type in MERCENARIES {
+            let naked = mercenary(mercenary_type, &[]);
+            assert_eq!(
+                check_mercenary(&naked, "cap", Slot::Head),
+                Ok(vec![]),
+                "mercenary {mercenary_type}"
+            );
+            assert_eq!(
+                check_mercenary(&naked, "ci0", Slot::Head),
+                Ok(vec![]),
+                "mercenary {mercenary_type}"
+            );
+            assert_eq!(
+                check_mercenary(&naked, "qui", Slot::Torso),
+                Ok(vec![]),
+                "mercenary {mercenary_type}"
+            );
+            assert_eq!(
+                check_mercenary(&naked, "cap", Slot::Torso),
+                Err(EquipRefusal::WrongSlot {
+                    accepted: vec![Slot::Head]
+                }),
+                "mercenary {mercenary_type}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_druid_pelt_is_refused_to_every_mercenary() {
+        for mercenary_type in MERCENARIES {
+            assert_eq!(
+                check_mercenary(&mercenary(mercenary_type, &[]), "dr1", Slot::Head),
+                Err(EquipRefusal::ClassRestricted {
+                    required_class_id: DRUID
+                }),
+                "mercenary {mercenary_type}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_barbarian_helm_goes_only_to_the_barbarian_mercenary() {
+        assert_eq!(
+            check_mercenary(&mercenary(BARBARIAN_MERCENARY, &[]), "ba1", Slot::Head),
+            Ok(vec![])
+        );
+        for mercenary_type in [ROGUE, DESERT, IRON_WOLF] {
+            assert_eq!(
+                check_mercenary(&mercenary(mercenary_type, &[]), "ba1", Slot::Head),
+                Err(EquipRefusal::ClassRestricted {
+                    required_class_id: BARBARIAN
+                }),
+                "mercenary {mercenary_type}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rogue_takes_bows_and_amazon_bows() {
+        let naked = mercenary(ROGUE, &[]);
+        assert_eq!(check_mercenary(&naked, "sbw", Slot::RightHand), Ok(vec![]));
+        assert_eq!(check_mercenary(&naked, "am1", Slot::RightHand), Ok(vec![]));
+    }
+
+    #[test]
+    fn a_rogue_refuses_a_crossbow_and_other_weapons() {
+        let naked = mercenary(ROGUE, &[]);
+        for code in ["lxb", "ssd", "spr"] {
+            assert_eq!(
+                check_mercenary(&naked, code, Slot::RightHand),
+                Err(EquipRefusal::MercenaryCannotUse),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_desert_mercenary_takes_spears_polearms_and_javelins() {
+        let naked = mercenary(DESERT, &[]);
+        for code in ["spr", "bar", "jav"] {
+            assert_eq!(
+                check_mercenary(&naked, code, Slot::RightHand),
+                Ok(vec![]),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_desert_mercenary_refuses_amazon_spears_and_other_weapons() {
+        let naked = mercenary(DESERT, &[]);
+        for code in ["am3", "am5"] {
+            assert_eq!(
+                check_mercenary(&naked, code, Slot::RightHand),
+                Err(EquipRefusal::ClassRestricted {
+                    required_class_id: AMAZON
+                }),
+                "{code}"
+            );
+        }
+        for code in ["sbw", "ssd"] {
+            assert_eq!(
+                check_mercenary(&naked, code, Slot::RightHand),
+                Err(EquipRefusal::MercenaryCannotUse),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rogue_and_a_desert_mercenary_use_no_left_hand() {
+        for mercenary_type in [ROGUE, DESERT] {
+            let naked = mercenary(mercenary_type, &[]);
+            for code in ["buc", "aqv", "jav"] {
+                assert_eq!(
+                    check_mercenary(&naked, code, Slot::LeftHand),
+                    Err(EquipRefusal::NotAMercenarySlot),
+                    "mercenary {mercenary_type}, {code}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn an_iron_wolf_takes_a_one_handed_sword_and_a_shield() {
+        let naked = mercenary(IRON_WOLF, &[]);
+        assert_eq!(check_mercenary(&naked, "ssd", Slot::RightHand), Ok(vec![]));
+        assert_eq!(check_mercenary(&naked, "buc", Slot::LeftHand), Ok(vec![]));
+        let armed = mercenary(IRON_WOLF, &[("ssd", Slot::RightHand)]);
+        assert_eq!(check_mercenary(&armed, "buc", Slot::LeftHand), Ok(vec![]));
+        let shielded = mercenary(IRON_WOLF, &[("buc", Slot::LeftHand)]);
+        assert_eq!(
+            check_mercenary(&shielded, "ssd", Slot::RightHand),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn an_iron_wolf_refuses_a_two_handed_sword_and_other_weapons() {
+        let naked = mercenary(IRON_WOLF, &[]);
+        for code in ["2hs", "hax", "sbw"] {
+            assert_eq!(
+                check_mercenary(&naked, code, Slot::RightHand),
+                Err(EquipRefusal::MercenaryCannotUse),
+                "{code}"
+            );
+        }
+        assert_eq!(
+            check_mercenary(&naked, "ssd", Slot::LeftHand),
+            Err(EquipRefusal::WrongSlot {
+                accepted: vec![Slot::RightHand]
+            })
+        );
+        assert_eq!(
+            check_mercenary(&naked, "buc", Slot::RightHand),
+            Err(EquipRefusal::WrongSlot {
+                accepted: vec![Slot::LeftHand]
+            })
+        );
+    }
+
+    #[test]
+    fn an_iron_wolf_refuses_the_class_shields() {
+        let naked = mercenary(IRON_WOLF, &[]);
+        assert_eq!(
+            check_mercenary(&naked, "pa1", Slot::LeftHand),
+            Err(EquipRefusal::ClassRestricted {
+                required_class_id: PALADIN
+            })
+        );
+        assert_eq!(
+            check_mercenary(&naked, "ne1", Slot::LeftHand),
+            Err(EquipRefusal::ClassRestricted {
+                required_class_id: NECROMANCER
+            })
+        );
+    }
+
+    #[test]
+    fn a_barbarian_mercenary_takes_a_sword_one_or_two_handed() {
+        let naked = mercenary(BARBARIAN_MERCENARY, &[]);
+        for code in ["ssd", "2hs"] {
+            assert_eq!(
+                check_mercenary(&naked, code, Slot::RightHand),
+                Ok(vec![]),
+                "{code}"
+            );
+        }
+        assert_eq!(
+            check_mercenary(&naked, "hax", Slot::RightHand),
+            Err(EquipRefusal::MercenaryCannotUse)
+        );
+    }
+
+    #[test]
+    fn a_barbarian_mercenary_takes_a_second_one_handed_sword_but_no_shield() {
+        let armed = mercenary(BARBARIAN_MERCENARY, &[("ssd", Slot::RightHand)]);
+        assert_eq!(check_mercenary(&armed, "ssd", Slot::LeftHand), Ok(vec![]));
+        assert_eq!(
+            check_mercenary(&armed, "2hs", Slot::LeftHand),
+            Err(EquipRefusal::WrongSlot {
+                accepted: vec![Slot::RightHand]
+            })
+        );
+        assert_eq!(
+            check_mercenary(&armed, "buc", Slot::LeftHand),
+            Err(EquipRefusal::MercenaryCannotUse)
+        );
+    }
+
+    #[test]
+    fn a_two_handed_sword_takes_both_hands_of_the_barbarian_mercenary() {
+        let two_handed = mercenary(BARBARIAN_MERCENARY, &[("2hs", Slot::RightHand)]);
+        assert_eq!(
+            check_mercenary(&two_handed, "ssd", Slot::LeftHand),
+            Err(EquipRefusal::NeedsBothHands)
+        );
+        let one_handed = mercenary(BARBARIAN_MERCENARY, &[("ssd", Slot::LeftHand)]);
+        assert_eq!(
+            check_mercenary(&one_handed, "2hs", Slot::RightHand),
+            Err(EquipRefusal::NeedsBothHands)
+        );
+    }
+
+    #[test]
+    fn a_slot_taken_on_the_mercenary_is_refused() {
+        let capped = mercenary(IRON_WOLF, &[("cap", Slot::Head)]);
+        assert_eq!(
+            check_mercenary(&capped, "cap", Slot::Head),
+            Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    #[test]
+    fn the_items_of_the_character_do_not_take_the_slots_of_the_mercenary() {
+        let capped = Character {
+            items: vec![worn("cap", Slot::Head)],
+            ..mercenary(IRON_WOLF, &[])
+        };
+        assert_eq!(check_mercenary(&capped, "cap", Slot::Head), Ok(vec![]));
+    }
+
+    #[test]
+    fn the_mercenary_gets_no_strength_nor_dexterity_warning() {
+        // its strength and dexterity are not read; uap (Shako): reqstr 50; am1: reqdex 45
+        assert_eq!(
+            check_mercenary(&mercenary(IRON_WOLF, &[]), "uap", Slot::Head),
+            Ok(vec![])
+        );
+        assert_eq!(
+            check_mercenary(&mercenary(ROGUE, &[]), "am1", Slot::RightHand),
+            Ok(vec![])
         );
     }
 
