@@ -60,7 +60,7 @@ Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned loc
 
   The idiom is `|`: exclude these mutants in the configuration of cargo-mutants instead.
 - ~~**`TempDir` twice**~~: done (H2, 2026-12-11). The two hand-written copies are removed; the tests of `d2r-infra` and `d2r-server` use `tempfile::TempDir`, already a test dependency of the workspace.
-- **Lints**: only `clippy::all` is enabled. `cast_possible_truncation` would be useful (40 `as` casts in `d2r-save`), and so would `unreachable_pub`.
+- ~~**Lints**: only `clippy::all` is enabled.~~ Done (H3 and H4, 2026-12-11): `unreachable_pub` and `clippy::cast_possible_truncation` are workspace lints.
 - **Memory**: `ItemRecord` copies `owner_name`, `owner_class` and `folder` for each item; an `Arc<str>` would do if memory matters.
 
 ## 9. Application logic and inbound ports outside `d2r-app`
@@ -133,10 +133,10 @@ Constraints on batch G:
 | # | Increment | Red test | Files |
 |---|---|---|---|
 | ~~H1~~ (dropped, user decision of 2026-12-11) | `\|` instead of `+` on bits (4 places); mutants `\|` → `^` excluded by `exclude_re` | none | `item.rs`, `bit_reader.rs`, `huffman.rs`, `.cargo/mutants.toml` |
-| H3 | lint `unreachable_pub` on the whole workspace | none: the clippy gate | `Cargo.toml`, fixes crate by crate |
-| H4 | lint `cast_possible_truncation`, crate by crate starting with `d2r-save` | typed readers (`read_bits` returning a checked `u8` or `u16`) | `bit_reader.rs`, `item.rs`, `character.rs` |
 
-H4 comes last because batch E already removes part of the 40 casts of `d2r-save`.
+H3 is done (2026-12-11): `unreachable_pub = "warn"` in `[workspace.lints.rust]`; 68 items narrowed to `pub(crate)` or `pub(super)` (`d2r-save` 9, `d2r-http` 24, `d2r-server` 2, `xtask` 33), nothing became dead, no `allow`.
+
+H4 is done (2026-12-11), for the whole workspace: `cast_possible_truncation = "warn"` in `[workspace.lints.clippy]`. `d2r-save` had 18 truncating casts (not 40: the others widen, or change the sign): `BitReader::read_bits_u8::<COUNT>` and `read_bits_u16::<COUNT>` read at most 8 or 16 bits, the bound being checked at compile time, and return the value without a cast. The 8 casts of the other crates are replaced by conversions (`poison` of the describer computes in integers, the same result for every value a save can hold). One `#[expect]` remains, on `truncated_i32` of `json_settings_store.rs`: Rust has no safe conversion from a float to an integer. Not enabled: `cast_possible_wrap` and `cast_lossless` (the `read_bits(n)? as i32` of `item.rs`).
 
 ### Batch I: application facade in `d2r-app`
 
@@ -181,5 +181,5 @@ Documents to update along the way:
 | E | E1 to E8 done (2026-12-11); E9 excluded |
 | F1 to F3 | done (2026-12-11) |
 | G | done (2026-12-11) |
-| H | H2 done (2026-12-11); H4 in progress (`d2r-save`), H3 last |
+| H | H2 to H4 done (2026-12-11); H1 dropped |
 | F4, F5 | done (2026-12-11) |

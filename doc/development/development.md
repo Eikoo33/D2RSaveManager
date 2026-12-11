@@ -16,7 +16,7 @@ Tools installed under Windows: rustup (stable toolchain pinned in `backend/rust-
 
 ```bash
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-cd /mnt/c/dev/D2RSaveManager/rust
+cd /mnt/c/dev/D2RSaveManager/backend
 cargo.exe build --release -p d2r-server   # target/release/d2r-server.exe and d2r-save-manager.exe
 cargo.exe test --workspace            # tests
 cargo.exe test -p xtask ledger        # one crate, one filter
@@ -50,6 +50,14 @@ D2R_SAVES_DIR='C:\path\to\copy' WSLENV="D2R_SAVES_DIR:$WSLENV" \
   cargo.exe test --release -p d2r-infra --test measure_scan -- --ignored --nocapture
 ```
 Measurement of 2026-12-09 (91 files, 2,939 items): tables in 26 ms, cold scan in 40 ms, warm scan in 15 ms.
+
+### Lints
+
+The lints are those of the workspace (`backend/Cargo.toml`, inherited by every crate through `lints.workspace = true`), and the clippy gate turns every warning into an error (`-D warnings`):
+
+- `unsafe_code = "forbid"` and `clippy::all`;
+- `unreachable_pub` (a lint of rustc): an item that is not reachable from outside its crate is written `pub(crate)` or `pub(super)`. `cargo.exe clippy --fix --allow-no-vcs --workspace --all-targets` rewrites them (`--allow-no-vcs` is needed in a git worktree, which cargo does not recognise as a repository);
+- `clippy::cast_possible_truncation`: no `as` that may truncate. A number of bits read from a save goes through `BitReader::read_bits_u8::<N>` or `read_bits_u16::<N>` of `d2r-save` (bound checked at compile time); elsewhere `From` / `try_from`. The only `#[expect]` is on `truncated_i32` of `d2r-infra/src/json_settings_store.rs` (a float has no safe conversion to an integer).
 
 ## Launch scripts
 
