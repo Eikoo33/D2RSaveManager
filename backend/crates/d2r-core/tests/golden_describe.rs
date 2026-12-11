@@ -99,7 +99,7 @@ fn stash_document(bytes: &[u8], language: Language) -> Value {
             json!({
                 "index": tab.index,
                 "items": describe_all(&tab.items, language, STASH_LEVEL),
-                "type": tab.kind,
+                "type": tab.kind.byte(),
             })
         })
         .collect();
