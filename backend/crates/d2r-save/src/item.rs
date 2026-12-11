@@ -88,6 +88,51 @@ impl From<Quality> for u8 {
     }
 }
 
+/// Mode of an item, saved on 3 bits: where it lies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    /// Stored in a grid, located by its page (0).
+    Stored,
+    /// Equipped, located by its body location (1).
+    Equipped,
+    /// In the belt (2).
+    Belt,
+    /// On the ground, located by its coordinates (3).
+    Ground,
+    /// Held by the cursor (4).
+    Cursor,
+    /// Any other value (5 to 7).
+    Other(u8),
+}
+
+impl From<u8> for Mode {
+    /// Mode of the saved `value`.
+    fn from(value: u8) -> Mode {
+        match value {
+            0 => Mode::Stored,
+            1 => Mode::Equipped,
+            2 => Mode::Belt,
+            3 => Mode::Ground,
+            4 => Mode::Cursor,
+            _ => Mode::Other(value),
+        }
+    }
+}
+
+impl From<Mode> for u8 {
+    /// Value saved for `mode`.
+    fn from(mode: Mode) -> u8 {
+        match mode {
+            Mode::Stored => 0,
+            Mode::Equipped => 1,
+            Mode::Belt => 2,
+            Mode::Ground => 3,
+            Mode::Cursor => 4,
+            Mode::Other(value) => value,
+        }
+    }
+}
+
 /// Flags read but not kept. `+` rather than `|`: the bits do not overlap, and `^` would be
 /// an equivalent mutant.
 const REMOVED_FLAGS: u32 = FLAG_LOW_QUALITY + FLAG_0X80000;
@@ -132,16 +177,16 @@ pub struct Item {
     pub flags: u32,
     /// Item code, without spaces.
     pub code: String,
-    /// Mode: 0 stored, 1 equipped, 3 on the ground…
-    pub mode: i32,
+    /// Mode: where the item lies.
+    pub mode: Mode,
     /// Body location (equipped item).
     pub body_location: u8,
     /// Column (or x coordinate on the ground).
     pub x: u16,
     /// Row (or y coordinate on the ground).
     pub y: u16,
-    /// Storage page: 0 inventory, 3 cube, 4 stash, -1 none.
-    pub page: i32,
+    /// Storage page: 0 inventory, 3 cube, 4 stash; none on the ground or when the file saves 0.
+    pub page: Option<u8>,
     /// Compact item.
     pub compact: bool,
     /// Quality.
@@ -199,17 +244,17 @@ pub struct Item {
 }
 
 impl Item {
-    /// Empty item carrying these flags: level 1, normal quality, -1 for the absent page, file
+    /// Empty item carrying these flags: level 1, normal quality, no page, -1 for the absent file
     /// index, runeword, quest difficulty and graphic, zero or empty elsewhere.
     pub fn new(flags: u32) -> Item {
         Item {
             flags,
             code: String::new(),
-            mode: 0,
+            mode: Mode::Stored,
             body_location: 0,
             x: 0,
             y: 0,
-            page: -1,
+            page: None,
             compact: flags & FLAG_COMPACT != 0,
             quality: Quality::Normal,
             level: 1,
@@ -580,17 +625,18 @@ fn paired_stats(id: u32) -> &'static [u32] {
     }
 }
 
-/// Mode, then coordinates on the ground (mode 3) or body location, column, row and page.
+/// Mode, then coordinates on the ground or body location, column, row and page.
 fn read_position(reader: &mut BitReader<'_>, item: &mut Item) -> Result<(), ReadError> {
-    item.mode = reader.read_bits(3)? as i32;
-    if item.mode == 3 {
+    item.mode = Mode::from(reader.read_bits(3)? as u8);
+    if item.mode == Mode::Ground {
         item.x = reader.read_u16()?;
         item.y = reader.read_u16()?;
     } else {
         item.body_location = reader.read_bits(4)? as u8;
         item.x = reader.read_bits(4)? as u16;
         item.y = reader.read_bits(4)? as u16;
-        item.page = reader.read_bits(3)? as i32 - 1;
+        // the file saves the page + 1, 0 for none
+        item.page = (reader.read_bits(3)? as u8).checked_sub(1);
     }
     Ok(())
 }
@@ -643,8 +689,8 @@ fn read_stack_size(
 pub(crate) mod tests {
     use super::{
         FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
-        FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item, ItemStat, Quality,
-        read_item, read_item_list,
+        FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item, ItemStat, Mode,
+        Quality, read_item, read_item_list,
     };
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
@@ -692,11 +738,11 @@ pub(crate) mod tests {
         Item {
             flags: COMPACT,
             code: "r08".to_owned(),
-            mode: 0,
+            mode: Mode::Stored,
             body_location: 0,
             x,
             y: 0,
-            page: 0,
+            page: Some(0),
             compact: true,
             quality: Quality::Normal,
             level: 1,
@@ -774,14 +820,14 @@ pub(crate) mod tests {
             .write(0, 2)
             .bytes;
         let item = read(105, &bytes).unwrap();
-        assert_eq!((item.mode, item.body_location), (0, 5));
-        assert_eq!((item.x, item.y, item.page), (9, 3, 4));
+        assert_eq!((item.mode, item.body_location), (Mode::Stored, 5));
+        assert_eq!((item.x, item.y, item.page), (9, 3, Some(4)));
         // page 0 in the file: none
         let bytes = stored(COMPACT, 0, 0, 0, -1)
             .write_code("r08 ")
             .write(0, 2)
             .bytes;
-        assert_eq!(read(105, &bytes).unwrap().page, -1);
+        assert_eq!(read(105, &bytes).unwrap().page, None);
     }
 
     #[test]
@@ -796,8 +842,8 @@ pub(crate) mod tests {
             .write(0, 2)
             .bytes;
         let item = read(105, &bytes).unwrap();
-        assert_eq!((item.mode, item.x, item.y), (3, 300, 1000));
-        assert_eq!((item.body_location, item.page), (0, -1));
+        assert_eq!((item.mode, item.x, item.y), (Mode::Ground, 300, 1000));
+        assert_eq!((item.body_location, item.page), (0, None));
     }
 
     #[test]
@@ -1040,7 +1086,7 @@ pub(crate) mod tests {
                 flags: IDENTIFIED,
                 code: "hax".to_owned(),
                 x: 0,
-                page: 4,
+                page: Some(4),
                 compact: false,
                 quality: Quality::Inferior,
                 ..expected_rune(0)
@@ -1079,10 +1125,10 @@ pub(crate) mod tests {
             Item {
                 flags: IDENTIFIED,
                 code: "rin".to_owned(),
-                mode: 1,
+                mode: Mode::Equipped,
                 body_location: 6,
                 x: 6,
-                page: -1,
+                page: None,
                 compact: false,
                 level: 127,
                 graphic: 5,
@@ -1254,6 +1300,31 @@ pub(crate) mod tests {
     fn a_quality_gives_back_its_saved_value() {
         for value in 0..16 {
             assert_eq!(u8::from(Quality::from(value)), value);
+        }
+    }
+
+    #[test]
+    fn mode_of_the_saved_value() {
+        let modes: Vec<Mode> = (0..8).map(Mode::from).collect();
+        assert_eq!(
+            modes,
+            [
+                Mode::Stored,
+                Mode::Equipped,
+                Mode::Belt,
+                Mode::Ground,
+                Mode::Cursor,
+                Mode::Other(5),
+                Mode::Other(6),
+                Mode::Other(7)
+            ]
+        );
+    }
+
+    #[test]
+    fn a_mode_gives_back_its_saved_value() {
+        for value in 0..8 {
+            assert_eq!(u8::from(Mode::from(value)), value);
         }
     }
 
