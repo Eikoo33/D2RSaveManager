@@ -16,7 +16,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_millis(25);
 const READ_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Sends the requests over TCP to `127.0.0.1`.
-pub struct TcpHttp;
+pub(super) struct TcpHttp;
 
 impl Http for TcpHttp {
     fn request(&self, method: &str, port: u16, path: &str) -> Result<Response, String> {

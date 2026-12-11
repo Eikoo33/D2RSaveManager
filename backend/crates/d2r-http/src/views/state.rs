@@ -11,7 +11,7 @@ use super::history::BackupRunRow;
 /// State of the manager (`GET /api/status`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Status {
+pub(crate) struct Status {
     /// The save folder.
     pub saves_dir: String,
     /// The save folder exists.
@@ -47,7 +47,7 @@ pub struct Status {
 /// The settings (`GET /api/settings`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct SettingsView {
+pub(crate) struct SettingsView {
     /// The save folder.
     pub saves_dir: String,
     /// Language of the interface.
@@ -65,7 +65,7 @@ pub struct SettingsView {
 /// Settings and state of the copy of the saves (`GET /api/backup`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct BackupOverview {
+pub(crate) struct BackupOverview {
     /// Copy enabled.
     pub enabled: bool,
     /// Target folder, empty = none.

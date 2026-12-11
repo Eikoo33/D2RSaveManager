@@ -6,13 +6,17 @@ use std::net::{SocketAddr, TcpStream};
 
 /// A response: its status and its body.
 #[derive(Debug, PartialEq)]
-pub struct Response {
+pub(crate) struct Response {
     pub status: u16,
     pub body: String,
 }
 
 /// Sends `method path` to `addr`, on a blocking thread.
-pub async fn request(addr: SocketAddr, method: &'static str, path: &'static str) -> Response {
+pub(crate) async fn request(
+    addr: SocketAddr,
+    method: &'static str,
+    path: &'static str,
+) -> Response {
     tokio::task::spawn_blocking(move || {
         let mut stream = TcpStream::connect(addr).unwrap();
         write!(

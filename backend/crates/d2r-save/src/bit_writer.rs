@@ -2,7 +2,7 @@
 
 /// Huffman table of the item codes, copied separately from the decoder's: symbol, code
 /// (most significant bit first), length.
-pub const HUFFMAN_CODES: [(char, u32, u32); 37] = [
+pub(crate) const HUFFMAN_CODES: [(char, u32, u32); 37] = [
     ('0', 0b11111011, 8),
     (' ', 0b10, 2),
     ('1', 0b1111100, 7),
@@ -44,14 +44,14 @@ pub const HUFFMAN_CODES: [(char, u32, u32); 37] = [
 
 /// Writes bits one after another, into bytes filled least significant bit first.
 #[derive(Default)]
-pub struct BitWriter {
+pub(crate) struct BitWriter {
     pub bytes: Vec<u8>,
     used: u32,
 }
 
 impl BitWriter {
     /// Writes the `count` least significant bits of `value`, least significant bit first.
-    pub fn write(mut self, value: u64, count: u32) -> BitWriter {
+    pub(crate) fn write(mut self, value: u64, count: u32) -> BitWriter {
         for i in 0..count {
             self = self.bit((value >> i) & 1);
         }
@@ -59,7 +59,7 @@ impl BitWriter {
     }
 
     /// Writes a Huffman code of `length` bits, most significant bit first (like the game).
-    pub fn write_msb_first(mut self, code: u32, length: u32) -> BitWriter {
+    pub(crate) fn write_msb_first(mut self, code: u32, length: u32) -> BitWriter {
         for i in (0..length).rev() {
             self = self.bit(u64::from((code >> i) & 1));
         }
@@ -67,7 +67,7 @@ impl BitWriter {
     }
 
     /// Writes the text as Huffman codes, as is (without padding to 4 characters).
-    pub fn write_code(self, text: &str) -> BitWriter {
+    pub(crate) fn write_code(self, text: &str) -> BitWriter {
         text.chars().fold(self, |writer, symbol| {
             let &(_, code, length) = HUFFMAN_CODES.iter().find(|(s, _, _)| *s == symbol).unwrap();
             writer.write_msb_first(code, length)
@@ -75,28 +75,28 @@ impl BitWriter {
     }
 
     /// Writes a UTF-8 string as bytes, followed by a null.
-    pub fn write_8bit_string(self, text: &str) -> BitWriter {
+    pub(crate) fn write_8bit_string(self, text: &str) -> BitWriter {
         text.bytes()
             .chain([0])
             .fold(self, |writer, byte| writer.write(u64::from(byte), 8))
     }
 
     /// Writes an ASCII string as 7-bit characters, followed by a null.
-    pub fn write_7bit_string(self, text: &str) -> BitWriter {
+    pub(crate) fn write_7bit_string(self, text: &str) -> BitWriter {
         text.bytes()
             .chain([0])
             .fold(self, |writer, byte| writer.write(u64::from(byte), 7))
     }
 
     /// Writes bytes as they are.
-    pub fn write_bytes(self, bytes: &[u8]) -> BitWriter {
+    pub(crate) fn write_bytes(self, bytes: &[u8]) -> BitWriter {
         bytes
             .iter()
             .fold(self, |writer, &byte| writer.write(u64::from(byte), 8))
     }
 
     /// Writes a UTF-8 string in a field of `size` bytes, padded with nulls.
-    pub fn write_fixed_string(self, text: &str, size: usize) -> BitWriter {
+    pub(crate) fn write_fixed_string(self, text: &str, size: usize) -> BitWriter {
         let mut field = text.as_bytes().to_vec();
         field.resize(size, 0);
         self.write_bytes(&field)

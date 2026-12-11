@@ -8,7 +8,7 @@ mod of_snapshot;
 mod saves;
 mod state;
 
-pub use archive::Moved;
-pub use history::{BackupRunRow, ScanRun};
-pub use of_snapshot::{CharacterDetailBody, Characters, Folders, OwnerItems, Stashes};
-pub use state::{BackupOverview, SettingsView, Status};
+pub(crate) use archive::Moved;
+pub(crate) use history::{BackupRunRow, ScanRun};
+pub(crate) use of_snapshot::{CharacterDetailBody, Characters, Folders, OwnerItems, Stashes};
+pub(crate) use state::{BackupOverview, SettingsView, Status};

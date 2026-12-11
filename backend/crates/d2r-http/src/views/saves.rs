@@ -12,7 +12,7 @@ use serde::Serialize;
 /// A character, as served (`CharacterInfo`, its error as a text).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CharacterView<'a> {
+pub(super) struct CharacterView<'a> {
     /// `<folder>/<name>`, the folder empty for the active characters.
     pub id: &'a str,
     /// Name of the save file, without its extension.
@@ -59,7 +59,7 @@ pub struct CharacterView<'a> {
 
 impl<'a> CharacterView<'a> {
     /// The character `character`, the message of its error in `language`.
-    pub fn of(character: &'a CharacterInfo, language: Language) -> Self {
+    pub(super) fn of(character: &'a CharacterInfo, language: Language) -> Self {
         CharacterView {
             id: &character.id,
             name: &character.name,
@@ -90,7 +90,7 @@ impl<'a> CharacterView<'a> {
 /// text).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CharacterDetailView<'a> {
+pub(super) struct CharacterDetailView<'a> {
     /// The character.
     pub character: CharacterView<'a>,
     /// Its listed items.
@@ -101,7 +101,7 @@ pub struct CharacterDetailView<'a> {
 
 impl<'a> CharacterDetailView<'a> {
     /// The detail `detail`, the message of the error of its character in `language`.
-    pub fn of(detail: &'a CharacterDetail, language: Language) -> Self {
+    pub(super) fn of(detail: &'a CharacterDetail, language: Language) -> Self {
         CharacterDetailView {
             character: CharacterView::of(&detail.character, language),
             items: &detail.items,
@@ -113,7 +113,7 @@ impl<'a> CharacterDetailView<'a> {
 /// A shared stash, as served (`StashInfo`, its error as a text).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct StashView<'a> {
+pub(super) struct StashView<'a> {
     /// `<folder>/<file name>`, the folder empty for the active stashes.
     pub id: &'a str,
     /// Name of the stash in the interface language (mode and format).
@@ -155,7 +155,7 @@ pub struct StashView<'a> {
 
 impl<'a> StashView<'a> {
     /// The stash `stash`, the message of its error in `language`.
-    pub fn of(stash: &'a StashInfo, language: Language) -> Self {
+    pub(super) fn of(stash: &'a StashInfo, language: Language) -> Self {
         StashView {
             id: &stash.id,
             name: &stash.name,
