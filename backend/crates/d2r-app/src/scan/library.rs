@@ -113,18 +113,25 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
     /// snapshot is given at once, even while a scan runs; otherwise the scan in progress is
     /// waited for, and shared if it gives a fresh snapshot.
     pub fn current(&self, settings: &ScanSettings) -> Arc<Snapshot> {
+        self.current_run(settings).0
+    }
+
+    /// The current snapshot, as [`Self::current`], and the scan that took it if this call
+    /// scanned.
+    pub fn current_run(&self, settings: &ScanSettings) -> (Arc<Snapshot>, Option<ScanRun>) {
         if let Some(snapshot) = self.fresh(settings) {
-            return snapshot;
+            return (snapshot, None);
         }
         let mut cache = self.scanning();
         if let Some(snapshot) = self.fresh(settings) {
-            return snapshot;
+            return (snapshot, None);
         }
         let trigger = match self.published().last_trigger {
             None => ScanTrigger::Startup,
             Some(_) => ScanTrigger::Change,
         };
-        self.refresh_locked(&mut cache, settings, trigger)
+        let run = self.refresh_locked(&mut cache, settings, trigger);
+        (Arc::clone(&run.snapshot), Some(run))
     }
 
     /// Forgets the snapshot: the next access scans again. A scan in progress is waited for,
@@ -134,25 +141,28 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         self.published_mut().snapshot = None;
     }
 
-    /// Scans now, whatever the snapshot, with the trigger `trigger`.
-    pub fn refresh(&self, settings: &ScanSettings, trigger: ScanTrigger) {
-        self.refresh_locked(&mut self.scanning(), settings, trigger);
+    /// Scans now, whatever the snapshot, with the trigger `trigger`; the scan.
+    pub fn refresh(&self, settings: &ScanSettings, trigger: ScanTrigger) -> ScanRun {
+        self.refresh_locked(&mut self.scanning(), settings, trigger)
     }
 
     /// Scans with the trigger `trigger` only if the saves changed since the last scan (added,
     /// modified, moved or deleted), or if there is no snapshot for `settings`; the check
     /// only lists the folders and reads the date and size of the saves, it can run every
-    /// two seconds. Whether a scan took place.
-    pub fn refresh_if_changed(&self, settings: &ScanSettings, trigger: ScanTrigger) -> bool {
+    /// two seconds. The scan, if one took place.
+    pub fn refresh_if_changed(
+        &self,
+        settings: &ScanSettings,
+        trigger: ScanTrigger,
+    ) -> Option<ScanRun> {
         let mut cache = self.scanning();
         if let Some(snapshot) = self.fresh(settings)
             && quick_fingerprint(&self.store, &settings.saves_dir, settings.languages)
                 == snapshot.fingerprint
         {
-            return false;
+            return None;
         }
-        self.refresh_locked(&mut cache, settings, trigger);
-        true
+        Some(self.refresh_locked(&mut cache, settings, trigger))
     }
 
     /// Trigger of the last scan, none before the first one.
@@ -160,8 +170,8 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         self.published().last_trigger
     }
 
-    /// The published snapshot, if it was taken with `settings`.
-    fn fresh(&self, settings: &ScanSettings) -> Option<Arc<Snapshot>> {
+    /// The published snapshot, if it was taken with `settings`; never waits for a scan.
+    pub fn fresh(&self, settings: &ScanSettings) -> Option<Arc<Snapshot>> {
         self.published()
             .snapshot
             .as_ref()
@@ -189,14 +199,14 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Scans with `scanning` held, sends the run, then publishes the snapshot and logs the
-    /// result.
+    /// Scans with `scanning` held, logs the result, sends the run, then publishes the
+    /// snapshot; the run.
     fn refresh_locked(
         &self,
         cache: &mut SaveCache,
         settings: &ScanSettings,
         trigger: ScanTrigger,
-    ) -> Arc<Snapshot> {
+    ) -> ScanRun {
         let start = self.clock.now();
         let snapshot = Arc::new(scan_saves(
             &self.store,
@@ -219,17 +229,18 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         // sent with `scanning` held, so that the runs arrive in the order of the scans, and
         // before the snapshot is published, so that a reader who sees it finds its run in
         // the channel; a history that no longer receives them does not stop the scans
-        let _ = self.runs.send(ScanRun {
+        let run = ScanRun {
             trigger,
             started_at: start,
             snapshot: Arc::clone(&snapshot),
             stats,
-        });
+        };
+        let _ = self.runs.send(run.clone());
         *self.published_mut() = Published {
-            snapshot: Some(Arc::clone(&snapshot)),
+            snapshot: Some(snapshot),
             last_trigger: Some(trigger),
         };
-        snapshot
+        run
     }
 }
 
@@ -255,7 +266,7 @@ mod tests {
     use crate::scan::parse_cache::CacheStats;
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
-    use crate::testing::save_store::{FakeStore, SAVES, saves};
+    use crate::testing::save_store::{FakeStore, GatedStore, SAVES, WAIT, saves};
     use crate::time::timestamp::Timestamp;
 
     const ENGLISH: Languages = Languages {
@@ -369,7 +380,7 @@ mod tests {
                 )
             ))
         );
-        let ((), logged) = captured(|| library.refresh(&settings(), ScanTrigger::Manual));
+        let (_, logged) = captured(|| library.refresh(&settings(), ScanTrigger::Manual));
         let next = library.current(&settings());
         assert!(next.scanned_at > first.scanned_at);
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
@@ -424,6 +435,41 @@ mod tests {
             [first.scanned_at, second.scanned_at].map(Timestamp::as_millis),
             [1100, 1175]
         );
+    }
+
+    #[test]
+    fn each_scan_is_returned_to_its_caller_with_its_snapshot() {
+        let library = library(FakeStore::new(&["Azula.d2s"], &[]));
+        let stats = |reread, from_cache| CacheStats { reread, from_cache };
+        let run = |trigger, started_at, snapshot: &Arc<_>, stats| ScanRun {
+            trigger,
+            started_at: Timestamp::from_millis(started_at),
+            snapshot: Arc::clone(snapshot),
+            stats,
+        };
+        let (first, scanned) = library.current_run(&settings());
+        assert_eq!(
+            scanned,
+            Some(run(ScanTrigger::Startup, 1000, &first, stats(1, 0)))
+        );
+        let (fresh, scanned) = library.current_run(&settings());
+        assert!(Arc::ptr_eq(&fresh, &first));
+        assert_eq!(scanned, None);
+        let manual = library.refresh(&settings(), ScanTrigger::Manual);
+        let second = library.current(&settings());
+        assert_eq!(manual, run(ScanTrigger::Manual, 1125, &second, stats(0, 1)));
+        assert!(Arc::ptr_eq(&manual.snapshot, &second));
+        assert_eq!(
+            library.refresh_if_changed(&settings(), ScanTrigger::Live),
+            None
+        );
+        library.invalidate();
+        let live = library
+            .refresh_if_changed(&settings(), ScanTrigger::Live)
+            .expect("scanned without snapshot");
+        let third = library.current(&settings());
+        assert_eq!(live, run(ScanTrigger::Live, 1200, &third, stats(0, 1)));
+        assert!(Arc::ptr_eq(&live.snapshot, &third));
     }
 
     #[test]
@@ -502,14 +548,26 @@ mod tests {
             ItemDescriber::game(),
             mpsc::channel().0,
         );
-        assert!(library.refresh_if_changed(&settings(), ScanTrigger::Live));
+        assert!(
+            library
+                .refresh_if_changed(&settings(), ScanTrigger::Live)
+                .is_some()
+        );
         let first = library.current(&settings());
-        assert!(!library.refresh_if_changed(&settings(), ScanTrigger::Manual));
+        assert!(
+            library
+                .refresh_if_changed(&settings(), ScanTrigger::Manual)
+                .is_none()
+        );
         assert!(Arc::ptr_eq(&first, &library.current(&settings())));
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
         // the game rewrote the save
         store.replace(FakeStore::new(&[], &[]).with_file("Azula.d2s", Ok(Vec::new()), 5));
-        assert!(library.refresh_if_changed(&settings(), ScanTrigger::Manual));
+        assert!(
+            library
+                .refresh_if_changed(&settings(), ScanTrigger::Manual)
+                .is_some()
+        );
         let second = library.current(&settings());
         assert!(!Arc::ptr_eq(&first, &second));
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
@@ -520,7 +578,11 @@ mod tests {
             },
             ..settings()
         };
-        assert!(library.refresh_if_changed(&french, ScanTrigger::Live));
+        assert!(
+            library
+                .refresh_if_changed(&french, ScanTrigger::Live)
+                .is_some()
+        );
         assert_eq!(library.current(&french).languages.ui, Language::Fr);
     }
 
@@ -532,7 +594,11 @@ mod tests {
             saves_dir: saves("Mules"),
             languages: ENGLISH,
         };
-        assert!(library.refresh_if_changed(&mules, ScanTrigger::Live));
+        assert!(
+            library
+                .refresh_if_changed(&mules, ScanTrigger::Live)
+                .is_some()
+        );
         assert_eq!(library.current(&mules).root, saves("Mules"));
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
         // an absent folder has the fingerprint 0 in every language
@@ -544,7 +610,11 @@ mod tests {
             },
         };
         library.refresh(&absent(Language::En), ScanTrigger::Manual);
-        assert!(library.refresh_if_changed(&absent(Language::Fr), ScanTrigger::Live));
+        assert!(
+            library
+                .refresh_if_changed(&absent(Language::Fr), ScanTrigger::Live)
+                .is_some()
+        );
         assert_eq!(
             library.current(&absent(Language::Fr)).languages.ui,
             Language::Fr
@@ -567,70 +637,10 @@ mod tests {
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Startup));
     }
 
-    /// Bound of every wait of the concurrency tests: a test that fails never hangs.
-    const WAIT: Duration = Duration::from_secs(10);
-
-    /// The gate of [`Gated`]: told when a listing reaches it, then held until released.
-    struct Gate {
-        reached: mpsc::Sender<()>,
-        released: mpsc::Receiver<()>,
-    }
-
-    /// Fake store whose next listing, once armed, stops the scan until the test releases it.
-    struct Gated {
-        store: FakeStore,
-        gate: Mutex<Option<Gate>>,
-    }
-
-    impl Gated {
-        fn new(store: FakeStore) -> Self {
-            Gated {
-                store,
-                gate: Mutex::new(None),
-            }
-        }
-
-        /// Stops the next listing: the first receiver tells it is reached, the sender
-        /// releases it.
-        fn arm(&self) -> (mpsc::Receiver<()>, mpsc::Sender<()>) {
-            let (reached, reached_rx) = mpsc::channel();
-            let (release, released) = mpsc::channel();
-            *self.gate.lock().expect("gate") = Some(Gate { reached, released });
-            (reached_rx, release)
-        }
-    }
-
-    impl SaveStore for Gated {
-        fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
-            let gate = self.gate.lock().expect("gate").take();
-            if let Some(gate) = gate {
-                gate.reached.send(()).expect("test waiting");
-                let _ = gate.released.recv_timeout(WAIT);
-            }
-            self.store.list(folder)
-        }
-
-        fn is_regular_file(&self, path: &Path) -> bool {
-            self.store.is_regular_file(path)
-        }
-
-        fn is_directory(&self, path: &Path) -> bool {
-            self.store.is_directory(path)
-        }
-
-        fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
-            self.store.metadata(path)
-        }
-
-        fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
-            self.store.read(path)
-        }
-    }
-
     /// Library of a gated store, whose scans are sent to `runs`.
-    fn gated_sending(runs: mpsc::Sender<ScanRun>) -> Arc<SaveLibrary<Gated, FakeClock>> {
+    fn gated_sending(runs: mpsc::Sender<ScanRun>) -> Arc<SaveLibrary<GatedStore, FakeClock>> {
         Arc::new(SaveLibrary::new(
-            Gated::new(FakeStore::new(&["Azula.d2s"], &[])),
+            GatedStore::new(FakeStore::new(&["Azula.d2s"], &[])),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
             runs,
@@ -638,7 +648,7 @@ mod tests {
     }
 
     /// Library of a gated store, whose scans nobody receives.
-    fn gated_library() -> Arc<SaveLibrary<Gated, FakeClock>> {
+    fn gated_library() -> Arc<SaveLibrary<GatedStore, FakeClock>> {
         gated_sending(mpsc::channel().0)
     }
 

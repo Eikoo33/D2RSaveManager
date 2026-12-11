@@ -135,7 +135,8 @@ pub struct ScanHistoryData {
     pub runs: Vec<ScanRecord>,
 }
 
-/// The history of the scans, kept through `store`, of the scans received from `runs`.
+/// The history of the scans, kept through `store`, of the scans received from `runs` or given
+/// to [`ScanHistory::record`].
 pub struct ScanHistory<H> {
     store: H,
     state: Mutex<State>,
@@ -171,8 +172,14 @@ impl<H: HistoryStore> ScanHistory<H> {
         drop(self.state());
     }
 
+    /// Records the scan `run`, after the scans received, and writes the history; a failed
+    /// write is logged.
+    pub fn record(&self, run: &ScanRun) {
+        self.record_in(&mut self.state().data, run);
+    }
+
     /// Records the scan `run` in `data` and writes the history; a failed write is logged.
-    fn record(&self, data: &mut ScanHistoryData, run: &ScanRun) {
+    fn record_in(&self, data: &mut ScanHistoryData, run: &ScanRun) {
         let snapshot = &run.snapshot;
         let base = ScanBase {
             saves_dir: snapshot.root.display().to_string(),
@@ -259,7 +266,7 @@ impl<H: HistoryStore> ScanHistory<H> {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let State { data, runs } = &mut *state;
         for run in runs.try_iter() {
-            self.record(data, &run);
+            self.record_in(data, &run);
         }
         state
     }
@@ -763,6 +770,27 @@ mod tests {
             ]
         );
         assert_eq!(store.scans().expect("written").runs.len(), 2);
+    }
+
+    #[test]
+    fn a_scan_recorded_directly_is_written_after_the_scans_received() {
+        let store = FakeHistoryStore::default();
+        let history = history_of(store.clone());
+        let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
+        history
+            .runs
+            .send(run_of(ScanTrigger::Live, &snapshot))
+            .expect("history alive");
+        history.record(&run_of(ScanTrigger::Manual, &snapshot));
+        let written: Vec<_> = store
+            .scans()
+            .expect("written")
+            .runs
+            .iter()
+            .map(|r| (r.id, r.trigger))
+            .collect();
+        assert_eq!(written, [(1, ScanTrigger::Live), (2, ScanTrigger::Manual)]);
+        assert_eq!(history.page(0, 1).items[0].trigger, ScanTrigger::Manual);
     }
 
     #[test]
