@@ -10,7 +10,6 @@ pub mod notification_area;
 pub mod quit;
 pub mod server;
 pub mod services;
-pub mod shared;
 pub mod single_instance;
 pub mod startup;
 pub mod stop_signal;

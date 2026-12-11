@@ -134,7 +134,7 @@ backend/
                   api_error (HTTP status of each code, error bodies `{ code, message, timestamp }` (the time added when answering, `ApiError::body`), `HttpErrorCode` (codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`)), json_time (`rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z`); contract (OpenAPI validator, test-only feature);
                   fakes (FakeApp and fakes of the command traits, tests only)
     d2r-server/   assembly and life cycle: config, services (adapters wired to the use cases, Application
-                  implemented), shared, timer (tokio tasks of the schedulers), server (axum + front-end files),
+                  implemented, the shared services passed as `Arc`), timer (tokio tasks of the schedulers), server (axum + front-end files),
                   startup (launch, --open), single_instance, stop_signal, quit (--quit through a named pipe of
                   the data folder), logging, browser, tray (menu) / tray_loop (winit event loop: TrayLoop,
                   ApplicationHandler run by run_app) / notification_area (the real icon, tray-icon);

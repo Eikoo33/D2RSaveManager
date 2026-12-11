@@ -39,7 +39,6 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_infra::xlsx_writer::XlsxWriter;
 
 use crate::config::Config;
-use crate::shared::Shared;
 use crate::timer::{Job, Jobs};
 use crate::tray::{LastCopy, TrayFacade};
 
@@ -47,17 +46,17 @@ use crate::tray::{LastCopy, TrayFacade};
 pub type Probe = Arc<dyn GameProbe + Send + Sync>;
 type SettingsService = AppSettings<JsonSettingsStore>;
 type Library = SaveLibrary<FsSaveStore, SystemClock>;
-type Game = GameProcess<Shared<dyn GameProbe + Send + Sync>, SystemClock>;
+type Game = GameProcess<Arc<dyn GameProbe + Send + Sync>, SystemClock>;
 type Scans = ScanScheduler<
     LibraryScans<FsSaveStore, SystemClock, JsonSettingsStore>,
-    Shared<Game>,
+    Arc<Game>,
     SystemClock,
 >;
 /// One archiving at a time.
-type Archive = Mutex<ArchiveService<FsSaveStore, Shared<Game>, Shared<Library>>>;
+type Archive = Mutex<ArchiveService<FsSaveStore, Arc<Game>, Arc<Library>>>;
 type Git = GitSync<ProcessGit, FsSaveStore, SystemClock, JsonSettingsStore>;
-type Copies = BackupService<FsBackupTarget, Shared<Git>, SystemClock, JsonSettingsStore>;
-type CopySchedule = BackupScheduler<Shared<Copies>, Shared<Game>, SystemClock, JsonSettingsStore>;
+type Copies = BackupService<FsBackupTarget, Arc<Git>, SystemClock, JsonSettingsStore>;
+type CopySchedule = BackupScheduler<Arc<Copies>, Arc<Game>, SystemClock, JsonSettingsStore>;
 type Export = InventoryExport<CsvZipWriter, XlsxWriter<SystemClock>, SystemClock>;
 
 /// The services of the application, wired.
@@ -99,13 +98,13 @@ impl Services {
             ItemDescriber::game(),
             scan_runs,
         ));
-        let game = Arc::new(GameProcess::new(Shared(probe), clock.clone()));
+        let game = Arc::new(GameProcess::new(probe, clock.clone()));
         let scans = ScanScheduler::new(
             LibraryScans {
                 library: library.clone(),
                 settings: settings.clone(),
             },
-            Shared(game.clone()),
+            game.clone(),
             clock.clone(),
         );
         let git = Arc::new(GitSync::new(
@@ -121,20 +120,20 @@ impl Services {
         let copies = Arc::new(BackupService::new(
             settings.clone(),
             FsBackupTarget,
-            Shared(git.clone()),
+            git.clone(),
             clock.clone(),
             copy_runs,
         ));
         let copy_schedule = BackupScheduler::new(
             settings.clone(),
-            Shared(copies.clone()),
-            Shared(game.clone()),
+            copies.clone(),
+            game.clone(),
             clock.clone(),
         );
         let archive = Mutex::new(ArchiveService::new(
             FsSaveStore,
-            Shared(game.clone()),
-            Shared(library.clone()),
+            game.clone(),
+            library.clone(),
         ));
         let export =
             InventoryExport::new(CsvZipWriter, XlsxWriter::new(clock.clone()), clock.clone());
@@ -227,9 +226,7 @@ impl BackupCommands for Services {
 impl Services {
     /// The archiving, locked; an archiving that panicked left the disk to the next one, which
     /// checks it again.
-    fn archive(
-        &self,
-    ) -> MutexGuard<'_, ArchiveService<FsSaveStore, Shared<Game>, Shared<Library>>> {
+    fn archive(&self) -> MutexGuard<'_, ArchiveService<FsSaveStore, Arc<Game>, Arc<Library>>> {
         self.archive.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
