@@ -92,10 +92,10 @@ fn parse_skills(skills: &str, skilldesc: &str) -> HashMap<i32, SkillDef> {
                 .get(table.get(row, "skilldesc"))
                 .copied()
                 .unwrap_or(table.get(row, "skill"));
-            let class_id = CLASS_CODES
-                .iter()
-                .position(|&code| code == table.get(row, "charclass"))
-                .map_or(-1, |index| index as i32);
+            let class_id = (0..)
+                .zip(CLASS_CODES)
+                .find(|&(_, code)| code == table.get(row, "charclass"))
+                .map_or(-1, |(index, _)| index);
             let skill = SkillDef {
                 id,
                 name_key: name_key.to_owned(),

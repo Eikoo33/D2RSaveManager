@@ -53,7 +53,7 @@ impl BitWriter {
     /// Writes the `count` least significant bits of `value`, least significant bit first.
     pub(crate) fn write(mut self, value: u64, count: u32) -> BitWriter {
         for i in 0..count {
-            self = self.bit((value >> i) & 1);
+            self = self.bit((value >> i) & 1 != 0);
         }
         self
     }
@@ -61,7 +61,7 @@ impl BitWriter {
     /// Writes a Huffman code of `length` bits, most significant bit first (like the game).
     pub(crate) fn write_msb_first(mut self, code: u32, length: u32) -> BitWriter {
         for i in (0..length).rev() {
-            self = self.bit(u64::from((code >> i) & 1));
+            self = self.bit((code >> i) & 1 != 0);
         }
         self
     }
@@ -102,11 +102,11 @@ impl BitWriter {
         self.write_bytes(&field)
     }
 
-    fn bit(mut self, bit: u64) -> BitWriter {
+    fn bit(mut self, bit: bool) -> BitWriter {
         if self.used == 0 {
             self.bytes.push(0);
         }
-        *self.bytes.last_mut().unwrap() |= (bit as u8) << self.used;
+        *self.bytes.last_mut().unwrap() |= u8::from(bit) << self.used;
         self.used = (self.used + 1) % 8;
         self
     }
