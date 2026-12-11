@@ -374,6 +374,54 @@ export interface MovePreview {
   warnings: MoveWarning[]
 }
 
+/**
+ * clé d'une référence du tampon, donnée par sa vue et renvoyée pour la retirer :
+ * `<dossier>/<fichier>|<liste>|<début>-<fin>|<identifiant>|<empreinte>`
+ */
+export type BufferReference = string
+
+/** objet du tampon retrouvé dans sa sauvegarde, là où il est maintenant */
+export interface BufferedItem {
+  reference: BufferReference
+  /** nom de l'objet, dans la langue des objets au moment de l'ajout */
+  name: string
+  /** `ItemRecord.id` de l'objet, là où il est maintenant */
+  itemId: string
+  ownerId: string
+  /** "" = actifs */
+  folder: string
+  location: string
+  /** dans la langue de l'interface */
+  locationLabel: string
+  x: number
+  y: number
+  /** empreinte de l'objet, à donner au déplacement */
+  contentHash: string
+}
+
+/** référence retirée du tampon par cette lecture : objet disparu ou modifié */
+export interface RemovedBufferItem {
+  name: string
+  reason: 'missing' | 'modified'
+  /** la raison, dans la langue de l'interface, sans le nom de l'objet */
+  message: string
+}
+
+/** référence gardée sans vérification : sa sauvegarde ne se lit pas */
+export interface UnverifiedBufferItem {
+  reference: BufferReference
+  name: string
+  /** `<dossier>/<fichier>` illisible */
+  file: string
+}
+
+/** tampon de déplacement, chaque référence recherchée à nouveau dans les sauvegardes */
+export interface BufferView {
+  entries: BufferedItem[]
+  removed: RemovedBufferItem[]
+  unverified: UnverifiedBufferItem[]
+}
+
 /** codes d'erreur du backend : ceux de l'application, puis ceux de la couche HTTP */
 export type ApiErrorCode =
   | 'BAD_REQUEST'
@@ -400,6 +448,7 @@ export type ApiErrorCode =
   | 'EQUIP_REFUSED'
   | 'ITEM_CHANGED'
   | 'MOVE_FAILED'
+  | 'ALREADY_IN_BUFFER'
 
 /** corps de toute réponse d'erreur du backend, application comme couche HTTP */
 export interface ApiErrorBody {
@@ -492,6 +541,16 @@ export const api = {
   /** déplace un objet, refusé s'il a changé depuis la lecture (`contentHash`) */
   moveItem: (itemId: string, contentHash: string, destination: MoveDestination) =>
     request<MovePreview>('POST', '/api/items/move', { itemId, contentHash, destination }),
+
+  /** tampon de déplacement, chaque référence recherchée à nouveau dans les sauvegardes */
+  buffer: () => request<BufferView>('GET', '/api/buffer'),
+  /** met un objet dans le tampon (permis pendant que le jeu tourne : aucune sauvegarde n'est écrite) */
+  addToBuffer: (itemId: string) => request<BufferView>('POST', '/api/buffer', { itemId }),
+  /** retire une référence du tampon ; l'objet reste dans sa sauvegarde */
+  removeFromBuffer: (reference: BufferReference) =>
+    request<BufferView>('POST', '/api/buffer/remove', { reference }),
+  /** vide le tampon ; les objets restent dans leurs sauvegardes */
+  clearBuffer: () => request<BufferView>('DELETE', '/api/buffer'),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)

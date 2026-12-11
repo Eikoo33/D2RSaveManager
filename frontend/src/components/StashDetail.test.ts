@@ -471,6 +471,13 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
   const bar = (w: W) => w.find('.move-selection')
   const chip = (w: W, label: string) => w.findAll('.chips .chip').find((c) => c.text().startsWith(label))!
 
+  it('propose de mettre la sélection dans le tampon, depuis la fiche aussi', async () => {
+    const w = await sheet()
+    expect(box(w, 'Shako')?.exists()).toBe(true)
+    await box(w, 'Shako')!.trigger('click')
+    expect(bar(w).findAll('button').map((b) => b.text())).toContain('Put in the buffer')
+  })
+
   it('offre une case pour les objets des onglets normaux, pas pour les piles de Runes', async () => {
     const w = await sheet()
     for (const name of ['Shako', 'Épée', 'Lance']) {

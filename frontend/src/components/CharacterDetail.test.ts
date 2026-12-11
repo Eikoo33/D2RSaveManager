@@ -651,6 +651,13 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
   const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
   const bar = (w: W) => w.find('.move-selection')
 
+  it('propose de mettre la sélection dans le tampon, depuis la fiche aussi', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    expect(bar(w).findAll('button').map((b) => b.text())).toContain('Put in the buffer')
+  })
+
   it("offre une case pour chaque objet qu'on peut déplacer, pas pour la ceinture", async () => {
     const w = await sheet()
     for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
