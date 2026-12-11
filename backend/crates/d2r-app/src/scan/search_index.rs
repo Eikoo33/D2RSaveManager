@@ -170,10 +170,11 @@ mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
 
     use super::{IndexedItem, ItemQuery, Scope, matching, search_text};
-    use crate::models::items::ItemRecord;
+    use crate::models::items::{ItemRecord, OwnerKind};
 
     /// A described item: `name`, its base, code, category and quality labels, ethereal,
     /// `sockets`, `properties`, set bonuses and socketed items.
@@ -218,13 +219,13 @@ mod tests {
         ItemRecord {
             id: format!("{folder}/{owner_name}#0"),
             item,
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: format!("{folder}/{owner_name}"),
             owner_name: owner_name.to_owned(),
             owner_class: owner_class.map(str::to_owned),
             folder: folder.to_owned(),
             archived: !folder.is_empty(),
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: location_label.to_owned(),
             x: 0,
             y: 0,

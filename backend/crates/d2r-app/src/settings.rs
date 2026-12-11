@@ -17,6 +17,7 @@ use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
 use d2r_core::translations::text;
 use regex::{Regex, RegexBuilder};
+use thiserror::Error;
 
 use crate::save_store::SaveStore;
 use crate::scan::save_files::eq_ignore_case;
@@ -429,44 +430,53 @@ pub struct SettingsUpdate {
     pub live_scan_seconds: Option<i32>,
 }
 
-/// A refused change of the settings.
-#[derive(Clone, Debug, PartialEq)]
+/// A refused change of the settings. Its `Display` is an English text for the logs.
+#[derive(Clone, Debug, PartialEq, Error)]
 pub enum SettingsError {
     /// The continuous scan is not between 0 and `max` seconds.
+    #[error("continuous scan must be between 0 and {max} seconds")]
     LiveScanOutOfRange {
         /// Highest value.
         max: i32,
     },
     /// The pattern of the mules is not a valid regular expression.
+    #[error("invalid mule pattern: {description}")]
     InvalidMuleRegex {
         /// Description of the error given by the `regex` crate.
         description: String,
     },
     /// The interval of the scan is not between 0 and `max` minutes.
+    #[error("scan interval must be between 0 and {max} minutes")]
     ScanIntervalOutOfRange {
         /// Highest value.
         max: i32,
     },
     /// The interval of the copies while the game runs is not between 0 and `max` minutes.
+    #[error("backup interval while the game runs must be between 0 and {max} minutes")]
     BackupIntervalOutOfRange {
         /// Highest value.
         max: i32,
     },
     /// The time of the daily copy is not `HH:mm`.
+    #[error("invalid daily backup time '{time}' (HH:mm expected)")]
     InvalidDailyTime {
         /// The time as typed.
         time: String,
     },
     /// The commit message is not one line of at most `max` characters.
+    #[error("the commit message must be one line of at most {max} characters")]
     InvalidGitMessage {
         /// Longest message.
         max: usize,
     },
     /// The automatic copy is enabled without a target folder.
+    #[error("automatic backup enabled without a backup folder")]
     MissingBackupDir,
     /// The target folder of the copies is not an absolute path.
+    #[error("the backup folder is not an absolute path")]
     RelativeBackupDir,
     /// The target folder of the copies is in the folder of the saves.
+    #[error("the backup folder is inside the saves folder")]
     BackupDirInsideSaves,
 }
 
@@ -1629,5 +1639,55 @@ mod tests {
         assert!(written.is_err());
         // the lock is poisoned: the settings still answer, with the change kept in memory
         assert_eq!(settings.current().scan_interval_minutes, 25);
+    }
+
+    #[test]
+    fn every_refusal_has_an_english_text_for_the_logs() {
+        let texts = [
+            (
+                SettingsError::LiveScanOutOfRange { max: 3600 },
+                "continuous scan must be between 0 and 3600 seconds",
+            ),
+            (
+                SettingsError::InvalidMuleRegex {
+                    description: "unclosed group".to_owned(),
+                },
+                "invalid mule pattern: unclosed group",
+            ),
+            (
+                SettingsError::ScanIntervalOutOfRange { max: 1440 },
+                "scan interval must be between 0 and 1440 minutes",
+            ),
+            (
+                SettingsError::BackupIntervalOutOfRange { max: 1440 },
+                "backup interval while the game runs must be between 0 and 1440 minutes",
+            ),
+            (
+                SettingsError::InvalidDailyTime {
+                    time: "25:00".to_owned(),
+                },
+                "invalid daily backup time '25:00' (HH:mm expected)",
+            ),
+            (
+                SettingsError::InvalidGitMessage { max: 200 },
+                "the commit message must be one line of at most 200 characters",
+            ),
+            (
+                SettingsError::MissingBackupDir,
+                "automatic backup enabled without a backup folder",
+            ),
+            (
+                SettingsError::RelativeBackupDir,
+                "the backup folder is not an absolute path",
+            ),
+            (
+                SettingsError::BackupDirInsideSaves,
+                "the backup folder is inside the saves folder",
+            ),
+        ];
+        for (error, text) in texts {
+            assert_eq!(error.to_string(), text);
+            assert!(std::error::Error::source(&error).is_none());
+        }
     }
 }
