@@ -22,7 +22,7 @@ import ItemMoveDialog from './ItemMoveDialog.vue'
 const rec = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
   ({
     id,
-    item: { name, code: 'zzz', category: 'misc', invWidth: 1, invHeight: 1 },
+    item: { name, code: 'zzz', category: 'misc', invWidth: 1, invHeight: 1, equipSlots: [] },
     contentHash: `hash-${id}`,
     ownerType: 'character',
     ownerId: id.split('#')[0],

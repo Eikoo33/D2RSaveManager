@@ -16,6 +16,7 @@ function rec(id: string, location: string, x: number, y = 0, code = 'hax'): Item
     ethereal: false,
     invWidth: 1,
     invHeight: 1,
+    equipSlots: [4, 5, 11, 12],
   } as DescribedItem
   return { id, x, y, location, item } as ItemRecord
 }

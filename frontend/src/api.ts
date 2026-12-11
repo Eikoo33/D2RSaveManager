@@ -211,6 +211,8 @@ export interface DescribedItem {
   invHeight: number | null
   /** variante d'image (charmes, anneaux, amulettes, joyaux), null si l'objet n'en a pas */
   graphic: number | null
+  /** emplacements d'équipement (1 à 12) d'un personnage qui acceptent le type de l'objet ; vide s'il ne s'équipe pas */
+  equipSlots: number[]
 }
 
 export interface SetOwner {
@@ -410,6 +412,8 @@ export interface BufferedItem {
   /** taille de l'objet en cases d'inventaire, comme `DescribedItem.invWidth` / `invHeight` */
   invWidth: number
   invHeight: number
+  /** emplacements d'équipement qui acceptent l'objet, comme `DescribedItem.equipSlots` */
+  equipSlots: number[]
   /** empreinte de l'objet, à donner au déplacement */
   contentHash: string
 }

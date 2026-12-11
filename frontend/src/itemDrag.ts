@@ -2,13 +2,13 @@ import { reactive } from 'vue'
 
 /**
  * Glisser en cours d'un objet (onglet Transfert, aperçu de « Déplacer vers… »), partagé par toutes les grilles et
- * poupées : l'objet saisi et sa taille, et la zone survolée (une grille ou une poupée), où s'affiche son empreinte.
- * Une seule zone à la fois : une seule empreinte. Le navigateur entre dans la case suivante avant de quitter la
- * précédente, et un emplacement reçoit aussi les entrées de l'objet qu'il contient : un compteur d'entrées et de
- * sorties dit quand la zone est vraiment quittée.
+ * poupées : l'objet saisi, sa taille et les emplacements d'équipement qui l'acceptent, et la zone survolée (une
+ * grille ou une poupée), où s'affiche son empreinte. Une seule zone à la fois : une seule empreinte. Le navigateur
+ * entre dans la case suivante avant de quitter la précédente, et un emplacement reçoit aussi les entrées de l'objet
+ * qu'il contient : un compteur d'entrées et de sorties dit quand la zone est vraiment quittée.
  */
 export const itemDrag = reactive({
-  item: null as { id: string; width: number; height: number } | null,
+  item: null as { id: string; width: number; height: number; equipSlots: number[] } | null,
   /** zone survolée, et son nombre d'entrées non suivies d'une sortie */
   zone: null as symbol | null,
   depth: 0,
@@ -16,12 +16,19 @@ export const itemDrag = reactive({
 
 /**
  * Début du glisser d'un objet : son id dans les données du glisser, que Firefox exige pour lancer le glisser, et un
- * déplacement comme seul effet permis. Sa taille d'inventaire donne son empreinte ; inconnue, une case.
+ * déplacement comme seul effet permis. Sa taille d'inventaire donne son empreinte ; inconnue, une case. Ses
+ * emplacements d'équipement (`equipSlots`) disent ceux d'une poupée qui l'acceptent.
  */
-export function startItemDrag(e: DragEvent, id: string, width: number | null, height: number | null): void {
+export function startItemDrag(
+  e: DragEvent,
+  id: string,
+  width: number | null,
+  height: number | null,
+  equipSlots: number[],
+): void {
   e.dataTransfer!.setData('text/plain', id)
   e.dataTransfer!.effectAllowed = 'move'
-  itemDrag.item = { id, width: width ?? 1, height: height ?? 1 }
+  itemDrag.item = { id, width: width ?? 1, height: height ?? 1, equipSlots }
 }
 
 /** fin du glisser (dépôt ou abandon) : plus d'objet saisi ni d'empreinte */

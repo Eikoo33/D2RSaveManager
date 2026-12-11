@@ -34,6 +34,7 @@ function item(over: Partial<DescribedItem> = {}): DescribedItem {
     invWidth: 1,
     invHeight: 3,
     graphic: null,
+    equipSlots: [4, 5, 11, 12],
     ...over,
   }
 }

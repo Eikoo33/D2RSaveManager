@@ -21,7 +21,15 @@ import MoveView from './MoveView.vue'
 const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
   ({
     id: `/Azula#${n}`,
-    item: { name, code: 'hax', category: 'weap', quality: 'unique', invWidth: 1, invHeight: 1 },
+    item: {
+      name,
+      code: 'hax',
+      category: 'weap',
+      quality: 'unique',
+      invWidth: 1,
+      invHeight: 1,
+      equipSlots: [4, 5, 11, 12],
+    },
     contentHash: `hash-${n}`,
     ownerType: 'character',
     ownerId: '/Azula',
@@ -74,6 +82,7 @@ const CHARM: BufferedItem = {
   y: 0,
   invWidth: 1,
   invHeight: 1,
+  equipSlots: [],
   contentHash: 'e83120aeac99aa76',
 }
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({

@@ -56,7 +56,7 @@ function dragOver(e: DragEvent) {
 }
 
 function dragStart(e: DragEvent, r: ItemRecord) {
-  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight)
+  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight, r.item.equipSlots)
   emit('drag', r)
 }
 
@@ -70,11 +70,15 @@ function dropAt(slot: DollSlot) {
   endItemDrag()
   emit('drop', slotLocation(slot))
 }
-/** contour de l'emplacement survolé : rouge s'il est pris par un autre objet que l'objet glissé */
+/**
+ * contour de l'emplacement survolé : rouge s'il est pris par un autre objet que l'objet glissé, ou s'il n'accepte pas
+ * l'objet glissé (son numéro, dans le jeu d'armes affiché, absent de ses emplacements d'équipement)
+ */
 function outline(slot: DollSlot) {
   if (itemDrag.zone !== zone || over.value !== slot.key) return null
+  const { id, equipSlots } = itemDrag.item!
   const r = slotItem(slot)
-  return { footprint: true, bad: r !== undefined && r.id !== itemDrag.item!.id }
+  return { footprint: true, bad: (r !== undefined && r.id !== id) || !equipSlots.includes(slotLocation(slot)) }
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
@@ -146,7 +150,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   border-radius: 4px;
   background: rgba(8, 7, 6, 0.6);
 }
-/* empreinte de l'objet glissé : emplacement blanc s'il est libre, rouge s'il est pris */
+/* empreinte de l'objet glissé : emplacement blanc s'il est libre et accepte l'objet, rouge sinon */
 .slot.footprint {
   border-color: var(--footprint);
   box-shadow: inset 0 0 0 1px var(--footprint);
