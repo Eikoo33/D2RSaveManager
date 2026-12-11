@@ -44,7 +44,10 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 3 | The same for a tab of a `.d2i` | `d2r-save` | to do |
 | 4a | Free space in a grid: chosen cell (outside the grid, occupied), first free cell column by column, several items all or nothing (`d2r_core::placement`) | `d2r-core` | **done** (2026-12-11) |
 | 4b | Cells taken in a real grid (`d2r_core::placement::occupancy`): grid chosen by location, potions and items on the ground included, an occupant of unknown or zero size on one cell, an item to move of unknown size refused | `d2r-core` | **done** (2026-12-11) |
-| 4c | Equipment slots of the character and of the mercenary: free slot, type accepted by the slot; requirements (level, strength, dexterity, class) as a warning | `d2r-core`, `d2r-app` | to do |
+| 4c | Equipment of the character: slot from the body locations of the item types, free slot, rules of the hands, class restriction as a warning | `d2r-core` | in progress |
+| 4d | Equipment of the mercenary: type of the mercenary kept by the reader, `hireling.txt` embedded, what each mercenary accepts | `d2r-save`, `d2r-core` | to do |
+| 4e | Strength and dexterity of the character (base values) read, warnings against the requirements | `d2r-save`, `d2r-core` | to do |
+| 4f | Level warning, once the required level counts affixes, runewords and socketed items (roadmap item "Required level") | `d2r-core` | to do |
 | 5a | Rewrite of one or more saves, all or nothing: port `SaveRewriter`, use case `rewrite_saves` (`<file>.bak`, `<file>.tmp`, put back from the `.bak` if a rename fails) | `d2r-app` | **done** (2026-12-11) |
 | 5b | Adapter of `SaveRewriter` on the disk (`FsSaveStore`: replace in one step, copy and write overwrite then `sync_all`; a read-only save is refused) | `d2r-infra` | **done** (2026-12-11) |
 | 5c | `*.bak` and `*.tmp` left out of the scheduled backup and of the git commit of the saves | `d2r-app`, `d2r-infra` | to do |
@@ -75,6 +78,10 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | **Equipping** (character and mercenary): the backend refuses a taken slot and a type the slot does not accept (a helm in a hand, a type the mercenary does not take). The level, the strength, the dexterity and the class restriction do not block: they are shown as a **warning in the preview** |
 | 2026-12-11 | The safety copies (`*.bak`) and the temporary files (`*.tmp`) of the saves folder are **left out of the scheduled backup and of the git repository of the saves**: neither copied nor committed. To do in its own increment (5c) |
 | 2026-12-11 | Choices of the orchestrator for the free space: an item already in the grid whose size is unknown or zero takes one cell at its position; an item to move whose size is unknown or zero is refused; an item that the application shows in a grid (on the ground, modes 5 to 7) takes its cells there |
+| 2026-12-11 | **Equipment, first the character**: increment 4c checks the equipment of the character only; equipping the mercenary is refused until increment 4d, which makes the reader keep the type of the mercenary and embeds the game table `hireling.txt` |
+| 2026-12-11 | **Rules of the hands, those of the game, blocking**: a two-handed weapon needs the other hand empty; two weapons only for a barbarian (his one-or-two-handed swords included), two claws only for an assassin; a shield in either hand; quiver matched with its weapon (arrows with a bow, bolts with a crossbow); slots 11 and 12 only for an expansion character |
+| 2026-12-11 | **Strength and dexterity warnings later**, against the **base** values (points given): a later increment of `d2r-save` reads them. Increment 4c only warns about the class |
+| 2026-12-11 | **Level warning after the complete required level**: the required level known today does not count magic and rare affixes, runewords and socketed items; the level warning waits for the roadmap item "Required level" |
 | 2026-12-11 | Up to **five agents in parallel** for the session that starts the development, each in its own worktree |
 
 ## Decisions to take
