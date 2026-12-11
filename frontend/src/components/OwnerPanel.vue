@@ -87,11 +87,11 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
     <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
     <CharacterLayout
       v-else-if="character"
+      :name="character.name"
       :items="items"
       :hidden="hidden"
       :has-mercenary="character.hasMercenary"
       movable
-      show-cube
       @select="togglePick"
       @drag="emit('drag', $event)"
       @drop="drop"

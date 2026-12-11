@@ -2,15 +2,20 @@
 import { computed, ref } from 'vue'
 import type { ItemRecord, MoveDestination, OccupiedCells } from '../api'
 import { t } from '../i18n'
+import { isMule } from '../store'
 import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
 import type { Spot } from '../freeSpace'
 
 /**
  * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), équipement du mercenaire,
- * inventaire (10 × 4) et coffre personnel (10 × 10). Un clic sur un objet le sélectionne.
+ * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (10 × 10). Les panneaux
+ * sont rangés en colonnes ; en glisser-déposer (onglet Transfert), le mercenaire passe sous l'équipement. Un clic sur
+ * un objet le sélectionne.
  */
 const props = defineProps<{
+  /** nom du personnage : jamais de cube pour une mule */
+  name: string
   items: ItemRecord[]
   hidden?: OccupiedCells[]
   selectedId?: string | null
@@ -22,8 +27,6 @@ const props = defineProps<{
   highlight?: Spot[]
   /** glisser-déposer (onglet Transfert) : objets déplaçables, cases et emplacements où déposer */
   movable?: boolean
-  /** affiche aussi le cube horadrique (3 × 4) */
-  showCube?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -40,8 +43,9 @@ const DOLL_ROWS = 7
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
 /**
- * largeur d'un panneau selon son nombre de colonnes : cases de même taille d'un panneau à l'autre. En glisser-déposer
- * (onglet Transfert), largeur fixe à la plus grande taille de case : les panneaux passent à la ligne sans rétrécir.
+ * largeur d'une colonne selon le nombre de colonnes de cases de son premier panneau (les suivants en prennent leur
+ * part) : cases de même taille d'un panneau à l'autre. En glisser-déposer (onglet Transfert), largeur fixe à la plus
+ * grande taille de case : les colonnes passent à la ligne sans rétrécir.
  */
 const panelStyle = (cols: number) =>
   props.movable
@@ -76,17 +80,11 @@ const weaponSet = ref(0)
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))
 const merc = computed(() => inLocation('mercenary'))
-/** grilles : inventaire, coffre personnel, et le cube à la demande */
-const grids = computed(() => [
-  { key: 'inventory', title: t('layout.inventory'), cols: 10, rows: 4, list: inLocation('inventory') },
-  { key: 'stash', title: t('layout.stash'), cols: 10, rows: 10, list: inLocation('stash') },
-  ...(props.showCube ? [{ key: 'cube', title: t('group.cube'), cols: 3, rows: 4, list: inLocation('cube') }] : []),
-])
 const hiddenIn = (loc: string) => (props.hidden ?? []).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
 const hasSwap = computed(() => equipped.value.some((r) => r.x === 11 || r.x === 12))
 
-const showMerc = computed(() => !props.hideEquipment && (props.hasMercenary || merc.value.length > 0))
+const showMerc = computed(() => props.hasMercenary || merc.value.length > 0)
 /** objet du mercenaire hors des quatre emplacements habituels : poupée complète */
 const mercFullDoll = computed(() => merc.value.some((r) => !MERC_SLOTS.some((s) => s.locations.includes(r.x))))
 const mercDoll = computed(() =>
@@ -94,76 +92,109 @@ const mercDoll = computed(() =>
     ? { slots: SLOTS, cols: DOLL_COLS, rows: DOLL_ROWS }
     : { slots: MERC_SLOTS, cols: MERC_COLS, rows: MERC_ROWS },
 )
+
+/** cube horadrique (code `box`) possédé, dans l'inventaire ou le coffre personnel ; jamais pour une mule */
+const showCube = computed(() => props.items.some((r) => r.item.code === 'box') && !isMule(props.name))
+
+type GridKey = 'inventory' | 'stash' | 'cube'
+type Panel =
+  | { key: 'equipped'; cols: number }
+  | { key: 'mercenary'; cols: number }
+  | { key: GridKey; cols: number; rows: number; title: string; list: ItemRecord[] }
+const grid = (key: GridKey, title: string, cols: number, rows: number): Panel => ({
+  key,
+  title,
+  cols,
+  rows,
+  list: inLocation(key),
+})
+/**
+ * panneaux, colonne par colonne : équipement, mercenaire (sous l'équipement en glisser-déposer, sinon à côté),
+ * inventaire puis cube, coffre personnel
+ */
+const columns = computed(() => {
+  const equipment: Panel = { key: 'equipped', cols: DOLL_COLS }
+  const mercenary: Panel[] = showMerc.value ? [{ key: 'mercenary', cols: mercDoll.value.cols }] : []
+  const dolls = props.hideEquipment ? [] : props.movable ? [[equipment, ...mercenary]] : [[equipment], mercenary]
+  const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
+  return [
+    ...dolls,
+    [grid('inventory', t('layout.inventory'), 10, 4), ...cube],
+    [grid('stash', t('layout.stash'), 10, 10)],
+  ].filter((col) => col.length > 0)
+})
 </script>
 
 <template>
   <div class="layout-panels">
-    <section v-if="!hideEquipment" class="panel" :style="panelStyle(DOLL_COLS)">
-      <div class="panel-title">
-        {{ t('layout.equipment') }}
-        <span v-if="hasSwap" class="swap">
-          <button
-            v-for="(label, i) in ['I', 'II']"
-            :key="label"
-            type="button"
-            class="ghost small"
-            :class="{ on: weaponSet === i }"
-            :title="t('layout.weaponSet', { n: label })"
-            @click="weaponSet = i"
-          >
-            {{ label }}
-          </button>
-        </span>
-      </div>
-      <EquipmentDoll
-        :items="equipped"
-        :slots="SLOTS"
-        :cols="DOLL_COLS"
-        :rows="DOLL_ROWS"
-        :weapon-set="weaponSet"
-        :selected-id="selectedId"
-        :movable="movable"
-        @select="emit('select', $event)"
-        @drag="emit('drag', $event)"
-        @drop="emit('drop', { place: 'equipped', slot: $event })"
-      />
-    </section>
-
-    <section v-if="showMerc" class="panel" :style="panelStyle(mercDoll.cols)">
-      <div class="panel-title">{{ t('group.mercenary') }} <span class="faint">({{ merc.length }})</span></div>
-      <EquipmentDoll
-        :items="merc"
-        :slots="mercDoll.slots"
-        :cols="mercDoll.cols"
-        :rows="mercDoll.rows"
-        :selected-id="selectedId"
-        :movable="movable"
-        @select="emit('select', $event)"
-        @drag="emit('drag', $event)"
-        @drop="emit('drop', { place: 'mercenary', slot: $event })"
-      />
-    </section>
-
-    <section v-for="g in grids" :key="g.key" class="panel" :style="panelStyle(g.cols)">
-      <div class="panel-title">{{ g.title }} <span class="faint">({{ g.list.length }})</span></div>
-      <ItemGrid
-        :items="g.list"
-        :cols="g.cols"
-        :rows="g.rows"
-        :hidden="hiddenIn(g.key)"
-        :highlight="highlightIn(g.key)"
-        :selected-id="selectedId"
-        :movable="movable"
-        @select="emit('select', $event)"
-        @drag="emit('drag', $event)"
-        @drop="emit('drop', { place: g.key, cell: $event })"
-      />
-    </section>
+    <div v-for="col in columns" :key="col[0].key" class="column" :style="panelStyle(col[0].cols)">
+      <section v-for="p in col" :key="p.key" class="panel" :style="{ width: `${(p.cols * 100) / col[0].cols}%` }">
+        <template v-if="p.key === 'equipped'">
+          <div class="panel-title">
+            {{ t('layout.equipment') }}
+            <span v-if="hasSwap" class="swap">
+              <button
+                v-for="(label, i) in ['I', 'II']"
+                :key="label"
+                type="button"
+                class="ghost small"
+                :class="{ on: weaponSet === i }"
+                :title="t('layout.weaponSet', { n: label })"
+                @click="weaponSet = i"
+              >
+                {{ label }}
+              </button>
+            </span>
+          </div>
+          <EquipmentDoll
+            :items="equipped"
+            :slots="SLOTS"
+            :cols="DOLL_COLS"
+            :rows="DOLL_ROWS"
+            :weapon-set="weaponSet"
+            :selected-id="selectedId"
+            :movable="movable"
+            @select="emit('select', $event)"
+            @drag="emit('drag', $event)"
+            @drop="emit('drop', { place: 'equipped', slot: $event })"
+          />
+        </template>
+        <template v-else-if="p.key === 'mercenary'">
+          <div class="panel-title">{{ t('group.mercenary') }} <span class="faint">({{ merc.length }})</span></div>
+          <EquipmentDoll
+            :items="merc"
+            :slots="mercDoll.slots"
+            :cols="mercDoll.cols"
+            :rows="mercDoll.rows"
+            :selected-id="selectedId"
+            :movable="movable"
+            @select="emit('select', $event)"
+            @drag="emit('drag', $event)"
+            @drop="emit('drop', { place: 'mercenary', slot: $event })"
+          />
+        </template>
+        <template v-else>
+          <div class="panel-title">{{ p.title }} <span class="faint">({{ p.list.length }})</span></div>
+          <ItemGrid
+            :items="p.list"
+            :cols="p.cols"
+            :rows="p.rows"
+            :hidden="hiddenIn(p.key)"
+            :highlight="highlightIn(p.key)"
+            :selected-id="selectedId"
+            :movable="movable"
+            @select="emit('select', $event)"
+            @drag="emit('drag', $event)"
+            @drop="emit('drop', { place: p.key, cell: $event })"
+          />
+        </template>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* panneaux côte à côte ; chacun grandit selon son nombre de colonnes */
+/* colonnes côte à côte ; chacune grandit selon le nombre de colonnes de cases de son premier panneau */
 .layout-panels {
   display: flex;
   flex-wrap: wrap;
@@ -171,7 +202,11 @@ const mercDoll = computed(() =>
   gap: 12px 16px;
   margin-bottom: 10px;
 }
-.panel {
+/* colonne de panneaux : le premier en donne la largeur, les suivants en prennent leur part */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   flex-basis: 0;
   min-width: 0;
 }

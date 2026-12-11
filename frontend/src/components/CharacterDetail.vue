@@ -232,6 +232,7 @@ async function restore() {
         </button>
         <CharacterLayout
           v-if="!isCollapsed('layout')"
+          :name="character.name"
           :items="items"
           :hidden="hiddenCells"
           :hide-equipment="mule"
@@ -392,10 +393,10 @@ h2 {
   grid-column: 2;
   grid-row: 1 / -1;
 }
-/* largeur idéale du layout : chaque panneau à sa largeur maximale (cases de 34 px). Les panneaux ont
+/* largeur idéale du layout : chaque colonne de panneaux à sa largeur maximale (cases de 34 px). Les colonnes ont
    flex-basis: 0, donc cette largeur ne compte que pour max-content ; sans elle, max-content serait
-   la largeur minimale des panneaux (cases de 18 px) */
-.layout :deep(.panel) {
+   la largeur minimale des colonnes (cases de 18 px) */
+.layout :deep(.column) {
   width: 100vw;
 }
 .list {

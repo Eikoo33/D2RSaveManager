@@ -400,6 +400,11 @@ describe('fiche du personnage', () => {
       expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual(hidden)
     })
 
+    it('transmet au layout le nom du personnage (jamais de cube horadrique pour une mule)', async () => {
+      const w = await sheet()
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('name')).toBe('Azula')
+    })
+
     it("affiche l'erreur de lecture", async () => {
       vi.spyOn(api, 'character').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'introuvable'))
       const w = await sheet()
