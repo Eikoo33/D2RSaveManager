@@ -17,6 +17,7 @@ use d2r_core::scan_labels::Location;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::stash::{StashTab, read_d2i};
+use thiserror::Error;
 
 use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::item_id::{ItemId, OwnerId};
@@ -27,26 +28,35 @@ use crate::item_move::save_items::{
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::save_files::{file_name, is_archive_folder};
 
-/// Why an action on the buffer failed.
-#[derive(Debug, PartialEq)]
+/// Why an action on the buffer failed. Its `Display` is an English text for the logs.
+#[derive(Debug, PartialEq, Error)]
 pub enum BufferError {
     /// The save file could not be read.
-    Store(SaveStoreError),
+    #[error("the saves could not be read")]
+    Store(#[source] SaveStoreError),
     /// The save file is not a readable save.
-    Format(ReadError),
+    #[error("the save cannot be read")]
+    Format(#[source] ReadError),
     /// The save has no item of this number.
+    #[error("no such item in the save")]
     NoSuchItem,
     /// The item is already in the buffer.
+    #[error("the item is already in the buffer")]
     AlreadyInBuffer,
     /// The reference to remove is not in the buffer.
+    #[error("the reference is not in the buffer")]
     NotInBuffer,
     /// The buffer could not be written, for the reason given.
+    #[error("the buffer cannot be written: {0}")]
     Unwritable(String),
     /// No save (`.d2s`) of the character.
+    #[error("no save of the character {}/{}", .0.folder, .0.name)]
     CharacterNotFound(OwnerId),
     /// No shared stash (`.d2i`) of this name.
+    #[error("no shared stash {}/{}", .0.folder, .0.name)]
     StashNotFound(OwnerId),
     /// The item lies where the move would not take it from.
+    #[error("the item cannot be moved from where it lies: {0:?}")]
     SourceNotAllowed(RefusedSource),
 }
 
@@ -208,12 +218,13 @@ impl BufferService<'_> {
         listing
     }
 
-    /// Removes `reference` from the buffer.
+    /// Removes `reference` from the buffer: the reference of the same file, place,
+    /// identifier and hash, whatever its name.
     pub fn remove(&self, reference: &ItemReference) -> Result<(), BufferError> {
         let mut references = self.load().references().to_vec();
         let index = references
             .iter()
-            .position(|present| present == reference)
+            .position(|present| same_reference(present, reference))
             .ok_or(BufferError::NotInBuffer)?;
         references.remove(index);
         self.save(&references)
@@ -303,6 +314,14 @@ impl BufferService<'_> {
         }
         Check::Removed(RemovalReason::Missing)
     }
+}
+
+/// The two references are the same, their names left out.
+fn same_reference(first: &ItemReference, second: &ItemReference) -> bool {
+    first.file == second.file
+        && first.place == second.place
+        && first.identifier == second.identifier
+        && first.hash == second.hash
 }
 
 /// What the listing makes of a reference.
@@ -399,6 +418,7 @@ mod tests {
     use d2r_core::move_buffer::{ItemList, ItemReference, SaveFile};
     use d2r_core::scan_labels::Location;
     use d2r_save::character::read_d2s;
+    use d2r_save::error::ReadError;
     use d2r_save::graft::{ListKind, insert_item};
     use d2r_save::item::Mode;
     use d2r_save::stash::read_d2i;
@@ -408,6 +428,7 @@ mod tests {
         BufferEntry, BufferError, BufferListing, BufferService, ListedItem, RemovalReason,
         RemovedReference, UnverifiedReference,
     };
+    use crate::error_chain::ErrorChain;
     use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::move_service::RefusedSource;
     use crate::save_store::SaveStoreError;
@@ -639,13 +660,14 @@ mod tests {
                 "/Nobody#0",
                 BufferError::CharacterNotFound(owner("", "Nobody")),
             ),
-            // a folder that does not exist cannot be listed, like for the move
+            // a folder that does not exist holds no save, like for the move
             (
                 "Gone/Lydia#0",
-                BufferError::Store(SaveStoreError::Unlistable {
-                    folder: saves("Gone"),
-                    reason: "absent".to_owned(),
-                }),
+                BufferError::CharacterNotFound(owner("Gone", "Lydia")),
+            ),
+            (
+                "Gone/Shared.d2i#0",
+                BufferError::StashNotFound(owner("Gone", "Shared.d2i")),
             ),
             (
                 "Archive/Lydia#0",
@@ -1094,6 +1116,18 @@ mod tests {
     }
 
     #[test]
+    fn a_reference_is_removed_whatever_the_name_it_is_given() {
+        // the API names a reference without the name of its item
+        let saves = store(&[], &[]);
+        let buffer =
+            FakeMoveBufferStore::default().with_references(vec![venom_grip(""), sacred_charge("")]);
+        let mut unnamed = sacred_charge("");
+        unnamed.name = String::new();
+        assert_eq!(service(&saves, &buffer).remove(&unnamed), Ok(()));
+        assert_eq!(buffer.references(), Some(vec![venom_grip("")]));
+    }
+
+    #[test]
     fn removing_a_reference_that_is_not_in_the_buffer_is_refused() {
         let saves = store(&[], &[]);
         let buffer = FakeMoveBufferStore::default().with_references(vec![sacred_charge("")]);
@@ -1101,6 +1135,26 @@ mod tests {
             service(&saves, &buffer).remove(&venom_grip("")),
             Err(BufferError::NotInBuffer)
         );
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn a_reference_of_another_place_identifier_or_hash_is_not_removed() {
+        let saves = store(&[], &[]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
+        let mut elsewhere = venom_grip("");
+        elsewhere.place.byte_range.end += 1;
+        let mut other_identifier = venom_grip("");
+        other_identifier.identifier = None;
+        let mut other_hash = venom_grip("");
+        other_hash.hash ^= 1;
+        for other in [elsewhere, other_identifier, other_hash] {
+            assert_eq!(
+                service(&saves, &buffer).remove(&other),
+                Err(BufferError::NotInBuffer),
+                "{other:?}"
+            );
+        }
         assert_eq!(buffer.writes(), 0);
     }
 
@@ -1113,6 +1167,72 @@ mod tests {
         assert_eq!(
             service(&saves, &buffer).remove(&venom_grip("")),
             Err(BufferError::Unwritable("disk full".to_owned()))
+        );
+    }
+
+    #[test]
+    fn every_error_has_an_english_text_for_the_logs() {
+        let owner = |folder: &str, name: &str| OwnerId {
+            folder: folder.to_owned(),
+            name: name.to_owned(),
+        };
+        let texts = [
+            (
+                BufferError::Store(SaveStoreError::Unreadable {
+                    file: saves("Lydia.d2s"),
+                    reason: "locked".to_owned(),
+                }),
+                "the saves could not be read",
+            ),
+            (
+                BufferError::Format(ReadError::InvalidHuffmanCode),
+                "the save cannot be read",
+            ),
+            (BufferError::NoSuchItem, "no such item in the save"),
+            (
+                BufferError::AlreadyInBuffer,
+                "the item is already in the buffer",
+            ),
+            (
+                BufferError::NotInBuffer,
+                "the reference is not in the buffer",
+            ),
+            (
+                BufferError::Unwritable("disk full".to_owned()),
+                "the buffer cannot be written: disk full",
+            ),
+            (
+                BufferError::CharacterNotFound(owner("Archive", "Lydia")),
+                "no save of the character Archive/Lydia",
+            ),
+            (
+                BufferError::StashNotFound(owner("", "Shared.d2i")),
+                "no shared stash /Shared.d2i",
+            ),
+            (
+                BufferError::SourceNotAllowed(RefusedSource::Corpse),
+                "the item cannot be moved from where it lies: Corpse",
+            ),
+        ];
+        for (error, text) in texts {
+            assert_eq!(error.to_string(), text, "{error:?}");
+        }
+        // the cause of a failure is kept for the logs
+        let store = BufferError::Store(SaveStoreError::Unreadable {
+            file: saves("Lydia.d2s"),
+            reason: "locked".to_owned(),
+        });
+        assert_eq!(
+            ErrorChain(&store).to_string(),
+            format!(
+                "the saves could not be read: cannot read the file {}: locked",
+                saves("Lydia.d2s").display()
+            )
+        );
+        let format = BufferError::Format(ReadError::InvalidHuffmanCode);
+        assert_eq!(
+            ErrorChain(&format).to_string(),
+            "the save cannot be read: invalid Huffman code"
         );
     }
 

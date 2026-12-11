@@ -606,6 +606,83 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [MOVE_FAILED, IO_ERROR] } }
 
+  /buffer:
+    get:
+      operationId: getBuffer
+      tags: [items]
+      summary: The move buffer, each reference looked for again in the saves
+      description: |
+        Each reference is searched in its file, then in the file of the same name at the root and in the archive
+        folders. A reference whose item is nowhere, or was modified, is removed from the buffer and listed in
+        `removed`; one whose file cannot be read is kept and listed in `unverified`. Served while the game runs.
+      responses:
+        '200':
+          description: The buffer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+    post:
+      operationId: addToBuffer
+      tags: [items]
+      summary: Puts an item in the move buffer (served while the game runs, since no save is written)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BufferAddRequest' }
+      responses:
+        '201':
+          description: The buffer after the addition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The item is already in the buffer, lies where the move would not take it from, or its save cannot be read
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, SAVE_UNREADABLE] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+    delete:
+      operationId: clearBuffer
+      tags: [items]
+      summary: Empties the move buffer (the items stay in their saves)
+      responses:
+        '200':
+          description: The buffer after it was emptied
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /buffer/remove:
+    post:
+      operationId: removeFromBuffer
+      tags: [items]
+      summary: Removes a reference from the move buffer (the item stays in its save)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BufferRemoveRequest' }
+      responses:
+        '200':
+          description: The buffer after the removal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
 components:
   parameters:
     HistoryPage:
@@ -742,6 +819,7 @@ components:
         - CELL_REFUSED       # 409: the chosen cell does not take the item
         - EQUIP_REFUSED      # 409: the slot does not take the item
         - ITEM_CHANGED       # 409: the item changed since it was seen
+        - ALREADY_IN_BUFFER  # 409: the item is already in the move buffer
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
@@ -1350,3 +1428,63 @@ components:
         message: { type: string, description: in the interface language }
         required: { type: [integer, 'null'], minimum: 0, description: 'value required by the item; null for the class' }
         actual: { type: [integer, 'null'], minimum: 0, description: 'value of the character; null for the class' }
+
+    # ---------------------------------------------------------------- move buffer
+    BufferReference:
+      description: 'key of a reference of the buffer: `<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>`; list `character`, `mercenary` or `tab<index>` (index of the tab in the file, from 0, all the tabs counted), identifier `-` without one, hash 16 hexadecimal digits'
+      type: string
+      pattern: '^[^/|]*/[^/|]+\|(character|mercenary|tab[0-9]+)\|[0-9]+-[0-9]+\|(-|[0-9]+)\|[0-9a-fA-F]{16}$'
+    BufferAddRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to put in the buffer' }
+    BufferRemoveRequest:
+      type: object
+      additionalProperties: false
+      required: [reference]
+      properties:
+        reference: { $ref: '#/components/schemas/BufferReference' }
+    BufferView:
+      type: object
+      additionalProperties: false
+      required: [entries, removed, unverified]
+      properties:
+        entries: { type: array, items: { $ref: '#/components/schemas/BufferedItem' }, description: 'items found again, in the order they were added' }
+        removed: { type: array, items: { $ref: '#/components/schemas/RemovedBufferItem' }, description: 'references removed by this listing' }
+        unverified: { type: array, items: { $ref: '#/components/schemas/UnverifiedBufferItem' }, description: 'references kept without being checked' }
+    BufferedItem:
+      type: object
+      additionalProperties: false
+      required: [reference, name, itemId, ownerId, folder, location, locationLabel, x, y, contentHash]
+      properties:
+        reference: { $ref: '#/components/schemas/BufferReference' }
+        name: { type: string, description: 'name of the item, in the language of the items when it was added' }
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item where it lies now' }
+        ownerId: { $ref: '#/components/schemas/OwnerId' }
+        folder: { type: string, description: '"" = active' }
+        location: { $ref: '#/components/schemas/ItemLocation' }
+        locationLabel: { type: string, description: in the interface language }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
+        contentHash:
+          type: string
+          pattern: '^[0-9a-f]{16}$'
+          description: 'content hash of the item, to give to `POST /items/move`'
+    RemovedBufferItem:
+      type: object
+      additionalProperties: false
+      required: [name, reason, message]
+      properties:
+        name: { type: string, description: name of the item }
+        reason: { type: string, enum: [missing, modified] }
+        message: { type: string, description: 'the reason, in the interface language (without the name of the item)' }
+    UnverifiedBufferItem:
+      type: object
+      additionalProperties: false
+      required: [reference, name, file]
+      properties:
+        reference: { $ref: '#/components/schemas/BufferReference' }
+        name: { type: string, description: name of the item }
+        file: { type: string, pattern: '^[^/]*/.+$', description: '`<folder>/<file>` that cannot be read' }

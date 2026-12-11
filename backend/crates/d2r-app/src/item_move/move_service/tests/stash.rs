@@ -303,10 +303,7 @@ fn a_shared_stash_of_an_invalid_or_missing_folder_is_not_found() {
     );
     assert_eq!(
         preview(store(&[]), &item("Eikar", 0), &tab("Missing", 1, None)),
-        Err(ItemMoveError::Store(SaveStoreError::Unlistable {
-            folder: saves("Missing"),
-            reason: "absent".to_owned(),
-        }))
+        Err(ItemMoveError::StashNotFound(shared("Missing")))
     );
 }
 

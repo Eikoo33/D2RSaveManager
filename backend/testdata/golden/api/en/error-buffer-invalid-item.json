@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer",
+    "params": {},
+    "body": "{\"itemId\":\"Eikar#4\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid item identifier: 'Eikar#4' (<folder>/<name>#<number> expected)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

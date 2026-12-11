@@ -623,10 +623,23 @@ fn a_save_that_cannot_be_read_is_reported() {
             reason: "locked".to_owned(),
         }))
     );
+    // a folder that exists but cannot be listed is a failure of the disk, not a missing save
+    let unlistable = preview(
+        store(&[]).with_unlistable(""),
+        &item("Lydia", 0),
+        &grid("Eikar", StoragePage::Stash, None),
+    );
+    assert_eq!(
+        unlistable,
+        Err(ItemMoveError::Store(SaveStoreError::Unlistable {
+            folder: PathBuf::from(SAVES),
+            reason: "absent".to_owned(),
+        }))
+    );
 }
 
 #[test]
-fn a_folder_that_is_not_an_archive_folder_holds_no_character() {
+fn a_folder_that_is_not_an_archive_folder_or_does_not_exist_holds_no_save() {
     let in_an_invalid_folder = ItemId {
         owner: owner("Arch:ive", "Lydia"),
         number: 0,
@@ -649,10 +662,31 @@ fn a_folder_that_is_not_an_archive_folder_holds_no_character() {
             &in_a_missing_folder,
             &grid("Eikar", StoragePage::Stash, None)
         ),
-        Err(ItemMoveError::Store(SaveStoreError::Unlistable {
-            folder: saves("Missing"),
-            reason: "absent".to_owned(),
-        }))
+        Err(ItemMoveError::CharacterNotFound(owner("Missing", "Lydia")))
+    );
+    // nor a shared stash, as a source or as a destination
+    let stash_in_a_missing_folder = ItemId {
+        owner: owner("Missing", "Shared.d2i"),
+        number: 0,
+    };
+    assert_eq!(
+        preview(
+            store(&[]),
+            &stash_in_a_missing_folder,
+            &grid("Eikar", StoragePage::Stash, None)
+        ),
+        Err(ItemMoveError::StashNotFound(owner("Missing", "Shared.d2i")))
+    );
+    let to_a_missing_folder = Destination {
+        owner: owner("Missing", "Lydia"),
+        target: Target::Grid {
+            page: StoragePage::Stash,
+            cell: None,
+        },
+    };
+    assert_eq!(
+        preview(store(&[]), &item("Eikar", 0), &to_a_missing_folder),
+        Err(ItemMoveError::CharacterNotFound(owner("Missing", "Lydia")))
     );
 }
 

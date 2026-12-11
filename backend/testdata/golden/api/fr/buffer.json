@@ -1,0 +1,42 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/buffer",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "entries": [
+        {
+          "reference": "/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76",
+          "name": "Charme mineur rubescent",
+          "itemId": "/Eikar#4",
+          "ownerId": "/Eikar",
+          "folder": "",
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 2,
+          "y": 0,
+          "contentHash": "e83120aeac99aa76"
+        },
+        {
+          "reference": "Archive/Lydia.d2s|character|920-959|2662620430|84aa7b8472e06373",
+          "name": "Étreinte venimeuse",
+          "itemId": "Archive/Lydia#0",
+          "ownerId": "Archive/Lydia",
+          "folder": "Archive",
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 0,
+          "y": 4,
+          "contentHash": "84aa7b8472e06373"
+        }
+      ],
+      "removed": [],
+      "unverified": []
+    }
+  }
+}
