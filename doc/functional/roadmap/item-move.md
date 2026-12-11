@@ -1,8 +1,8 @@
 # Moving items between save files
 
-> Working file of the feature (branch `feature/item-move`, not created yet). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/). The user-facing description is in the [roadmap](../roadmap.md).
+> Working file of the feature (branch `feature/item-move`, created from `main` on 2026-12-11). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/). The user-facing description is in the [roadmap](../roadmap.md).
 
-**State (2026-12-11): plan under discussion, the main decisions are taken (see [Decisions taken](#decisions-taken)), no code written.** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
+**State (2026-12-11): development started on the branch, with increment 1; the main decisions are taken (see [Decisions taken](#decisions-taken)).** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
 
 ## Goal
 
