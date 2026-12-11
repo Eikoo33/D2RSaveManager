@@ -21,12 +21,12 @@ The detail of what the application does, from the user's point of view, is in th
 Flow:
 
 ```
-Browser ──/api──▶ d2r-server (axum) ──▶ d2r-http router ──▶ Application facade (d2r-server services)
+Browser ──/api──▶ d2r-server (axum) ──▶ d2r-http router ──▶ Application facade (d2r-app AppFacade)      
                                                               ├─▶ SaveLibrary: in-memory snapshot, search (d2r-app)
                                                               ├─▶ ArchiveService: file moves (d2r-app → FsSaveStore)
                                                               └─▶ AppSettings: settings.json (d2r-app → JsonSettingsStore)
-timers ─▶ ScanScheduler ─▶ SaveLibrary.refresh ─▶ d2r-save (read_d2s / read_d2i) ─▶ d2r-core (describe) ─▶ snapshot + index
-                                               └─▶ (mpsc channel) ScanHistory ─▶ history/scans.json
-timers ─▶ BackupScheduler ─▶ BackupService ─▶ <backup folder>/YYYYMMDD (new or modified files) ─▶ GitSync ─▶ history/backups.json
-notification-area icon ─▶ the same services (open, back up, rescan, status, quit)
+timers ─▶ ScanScheduler ─▶ RecordedScans ─▶ SaveLibrary.refresh ─▶ d2r-save (read_d2s / read_d2i) ─▶ d2r-core (describe) ─▶ snapshot + index
+                                         └─▶ ScanHistory ─▶ history/scans.json (before the call returns)
+timers ─▶ BackupScheduler ─▶ RecordedBackups ─▶ BackupService ─▶ <backup folder>/YYYYMMDD (new or modified files) ─▶ GitSync ─▶ history/backups.json
+notification-area icon ─▶ the same facade (open, back up, rescan, status, quit)
 ```
