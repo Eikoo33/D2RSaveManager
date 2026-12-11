@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { ItemRecord } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
-import { startItemDrag } from '../itemDrag'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
 
 /** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
@@ -55,8 +56,25 @@ function dragOver(e: DragEvent) {
 }
 
 function dragStart(e: DragEvent, r: ItemRecord) {
-  startItemDrag(e, r.id)
+  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight)
   emit('drag', r)
+}
+
+/** cette poupée, comme zone où l'objet glissé laisse son empreinte ; la clé de l'emplacement survolé */
+const zone = Symbol('poupée')
+const over = ref('')
+function enter(slot: DollSlot) {
+  if (props.movable && enterDropZone(zone)) over.value = slot.key
+}
+function dropAt(slot: DollSlot) {
+  endItemDrag()
+  emit('drop', slotLocation(slot))
+}
+/** contour de l'emplacement survolé : rouge s'il est pris par un autre objet que l'objet glissé */
+function outline(slot: DollSlot) {
+  if (itemDrag.zone !== zone || over.value !== slot.key) return null
+  const r = slotItem(slot)
+  return { footprint: true, bad: r !== undefined && r.id !== itemDrag.item!.id }
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
@@ -80,10 +98,13 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       v-for="slot in slots"
       :key="slot.key"
       class="slot"
+      :class="outline(slot)"
       :style="gridArea(slot)"
       :title="slotItem(slot) ? undefined : t(`layout.slot.${slot.key}` as Parameters<typeof t>[0])"
       @dragover="dragOver"
-      @drop.prevent="emit('drop', slotLocation(slot))"
+      @dragenter="enter(slot)"
+      @dragleave="leaveDropZone(zone)"
+      @drop.prevent="dropAt(slot)"
     >
       <button
         v-if="slotItem(slot)"
@@ -95,6 +116,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         :draggable="movable"
         @click="emit('select', slotItem(slot)!)"
         @dragstart="dragStart($event, slotItem(slot)!)"
+        @dragend="endItemDrag"
       >
         <img v-if="icon(slotItem(slot)!).kind === 'image'" :src="(icon(slotItem(slot)!) as { src: string }).src" alt="" />
         <svg v-else viewBox="0 0 24 24" aria-hidden="true">
@@ -123,6 +145,15 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   border: 1px solid var(--border);
   border-radius: 4px;
   background: rgba(8, 7, 6, 0.6);
+}
+/* empreinte de l'objet glissé : emplacement blanc s'il est libre, rouge s'il est pris */
+.slot.footprint {
+  border-color: var(--footprint);
+  box-shadow: inset 0 0 0 1px var(--footprint);
+}
+.slot.footprint.bad {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
 }
 .tile {
   position: relative;

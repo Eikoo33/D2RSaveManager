@@ -6,13 +6,16 @@ import {
   type BufferedItem,
   type BufferView,
   type CharacterInfo,
+  type ItemRecord,
   type Status,
   type StashInfo,
 } from '../api'
 import { dialog } from '../dialogs'
+import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import BufferPanel from './BufferPanel.vue'
+import ItemGrid from './ItemGrid.vue'
 
 const CHARM: BufferedItem = {
   reference: '/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76',
@@ -24,6 +27,8 @@ const CHARM: BufferedItem = {
   locationLabel: 'Inventory',
   x: 2,
   y: 0,
+  invWidth: 1,
+  invHeight: 1,
   contentHash: 'e83120aeac99aa76',
 }
 const GRIP: BufferedItem = {
@@ -36,6 +41,8 @@ const GRIP: BufferedItem = {
   locationLabel: 'Personal stash',
   x: 0,
   y: 4,
+  invWidth: 2,
+  invHeight: 2,
   contentHash: '84aa7b8472e06373',
 }
 const RUNE: BufferedItem = {
@@ -48,6 +55,8 @@ const RUNE: BufferedItem = {
   locationLabel: 'Tab 1',
   x: 3,
   y: 1,
+  invWidth: 1,
+  invHeight: 1,
   contentHash: '0123456789abcdef',
 }
 
@@ -393,5 +402,43 @@ describe('panneau du tampon : glisser-déposer', () => {
     expect(over.defaultPrevented).toBe(true)
     await panel(w).trigger('drop')
     expect(w.emitted('drop')).toEqual([[]])
+  })
+})
+
+describe("panneau du tampon : empreinte de l'objet glissé", () => {
+  afterEach(endItemDrag)
+
+  /** grille de 10 × 4 où déposer, avec un objet 1 × 1 en (3, 1) */
+  const target = () =>
+    mount(ItemGrid, {
+      props: {
+        items: [{ id: 'x', x: 3, y: 1, item: { name: 'Objet x', invWidth: 1, invHeight: 1 } } as ItemRecord],
+        cols: 10,
+        rows: 4,
+        movable: true,
+      },
+    })
+  const cell = (grid: VueWrapper, x: number, y: number) => grid.findAll('.drop-cell')[y * 10 + x]
+  const footprints = (grid: VueWrapper) =>
+    grid.findAll('.footprint').map((f) => [f.attributes('style'), f.classes().includes('bad')])
+
+  it("donne la taille de l'objet du tampon à son empreinte sur une grille", async () => {
+    const w = await open()
+    const grid = target()
+    await entries(w)[1].trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await cell(grid, 0, 0).trigger('dragenter')
+    expect(footprints(grid)).toEqual([['grid-column: 1 / span 2; grid-row: 1 / span 2;', false]])
+    await cell(grid, 2, 0).trigger('dragenter')
+    expect(footprints(grid)).toEqual([['grid-column: 3 / span 2; grid-row: 1 / span 2;', true]])
+  })
+
+  it("efface l'empreinte à la fin du glisser de l'objet du tampon", async () => {
+    const w = await open()
+    const grid = target()
+    await entries(w)[0].trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await cell(grid, 0, 0).trigger('dragenter')
+    expect(footprints(grid)).toEqual([['grid-column: 1 / span 1; grid-row: 1 / span 1;', false]])
+    await entries(w)[0].trigger('dragend')
+    expect(footprints(grid)).toEqual([])
   })
 })

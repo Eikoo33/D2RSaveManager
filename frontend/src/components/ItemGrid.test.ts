@@ -1,6 +1,7 @@
-import { mount } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { BufferedItem, DescribedItem, ItemRecord, Status } from '../api'
+import type { BufferedItem, DescribedItem, ItemRecord, OccupiedCells, Status } from '../api'
+import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks, togglePick } from '../selection'
@@ -197,5 +198,109 @@ describe('objets arrivants (aperçu de « Déplacer vers… »)', () => {
   it("sans objet arrivant, aucune tuile n'est distinguée", () => {
     const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4 } })
     expect(w.find('.tile.arriving').exists()).toBe(false)
+  })
+})
+
+describe("empreinte de l'objet glissé, sur la grille", () => {
+  afterEach(endItemDrag)
+
+  const grid = (items: ItemRecord[], extra: { hidden?: OccupiedCells[] } = {}) =>
+    mount(ItemGrid, { props: { items, cols: 10, rows: 4, movable: true, ...extra } })
+  /** case (x, y) d'une grille de 10 colonnes */
+  const cell = (w: VueWrapper, x: number, y: number) => w.findAll('.drop-cell')[y * 10 + x]
+  const grab = (w: VueWrapper, title: string) =>
+    w.get(`button.tile[title="${title}"]`).trigger('dragstart', { dataTransfer: new DataTransfer() })
+  /** empreintes affichées : leur place, et si elles sont rouges */
+  const footprints = (w: VueWrapper) =>
+    w.findAll('.footprint').map((f) => [f.attributes('style'), f.classes().includes('bad')])
+
+  it("entoure en blanc les cases que l'objet occuperait, la case survolée étant son coin haut gauche", async () => {
+    const w = grid([AXE, RUNEWORD])
+    await grab(w, 'Objet w')
+    await cell(w, 0, 0).trigger('dragenter')
+    expect(footprints(w)).toEqual([['grid-column: 1 / span 2; grid-row: 1 / span 3;', false]])
+    expect(w.get('.footprint').classes()).toEqual(['footprint'])
+  })
+
+  it("passe au rouge, réduit à sa partie dans la grille, quand l'objet en sortirait", async () => {
+    const w = grid([RUNEWORD])
+    await grab(w, 'Objet w')
+    await cell(w, 9, 2).trigger('dragenter')
+    expect(footprints(w)).toEqual([['grid-column: 10 / span 1; grid-row: 3 / span 2;', true]])
+  })
+
+  it("passe au rouge sur un autre objet, mais pas sur les cases que l'objet glissé quitte", async () => {
+    const w = grid([AXE, RUNEWORD])
+    await grab(w, 'Objet w')
+    // colonnes 5 et 6 : la colonne 6 est la sienne
+    await cell(w, 4, 0).trigger('dragenter')
+    expect(footprints(w)).toEqual([['grid-column: 5 / span 2; grid-row: 1 / span 3;', false]])
+    // colonnes 2 et 3 : la hache est en colonne 3
+    await cell(w, 1, 0).trigger('dragenter')
+    expect(footprints(w)).toEqual([['grid-column: 2 / span 2; grid-row: 1 / span 3;', true]])
+  })
+
+  it('compte les cases cachées des potions comme prises', async () => {
+    const hidden = [{ location: 'inventory', x: 0, y: 3, width: 1, height: 1 }]
+    const w = grid([AXE], { hidden })
+    await grab(w, 'Objet a')
+    await cell(w, 0, 1).trigger('dragenter')
+    expect(footprints(w)).toEqual([['grid-column: 1 / span 1; grid-row: 2 / span 3;', true]])
+    await cell(w, 1, 1).trigger('dragenter')
+    expect(footprints(w)).toEqual([['grid-column: 2 / span 1; grid-row: 2 / span 3;', false]])
+  })
+
+  it("prend une case pour un objet de taille inconnue, et l'objet d'une autre grille garde sa taille", async () => {
+    const from = grid([RING, RUNEWORD])
+    const to = grid([AXE])
+    await grab(from, 'Objet r')
+    await cell(to, 3, 3).trigger('dragenter')
+    expect(footprints(to)).toEqual([['grid-column: 4 / span 1; grid-row: 4 / span 1;', false]])
+    await grab(from, 'Objet w')
+    await cell(to, 1, 1).trigger('dragenter')
+    expect(footprints(to)).toEqual([['grid-column: 2 / span 2; grid-row: 2 / span 3;', true]])
+    expect(footprints(from)).toEqual([])
+  })
+
+  it("ne montre qu'une empreinte : elle suit la case survolée, d'une case à l'autre et d'une grille à l'autre", async () => {
+    const one = grid([AXE])
+    const two = grid([])
+    await grab(one, 'Objet a')
+    // le navigateur entre dans la nouvelle case avant de quitter l'ancienne
+    await cell(one, 5, 0).trigger('dragenter')
+    await cell(one, 6, 0).trigger('dragenter')
+    await cell(one, 5, 0).trigger('dragleave')
+    expect(footprints(one)).toEqual([['grid-column: 7 / span 1; grid-row: 1 / span 3;', false]])
+    await cell(two, 0, 0).trigger('dragenter')
+    await cell(one, 6, 0).trigger('dragleave')
+    expect(footprints(one)).toEqual([])
+    expect(footprints(two)).toEqual([['grid-column: 1 / span 1; grid-row: 1 / span 3;', false]])
+  })
+
+  it('disparaît en quittant la grille, au dépôt et à la fin du glisser', async () => {
+    const w = grid([AXE])
+    await grab(w, 'Objet a')
+    await cell(w, 5, 0).trigger('dragenter')
+    await cell(w, 5, 0).trigger('dragleave')
+    expect(footprints(w)).toEqual([])
+
+    await cell(w, 5, 0).trigger('dragenter')
+    await cell(w, 5, 0).trigger('drop')
+    expect(footprints(w)).toEqual([])
+    expect(w.emitted('drop')).toEqual([[{ x: 5, y: 0 }]])
+    // le dépôt finit le glisser
+    await cell(w, 6, 0).trigger('dragenter')
+    expect(footprints(w)).toEqual([])
+
+    await grab(w, 'Objet a')
+    await cell(w, 5, 0).trigger('dragenter')
+    await w.get('button.tile').trigger('dragend')
+    expect(footprints(w)).toEqual([])
+  })
+
+  it("ne montre rien pour un glisser qui ne vient pas d'un objet (un fichier, un texte)", async () => {
+    const w = grid([AXE])
+    await cell(w, 5, 0).trigger('dragenter')
+    expect(footprints(w)).toEqual([])
   })
 })

@@ -1,8 +1,50 @@
+import { reactive } from 'vue'
+
 /**
- * Début du glisser d'un objet (onglet Transfert) : son id dans les données du glisser, que Firefox exige pour lancer
- * le glisser, et un déplacement comme seul effet permis.
+ * Glisser en cours d'un objet (onglet Transfert, aperçu de « Déplacer vers… »), partagé par toutes les grilles et
+ * poupées : l'objet saisi et sa taille, et la zone survolée (une grille ou une poupée), où s'affiche son empreinte.
+ * Une seule zone à la fois : une seule empreinte. Le navigateur entre dans la case suivante avant de quitter la
+ * précédente, et un emplacement reçoit aussi les entrées de l'objet qu'il contient : un compteur d'entrées et de
+ * sorties dit quand la zone est vraiment quittée.
  */
-export function startItemDrag(e: DragEvent, id: string): void {
+export const itemDrag = reactive({
+  item: null as { id: string; width: number; height: number } | null,
+  /** zone survolée, et son nombre d'entrées non suivies d'une sortie */
+  zone: null as symbol | null,
+  depth: 0,
+})
+
+/**
+ * Début du glisser d'un objet : son id dans les données du glisser, que Firefox exige pour lancer le glisser, et un
+ * déplacement comme seul effet permis. Sa taille d'inventaire donne son empreinte ; inconnue, une case.
+ */
+export function startItemDrag(e: DragEvent, id: string, width: number | null, height: number | null): void {
   e.dataTransfer!.setData('text/plain', id)
   e.dataTransfer!.effectAllowed = 'move'
+  itemDrag.item = { id, width: width ?? 1, height: height ?? 1 }
+}
+
+/** fin du glisser (dépôt ou abandon) : plus d'objet saisi ni d'empreinte */
+export function endItemDrag(): void {
+  itemDrag.item = null
+  itemDrag.zone = null
+  itemDrag.depth = 0
+}
+
+/** entrée dans une partie d'une zone ; vrai si elle compte (un objet est saisi) : la zone montre alors l'empreinte */
+export function enterDropZone(zone: symbol): boolean {
+  if (!itemDrag.item) return false
+  if (itemDrag.zone !== zone) {
+    itemDrag.zone = zone
+    itemDrag.depth = 0
+  }
+  itemDrag.depth++
+  return true
+}
+
+/** sortie d'une partie d'une zone : la dernière efface l'empreinte */
+export function leaveDropZone(zone: symbol): void {
+  if (itemDrag.zone !== zone) return
+  itemDrag.depth--
+  if (itemDrag.depth === 0) itemDrag.zone = null
 }
