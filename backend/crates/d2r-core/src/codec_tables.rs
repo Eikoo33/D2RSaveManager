@@ -170,10 +170,6 @@ pub struct ItemBase {
     pub code: String,
     /// Key of the name in the strings (`namestr`).
     pub name_key: String,
-    /// Type (`type`).
-    pub type_code: String,
-    /// Second type (`type2`).
-    pub type2_code: String,
     /// Category, from the type.
     pub category: Category,
     /// Tier, `None` without `normcode`.
@@ -297,8 +293,6 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
             items.entry(code.to_owned()).or_insert_with(|| ItemBase {
                 code: code.to_owned(),
                 name_key: text("namestr"),
-                type_code: item_type.to_owned(),
-                type2_code: text("type2"),
                 category,
                 tier: tier(&table, row, code),
                 level_req: int("levelreq"),
@@ -407,8 +401,6 @@ mod tests {
         ItemBase {
             code: code.to_owned(),
             name_key: String::new(),
-            type_code: String::new(),
-            type2_code: String::new(),
             category: Category::Misc,
             tier: None,
             level_req: 0,
@@ -473,15 +465,13 @@ mod tests {
             TYPES,
             NO_ITEMS,
             NO_ITEMS,
-            "code\tnamestr\ttype\ttype2\tlevelreq\tinvwidth\tinvheight\n\
-             abc\tName\tfoo\tbar\t12\t2\t3\n",
+            "code\tnamestr\tlevelreq\tinvwidth\tinvheight\n\
+             abc\tName\t12\t2\t3\n",
         );
         assert_eq!(
             tables.item("abc"),
             Some(&ItemBase {
                 name_key: "Name".to_owned(),
-                type_code: "foo".to_owned(),
-                type2_code: "bar".to_owned(),
                 level_req: 12,
                 inv_width: 2,
                 inv_height: 3,
@@ -700,7 +690,6 @@ mod tests {
             game.item("uap"),
             Some(&ItemBase {
                 name_key: "uap".to_owned(),
-                type_code: "helm".to_owned(),
                 category: Category::Helm,
                 tier: Some(Tier::Elite),
                 level_req: 43,
@@ -713,8 +702,6 @@ mod tests {
             game.item("gcv"),
             Some(&ItemBase {
                 name_key: "gcv".to_owned(),
-                type_code: "gema".to_owned(),
-                type2_code: "gem0".to_owned(),
                 category: Category::Gem,
                 level_req: 1,
                 inv_width: 1,
