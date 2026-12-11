@@ -231,6 +231,17 @@ pub fn check_equip(
         .collect())
 }
 
+/// Numbers of the slots of a character (1 to 12, both weapon sets) that accept an item of
+/// type `type_code` (`ItemBase.type_code`), ascending, as [`check_equip`] accepts them;
+/// empty for a type that goes on no body slot.
+pub fn accepted_slot_numbers(type_code: &str) -> Vec<u8> {
+    TYPES
+        .slots(type_code)
+        .into_iter()
+        .map(|slot| slot as u8)
+        .collect()
+}
+
 /// The warning of a wearer of level `actual` for an item that requires the level
 /// `required_level` (none without requirement), if it is below.
 fn level_warning(required_level: Option<u32>, actual: u32) -> Option<EquipWarning> {
@@ -553,7 +564,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, Mode};
 
-    use super::{EquipRefusal, EquipWarning, Slot, Wearer, check_equip};
+    use super::{EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip};
     use crate::codec_tables::CodecTables;
 
     const AMAZON: u8 = 0;
@@ -694,6 +705,42 @@ mod tests {
                 accepted: vec![Slot::RightRing, Slot::LeftRing]
             })
         );
+    }
+
+    #[test]
+    fn the_accepted_slots_of_a_type_are_those_where_a_naked_character_can_equip_it() {
+        let hands = vec![4, 5, 11, 12];
+        let cases = [
+            ("cap", vec![1]),
+            ("amu", vec![2]),
+            ("qui", vec![3]),
+            ("rin", vec![6, 7]),
+            ("lbl", vec![8]),
+            ("lbt", vec![9]),
+            ("lgl", vec![10]),
+            // a one-handed and a two-handed weapon, a shield, arrows
+            ("hax", hands.clone()),
+            ("7gd", hands.clone()),
+            ("buc", hands.clone()),
+            ("aqv", hands),
+            // a rune, a charm, a jewel, a potion: no body slot
+            ("r08", vec![]),
+            ("cm1", vec![]),
+            ("jew", vec![]),
+            ("hp1", vec![]),
+        ];
+        let naked = character(AMAZON, &[]);
+        for (code, expected) in cases {
+            let type_code = &CodecTables::game().item(code).expect("a base").type_code;
+            assert_eq!(accepted_slot_numbers(type_code), expected, "{code}");
+            let equippable: Vec<u8> = (1..=12)
+                .filter(|&number| {
+                    let slot = Slot::from_number(number).expect("a slot");
+                    check(&naked, code, slot).is_ok()
+                })
+                .collect();
+            assert_eq!(equippable, expected, "{code} by check_equip");
+        }
     }
 
     #[test]

@@ -22,6 +22,9 @@
           "y": 4,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            10
+          ],
           "contentHash": "84aa7b8472e06373"
         }
       ],

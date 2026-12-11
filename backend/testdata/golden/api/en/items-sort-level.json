@@ -57,6 +57,9 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
                 "graphic": 1
               },
               "ownerType": "stash",
@@ -113,6 +116,9 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
                 "graphic": 1
               },
               "ownerType": "character",
@@ -171,6 +177,9 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
                 "graphic": 0
               },
               "ownerType": "stash",
@@ -228,6 +237,12 @@
                 "uniqueId": 301,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -282,6 +297,9 @@
                 "uniqueId": 375,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
                 "graphic": 0
               },
               "ownerType": "stash",
@@ -337,6 +355,9 @@
                 "uniqueId": 373,
                 "invWidth": 2,
                 "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -392,6 +413,10 @@
                 "uniqueId": 319,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 4
               },
               "ownerType": "stash",
@@ -442,6 +467,10 @@
                 "uniqueId": 319,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 0
               },
               "ownerType": "stash",
@@ -492,6 +521,10 @@
                 "uniqueId": 319,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 1
               },
               "ownerType": "stash",
@@ -543,6 +576,7 @@
                 "uniqueId": 401,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 0
               },
               "ownerType": "character",
@@ -589,6 +623,7 @@
                 "uniqueId": 401,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 0
               },
               "ownerType": "character",
@@ -640,6 +675,7 @@
                 "uniqueId": 402,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 0
               },
               "ownerType": "character",
@@ -695,6 +731,7 @@
                 "uniqueId": 400,
                 "invWidth": 1,
                 "invHeight": 2,
+                "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "stash",
@@ -745,6 +782,7 @@
                 "uniqueId": 400,
                 "invWidth": 1,
                 "invHeight": 2,
+                "equipSlots": [],
                 "graphic": 1
               },
               "ownerType": "stash",
@@ -795,6 +833,7 @@
                 "uniqueId": 400,
                 "invWidth": 1,
                 "invHeight": 2,
+                "equipSlots": [],
                 "graphic": 1
               },
               "ownerType": "stash",

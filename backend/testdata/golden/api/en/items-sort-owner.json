@@ -51,6 +51,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "character",
@@ -101,6 +102,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "character",
@@ -151,6 +153,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": 1
               },
               "ownerType": "character",
@@ -206,6 +209,9 @@
                 "uniqueId": 373,
                 "invWidth": 2,
                 "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -260,6 +266,10 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 1
               },
               "ownerType": "character",
@@ -311,6 +321,7 @@
                 "uniqueId": 402,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 0
               },
               "ownerType": "character",
@@ -363,6 +374,7 @@
                 "uniqueId": 359,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 0
               },
               "ownerType": "character",
@@ -410,6 +422,7 @@
                 "uniqueId": 359,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "character",
@@ -457,6 +470,7 @@
                 "uniqueId": 359,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 1
               },
               "ownerType": "character",
@@ -504,6 +518,7 @@
                 "uniqueId": 359,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 1
               },
               "ownerType": "stash",
@@ -551,6 +566,7 @@
                 "uniqueId": 359,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "character",
@@ -628,6 +644,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -636,6 +653,9 @@
                 "uniqueId": 248,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -708,6 +728,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -716,6 +737,9 @@
                 "uniqueId": 248,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -766,6 +790,9 @@
                 "uniqueId": 248,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -814,6 +841,7 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [],
                 "graphic": null
               },
               "ownerType": "character",
@@ -864,6 +892,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "character",

@@ -10,6 +10,7 @@
       "code": "hp1",
       "defense": null,
       "durability": null,
+      "equipSlots": [],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -39,6 +40,7 @@
       "code": "hp1",
       "defense": null,
       "durability": null,
+      "equipSlots": [],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -68,6 +70,7 @@
       "code": "hp1",
       "defense": null,
       "durability": null,
+      "equipSlots": [],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -97,6 +100,7 @@
       "code": "hp1",
       "defense": null,
       "durability": null,
+      "equipSlots": [],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -126,6 +130,9 @@
       "code": "xar",
       "defense": 424,
       "durability": 50,
+      "equipSlots": [
+        3
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -160,6 +167,9 @@
       "code": "ult",
       "defense": 530,
       "durability": 40,
+      "equipSlots": [
+        3
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -196,6 +206,12 @@
       "code": "7ba",
       "defense": null,
       "durability": 28,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": true,
       "graphic": null,
       "identified": true,
@@ -233,6 +249,9 @@
       "code": "mgl",
       "defense": 8,
       "durability": 9,
+      "equipSlots": [
+        10
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -267,6 +286,9 @@
       "code": "xtb",
       "defense": 45,
       "durability": 12,
+      "equipSlots": [
+        9
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -308,6 +330,9 @@
       "code": "xvg",
       "defense": 40,
       "durability": 10,
+      "equipSlots": [
+        10
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -343,6 +368,9 @@
       "code": "fhl",
       "defense": 27,
       "durability": 20,
+      "equipSlots": [
+        1
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -379,6 +407,12 @@
       "code": "bst",
       "defense": null,
       "durability": 37,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -414,6 +448,9 @@
       "code": "vbt",
       "defense": 5,
       "durability": 9,
+      "equipSlots": [
+        9
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -448,6 +485,9 @@
       "code": "aar",
       "defense": 234,
       "durability": 50,
+      "equipSlots": [
+        3
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -482,6 +522,12 @@
       "code": "gma",
       "defense": null,
       "durability": 48,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -516,6 +562,9 @@
       "code": "uhm",
       "defense": 117,
       "durability": 26,
+      "equipSlots": [
+        1
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -552,6 +601,9 @@
       "code": "xmb",
       "defense": 39,
       "durability": 14,
+      "equipSlots": [
+        9
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -587,6 +639,9 @@
       "code": "tbt",
       "defense": 12,
       "durability": 9,
+      "equipSlots": [
+        9
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -623,6 +678,9 @@
       "code": "tbl",
       "defense": 6,
       "durability": 16,
+      "equipSlots": [
+        8
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -657,6 +715,12 @@
       "code": "7mt",
       "defense": null,
       "durability": 62,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -695,6 +759,12 @@
       "code": "cbw",
       "defense": null,
       "durability": 21,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -731,6 +801,9 @@
       "code": "xvb",
       "defense": 40,
       "durability": 7,
+      "equipSlots": [
+        9
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -769,6 +842,9 @@
       "code": "hbl",
       "defense": 8,
       "durability": 23,
+      "equipSlots": [
+        8
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -803,6 +879,12 @@
       "code": "7o7",
       "defense": null,
       "durability": 39,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -838,6 +920,12 @@
       "code": "9ga",
       "defense": null,
       "durability": 30,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -876,6 +964,12 @@
       "code": "wsp",
       "defense": null,
       "durability": 52,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -909,6 +1003,9 @@
       "code": "vgl",
       "defense": 10,
       "durability": 8,
+      "equipSlots": [
+        10
+      ],
       "ethereal": true,
       "graphic": null,
       "identified": true,
@@ -945,6 +1042,9 @@
       "code": "xrn",
       "defense": 114,
       "durability": 34,
+      "equipSlots": [
+        1
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -979,6 +1079,12 @@
       "code": "9ax",
       "defense": null,
       "durability": 14,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -1015,6 +1121,12 @@
       "code": "clb",
       "defense": null,
       "durability": 17,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -1050,6 +1162,9 @@
       "code": "hla",
       "defense": 21,
       "durability": 19,
+      "equipSlots": [
+        3
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -1088,6 +1203,7 @@
       "code": "cm3",
       "defense": null,
       "durability": null,
+      "equipSlots": [],
       "ethereal": false,
       "graphic": 1,
       "identified": true,
@@ -1121,6 +1237,10 @@
       "code": "rin",
       "defense": null,
       "durability": null,
+      "equipSlots": [
+        6,
+        7
+      ],
       "ethereal": false,
       "graphic": 0,
       "identified": true,
@@ -1155,6 +1275,10 @@
       "code": "rin",
       "defense": null,
       "durability": null,
+      "equipSlots": [
+        6,
+        7
+      ],
       "ethereal": false,
       "graphic": 3,
       "identified": true,
@@ -1189,6 +1313,12 @@
       "code": "hax",
       "defense": null,
       "durability": 28,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,
@@ -1218,6 +1348,12 @@
       "code": "buc",
       "defense": 4,
       "durability": 12,
+      "equipSlots": [
+        4,
+        5,
+        11,
+        12
+      ],
       "ethereal": false,
       "graphic": null,
       "identified": true,

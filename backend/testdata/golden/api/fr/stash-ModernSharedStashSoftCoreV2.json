@@ -48,6 +48,9 @@
           "uniqueId": 302,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -98,6 +101,10 @@
           "uniqueId": 275,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -147,6 +154,9 @@
           "uniqueId": 375,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -197,6 +207,10 @@
           "uniqueId": 275,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 3
         },
         "ownerType": "stash",
@@ -247,6 +261,10 @@
           "uniqueId": 275,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -297,6 +315,9 @@
           "uniqueId": 271,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -345,6 +366,9 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -395,6 +419,10 @@
           "uniqueId": 275,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -467,6 +495,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -496,6 +525,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -525,6 +555,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -533,6 +564,9 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            1
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -583,6 +617,10 @@
           "uniqueId": 319,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -634,6 +672,9 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -687,6 +728,9 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -759,6 +803,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -788,6 +833,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -817,6 +863,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -825,6 +872,9 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            1
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -876,6 +926,9 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -949,6 +1002,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -978,6 +1032,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -1007,6 +1062,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -1036,6 +1092,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -1044,6 +1101,12 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -1091,6 +1154,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -1141,6 +1205,10 @@
           "uniqueId": 319,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -1190,6 +1258,10 @@
           "uniqueId": 300,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -1240,6 +1312,10 @@
           "uniqueId": 415,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -1290,6 +1366,10 @@
           "uniqueId": 415,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -1339,6 +1419,10 @@
           "uniqueId": 300,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -1387,6 +1471,10 @@
           "uniqueId": 120,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -1435,6 +1523,10 @@
           "uniqueId": 120,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -1507,6 +1599,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -1515,6 +1608,9 @@
           "uniqueId": 248,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            1
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -1563,6 +1659,10 @@
           "uniqueId": 120,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -1612,6 +1712,9 @@
           "uniqueId": 118,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -1661,6 +1764,9 @@
           "uniqueId": 269,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -1710,6 +1816,10 @@
           "uniqueId": 121,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 3
         },
         "ownerType": "stash",
@@ -1761,6 +1871,10 @@
           "uniqueId": 378,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -1807,6 +1921,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -1857,6 +1972,10 @@
           "uniqueId": 275,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -1930,6 +2049,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -1959,6 +2079,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -1988,6 +2109,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -2017,6 +2139,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -2025,6 +2148,12 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 4,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -2078,6 +2207,12 @@
           "uniqueId": 389,
           "invWidth": 1,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -2129,6 +2264,9 @@
           "uniqueId": 208,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            1
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -2179,6 +2317,10 @@
           "uniqueId": 319,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2227,6 +2369,12 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 4,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -2277,6 +2425,9 @@
           "uniqueId": 273,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            2
+          ],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2327,6 +2478,10 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [
+            6,
+            7
+          ],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -2377,6 +2532,7 @@
           "uniqueId": 400,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -2427,6 +2583,7 @@
           "uniqueId": 400,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2477,6 +2634,7 @@
           "uniqueId": 400,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2522,6 +2680,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2568,6 +2727,7 @@
           "uniqueId": 430,
           "invWidth": 1,
           "invHeight": 3,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2613,6 +2773,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2658,6 +2819,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -2704,6 +2866,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -2749,6 +2912,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2800,6 +2964,7 @@
           "uniqueId": 433,
           "invWidth": 1,
           "invHeight": 3,
+          "equipSlots": [],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -2846,6 +3011,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -2919,6 +3085,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -2948,6 +3115,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -2977,6 +3145,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -2985,6 +3154,12 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3055,6 +3230,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -3084,6 +3260,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -3113,6 +3290,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -3121,6 +3299,9 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            3
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3194,6 +3375,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -3223,6 +3405,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -3252,6 +3435,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             },
             {
@@ -3281,6 +3465,7 @@
               "uniqueId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "equipSlots": [],
               "graphic": null
             }
           ],
@@ -3289,6 +3474,12 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 4,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3332,6 +3523,9 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            1
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3377,6 +3571,12 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 4,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3422,6 +3622,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -3467,6 +3668,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -3512,6 +3714,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -3558,6 +3761,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -3603,6 +3807,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -3648,6 +3853,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -3693,6 +3899,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -3736,6 +3943,9 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            3
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3784,6 +3994,12 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 4,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3835,6 +4051,12 @@
           "uniqueId": 180,
           "invWidth": 2,
           "invHeight": 4,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3885,6 +4107,12 @@
           "uniqueId": 15,
           "invWidth": 1,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3936,6 +4164,12 @@
           "uniqueId": 131,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -3986,6 +4220,12 @@
           "uniqueId": 101,
           "invWidth": 2,
           "invHeight": 4,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -4036,6 +4276,12 @@
           "uniqueId": 63,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -4081,6 +4327,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4126,6 +4373,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4171,6 +4419,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4216,6 +4465,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -4262,6 +4512,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -4307,6 +4558,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -4352,6 +4604,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -4397,6 +4650,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4442,6 +4696,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4487,6 +4742,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 3
         },
         "ownerType": "stash",
@@ -4533,6 +4789,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4578,6 +4835,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -4623,6 +4881,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4669,6 +4928,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -4714,6 +4974,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4759,6 +5020,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -4807,6 +5069,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 3
         },
         "ownerType": "stash",
@@ -4852,6 +5115,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 5
         },
         "ownerType": "stash",
@@ -4900,6 +5164,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 5
         },
         "ownerType": "stash",
@@ -4945,6 +5210,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -4990,6 +5256,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -5035,6 +5302,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -5080,6 +5348,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -5127,6 +5396,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 5
         },
         "ownerType": "stash",
@@ -5174,6 +5444,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 3
         },
         "ownerType": "stash",
@@ -5221,6 +5492,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 4
         },
         "ownerType": "stash",
@@ -5266,6 +5538,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 5
         },
         "ownerType": "stash",
@@ -5311,6 +5584,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 5
         },
         "ownerType": "stash",
@@ -5356,6 +5630,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 2
         },
         "ownerType": "stash",
@@ -5401,6 +5676,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 3
         },
         "ownerType": "stash",
@@ -5454,6 +5730,12 @@
           "uniqueId": 280,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -5504,6 +5786,9 @@
           "uniqueId": 248,
           "invWidth": 2,
           "invHeight": 2,
+          "equipSlots": [
+            1
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -5553,6 +5838,12 @@
           "uniqueId": null,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -5606,6 +5897,12 @@
           "uniqueId": 253,
           "invWidth": 2,
           "invHeight": 3,
+          "equipSlots": [
+            4,
+            5,
+            11,
+            12
+          ],
           "graphic": null
         },
         "ownerType": "stash",
@@ -5652,6 +5949,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -5697,6 +5995,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -5744,6 +6043,7 @@
           "uniqueId": 359,
           "invWidth": 1,
           "invHeight": 3,
+          "equipSlots": [],
           "graphic": 1
         },
         "ownerType": "stash",
@@ -5789,6 +6089,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": 0
         },
         "ownerType": "stash",
@@ -5832,6 +6133,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -5875,6 +6177,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -5918,6 +6221,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -5961,6 +6265,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6004,6 +6309,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6047,6 +6353,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6090,6 +6397,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6133,6 +6441,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6176,6 +6485,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6219,6 +6529,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6262,6 +6573,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6305,6 +6617,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6348,6 +6661,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6391,6 +6705,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6434,6 +6749,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6477,6 +6793,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6520,6 +6837,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6563,6 +6881,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6606,6 +6925,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6649,6 +6969,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6692,6 +7013,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6735,6 +7057,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6778,6 +7101,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6821,6 +7145,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6864,6 +7189,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6907,6 +7233,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6950,6 +7277,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -6993,6 +7321,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7036,6 +7365,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7079,6 +7409,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7122,6 +7453,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7165,6 +7497,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7208,6 +7541,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7251,6 +7585,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7294,6 +7629,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7337,6 +7673,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7380,6 +7717,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7423,6 +7761,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7466,6 +7805,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7509,6 +7849,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7552,6 +7893,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7595,6 +7937,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7638,6 +7981,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7681,6 +8025,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7724,6 +8069,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7767,6 +8113,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7810,6 +8157,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7853,6 +8201,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7896,6 +8245,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7939,6 +8289,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -7982,6 +8333,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8025,6 +8377,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8068,6 +8421,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8111,6 +8465,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8154,6 +8509,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8197,6 +8553,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8240,6 +8597,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8283,6 +8641,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8326,6 +8685,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8369,6 +8729,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8412,6 +8773,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8455,6 +8817,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8498,6 +8861,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8541,6 +8905,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8584,6 +8949,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8627,6 +8993,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8670,6 +9037,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8713,6 +9081,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8756,6 +9125,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8799,6 +9169,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8842,6 +9213,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8885,6 +9257,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8928,6 +9301,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -8971,6 +9345,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -9014,6 +9389,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -9057,6 +9433,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -9100,6 +9477,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -9143,6 +9521,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -9186,6 +9565,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -9229,6 +9609,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 1,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
@@ -9272,6 +9653,7 @@
           "uniqueId": null,
           "invWidth": 1,
           "invHeight": 2,
+          "equipSlots": [],
           "graphic": null
         },
         "ownerType": "stash",
