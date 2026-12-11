@@ -101,18 +101,17 @@ impl Mercenaries {
     pub fn level(&self, mercenary_type: u16, experience: u32) -> Option<u8> {
         let steps = self.steps_by_id.get(&i32::from(mercenary_type))?;
         let experience = u64::from(experience);
-        let mut level = 1;
-        while level < MAX_LEVEL {
-            let step = steps
-                .iter()
-                .rfind(|step| step.level <= level)
-                .unwrap_or(&steps[0]);
-            let next = u64::from(level) + 1;
-            if experience < step.experience_per_level * next * next * (next + 1) {
-                break;
-            }
-            level += 1;
-        }
+        // the first level whose next level is out of reach: a bounded search, never endless
+        let level = (1..MAX_LEVEL)
+            .find(|&level| {
+                let step = steps
+                    .iter()
+                    .rfind(|step| step.level <= level)
+                    .unwrap_or(&steps[0]);
+                let next = u64::from(level) + 1;
+                experience < step.experience_per_level * next * next * (next + 1)
+            })
+            .unwrap_or(MAX_LEVEL);
         Some(level)
     }
 }
