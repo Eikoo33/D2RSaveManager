@@ -1,6 +1,6 @@
 # Improvement ideas
 
-List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is delivered, and remove it at the next release (it then moves to the version history of the [README](../../README.md)). A feature in progress has its own file in [roadmap/](roadmap/) (decisions, increments, state), removed once the feature is delivered and its rules moved to the documents of their category.
+List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is delivered, and remove it at the next release (it then moves to the version history of the [README](../../README.md)). A feature in progress has its own file in [roadmap/](roadmap/) (decisions, increments, state), moved to [roadmap/archive/](roadmap/archive/) once the feature is delivered and its rules moved to the documents of their category; an archived file is no longer maintained.
 
 ## Features
 

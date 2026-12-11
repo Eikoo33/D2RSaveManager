@@ -1,6 +1,6 @@
 # Copying items between save files
 
-> Working file of the feature (branch `feature/item-copy`, not created yet). It holds the decisions, the increments and their state, and is updated after each validated increment. It is removed when the feature is merged into `main`: its rules then move to the documents of their category. The user-facing description is in the [roadmap](../roadmap.md).
+> Working file of the feature (branch `feature/item-copy`, not created yet). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/). The user-facing description is in the [roadmap](../roadmap.md).
 
 **State (2026-12-11): plan under discussion, two decisions taken (see [Decisions taken](#decisions-taken)), no code written.** The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
 
