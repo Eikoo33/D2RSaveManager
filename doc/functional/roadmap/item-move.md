@@ -21,7 +21,7 @@ What the roadmap already states:
 Chosen by the user on 2026-12-11. The roadmap planned a full binary writer (read, write, identical re-read). The rule "the moved item is never modified" allows something narrower:
 
 1. the reader records, for each item, the range of bytes it occupies in its file, its socketed items included;
-2. moving inserts this range as it is into the destination file, and only changes the bits of the position (mode, page, column, row);
+2. moving inserts this range as it is into the destination file, and only changes the bits of the position (mode, page, column, row, body location for an equipped item);
 3. the same range is cut out of the source file (inside one file, a move between the inventory, the stash and the cube only changes the bits of the position);
 4. what depends on it is corrected in both files: the item count of the list, the size and the checksum of the `.d2s`, the size of the tab of the `.d2i`.
 
@@ -38,8 +38,8 @@ Two facts this approach relies on are **not verified yet**; increment 1 establis
 |---|---|---|---|
 | 1 | The reader exposes the byte range of each item and of each item list | `d2r-save` | to do |
 | 2 | Graft into a `.d2s` and removal from it: insertion or cut, position, count, size, checksum; reading the result gives the original model plus, or minus, the item | `d2r-save` | to do |
-| 3 | The same for a tab of a `.d2i` (if the shared stash stays in the scope) | `d2r-save` | to do |
-| 4 | Free space: occupied cells (potions included), automatic placement | `d2r-core`, `d2r-app` | to do |
+| 3 | The same for a tab of a `.d2i` | `d2r-save` | to do |
+| 4 | Free space: occupied cells (potions included), automatic placement; equipment slots of the character and of the mercenary (free slot, type accepted) | `d2r-core`, `d2r-app` | to do |
 | 5 | Writing port: safety copy, temporary files, rename of the two files, rollback of the first if the second fails | `d2r-app`, `d2r-infra` | to do |
 | 6 | Use case "move": refused while the game runs, preview, rescan after the write | `d2r-app` | to do |
 | 7 | Routes, contract, golden files | `d2r-http` | to do |
@@ -62,15 +62,14 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | The **buffer only holds references** to the items to move: an item put in the buffer stays in its save until it is dropped. Nothing is lost if the file of the buffer is. To design in increment 8: what a reference is made of (file, list, position, and a way to recognise the item), and what happens to a reference whose item has moved or disappeared since (the game was played, the save archived) |
 | 2026-12-11 | A **move inside one file** is in the scope (inventory, personal stash and cube of the same character, or two tabs of the same shared stash): only the bits of the position change, one file is rewritten |
 | 2026-12-11 | **Graft of bytes**, not a full writer |
-| 2026-12-11 | **Destinations**: inventory, personal stash, cube and mercenary of a character (the user's own answer; the shared stash tabs, the equipment and the materials tabs were not kept). To confirm with the user: the shared stash as a source and as a destination, and what "mercenary" covers |
+| 2026-12-11 | **Sources and destinations**: the inventory, the personal stash and the cube of a character, the normal tabs of the shared stash, and also the equipment of the character and of its mercenary, as a source and as a destination. Not kept: the materials, runes and gems tabs (stacks) and the chronicle |
 | 2026-12-11 | Source and destination files of **different versions**: refused at first, with a clear message |
 
 ## Decisions to take
 
 | # | Question | Proposal of the orchestrator |
 |---|---|---|
-| 1 | The shared stash (`.d2i`): a source, a destination, both or neither? The first description of the feature included it | To ask |
-| 2 | The mercenary: its equipment slots as a destination (the game sets conditions the application does not check), and as a source? | To ask |
+| 1 | Equipping from the application (character and mercenary): which conditions of the game does the backend check before writing? The slot and the type of item it accepts are a minimum (a helm does not go in a hand; a mercenary only takes some types). The level, the strength, the dexterity and the class restriction are the others | To ask when the increment is designed: the slot and the type always, the requirements shown as a warning in the preview |
 
 ## Rules for the tests
 
