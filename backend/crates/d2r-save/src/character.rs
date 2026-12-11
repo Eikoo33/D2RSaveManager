@@ -69,6 +69,9 @@ pub struct Character {
     pub stash_gold: u32,
     /// The character has a mercenary (seed, name or experience not zero).
     pub has_mercenary: bool,
+    /// Type of the mercenary (its row identifier in the game table `hireling.txt`); none
+    /// without a mercenary.
+    pub mercenary_type: Option<u16>,
     /// Items of the character.
     pub items: Vec<Item>,
     /// Where the item list of the character lies; none if it could not be read entirely.
@@ -195,9 +198,10 @@ fn read_character_section(
     reader.read_u32()?;
     let merc_seed = reader.read_u32()?;
     let merc_name = reader.read_u16()?;
-    reader.read_u16()?;
+    let merc_type = reader.read_u16()?;
     let merc_xp = reader.read_u32()?;
     character.has_mercenary = merc_seed != 0 || merc_name != 0 || merc_xp != 0;
+    character.mercenary_type = character.has_mercenary.then_some(merc_type);
     // preview (character selection)
     let preview_name = if version >= 104 {
         reader.skip_bytes(6 * 8 + 6 * 4);
@@ -309,6 +313,7 @@ mod tests {
         last_save_time: u64,
         merc_seed: u64,
         merc_name: u64,
+        merc_type: u64,
         merc_xp: u64,
         game_version: u64,
         legacy_name: &'static str,
@@ -336,6 +341,7 @@ mod tests {
                 last_save_time: 1_700_000_000,
                 merc_seed: 0,
                 merc_name: 0,
+                merc_type: 0,
                 merc_xp: 0,
                 game_version: 3,
                 legacy_name: "Legacy",
@@ -376,7 +382,7 @@ mod tests {
                 .write_bytes(&[0; 16 * 4 + 4 * 4 + 32 + 3 + 4 + 4])
                 .write(self.merc_seed, 32)
                 .write(self.merc_name, 16)
-                .write(0, 16)
+                .write(self.merc_type, 16)
                 .write(self.merc_xp, 32);
             writer = if self.version >= 104 {
                 writer
@@ -448,6 +454,7 @@ mod tests {
             gold: 0,
             stash_gold: 0,
             has_mercenary: false,
+            mercenary_type: None,
             items: vec![expected_rune(0, d2s.first_item_start())],
             item_list: Some(rune_list_span(d2s.first_item_start() - 2, 1)),
             corpse_items: Vec::new(),
@@ -636,11 +643,36 @@ mod tests {
                 read_d2s(&d2s.bytes()),
                 Ok(Character {
                     has_mercenary,
+                    mercenary_type: has_mercenary.then_some(0),
                     merc_items,
                     merc_item_list,
                     ..expected()
                 }),
                 "mercenary {merc_seed} {merc_name} {merc_xp}"
+            );
+        }
+    }
+
+    #[test]
+    fn keeps_the_type_of_the_mercenary_only_when_there_is_one() {
+        // type 0 is a real mercenary type; without a mercenary, the stored type is ignored
+        for (merc_seed, merc_type, mercenary_type) in [
+            (0, 0, None),
+            (0, 34, None),
+            (7, 0, Some(0)),
+            (7, 34, Some(34)),
+            (7, 0xFFFF, Some(0xFFFF)),
+        ] {
+            let d2s = D2s {
+                merc_seed,
+                merc_type,
+                tail: [corpses(&[]), b"jf".to_vec(), list(&[]), b"kf\0".to_vec()].concat(),
+                ..D2s::default()
+            };
+            let character = read_d2s(&d2s.bytes()).unwrap();
+            assert_eq!(
+                character.mercenary_type, mercenary_type,
+                "mercenary {merc_seed}, type {merc_type}"
             );
         }
     }
@@ -676,6 +708,7 @@ mod tests {
             read_d2s(&d2s.bytes()),
             Ok(Character {
                 has_mercenary: true,
+                mercenary_type: Some(0),
                 merc_item_list: Some(rune_list_span(count_offset, 0)),
                 ..expected()
             })
@@ -849,6 +882,7 @@ mod tests {
                 game_version: 1,
                 expansion: false,
                 has_mercenary: true,
+                mercenary_type: Some(0),
                 ..expected()
             })
         );
@@ -909,6 +943,7 @@ mod tests {
             read_d2s(&bytes),
             Ok(Character {
                 has_mercenary: true,
+                mercenary_type: Some(0),
                 corpse_items: vec![expected_rune(1, first_corpse_item(&d2s))],
                 item_error: Some(ReadError::EndOfFile {
                     bit: (bytes.len() as u64 - 2) * 8
