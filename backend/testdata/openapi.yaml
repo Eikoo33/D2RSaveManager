@@ -529,6 +529,83 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestQuery' }
         '500': { $ref: '#/components/responses/IoError' }
 
+  /items/move/preview:
+    post:
+      operationId: previewItemMove
+      tags: [items]
+      summary: Whether an item can move to a destination, where it would go and the warnings of an equipment; nothing is written
+      description: |
+        Refused while the game is running, with no way to force it. The saves are read again: the answer does not
+        depend on the last scan. The warnings (class, strength, dexterity) do not block the move.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemMovePreviewRequest' }
+      responses:
+        '200':
+          description: The move is possible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovePreview' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Game running, or the move is refused
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                                                 UNKNOWN_SIZE, NO_CUBE, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /items/move:
+    post:
+      operationId: moveItem
+      tags: [items]
+      summary: Moves an item, if it still has the content hash seen (rejected while the game is running)
+      description: |
+        The checks of the preview, then the item is grafted, each rewritten file is read again, and the one or two
+        files are rewritten all or nothing, after a safety copy `<file>.bak` of each one. The answer is the
+        preview of the move done.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemMoveRequest' }
+      responses:
+        '200':
+          description: Item moved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovePreview' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Game running, the move is refused, or the item changed since it was seen
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                                                 UNKNOWN_SIZE, NO_CUBE, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED,
+                                                 ITEM_CHANGED] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500':
+          description: The move failed before any save was written (`MOVE_FAILED`), or the disk refused it (`IO_ERROR`)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [MOVE_FAILED, IO_ERROR] } }
+
 components:
   parameters:
     HistoryPage:
@@ -561,6 +638,14 @@ components:
             allOf:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { enum: [BAD_REQUEST, MISSING_PARAMETER] } }
+    BadRequestMove:
+      description: 'Field of the body invalid (`BAD_REQUEST`, the message naming its value), required field missing (`MISSING_PARAMETER`, the message naming it by its JSON path: `Missing parameter: destination.place`), or JSON body absent, malformed or of the wrong type (`MALFORMED_BODY`)'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { enum: [BAD_REQUEST, MISSING_PARAMETER, MALFORMED_BODY] } }
     BadRequestApi:
       description: Request rejected by the application (or wrongly typed parameter)
       content:
@@ -648,7 +733,17 @@ components:
         - FILE_EXISTS        # 409: file already present in the target folder, or active namesake
         - FOLDER_EXISTS      # 409
         - FOLDER_NOT_EMPTY   # 409
+        - SAVE_UNREADABLE    # 409: a save of the item move cannot be read entirely
+        - SOURCE_NOT_ALLOWED # 409: the item lies where it cannot be moved from
+        - VERSION_MISMATCH   # 409: source and destination saves of different versions
+        - UNKNOWN_SIZE       # 409: size of the item to move unknown
+        - NO_CUBE            # 409: the destination is the cube of a character without a cube
+        - NO_ROOM            # 409: no room for the item
+        - CELL_REFUSED       # 409: the chosen cell does not take the item
+        - EQUIP_REFUSED      # 409: the slot does not take the item
+        - ITEM_CHANGED       # 409: the item changed since it was seen
         - IO_ERROR           # 500
+        - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
@@ -1182,3 +1277,76 @@ components:
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string }
+
+    # ---------------------------------------------------------------- item move
+    ItemMovePreviewRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId, destination]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        destination: { $ref: '#/components/schemas/MoveDestination' }
+    ItemMoveRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId, contentHash, destination]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        contentHash:
+          type: string
+          pattern: '^[0-9a-fA-F]{16}$'
+          description: '`contentHash` of the item as last seen (scan or preview); the move is refused (`ITEM_CHANGED`) if the item no longer has it'
+        destination: { $ref: '#/components/schemas/MoveDestination' }
+    MoveDestination:
+      type: object
+      additionalProperties: false
+      required: [owner, place]
+      properties:
+        owner: { $ref: '#/components/schemas/OwnerId' }
+        place:
+          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1)'
+          type: string
+          anyOf:
+            - enum: [inventory, stash, cube, equipped, mercenary]
+            - pattern: '^stash-tab-(0|[1-9][0-9]*)$'
+        slot:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+          description: 'equipment slot (1 head … 12 left swap hand), required for equipped and mercenary, refused elsewhere'
+        cell:
+          description: 'top left cell of the item in a grid or a tab; none for the first free cell; refused for equipped and mercenary'
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/GridCell'
+    GridCell:
+      type: object
+      additionalProperties: false
+      required: [x, y]
+      properties:
+        x: { type: integer, minimum: 0, description: column }
+        y: { type: integer, minimum: 0, description: row }
+    MovePreview:
+      type: object
+      additionalProperties: false
+      required: [location, locationLabel, x, y, contentHash, warnings]
+      properties:
+        location: { $ref: '#/components/schemas/ItemLocation' }
+        locationLabel: { type: string, description: in the interface language }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipment: slot number (1–12)' }
+        y: { type: integer, format: int32, minimum: 0, description: 'row; equipment: 0' }
+        contentHash:
+          type: string
+          pattern: '^[0-9a-f]{16}$'
+          description: 'content hash of the item, to give back to `POST /items/move`'
+        warnings: { type: array, items: { $ref: '#/components/schemas/MoveWarning' } }
+    MoveWarning:
+      description: what does not block the move but may make the item unusable, in the order class, strength, dexterity
+      type: object
+      additionalProperties: false
+      required: [kind, message, required, actual]
+      properties:
+        kind: { type: string, enum: [class, strength, dexterity] }
+        message: { type: string, description: in the interface language }
+        required: { type: [integer, 'null'], minimum: 0, description: 'value required by the item; null for the class' }
+        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the character; null for the class' }

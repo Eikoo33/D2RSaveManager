@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#4\",\"contentHash\":\"0000000000000000\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\"}}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "ITEM_CHANGED",
+      "message": "The item changed since it was shown: rescan the saves, then try again.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

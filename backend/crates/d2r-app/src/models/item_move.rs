@@ -1,0 +1,353 @@
+//! The answer of the item move (`MovePreview` of the API): where the item goes, in the format
+//! of `ItemRecord`, and the warnings of an equipment, in the interface language.
+
+use d2r_core::language::Language;
+use d2r_core::placement::equipment::{EquipWarning, Wearer};
+use d2r_core::scan_labels::Location;
+use d2r_core::string_table::StringTable;
+use d2r_core::translations::text_with;
+use d2r_save::item_position::Placement;
+use serde::Serialize;
+
+use crate::item_move::move_service::{Destination, MovePreview, Target, grid_location};
+use crate::models::items::ContentHash;
+use crate::scan::character_scan::class_name;
+
+/// A possible (or done) move, as the API answers it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MoveAnswer {
+    /// Where the item goes, written as its key (`inventory`, `stash-tab-2`, `equipped`…).
+    pub location: Location,
+    /// Label of the location, in the interface language.
+    pub location_label: String,
+    /// Column in the grid; slot number for an equipment.
+    pub x: u16,
+    /// Row in the grid; 0 for an equipment.
+    pub y: u16,
+    /// Hash of the item, to give back to the execution.
+    pub content_hash: ContentHash,
+    /// Warnings of an equipment (class, strength, dexterity), in this order.
+    pub warnings: Vec<MoveWarning>,
+}
+
+/// A warning of the preview: the move is possible, but the item may not be usable.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct MoveWarning {
+    /// What it is about.
+    pub kind: WarningKind,
+    /// Its text, in the interface language.
+    pub message: String,
+    /// The value the item requires, none for the class.
+    pub required: Option<u32>,
+    /// The value of the character, none for the class.
+    pub actual: Option<u32>,
+}
+
+/// What a warning is about, written in lower case.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WarningKind {
+    /// The item is reserved for another class.
+    Class,
+    /// The strength of the character is below the requirement.
+    Strength,
+    /// The dexterity of the character is below the requirement.
+    Dexterity,
+}
+
+impl MoveAnswer {
+    /// The answer of `preview`, a move to `destination`, its texts in `language`.
+    pub fn of(preview: &MovePreview, destination: &Destination, language: Language) -> Self {
+        let location = match destination.target {
+            Target::Grid { page, .. } => grid_location(page),
+            Target::StashTab { tab, .. } => Location::StashTab(tab),
+            Target::Equip {
+                wearer: Wearer::Character,
+                slot,
+            } => Location::Equipped(slot as u8),
+            Target::Equip {
+                wearer: Wearer::Mercenary,
+                ..
+            } => Location::Mercenary,
+        };
+        let (x, y) = match preview.placement {
+            Placement::Stored { x, y, .. } => (x, y),
+            Placement::Equipped { slot } => (slot, 0),
+        };
+        MoveAnswer {
+            location,
+            location_label: location.label(language),
+            x: u16::from(x),
+            y: u16::from(y),
+            content_hash: ContentHash(preview.item_hash),
+            warnings: preview
+                .warnings
+                .iter()
+                .map(|warning| MoveWarning::of(*warning, language))
+                .collect(),
+        }
+    }
+}
+
+impl MoveWarning {
+    /// The warning `warning`, its text in `language`.
+    fn of(warning: EquipWarning, language: Language) -> Self {
+        let measured = |kind, key, required: u32, actual: u32| MoveWarning {
+            kind,
+            message: text_with(
+                language,
+                key,
+                &[("required", &required), ("actual", &actual)],
+            ),
+            required: Some(required),
+            actual: Some(actual),
+        };
+        match warning {
+            EquipWarning::Class { required_class_id } => MoveWarning {
+                kind: WarningKind::Class,
+                message: reserved_for_class(required_class_id, language),
+                required: None,
+                actual: None,
+            },
+            EquipWarning::Strength { required, actual } => measured(
+                WarningKind::Strength,
+                "itemMove.warning.strength",
+                required,
+                actual,
+            ),
+            EquipWarning::Dexterity { required, actual } => measured(
+                WarningKind::Dexterity,
+                "itemMove.warning.dexterity",
+                required,
+                actual,
+            ),
+        }
+    }
+}
+
+/// The text of an item reserved for the class `class_id`, in `language`.
+pub(crate) fn reserved_for_class(class_id: u8, language: Language) -> String {
+    let class = class_name(StringTable::game(), class_id, language);
+    text_with(language, "itemMove.reservedForClass", &[("class", &class)])
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::language::Language::{self, En, Fr};
+    use d2r_core::placement::equipment::{EquipWarning, Slot, Wearer};
+    use d2r_core::scan_labels::Location;
+    use d2r_save::item_position::{Placement, StoragePage};
+
+    use super::{MoveAnswer, MoveWarning, WarningKind};
+    use crate::item_move::item_id::OwnerId;
+    use crate::item_move::move_service::{Destination, MovePreview, Target};
+    use crate::models::items::ContentHash;
+
+    /// A move of an item of hash `0xab` to `target` of `/Eikar`, at `placement`, with
+    /// `warnings`, answered in `language`.
+    fn answer(
+        target: Target,
+        placement: Placement,
+        warnings: Vec<EquipWarning>,
+        language: Language,
+    ) -> MoveAnswer {
+        let destination = Destination {
+            owner: OwnerId {
+                folder: String::new(),
+                name: "Eikar".to_owned(),
+            },
+            target,
+        };
+        let preview = MovePreview {
+            placement,
+            warnings,
+            item_hash: 0xab,
+        };
+        MoveAnswer::of(&preview, &destination, language)
+    }
+
+    /// A move to the grid `page`, on column `x` and row `y`, answered in `language`.
+    fn to_grid(page: StoragePage, x: u8, y: u8, language: Language) -> MoveAnswer {
+        let target = Target::Grid { page, cell: None };
+        answer(
+            target,
+            Placement::Stored { page, x, y },
+            Vec::new(),
+            language,
+        )
+    }
+
+    /// Where an answer puts the item: location, label, column and row.
+    fn place(answer: &MoveAnswer) -> (Location, &str, u16, u16) {
+        (
+            answer.location,
+            answer.location_label.as_str(),
+            answer.x,
+            answer.y,
+        )
+    }
+
+    #[test]
+    fn a_move_to_a_grid_answers_its_location_and_cell_as_an_item_record() {
+        let inventory = to_grid(StoragePage::Inventory, 2, 1, En);
+        assert_eq!(
+            serde_json::to_string(&inventory).expect("serializable"),
+            r#"{"location":"inventory","locationLabel":"Inventory","x":2,"y":1,"contentHash":"00000000000000ab","warnings":[]}"#
+        );
+        assert_eq!(
+            place(&to_grid(StoragePage::Cube, 0, 3, Fr)),
+            (Location::Cube, "Cube horadrique", 0, 3)
+        );
+        assert_eq!(
+            place(&to_grid(StoragePage::Stash, 9, 9, Fr)),
+            (Location::Stash, "Coffre personnel", 9, 9)
+        );
+    }
+
+    #[test]
+    fn a_move_to_a_tab_of_a_shared_stash_answers_the_tab_and_its_cell() {
+        let page = StoragePage::Stash;
+        let target = Target::StashTab { tab: 3, cell: None };
+        let placement = Placement::Stored { page, x: 4, y: 5 };
+        assert_eq!(
+            place(&answer(target, placement, Vec::new(), En)),
+            (Location::StashTab(3), "Tab 3", 4, 5)
+        );
+        assert_eq!(
+            place(&answer(target, placement, Vec::new(), Fr)),
+            (Location::StashTab(3), "Onglet 3", 4, 5)
+        );
+    }
+
+    #[test]
+    fn an_equipment_answers_its_slot_as_the_column_and_row_0() {
+        let equip = |wearer, slot: Slot, language| {
+            let target = Target::Equip { wearer, slot };
+            let placement = Placement::Equipped { slot: slot as u8 };
+            answer(target, placement, Vec::new(), language)
+        };
+        assert_eq!(
+            place(&equip(Wearer::Character, Slot::RightHand, En)),
+            (Location::Equipped(4), "Equipped — Right hand", 4, 0)
+        );
+        assert_eq!(
+            place(&equip(Wearer::Character, Slot::Head, Fr)),
+            (Location::Equipped(1), "Équipé — Tête", 1, 0)
+        );
+        assert_eq!(
+            place(&equip(Wearer::Mercenary, Slot::Torso, Fr)),
+            (Location::Mercenary, "Mercenaire", 3, 0)
+        );
+    }
+
+    /// The warnings of an equipment of the right hand with `warnings`, in `language`.
+    fn warnings(warnings: Vec<EquipWarning>, language: Language) -> Vec<MoveWarning> {
+        let target = Target::Equip {
+            wearer: Wearer::Character,
+            slot: Slot::RightHand,
+        };
+        answer(target, Placement::Equipped { slot: 4 }, warnings, language).warnings
+    }
+
+    /// A warning.
+    fn warning(
+        kind: WarningKind,
+        message: &str,
+        required: Option<u32>,
+        actual: Option<u32>,
+    ) -> MoveWarning {
+        MoveWarning {
+            kind,
+            message: message.to_owned(),
+            required,
+            actual,
+        }
+    }
+
+    #[test]
+    fn the_warnings_are_kept_in_their_order_their_texts_in_the_interface_language() {
+        let all = || {
+            vec![
+                EquipWarning::Class {
+                    required_class_id: 0,
+                },
+                EquipWarning::Strength {
+                    required: 100,
+                    actual: 50,
+                },
+                EquipWarning::Dexterity {
+                    required: 80,
+                    actual: 20,
+                },
+            ]
+        };
+        assert_eq!(
+            warnings(all(), En),
+            [
+                warning(
+                    WarningKind::Class,
+                    "Reserved for the Amazon class.",
+                    None,
+                    None
+                ),
+                warning(
+                    WarningKind::Strength,
+                    "Requires 100 strength; the character has 50.",
+                    Some(100),
+                    Some(50)
+                ),
+                warning(
+                    WarningKind::Dexterity,
+                    "Requires 80 dexterity; the character has 20.",
+                    Some(80),
+                    Some(20)
+                ),
+            ]
+        );
+        assert_eq!(
+            warnings(all(), Fr),
+            [
+                warning(
+                    WarningKind::Class,
+                    "Réservé à la classe Amazone.",
+                    None,
+                    None
+                ),
+                warning(
+                    WarningKind::Strength,
+                    "Demande 100 en force ; le personnage en a 50.",
+                    Some(100),
+                    Some(50)
+                ),
+                warning(
+                    WarningKind::Dexterity,
+                    "Demande 80 en dextérité ; le personnage en a 20.",
+                    Some(80),
+                    Some(20)
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_warning_is_written_with_its_kind_in_lower_case_and_null_values_for_the_class() {
+        let written = serde_json::to_string(&warnings(
+            vec![EquipWarning::Class {
+                required_class_id: 6,
+            }],
+            En,
+        ))
+        .expect("serializable");
+        assert_eq!(
+            written,
+            r#"[{"kind":"class","message":"Reserved for the Assassin class.","required":null,"actual":null}]"#
+        );
+    }
+
+    #[test]
+    fn the_hash_of_the_item_is_answered_for_the_execution() {
+        let answer = to_grid(StoragePage::Inventory, 0, 0, En);
+        assert_eq!(answer.content_hash, ContentHash(0xab));
+    }
+}

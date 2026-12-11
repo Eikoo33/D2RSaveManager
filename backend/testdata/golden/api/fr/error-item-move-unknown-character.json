@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/Nobody#0\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\"}}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Personnage introuvable : Nobody",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

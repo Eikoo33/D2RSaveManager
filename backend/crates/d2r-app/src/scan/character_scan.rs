@@ -201,7 +201,7 @@ const CLASS_KEYS: [&str; 8] = [
 ];
 
 /// Name of the class in `language`, `?` if unknown.
-fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String {
+pub(crate) fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String {
     CLASS_KEYS
         .get(usize::from(class_id))
         .map_or("?", |key| strings.get(key, language))

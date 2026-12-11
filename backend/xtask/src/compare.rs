@@ -1050,13 +1050,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (177, Vec::<String>::new()));
+        assert_eq!((count, gaps), (191, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[77].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[100].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[101].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[105].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 180);
+        assert!(requests[114].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[115].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[119].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 194);
     }
 
     /// `cargo xtask <args>` in `workspace`, whose golden files are `GET /api/<name>`: exit code
@@ -1094,7 +1094,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (99 requests)\n".to_owned())
+            (0, "SAME RESPONSES (113 requests)\n".to_owned())
         );
     }
 
@@ -1115,7 +1115,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (201 requests)\n"
+                 SAME RESPONSES (229 requests)\n"
                     .to_owned()
             )
         );
@@ -1256,7 +1256,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (123 requests)\n";
+        expected += "SAME RESPONSES (137 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1299,12 +1299,12 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[116].starts_with("POST /api/folders: "), "{text}");
+        assert!(lines[130].starts_with("POST /api/folders: "), "{text}");
         assert!(
-            lines[218].starts_with("en/en: GET /api/stashes: "),
+            lines[218].starts_with("after the writes: GET /api/error-move-unknown-target: "),
             "{text}"
         );
-        assert_eq!(lines[219..], ["21 more gaps not shown", "221 gap(s)"]);
+        assert_eq!(lines[219..], ["49 more gaps not shown", "249 gap(s)"]);
     }
 
     #[test]

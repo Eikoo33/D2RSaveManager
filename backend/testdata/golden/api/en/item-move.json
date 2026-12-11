@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#16\",\"contentHash\":\"e333187002e2542d\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\",\"cell\":{\"x\":0,\"y\":9}}}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "location": "stash",
+      "locationLabel": "Personal stash",
+      "x": 0,
+      "y": 9,
+      "contentHash": "e333187002e2542d",
+      "warnings": []
+    }
+  }
+}

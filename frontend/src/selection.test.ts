@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ItemRecord } from './api'
-import { clearPicks, isPickable, isPicked, pickCount, prunePicks, togglePick } from './selection'
+import {
+  clearPicks,
+  isPickable,
+  isPicked,
+  pickCount,
+  pickedItems,
+  prunePicks,
+  togglePick,
+  unpick,
+} from './selection'
 
 /** objet d'un propriétaire, à un emplacement */
 const rec = (id: string, location = 'inventory', ownerId = '/Azula') => ({ id, location, ownerId }) as ItemRecord
@@ -43,6 +52,27 @@ describe('sélection des objets à déplacer', () => {
     clearPicks()
     expect(pickCount()).toBe(0)
     expect(isPicked('/Bob#4')).toBe(false)
+  })
+})
+
+describe('objets choisis, pour les déplacer', () => {
+  it("les rend dans l'ordre où ils ont été choisis, tels qu'ils ont été choisis", () => {
+    const shako = rec('/Bob#4', 'stash', '/Bob')
+    const ring = rec('/Azula#1')
+    togglePick(shako)
+    togglePick(ring)
+
+    expect(pickedItems()).toEqual([shako, ring])
+  })
+
+  it('en retire un seul, sans toucher aux autres', () => {
+    togglePick(rec('/Azula#1'))
+    togglePick(rec('/Azula#2'))
+
+    unpick('/Azula#1')
+
+    expect(isPicked('/Azula#1')).toBe(false)
+    expect(pickedItems().map((r) => r.id)).toEqual(['/Azula#2'])
   })
 })
 

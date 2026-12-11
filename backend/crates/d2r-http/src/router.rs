@@ -32,7 +32,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::api_error::{ApiError, ErrorBody, HttpErrorCode};
 use crate::json_time::rfc3339_millis;
-use crate::params::{Query, boolean, number, required_number};
+use crate::params::{Query, boolean, missing_text, number, required_number};
 use crate::ports::ApiState;
 use crate::views::{
     BackupOverview, BackupRunRow, CharacterDetailBody, Characters, Folders, OwnerItems, ScanRun,
@@ -64,6 +64,8 @@ enum Failure {
     App(ApiError),
     /// The body is missing, malformed or not JSON.
     Body(BodyError),
+    /// A required field of the body is missing, named by its JSON path (`destination.place`).
+    Missing(&'static str),
 }
 
 impl From<BodyError> for Failure {
@@ -129,6 +131,16 @@ pub(crate) fn routes() -> Vec<Route> {
             Method::DELETE,
             "/api/folders/{name}",
             without_body(archive::delete_folder),
+        ),
+        route(
+            Method::POST,
+            "/api/items/move/preview",
+            with_body(item_move::preview_move),
+        ),
+        route(
+            Method::POST,
+            "/api/items/move",
+            with_body(item_move::execute_move),
         ),
     ]
 }
@@ -570,6 +582,10 @@ fn refusal(state: &ApiState, failure: Failure) -> Response {
     match failure {
         Failure::App(error) => json(error.status, &error.body(state.app.now())),
         Failure::Body(error) => body_refusal(state, error),
+        Failure::Missing(field) => {
+            let message = missing_text(state.app.settings().language, field);
+            http_error(state, HttpErrorCode::MissingParameter, message)
+        }
     }
 }
 
@@ -610,6 +626,7 @@ mod archive;
 mod backup_writes;
 mod body;
 mod export;
+mod item_move;
 mod settings_update;
 
 #[cfg(test)]

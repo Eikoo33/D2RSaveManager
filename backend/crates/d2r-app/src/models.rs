@@ -2,6 +2,7 @@
 
 pub mod archive;
 pub mod export;
+pub mod item_move;
 pub mod items;
 pub mod saves;
 pub mod sets_and_uniques;
