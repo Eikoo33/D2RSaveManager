@@ -27,6 +27,8 @@ pub struct SkillDef {
     pub name_key: String,
     /// Class of the skill, -1 for a skill of no class.
     pub class_id: i32,
+    /// Level required to learn the skill (`reqlevel`, 0 if empty).
+    pub level_req: i32,
 }
 
 /// A character class of `charstats.txt`.
@@ -100,6 +102,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> HashMap<i32, SkillDef> {
                 id,
                 name_key: name_key.to_owned(),
                 class_id,
+                level_req: table.get_int(row, "reqlevel"),
             };
             (id, skill)
         })
@@ -129,10 +132,10 @@ mod tests {
     }
 
     #[test]
-    fn the_name_of_a_skill_comes_from_its_description() {
+    fn the_name_of_a_skill_comes_from_its_description_and_its_level_from_reqlevel() {
         let tables = skills(
-            "skill\t*Id\tcharclass\tskilldesc\n\
-             Teleport\t54\tsor\tteleport\n",
+            "skill\t*Id\tcharclass\tskilldesc\treqlevel\n\
+             Teleport\t54\tsor\tteleport\t18\n",
             "skilldesc\tstr name\n\
              teleport\tskillname54\n",
         );
@@ -142,6 +145,7 @@ mod tests {
                 id: 54,
                 name_key: "skillname54".to_owned(),
                 class_id: 1,
+                level_req: 18,
             })
         );
     }
@@ -207,6 +211,7 @@ mod tests {
                 id: 7,
                 name_key: "skillnameB".to_owned(),
                 class_id: 1,
+                level_req: 0,
             })
         );
         assert_eq!(

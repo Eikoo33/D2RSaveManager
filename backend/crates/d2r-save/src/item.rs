@@ -376,6 +376,8 @@ pub struct Item {
     pub quest_difficulty: Option<i32>,
     /// Graphic variant (charms, rings, amulets, jewels…), from 0 to 7, none otherwise.
     pub graphic: Option<u8>,
+    /// Automatic affix: row of `automagic.txt` (11 bits), none without one.
+    pub auto_affix: Option<u16>,
     /// Unique identifier of a complete item (the 32 bits after its number of socketed
     /// items); none for a compact item and for an item bought from the player.
     pub identifier: Option<u32>,
@@ -394,7 +396,7 @@ pub struct Item {
 
 impl Item {
     /// Empty item carrying these flags: level 1, normal quality without charm affix, no page,
-    /// runeword, quest difficulty nor graphic, zero or empty elsewhere.
+    /// runeword, quest difficulty, graphic nor automatic affix, zero or empty elsewhere.
     pub fn new(flags: u32) -> Item {
         let flags = ItemFlags::new(flags);
         Item {
@@ -420,6 +422,7 @@ impl Item {
             filled_sockets: 0,
             quest_difficulty: None,
             graphic: None,
+            auto_affix: None,
             identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
@@ -558,8 +561,7 @@ fn read_complete(
         item.graphic = Some(reader.read_bits_u8::<3>()?);
     }
     if reader.read_bool()? {
-        // automatic affix
-        reader.read_bits(11)?;
+        item.auto_affix = Some(reader.read_bits_u16::<11>()?);
     }
     let base = tables.item(&item.code)?;
     item.quality = read_quality_data(reader, quality, base)?;
@@ -967,6 +969,7 @@ pub(crate) mod tests {
             filled_sockets: 0,
             quest_difficulty: None,
             graphic: None,
+            auto_affix: None,
             identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
@@ -1345,13 +1348,14 @@ pub(crate) mod tests {
                 page: None,
                 level: 127,
                 graphic: Some(5),
+                auto_affix: Some(2047),
                 identifier: Some(0x1234_5678),
                 byte_range: 0..ring.len(),
                 ..expected_rune(0, 0)
             }
         );
         assert_eq!(items[1], expected_rune(3, ring.len()));
-        // level 0: raised to 1, without graphic variant
+        // level 0: raised to 1, without graphic variant nor automatic affix
         let zero = stored(IDENTIFIED, 0, 0, 0, 4)
             .write_code("rin ")
             .write(0, 3)
@@ -1363,7 +1367,7 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let zero = read(105, &zero).unwrap();
-        assert_eq!((zero.level, zero.graphic), (1, None));
+        assert_eq!((zero.level, zero.graphic, zero.auto_affix), (1, None, None));
     }
 
     #[test]

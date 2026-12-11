@@ -107,7 +107,7 @@ impl ItemDescriber<'_> {
             QualityData::Set { row } => (None, self.uniques_and_sets.set_item(row)),
             _ => (None, None),
         };
-        let row_level_req = unique
+        let row_level = unique
             .map(|unique| unique.level_req)
             .or(set_item.map(|set_item| set_item.level_req))
             .unwrap_or(0);
@@ -126,6 +126,16 @@ impl ItemDescriber<'_> {
         // in the order of the sockets: the column of a socketed item is the index of its socket
         let mut children: Vec<&Item> = item.socketed.iter().collect();
         children.sort_by_key(|child| child.x);
+        let socketed: Vec<DescribedItem> = children
+            .into_iter()
+            .map(|child| self.describe_item(child, character_level, language))
+            .collect();
+        let level_req = self.required_level(
+            item,
+            base.level_req,
+            row_level,
+            socketed.iter().filter_map(|child| child.level_req),
+        );
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
 
         DescribedItem {
@@ -141,10 +151,7 @@ impl ItemDescriber<'_> {
             ethereal: item.flags.is_ethereal(),
             identified: item.flags.is_identified(),
             item_level: item.level,
-            level_req: [base.level_req, row_level_req]
-                .into_iter()
-                .filter(|&level| level > 0)
-                .max(),
+            level_req,
             defense: item.defense,
             durability: item.durability,
             max_durability: item.max_durability,
@@ -156,10 +163,7 @@ impl ItemDescriber<'_> {
             sockets: item.total_sockets,
             properties: self.describe_stats(&stats, character_level, language),
             set_bonuses,
-            socketed: children
-                .into_iter()
-                .map(|child| self.describe_item(child, character_level, language))
-                .collect(),
+            socketed,
             set_key: set_item.map(|set_item| set_item.set_key.clone()),
             set_item_id: set_item.map(|set_item| set_item.id),
             unique_id: unique.map(|unique| unique.id),
@@ -233,6 +237,17 @@ mod tests {
     const STRENGTH: i32 = 0;
     const DEXTERITY: i32 = 2;
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
+    const ITEM_LEVELREQ: i32 = 92;
+    const ITEM_NONCLASSSKILL: i32 = 97;
+    const ITEM_SINGLESKILL: i32 = 107;
+
+    // skills.txt
+    const TELEPORT: i32 = 54;
+    const ENGORGE: i32 = 379;
+    const ABYSS: i32 = 402;
+
+    // automagic.txt, as saved
+    const ARCHERS: u16 = 3;
 
     // uniqueitems.txt and setitems.txt
     const HARLEQUIN_CREST: u16 = 248;
@@ -467,6 +482,224 @@ mod tests {
                 item.code,
                 item.quality
             );
+        }
+    }
+
+    /// Quality data of a magic item with this prefix and suffix, as saved (0: none).
+    fn magic(prefix: u16, suffix: u16) -> QualityData {
+        QualityData::Magic { prefix, suffix }
+    }
+
+    /// Affixes of a rare or crafted item, its name words being irrelevant here.
+    fn rare_affixes(prefixes: [Option<u16>; 3], suffixes: [Option<u16>; 3]) -> RareAffixes {
+        RareAffixes {
+            name: RareName {
+                first: 0,
+                second: 0,
+            },
+            prefixes,
+            suffixes,
+        }
+    }
+
+    /// `parent` holding `children`, socketed in this order.
+    fn socketed(parent: Item, children: Vec<Item>) -> Item {
+        let children = (0..)
+            .zip(children)
+            .map(|(x, child)| Item { x, ..child })
+            .collect();
+        Item {
+            total_sockets: 6,
+            socketed: children,
+            ..parent
+        }
+    }
+
+    #[test]
+    fn a_magic_item_requires_the_level_of_its_prefix_and_suffix() {
+        let cases = [
+            // Torrid Amulet of Fortune (Eikar): Torrid 45, of Fortune 12, amulet 0
+            (magic(705, 287), "amu", Some(45)),
+            // Archer's War Gauntlets of Alacrity (Lydia): Archer's 45, of Alacrity 35, base 25
+            (magic(435, 170), "xhg", Some(45)),
+            // Jewel of Daring: suffix only, 28
+            (magic(0, 670), "jew", Some(28)),
+            // Shimmering Grand Charm (Eikar): prefix only, 27
+            (magic(319, 0), "cm3", Some(27)),
+            // affixes out of the tables: ignored, the base gives the level
+            (magic(2047, 2047), "xtg", Some(25)),
+        ];
+        for (quality, code, level_req) in cases {
+            assert_eq!(
+                english(&item(code, quality)).level_req,
+                level_req,
+                "{code} {quality:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rare_item_requires_the_highest_level_of_its_affixes() {
+        // Stone Grip (Eikar): Triumphant 2, Iron 3, Crimson 3, of the Apprentice 3,
+        // of Remedy 5, of the Lamprey 65; ring 0
+        let stone_grip = item(
+            "rin",
+            QualityData::Rare(rare_affixes(
+                [Some(417), Some(239), Some(601)],
+                [Some(174), Some(368), Some(357)],
+            )),
+        );
+        assert_eq!(english(&stone_grip).level_req, Some(65));
+    }
+
+    #[test]
+    fn a_crafted_item_adds_10_and_3_per_affix_to_the_highest_level_of_its_affixes() {
+        // Raven Noose (Eikar): Bronze 1, Arch-Devil's 67, Russet 9, of Regrowth 12:
+        // 67 + 10 + 3 × 4
+        let raven_noose = item(
+            "amu",
+            QualityData::Crafted(rare_affixes(
+                [Some(238), Some(713), Some(370)],
+                [Some(272), None, None],
+            )),
+        );
+        assert_eq!(english(&raven_noose).level_req, Some(89));
+    }
+
+    #[test]
+    fn the_level_of_a_crafted_item_stops_one_below_the_highest_character_level() {
+        // of Vita 97: 97 + 10 + 3 would exceed 98
+        let crafted = item(
+            "amu",
+            QualityData::Crafted(rare_affixes([None; 3], [Some(340), None, None])),
+        );
+        assert_eq!(english(&crafted).level_req, Some(98));
+    }
+
+    #[test]
+    fn an_unidentified_or_ethereal_item_still_requires_the_level_of_its_affixes() {
+        for flags in [0, FLAG_ETHEREAL | FLAG_IDENTIFIED] {
+            let torrid = Item {
+                flags: ItemFlags::new(flags),
+                ..item("amu", magic(705, 287))
+            };
+            assert_eq!(english(&torrid).level_req, Some(45), "flags {flags:#x}");
+        }
+    }
+
+    #[test]
+    fn a_socketed_rune_or_gem_raises_the_required_level_of_its_holder() {
+        // Crystal Sword 0 with a Ber Rune 63
+        let sword = socketed(item("crs", NORMAL), vec![item("r30", NORMAL)]);
+        assert_eq!(english(&sword).level_req, Some(63));
+        // Battle Gauntlets 25 with a Perfect Topaz 18: the base wins
+        let gauntlets = socketed(item("xtg", NORMAL), vec![item("gpy", NORMAL)]);
+        assert_eq!(english(&gauntlets).level_req, Some(25));
+    }
+
+    #[test]
+    fn a_socketed_jewel_raises_the_required_level_of_its_holder_by_its_affixes() {
+        // Cap 0 with Plague Eye: Realgar 37, Diamond 19, Zircon 2
+        let plague_eye = item(
+            "jew",
+            QualityData::Rare(rare_affixes([Some(197), Some(429), Some(314)], [None; 3])),
+        );
+        let cap = socketed(item("cap", NORMAL), vec![plague_eye]);
+        assert_eq!(english(&cap).level_req, Some(37));
+    }
+
+    #[test]
+    fn a_runeword_requires_the_level_of_its_highest_rune() {
+        // Crescent Moon (Mule-OneHand): Shael 29, Um 47, Tir 13 in a Crystal Sword 0
+        let crescent_moon = socketed(
+            Item {
+                flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_RUNEWORD),
+                ..item("crs", NORMAL)
+            },
+            vec![
+                item("r13", NORMAL),
+                item("r22", NORMAL),
+                item("r03", NORMAL),
+            ],
+        );
+        assert_eq!(english(&crescent_moon).level_req, Some(47));
+    }
+
+    #[test]
+    fn a_magic_or_rare_item_requires_the_level_of_its_automatic_affix() {
+        // Stag Bow 14; automatic affix 3 is Archer's (45), saved from 1 (row 2 of
+        // automagic.txt), as the +3 to Bow and Crossbow Skills of Lydia's Ice shows
+        let bow = |quality| Item {
+            auto_affix: Some(ARCHERS),
+            ..item("am1", quality)
+        };
+        let low_rare = rare_affixes([Some(238), None, None], [None; 3]);
+        let cases = [
+            (bow(magic(0, 0)), Some(45)),
+            // Bronze 1
+            (bow(QualityData::Rare(low_rare)), Some(45)),
+            // the game ignores it on the other qualities: crafted Bronze 1 + 10 + 3
+            (bow(QualityData::Crafted(low_rare)), Some(14)),
+            (bow(NORMAL), Some(14)),
+            (bow(QualityData::Superior { row: 0 }), Some(14)),
+            // out of the table: ignored
+            (
+                Item {
+                    auto_affix: Some(2047),
+                    ..item("am1", magic(0, 0))
+                },
+                Some(14),
+            ),
+        ];
+        for (item, level_req) in cases {
+            assert_eq!(english(&item).level_req, level_req, "{:?}", item.quality);
+        }
+    }
+
+    /// Stat `id` of `layer` (a skill for the skill stats) and `value`.
+    fn layered(id: i32, layer: i32, value: i32) -> ItemStat {
+        ItemStat { id, layer, value }
+    }
+
+    #[test]
+    fn a_skill_carried_by_the_item_requires_its_level() {
+        // Superior Dark Tome (Eikar): base 29, +3 Engorge (24) and +2 Abyss (30)
+        let tome = Item {
+            stats: vec![
+                layered(ITEM_SINGLESKILL, ENGORGE, 3),
+                layered(ITEM_SINGLESKILL, ABYSS, 2),
+            ],
+            ..item("wa7", QualityData::Superior { row: 7 })
+        };
+        assert_eq!(english(&tome).level_req, Some(30));
+    }
+
+    #[test]
+    fn a_skill_of_any_class_requires_its_level_plus_6() {
+        // ring 0, +1 Teleport (18) of any class: 18 + 6
+        let ring = Item {
+            stats: vec![layered(ITEM_NONCLASSSKILL, TELEPORT, 1)],
+            ..item("rin", NORMAL)
+        };
+        assert_eq!(english(&ring).level_req, Some(24));
+        // the same skill given by a runeword
+        let runeword = Item {
+            runeword_stats: vec![layered(ITEM_NONCLASSSKILL, TELEPORT, 1)],
+            ..item("rin", NORMAL)
+        };
+        assert_eq!(english(&runeword).level_req, Some(24));
+    }
+
+    #[test]
+    fn the_required_level_stat_is_added_and_the_level_stays_positive() {
+        // Battle Gauntlets 25
+        let cases = [(5, Some(30)), (-5, Some(20)), (-30, None)];
+        for (value, level_req) in cases {
+            let gauntlets = Item {
+                stats: vec![stat(ITEM_LEVELREQ, value)],
+                ..item("xtg", NORMAL)
+            };
+            assert_eq!(english(&gauntlets).level_req, level_req, "{value}");
         }
     }
 

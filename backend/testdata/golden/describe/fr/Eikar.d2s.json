@@ -48,7 +48,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 96,
-      "levelReq": null,
+      "levelReq": 33,
       "maxDurability": null,
       "name": "Charme mineur de baraka",
       "properties": [
@@ -79,7 +79,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur d’ambre",
       "properties": [
@@ -110,7 +110,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 92,
-      "levelReq": null,
+      "levelReq": 39,
       "maxDurability": null,
       "name": "Charme mineur rubescent de vita",
       "properties": [
@@ -142,7 +142,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur rubescent",
       "properties": [
@@ -173,7 +173,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur saphir",
       "properties": [
@@ -204,7 +204,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur d’ambre",
       "properties": [
@@ -268,7 +268,7 @@
       "invHeight": 3,
       "invWidth": 1,
       "itemLevel": 88,
-      "levelReq": null,
+      "levelReq": 27,
       "maxDurability": null,
       "name": "Charme majeur miroitant",
       "properties": [
@@ -335,7 +335,7 @@
       "invHeight": 2,
       "invWidth": 2,
       "itemLevel": 96,
-      "levelReq": 29,
+      "levelReq": 30,
       "maxDurability": 20,
       "name": "Tome noir supérieur",
       "properties": [
@@ -561,7 +561,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 92,
-      "levelReq": null,
+      "levelReq": 45,
       "maxDurability": null,
       "name": "Amulette torride de réussite",
       "properties": [
@@ -622,7 +622,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 95,
-      "levelReq": null,
+      "levelReq": 89,
       "maxDurability": null,
       "name": "Nœud du Corbeau",
       "properties": [
@@ -692,7 +692,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 99,
-      "levelReq": null,
+      "levelReq": 65,
       "maxDurability": null,
       "name": "Poigne de pierre",
       "properties": [
@@ -728,7 +728,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 21,
-      "levelReq": null,
+      "levelReq": 13,
       "maxDurability": null,
       "name": "Tour inéluctable",
       "properties": [
@@ -763,7 +763,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur rubescent de réussite",
       "properties": [
@@ -795,7 +795,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 25,
       "maxDurability": null,
       "name": "Charme mineur miroitant",
       "properties": [
@@ -1075,7 +1075,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 87,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur saphir",
       "properties": [
@@ -1106,7 +1106,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur saphir",
       "properties": [
@@ -1137,7 +1137,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Charme mineur d’ambre",
       "properties": [
@@ -1168,7 +1168,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 92,
-      "levelReq": null,
+      "levelReq": 20,
       "maxDurability": null,
       "name": "Charme mineur de jade",
       "properties": [

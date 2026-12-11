@@ -370,7 +370,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 85,
-      "levelReq": null,
+      "levelReq": 39,
       "maxDurability": null,
       "name": "Sapphire Small Charm of Vita",
       "properties": [
@@ -402,7 +402,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 37,
       "maxDurability": null,
       "name": "Emerald Small Charm of Storms",
       "properties": [
@@ -434,7 +434,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 85,
-      "levelReq": null,
+      "levelReq": 39,
       "maxDurability": null,
       "name": "Ruby Small Charm of Vita",
       "properties": [
@@ -569,7 +569,7 @@
       "invHeight": 3,
       "invWidth": 1,
       "itemLevel": 88,
-      "levelReq": null,
+      "levelReq": 42,
       "maxDurability": null,
       "name": "Fletcher's Grand Charm",
       "properties": [
@@ -600,7 +600,7 @@
       "invHeight": 3,
       "invWidth": 1,
       "itemLevel": 71,
-      "levelReq": null,
+      "levelReq": 63,
       "maxDurability": null,
       "name": "Fletcher's Grand Charm of Maiming",
       "properties": [
@@ -632,7 +632,7 @@
       "invHeight": 3,
       "invWidth": 1,
       "itemLevel": 98,
-      "levelReq": null,
+      "levelReq": 42,
       "maxDurability": null,
       "name": "Fletcher's Grand Charm",
       "properties": [
@@ -663,7 +663,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 96,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Ruby Small Charm of Strength",
       "properties": [
@@ -728,7 +728,7 @@
       "invHeight": 3,
       "invWidth": 1,
       "itemLevel": 88,
-      "levelReq": null,
+      "levelReq": 42,
       "maxDurability": null,
       "name": "Fletcher's Grand Charm",
       "properties": [
@@ -759,7 +759,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 99,
-      "levelReq": null,
+      "levelReq": 20,
       "maxDurability": null,
       "name": "Cobalt Small Charm of Dexterity",
       "properties": [
@@ -820,7 +820,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 98,
-      "levelReq": null,
+      "levelReq": 74,
       "maxDurability": null,
       "name": "Death Hold",
       "properties": [
@@ -927,7 +927,7 @@
       "invHeight": 2,
       "invWidth": 2,
       "itemLevel": 97,
-      "levelReq": null,
+      "levelReq": 23,
       "maxDurability": 16,
       "name": "Raven Stalker",
       "properties": [
@@ -963,7 +963,7 @@
       "invHeight": 2,
       "invWidth": 2,
       "itemLevel": 94,
-      "levelReq": 25,
+      "levelReq": 45,
       "maxDurability": 24,
       "name": "Archer's War Gauntlets of Alacrity",
       "properties": [
@@ -1082,7 +1082,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 47,
       "maxDurability": null,
       "name": "Skull Whorl",
       "properties": [
@@ -1571,7 +1571,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Sapphire Small Charm",
       "properties": [
@@ -1602,7 +1602,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 96,
-      "levelReq": null,
+      "levelReq": 32,
       "maxDurability": null,
       "name": "Sapphire Small Charm of Strength",
       "properties": [
@@ -1707,7 +1707,7 @@
       "invHeight": 1,
       "invWidth": 1,
       "itemLevel": 80,
-      "levelReq": null,
+      "levelReq": 46,
       "maxDurability": null,
       "name": "Beast Master",
       "properties": [
@@ -1742,7 +1742,7 @@
       "invHeight": 4,
       "invWidth": 2,
       "itemLevel": 83,
-      "levelReq": 39,
+      "levelReq": 65,
       "maxDurability": 48,
       "name": "Ice",
       "properties": [
