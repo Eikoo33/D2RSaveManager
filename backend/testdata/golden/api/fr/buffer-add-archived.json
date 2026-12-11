@@ -20,6 +20,8 @@
           "locationLabel": "Inventaire",
           "x": 2,
           "y": 0,
+          "invWidth": 1,
+          "invHeight": 1,
           "contentHash": "e83120aeac99aa76"
         },
         {
@@ -32,6 +34,8 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 4,
+          "invWidth": 2,
+          "invHeight": 2,
           "contentHash": "84aa7b8472e06373"
         }
       ],

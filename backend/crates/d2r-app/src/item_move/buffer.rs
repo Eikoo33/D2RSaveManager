@@ -6,6 +6,7 @@
 use std::iter;
 use std::path::{Path, PathBuf};
 
+use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{
@@ -71,6 +72,10 @@ pub struct ListedItem {
     pub x: u16,
     /// Its row, 0 when it is equipped.
     pub y: u16,
+    /// Its width in the inventory, that of its base (as `DescribedItem.inv_width`).
+    pub inv_width: u32,
+    /// Its height in the inventory, that of its base (as `DescribedItem.inv_height`).
+    pub inv_height: u32,
 }
 
 /// A reference of the buffer whose item was found again, and where it lies now.
@@ -379,6 +384,9 @@ impl ReadSave {
             base_name(&file.name)
         };
         let (location, (x, y)) = found.listed();
+        let base = CodecTables::game()
+            .item(&found.item.code)
+            .expect("base of a read item");
         ListedItem {
             id: ItemId {
                 owner: OwnerId {
@@ -390,6 +398,8 @@ impl ReadSave {
             location,
             x,
             y,
+            inv_width: base.inv_width,
+            inv_height: base.inv_height,
         }
     }
 
@@ -517,13 +527,21 @@ mod tests {
         }
     }
 
-    /// The item `id`, listed at `location` on the cell or slot `(x, y)`.
-    fn listed(id: &str, location: Location, (x, y): (u16, u16)) -> ListedItem {
+    /// The item `id`, listed at `location` on the cell or slot `(x, y)`, its inventory size
+    /// being `(inv_width, inv_height)`.
+    fn listed(
+        id: &str,
+        location: Location,
+        (x, y): (u16, u16),
+        (inv_width, inv_height): (u32, u32),
+    ) -> ListedItem {
         ListedItem {
             id: item_id(id),
             location,
             x,
             y,
+            inv_width,
+            inv_height,
         }
     }
 
@@ -537,18 +555,25 @@ mod tests {
         }
     }
 
-    /// Venom Grip, the first item of Lydia, listed in her personal stash, in `folder`.
+    /// Venom Grip, the first item of Lydia, listed in her personal stash, in `folder`: gloves
+    /// of 2 × 2 cells.
     fn venom_grip_listed(folder: &str) -> ListedItem {
-        listed(&format!("{folder}/Lydia#0"), Location::Stash, (0, 4))
+        listed(
+            &format!("{folder}/Lydia#0"),
+            Location::Stash,
+            (0, 4),
+            (2, 2),
+        )
     }
 
     /// Bul-Kathos' Sacred Charge, the first item of the third tab, listed in the shared stash
-    /// `name` of `folder`.
+    /// `name` of `folder`: a sword of 2 columns by 4 rows.
     fn sacred_charge_listed(folder: &str, name: &str) -> ListedItem {
         listed(
             &format!("{folder}/{name}#62"),
             Location::StashTab(3),
             (0, 6),
+            (2, 4),
         )
     }
 
@@ -1009,7 +1034,7 @@ mod tests {
         let buffer = FakeMoveBufferStore::default().with_references(vec![potion.clone()]);
         let listing = service(&saves, &buffer).list();
         // a potion of the belt is listed by its place in the belt
-        let in_the_belt = listed("/Lydia#28", Location::Belt, (11, 0));
+        let in_the_belt = listed("/Lydia#28", Location::Belt, (11, 0), (1, 1));
         assert_eq!(
             listing.entries,
             [entry_in(&potion, file("", "Lydia.d2s"), in_the_belt)]
