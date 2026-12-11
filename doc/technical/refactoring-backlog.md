@@ -73,7 +73,7 @@ Found on 2026-12-11, when the backlog was reviewed against the [hexagonal archit
 
 - **`Services` holds application logic.** `d2r-server/src/services.rs` (969 lines) is the assembly, yet it sequences the use cases: "scan, then record the history" (the seven `record_received()` calls of § 3), and its tests check behaviours (`each_scan_is_written_to_the_history_file_before_its_call_returns`). The rule "no logic in the inbound adapters" should hold for the assembly too: any other assembly (the Tauri client of the [roadmap](../functional/roadmap.md#long-term-not-decided)) would have to copy this sequence.
 - **The inbound ports are defined by the adapters.** `Application` (`d2r-http/src/ports.rs`), `TrayFacade` (the icon) and `Jobs` (the timers) are three facades, each defined by its inbound adapter and all implemented by `Services`. In a hexagonal architecture the inbound ports belong to the application.
-- **A little logic in the routes**: `status` counts the active and archived characters and formats the revision. Minor.
+- ~~**A little logic in the routes**: `status` counts the active and archived characters and formats the revision.~~ Done (I5, 2026-12-11): `read_queries::snapshot_status`.
 
 **Proposal**: an application facade in `d2r-app`, which composes the use cases (scan and its history, backup and its history) and is tested with the fakes of the ports. `Services` only builds it and hands it to the inbound adapters.
 
@@ -181,7 +181,6 @@ Added on 2026-12-11 (§ 9). It replaces batch C. The increments are to be detail
 |---|---|---|---|
 | I3 | the inbound ports (`Application`, `Jobs`, `TrayFacade` and the command traits) are defined in `d2r-app` and implemented by one facade there; `d2r-http` and `d2r-server` import them | the facade answers each port with the fakes; the tests of behaviour of `services.rs` move with it | `d2r-app` (new module), `d2r-http/src/ports.rs`, `d2r-server/src/services.rs`, timers, icon |
 | I4 | `Services` only builds the adapters and the facade: no `mpsc`, no `record_received()`, no `Receiver` | none: the tests left in `services.rs` check the wiring only | `services.rs`, the two histories |
-| I5 | the counts and the revision of `status` are built in `d2r-app` | the read model of the status with a fake snapshot | `d2r-app/src/scan/read_queries.rs`, `d2r-http/src/router.rs` |
 
 I1 is done (2026-12-11): `RecordedScans` (`d2r-app/src/scan/recorded_scans.rs`) composes `SaveLibrary` and `ScanHistory` under its own `recording` lock, taken before the `scanning` lock of the library; the library returns each `ScanRun` and still sends it through its channel, which `Services` keeps using until I4 (the `Sender`, `record_received()` and the dead `Receiver` built by `RecordedScans::new` go away then).
 
@@ -217,5 +216,5 @@ Documents to update along the way:
 |---|---|
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
-| I | I1, I2 done (2026-12-11); I3, I5 in progress |
+| I | I1, I2, I5 done (2026-12-11); I3 in progress |
 | F4, F5 | done (2026-12-11) |
