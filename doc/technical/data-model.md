@@ -26,6 +26,7 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   setKey?: string, setItemId?: number,   // set item
   uniqueId?: number,                     // unique item (uniqueitems.txt)
   invWidth: number, invHeight: number,   // size in the inventory, in cells (always set)
+  equipSlots: number[],        // equipment slots (1–12) that accept the type of the item on a character, ascending; [] if it cannot be equipped (rule of check_equip)
   graphic?: number                       // image variant read from the save (0 to 7; charms, rings, amulets, jewels)
 }
 ```
@@ -142,6 +143,7 @@ BufferedItem    { reference,                      // key of the reference (<fold
                   name,                           // in the item language when it was added
                   itemId, ownerId, folder, location, locationLabel, x, y,  // where the item lies now, as in ItemRecord
                   invWidth, invHeight,            // inventory size of the item (as DescribedItem), for the footprint of a dragged entry
+                  equipSlots,                     // slots that accept the item (as DescribedItem), for the footprint on a doll
                   contentHash }                   // to give to POST /api/items/move
 RemovedBufferItem { name, reason, message }       // reason: missing | modified; message in the interface language, without the name
 UnverifiedBufferItem { reference, name, file }    // file: <folder>/<file> that cannot be read; the reference is kept
