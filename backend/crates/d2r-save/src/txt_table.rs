@@ -63,12 +63,6 @@ impl TxtTable {
     pub fn get_number<T: FromStr + Default>(&self, row: usize, column: &str) -> T {
         self.get(row, column).parse().unwrap_or_default()
     }
-
-    /// True if the cell is `1` or `true` (case-insensitive).
-    pub fn get_bool(&self, row: usize, column: &str) -> bool {
-        let value = self.get(row, column);
-        value == "1" || value.eq_ignore_ascii_case("true")
-    }
 }
 
 /// Strips the characters up to space (U+0020) at both ends: control characters go, the
@@ -184,18 +178,5 @@ mod tests {
         assert_eq!(table.get_int_or(1, "level", -1), -1);
         assert_eq!(table.get_int_or(2, "level", 7), 7);
         assert_eq!(table.get_int_or(0, "absent", 7), 7);
-    }
-
-    #[test]
-    fn reads_a_boolean() {
-        let table = TxtTable::parse(TABLE);
-        assert!(table.get_bool(0, "Spawnable"));
-        assert!(table.get_bool(1, "spawnable"));
-        assert!(!table.get_bool(2, "spawnable"));
-        let table = TxtTable::parse("A\tB\tC\tD\nTRUE\t0\toui\t\n");
-        assert!(table.get_bool(0, "a"));
-        assert!(!table.get_bool(0, "b"));
-        assert!(!table.get_bool(0, "c"));
-        assert!(!table.get_bool(0, "d"));
     }
 }

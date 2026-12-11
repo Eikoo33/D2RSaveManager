@@ -1,0 +1,77 @@
+# Moving items between save files
+
+> Working file of the feature (branch `feature/item-move`, not created yet). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/). The user-facing description is in the [roadmap](../roadmap.md).
+
+**State (2026-12-11): plan under discussion, five decisions taken (see [Decisions taken](#decisions-taken)), no code written.** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
+
+## Goal
+
+One or more items are moved from a character or a shared stash to another one: the item leaves its source and appears in its destination, it never exists twice. It is the first feature that modifies the content of a save, whereas archiving only moves files.
+
+What the roadmap already states:
+
+- the moved item is never modified, unique identifier included: only its position changes;
+- the free space is checked by the backend;
+- each modified file is written through a temporary file then renamed, after a safety copy, with rollback on error. A move between two files rewrites both: either both are written or neither is, so that an item is neither lost nor doubled;
+- the action is refused while D2R is running, with the same option to force as archiving; the interface then shows a warning popup (user decision, 2026-12-11);
+- a preview is shown before anything is written.
+
+## Proposed approach: graft the bytes, do not rewrite the file
+
+The roadmap planned a full binary writer (read, write, identical re-read). The rule "the moved item is never modified" allows something narrower:
+
+1. the reader records, for each item, the range of bytes it occupies in its file, its socketed items included;
+2. moving inserts this range as it is into the destination file, and only changes the bits of the position (mode, page, column, row);
+3. the same range is cut out of the source file (inside one file, a move between the inventory, the stash and the cube only changes the bits of the position);
+4. what depends on it is corrected in both files: the item count of the list, the size and the checksum of the `.d2s`, the size of the tab of the `.d2i`.
+
+Nothing has to re-encode an item (Huffman codes, properties). The risk is limited to a few fields, each checked by reading the result again.
+
+Two facts this approach relies on are **not verified yet**; increment 1 establishes them on the reference saves:
+
+- every item ends on a byte boundary, in every version read (v97 to v105);
+- where the bits of the position are, in each version.
+
+## Increments (proposal)
+
+| # | Content | Where | State |
+|---|---|---|---|
+| 1 | The reader exposes the byte range of each item and of each item list | `d2r-save` | to do |
+| 2 | Graft into a `.d2s` and removal from it: insertion or cut, position, count, size, checksum; reading the result gives the original model plus, or minus, the item | `d2r-save` | to do |
+| 3 | The same for a tab of a `.d2i` | `d2r-save` | to do |
+| 4 | Free space: occupied cells (potions included), automatic placement | `d2r-core`, `d2r-app` | to do |
+| 5 | Writing port: safety copy, temporary files, rename of the two files, rollback of the first if the second fails | `d2r-app`, `d2r-infra` | to do |
+| 6 | Use case "move": refused while the game runs, preview, rescan after the write | `d2r-app` | to do |
+| 7 | Routes, contract, golden files | `d2r-http` | to do |
+| 8 | Buffer kept in the data folder: references to the items to move, checked again when they are dropped | `d2r-app`, `d2r-infra` | to do |
+| 9 | Interface: selection, "Move to…", preview and warning popup; then the dual view and drag and drop | `frontend` | to do |
+
+Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer (8) and the dual view can come in a second delivery.
+
+The manual trial first planned (does the game load two items with the same identifier?) is dropped: a move never doubles an item.
+
+The refactoring batch E ([refactoring backlog](../../technical/refactoring-backlog.md)), which changed `d2r-save/src/item.rs`, is done (E9 in progress on 2026-12-11): increment 1 starts once E9 is merged.
+
+## Decisions taken
+
+| Date | Decision |
+|---|---|
+| 2026-12-11 | While D2R is running, the interface shows a **warning popup**. Reading of the orchestrator, to confirm: the backend still refuses the action (as archiving does, RG-ARC-04), and the popup is where the user is warned and may force it |
+| 2026-12-11 | Items can be moved by **drag and drop**. The order of delivery is left to the orchestrator: selection, "Move to…" and preview first (the smallest interface that exercises the whole backend), then the dual view and drag and drop. The backend accepts a chosen cell from the start |
+| 2026-12-11 | The feature is a **move**, not a copy: the item is removed from its source |
+| 2026-12-11 | The **buffer only holds references** to the items to move: an item put in the buffer stays in its save until it is dropped. Nothing is lost if the file of the buffer is. To design in increment 8: what a reference is made of (file, list, position, and a way to recognise the item), and what happens to a reference whose item has moved or disappeared since (the game was played, the save archived) |
+
+## Decisions to take
+
+| # | Question | Proposal of the orchestrator |
+|---|---|---|
+| 1 | Graft of bytes, or a full writer? | The graft |
+| 3 | Destinations allowed | Inventory, personal stash, cube, normal tabs of the shared stash; not the equipment, not the materials tab (stacks), not the chronicle |
+| 4 | Source and destination files of different versions (v97 to v105): the encoding of an item may differ | Refused at first |
+| 6 | A move inside one file (inventory to stash or cube of the same character): in the scope? | Yes, it is the simplest case of the same code |
+
+## Rules for the tests
+
+- Never the real saves: a copy of the saves, a temporary `settings.json`, a port other than 8080, `--d2r.tray=false`.
+- The reference saves of `backend/testdata/saves/` are not modified: a test alters a copy in memory or in a temporary folder.
+- The code that writes is covered by mutation tests, like the rest of `d2r-save`.

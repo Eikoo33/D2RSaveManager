@@ -1,6 +1,6 @@
 # Improvement ideas
 
-List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is delivered, and remove it at the next release (it then moves to the version history of the [README](../../README.md)). A feature in progress has its own file in [roadmap/](roadmap/) (decisions, increments, state), removed once the feature is delivered and its rules moved to the documents of their category.
+List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is delivered, and remove it at the next release (it then moves to the version history of the [README](../../README.md)). A feature in progress has its own file in [roadmap/](roadmap/) (decisions, increments, state), moved to [roadmap/archive/](roadmap/archive/) once the feature is delivered and its rules moved to the documents of their category; an archived file is no longer maintained.
 
 ## Features
 
@@ -11,22 +11,22 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 - [ ] **Bonuses of socketed gems and runes** added to the properties of the parent item (current limit, see [business-rules.md](business-rules.md)).
 - [ ] **Required level** taking magic and rare affixes into account (current limit).
 - [ ] **Collection tracking** ("Holy Grail"): uniques and sets owned / missing, percentage.
-- [ ] **Copying items between characters** (and shared stashes); plan under discussion in its working file, [roadmap/item-copy.md](roadmap/item-copy.md). One or more items are copied from one character to another, in two ways:
+- [ ] **Moving items between characters** (and shared stashes); plan under discussion in its working file, [roadmap/item-move.md](roadmap/item-move.md). It is a move, not a copy (user decision, 2026-12-11): the item leaves its source. One or more items are moved from one character to another, in two ways:
   - **directly**, when the source and the destination are both displayed;
-  - **through an internal buffer** of the application, optional: it keeps the items while switching character (or copying several in a row), then they are dropped.
+  - **through an internal buffer** of the application, optional: it keeps the items while switching character (or moving several in a row), then they are dropped.
 
   Interface to design (proposal to validate before any development):
   - **dual view**: two characters side by side (source on the left, destination on the right), with their grids (inventory, personal stash, cube, shared stash tabs). An item is dragged and dropped from one grid to the other, as archiving drags a character;
-  - **selection**: click on an item, Ctrl / Shift + click for several. **Copy to…** actions (choice of the character and the location) and **Put in the buffer**; also from the Items tab (search result);
+  - **selection**: click on an item, Ctrl / Shift + click for several. **Move to…** actions (choice of the character and the location) and **Put in the buffer**; also from the Items tab (search result);
   - **buffer**: a collapsible panel, visible on all views, with the number of items and their icons. They are dropped by drag and drop or with **Drop all** into a chosen grid, and emptied one by one or all at once;
   - **drop**: the destination grid shows the free cells and the planned location live (green: there is room, red: there is no room). Automatic placement is offered in the first free spot;
   - **preview before writing**: the list of items, the destination and the files rewritten; one confirms, then a toast gives the result. The action is refused if D2R is running (same rule as archiving, with the same option to force); a warning popup then says so (user decision, 2026-12-11).
 
   Technical points to plan:
-  - **faithful copy**: the raw bytes of each item, with its sockets, its properties and its socketed items. **The copied item is never modified**, unique identifier included: no byte is regenerated or rewritten, only the position (slot, column, row) changes. It must be checked on a test copy (never on the real saves) that the game loads two items with the same identifier. If it refuses them, the user is consulted before touching anything;
+  - **faithful move**: the raw bytes of each item, with its sockets, its properties and its socketed items. **The moved item is never modified**, unique identifier included: no byte is regenerated or rewritten, only the position (slot, column, row) changes. The item is removed from its source: it never exists twice;
   - **free space**: checked on the backend side (inventory size of `DescribedItem`, occupied cells, potions included);
-  - **writing**: the modified `.d2s` / `.d2i` is written through a temporary file then renamed, after a safety copy, with rollback on error;
-  - **buffer**: it survives a restart (in a file of the data folder, next to `settings.json`);
+  - **writing**: both files of a move are rewritten, or neither; each modified `.d2s` / `.d2i` is written through a temporary file then renamed, after a safety copy, with rollback on error;
+  - **buffer**: it survives a restart (in a file of the data folder, next to `settings.json`). It only holds references to the items to move: an item stays in its save until it is dropped (user decision, 2026-12-11);
   - **first binary writer**: this is the first feature that would modify the content of the saves, whereas archiving only moves files. A writer tested both ways (read, write, identical re-read) is needed, and mutation tests on this code. This writer will go into the `d2r-save` library, whose writing is already designed.
 - [x] **Inventory export** (CSV / JSON / Excel): delivered on 2026-12-11, merged into `main` ([EF-EXP-01](functional-specification.md#413-inventory-export)); to remove at the next release.
 - [ ] **Hide consumables in the item lists** (user's idea, 2026-12-11): by default, the Items tab (search) and the item lists of the characters and stashes do not show potions, tomes, scrolls, arrows and bolts; an option lets the user show them again when needed. Today potions are never listed (their cells are returned apart, `CharacterDetail.hiddenCells`), while tomes, scrolls, arrows and bolts are. To decide with the user:
