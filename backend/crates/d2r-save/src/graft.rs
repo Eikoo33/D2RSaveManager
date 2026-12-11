@@ -83,10 +83,7 @@ pub fn d2s_checksum(bytes: &[u8]) -> u32 {
 pub fn remove_item(d2s: &[u8], list: ListKind, item: Range<usize>) -> Result<Vec<u8>, GraftError> {
     let (_, items, span) = read_list(d2s, list)?;
     find_item(&items, list, &item)?;
-    let mut removed = [&d2s[..item.start], &d2s[item.end..]].concat();
-    let count = count_at(d2s, span.count_offset) - 1;
-    write_count(&mut removed, span.count_offset, count);
-    Ok(sealed(removed))
+    Ok(sealed(cut(d2s, &item, span.count_offset)))
 }
 
 /// The file with the item `item` (its bytes, socketed items included, read from a file of
@@ -105,13 +102,10 @@ pub fn insert_item(
         });
     }
     read_one_item(item, version).map_err(GraftError::NotOneItem)?;
-    let count = count_at(d2s, span.count_offset)
+    let count = read_u16(d2s, span.count_offset)
         .checked_add(1)
         .ok_or(GraftError::ListFull(list))?;
-    let at = span.items.end;
-    let mut inserted = [&d2s[..at], item, &d2s[at..]].concat();
-    write_count(&mut inserted, span.count_offset, count);
-    Ok(sealed(inserted))
+    Ok(sealed(spliced(d2s, &span, item, count)))
 }
 
 /// The file with the item of `list` whose bytes are `item` moved to `placement`, in place.
@@ -147,7 +141,7 @@ fn read_list(d2s: &[u8], list: ListKind) -> Result<(u32, Vec<Item>, ItemListSpan
 
 /// Refuses `range` if it is not that of an item of the first level of `items`.
 fn find_item(items: &[Item], list: ListKind, range: &Range<usize>) -> Result<(), GraftError> {
-    if items.iter().any(|item| item.byte_range == *range) {
+    if is_item_of(items, range) {
         Ok(())
     } else {
         Err(GraftError::NotAnItem {
@@ -157,13 +151,36 @@ fn find_item(items: &[Item], list: ListKind, range: &Range<usize>) -> Result<(),
     }
 }
 
-/// Number of items of the list whose count is at `at`.
-fn count_at(d2s: &[u8], at: usize) -> u16 {
-    u16::from_le_bytes([d2s[at], d2s[at + 1]])
+/// Whether `range` is that of an item of the first level of `items`.
+pub(crate) fn is_item_of(items: &[Item], range: &Range<usize>) -> bool {
+    items.iter().any(|item| item.byte_range == *range)
 }
 
-fn write_count(d2s: &mut [u8], at: usize, count: u16) {
-    d2s[at..at + 2].copy_from_slice(&count.to_le_bytes());
+/// The 16 bits, little-endian, at `at`.
+pub(crate) fn read_u16(bytes: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes([bytes[at], bytes[at + 1]])
+}
+
+/// Writes `value` on 16 bits, little-endian, at `at`.
+pub(crate) fn write_u16(bytes: &mut [u8], at: usize, value: u16) {
+    bytes[at..at + 2].copy_from_slice(&value.to_le_bytes());
+}
+
+/// The bytes without those of `item`, the count of its list (at `count_offset`, before the
+/// item) one less.
+pub(crate) fn cut(bytes: &[u8], item: &Range<usize>, count_offset: usize) -> Vec<u8> {
+    let mut cut = [&bytes[..item.start], &bytes[item.end..]].concat();
+    let count = read_u16(bytes, count_offset) - 1;
+    write_u16(&mut cut, count_offset, count);
+    cut
+}
+
+/// The bytes with `item` added at the end of the list `span`, whose count becomes `count`.
+pub(crate) fn spliced(bytes: &[u8], span: &ItemListSpan, item: &[u8], count: u16) -> Vec<u8> {
+    let at = span.items.end;
+    let mut spliced = [&bytes[..at], item, &bytes[at..]].concat();
+    write_u16(&mut spliced, span.count_offset, count);
+    spliced
 }
 
 /// The file with the size and the checksum of its header computed again.
