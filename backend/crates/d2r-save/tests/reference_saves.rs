@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use d2r_save::character::{Character, read_d2s};
+use d2r_save::item::Quality;
 use d2r_save::stash::{TabKind, read_d2i};
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
@@ -99,7 +100,10 @@ fn reads_every_tab_of_the_shared_stash() {
     );
     // first item of the stash: a unique amulet in (1, 7), on store page 4
     let amulet = &tabs[0].items[0];
-    assert_eq!((amulet.code.as_str(), amulet.quality), ("amu", 7));
+    assert_eq!(
+        (amulet.code.as_str(), amulet.quality),
+        ("amu", Quality::Unique)
+    );
     assert_eq!((amulet.file_index, amulet.x, amulet.y), (302, 1, 7));
     assert_eq!(amulet.page, 4);
     // materials tab: stacked gems

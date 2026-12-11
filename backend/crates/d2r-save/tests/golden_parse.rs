@@ -61,7 +61,7 @@ fn item_value(item: &Item) -> Value {
     put("maxDurability", json!(item.max_durability));
     put("mode", json!(item.mode));
     put("personalizedName", json!(item.personalized_name));
-    put("quality", json!(item.quality));
+    put("quality", json!(u8::from(item.quality)));
     put("quantity", json!(item.quantity));
     put("questDifficulty", json!(item.quest_difficulty));
     put("rareName1", json!(item.rare_name_1));

@@ -131,10 +131,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{En, Fr};
     use d2r_save::character::read_d2s;
-    use d2r_save::item::{
-        FLAG_RUNEWORD, Item, QUALITY_CRAFTED, QUALITY_INFERIOR, QUALITY_MAGIC, QUALITY_NORMAL,
-        QUALITY_RARE, QUALITY_SET, QUALITY_SUPERIOR, QUALITY_TEMPERED, QUALITY_UNIQUE,
-    };
+    use d2r_save::item::{FLAG_RUNEWORD, Item, Quality};
     use d2r_save::stash::read_d2i;
 
     use super::Sheet;
@@ -149,7 +146,7 @@ mod tests {
 
     /// Description of the item of `code`, `quality` and `flags`, the other fields at their
     /// default values.
-    fn described(code: &str, quality: i32, flags: u32) -> DescribedItem {
+    fn described(code: &str, quality: Quality, flags: u32) -> DescribedItem {
         ItemDescriber::game().describe_item(
             &Item {
                 code: code.to_owned(),
@@ -161,7 +158,7 @@ mod tests {
         )
     }
 
-    fn sheet(code: &str, quality: i32) -> Option<Sheet> {
+    fn sheet(code: &str, quality: Quality) -> Option<Sheet> {
         Sheet::of(&described(code, quality, 0))
     }
 
@@ -247,7 +244,7 @@ mod tests {
         // Super Healing Potion, Scroll of Town Portal, Scroll of Identify, Scroll of
         // Knowledge, Tome of Town Portal, Tome of Identify
         for code in ["hp5", "tsc", "isc", "0sc", "tbk", "ibk"] {
-            assert_eq!(sheet(code, QUALITY_NORMAL), None, "{code}");
+            assert_eq!(sheet(code, Quality::Normal), None, "{code}");
         }
     }
 
@@ -255,19 +252,19 @@ mod tests {
     fn arrows_bolts_the_horadric_cube_and_the_key_are_not_exported_whatever_their_quality() {
         // Arrows, Bolts, Horadric Cube, Key (opens the chests)
         for code in ["aqv", "cqv", "box", "key"] {
-            for quality in [QUALITY_NORMAL, QUALITY_MAGIC, QUALITY_RARE] {
-                assert_eq!(sheet(code, quality), None, "{code} {quality}");
+            for quality in [Quality::Normal, Quality::Magic, Quality::Rare] {
+                assert_eq!(sheet(code, quality), None, "{code} {quality:?}");
             }
         }
     }
 
     #[test]
     fn a_runeword_is_in_the_runewords_whatever_the_quality_of_its_base() {
-        for quality in [QUALITY_NORMAL, QUALITY_SUPERIOR] {
+        for quality in [Quality::Normal, Quality::Superior] {
             assert_eq!(
                 Sheet::of(&described("crs", quality, FLAG_RUNEWORD)),
                 Some(Sheet::Runewords),
-                "{quality}"
+                "{quality:?}"
             );
         }
     }
@@ -278,7 +275,7 @@ mod tests {
         // Diablo's Horn, Western Worldstone Shard, Horn (body part)
         for code in ["r01", "gpy", "tes", "toa", "dhn", "xa1", "hrn"] {
             assert_eq!(
-                sheet(code, QUALITY_NORMAL),
+                sheet(code, Quality::Normal),
                 Some(Sheet::RunesGemsMaterials),
                 "{code}"
             );
@@ -290,7 +287,7 @@ mod tests {
         // Key of Terror, Key of Hate, Key of Destruction
         for code in ["pk1", "pk2", "pk3"] {
             assert_eq!(
-                sheet(code, QUALITY_NORMAL),
+                sheet(code, Quality::Normal),
                 Some(Sheet::RunesGemsMaterials),
                 "{code}"
             );
@@ -300,19 +297,19 @@ mod tests {
     #[test]
     fn a_misc_item_of_another_quality_is_in_the_sheet_of_its_quality() {
         // built: the game makes no magic nor rare essence
-        assert_eq!(sheet("tes", QUALITY_MAGIC), Some(Sheet::Magic));
-        assert_eq!(sheet("tes", QUALITY_RARE), Some(Sheet::Rares));
+        assert_eq!(sheet("tes", Quality::Magic), Some(Sheet::Magic));
+        assert_eq!(sheet("tes", Quality::Rare), Some(Sheet::Rares));
     }
 
     #[test]
     fn a_charm_is_in_the_charms_whatever_its_quality() {
         // Small, Large and Grand Charms
         for code in ["cm1", "cm2", "cm3"] {
-            for quality in [QUALITY_NORMAL, QUALITY_MAGIC, QUALITY_UNIQUE] {
+            for quality in [Quality::Normal, Quality::Magic, Quality::Unique] {
                 assert_eq!(
                     sheet(code, quality),
                     Some(Sheet::Charms),
-                    "{code} {quality}"
+                    "{code} {quality:?}"
                 );
             }
         }
@@ -322,21 +319,21 @@ mod tests {
     fn the_other_items_are_in_the_sheet_of_their_quality() {
         // Hand Axe
         let cases = [
-            (QUALITY_UNIQUE, Sheet::Uniques),
-            (QUALITY_SET, Sheet::Sets),
-            (QUALITY_RARE, Sheet::Rares),
-            (QUALITY_TEMPERED, Sheet::Tempered),
-            (QUALITY_CRAFTED, Sheet::Crafted),
-            (QUALITY_MAGIC, Sheet::Magic),
-            (QUALITY_SUPERIOR, Sheet::Normal),
-            (QUALITY_NORMAL, Sheet::Normal),
-            (QUALITY_INFERIOR, Sheet::Normal),
+            (Quality::Unique, Sheet::Uniques),
+            (Quality::Set, Sheet::Sets),
+            (Quality::Rare, Sheet::Rares),
+            (Quality::Tempered, Sheet::Tempered),
+            (Quality::Crafted, Sheet::Crafted),
+            (Quality::Magic, Sheet::Magic),
+            (Quality::Superior, Sheet::Normal),
+            (Quality::Normal, Sheet::Normal),
+            (Quality::Inferior, Sheet::Normal),
             // unknown qualities
-            (0, Sheet::Normal),
-            (42, Sheet::Normal),
+            (Quality::Unknown(0), Sheet::Normal),
+            (Quality::Unknown(42), Sheet::Normal),
         ];
         for (quality, expected) in cases {
-            assert_eq!(sheet("hax", quality), Some(expected), "{quality}");
+            assert_eq!(sheet("hax", quality), Some(expected), "{quality:?}");
         }
     }
 

@@ -1,9 +1,7 @@
 //! Full description of an item (`DescribedItem`), the name of its set and the members of a
 //! set (`SetMemberDef`).
 
-use d2r_save::item::{
-    FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, QUALITY_SET, QUALITY_UNIQUE,
-};
+use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, Quality};
 
 use serde::Serialize;
 
@@ -104,10 +102,10 @@ impl ItemDescriber<'_> {
     ) -> DescribedItem {
         let base = self.codec.item(&item.code).expect("base of a read item");
         let runeword = item.flags & FLAG_RUNEWORD != 0;
-        let unique = (item.quality == QUALITY_UNIQUE)
+        let unique = (item.quality == Quality::Unique)
             .then(|| self.uniques_and_sets.unique(item.file_index))
             .flatten();
-        let set_item = (item.quality == QUALITY_SET)
+        let set_item = (item.quality == Quality::Set)
             .then(|| self.uniques_and_sets.set_item(item.file_index))
             .flatten();
         let row_level_req = unique
@@ -201,38 +199,28 @@ impl ItemDescriber<'_> {
     }
 }
 
-/// Qualities: key, key of the label.
-const QUALITIES: [(&str, &str); 10] = [
-    ("unknown", "quality.unknown"),
-    ("inferior", "quality.inferior"),
-    ("normal", "quality.normal"),
-    ("superior", "quality.superior"),
-    ("magic", "quality.magic"),
-    ("set", "quality.set"),
-    ("rare", "quality.rare"),
-    ("unique", "quality.unique"),
-    ("crafted", "quality.crafted"),
-    ("tempered", "quality.tempered"),
-];
-
 /// Key and label of `quality`, unknown outside the values of the game; a runeword takes the
 /// label of the runewords.
-fn quality(quality: i32, runeword: bool, language: Language) -> (&'static str, &'static str) {
-    let (key, label) = usize::try_from(quality)
-        .ok()
-        .and_then(|index| QUALITIES.get(index))
-        .unwrap_or(&QUALITIES[0]);
+fn quality(quality: Quality, runeword: bool, language: Language) -> (&'static str, &'static str) {
+    let (key, label) = match quality {
+        Quality::Inferior => ("inferior", "quality.inferior"),
+        Quality::Normal => ("normal", "quality.normal"),
+        Quality::Superior => ("superior", "quality.superior"),
+        Quality::Magic => ("magic", "quality.magic"),
+        Quality::Set => ("set", "quality.set"),
+        Quality::Rare => ("rare", "quality.rare"),
+        Quality::Unique => ("unique", "quality.unique"),
+        Quality::Crafted => ("crafted", "quality.crafted"),
+        Quality::Tempered => ("tempered", "quality.tempered"),
+        Quality::Unknown(_) => ("unknown", "quality.unknown"),
+    };
     let label = if runeword { "quality.runeword" } else { label };
     (key, translations::text(language, label))
 }
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{
-        FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, QUALITY_CRAFTED,
-        QUALITY_INFERIOR, QUALITY_MAGIC, QUALITY_NORMAL, QUALITY_RARE, QUALITY_SET,
-        QUALITY_SUPERIOR, QUALITY_TEMPERED, QUALITY_UNIQUE,
-    };
+    use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, Quality};
 
     use super::{DescribedItem, SetMemberDef};
     use crate::codec_tables::{Category, Tier};
@@ -251,7 +239,7 @@ mod tests {
     const MAVINAS_BATTLE_HYMN: &str = "M'avina's Battle Hymn";
 
     /// Identified item of the code and quality, the other fields at their default values.
-    fn item(code: &str, quality: i32) -> Item {
+    fn item(code: &str, quality: Quality) -> Item {
         Item {
             code: code.to_owned(),
             quality,
@@ -260,7 +248,7 @@ mod tests {
     }
 
     /// Known or unknown unique or set item `file_index` of the code and quality.
-    fn row(code: &str, quality: i32, file_index: i32) -> Item {
+    fn row(code: &str, quality: Quality, file_index: i32) -> Item {
         Item {
             file_index,
             ..item(code, quality)
@@ -296,7 +284,7 @@ mod tests {
     fn a_described_item_is_written_with_the_names_and_values_of_the_api() {
         // like the Perfect Topaz socketed in the Harlequin Crest of the golden
         // `character-Eikar.json`
-        let topaz = english(&item("gpy", QUALITY_NORMAL));
+        let topaz = english(&item("gpy", Quality::Normal));
         assert_eq!(
             serde_json::to_string(&topaz).expect("serializable"),
             r#"{"name":"Perfect Topaz","baseName":"Perfect Topaz","code":"gpy","category":"gem","categoryLabel":"Gems","quality":"normal","qualityLabel":"Normal","tier":null,"runeword":false,"ethereal":false,"identified":true,"itemLevel":1,"levelReq":18,"defense":null,"durability":null,"maxDurability":null,"quantity":null,"sockets":0,"properties":[],"setBonuses":[],"socketed":[],"setKey":null,"setItemId":null,"uniqueId":null,"invWidth":1,"invHeight":1,"graphic":null}"#
@@ -311,7 +299,7 @@ mod tests {
             durability: Some(13),
             max_durability: Some(18),
             total_sockets: 2,
-            ..item("xtg", QUALITY_NORMAL)
+            ..item("xtg", Quality::Normal)
         };
         let english = DescribedItem {
             name: "Battle Gauntlets".to_owned(),
@@ -354,24 +342,24 @@ mod tests {
     #[test]
     fn the_quality_has_a_key_and_a_label_and_is_unknown_outside_the_game_values() {
         let cases = [
-            (0, "unknown", "Unknown", "Inconnu"),
-            (QUALITY_INFERIOR, "inferior", "Low quality", "Inférieur"),
-            (QUALITY_NORMAL, "normal", "Normal", "Normal"),
-            (QUALITY_SUPERIOR, "superior", "Superior", "Supérieur"),
-            (QUALITY_MAGIC, "magic", "Magic", "Magique"),
-            (QUALITY_SET, "set", "Set", "Ensemble"),
-            (QUALITY_RARE, "rare", "Rare", "Rare"),
-            (QUALITY_UNIQUE, "unique", "Unique", "Unique"),
-            (QUALITY_CRAFTED, "crafted", "Crafted", "Artisanal"),
-            (QUALITY_TEMPERED, "tempered", "Tempered", "Trempé"),
-            (10, "unknown", "Unknown", "Inconnu"),
+            (Quality::Unknown(0), "unknown", "Unknown", "Inconnu"),
+            (Quality::Inferior, "inferior", "Low quality", "Inférieur"),
+            (Quality::Normal, "normal", "Normal", "Normal"),
+            (Quality::Superior, "superior", "Superior", "Supérieur"),
+            (Quality::Magic, "magic", "Magic", "Magique"),
+            (Quality::Set, "set", "Set", "Ensemble"),
+            (Quality::Rare, "rare", "Rare", "Rare"),
+            (Quality::Unique, "unique", "Unique", "Unique"),
+            (Quality::Crafted, "crafted", "Crafted", "Artisanal"),
+            (Quality::Tempered, "tempered", "Tempered", "Trempé"),
+            (Quality::Unknown(10), "unknown", "Unknown", "Inconnu"),
         ];
         for (quality, key, english, french) in cases {
             let (en, fr) = both(&item("rin", quality));
             assert_eq!(
                 (en.quality, en.quality_label, fr.quality, fr.quality_label),
                 (key, english, key, french),
-                "quality {quality}"
+                "quality {quality:?}"
             );
         }
     }
@@ -380,7 +368,7 @@ mod tests {
     fn a_runeword_keeps_its_quality_key_and_takes_the_runeword_label() {
         let bow = Item {
             flags: FLAG_IDENTIFIED | FLAG_RUNEWORD,
-            ..item("amb", QUALITY_NORMAL)
+            ..item("amb", Quality::Normal)
         };
         let (en, fr) = both(&bow);
         assert_eq!(
@@ -393,7 +381,7 @@ mod tests {
     fn the_flags_give_ethereal_and_identified() {
         let unidentified = english(&Item {
             flags: 0,
-            ..item("xtg", QUALITY_MAGIC)
+            ..item("xtg", Quality::Magic)
         });
         assert_eq!(
             (unidentified.ethereal, unidentified.identified),
@@ -401,7 +389,7 @@ mod tests {
         );
         let ethereal = english(&Item {
             flags: FLAG_ETHEREAL,
-            ..item("xtg", QUALITY_MAGIC)
+            ..item("xtg", Quality::Magic)
         });
         assert_eq!((ethereal.ethereal, ethereal.identified), (true, false));
     }
@@ -410,35 +398,35 @@ mod tests {
     fn the_required_level_is_the_highest_of_the_base_and_of_the_known_row() {
         let cases = [
             // base 0, no row: no requirement
-            (row("rin", QUALITY_NORMAL, -1), None),
+            (row("rin", Quality::Normal, -1), None),
             // base 25
-            (row("xtg", QUALITY_NORMAL, -1), Some(25)),
+            (row("xtg", Quality::Normal, -1), Some(25)),
             // Flame Rift 75, base 0
-            (row("cm3", QUALITY_UNIQUE, 402), Some(75)),
+            (row("cm3", Quality::Unique, 402), Some(75)),
             // Harlequin Crest 62, base 43
-            (row("uap", QUALITY_UNIQUE, HARLEQUIN_CREST), Some(62)),
+            (row("uap", Quality::Unique, HARLEQUIN_CREST), Some(62)),
             // Darkforge Spawn 64, base 65
-            (row("nef", QUALITY_UNIQUE, 330), Some(65)),
+            (row("nef", Quality::Unique, 330), Some(65)),
             // Darkfear without requirement, base 51
-            (row("ulm", QUALITY_UNIQUE, 346), Some(51)),
+            (row("ulm", Quality::Unique, 346), Some(51)),
             // Amulet of the Viper without requirement, base 0
-            (row("vip", QUALITY_UNIQUE, 123), None),
+            (row("vip", Quality::Unique, 123), None),
             // unknown unique, base 25
-            (row("xtg", QUALITY_UNIQUE, UNKNOWN), Some(25)),
+            (row("xtg", Quality::Unique, UNKNOWN), Some(25)),
             // M'avina's Icy Clutch 32, base 25
-            (row("xtg", QUALITY_SET, MAVINAS_ICY_CLUTCH), Some(32)),
+            (row("xtg", Quality::Set, MAVINAS_ICY_CLUTCH), Some(32)),
             // M'avina's True Sight 59, base 64
-            (row("ci3", QUALITY_SET, 90), Some(64)),
+            (row("ci3", Quality::Set, 90), Some(64)),
             // unknown set item, base 25
-            (row("xtg", QUALITY_SET, UNKNOWN), Some(25)),
+            (row("xtg", Quality::Set, UNKNOWN), Some(25)),
             // the row of another quality is ignored
-            (row("xtg", QUALITY_MAGIC, MAVINAS_ICY_CLUTCH), Some(25)),
+            (row("xtg", Quality::Magic, MAVINAS_ICY_CLUTCH), Some(25)),
         ];
         for (item, level_req) in cases {
             assert_eq!(
                 english(&item).level_req,
                 level_req,
-                "{} {} {}",
+                "{} {:?} {}",
                 item.code,
                 item.quality,
                 item.file_index
@@ -448,7 +436,7 @@ mod tests {
 
     #[test]
     fn a_known_set_item_gives_its_set_and_its_identifier() {
-        let (en, fr) = both(&row("xtg", QUALITY_SET, MAVINAS_ICY_CLUTCH));
+        let (en, fr) = both(&row("xtg", Quality::Set, MAVINAS_ICY_CLUTCH));
         let expected = (
             Some(MAVINAS_BATTLE_HYMN.to_owned()),
             Some(MAVINAS_ICY_CLUTCH),
@@ -463,19 +451,19 @@ mod tests {
         let none = (None, None, None);
         let cases = [
             (
-                row("uap", QUALITY_UNIQUE, HARLEQUIN_CREST),
+                row("uap", Quality::Unique, HARLEQUIN_CREST),
                 (None, None, Some(HARLEQUIN_CREST)),
             ),
-            (row("xtg", QUALITY_SET, UNKNOWN), none.clone()),
-            (row("uap", QUALITY_UNIQUE, UNKNOWN), none.clone()),
+            (row("xtg", Quality::Set, UNKNOWN), none.clone()),
+            (row("uap", Quality::Unique, UNKNOWN), none.clone()),
             // unique 92 is Victors Silk, not the set item 92: the quality chooses the table
             (
-                row("xtg", QUALITY_UNIQUE, MAVINAS_ICY_CLUTCH),
+                row("xtg", Quality::Unique, MAVINAS_ICY_CLUTCH),
                 (None, None, Some(MAVINAS_ICY_CLUTCH)),
             ),
-            (row("uap", QUALITY_SET, HARLEQUIN_CREST), none.clone()),
-            (row("uap", QUALITY_MAGIC, HARLEQUIN_CREST), none.clone()),
-            (row("xtg", QUALITY_MAGIC, MAVINAS_ICY_CLUTCH), none),
+            (row("uap", Quality::Set, HARLEQUIN_CREST), none.clone()),
+            (row("uap", Quality::Magic, HARLEQUIN_CREST), none.clone()),
+            (row("xtg", Quality::Magic, MAVINAS_ICY_CLUTCH), none),
         ];
         for (item, expected) in cases {
             let described = english(&item);
@@ -486,7 +474,7 @@ mod tests {
                     described.unique_id
                 ),
                 expected,
-                "{} {} {}",
+                "{} {:?} {}",
                 item.code,
                 item.quality,
                 item.file_index
@@ -507,7 +495,7 @@ mod tests {
             let tome = Item {
                 stack_size,
                 quantity,
-                ..item("tbk", QUALITY_NORMAL)
+                ..item("tbk", Quality::Normal)
             };
             assert_eq!(
                 english(&tome).quantity,
@@ -522,7 +510,7 @@ mod tests {
         for (graphic, expected) in [(-1, None), (0, Some(0)), (2, Some(2))] {
             let charm = Item {
                 graphic,
-                ..item("cm1", QUALITY_MAGIC)
+                ..item("cm1", Quality::Magic)
             };
             assert_eq!(english(&charm).graphic, expected);
         }
@@ -534,7 +522,7 @@ mod tests {
             flags: FLAG_IDENTIFIED | FLAG_RUNEWORD,
             stats: vec![stat(STRENGTH, 10), stat(ITEM_ARMOR_PERLEVEL, 12)],
             runeword_stats: vec![stat(STRENGTH, 5)],
-            ..item("amb", QUALITY_NORMAL)
+            ..item("amb", Quality::Normal)
         };
         let describer = ItemDescriber::game();
         // 12 * 20 / 2^3 = 30
@@ -554,7 +542,7 @@ mod tests {
     fn the_set_bonuses_follow_one_another_list_after_list() {
         let gauntlets = Item {
             set_bonus_stats: vec![vec![stat(DEXTERITY, 15)], vec![stat(STRENGTH, 10)]],
-            ..row("xtg", QUALITY_SET, MAVINAS_ICY_CLUTCH)
+            ..row("xtg", Quality::Set, MAVINAS_ICY_CLUTCH)
         };
         let (en, fr) = both(&gauntlets);
         assert_eq!(
@@ -570,18 +558,18 @@ mod tests {
     fn the_socketed_items_are_described_in_the_order_of_the_sockets() {
         let rune = |code: &str, x: u16| Item {
             x,
-            ..item(code, QUALITY_NORMAL)
+            ..item(code, Quality::Normal)
         };
         let jewel = Item {
             x: 1,
             stats: vec![stat(ITEM_ARMOR_PERLEVEL, 12)],
-            ..item("jew", QUALITY_MAGIC)
+            ..item("jew", Quality::Magic)
         };
         let bow = Item {
             flags: FLAG_IDENTIFIED | FLAG_RUNEWORD,
             total_sockets: 4,
             socketed: vec![rune("r28", 3), rune("r11", 0), jewel, rune("r13", 2)],
-            ..item("amb", QUALITY_NORMAL)
+            ..item("amb", Quality::Normal)
         };
         let describer = ItemDescriber::game();
         let socketed = describer.describe_item(&bow, 20, Fr).socketed;
