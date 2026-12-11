@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/item-move`, not created yet). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/). The user-facing description is in the [roadmap](../roadmap.md).
 
-**State (2026-12-11): plan under discussion, five decisions taken (see [Decisions taken](#decisions-taken)), no code written.** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
+**State (2026-12-11): plan under discussion, six decisions taken (see [Decisions taken](#decisions-taken)), no code written.** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
 
 ## Goal
 
@@ -50,7 +50,7 @@ Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer
 
 The manual trial first planned (does the game load two items with the same identifier?) is dropped: a move never doubles an item.
 
-The refactoring batch E ([refactoring backlog](../../technical/refactoring-backlog.md)), which changed `d2r-save/src/item.rs`, is done (E9 in progress on 2026-12-11): increment 1 starts once E9 is merged.
+The refactoring batch E ([refactoring backlog](../../technical/refactoring-backlog.md)), which changed `d2r-save/src/item.rs`, is done (E9 being checked on 2026-12-11): increment 1 starts once E9 is merged.
 
 ## Decisions taken
 
@@ -60,6 +60,7 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | Items can be moved by **drag and drop**. The order of delivery is left to the orchestrator: selection, "Move to…" and preview first (the smallest interface that exercises the whole backend), then the dual view and drag and drop. The backend accepts a chosen cell from the start |
 | 2026-12-11 | The feature is a **move**, not a copy: the item is removed from its source |
 | 2026-12-11 | The **buffer only holds references** to the items to move: an item put in the buffer stays in its save until it is dropped. Nothing is lost if the file of the buffer is. To design in increment 8: what a reference is made of (file, list, position, and a way to recognise the item), and what happens to a reference whose item has moved or disappeared since (the game was played, the save archived) |
+| 2026-12-11 | A **move inside one file** is in the scope (inventory, personal stash and cube of the same character, or two tabs of the same shared stash): only the bits of the position change, one file is rewritten |
 
 ## Decisions to take
 
@@ -68,7 +69,6 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 1 | Graft of bytes, or a full writer? | The graft |
 | 3 | Destinations allowed | Inventory, personal stash, cube, normal tabs of the shared stash; not the equipment, not the materials tab (stacks), not the chronicle |
 | 4 | Source and destination files of different versions (v97 to v105): the encoding of an item may differ | Refused at first |
-| 6 | A move inside one file (inventory to stash or cube of the same character): in the scope? | Yes, it is the simplest case of the same code |
 
 ## Rules for the tests
 
