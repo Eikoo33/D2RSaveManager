@@ -78,6 +78,7 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 9e | Layout of the Transfer tab, after a visual check under Edge on a copy of the saves: the character panel overflowed onto the stash one with tiny cells, the stash tabs had different sizes, the empty buffer was tall; fixed widths with 34 px cells, wrapping, compact empty buffer | `frontend` | **done** (2026-12-11) |
 | 9f | Put an item in the buffer **directly from a button on the item's banner** (user request, 2026-12-11, for the next session), instead of ticking its checkbox then using "Put in the buffer" of the selection bar | `frontend` | to do |
 | 9g | **Show that an item is in the buffer** (user request, 2026-12-11, for the next session): a mark on the item's image (tile) and on its banner | `frontend` | to do |
+| 9h | **Horadric Cube always under the inventory** (user request, 2026-12-11, for the next session): in the panel of a character (Transfer tab), the cube is always placed right below the inventory, whatever the width (today it wraps to its own row after the personal stash) | `frontend` | to do |
 
 Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer (8) and the dual view can come in a second delivery.
 
