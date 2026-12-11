@@ -45,9 +45,9 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 3 | The same for a tab of a `.d2i` | `d2r-save` | to do |
 | 4a | Free space in a grid: chosen cell (outside the grid, occupied), first free cell column by column, several items all or nothing (`d2r_core::placement`) | `d2r-core` | **done** (2026-12-11) |
 | 4b | Cells taken in a real grid (`d2r_core::placement::occupancy`): grid chosen by location, potions and items on the ground included, an occupant of unknown or zero size on one cell, an item to move of unknown size refused | `d2r-core` | **done** (2026-12-11) |
-| 4c | Equipment of the character: slot from the body locations of the item types, free slot, rules of the hands, class restriction as a warning | `d2r-core` | in progress |
-| 4d | Equipment of the mercenary: type of the mercenary kept by the reader, `hireling.txt` embedded, what each mercenary accepts | `d2r-save`, `d2r-core` | to do |
-| 4e | Strength and dexterity of the character (base values) read, warnings against the requirements | `d2r-save`, `d2r-core` | to do |
+| 4c | Equipment of the character (`d2r_core::placement::equipment::check_equip`): slot from the body locations of the item types, free slot, rules of the hands, class restriction as a warning (`EquipWarning::Class`); the mercenary is refused until 4d | `d2r-core` | **done** (2026-12-11) |
+| 4d | Equipment of the mercenary: type of the mercenary kept by the reader (`Character.mercenary_type`, `None` without a mercenary), `hireling.txt` embedded, what each mercenary accepts | `d2r-save`, `d2r-core` | first part (type read) **done** (2026-12-11); `hireling.txt` being extracted |
+| 4e | Strength and dexterity of the character (base values) read, warnings against the requirements | `d2r-save`, `d2r-core` | first part (`Character.strength`, `dexterity`, stats 0 and 2) **done** (2026-12-11); warnings to do |
 | 4f | Level warning, once the required level counts affixes, runewords and socketed items (roadmap item "Required level") | `d2r-core` | to do |
 | 5a | Rewrite of one or more saves, all or nothing: port `SaveRewriter`, use case `rewrite_saves` (`<file>.bak`, `<file>.tmp`, put back from the `.bak` if a rename fails) | `d2r-app` | **done** (2026-12-11) |
 | 5b | Adapter of `SaveRewriter` on the disk (`FsSaveStore`: replace in one step, copy and write overwrite then `sync_all`; a read-only save is refused) | `d2r-infra` | **done** (2026-12-11) |
@@ -84,6 +84,13 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | **Strength and dexterity warnings later**, against the **base** values (points given): a later increment of `d2r-save` reads them. Increment 4c only warns about the class |
 | 2026-12-11 | **Level warning after the complete required level**: the required level known today does not count magic and rare affixes, runewords and socketed items; the level warning waits for the roadmap item "Required level" |
 | 2026-12-11 | A `.bak` already tracked by the git repository of the saves is left as it is (no `git rm --cached`): its changes are no longer committed (choice of the orchestrator); the extension is compared without case |
+| 2026-12-11 | **Unknown base in the other hand** (an item whose base is not in the tables): it does not block equipping (choice of the developer of 4c, accepted by the orchestrator) |
+| 2026-12-11 | **`hireling.txt`**: taken from the user's D2R, which only holds it in its CASC archives. An extractor (CascLib / CascView, MIT) is downloaded into a temporary folder outside the repository; the archive files are **copied** first and only the copy is opened: **nothing is done in the game folder** (user decision). The tool and the copy are deleted afterwards |
+| 2026-12-11 | **Buffer, finding the item again**: a reference is searched in its file, then in the file of the same name of the other archive folders (the character may have been archived since) |
+| 2026-12-11 | **Buffer, reference not found**: it is removed from the buffer with a message naming the item |
+| 2026-12-11 | **Buffer, item found by its identifier but modified** (its bytes differ): it is removed from the buffer with a message saying that the file was modified |
+| 2026-12-11 | **Buffer while D2R runs**: adding to the buffer is allowed (it writes no save); dropping stays blocked |
+| 2026-12-11 | Choices of the orchestrator for the buffer: each reference keeps the name of the item for the messages; a change of saves folder makes the references missing (so removed with a message); the bytes are recognised by an FNV-1a hash written by hand; the buffer is `move-buffer.json` in the data folder; identical items without identifier are interchangeable; the same item is not added twice |
 | 2026-12-11 | Up to **five agents in parallel** for the session that starts the development, each in its own worktree |
 
 ## Decisions to take
