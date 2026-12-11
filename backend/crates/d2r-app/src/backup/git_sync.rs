@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::backup::{BackupTrigger, CommitSaves, LEFT_OUT_EXTENSIONS};
 use crate::save_store::SaveStore;
+use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, default_git_message, local_path};
 use crate::time::clock::Clock;
@@ -168,13 +169,16 @@ pub struct GitSync<G, F, C, S> {
     data_dir: PathBuf,
     ssh_command_in_environment: bool,
     cached: Mutex<Option<Cached>>,
+    /// The lock of the writes of the saves, shared with the services that write them.
+    writes: SavesWriteLock,
 }
 
 impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S> {
     /// Commits and pushes through `client`; `data_dir` is the folder of the data of the
     /// application, where `known_hosts` keeps the fingerprints of the git servers;
     /// `ssh_command_in_environment` tells that `GIT_SSH_COMMAND` is in the environment of the
-    /// backend (the ssh chosen by the user, kept for the push).
+    /// backend (the ssh chosen by the user, kept for the push); the saves are read under the
+    /// shared lock `writes`.
     pub fn new(
         settings: Arc<AppSettings<S>>,
         client: G,
@@ -182,6 +186,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         clock: C,
         data_dir: PathBuf,
         ssh_command_in_environment: bool,
+        writes: SavesWriteLock,
     ) -> Self {
         GitSync {
             client,
@@ -191,6 +196,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             data_dir,
             ssh_command_in_environment,
             cached: Mutex::new(None),
+            writes,
         }
     }
 
@@ -297,6 +303,9 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
     ) -> Result<GitResult, Failure> {
         let paths = saves_paths();
         let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
+        // `git add` and `git commit -- .` read the files of the saves: under the lock of the
+        // writes, released before the push, which only sends what is already committed
+        let writes = self.writes.hold();
         let add = self.git(dir, &[&["add", "--all"], &paths[..]].concat())?;
         if add.code != 0 {
             return Ok(failed("git add", &add, language));
@@ -338,6 +347,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         } else if staged.code != 0 {
             return Ok(failed("git diff", &staged, language));
         }
+        drop(writes);
         let not_pushed = if commit.is_some() {
             GitStatus::Committed
         } else {
@@ -549,7 +559,9 @@ fn quote(path: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
-    use std::sync::{Arc, Mutex};
+    use std::sync::{Arc, Mutex, mpsc};
+    use std::thread;
+    use std::time::Duration;
 
     use d2r_core::language::Language::{En, Fr};
     use tracing::Level;
@@ -559,6 +571,7 @@ mod tests {
         message, ssh_command,
     };
     use crate::backup::{BackupTrigger, CommitSaves};
+    use crate::saves_write_lock::SavesWriteLock;
     use crate::settings::{AppSettings, BackupUpdate, ConfiguredSettings};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
@@ -620,6 +633,9 @@ mod tests {
     struct FakeGit {
         answers: Vec<(String, Answer)>,
         calls: Arc<Mutex<Vec<GitCall>>>,
+        /// The lock watched, and whether it was held at each command.
+        watched: SavesWriteLock,
+        held: Arc<Mutex<Vec<(String, bool)>>>,
     }
 
     /// The command of `args`, without its leading options.
@@ -653,8 +669,22 @@ mod tests {
                     .chain(flow)
                     .map(|(command, answer)| (command.to_owned(), answer))
                     .collect(),
-                calls: Arc::default(),
+                ..FakeGit::default()
             }
+        }
+
+        /// The same git, noting whether `lock` is held at each command.
+        fn watching(self, lock: &SavesWriteLock) -> Self {
+            FakeGit {
+                watched: lock.clone(),
+                ..self
+            }
+        }
+
+        /// Each command asked, without its leading options, and whether the watched lock was
+        /// held then.
+        fn held(&self) -> Vec<(String, bool)> {
+            self.held.lock().expect("held").clone()
         }
 
         /// Git that cannot be started.
@@ -679,6 +709,10 @@ mod tests {
         fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
             self.calls.lock().expect("calls").push(call.clone());
             let asked = command(&call.args);
+            self.held
+                .lock()
+                .expect("held")
+                .push((asked.clone(), self.watched.is_held()));
             self.answers
                 .iter()
                 .find(|(command, _)| match command.strip_suffix('*') {
@@ -719,6 +753,16 @@ mod tests {
         settings: Arc<AppSettings<FakeSettingsStore>>,
         clock: FakeClock,
     ) -> Sync {
+        sync_under(git, settings, clock, &SavesWriteLock::default())
+    }
+
+    /// Like [`sync_with`], the saves read under the lock of the writes `writes`.
+    fn sync_under(
+        git: &FakeGit,
+        settings: Arc<AppSettings<FakeSettingsStore>>,
+        clock: FakeClock,
+        writes: &SavesWriteLock,
+    ) -> Sync {
         GitSync::new(
             settings,
             git.clone(),
@@ -726,6 +770,7 @@ mod tests {
             clock.in_zone(|_| 3600),
             PathBuf::from(DATA),
             false,
+            writes.clone(),
         )
     }
 
@@ -756,6 +801,80 @@ mod tests {
             commit: commit.map(str::to_owned),
             message: message.map(str::to_owned),
         }
+    }
+
+    #[test]
+    fn a_commit_waits_for_the_end_of_a_write_of_the_saves() {
+        // a write (a move of items) holds the shared lock between its two replacements of
+        // files: a commit asked meanwhile must not stage the saves before the write ends
+        let writes = SavesWriteLock::default();
+        let git = FakeGit::flow(vec![]);
+        let sync = sync_under(&git, settings("en", ""), FakeClock::new(T0, 0), &writes);
+        let staged = |git: &FakeGit| {
+            git.commands()
+                .iter()
+                .any(|command| command.starts_with("add "))
+        };
+        let (done, done_rx) = mpsc::channel();
+        thread::scope(|scope| {
+            let write = writes.hold();
+            let commit = scope.spawn(|| {
+                let result = sync.commit_and_push(&dir(), Manual, "");
+                let _ = done.send(());
+                result
+            });
+            // a commit that does not wait for the write ends now, during it
+            let ended = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+            let staged_during_the_write = staged(&git);
+            drop(write);
+            assert_eq!(commit.join().expect("commit").status, GitStatus::Pushed);
+            assert!(!ended, "the commit ran during a write of the saves");
+            assert!(
+                !staged_during_the_write,
+                "the saves were staged during a write"
+            );
+        });
+        assert!(staged(&git));
+    }
+
+    #[test]
+    fn the_saves_are_staged_and_committed_under_the_lock_and_pushed_without_it() {
+        // `git add` and `git commit -- .` read the files of the saves; the detection of the
+        // repository and the push do not, and a long push must not hold back the writes
+        let writes = SavesWriteLock::default();
+        let git = FakeGit::flow(vec![]).watching(&writes);
+        let sync = sync_under(&git, settings("en", ""), FakeClock::new(T0, 0), &writes);
+
+        assert_eq!(
+            sync.commit_and_push(&dir(), Manual, "").status,
+            GitStatus::Pushed
+        );
+
+        let held: Vec<(String, bool)> = git.held();
+        let held: Vec<(&str, bool)> = held
+            .iter()
+            .map(|(command, held)| {
+                let name = command.split(" -m ").next().unwrap_or_default();
+                (name, *held)
+            })
+            .collect();
+        assert_eq!(
+            held,
+            [
+                ("rev-parse --show-toplevel", false),
+                ("symbolic-ref --quiet --short HEAD", false),
+                ("rev-parse --abbrev-ref --symbolic-full-name @{u}", false),
+                (concat!("add --all ", paths!()), true),
+                (concat!("diff --cached --quiet ", paths!()), true),
+                ("config user.email", true),
+                ("commit --quiet", true),
+                ("rev-parse --short HEAD", true),
+                ("rev-list --count @{u}..HEAD", false),
+                ("config --get core.sshCommand", false),
+                ("push --quiet", false),
+            ]
+        );
+        assert!(!writes.is_held());
     }
 
     #[test]
@@ -1255,6 +1374,7 @@ mod tests {
             FakeClock::new(T0, 0),
             PathBuf::from(DATA),
             true,
+            SavesWriteLock::default(),
         );
         assert_eq!(
             sync.commit_and_push(&dir(), Manual, "").status,

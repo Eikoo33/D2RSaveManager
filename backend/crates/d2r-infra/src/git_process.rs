@@ -157,6 +157,7 @@ mod tests {
     use d2r_app::backup::git_sync::{
         GitCall, GitCallError, GitClient, GitOutput, GitStatus, GitSync,
     };
+    use d2r_app::saves_write_lock::SavesWriteLock;
     use d2r_app::settings::{AppSettings, ConfiguredSettings};
 
     use super::ProcessGit;
@@ -380,6 +381,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
             SystemClock::local(),
             data,
             false,
+            SavesWriteLock::default(),
         )
     }
 

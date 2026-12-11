@@ -175,6 +175,9 @@ impl<P: Ports> AppFacade<P> {
             game.clone(),
             clock.clone(),
         );
+        // one lock for every service that writes the saves: two writes never cross; the
+        // copies and the git commit read the saves under it
+        let writes = SavesWriteLock::default();
         let git = Arc::new(GitSync::new(
             settings.clone(),
             git,
@@ -182,9 +185,16 @@ impl<P: Ports> AppFacade<P> {
             clock.clone(),
             setup.data_dir.clone(),
             setup.git_ssh_command,
+            writes.clone(),
         ));
         let copies = Arc::new(RecordedBackups::new(
-            BackupService::new(settings.clone(), backup_target, git.clone(), clock.clone()),
+            BackupService::new(
+                settings.clone(),
+                backup_target,
+                git.clone(),
+                clock.clone(),
+                writes.clone(),
+            ),
             histories,
         ));
         let copy_schedule = BackupScheduler::new(
@@ -193,8 +203,6 @@ impl<P: Ports> AppFacade<P> {
             game.clone(),
             clock.clone(),
         );
-        // one lock for every service that writes the saves: two writes never cross
-        let writes = SavesWriteLock::default();
         let archive = ArchiveService::new(saves, game.clone(), library.clone(), writes);
         let export = InventoryExport::new(csv, xlsx, clock.clone());
         AppFacade {

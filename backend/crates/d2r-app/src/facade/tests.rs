@@ -1,7 +1,9 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, mpsc};
+use std::thread;
+use std::time::Duration;
 
 use d2r_core::language::Language;
 
@@ -92,13 +94,38 @@ impl BackupTarget for FakeTarget {
     }
 }
 
-/// git, missing.
-struct NoGit;
+/// What a fake git repository does during its next `git add`.
+type DuringAdd = Arc<Mutex<Option<Box<dyn FnOnce() + Send>>>>;
 
-impl GitClient for NoGit {
-    fn run(&self, _call: &GitCall) -> Result<GitOutput, GitCallError> {
-        Err(GitCallError::NotStarted {
-            reason: "not found".to_owned(),
+/// git, missing, unless [`FakeGit::repository`] makes it a repository; its clones share it.
+#[derive(Clone, Default)]
+struct FakeGit(Option<DuringAdd>);
+
+impl FakeGit {
+    /// A repository where every command succeeds without output (nothing to commit, a
+    /// push), that runs `action` during its next `git add`.
+    fn repository(action: impl FnOnce() + Send + 'static) -> Self {
+        let action: Box<dyn FnOnce() + Send> = Box::new(action);
+        FakeGit(Some(Arc::new(Mutex::new(Some(action)))))
+    }
+}
+
+impl GitClient for FakeGit {
+    fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
+        let Some(during_add) = &self.0 else {
+            return Err(GitCallError::NotStarted {
+                reason: "not found".to_owned(),
+            });
+        };
+        if call.args.first().is_some_and(|command| command == "add") {
+            let action = during_add.lock().expect("git").take();
+            if let Some(action) = action {
+                action();
+            }
+        }
+        Ok(GitOutput {
+            code: 0,
+            output: String::new(),
         })
     }
 }
@@ -113,7 +140,7 @@ impl Ports for FakePorts {
     type Settings = FakeSettingsStore;
     type Game = FakeGame;
     type Target = FakeTarget;
-    type Git = NoGit;
+    type Git = FakeGit;
     type Csv = FakeTableWriter;
     type Xlsx = FakeTableWriter;
 }
@@ -130,6 +157,7 @@ struct Fixture {
     histories: FakeHistoryStore,
     game: FakeGame,
     target: FakeTarget,
+    git: FakeGit,
 }
 
 impl Fixture {
@@ -147,6 +175,7 @@ impl Fixture {
             histories: FakeHistoryStore::default(),
             game: FakeGame::default(),
             target: FakeTarget::default().with_folder(SAVES),
+            git: FakeGit::default(),
         }
     }
 
@@ -167,7 +196,7 @@ impl Fixture {
                 settings: FakeSettingsStore::empty(),
                 game: self.game.clone(),
                 backup_target: self.target.clone(),
-                git: NoGit,
+                git: self.git.clone(),
                 csv: FakeTableWriter::returning(b"csv"),
                 xlsx: FakeTableWriter::returning(b"xlsx"),
             },
@@ -611,6 +640,57 @@ fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
 
     assert_eq!(moved[0].files, ["Hero.d2s"]);
     assert_eq!(fixture.disk.names("C:\\D2R\\saves\\Old"), ["Hero.d2s"]);
+}
+
+#[test]
+fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
+    // the copy, then `git add`, read the saves; meanwhile, a folder created by the archiving
+    // (a write of the saves, like a move of items) waits for the end of each reading
+    let mut fixture = Fixture::new().with_copies(false);
+    fixture.configured.backup_git = true;
+    let (reading, reading_rx) = mpsc::channel();
+    let (end_copy, end_copy_rx) = mpsc::channel::<()>();
+    let (end_add, end_add_rx) = mpsc::channel::<()>();
+    let copying = reading.clone();
+    fixture.target.during_next_copy(move || {
+        copying.send("copy").expect("test waiting");
+        let _ = end_copy_rx.recv();
+    });
+    fixture.git = FakeGit::repository(move || {
+        reading.send("add").expect("test waiting");
+        let _ = end_add_rx.recv();
+    });
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+    thread::scope(|scope| {
+        let backup = scope.spawn(|| facade.run_backup(BackupTrigger::Manual));
+        let mut writes = Vec::new();
+        let mut ended = Vec::new();
+        for (step, end, folder) in [("copy", end_copy, "A"), ("add", end_add, "B")] {
+            let read = reading_rx.recv_timeout(Duration::from_secs(10));
+            assert_eq!(read, Ok(step));
+            let (done, done_rx) = mpsc::channel();
+            let facade = &facade;
+            writes.push(scope.spawn(move || {
+                let created = facade.create_folder(saves, Some(folder));
+                let _ = done.send(());
+                created
+            }));
+            // a write that does not wait for the reading ends now, during it
+            ended.push(done_rx.recv_timeout(Duration::from_millis(200)).is_ok());
+            end.send(()).expect("reading waiting");
+        }
+        assert_eq!(backup.join().expect("backup"), Ok(()));
+        for write in writes {
+            assert_eq!(write.join().expect("write"), Ok(()));
+        }
+        assert_eq!(
+            ended,
+            [false, false],
+            "a write ran during a reading of the saves"
+        );
+    });
+    assert_eq!(fixture.disk.names(SAVES), ["A", "B"]);
 }
 
 #[test]
