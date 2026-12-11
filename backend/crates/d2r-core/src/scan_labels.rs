@@ -3,7 +3,7 @@
 //! and name of a shared stash. The language is an argument, the texts are in the translation
 //! files ([`crate::translations`]).
 
-use d2r_save::item::Item;
+use d2r_save::item::{Item, Mode};
 
 use crate::codec_tables::Category;
 use crate::language::Language;
@@ -114,14 +114,14 @@ impl Location {
 /// Location of an item of a character, from its mode, body slot and store page.
 pub fn character_location(item: &Item) -> Location {
     match item.mode {
-        1 => Location::Equipped(item.body_location),
-        2 => Location::Belt,
-        4 => Location::Cursor,
-        _ => match item.page {
-            0 => Location::Inventory,
-            3 => Location::Cube,
-            4 => Location::Stash,
-            _ => Location::Other,
+        Mode::Equipped => Location::Equipped(item.body_location),
+        Mode::Belt => Location::Belt,
+        Mode::Cursor => Location::Cursor,
+        Mode::Stored | Mode::Ground | Mode::Other(_) => match item.page {
+            Some(0) => Location::Inventory,
+            Some(3) => Location::Cube,
+            Some(4) => Location::Stash,
+            Some(_) | None => Location::Other,
         },
     }
 }
@@ -165,13 +165,13 @@ pub fn stash_name(file_name: &str, language: Language) -> String {
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::Item;
+    use d2r_save::item::{Item, Mode};
 
     use super::{Location, character_location, game_version_label, materials_location, stash_name};
     use crate::codec_tables::Category;
     use crate::language::Language;
 
-    fn item(mode: i32, body_location: u8, page: i32) -> Item {
+    fn item(mode: Mode, body_location: u8, page: Option<u8>) -> Item {
         let mut item = Item::new(0);
         item.mode = mode;
         item.body_location = body_location;
@@ -181,25 +181,56 @@ mod tests {
 
     #[test]
     fn equipped_item_keeps_its_body_slot() {
-        assert_eq!(character_location(&item(1, 1, 0)), Location::Equipped(1));
-        assert_eq!(character_location(&item(1, 12, 5)), Location::Equipped(12));
+        assert_eq!(
+            character_location(&item(Mode::Equipped, 1, Some(0))),
+            Location::Equipped(1)
+        );
+        assert_eq!(
+            character_location(&item(Mode::Equipped, 12, Some(5))),
+            Location::Equipped(12)
+        );
     }
 
     #[test]
     fn belt_and_cursor_are_given_by_the_mode() {
-        assert_eq!(character_location(&item(2, 3, 0)), Location::Belt);
-        assert_eq!(character_location(&item(4, 3, 0)), Location::Cursor);
+        assert_eq!(
+            character_location(&item(Mode::Belt, 3, Some(0))),
+            Location::Belt
+        );
+        assert_eq!(
+            character_location(&item(Mode::Cursor, 3, Some(0))),
+            Location::Cursor
+        );
     }
 
     #[test]
     fn stored_item_is_located_by_its_store_page() {
-        assert_eq!(character_location(&item(0, 1, 0)), Location::Inventory);
-        assert_eq!(character_location(&item(0, 1, 3)), Location::Cube);
-        assert_eq!(character_location(&item(0, 1, 4)), Location::Stash);
+        assert_eq!(
+            character_location(&item(Mode::Stored, 1, Some(0))),
+            Location::Inventory
+        );
+        assert_eq!(
+            character_location(&item(Mode::Stored, 1, Some(3))),
+            Location::Cube
+        );
+        assert_eq!(
+            character_location(&item(Mode::Stored, 1, Some(4))),
+            Location::Stash
+        );
         // any other mode reads the store page too
-        assert_eq!(character_location(&item(3, 1, 4)), Location::Stash);
-        for page in [-1, 1, 2, 5] {
-            assert_eq!(character_location(&item(0, 1, page)), Location::Other);
+        assert_eq!(
+            character_location(&item(Mode::Ground, 1, Some(4))),
+            Location::Stash
+        );
+        assert_eq!(
+            character_location(&item(Mode::Other(6), 1, Some(3))),
+            Location::Cube
+        );
+        for page in [None, Some(1), Some(2), Some(5)] {
+            assert_eq!(
+                character_location(&item(Mode::Stored, 1, page)),
+                Location::Other
+            );
         }
     }
 

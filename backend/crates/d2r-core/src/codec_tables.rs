@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use d2r_save::codec_tables::{CodecSources, ItemTypes, SOURCES_105};
+use d2r_save::codec_tables::{CodecSources, ItemTypes, SOURCES_105, STAT_COUNT, stat_id};
 use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
@@ -23,26 +23,10 @@ pub struct StatDef {
     pub id: i32,
     /// Name (`Stat`).
     pub name: String,
-    /// `CSvSigned`.
-    pub csv_signed: bool,
-    /// `CSvBits`.
-    pub csv_bits: i32,
-    /// `CSvParam`.
-    pub csv_param: i32,
-    /// `Save Bits`.
-    pub save_bits: i32,
-    /// `Save Add`.
-    pub save_add: i32,
-    /// `Save Param Bits`.
-    pub save_param_bits: i32,
-    /// `ValShift`.
-    pub val_shift: i32,
     /// `descpriority`.
     pub desc_priority: i32,
     /// `descfunc`.
     pub desc_func: i32,
-    /// `descval`.
-    pub desc_val: i32,
     /// `descstrpos`.
     pub desc_str_pos: String,
     /// `descstrneg`.
@@ -53,16 +37,10 @@ pub struct StatDef {
     pub dgrp: i32,
     /// `dgrpfunc`.
     pub dgrp_func: i32,
-    /// `dgrpval`.
-    pub dgrp_val: i32,
     /// `dgrpstrpos`.
     pub dgrp_str_pos: String,
-    /// `dgrpstrneg`.
-    pub dgrp_str_neg: String,
     /// `dgrpstr2`.
     pub dgrp_str2: String,
-    /// `op`.
-    pub op: i32,
     /// `op param`.
     pub op_param: i32,
 }
@@ -202,36 +180,17 @@ pub struct ItemBase {
     pub tier: Option<Tier>,
     /// Required level (`levelreq`).
     pub level_req: i32,
-    /// Type descending from `armo`.
-    pub armor: bool,
-    /// Type descending from `weap`.
-    pub weapon: bool,
-    /// Type descending from `gold`.
-    pub gold: bool,
-    /// Non-zero `stackable` column.
-    pub stackable: bool,
     /// Type descending from `char`.
     pub charm: bool,
-    /// Type descending from `body`.
-    pub body_part: bool,
-    /// Type descending from `play`.
-    pub player_part: bool,
     /// Type descending from `scro` or from `book`.
     pub scroll_or_book: bool,
     /// Type descending from `misl`: arrows and bolts.
     pub missile: bool,
-    /// Non-zero `quest` column.
-    pub quest: bool,
-    /// Non-zero `questdiffcheck` column.
-    pub quest_difficulty: bool,
     /// Width in the inventory (`invwidth`), 0 if negative or invalid.
     pub inv_width: u32,
     /// Height in the inventory (`invheight`), 0 if negative or invalid.
     pub inv_height: u32,
 }
-
-/// Number of possible stat identifiers (9 bits).
-const STAT_COUNT: usize = 512;
 
 /// Codec tables of the description.
 pub struct CodecTables {
@@ -287,8 +246,7 @@ fn parse_stats(itemstatcost: &str) -> Stats {
         std::iter::repeat_with(|| None).take(STAT_COUNT).collect();
     let mut desc_groups: HashMap<i32, Vec<i32>> = HashMap::new();
     for row in 0..table.size() {
-        let number = table.get_int_or(row, "ID", row as i32);
-        let id = table.get_int_or(row, "*ID", number);
+        let id = stat_id(&table, row);
         let text = |column| table.get(row, column).to_owned();
         let int = |column| table.get_int(row, column);
         let dgrp = int("dgrp");
@@ -298,26 +256,15 @@ fn parse_stats(itemstatcost: &str) -> Stats {
         stats[id as usize] = Some(StatDef {
             id,
             name: text("Stat"),
-            csv_signed: table.get_bool(row, "CSvSigned"),
-            csv_bits: int("CSvBits"),
-            csv_param: int("CSvParam"),
-            save_bits: int("Save Bits"),
-            save_add: int("Save Add"),
-            save_param_bits: int("Save Param Bits"),
-            val_shift: int("ValShift"),
             desc_priority: int("descpriority"),
             desc_func: int("descfunc"),
-            desc_val: int("descval"),
             desc_str_pos: text("descstrpos"),
             desc_str_neg: text("descstrneg"),
             desc_str2: text("descstr2"),
             dgrp,
             dgrp_func: int("dgrpfunc"),
-            dgrp_val: int("dgrpval"),
             dgrp_str_pos: text("dgrpstrpos"),
-            dgrp_str_neg: text("dgrpstrneg"),
             dgrp_str2: text("dgrpstr2"),
-            op: int("op"),
             op_param: int("op param"),
         });
     }
@@ -328,20 +275,8 @@ fn parse_stats(itemstatcost: &str) -> Stats {
 /// ignored. The families come from the descendants of the root types.
 fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
     let types = ItemTypes::parse(sources.itemtypes);
-    let [
-        armors,
-        weapons,
-        golds,
-        charms,
-        bodies,
-        players,
-        scrolls,
-        books,
-        missiles,
-    ] = [
-        "armo", "weap", "gold", "char", "body", "play", "scro", "book", "misl",
-    ]
-    .map(|root| types.descendants(root));
+    let [charms, scrolls, books, missiles] =
+        ["char", "scro", "book", "misl"].map(|root| types.descendants(root));
     let categories =
         Category::PRIORITY.map(|category| (category, types.descendants(category.code())));
     let mut items = HashMap::new();
@@ -367,17 +302,9 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 category,
                 tier: tier(&table, row, code),
                 level_req: int("levelreq"),
-                armor: armors.contains(item_type),
-                weapon: weapons.contains(item_type),
-                gold: golds.contains(item_type),
-                stackable: int("stackable") != 0,
                 charm: charms.contains(item_type),
-                body_part: bodies.contains(item_type),
-                player_part: players.contains(item_type),
                 scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
                 missile: missiles.contains(item_type),
-                quest: int("quest") != 0,
-                quest_difficulty: int("questdiffcheck") != 0,
                 inv_width: table.get_number(row, "invwidth"),
                 inv_height: table.get_number(row, "invheight"),
             });
@@ -440,37 +367,25 @@ mod tests {
     #[test]
     fn reads_every_field_of_a_stat() {
         let tables = stats(
-            "Stat\t*ID\tCSvSigned\tCSvBits\tCSvParam\tSave Bits\tSave Add\tSave Param Bits\t\
-             ValShift\tdescpriority\tdescfunc\tdescval\tdescstrpos\tdescstrneg\tdescstr2\t\
-             dgrp\tdgrpfunc\tdgrpval\tdgrpstrpos\tdgrpstrneg\tdgrpstr2\top\top param\n\
-             strength\t3\t1\t10\t2\t8\t32\t6\t4\t67\t19\t1\tModStr1a\tModStr1b\tModStr1c\t\
-             5\t18\t2\tGrpPos\tGrpNeg\tGrpTwo\t13\t-3\n",
+            "Stat\t*ID\tdescpriority\tdescfunc\tdescstrpos\tdescstrneg\tdescstr2\t\
+             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top param\n\
+             strength\t3\t67\t19\tModStr1a\tModStr1b\tModStr1c\t\
+             5\t18\tGrpPos\tGrpTwo\t-3\n",
         );
         assert_eq!(
             tables.stat(3),
             Some(&StatDef {
                 id: 3,
                 name: "strength".to_owned(),
-                csv_signed: true,
-                csv_bits: 10,
-                csv_param: 2,
-                save_bits: 8,
-                save_add: 32,
-                save_param_bits: 6,
-                val_shift: 4,
                 desc_priority: 67,
                 desc_func: 19,
-                desc_val: 1,
                 desc_str_pos: "ModStr1a".to_owned(),
                 desc_str_neg: "ModStr1b".to_owned(),
                 desc_str2: "ModStr1c".to_owned(),
                 dgrp: 5,
                 dgrp_func: 18,
-                dgrp_val: 2,
                 dgrp_str_pos: "GrpPos".to_owned(),
-                dgrp_str_neg: "GrpNeg".to_owned(),
                 dgrp_str2: "GrpTwo".to_owned(),
-                op: 13,
                 op_param: -3,
             })
         );
@@ -497,17 +412,9 @@ mod tests {
             category: Category::Misc,
             tier: None,
             level_req: 0,
-            armor: false,
-            weapon: false,
-            gold: false,
-            stackable: false,
             charm: false,
-            body_part: false,
-            player_part: false,
             scroll_or_book: false,
             missile: false,
-            quest: false,
-            quest_difficulty: false,
             inv_width: 0,
             inv_height: 0,
         }
@@ -566,9 +473,8 @@ mod tests {
             TYPES,
             NO_ITEMS,
             NO_ITEMS,
-            "code\tnamestr\ttype\ttype2\tlevelreq\tstackable\tquest\tquestdiffcheck\t\
-             invwidth\tinvheight\n\
-             abc\tName\tfoo\tbar\t12\t1\t1\t1\t2\t3\n",
+            "code\tnamestr\ttype\ttype2\tlevelreq\tinvwidth\tinvheight\n\
+             abc\tName\tfoo\tbar\t12\t2\t3\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -577,9 +483,6 @@ mod tests {
                 type_code: "foo".to_owned(),
                 type2_code: "bar".to_owned(),
                 level_req: 12,
-                stackable: true,
-                quest: true,
-                quest_difficulty: true,
                 inv_width: 2,
                 inv_height: 3,
                 ..item("abc")
@@ -621,12 +524,7 @@ mod tests {
     fn families(tables: &CodecTables, code: &str) -> Vec<&'static str> {
         let item = tables.item(code).unwrap();
         [
-            ("armor", item.armor),
-            ("weapon", item.weapon),
-            ("gold", item.gold),
             ("charm", item.charm),
-            ("body", item.body_part),
-            ("player", item.player_part),
             ("scroll_or_book", item.scroll_or_book),
             ("missile", item.missile),
         ]
@@ -638,28 +536,21 @@ mod tests {
     #[test]
     fn the_families_come_from_the_descendants_of_their_root_types() {
         let types = "Code\tEquiv1\tEquiv2\n\
-                     axe\tweap\t\n\
-                     mail\tarmo\t\n\
                      scha\tchar\t\n\
                      tome\tbook\t\n\
                      bowq\tmisl\tseco\n";
         let tables = items(
             types,
-            "code\ttype\na\taxe\nc\tmisc\n",
-            "code\ttype\nd\tmail\n",
-            "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\ni\tbody\nj\tplay\nk\tgold\nl\tbowq\nm\tmisl\n",
+            "code\ttype\nc\tmisc\n",
+            NO_ITEMS,
+            "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\nl\tbowq\nm\tmisl\n",
         );
         let none: [&str; 0] = [];
-        assert_eq!(families(&tables, "a"), ["weapon"]);
         assert_eq!(families(&tables, "c"), none);
-        assert_eq!(families(&tables, "d"), ["armor"]);
         assert_eq!(families(&tables, "e"), none);
         assert_eq!(families(&tables, "f"), ["charm"]);
         assert_eq!(families(&tables, "g"), ["scroll_or_book"]);
         assert_eq!(families(&tables, "h"), ["scroll_or_book"]);
-        assert_eq!(families(&tables, "i"), ["body"]);
-        assert_eq!(families(&tables, "j"), ["player"]);
-        assert_eq!(families(&tables, "k"), ["gold"]);
         assert_eq!(families(&tables, "l"), ["missile"]);
         assert_eq!(families(&tables, "m"), ["missile"]);
     }
@@ -772,35 +663,23 @@ mod tests {
             &StatDef {
                 id: 0,
                 name: "strength".to_owned(),
-                csv_signed: false,
-                csv_bits: 10,
-                csv_param: 0,
-                save_bits: 8,
-                save_add: 32,
-                save_param_bits: 0,
-                val_shift: 0,
                 desc_priority: 67,
                 desc_func: 19,
-                desc_val: 0,
                 desc_str_pos: "ModStr1a".to_owned(),
                 desc_str_neg: "ModStr1a".to_owned(),
                 desc_str2: String::new(),
                 dgrp: 1,
                 dgrp_func: 19,
-                dgrp_val: 0,
                 dgrp_str_pos: "Moditem2allattrib".to_owned(),
-                dgrp_str_neg: "Moditem2allattrib".to_owned(),
                 dgrp_str2: String::new(),
-                op: 0,
                 op_param: 0,
             }
         );
         // item_hp_perlevel: described by level, through its operation
         let per_level = game.stat(216).unwrap();
         assert_eq!(per_level.name, "item_hp_perlevel");
-        assert_eq!(per_level.val_shift, 8);
         assert_eq!(per_level.desc_str2, "increaseswithplaylevelX");
-        assert_eq!((per_level.op, per_level.op_param), (2, 3));
+        assert_eq!(per_level.op_param, 3);
         // all attributes, all resistances
         assert_eq!(game.desc_group(1), [0, 1, 2, 3]);
         assert_eq!(game.desc_group(2), [39, 41, 43, 45]);
@@ -825,7 +704,6 @@ mod tests {
                 category: Category::Helm,
                 tier: Some(Tier::Elite),
                 level_req: 43,
-                armor: true,
                 inv_width: 2,
                 inv_height: 2,
                 ..item("uap")
@@ -875,12 +753,6 @@ mod tests {
         assert_eq!(summary("rin"), (Category::Ring, None, 0, 1, 1));
         assert_eq!(summary("jew"), (Category::Jewel, None, 0, 1, 1));
         assert_eq!(summary("box"), (Category::Misc, None, 0, 2, 2));
-        assert!(item("box").quest);
-        assert_eq!((item("gld").gold, item("gld").stackable), (true, true));
-        assert_eq!(
-            (item("ass").quest, item("ass").quest_difficulty),
-            (true, true)
-        );
         assert_eq!(game.item("zzzz"), None);
     }
 

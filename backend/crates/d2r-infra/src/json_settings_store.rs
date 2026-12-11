@@ -5,8 +5,8 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use d2r_app::settings::Settings;
 use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
+use d2r_app::settings::{Settings, daily_time_text};
 use serde_json::{Map, Value};
 
 /// Line separator of Windows (the backend runs on Windows only).
@@ -122,7 +122,10 @@ fn json(settings: &Settings) -> String {
             "backupGameIntervalMinutes",
             backup.game_interval_minutes.to_string(),
         ),
-        ("backupDailyTime", quoted(&backup.daily_time)),
+        (
+            "backupDailyTime",
+            quoted(&daily_time_text(backup.daily_time)),
+        ),
         ("backupGit", backup.git.to_string()),
         ("backupGitMessage", quoted(&backup.git_message)),
         ("backupGitSshKey", quoted(&backup.git_ssh_key)),
@@ -170,7 +173,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
-    use d2r_app::settings::{Backup, Settings};
+    use d2r_app::settings::{Backup, Settings, TimeOfDay};
     use d2r_core::language::Language::{En, Fr};
 
     use super::JsonSettingsStore;
@@ -200,7 +203,7 @@ mod tests {
                 dir: "D:\\Copies".to_owned(),
                 on_startup: false,
                 game_interval_minutes: 30,
-                daily_time: "22:00".to_owned(),
+                daily_time: Some(TimeOfDay { hour: 7, minute: 5 }),
                 git: true,
                 git_message: "Sauvegarde D2R du {date} à {time} ({trigger})".to_owned(),
                 git_ssh_key: String::new(),
@@ -232,7 +235,7 @@ mod tests {
                 "  \"backupDir\" : \"D:\\\\Copies\",",
                 "  \"backupOnStartup\" : false,",
                 "  \"backupGameIntervalMinutes\" : 30,",
-                "  \"backupDailyTime\" : \"22:00\",",
+                "  \"backupDailyTime\" : \"07:05\",",
                 "  \"backupGit\" : true,",
                 "  \"backupGitMessage\" : \"Sauvegarde D2R du {date} \\u00E0 {time} ({trigger})\",",
                 "  \"backupGitSshKey\" : \"\"",
@@ -242,11 +245,12 @@ mod tests {
     }
 
     #[test]
-    fn the_strings_are_escaped_to_ascii() {
+    fn the_strings_are_escaped_to_ascii_and_a_missing_daily_time_is_empty() {
         let dir = TempDir::new().expect("temporary folder");
         let mut settings = settings();
         settings.mule_regex = "\"\\/\n\t\r\u{8}\u{c}\u{1}\u{1f}\u{7f}😀<>&'~ ".to_owned();
         settings.scan_interval_minutes = -7;
+        settings.backup.daily_time = None;
         assert!(store(&dir).save(&settings).is_ok());
         let written = fs::read_to_string(dir.path().join("settings.json")).expect("read");
         let expected = "  \"muleRegex\" : \"\\\"\\\\/\\n\\t\\r\\b\\f\\u0001\\u001F\u{7f}\\uD83D\\uDE00<>&'~ \",";
@@ -255,6 +259,12 @@ mod tests {
             written
                 .lines()
                 .any(|line| line == "  \"scanIntervalMinutes\" : -7,"),
+            "{written}"
+        );
+        assert!(
+            written
+                .lines()
+                .any(|line| line == "  \"backupDailyTime\" : \"\","),
             "{written}"
         );
     }
@@ -277,7 +287,7 @@ mod tests {
                 backup_dir: Some("D:\\Copies".to_owned()),
                 backup_on_startup: Some(false),
                 backup_game_interval_minutes: Some(30),
-                backup_daily_time: Some("22:00".to_owned()),
+                backup_daily_time: Some("07:05".to_owned()),
                 backup_git: Some(true),
                 backup_git_message: Some(
                     "Sauvegarde D2R du {date} à {time} ({trigger})".to_owned()

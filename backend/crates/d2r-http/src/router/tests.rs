@@ -23,6 +23,7 @@ use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::search_index::{IndexedItem, ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, SaveError};
+use d2r_app::settings::TimeOfDay;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -876,6 +877,8 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     let mut app = FakeApp::new();
     app.settings.backup.enabled = true;
     app.settings.backup.dir = "D:/copies".to_owned();
+    // a time of the daily copy is served as `HH:mm`
+    app.settings.backup.daily_time = Some(TimeOfDay { hour: 7, minute: 5 });
     app.backup_running = true;
     app.game_running = true;
     app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
@@ -891,7 +894,7 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
         answer.body,
         json!({
             "enabled": true, "dir": "D:/copies", "onStartup": true, "gameIntervalMinutes": 30,
-            "dailyTime": "22:00", "git": false, "gitMessage": "{date}",
+            "dailyTime": "07:05", "git": false, "gitMessage": "{date}",
             "defaultGitMessage": "D2R backup of {date} at {time} ({trigger})", "gitSshKey": "",
             "running": true, "gameRunning": true, "nextDailyAt": 1_767_301_200_000_i64,
             "nextGameAt": 1_767_227_400_000_i64, "lastRun": last,
@@ -923,11 +926,17 @@ async fn without_copy_nor_schedule_the_backup_overview_says_0_and_null() {
     // golden `api/en/backup.json`
     let mut app = FakeApp::new();
     app.settings.saves_dir = PathBuf::from(r"saves\.\old\..\new");
+    app.settings.backup.daily_time = None;
     let app = Arc::new(app);
     let body = get(&app, "/api/backup").await.body;
     assert_eq!(
-        (&body["nextDailyAt"], &body["nextGameAt"], &body["lastRun"]),
-        (&json!(0), &json!(0), &Value::Null)
+        (
+            &body["dailyTime"],
+            &body["nextDailyAt"],
+            &body["nextGameAt"],
+            &body["lastRun"]
+        ),
+        (&json!(""), &json!(0), &json!(0), &Value::Null)
     );
     let absolute = std::env::current_dir().unwrap().join(r"saves\new");
     assert_eq!(*app.git_asked.lock().unwrap(), [absolute]);

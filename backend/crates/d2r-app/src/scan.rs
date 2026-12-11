@@ -19,7 +19,7 @@ use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
-use d2r_save::item::Item;
+use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
 use crate::models::items::ItemRecord;
@@ -105,7 +105,7 @@ impl Owner<'_> {
 
 /// Column and row of an item in its grid; for an equipped item, its slot number and 0.
 pub(crate) fn position(item: &Item) -> (u16, u16) {
-    if item.mode == 1 {
+    if item.mode == Mode::Equipped {
         (u16::from(item.body_location), 0)
     } else {
         (item.x, item.y)
