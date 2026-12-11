@@ -26,11 +26,11 @@ Done (batch I, 2026-12-11): the channels and `record_received()` are removed. `R
 ## 4. Raw item model: sentinel values and bare integers
 
 In `d2r-save/src/item.rs` (lines 88 to 157):
-- `file_index`, `runeword_id`, `quest_difficulty` and `graphic` are `-1` for "absent": they should be `Option`s. ~~`page`~~: done (E3, 2026-12-11), `Option<u8>`.
+- ~~`page`, `file_index`, `runeword_id`, `quest_difficulty` and `graphic` are `-1` for "absent".~~ Done (E3 to E5, 2026-12-11): `page: Option<u8>`, `file_index` and `runeword_id: Option<u16>`, `quest_difficulty: Option<i32>` (the value read minus `Save Add` may be negative), `graphic: Option<u8>`. The lookups `unique`, `set_item` and `runeword` of `d2r-core` take a `u16`. Left aside: indexing these tables by `u16` instead of `i32`.
 - ~~`quality: i32`, with 9 constants, should be an enum `Quality`.~~ Done (E1, 2026-12-11): the describer matches the enum.
 - ~~`mode: i32` is compared with `1` and `3` written in place, `scan.rs` included.~~ Done (E2, 2026-12-11): enum `Mode` (`Stored`, `Equipped`, `Belt`, `Ground`, `Cursor`, `Other(u8)`; `Belt` and `Cursor` were added to the four values planned, since the game writes them).
 - ~~`flags: u32` read bit by bit by its users.~~ Done (E7, 2026-12-11): `ItemFlags` wraps the saved bits, with one method per flag read (`is_identified`, `is_ethereal`, `is_runeword`, `is_compact`, `is_ear`, `is_socketed`, `is_personalized`, `has_chronicle`, `has_compact_chronicle`) and `bits()` for `golden_parse.rs`. `Item::new` still takes the `u32` and wraps it; the `FLAG_*` constants stay, they give the layout of the bits.
-- `compact` duplicates a bit of `flags`.
+- ~~`compact` duplicates a bit of `flags`.~~ Done (E6, 2026-12-11): method `Item::is_compact()`.
 - ~~`StashTab.kind` is a `u8` with three constants.~~ Done (E8, 2026-12-11): enum `TabKind`.
 
 Ideally, the data specific to the quality becomes an enum: magic prefixes, rare names, file index. A magic item then can no longer carry `rare_prefixes`. This is the largest piece of work: it touches the describer, and maybe the reference files of the parser, which have not been reviewed yet.
@@ -96,9 +96,6 @@ One field at a time. The test `golden_parse.rs` writes its own JSON: it keeps wr
 
 | # | Increment | Red test | Files touched besides `item.rs` |
 |---|---|---|---|
-| E4 | `file_index` and `runeword_id` as `Option<u16>` | a magic item without an index, a runeword | `name.rs`, `described_item.rs`, `uniques_and_sets.rs`, `runewords.rs` |
-| E5 | `quest_difficulty: Option<i32>`, `graphic: Option<u8>` | a charm with and without a variant | `described_item.rs` |
-| E6 | the `compact` field replaced by a method | none | `golden_parse.rs` |
 | E9 (optional) | enum `QualityData` grouping prefixes, rare names and index | — | the whole describer |
 
 E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are stable.
@@ -180,7 +177,7 @@ Documents to update along the way:
 | B | done (2026-12-11) |
 | I | done (2026-12-11) |
 | D | done (2026-12-11) |
-| E | E1, E2, E3, E7, E8 done (2026-12-11); E4 to E6 in progress |
+| E | E1 to E8 done (2026-12-11); E9 excluded |
 | F1 to F3 | done (2026-12-11) |
 | G | G1 to G3 done (2026-12-11); G4 in progress |
 | H | H2 done (2026-12-11); H4 in progress (`d2r-save`), H3 last |
