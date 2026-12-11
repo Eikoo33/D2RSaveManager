@@ -105,7 +105,7 @@ fn reads_every_tab_of_the_shared_stash() {
         ("amu", Quality::Unique)
     );
     assert_eq!((amulet.file_index, amulet.x, amulet.y), (302, 1, 7));
-    assert_eq!(amulet.page, 4);
+    assert_eq!(amulet.page, Some(4));
     // materials tab: stacked gems
     let gem = &tabs[5].items[0];
     assert_eq!((gem.code.as_str(), gem.stack_size), ("glb", Some(21)));
