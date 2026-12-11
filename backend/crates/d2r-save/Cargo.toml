@@ -12,6 +12,8 @@ workspace = true
 [dependencies]
 # kept in the history of the scans (`d2r-app`), read back from its file
 serde = { version = "1.0.230", features = ["derive"] }
+# `Display` and `Error` of the read errors (English text for the logs)
+thiserror = "2.0.21"
 
 [dev-dependencies]
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
