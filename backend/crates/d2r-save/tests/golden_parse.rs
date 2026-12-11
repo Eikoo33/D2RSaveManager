@@ -53,7 +53,7 @@ fn item_value(item: &Item) -> Value {
     put("earName", json!(item.ear_name));
     put("fileIndex", json!(item.file_index));
     put("filledSockets", json!(item.filled_sockets));
-    put("flags", json!(item.flags));
+    put("flags", json!(item.flags.bits()));
     put("graphic", json!(item.graphic));
     put("level", json!(item.level));
     put("magicPrefix", json!(item.magic_prefix));
