@@ -60,7 +60,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **EF-PERS-03** Left menu: *Active characters* (with the *Played characters* and *Mules* views, and their counts), *Shared stash*, then each archive folder. The menu collapses, and its choices are remembered in the browser.
 - **EF-PERS-04** Multiple selection (checkbox, Shift+click for a range, "Select all" on the displayed cards, "Unselect all").
 - **EF-PERS-05** Character sheet: portrait, name, level, badges, gold carried and gold in the personal stash, then:
-  - a collapsible "Layout" block that reproduces the game layout: equipment doll with a toggle for weapon sets I / II, mercenary doll (if the character has one), 10 × 4 inventory, 10 × 10 personal stash, each item at its real size and position, potions hatched;
+  - a collapsible "Layout" block that reproduces the game layout: equipment doll with a toggle for weapon sets I / II, mercenary doll (if the character has one), 10 × 4 inventory with the 3 × 4 Horadric Cube right below it (only if the character owns a cube, in its inventory or its personal stash, and never for a mule), 10 × 10 personal stash, each item at its real size and position, potions hatched;
   - the list of items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem), in collapsible groups that are remembered (belt collapsed by default, and equipment for a mule), with a local filter;
   - the preview of the selected item (§ 4.5);
   - the files associated with the character.
