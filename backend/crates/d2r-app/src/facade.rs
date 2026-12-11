@@ -27,6 +27,7 @@ use crate::inbound::{
 };
 use crate::models::archive::MoveResult;
 use crate::save_store::SaveWriter;
+use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
 use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
@@ -192,7 +193,9 @@ impl<P: Ports> AppFacade<P> {
             game.clone(),
             clock.clone(),
         );
-        let archive = ArchiveService::new(saves, game.clone(), library.clone());
+        // one lock for every service that writes the saves: two writes never cross
+        let writes = SavesWriteLock::default();
+        let archive = ArchiveService::new(saves, game.clone(), library.clone(), writes);
         let export = InventoryExport::new(csv, xlsx, clock.clone());
         AppFacade {
             settings,

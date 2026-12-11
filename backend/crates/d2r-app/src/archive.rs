@@ -4,7 +4,7 @@
 //! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::Arc;
 
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
 use thiserror::Error;
@@ -13,6 +13,7 @@ use crate::backup::game_process::GameProbe;
 use crate::error_chain::ErrorChain;
 use crate::models::archive::MoveResult;
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
+use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::SaveLibrary;
 use crate::scan::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
 use crate::time::clock::Clock;
@@ -124,23 +125,25 @@ impl<S: SaveStore, C: Clock> Invalidate for SaveLibrary<S, C> {
 }
 
 /// Archiving through the store `store`, refused while the game seen by `game` runs, and
-/// invalidating `library` once the disk changed. Its operations run one at a time.
+/// invalidating `library` once the disk changed. Its operations run one at a time, and never
+/// during another write of the saves sharing its lock `writes`.
 pub struct ArchiveService<S, G, L> {
     store: S,
     game: G,
     library: L,
-    /// Held during an operation: two operations never overlap.
-    exclusive: Mutex<()>,
+    /// Held during an operation, shared with the other services that write the saves: two
+    /// writes never overlap.
+    writes: SavesWriteLock,
 }
 
 impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
-    /// The archiving of the saves of `store`.
-    pub fn new(store: S, game: G, library: L) -> Self {
+    /// The archiving of the saves of `store`, its writes under the shared lock `writes`.
+    pub fn new(store: S, game: G, library: L, writes: SavesWriteLock) -> Self {
         ArchiveService {
             store,
             game,
             library,
-            exclusive: Mutex::new(()),
+            writes,
         }
     }
 
@@ -155,7 +158,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         create_target: bool,
         force: bool,
     ) -> Result<Vec<MoveResult>, ArchiveError> {
-        let _exclusive = self.exclusive();
+        let _writes = self.writes.hold();
         self.ensure_game_stopped(force)?;
         let root = self.root(saves_dir)?;
         let target_dir = resolve_folder(root, Some(target))?;
@@ -185,7 +188,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
 
     /// Creates the archive folder `name` in the saves folder `saves_dir`.
     pub fn create_folder(&self, saves_dir: &Path, name: Option<&str>) -> Result<(), ArchiveError> {
-        let _exclusive = self.exclusive();
+        let _writes = self.writes.hold();
         let dir = self.archive_folder(saves_dir, name)?;
         if exists(&self.store, &dir) {
             return Err(ArchiveError::FolderExists {
@@ -207,7 +210,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         new_name: Option<&str>,
         force: bool,
     ) -> Result<(), ArchiveError> {
-        let _exclusive = self.exclusive();
+        let _writes = self.writes.hold();
         self.ensure_game_stopped(force)?;
         let root = self.root(saves_dir)?;
         let old = validate_folder_name(Some(name))?;
@@ -238,7 +241,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
 
     /// Deletes the archive folder `name`, which must be empty.
     pub fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
-        let _exclusive = self.exclusive();
+        let _writes = self.writes.hold();
         let dir = self.archive_folder(saves_dir, Some(name))?;
         if !self.store.is_directory(&dir) {
             return Err(ArchiveError::FolderNotFound {
@@ -253,14 +256,6 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         let deleted = self.store.delete_folder(&dir).map_err(ArchiveError::Store);
         self.library.invalidate();
         deleted
-    }
-
-    /// The lock held during an operation; a poisoned lock is taken all the same, as it
-    /// guards no data.
-    fn exclusive(&self) -> MutexGuard<'_, ()> {
-        self.exclusive
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The archive folder `name` of the saves folder `saves_dir`, its name validated.
@@ -409,6 +404,7 @@ mod tests {
     use crate::backup::game_process::GameProbe;
     use crate::models::archive::MoveResult;
     use crate::save_store::SaveStoreError;
+    use crate::saves_write_lock::SavesWriteLock;
     use crate::scan::Languages;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::testing::clock::FakeClock;
@@ -437,11 +433,12 @@ mod tests {
         }
     }
 
-    /// A disk, the game and the library of a test.
+    /// A disk, the game, the library and the lock of the writes of a test.
     struct Fixture {
         disk: FakeDisk,
         game: FakeGame,
         library: FakeLibrary,
+        writes: SavesWriteLock,
     }
 
     impl Fixture {
@@ -451,11 +448,17 @@ mod tests {
                 disk,
                 game: FakeGame::default(),
                 library: FakeLibrary::default(),
+                writes: SavesWriteLock::default(),
             }
         }
 
         fn archives(&self) -> ArchiveService<FakeDisk, &FakeGame, &FakeLibrary> {
-            ArchiveService::new(self.disk.clone(), &self.game, &self.library)
+            ArchiveService::new(
+                self.disk.clone(),
+                &self.game,
+                &self.library,
+                self.writes.clone(),
+            )
         }
 
         fn invalidations(&self) -> usize {
@@ -1132,6 +1135,60 @@ mod tests {
     }
 
     #[test]
+    fn no_operation_runs_during_another_write_of_the_saves() {
+        // another write (a move of items) holds the shared lock; meanwhile, a move, a
+        // creation, a rename and a deletion are asked from other threads
+        let disk = character(saves(), SAVES, "Azula")
+            .with_folder("saves/A")
+            .with_folder("saves/Empty");
+        let fixture = Fixture::new(disk);
+        let service = &fixture.archives();
+        let saves_dir = Path::new(SAVES);
+        let azula = [CharacterRef {
+            folder: None,
+            name: "Azula".to_owned(),
+        }];
+        thread::scope(|scope| {
+            let other_write = fixture.writes.hold();
+            let operations: [Box<dyn FnOnce() -> bool + Send + '_>; 4] = [
+                Box::new(|| {
+                    service
+                        .move_characters(saves_dir, &azula, "Mules", true, false)
+                        .is_ok()
+                }),
+                Box::new(|| service.create_folder(saves_dir, Some("Runes")).is_ok()),
+                Box::new(|| {
+                    service
+                        .rename_folder(saves_dir, "A", Some("B"), false)
+                        .is_ok()
+                }),
+                Box::new(|| service.delete_folder(saves_dir, "Empty").is_ok()),
+            ];
+            let (done, done_rx) = mpsc::channel();
+            let operations: Vec<_> = operations
+                .into_iter()
+                .map(|operation| {
+                    let done = done.clone();
+                    scope.spawn(move || {
+                        let succeeded = operation();
+                        let _ = done.send(());
+                        succeeded
+                    })
+                })
+                .collect();
+            // an operation that does not wait for the other write ends now, during it
+            let ended = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+            drop(other_write);
+            for operation in operations {
+                assert!(operation.join().expect("operation"));
+            }
+            assert!(!ended, "an operation ran during another write of the saves");
+        });
+        assert_eq!(fixture.disk.names("saves/Mules").len(), 6);
+        assert_eq!(fixture.disk.names(SAVES), ["B", "Mules", "Runes"]);
+    }
+
+    #[test]
     fn after_a_move_the_library_scans_again_and_sees_the_character_in_its_new_folder() {
         let disk = saves().with_file("saves/Azula.d2s", "not a save");
         let library = SaveLibrary::new(
@@ -1156,16 +1213,17 @@ mod tests {
         };
         assert_eq!(folders(&library), ["/Azula"]);
         let game = FakeGame::default();
-        let moved = ArchiveService::new(disk, &game, &library).move_characters(
-            Path::new(SAVES),
-            &[CharacterRef {
-                folder: None,
-                name: "Azula".to_owned(),
-            }],
-            "Mules",
-            true,
-            false,
-        );
+        let moved = ArchiveService::new(disk, &game, &library, SavesWriteLock::default())
+            .move_characters(
+                Path::new(SAVES),
+                &[CharacterRef {
+                    folder: None,
+                    name: "Azula".to_owned(),
+                }],
+                "Mules",
+                true,
+                false,
+            );
         assert!(moved.is_ok());
         assert_eq!(folders(&library), ["Mules/Azula"]);
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Change));
@@ -1175,7 +1233,12 @@ mod tests {
     fn a_shared_library_is_invalidated_through_the_share() {
         let game = FakeGame::default();
         let library = Arc::new(FakeLibrary::default());
-        let archives = ArchiveService::new(saves(), &game, Arc::clone(&library));
+        let archives = ArchiveService::new(
+            saves(),
+            &game,
+            Arc::clone(&library),
+            SavesWriteLock::default(),
+        );
         assert_eq!(
             archives.create_folder(Path::new(SAVES), Some("Mules")),
             Ok(())
