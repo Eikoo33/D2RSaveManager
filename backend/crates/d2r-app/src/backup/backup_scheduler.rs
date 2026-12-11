@@ -172,7 +172,7 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
     /// the day, none if there is no daily copy.
     fn schedule_daily(&self) -> Option<TimeOfDay> {
         let backup = self.settings.current().backup;
-        let time = backup.daily().filter(|_| backup.active());
+        let time = backup.daily_time.filter(|_| backup.active());
         self.state().next_daily_at = time.map(|time| self.next_local(time));
         time
     }

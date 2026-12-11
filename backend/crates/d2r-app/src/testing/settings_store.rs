@@ -4,8 +4,8 @@
 use std::io;
 use std::sync::{Arc, Mutex};
 
-use crate::settings::Settings;
 use crate::settings::settings_store::{SettingsStore, StoredSettings};
+use crate::settings::{Settings, daily_time_text};
 
 /// State shared by the clones of a store.
 struct State {
@@ -89,7 +89,7 @@ fn stored(settings: &Settings) -> StoredSettings {
         backup_dir: Some(backup.dir.clone()),
         backup_on_startup: Some(backup.on_startup),
         backup_game_interval_minutes: Some(backup.game_interval_minutes),
-        backup_daily_time: Some(backup.daily_time.clone()),
+        backup_daily_time: Some(daily_time_text(backup.daily_time)),
         backup_git: Some(backup.git),
         backup_git_message: Some(backup.git_message.clone()),
         backup_git_ssh_key: Some(backup.git_ssh_key.clone()),

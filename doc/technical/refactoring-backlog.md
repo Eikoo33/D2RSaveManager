@@ -48,7 +48,7 @@ Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned loc
 
 ## 7. Errors outside the `std::error::Error` ecosystem
 
-`ReadError`, `SaveStoreError`, `ArchiveError`, `SettingsError` and `GitCallError` implement neither `Display` nor `Error`. So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
+`ArchiveError`, `SettingsError` and `BackupError` implement neither `Display` nor `Error` (`ReadError`, `SaveStoreError`, `FolderNameError` and `GitCallError` do since G1 and G2). So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
 
 `InvalidParameter` and `ParameterType`, notions of `d2r-http`, moved there (F5, 2026-12-11, `d2r-http/src/params.rs`). The rule stays (review of 2026-12-11): no error of `d2r-app` or `d2r-core` may name an HTTP parameter; the domain returns a typed error that carries the refused value, and the route names the parameter (`ExportFormat::parse` is the only parser concerned today).
 
@@ -126,9 +126,10 @@ Notes on batch F:
 
 G1 is done (2026-12-11): `ReadError` derives `thiserror::Error` (2.0.21, declared crate by crate, already in the graph through `tray-icon`). Its text does not repeat its cause, given by `source()`: a log that writes `{error}` must walk the chain of sources (to handle in G4).
 
+G2 is done (2026-12-11): `SaveStoreError`, `FolderNameError` and `GitCallError` derive `thiserror::Error`; they have no source (their `reason` is a text), so their text holds it. `GitCallError::NotStarted` keeps its raw `reason` for the user (`error_text`): that text is not the `Display`.
+
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| G2 | the same for `SaveStoreError`, `FolderNameError`, `GitCallError` | the same | `save_store.rs`, `d2r-core/src/save_files.rs`, `git_sync.rs` |
 | G3 | the same for `ArchiveError`, `SettingsError`, `BackupError`, with `From` for `FolderNameError` and the `Store` case | the same, plus a `?` that converts | `archive.rs`, `settings.rs`, `backup.rs` |
 | G4 | logs with `{error}` instead of `{error:?}` and `.reason()` | `log_capture` tests updated | `d2r-app`, `d2r-server/src/timer.rs` |
 
@@ -188,6 +189,6 @@ Documents to update along the way:
 | D | D1, D2 done (2026-12-11); D3, D4 in progress |
 | E | E1, E8 done (2026-12-11); E2 to E7 in series |
 | F1 to F3 | F3 in progress; F1, F2 after batch E |
-| G | G1 done (2026-12-11); G2 in progress |
+| G | G1, G2 done (2026-12-11); G3 after F3, then G4 |
 | H | H2 done (2026-12-11); H3, H4 last |
 | F4, F5 | done (2026-12-11) |

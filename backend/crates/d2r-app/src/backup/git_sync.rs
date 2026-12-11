@@ -111,15 +111,17 @@ pub struct GitOutput {
     pub output: String,
 }
 
-/// A git command that did not end.
-#[derive(Clone, Debug, PartialEq)]
+/// A git command that did not end. Its `Display` is an English text for the logs.
+#[derive(Clone, Debug, PartialEq, thiserror::Error)]
 pub enum GitCallError {
     /// git could not be started (not found…).
+    #[error("git could not be started: {reason}")]
     NotStarted {
         /// Reason given by the system.
         reason: String,
     },
     /// git did not end in time; it was stopped with its child processes.
+    #[error("git did not answer in time")]
     NoAnswer,
 }
 
@@ -552,6 +554,23 @@ mod tests {
 
     /// Answer of the fake git.
     type Answer = Result<GitOutput, GitCallError>;
+
+    #[test]
+    fn every_git_call_error_has_an_english_text_for_the_logs() {
+        let texts = [
+            (
+                GitCallError::NotStarted {
+                    reason: "program not found".to_owned(),
+                },
+                "git could not be started: program not found",
+            ),
+            (GitCallError::NoAnswer, "git did not answer in time"),
+        ];
+        for (error, text) in texts {
+            assert_eq!(error.to_string(), text);
+            assert!(std::error::Error::source(&error).is_none());
+        }
+    }
 
     fn out(code: i32, output: &str) -> Answer {
         Ok(GitOutput {

@@ -82,7 +82,14 @@ static TABLES_105: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&
 pub const SOURCES_105: CodecSources<'static> = sources!("105");
 
 /// Number of possible stat identifiers (9 bits).
-const STAT_COUNT: usize = 512;
+pub const STAT_COUNT: usize = 512;
+
+/// Identifier of the stat of row `row` of `itemstatcost.txt`: `*ID`, else `ID`, else the row
+/// number (a cell that is empty or not numeric counts as absent).
+pub fn stat_id(itemstatcost: &TxtTable, row: usize) -> i32 {
+    let number = itemstatcost.get_int_or(row, "ID", row as i32);
+    itemstatcost.get_int_or(row, "*ID", number)
+}
 
 /// Codec tables of a save version.
 pub struct CodecTables {
@@ -132,9 +139,7 @@ fn parse_stats(itemstatcost: &str) -> [Option<StatDefinition>; STAT_COUNT] {
     let table = TxtTable::parse(itemstatcost);
     let mut stats = std::array::from_fn(|_| None);
     for row in 0..table.size() {
-        let number = table.get_int_or(row, "ID", row as i32);
-        let id = table.get_int_or(row, "*ID", number) as usize;
-        stats[id] = Some(StatDefinition {
+        stats[stat_id(&table, row) as usize] = Some(StatDefinition {
             save_bits: table.get_int(row, "Save Bits") as u32,
             save_add: table.get_int(row, "Save Add"),
             save_param_bits: table.get_int(row, "Save Param Bits") as u32,
@@ -226,8 +231,9 @@ impl ItemTypes {
 
 #[cfg(test)]
 mod tests {
-    use super::{CodecSources, CodecTables, ItemBase, ItemTypes, StatDefinition};
+    use super::{CodecSources, CodecTables, ItemBase, ItemTypes, StatDefinition, stat_id};
     use crate::error::ReadError;
+    use crate::txt_table::TxtTable;
     use std::ptr;
 
     fn stat(
@@ -331,6 +337,15 @@ mod tests {
         let t = tables("Save Bits\n1\n2\n", TYPES, items, items, items);
         assert_eq!(t.stat(0), Ok(&stat(1, 0, 0, 0)));
         assert_eq!(t.stat(1), Ok(&stat(2, 0, 0, 0)));
+    }
+
+    #[test]
+    fn the_stat_identifier_is_star_id_then_id_then_the_row_number() {
+        let table = TxtTable::parse("*ID\tID\n5\t9\n\t9\nx\t\n\tx\n-3\t7\n");
+        let ids: Vec<_> = (0..table.size()).map(|row| stat_id(&table, row)).collect();
+        assert_eq!(ids, [5, 9, 2, 3, -3]);
+        let table = TxtTable::parse("Stat\nzero\none\n");
+        assert_eq!([stat_id(&table, 0), stat_id(&table, 1)], [0, 1]);
     }
 
     #[test]
