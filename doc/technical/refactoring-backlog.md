@@ -8,7 +8,7 @@
 
 `d2r-core/src/codec_tables.rs` copies part of `d2r-save/src/codec_tables.rs`:
 - **Duplicated code**:
-  - `descendants` is identical in both files;
+  - ~~`descendants` is identical in both files;~~ done (D1, D2, 2026-12-11): `d2r_save::codec_tables::ItemTypes`, used by both;
   - so are the loop of `parse_items`, the `*ID` / `ID` resolution and `STAT_COUNT`.
 - **Dead fields**: these are read by no production code; only `charm` is used.
   - on the `d2r-core` side, `ItemBase` carries 9 family flags (`armor`, `weapon`, `gold`…);
@@ -28,7 +28,7 @@ Done (batch I, 2026-12-11): the channels and `record_received()` are removed. `R
 
 In `d2r-save/src/item.rs` (lines 88 to 157):
 - `page`, `file_index`, `runeword_id`, `quest_difficulty` and `graphic` are `-1` for "absent": they should be `Option`s.
-- `quality: i32`, with 9 constants, should be an enum `Quality`. Today `described_item.rs` indexes an array with this integer.
+- ~~`quality: i32`, with 9 constants, should be an enum `Quality`.~~ Done (E1, 2026-12-11): the describer matches the enum.
 - `mode: i32` is compared with `1` and `3` written in place, `scan.rs` included.
 - `compact` duplicates a bit of `flags`.
 - ~~`StashTab.kind` is a `u8` with three constants.~~ Done (E8, 2026-12-11): enum `TabKind`.
@@ -59,7 +59,7 @@ Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned loc
   - `descendants` without an early exit.
 
   The idiom is `|`: exclude these mutants in the configuration of cargo-mutants instead.
-- **`TempDir` twice**: `d2r-infra` and `d2r-server` each have their own, identical but for the prefix, although `tempfile` is already a test dependency. The single copy must not go into `d2r-app` (review of 2026-12-11): the application crate does no input / output, its fakes are in memory.
+- ~~**`TempDir` twice**~~: done (H2, 2026-12-11). The two hand-written copies are removed; the tests of `d2r-infra` and `d2r-server` use `tempfile::TempDir`, already a test dependency of the workspace.
 - **Lints**: only `clippy::all` is enabled. `cast_possible_truncation` would be useful (40 `as` casts in `d2r-save`), and so would `unreachable_pub`.
 - **Memory**: `ItemRecord` copies `owner_name`, `owner_class` and `folder` for each item; an `Arc<str>` would do if memory matters.
 
@@ -87,8 +87,6 @@ Done (2026-12-11): B1 (`AppSettings` survives a poisoned lock; the in-memory set
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| D1 | `d2r-save` exposes `ItemTypes` (`parse`, `descendants`) | the current tests of `descendants` moved onto the public type | `d2r-save/src/codec_tables.rs` |
-| D2 | `d2r-core` uses it; its copy of `descendants` removed | none | `d2r-core/src/codec_tables.rs` |
 | D3 | resolution of a stat identifier (`*ID`, `ID`, rank) and `STAT_COUNT` shared | test of the public function | both `codec_tables.rs` |
 | D4 | dead fields removed from `ItemBase` and `StatDef` on the `d2r-core` side | none: the compiler points out the fields in use | `d2r-core/src/codec_tables.rs`, `tests/codec_tables_stack.rs` |
 
@@ -100,7 +98,6 @@ One field at a time. The test `golden_parse.rs` writes its own JSON: it keeps wr
 
 | # | Increment | Red test | Files touched besides `item.rs` |
 |---|---|---|---|
-| E1 | enum `Quality` (9 values + `Unknown(u8)`) | reading an item of each quality, and an out-of-game value | `described_item.rs` (table `QUALITIES` replaced by a `match`), `name.rs`, `item_search.rs` |
 | E2 | enum `Mode` (`Stored`, `Equipped`, `Ground`, `Other(u8)`) | an equipped, a stored and a ground item | `d2r-app/src/scan.rs`, `scan_labels.rs` |
 | E3 | `page: Option<u8>` | a ground item without a page | `scan_labels.rs` |
 | E4 | `file_index` and `runeword_id` as `Option<u16>` | a magic item without an index, a runeword | `name.rs`, `described_item.rs`, `uniques_and_sets.rs`, `runewords.rs` |
@@ -127,9 +124,10 @@ Notes on batch F:
 
 ### Batch G: standard errors
 
+G1 is done (2026-12-11): `ReadError` derives `thiserror::Error` (2.0.21, declared crate by crate, already in the graph through `tray-icon`). Its text does not repeat its cause, given by `source()`: a log that writes `{error}` must walk the chain of sources (to handle in G4).
+
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| G1 | `ReadError` and `Section`: English `Display`, `Error`, `source()` for `UnreadableItem` | text of each variant | `d2r-save/src/error.rs` |
 | G2 | the same for `SaveStoreError`, `FolderNameError`, `GitCallError` | the same | `save_store.rs`, `d2r-core/src/save_files.rs`, `git_sync.rs` |
 | G3 | the same for `ArchiveError`, `SettingsError`, `BackupError`, with `From` for `FolderNameError` and the `Store` case | the same, plus a `?` that converts | `archive.rs`, `settings.rs`, `backup.rs` |
 | G4 | logs with `{error}` instead of `{error:?}` and `.reason()` | `log_capture` tests updated | `d2r-app`, `d2r-server/src/timer.rs` |
@@ -143,7 +141,6 @@ Constraints on batch G:
 | # | Increment | Red test | Files |
 |---|---|---|---|
 | ~~H1~~ (dropped, user decision of 2026-12-11) | `\|` instead of `+` on bits (4 places); mutants `\|` → `^` excluded by `exclude_re` | none | `item.rs`, `bit_reader.rs`, `huffman.rs`, `.cargo/mutants.toml` |
-| H2 | a single `TempDir`: `tempfile` used directly, or the one of `d2r-infra` exposed to the tests of `d2r-server`; never in `d2r-app`, which does no input / output | none | `d2r-infra/src/temp_dir.rs`, `d2r-server/src/temp_dir.rs` |
 | H3 | lint `unreachable_pub` on the whole workspace | none: the clippy gate | `Cargo.toml`, fixes crate by crate |
 | H4 | lint `cast_possible_truncation`, crate by crate starting with `d2r-save` | typed readers (`read_bits` returning a checked `u8` or `u16`) | `bit_reader.rs`, `item.rs`, `character.rs` |
 
@@ -188,5 +185,9 @@ Documents to update along the way:
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
 | I | done (2026-12-11) |
-| D, E, F1 to F3, G, H2 to H4 | in progress (second scope) |
+| D | D1, D2 done (2026-12-11); D3, D4 in progress |
+| E | E1, E8 done (2026-12-11); E2 to E7 in series |
+| F1 to F3 | F3 in progress; F1, F2 after batch E |
+| G | G1 done (2026-12-11); G2 in progress |
+| H | H2 done (2026-12-11); H3, H4 last |
 | F4, F5 | done (2026-12-11) |
