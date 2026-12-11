@@ -15,7 +15,7 @@ use axum::http::header::{ALLOW, CONTENT_TYPE};
 use d2r_app::backup::{BackupRun, BackupTrigger};
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
-use d2r_app::models::items::{ItemRecord, OwnerKind};
+use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
 use d2r_app::models::saves::{CharacterInfo, FolderInfo, StashInfo};
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::item_search::search_items;
@@ -144,6 +144,7 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
         location_label: "Inventory".to_owned(),
         x: u16::try_from(n).unwrap(),
         y: 0,
+        content_hash: ContentHash(0),
     })
 }
 

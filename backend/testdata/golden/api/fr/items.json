@@ -63,7 +63,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 2,
-              "y": 8
+              "y": 8,
+              "contentHash": "319ada2286256b2a"
             }
           ]
         },
@@ -110,7 +111,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "5f54eca13173a950"
             }
           ]
         },
@@ -157,7 +159,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "51226c48578cb83f"
             }
           ]
         },
@@ -204,7 +207,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "074f1a5d2b1c7085"
             }
           ]
         },
@@ -251,7 +255,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "fe658d7ec6db17bc"
             }
           ]
         },
@@ -298,7 +303,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "29e8ce6312c675be"
             }
           ]
         },
@@ -348,7 +354,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "e333187002e2542d"
             }
           ]
         },
@@ -395,7 +402,8 @@
               "location": "stash-materials",
               "locationLabel": "Matériaux",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "e6c516a72b6606fd"
             }
           ]
         },
@@ -447,7 +455,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 9,
-              "y": 7
+              "y": 7,
+              "contentHash": "4cfff62a3a96c93b"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#22",
@@ -494,7 +503,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 9,
-              "y": 8
+              "y": 8,
+              "contentHash": "24ebabc34db82ece"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#24",
@@ -541,7 +551,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 9,
-              "y": 9
+              "y": 9,
+              "contentHash": "c0a1e99f56212c56"
             }
           ]
         },
@@ -595,7 +606,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 5,
-              "y": 5
+              "y": 5,
+              "contentHash": "67bf53dbaa7fd0a1"
             },
             {
               "id": "/TotoI#24",
@@ -644,7 +656,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "9d86839c102c6da0"
             }
           ]
         },
@@ -787,7 +800,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "367ea58580c94ff5"
             }
           ]
         },
@@ -838,7 +852,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 8,
-              "y": 6
+              "y": 6,
+              "contentHash": "7666a6c76d916958"
             }
           ]
         },
@@ -890,7 +905,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "701797e716d27629"
             }
           ]
         },
@@ -941,7 +957,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "5057a39c0228660b"
             },
             {
               "id": "/TotoI#4",
@@ -987,7 +1004,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "73440bab9440c3fa"
             }
           ]
         },
@@ -1036,7 +1054,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 9,
-              "y": 6
+              "y": 6,
+              "contentHash": "e008b0d0c2ff6a75"
             }
           ]
         },
@@ -1088,7 +1107,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 6,
-              "y": 2
+              "y": 2,
+              "contentHash": "c59bdf3896861d75"
             }
           ]
         },
@@ -1141,7 +1161,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "a473b7fad60ed3f7"
             }
           ]
         },
@@ -1196,7 +1217,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 0,
-              "y": 3
+              "y": 3,
+              "contentHash": "4541233bf0484c75"
             }
           ]
         },
@@ -1253,7 +1275,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Onglet 5",
               "x": 2,
-              "y": 4
+              "y": 4,
+              "contentHash": "6826e910374c47be"
             }
           ]
         },
@@ -1305,7 +1328,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 3
+              "y": 3,
+              "contentHash": "e808b2fc99fc502e"
             }
           ]
         },
@@ -1359,7 +1383,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 9,
-              "y": 4
+              "y": 4,
+              "contentHash": "f3b0ed39929f4ef1"
             },
             {
               "id": "/Mule-OneHand#11",
@@ -1408,7 +1433,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 8,
-              "y": 4
+              "y": 4,
+              "contentHash": "262a9ff4db06ff29"
             }
           ]
         },
@@ -1462,7 +1488,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 8,
-              "y": 9
+              "y": 9,
+              "contentHash": "afdfc5d8596a995b"
             },
             {
               "id": "/TotoI#26",
@@ -1511,7 +1538,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "053eb715c90a0299"
             }
           ]
         },
@@ -1567,7 +1595,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 4
+              "y": 4,
+              "contentHash": "dae9d0347a13210d"
             }
           ]
         },
@@ -1709,7 +1738,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "a5040cfcbcf9159b"
             }
           ]
         },
@@ -1767,7 +1797,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 3,
-              "y": 7
+              "y": 7,
+              "contentHash": "a0dd9b4e75978c69"
             },
             {
               "id": "/TotoI#8",
@@ -1820,7 +1851,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 9,
-              "y": 7
+              "y": 7,
+              "contentHash": "57d9c36351f32455"
             }
           ]
         },
@@ -1872,7 +1904,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 2,
-              "y": 3
+              "y": 3,
+              "contentHash": "d1c836dbfd6c965b"
             }
           ]
         },
@@ -1919,7 +1952,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 3
+              "y": 3,
+              "contentHash": "5ca18eec109b7ee3"
             }
           ]
         },
@@ -1966,7 +2000,8 @@
               "location": "stash-materials",
               "locationLabel": "Matériaux",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "c9b28b87778f2f24"
             }
           ]
         },
@@ -2018,7 +2053,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 6,
-              "y": 8
+              "y": 8,
+              "contentHash": "b7e3ad454f9aea48"
             }
           ]
         },
@@ -2067,7 +2103,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "8d9a67e5fb515a3f"
             }
           ]
         },
@@ -2116,7 +2153,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "2bcb2f556901fed6"
             }
           ]
         },
@@ -2165,7 +2203,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "a2605ed2f0915309"
             }
           ]
         },
@@ -2214,7 +2253,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "8d9a67e5fb515a3f"
             }
           ]
         },
@@ -2263,7 +2303,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "2bcb2f556901fed6"
             }
           ]
         },
@@ -2312,7 +2353,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "a2605ed2f0915309"
             }
           ]
         },
@@ -2362,7 +2404,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "1765c4c7ef081423"
             }
           ]
         },
@@ -2412,7 +2455,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "1765c4c7ef081423"
             }
           ]
         },
@@ -2461,7 +2505,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 1
+              "y": 1,
+              "contentHash": "dd8630ca4ec24008"
             }
           ]
         },
@@ -2510,7 +2555,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "a8564732a75fa1c9"
             }
           ]
         },
@@ -2559,7 +2605,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 1
+              "y": 1,
+              "contentHash": "cf1b9c0452bea020"
             }
           ]
         },
@@ -2608,7 +2655,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 5
+              "y": 5,
+              "contentHash": "a473d55b20be5258"
             }
           ]
         },
@@ -2658,7 +2706,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 1,
-              "y": 8
+              "y": 8,
+              "contentHash": "6bcf1cac957cadf0"
             }
           ]
         },
@@ -2707,7 +2756,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 1,
-              "y": 9
+              "y": 9,
+              "contentHash": "942bea49cd62b78c"
             }
           ]
         },
@@ -2756,7 +2806,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "6e89d6a15aaf8f65"
             }
           ]
         },
@@ -2805,7 +2856,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 6
+              "y": 6,
+              "contentHash": "70b1c118ef1a5cc4"
             }
           ]
         },
@@ -2854,7 +2906,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 2,
-              "y": 6
+              "y": 6,
+              "contentHash": "c623cffad0fbb19e"
             }
           ]
         },
@@ -2903,7 +2956,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 3,
-              "y": 6
+              "y": 6,
+              "contentHash": "36fcbcaf0e492284"
             }
           ]
         },
@@ -2953,7 +3007,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 7,
-              "y": 3
+              "y": 3,
+              "contentHash": "98b1e2ff8d4d591b"
             }
           ]
         },
@@ -3003,7 +3058,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 7,
-              "y": 3
+              "y": 3,
+              "contentHash": "98b1e2ff8d4d591b"
             }
           ]
         },
@@ -3052,7 +3108,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 6
+              "y": 6,
+              "contentHash": "346522c7e2b57d89"
             }
           ]
         },
@@ -3101,7 +3158,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 9
+              "y": 9,
+              "contentHash": "26afcc9e459a1048"
             }
           ]
         },
@@ -3150,7 +3208,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 2,
-              "y": 9
+              "y": 9,
+              "contentHash": "7e43bf98922fac52"
             }
           ]
         },
@@ -3199,7 +3258,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 7
+              "y": 7,
+              "contentHash": "95fc2c2dffe3782a"
             }
           ]
         },
@@ -3249,7 +3309,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 1,
-              "y": 6
+              "y": 6,
+              "contentHash": "9b8a2c46c58cf939"
             }
           ]
         },
@@ -3299,7 +3360,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 4,
-              "y": 6
+              "y": 6,
+              "contentHash": "eb2b847f4edcaf50"
             }
           ]
         },
@@ -3348,7 +3410,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 2
+              "y": 2,
+              "contentHash": "3b5aaf3430a9aef7"
             }
           ]
         },
@@ -3397,7 +3460,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "e83120aeac99aa76"
             }
           ]
         },
@@ -3446,7 +3510,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 8
+              "y": 8,
+              "contentHash": "0ac897196e547c00"
             }
           ]
         },
@@ -3496,7 +3561,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 8,
-              "y": 3
+              "y": 3,
+              "contentHash": "053f42f755be9203"
             }
           ]
         },
@@ -3546,7 +3612,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 8,
-              "y": 3
+              "y": 3,
+              "contentHash": "053f42f755be9203"
             }
           ]
         },
@@ -3596,7 +3663,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "c84b0164df4dc563"
             }
           ]
         },
@@ -3646,7 +3714,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "2963b2205c101e29"
             }
           ]
         },
@@ -3696,7 +3765,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 3
+              "y": 3,
+              "contentHash": "1146ef2f79bc5e1d"
             }
           ]
         },
@@ -3746,7 +3816,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 3
+              "y": 3,
+              "contentHash": "1146ef2f79bc5e1d"
             }
           ]
         },
@@ -3795,7 +3866,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "d25c3d961dea524c"
             }
           ]
         },
@@ -3844,7 +3916,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 3
+              "y": 3,
+              "contentHash": "5eb03a3c71c876f7"
             }
           ]
         },
@@ -3893,7 +3966,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 4
+              "y": 4,
+              "contentHash": "511ffb837c623acc"
             }
           ]
         },
@@ -3942,7 +4016,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 9,
-              "y": 3
+              "y": 3,
+              "contentHash": "6b7dea85e112f2fb"
             }
           ]
         },
@@ -3991,7 +4066,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 2,
-              "y": 8
+              "y": 8,
+              "contentHash": "2b1b7205ec4f9f9e"
             }
           ]
         },
@@ -4040,7 +4116,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 3,
-              "y": 8
+              "y": 8,
+              "contentHash": "b78214816fe2191b"
             }
           ]
         },
@@ -4089,7 +4166,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 9,
-              "y": 3
+              "y": 3,
+              "contentHash": "6b7dea85e112f2fb"
             }
           ]
         },
@@ -4139,7 +4217,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "52ada48df3eeaf95"
             }
           ]
         },
@@ -4189,7 +4268,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "52ada48df3eeaf95"
             }
           ]
         },
@@ -4239,7 +4319,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 3
+              "y": 3,
+              "contentHash": "2d319c4708e57928"
             }
           ]
         },
@@ -4289,7 +4370,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 3
+              "y": 3,
+              "contentHash": "2d319c4708e57928"
             }
           ]
         },
@@ -4339,7 +4421,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 4,
-              "y": 3
+              "y": 3,
+              "contentHash": "5b82d7143f7a0d5a"
             }
           ]
         },
@@ -4389,7 +4472,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 4,
-              "y": 3
+              "y": 3,
+              "contentHash": "5b82d7143f7a0d5a"
             }
           ]
         },
@@ -4446,7 +4530,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Pieds",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "9cde89f6b330586b"
             }
           ]
         },
@@ -4499,7 +4584,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "30112177db998550"
             }
           ]
         },
@@ -4583,7 +4669,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b54a13078736f228"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#99",
@@ -4632,7 +4719,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Onglet 5",
               "x": 0,
-              "y": 4
+              "y": 4,
+              "contentHash": "a177cadc3f849992"
             },
             {
               "id": "/Eikar#13",
@@ -4711,7 +4799,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Tête",
               "x": 1,
-              "y": 0
+              "y": 0,
+              "contentHash": "b307c91df54e36aa"
             }
           ]
         },
@@ -4758,7 +4847,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "04954ee20695e3cc"
             }
           ]
         },
@@ -4805,7 +4895,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "04954ee20695e3cc"
             }
           ]
         },
@@ -4852,7 +4943,8 @@
               "location": "stash-materials",
               "locationLabel": "Matériaux",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "212bf913833deb13"
             }
           ]
         },
@@ -4899,7 +4991,8 @@
               "location": "stash-materials",
               "locationLabel": "Matériaux",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "a1c85a93e235aa7b"
             }
           ]
         },
@@ -4955,7 +5048,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "82234c192f24d98d"
             }
           ]
         },
@@ -5002,7 +5096,8 @@
               "location": "stash-materials",
               "locationLabel": "Matériaux",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "b806e74c91e81f36"
             }
           ]
         },
@@ -5055,7 +5150,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 2,
-              "y": 3
+              "y": 3,
+              "contentHash": "0f71256f89574cc6"
             }
           ]
         },
@@ -5102,7 +5198,8 @@
               "location": "stash-materials",
               "locationLabel": "Matériaux",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "bf399cf73eb0b2cf"
             }
           ]
         },
@@ -5190,7 +5287,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main gauche",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "422033ed68ad36f6"
             }
           ]
         },
@@ -5244,7 +5342,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 2,
-              "y": 8
+              "y": 8,
+              "contentHash": "21b3ce5fc7808135"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#3",
@@ -5293,7 +5392,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 1,
-              "y": 8
+              "y": 8,
+              "contentHash": "ef43cb0e7df2acc2"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#4",
@@ -5342,7 +5442,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 0,
-              "y": 8
+              "y": 8,
+              "contentHash": "1c2ab378044a14ef"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#7",
@@ -5391,7 +5492,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 3,
-              "y": 8
+              "y": 8,
+              "contentHash": "75d0fe050110a9f8"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#30",
@@ -5440,7 +5542,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 4,
-              "y": 8
+              "y": 8,
+              "contentHash": "6a9d82dbec38f215"
             },
             {
               "id": "/Lydia#23",
@@ -5489,7 +5592,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "f4239045101d1c02"
             },
             {
               "id": "Archive/Lydia#23",
@@ -5538,7 +5642,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "f4239045101d1c02"
             }
           ]
         },
@@ -5590,7 +5695,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 6,
-              "y": 9
+              "y": 9,
+              "contentHash": "c2a2fddcae76369b"
             }
           ]
         },
@@ -5643,7 +5749,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 6,
-              "y": 5
+              "y": 5,
+              "contentHash": "b5b54d992dba64f3"
             },
             {
               "id": "/TotoI#11",
@@ -5691,7 +5798,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 4,
-              "y": 3
+              "y": 3,
+              "contentHash": "83aef5b48a5e7eb2"
             }
           ]
         },
@@ -5745,7 +5853,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Cou",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "56dc715e246e4fea"
             },
             {
               "id": "Archive/Lydia#44",
@@ -5794,7 +5903,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Cou",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "56dc715e246e4fea"
             }
           ]
         },
@@ -5841,7 +5951,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "4fdac0945d037f82"
             }
           ]
         },
@@ -5888,7 +5999,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "4ff933945d1d407a"
             }
           ]
         },
@@ -5940,7 +6052,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 6,
-              "y": 8
+              "y": 8,
+              "contentHash": "66784e098ccc79c9"
             }
           ]
         },
@@ -5993,7 +6106,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 5,
-              "y": 5
+              "y": 5,
+              "contentHash": "e7deb0d854763c28"
             }
           ]
         },
@@ -6040,7 +6154,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "7aa503183895cd40"
             }
           ]
         },
@@ -6087,7 +6202,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "67fce6e9ac29cf2d"
             }
           ]
         },
@@ -6134,7 +6250,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "f7c0f391e628d2b0"
             }
           ]
         }

@@ -155,7 +155,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 7
+              "y": 7,
+              "contentHash": "ccd25c893683eed0"
             }
           ]
         },
@@ -209,7 +210,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 8,
-              "y": 6
+              "y": 6,
+              "contentHash": "9912375ab59a22c5"
             }
           ]
         },
@@ -265,7 +267,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 2,
-              "y": 7
+              "y": 7,
+              "contentHash": "b9fa60667f9afdf6"
             }
           ]
         },
@@ -320,7 +323,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "85c42f1ca5bdd475"
             }
           ]
         },
@@ -374,7 +378,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "4cc64e8c12cab88a"
             }
           ]
         },
@@ -428,7 +433,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 6
+              "y": 6,
+              "contentHash": "6001b960e0d63ec5"
             }
           ]
         },
@@ -571,7 +577,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "e458c6fab1b96222"
             }
           ]
         },
@@ -626,7 +633,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 2,
-              "y": 5
+              "y": 5,
+              "contentHash": "e534ba77464941d7"
             }
           ]
         },
@@ -679,7 +687,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Onglet 5",
               "x": 2,
-              "y": 7
+              "y": 7,
+              "contentHash": "02c9b0cea3f63452"
             },
             {
               "id": "/TotoI#18",
@@ -726,7 +735,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "39daea47ecd28281"
             }
           ]
         }

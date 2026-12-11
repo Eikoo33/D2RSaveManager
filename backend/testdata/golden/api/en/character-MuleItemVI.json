@@ -84,7 +84,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "6cb8cbe81a01c04a"
         },
         {
           "id": "/MuleItemVI#5",
@@ -131,7 +132,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 1,
-          "y": 0
+          "y": 0,
+          "contentHash": "e9accdd34912324d"
         },
         {
           "id": "/MuleItemVI#6",
@@ -179,7 +181,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 3,
-          "y": 0
+          "y": 0,
+          "contentHash": "f66a74234e0e0cda"
         },
         {
           "id": "/MuleItemVI#7",
@@ -227,7 +230,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "c72b2ddf50b83b3b"
         },
         {
           "id": "/MuleItemVI#8",
@@ -276,7 +280,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "dac9cf429181a813"
         },
         {
           "id": "/MuleItemVI#9",
@@ -323,7 +328,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 3
+          "y": 3,
+          "contentHash": "857f1f98d70f7acb"
         },
         {
           "id": "/MuleItemVI#10",
@@ -370,7 +376,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 3
+          "y": 3,
+          "contentHash": "d1c836dbfd6c965b"
         },
         {
           "id": "/MuleItemVI#11",
@@ -417,7 +424,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 3
+          "y": 3,
+          "contentHash": "c85644db13f42017"
         },
         {
           "id": "/MuleItemVI#12",
@@ -466,7 +474,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 4
+          "y": 4,
+          "contentHash": "c800fde5c981978f"
         },
         {
           "id": "/MuleItemVI#13",
@@ -512,7 +521,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 6
+          "y": 6,
+          "contentHash": "7666a6c76d916958"
         },
         {
           "id": "/MuleItemVI#14",
@@ -559,7 +569,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 3,
-          "y": 5
+          "y": 5,
+          "contentHash": "c4c25a71188f25bf"
         },
         {
           "id": "/MuleItemVI#15",
@@ -607,7 +618,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 5,
-          "y": 5
+          "y": 5,
+          "contentHash": "e7deb0d854763c28"
         },
         {
           "id": "/MuleItemVI#16",
@@ -656,7 +668,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 7
+          "y": 7,
+          "contentHash": "c0f5ead09b13ed10"
         },
         {
           "id": "/MuleItemVI#17",
@@ -709,7 +722,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 3,
-          "y": 7
+          "y": 7,
+          "contentHash": "a0dd9b4e75978c69"
         },
         {
           "id": "/MuleItemVI#18",
@@ -758,7 +772,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 8
+          "y": 8,
+          "contentHash": "432d15bdbbee474b"
         },
         {
           "id": "/MuleItemVI#19",
@@ -807,7 +822,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "b468654bd991d90d"
         },
         {
           "id": "/MuleItemVI#20",
@@ -855,7 +871,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 7,
-          "y": 2
+          "y": 2,
+          "contentHash": "51f2628bbb3807b1"
         },
         {
           "id": "/MuleItemVI#21",
@@ -907,7 +924,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 7
+          "y": 7,
+          "contentHash": "bb650048466529b2"
         },
         {
           "id": "/MuleItemVI#22",
@@ -958,7 +976,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "82234c192f24d98d"
         },
         {
           "id": "/MuleItemVI#23",
@@ -1007,7 +1026,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "ae6d1e593b34d710"
         },
         {
           "id": "/MuleItemVI#24",
@@ -1056,7 +1076,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 6
+          "y": 6,
+          "contentHash": "6001b960e0d63ec5"
         },
         {
           "id": "/MuleItemVI#25",
@@ -1107,7 +1128,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 7,
-          "y": 4
+          "y": 4,
+          "contentHash": "dae9d0347a13210d"
         },
         {
           "id": "/MuleItemVI#26",
@@ -1155,7 +1177,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "a5b870a4458dc34d"
         },
         {
           "id": "/MuleItemVI#27",
@@ -1204,7 +1227,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "b3cf59e3711135b5"
         },
         {
           "id": "/MuleItemVI#28",
@@ -1251,7 +1275,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 9
+          "y": 9,
+          "contentHash": "77b1272e28d70153"
         },
         {
           "id": "/MuleItemVI#29",
@@ -1298,7 +1323,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "80ee1c83c5c909f3"
         },
         {
           "id": "/MuleItemVI#30",
@@ -1347,7 +1373,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "4cc64e8c12cab88a"
         },
         {
           "id": "/MuleItemVI#31",
@@ -1396,7 +1423,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "dcaeb2abfc4db3b4"
         },
         {
           "id": "/MuleItemVI#32",
@@ -1446,7 +1474,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 5
+          "y": 5,
+          "contentHash": "153f18787e38728f"
         },
         {
           "id": "/MuleItemVI#33",
@@ -1493,7 +1522,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 9
+          "y": 9,
+          "contentHash": "ac9d1b38eefef49c"
         },
         {
           "id": "/MuleItemVI#34",
@@ -1535,7 +1565,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Right hand",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "ff169fd877238f92"
         },
         {
           "id": "/MuleItemVI#35",
@@ -1577,7 +1608,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Left hand",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "8b1aabf641726d30"
         }
       ],
       "hiddenCells": []

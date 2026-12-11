@@ -96,7 +96,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Head",
               "x": 1,
-              "y": 0
+              "y": 0,
+              "contentHash": "b307c91df54e36aa"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#23",
@@ -175,7 +176,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Tab 1",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b54a13078736f228"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#99",
@@ -224,7 +226,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Tab 5",
               "x": 0,
-              "y": 4
+              "y": 4,
+              "contentHash": "a177cadc3f849992"
             }
           ]
         }

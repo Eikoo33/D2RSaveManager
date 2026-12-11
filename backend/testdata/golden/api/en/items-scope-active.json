@@ -72,7 +72,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "f429f29d55033309"
             }
           ]
         },
@@ -130,7 +131,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 3,
-              "y": 7
+              "y": 7,
+              "contentHash": "a0dd9b4e75978c69"
             },
             {
               "id": "/TotoI#8",
@@ -183,7 +185,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 9,
-              "y": 7
+              "y": 7,
+              "contentHash": "57d9c36351f32455"
             }
           ]
         },
@@ -240,7 +243,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 2,
-              "y": 8
+              "y": 8,
+              "contentHash": "72519d687989a0d6"
             }
           ]
         },
@@ -289,7 +293,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "a8564732a75fa1c9"
             }
           ]
         },
@@ -338,7 +343,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 6,
-              "y": 1
+              "y": 1,
+              "contentHash": "cf1b9c0452bea020"
             }
           ]
         }

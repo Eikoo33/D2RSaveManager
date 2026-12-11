@@ -217,7 +217,7 @@ mod tests {
         NotFound, SnapshotStatus, character, character_counts, characters, owner_items, set_info,
         snapshot_status, unique_info,
     };
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::models::sets_and_uniques::SetOwner;
     use crate::scan::Languages;
@@ -275,6 +275,7 @@ mod tests {
             location_label: "Inventory".to_owned(),
             x: 0,
             y: 0,
+            content_hash: ContentHash(0),
         };
         change(&mut record);
         IndexedItem::new(record)

@@ -1074,7 +1074,7 @@ components:
       type: object
       additionalProperties: false
       required: [id, item, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel,
-                 x, y]
+                 x, y, contentHash]
       properties:
         id: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '<ownerId>#<n>, stable within a single scan' }
         item: { $ref: '#/components/schemas/DescribedItem' }
@@ -1088,6 +1088,10 @@ components:
         locationLabel: { type: string }
         x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
+        contentHash:
+          type: string
+          pattern: '^[0-9a-f]{16}$'
+          description: 'content hash of the bytes of the item (FNV-1a 64 bits, socketed items included, its mode and position left out), as 16 lower-case hexadecimal digits'
     ItemPage:
       type: object
       additionalProperties: false

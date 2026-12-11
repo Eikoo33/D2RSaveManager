@@ -191,9 +191,10 @@ impl Walk<'_> {
             .reader
             .read(&mut self.cache.characters, file, metadata, &what);
         let read = match &analysis {
-            Ok(analysis) => analysis
+            Ok(read) => read
+                .analysis
                 .as_ref()
-                .as_ref()
+                .map(|character| (character, read.bytes.as_slice()))
                 .map_err(|error| SaveError::Format(error.clone())),
             Err(error) => Err(SaveError::Store(error.clone())),
         };
@@ -232,7 +233,10 @@ impl Walk<'_> {
             .reader
             .read(&mut self.cache.stashes, file, metadata, &what);
         let scanned = scan_stash(
-            analysis.as_deref().map(Vec::as_slice).map_err(Clone::clone),
+            analysis
+                .as_deref()
+                .map(|read| (read.analysis.as_slice(), read.bytes.as_slice()))
+                .map_err(Clone::clone),
             self.describer,
             file,
             metadata,
@@ -558,7 +562,7 @@ mod tests {
         let files = store.list(&saves("Archive")).expect("listable");
         let file = saves("Archive/Eikar.d2s");
         let eikar = scan_character(
-            Ok(&read_d2s(EIKAR).expect("readable")),
+            Ok((&read_d2s(EIKAR).expect("readable"), EIKAR)),
             &describer,
             &file,
             store.metadata(&file).expect("metadata"),
@@ -568,7 +572,7 @@ mod tests {
         );
         let file = saves("Shared.d2i");
         let stash = scan_stash(
-            Ok(&read_d2i(MODERN)),
+            Ok((&read_d2i(MODERN), MODERN)),
             &describer,
             &file,
             store.metadata(&file).expect("metadata"),

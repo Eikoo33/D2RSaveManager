@@ -68,7 +68,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 9,
-              "y": 1
+              "y": 1,
+              "contentHash": "9f9989cc616776e4"
             }
           ]
         },
@@ -121,7 +122,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 9,
-              "y": 1
+              "y": 1,
+              "contentHash": "9f9989cc616776e4"
             }
           ]
         },
@@ -175,7 +177,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "dd10691bc5a6b2ca"
             }
           ]
         },
@@ -228,7 +231,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "ce3af267b0271734"
             }
           ]
         },
@@ -281,7 +285,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "ce3af267b0271734"
             }
           ]
         },
@@ -334,7 +339,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "7bd593c89040b7d3"
             }
           ]
         },
@@ -388,7 +394,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 4,
-              "y": 5
+              "y": 5,
+              "contentHash": "831c538cf41e7971"
             }
           ]
         }

@@ -50,7 +50,7 @@ fn the_cells_taken_in_the_grids_of_the_reference_characters_are_those_the_applic
         let bytes = std::fs::read(&path).expect("reference save");
         let character = read_d2s(&bytes).expect("readable reference save");
         let detail = scan_character(
-            Ok(&character),
+            Ok((&character, &bytes)),
             &ItemDescriber::game(),
             &path,
             FileMetadata {

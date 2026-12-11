@@ -185,7 +185,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             },
             {
               "id": "Archive/Lydia#50",
@@ -353,7 +354,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             }
           ]
         },
@@ -405,7 +407,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 3
+              "y": 3,
+              "contentHash": "857f1f98d70f7acb"
             }
           ]
         },
@@ -452,7 +455,8 @@
               "location": "stash-runes",
               "locationLabel": "Runes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "31b415974de94f18"
             }
           ]
         }

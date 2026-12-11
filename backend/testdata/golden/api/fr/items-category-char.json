@@ -62,7 +62,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "8d9a67e5fb515a3f"
             }
           ]
         },
@@ -111,7 +112,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "2bcb2f556901fed6"
             }
           ]
         },
@@ -160,7 +162,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "a2605ed2f0915309"
             }
           ]
         },
@@ -209,7 +212,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "8d9a67e5fb515a3f"
             }
           ]
         },
@@ -258,7 +262,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "2bcb2f556901fed6"
             }
           ]
         }

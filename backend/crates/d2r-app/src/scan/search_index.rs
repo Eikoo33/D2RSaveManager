@@ -174,7 +174,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{IndexedItem, ItemQuery, Scope, matching, search_text};
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 
     /// A described item: `name`, its base, code, category and quality labels, ethereal,
     /// `sockets`, `properties`, set bonuses and socketed items.
@@ -229,6 +229,7 @@ mod tests {
             location_label: location_label.to_owned(),
             x: 0,
             y: 0,
+            content_hash: ContentHash(0),
         }
     }
 

@@ -15,14 +15,14 @@ use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
-use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
+use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
 use crate::time::timestamp::Timestamp;
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
-/// characters), as read from its file (`read`); `metadata` are those of the file,
-/// `folder_files` all the files of its folder.
+/// characters), as read from its file (`read`: the character and the bytes of the file);
+/// `metadata` are those of the file, `folder_files` all the files of its folder.
 pub fn scan_character(
-    read: Result<&Character, SaveError>,
+    read: Result<(&Character, &[u8]), SaveError>,
     describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
@@ -48,7 +48,7 @@ pub fn scan_character(
         last_modified: metadata.modified,
     };
     match read {
-        Ok(character) => readable(describer, source, character, languages),
+        Ok((character, bytes)) => readable(describer, source, character, bytes, languages),
         Err(error) => unreadable(source, error),
     }
 }
@@ -96,11 +96,12 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
     }
 }
 
-/// Detail of a character read from its save: its information and its listed items.
+/// Detail of a character read from its save `bytes`: its information and its listed items.
 fn readable(
     describer: &ItemDescriber<'_>,
     source: Source,
     character: &Character,
+    bytes: &[u8],
     languages: Languages,
 ) -> CharacterDetail {
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
@@ -124,7 +125,14 @@ fn readable(
         .enumerate()
         .map(|(number, (item, location))| {
             let described = describer.describe_item(item, level, languages.items);
-            owner.record(number, described, location, position(item), languages.ui)
+            owner.record(
+                number,
+                described,
+                location,
+                position(item),
+                item_hash(bytes, item),
+                languages.ui,
+            )
         })
         .collect();
     let hidden_cells = items
@@ -204,6 +212,7 @@ fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::move_buffer::content_hash;
     use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
 
@@ -211,7 +220,7 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
 
     use super::{Source, readable, scan_character};
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
@@ -235,9 +244,11 @@ mod tests {
         let read = store
             .read(&path)
             .map_err(SaveError::Store)
-            .and_then(|bytes| read_d2s(&bytes).map_err(SaveError::Format));
+            .and_then(|bytes| Ok((read_d2s(&bytes).map_err(SaveError::Format)?, bytes)));
         scan_character(
-            read.as_ref().map_err(Clone::clone),
+            read.as_ref()
+                .map(|(character, bytes)| (character, bytes.as_slice()))
+                .map_err(Clone::clone),
             &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
@@ -341,6 +352,31 @@ mod tests {
         let store =
             FakeStore::new(&[], &[folder]).with_file(&file, Ok(EIKAR.to_vec()), 1_767_225_600_000);
         scan(&store, &file, folder, languages)
+    }
+
+    #[test]
+    fn each_listed_item_carries_the_content_hash_of_its_bytes_in_the_save() {
+        let character = read_d2s(EIKAR).expect("reference save");
+        let records = eikar("", ENGLISH).items;
+        assert_eq!(records.len(), 31);
+        let (hashes, expected): (Vec<_>, Vec<_>) = records
+            .iter()
+            .map(|record| {
+                let item = &character.items[number(&record.id)];
+                (
+                    record.content_hash,
+                    ContentHash(content_hash(&EIKAR[item.byte_range.clone()])),
+                )
+            })
+            .unzip();
+        assert_eq!(hashes, expected);
+    }
+
+    /// Number of the item of a record in the file of its owner.
+    fn number(id: &str) -> usize {
+        id.rsplit_once('#')
+            .and_then(|(_, number)| number.parse().ok())
+            .expect("numbered record")
     }
 
     #[test]
@@ -720,6 +756,9 @@ mod tests {
         );
     }
 
+    /// Bytes of the items built by the tests, as if read from their save.
+    const ITEM_BYTES: [u8; 8] = [0; 8];
+
     /// Scans an already read character, `/Azula`, active.
     fn azula(character: Character, languages: Languages) -> CharacterDetail {
         let source = Source {
@@ -729,7 +768,13 @@ mod tests {
             files: vec!["Azula.d2s".to_owned()],
             last_modified: Timestamp::from_millis(0),
         };
-        readable(&ItemDescriber::game(), source, &character, languages)
+        readable(
+            &ItemDescriber::game(),
+            source,
+            &character,
+            &ITEM_BYTES,
+            languages,
+        )
     }
 
     /// Item `code` in `mode`, body slot, column, row and store page.
@@ -741,6 +786,7 @@ mod tests {
             x,
             y,
             page,
+            byte_range: 0..ITEM_BYTES.len(),
             ..Item::new(0)
         }
     }

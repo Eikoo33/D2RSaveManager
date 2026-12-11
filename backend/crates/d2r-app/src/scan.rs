@@ -17,12 +17,13 @@ pub mod stash_scan;
 use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;
+use d2r_core::move_buffer::content_hash;
 use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
 use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
-use crate::models::items::{ItemRecord, OwnerKind};
+use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 use crate::save_store::SaveStoreError;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.
@@ -77,13 +78,14 @@ pub(crate) struct Owner<'a> {
 
 impl Owner<'_> {
     /// Record of the item numbered `number` in the file of the owner, described as `item`,
-    /// lying at `location` in the cell `(x, y)`.
+    /// lying at `location` in the cell `(x, y)`, its bytes hashing to `content_hash`.
     pub(crate) fn record(
         &self,
         number: usize,
         item: DescribedItem,
         location: Location,
         (x, y): (u16, u16),
+        content_hash: ContentHash,
         ui: Language,
     ) -> ItemRecord {
         ItemRecord {
@@ -99,8 +101,14 @@ impl Owner<'_> {
             location_label: location.label(ui),
             x,
             y,
+            content_hash,
         }
     }
+}
+
+/// Content hash of `item`, read from the save file `bytes`.
+pub(crate) fn item_hash(bytes: &[u8], item: &Item) -> ContentHash {
+    ContentHash(content_hash(&bytes[item.byte_range.clone()]))
 }
 
 /// Column and row of an item in its grid; for an equipped item, its slot number and 0.

@@ -63,7 +63,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "65f44f28d117f787"
             },
             {
               "id": "Archive/Lydia#31",
@@ -108,7 +109,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "65f44f28d117f787"
             }
           ]
         },
@@ -158,7 +160,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 1
+              "y": 1,
+              "contentHash": "c4ba2642a64b0708"
             }
           ]
         },
@@ -207,7 +210,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "8d9a67e5fb515a3f"
             }
           ]
         },
@@ -256,7 +260,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "2bcb2f556901fed6"
             }
           ]
         },
@@ -305,7 +310,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "a2605ed2f0915309"
             }
           ]
         },
@@ -354,7 +360,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "8d9a67e5fb515a3f"
             }
           ]
         },
@@ -403,7 +410,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "2bcb2f556901fed6"
             }
           ]
         },
@@ -452,7 +460,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "a2605ed2f0915309"
             }
           ]
         },
@@ -502,7 +511,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "1765c4c7ef081423"
             }
           ]
         },
@@ -552,7 +562,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "1765c4c7ef081423"
             }
           ]
         },
@@ -603,7 +614,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 1
+              "y": 1,
+              "contentHash": "53d03a739d86e3cc"
             },
             {
               "id": "/Lydia#18",
@@ -649,7 +661,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b323bdb15eacb81d"
             },
             {
               "id": "/MuleItemV#31",
@@ -695,7 +708,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "371ef9dbe29c539d"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#104",
@@ -741,7 +755,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Tab 5",
               "x": 4,
-              "y": 7
+              "y": 7,
+              "contentHash": "262aa48e2970ed9f"
             },
             {
               "id": "Archive/Lydia#18",
@@ -787,7 +802,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b323bdb15eacb81d"
             }
           ]
         },
@@ -837,7 +853,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Tab 2",
               "x": 9,
-              "y": 2
+              "y": 2,
+              "contentHash": "2ce55d99d8a7b2dd"
             }
           ]
         },
@@ -892,7 +909,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Tab 2",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "32eb50b77e703a08"
             }
           ]
         },
@@ -941,7 +959,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 5,
-              "y": 1
+              "y": 1,
+              "contentHash": "dd8630ca4ec24008"
             }
           ]
         }
