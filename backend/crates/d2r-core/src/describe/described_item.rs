@@ -1,7 +1,7 @@
 //! Full description of an item (`DescribedItem`), the name of its set and the members of a
 //! set (`SetMemberDef`).
 
-use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, Quality};
+use d2r_save::item::{Item, ItemStat, Quality};
 
 use serde::Serialize;
 
@@ -101,7 +101,7 @@ impl ItemDescriber<'_> {
         language: Language,
     ) -> DescribedItem {
         let base = self.codec.item(&item.code).expect("base of a read item");
-        let runeword = item.flags & FLAG_RUNEWORD != 0;
+        let runeword = item.flags.is_runeword();
         let unique = (item.quality == Quality::Unique)
             .then(|| self.uniques_and_sets.unique(item.file_index))
             .flatten();
@@ -139,8 +139,8 @@ impl ItemDescriber<'_> {
             quality_label,
             tier: base.tier,
             runeword,
-            ethereal: item.flags & FLAG_ETHEREAL != 0,
-            identified: item.flags & FLAG_IDENTIFIED != 0,
+            ethereal: item.flags.is_ethereal(),
+            identified: item.flags.is_identified(),
             item_level: item.level,
             level_req: [base.level_req, row_level_req]
                 .into_iter()
@@ -220,7 +220,9 @@ fn quality(quality: Quality, runeword: bool, language: Language) -> (&'static st
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemStat, Quality};
+    use d2r_save::item::{
+        FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, Quality,
+    };
 
     use super::{DescribedItem, SetMemberDef};
     use crate::codec_tables::{Category, Tier};
@@ -367,7 +369,7 @@ mod tests {
     #[test]
     fn a_runeword_keeps_its_quality_key_and_takes_the_runeword_label() {
         let bow = Item {
-            flags: FLAG_IDENTIFIED | FLAG_RUNEWORD,
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_RUNEWORD),
             ..item("amb", Quality::Normal)
         };
         let (en, fr) = both(&bow);
@@ -380,7 +382,7 @@ mod tests {
     #[test]
     fn the_flags_give_ethereal_and_identified() {
         let unidentified = english(&Item {
-            flags: 0,
+            flags: ItemFlags::new(0),
             ..item("xtg", Quality::Magic)
         });
         assert_eq!(
@@ -388,7 +390,7 @@ mod tests {
             (false, false)
         );
         let ethereal = english(&Item {
-            flags: FLAG_ETHEREAL,
+            flags: ItemFlags::new(FLAG_ETHEREAL),
             ..item("xtg", Quality::Magic)
         });
         assert_eq!((ethereal.ethereal, ethereal.identified), (true, false));
@@ -519,7 +521,7 @@ mod tests {
     #[test]
     fn the_properties_describe_the_item_and_runeword_stats_together_at_the_character_level() {
         let bow = Item {
-            flags: FLAG_IDENTIFIED | FLAG_RUNEWORD,
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_RUNEWORD),
             stats: vec![stat(STRENGTH, 10), stat(ITEM_ARMOR_PERLEVEL, 12)],
             runeword_stats: vec![stat(STRENGTH, 5)],
             ..item("amb", Quality::Normal)
@@ -566,7 +568,7 @@ mod tests {
             ..item("jew", Quality::Magic)
         };
         let bow = Item {
-            flags: FLAG_IDENTIFIED | FLAG_RUNEWORD,
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_RUNEWORD),
             total_sockets: 4,
             socketed: vec![rune("r28", 3), rune("r11", 0), jewel, rune("r13", 2)],
             ..item("amb", Quality::Normal)
