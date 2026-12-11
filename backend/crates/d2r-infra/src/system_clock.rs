@@ -50,7 +50,11 @@ pub(crate) fn timestamp_of(time: SystemTime) -> Timestamp {
         Ok(after) => after.as_nanos() as i128,
         Err(before) => -(before.duration().as_nanos() as i128),
     };
-    Timestamp::from_millis(nanos.div_euclid(1_000_000) as i64)
+    // a `SystemTime` stays far within the milliseconds of an `i64`: the clamp never acts
+    let millis = nanos
+        .div_euclid(1_000_000)
+        .clamp(i64::MIN.into(), i64::MAX.into());
+    Timestamp::from_millis(i64::try_from(millis).unwrap_or_default())
 }
 
 #[cfg(test)]

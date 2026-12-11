@@ -94,7 +94,7 @@ fn item(n: usize, code: &str, quality: Quality) -> IndexedItem {
         archived: false,
         location: Location::Inventory,
         location_label: "Inventory".to_owned(),
-        x: n as u16,
+        x: u16::try_from(n).unwrap(),
         y: 0,
     })
 }

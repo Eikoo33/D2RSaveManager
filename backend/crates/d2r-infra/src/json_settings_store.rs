@@ -93,10 +93,27 @@ fn boolean(map: &Map<String, Value>, key: &str) -> Option<bool> {
 fn int(map: &Map<String, Value>, key: &str) -> Option<i32> {
     let number = map.get(key)?.as_number()?;
     Some(match (number.as_i64(), number.as_u64()) {
-        (Some(integer), _) => integer as i32,
-        (None, Some(integer)) => integer as i32,
-        _ => number.as_f64().unwrap_or_default() as i32,
+        (Some(integer), _) => low_32_bits(integer.to_le_bytes()),
+        (None, Some(integer)) => low_32_bits(integer.to_le_bytes()),
+        _ => truncated_i32(number.as_f64().unwrap_or_default()),
     })
+}
+
+/// A decimal truncated toward zero, within the limits of an `i32` (0 for NaN).
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "Rust has no safe float-to-integer conversion; the value is clamped to the range of an `i32` just before"
+)]
+fn truncated_i32(decimal: f64) -> i32 {
+    decimal
+        .clamp(f64::from(i32::MIN), f64::from(i32::MAX))
+        .trunc() as i32
+}
+
+/// The 32 least significant bits of a 64-bit integer (little-endian bytes), as an `i32`.
+fn low_32_bits(bytes: [u8; 8]) -> i32 {
+    let [b0, b1, b2, b3, ..] = bytes;
+    i32::from_le_bytes([b0, b1, b2, b3])
 }
 
 /// The settings in JSON, one key per line in a fixed order, the characters beyond ASCII

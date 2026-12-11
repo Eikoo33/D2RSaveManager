@@ -1,8 +1,6 @@
 //! Reading of the reference saves (copies of real saves, read only), checked against a few
 //! values of `backend/testdata/golden/parse/<name>.json`.
 
-#![warn(clippy::cast_possible_truncation)]
-
 use std::path::Path;
 
 use d2r_save::character::{Character, read_d2s};

@@ -14,6 +14,7 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = "warn"
+cast_possible_truncation = "warn"
 
 # Build profile of the mutation tests (`profile` key of `.cargo/mutants.toml`): the test
 # profile without debug information. cargo-mutants rebuilds the workspace for every mutant,

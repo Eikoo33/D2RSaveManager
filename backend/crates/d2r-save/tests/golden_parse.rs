@@ -6,8 +6,6 @@
 //! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the text produced instead of
 //! being compared.
 
-#![warn(clippy::cast_possible_truncation)]
-
 use std::path::{Path, PathBuf};
 
 use d2r_save::character::{Character, read_d2s};
