@@ -467,6 +467,40 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
     }
 
     #[test]
+    fn the_safety_copies_and_the_temporary_files_are_neither_added_nor_committed() {
+        let temp = TempDir::new().expect("temporary folder");
+        let (repo, saves) = repository(&temp, true);
+        fs::write(saves.join("Azula.d2s.bak"), "v0").expect("safety copy");
+        fs::write(saves.join("SharedStashSoftCoreV2.d2i.BAK"), "stash").expect("safety copy");
+        fs::create_dir(saves.join("Archive")).expect("archive");
+        fs::write(saves.join("Archive").join("MuleA.d2s.tmp"), "half").expect("temporary");
+        let sync = sync(&temp);
+        let committed = sync.commit_and_push(&saves, BackupTrigger::Manual, "");
+        assert_eq!(committed.status, GitStatus::Committed, "{committed:?}");
+        assert_eq!(
+            setup(&temp, &repo, &["show", "--name-only", "--format=", "HEAD"]),
+            "saves/Azula.d2s"
+        );
+        // left untracked, not staged
+        assert_eq!(
+            setup(
+                &temp,
+                &repo,
+                &["status", "--porcelain", "--untracked-files=all"]
+            ),
+            "?? saves/Archive/MuleA.d2s.tmp\n?? saves/Azula.d2s.bak\n\
+             ?? saves/SharedStashSoftCoreV2.d2i.BAK"
+        );
+        // a change of a safety copy alone: nothing to commit
+        fs::write(saves.join("Azula.d2s.bak"), "v1").expect("safety copy");
+        assert_eq!(
+            sync.commit_and_push(&saves, BackupTrigger::Manual, "")
+                .status,
+            GitStatus::Nothing
+        );
+    }
+
+    #[test]
     fn without_key_the_push_runs_ssh_without_question() {
         let temp = TempDir::new().expect("temporary folder");
         let (repo, saves) = repository(&temp, true);
