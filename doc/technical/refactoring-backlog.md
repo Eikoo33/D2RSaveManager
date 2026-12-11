@@ -18,7 +18,7 @@
 
 ## 2. Remove `Shared<T>`
 
-`d2r-server/src/shared.rs` only exists to work around the orphan rule. It is enough to write `impl<T: Port + ?Sized> Port for Arc<T>` in `d2r-app`, where the traits are defined; this is already done for `&T` on `Invalidate`. The file disappears and the aliases of `services.rs` (lines 42 to 56) become simpler.
+Done (batch A, 2026-12-11): the four ports are implemented for `Arc<T>` in `d2r-app`, `d2r-server/src/shared.rs` is removed and `Services` passes its `Arc`s directly.
 
 ## 3. Histories fed by a channel drained by hand
 
@@ -49,16 +49,13 @@ Ideally, the data specific to the quality becomes an enum: magic prefixes, rare 
 
 ## 6. Concurrency inconsistencies
 
-- `AppSettings` calls `.lock().expect("settings")`, so it panics on a poisoned lock (`settings.rs`). Every other service uses `unwrap_or_else(PoisonError::into_inner)`.
-- `ArchiveService` takes `&mut self` without mutating anything, only to force an external `Mutex` (`archive.rs`, line 124). `BackupService` meets the same need with an internal `exclusive: Mutex<()>`.
-
-**Proposal**: `&self` and an internal lock everywhere.
+Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned lock, and `ArchiveService` takes `&self` with an internal `exclusive: Mutex<()>`, like `BackupService`. What is left (B3): `Services` still wraps `ArchiveService` in a `Mutex`.
 
 ## 7. Errors outside the `std::error::Error` ecosystem
 
 `ReadError`, `SaveStoreError`, `ArchiveError`, `SettingsError` and `GitCallError` implement neither `Display` nor `Error`. So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
 
-In the same file, `InvalidParameter`, a request parameter, lives in `d2r-app` although it is a notion of `d2r-http`. Moving the type is not enough (review of 2026-12-11): no error of `d2r-app` or `d2r-core` may name an HTTP parameter. The domain returns a typed error that carries the refused value, and the route names the parameter. The inventory export follows this rule from its first release (`ExportFormat::parse`, feature `inventory export`).
+`InvalidParameter` and `ParameterType`, notions of `d2r-http`, moved there (F5, 2026-12-11, `d2r-http/src/params.rs`). The rule stays (review of 2026-12-11): no error of `d2r-app` or `d2r-core` may name an HTTP parameter; the domain returns a typed error that carries the refused value, and the route names the parameter (`ExportFormat::parse` is the only parser concerned today).
 
 ## 8. Minor
 
@@ -89,21 +86,15 @@ Each increment follows the usual cycle: red, green, refactor, runner report, com
 
 ### Batch A: remove `Shared<T>`
 
-A1 and A2 are done (2026-12-11): `GameProbe`, `CommitSaves`, `Backups` and `Invalidate` are implemented for `Arc<T>` in `d2r-app`, next to each trait.
-
-| # | Increment | Red test | Files |
-|---|---|---|---|
-| A3 | `Services` passes the `Arc`s directly, `shared.rs` removed | none: the tests of `services.rs` are the safety net | `d2r-server/src/services.rs`, `lib.rs` |
+Done (2026-12-11): A1 and A2 (the ports implemented for `Arc<T>` in `d2r-app`), A3 (`shared.rs` removed).
 
 ### Batch B: uniform concurrency
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| B1 | `AppSettings` survives a poisoned lock | a fake `SettingsStore` panics during `save`; `current()` answers afterwards | `d2r-app/src/settings.rs` |
-| B2 | `ArchiveService` takes `&self`, with an internal `Mutex<()>` | two moves started from two threads do not interleave (blocking fake store) | `d2r-app/src/archive.rs` |
 | B3 | `Services` drops its `Mutex<ArchiveService>` and `archive()` | none | `services.rs` |
 
-In B1, the in-memory settings keep the modified value if the write panics. This is already the case when the write fails without panicking.
+B1 and B2 are done (2026-12-11). In B1, the in-memory settings keep the modified value if the write panics, as when the write fails without panicking.
 
 ### Batch C: histories without a channel (replaced by batch I)
 
@@ -157,7 +148,6 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 | F2 | `ItemRecord.location: Location` (the enum already exists in `scan_labels.rs`) | the same; `character_scan.rs:133` compares the enum | `models/items.rs`, `models/saves.rs`, `character_scan.rs` |
 | F3 | `Backup.daily_time: TimeOfDay`, parsed when loading and when updating | an invalid time refused on update, ignored on load, served again as `HH:MM` | `settings.rs`, `backup_scheduler.rs`, `json_settings_store.rs`, HTTP views |
 | F4 | `SettingsUpdate.language: Option<Language>`; the route calls a parsing function of `d2r-core` / `d2r-app` that holds the rule "a blank changes nothing" | the function accepts `fr`, ignores a blank; the route only passes its result | `d2r-http/src/router/settings_update.rs`, `settings.rs` |
-| F5 | `InvalidParameter` and `ParameterType` moved into `d2r-http`; the parsers of `d2r-app` / `d2r-core` return typed errors that carry the refused value, and the routes name the parameter | each route still answers the same `BAD_REQUEST` text (golden files unchanged) | `error_messages.rs`, `d2r-http/src/params.rs`, the parsers that return `InvalidParameter` today |
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
@@ -229,7 +219,7 @@ Documents to update along the way:
 
 | Batch | State |
 |---|---|
-| A | A1, A2 done (2026-12-11); A3 to do |
-| B | to do |
-| I | to do |
-| F4, F5 | to do |
+| A | done (2026-12-11) |
+| B | B1, B2 done (2026-12-11); B3 in progress |
+| I | in progress |
+| F4, F5 | F5 done (2026-12-11); F4 in progress |

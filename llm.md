@@ -26,7 +26,7 @@ How the application is built.
 - [Front end](doc/technical/frontend.md): Vue views and components, character sheet (layout, free space of mules), navigation, i18n.
 - [Storage](doc/technical/storage.md): no database; data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.
 - [Configuration](doc/technical/configuration.md): properties (arguments, environment variables, defaults), `settings.json`, logs, single instance, notification-area icon.
-- [Refactoring backlog](doc/technical/refactoring-backlog.md): refactorings of the Rust code identified after step 9, not started and kept out of the roadmap (duplicated game tables, `Shared<T>`, history channel, raw item model, typed strings, locks, error types, minor points), and their implementation plan (8 batches, 34 increments, order, open decisions).
+- [Refactoring backlog](doc/technical/refactoring-backlog.md): refactorings of the Rust code identified after step 9, kept out of the roadmap and started on 2026-12-11 (progress table) (duplicated game tables, `Shared<T>`, history channel, raw item model, typed strings, locks, error types, minor points), and their implementation plan (8 batches, 34 increments, order, open decisions).
 
 ### Development ([doc/development/](doc/development/))
 
