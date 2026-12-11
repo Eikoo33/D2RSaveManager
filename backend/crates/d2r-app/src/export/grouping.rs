@@ -50,15 +50,27 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::scan_labels::Location;
-    use d2r_save::item::{Item, Quality};
+    use d2r_save::item::{Item, QualityData};
 
     use super::{group, json_sheets};
     use crate::export::sheet::Sheet;
     use crate::models::export::ExportSheet;
     use crate::models::items::{ItemRecord, OwnerKind};
 
+    /// Row of no unique and no set item: the item keeps the name of its base.
+    const NO_ROW: u16 = 4095;
+    // quality data without affix nor known row
+    const INFERIOR: QualityData = QualityData::Inferior { row: None };
+    const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+    const SUPERIOR: QualityData = QualityData::Superior { row: 0 };
+    const MAGIC: QualityData = QualityData::Magic {
+        prefix: 0,
+        suffix: 0,
+    };
+    const UNIQUE: QualityData = QualityData::Unique { row: NO_ROW };
+
     /// The item `id` of `code` and `quality`, in the inventory of an active character.
-    fn record(id: &str, code: &str, quality: Quality) -> ItemRecord {
+    fn record(id: &str, code: &str, quality: QualityData) -> ItemRecord {
         ItemRecord {
             id: id.to_owned(),
             item: ItemDescriber::game().describe_item(
@@ -95,11 +107,11 @@ mod tests {
     fn the_items_are_grouped_by_sheet_in_the_order_of_the_sheets_then_of_the_items() {
         // El rune, Hand Axes, Key of Terror
         let items = [
-            record("rune", "r01", Quality::Normal),
-            record("magic axe", "hax", Quality::Magic),
-            record("unique axe", "hax", Quality::Unique),
-            record("key", "pk1", Quality::Normal),
-            record("other magic axe", "hax", Quality::Magic),
+            record("rune", "r01", NORMAL),
+            record("magic axe", "hax", MAGIC),
+            record("unique axe", "hax", UNIQUE),
+            record("key", "pk1", NORMAL),
+            record("other magic axe", "hax", MAGIC),
         ];
         assert_eq!(
             ids(&group(&items)),
@@ -115,10 +127,10 @@ mod tests {
     fn superior_normal_and_inferior_items_share_a_sheet_in_the_order_of_the_items() {
         // Hand Axes
         let items = [
-            record("normal axe", "hax", Quality::Normal),
-            record("superior axe", "hax", Quality::Superior),
-            record("inferior axe", "hax", Quality::Inferior),
-            record("other normal axe", "hax", Quality::Normal),
+            record("normal axe", "hax", NORMAL),
+            record("superior axe", "hax", SUPERIOR),
+            record("inferior axe", "hax", INFERIOR),
+            record("other normal axe", "hax", NORMAL),
         ];
         assert_eq!(
             ids(&group(&items)),
@@ -139,21 +151,21 @@ mod tests {
         // Super Healing Potion, Scroll of Town Portal, Tome of Identify, Arrows, Bolts,
         // Horadric Cube, Key, Hand Axe
         let items = [
-            record("potion", "hp5", Quality::Normal),
-            record("scroll", "tsc", Quality::Normal),
-            record("tome", "ibk", Quality::Normal),
-            record("arrows", "aqv", Quality::Magic),
-            record("bolts", "cqv", Quality::Normal),
-            record("cube", "box", Quality::Normal),
-            record("key", "key", Quality::Normal),
-            record("axe", "hax", Quality::Normal),
+            record("potion", "hp5", NORMAL),
+            record("scroll", "tsc", NORMAL),
+            record("tome", "ibk", NORMAL),
+            record("arrows", "aqv", MAGIC),
+            record("bolts", "cqv", NORMAL),
+            record("cube", "box", NORMAL),
+            record("key", "key", NORMAL),
+            record("axe", "hax", NORMAL),
         ];
         assert_eq!(ids(&group(&items)), [(Sheet::Normal, vec!["axe"])]);
     }
 
     #[test]
     fn nothing_to_export_gives_no_sheet() {
-        assert_eq!(group(&[record("potion", "hp5", Quality::Normal)]), []);
+        assert_eq!(group(&[record("potion", "hp5", NORMAL)]), []);
         assert_eq!(group(&[]), []);
     }
 
@@ -162,9 +174,9 @@ mod tests {
         let archived = ItemRecord {
             folder: "Mules".to_owned(),
             archived: true,
-            ..record("archived axe", "hax", Quality::Unique)
+            ..record("archived axe", "hax", UNIQUE)
         };
-        let items = [record("active axe", "hax", Quality::Unique), archived];
+        let items = [record("active axe", "hax", UNIQUE), archived];
         let groups = group(&items);
         assert_eq!(
             ids(&groups),
@@ -175,9 +187,9 @@ mod tests {
 
     #[test]
     fn the_sheets_of_the_json_export_are_keyed_and_labelled_in_the_interface_language() {
-        let unique = record("unique axe", "hax", Quality::Unique);
-        let rune = record("rune", "r01", Quality::Normal);
-        let key = record("key", "pk1", Quality::Normal);
+        let unique = record("unique axe", "hax", UNIQUE);
+        let rune = record("rune", "r01", NORMAL);
+        let key = record("key", "pk1", NORMAL);
         let groups = vec![
             (Sheet::Runewords, vec![&unique]),
             (Sheet::RunesGemsMaterials, vec![&rune, &key]),

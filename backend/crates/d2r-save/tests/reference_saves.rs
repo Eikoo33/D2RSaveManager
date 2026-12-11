@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::item::Quality;
+use d2r_save::item::QualityData;
 use d2r_save::stash::{TabKind, read_d2i};
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
@@ -43,7 +43,7 @@ fn reads_a_recent_character() {
     assert!(character.golem_items.is_empty());
     let first = &character.items[0];
     assert_eq!((first.code.as_str(), first.x, first.y), ("cm3", 3, 1));
-    assert_eq!(first.file_index, Some(402));
+    assert_eq!(first.quality, QualityData::Unique { row: 402 });
 }
 
 #[test]
@@ -102,9 +102,9 @@ fn reads_every_tab_of_the_shared_stash() {
     let amulet = &tabs[0].items[0];
     assert_eq!(
         (amulet.code.as_str(), amulet.quality),
-        ("amu", Quality::Unique)
+        ("amu", QualityData::Unique { row: 302 })
     );
-    assert_eq!((amulet.file_index, amulet.x, amulet.y), (Some(302), 1, 7));
+    assert_eq!((amulet.x, amulet.y), (1, 7));
     assert_eq!(amulet.page, Some(4));
     // materials tab: stacked gems
     let gem = &tabs[5].items[0];

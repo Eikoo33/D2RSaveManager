@@ -56,34 +56,34 @@ impl Affixes {
     }
 
     /// Key of the magic prefix saved as `id` (0: none), `None` if out of the table.
-    pub fn magic_prefix_key(&self, id: i32) -> Option<&str> {
+    pub fn magic_prefix_key(&self, id: u16) -> Option<&str> {
         magic_affix(&self.magic_prefixes, id)
     }
 
     /// Key of the magic suffix saved as `id` (0: none), `None` if out of the table.
-    pub fn magic_suffix_key(&self, id: i32) -> Option<&str> {
+    pub fn magic_suffix_key(&self, id: u16) -> Option<&str> {
         magic_affix(&self.magic_suffixes, id)
     }
 
     /// Key of the rare name affix saved as `id`: from 1, over the rare suffixes then the
     /// rare prefixes; `None` if out of the tables.
-    pub fn rare_affix_key(&self, id: i32) -> Option<&str> {
-        let index = usize::try_from(id).ok()?.checked_sub(1)?;
+    pub fn rare_affix_key(&self, id: u8) -> Option<&str> {
+        let index = usize::from(id).checked_sub(1)?;
         self.rare_affixes.get(index).map(String::as_str)
     }
 
     /// Key of the low quality name saved as `id` (from 0), `None` if out of the table.
-    pub fn low_quality_key(&self, id: i32) -> Option<&str> {
-        self.low_quality
-            .get(usize::try_from(id).ok()?)
-            .map(String::as_str)
+    pub fn low_quality_key(&self, id: u8) -> Option<&str> {
+        self.low_quality.get(usize::from(id)).map(String::as_str)
     }
 }
 
 /// Magic affix saved as `id` (0: none), `None` if out of the table.
-fn magic_affix(affixes: &[String], id: i32) -> Option<&str> {
-    let index = usize::try_from(id).ok().filter(|&index| index > 0)?;
-    affixes.get(index).map(String::as_str)
+fn magic_affix(affixes: &[String], id: u16) -> Option<&str> {
+    if id == 0 {
+        return None;
+    }
+    affixes.get(usize::from(id)).map(String::as_str)
 }
 
 /// Column `name` (any case) of each row of the table.
@@ -122,7 +122,6 @@ mod tests {
         assert_eq!(affixes.magic_prefix_key(1), Some("One"));
         assert_eq!(affixes.magic_prefix_key(2), Some("Two"));
         assert_eq!(affixes.magic_prefix_key(3), None);
-        assert_eq!(affixes.magic_prefix_key(-1), None);
     }
 
     #[test]
@@ -135,7 +134,6 @@ mod tests {
         assert_eq!(affixes.magic_suffix_key(1), Some("One"));
         assert_eq!(affixes.magic_suffix_key(2), Some("Two"));
         assert_eq!(affixes.magic_suffix_key(3), None);
-        assert_eq!(affixes.magic_suffix_key(-1), None);
     }
 
     #[test]
@@ -151,7 +149,6 @@ mod tests {
         assert_eq!(affixes.rare_affix_key(3), Some("Beast"));
         assert_eq!(affixes.rare_affix_key(4), Some("Eagle"));
         assert_eq!(affixes.rare_affix_key(5), None);
-        assert_eq!(affixes.rare_affix_key(-1), None);
     }
 
     #[test]
@@ -163,7 +160,6 @@ mod tests {
         assert_eq!(affixes.low_quality_key(0), Some("Zero"));
         assert_eq!(affixes.low_quality_key(2), Some("Two"));
         assert_eq!(affixes.low_quality_key(3), None);
-        assert_eq!(affixes.low_quality_key(-1), None);
     }
 
     #[test]
@@ -200,6 +196,5 @@ mod tests {
         assert_eq!(affixes.low_quality_key(0), Some("Crude"));
         assert_eq!(affixes.low_quality_key(3), Some("Low Quality"));
         assert_eq!(affixes.low_quality_key(4), None);
-        assert_eq!(affixes.low_quality_key(-1), None);
     }
 }

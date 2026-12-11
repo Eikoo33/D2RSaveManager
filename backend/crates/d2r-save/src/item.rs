@@ -150,6 +150,101 @@ impl From<Quality> for u8 {
     }
 }
 
+/// Data saved for the quality of an item: each variant holds exactly what the file holds
+/// for its quality.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QualityData {
+    /// Inferior quality: row of `lowqualityitems.txt` (3 bits); none for an item bought from
+    /// the player, saved without quality.
+    Inferior {
+        /// Row of the low quality name.
+        row: Option<u8>,
+    },
+    /// Normal quality: affix of a charm, none for another item.
+    Normal {
+        /// Affix of a charm.
+        charm_affix: Option<CharmAffix>,
+    },
+    /// Superior quality: index of the superior attributes (3 bits).
+    Superior {
+        /// Index of the superior attributes.
+        row: u8,
+    },
+    /// Magic quality: prefix and suffix (11 bits each, 0 for none).
+    Magic {
+        /// Row of `magicprefix.txt`.
+        prefix: u16,
+        /// Row of `magicsuffix.txt`.
+        suffix: u16,
+    },
+    /// Set item: row of `setitems.txt` (12 bits).
+    Set {
+        /// Row of the set item.
+        row: u16,
+    },
+    /// Rare quality: name and affixes.
+    Rare(RareAffixes),
+    /// Unique item: row of `uniqueitems.txt` (12 bits).
+    Unique {
+        /// Row of the unique item.
+        row: u16,
+    },
+    /// Crafted item: name and affixes, as a rare item.
+    Crafted(RareAffixes),
+    /// Tempered item: name only.
+    Tempered(RareName),
+    /// Value outside those of the game (0, 10 to 15): no data.
+    Unknown(u8),
+}
+
+impl QualityData {
+    /// Quality these data belong to.
+    pub fn kind(&self) -> Quality {
+        match self {
+            QualityData::Inferior { .. } => Quality::Inferior,
+            QualityData::Normal { .. } => Quality::Normal,
+            QualityData::Superior { .. } => Quality::Superior,
+            QualityData::Magic { .. } => Quality::Magic,
+            QualityData::Set { .. } => Quality::Set,
+            QualityData::Rare(_) => Quality::Rare,
+            QualityData::Unique { .. } => Quality::Unique,
+            QualityData::Crafted(_) => Quality::Crafted,
+            QualityData::Tempered(_) => Quality::Tempered,
+            QualityData::Unknown(value) => Quality::Unknown(*value),
+        }
+    }
+}
+
+/// Affix of a normal charm: a magic prefix or suffix (11 bits).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CharmAffix {
+    /// Row of `magicprefix.txt`.
+    Prefix(u16),
+    /// Row of `magicsuffix.txt`.
+    Suffix(u16),
+}
+
+/// The two name words of a rare, crafted or tempered item (8 bits each, 0 for none).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RareName {
+    /// First word, from 1 over the rare suffixes then the rare prefixes.
+    pub first: u8,
+    /// Second word, numbered as the first.
+    pub second: u8,
+}
+
+/// Name and affixes of a rare or crafted item: up to three prefixes and three suffixes
+/// (11 bits each), each announced by a bit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RareAffixes {
+    /// Name words.
+    pub name: RareName,
+    /// Prefixes, by slot.
+    pub prefixes: [Option<u16>; 3],
+    /// Suffixes, by slot.
+    pub suffixes: [Option<u16>; 3],
+}
+
 /// Mode of an item, saved on 3 bits: where it lies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
@@ -249,24 +344,10 @@ pub struct Item {
     pub y: u16,
     /// Storage page: 0 inventory, 3 cube, 4 stash; none on the ground or when the file saves 0.
     pub page: Option<u8>,
-    /// Quality.
-    pub quality: Quality,
     /// Item level.
     pub level: i32,
-    /// Row of the quality's table (set, unique, inferior, superior), none otherwise.
-    pub file_index: Option<u16>,
-    /// Magic prefix.
-    pub magic_prefix: i32,
-    /// Magic suffix.
-    pub magic_suffix: i32,
-    /// First word of the rare name.
-    pub rare_name_1: i32,
-    /// Second word of the rare name.
-    pub rare_name_2: i32,
-    /// Rare prefixes.
-    pub rare_prefixes: [i32; 3],
-    /// Rare suffixes.
-    pub rare_suffixes: [i32; 3],
+    /// Quality and its data.
+    pub quality: QualityData,
     /// Runeword identifier, none otherwise.
     pub runeword_id: Option<u16>,
     /// Personalized name.
@@ -304,7 +385,7 @@ pub struct Item {
 }
 
 impl Item {
-    /// Empty item carrying these flags: level 1, normal quality, no page, file index,
+    /// Empty item carrying these flags: level 1, normal quality without charm affix, no page,
     /// runeword, quest difficulty nor graphic, zero or empty elsewhere.
     pub fn new(flags: u32) -> Item {
         let flags = ItemFlags::new(flags);
@@ -316,15 +397,8 @@ impl Item {
             x: 0,
             y: 0,
             page: None,
-            quality: Quality::Normal,
             level: 1,
-            file_index: None,
-            magic_prefix: 0,
-            magic_suffix: 0,
-            rare_name_1: 0,
-            rare_name_2: 0,
-            rare_prefixes: [0; 3],
-            rare_suffixes: [0; 3],
+            quality: QualityData::Normal { charm_affix: None },
             runeword_id: None,
             personalized_name: None,
             ear_name: None,
@@ -443,14 +517,14 @@ fn read_complete(
     read_format_and_position(reader, item)?;
     item.code = read_code(reader)?;
     if bought {
-        item.quality = Quality::Inferior;
+        item.quality = QualityData::Inferior { row: None };
         return Ok(0);
     }
     let socketed = reader.read_bits_u8::<3>()?;
     // seed
     reader.read_u32()?;
     item.level = (reader.read_bits(7)? as i32).max(1);
-    item.quality = Quality::from(reader.read_bits_u8::<4>()?);
+    let quality = Quality::from(reader.read_bits_u8::<4>()?);
     if reader.read_bool()? {
         item.graphic = Some(reader.read_bits_u8::<3>()?);
     }
@@ -459,7 +533,7 @@ fn read_complete(
         reader.read_bits(11)?;
     }
     let base = tables.item(&item.code)?;
-    read_quality_data(reader, item, base)?;
+    item.quality = read_quality_data(reader, quality, base)?;
     if item.flags.is_runeword() {
         item.runeword_id = Some(reader.read_u16()?);
     }
@@ -482,7 +556,7 @@ fn read_complete(
         let stat = tables.stat(STAT_SOCKETS)?;
         item.total_sockets = reader.read_bits(stat.save_bits)?;
     }
-    let set_mask = if item.quality == Quality::Set {
+    let set_mask = if quality == Quality::Set {
         reader.read_bits(5)?
     } else {
         0
@@ -547,68 +621,93 @@ fn read_value(reader: &mut BitReader<'_>, stat: &StatDefinition) -> Result<i32, 
     Ok(reader.read_bits(stat.save_bits)? as i32 - stat.save_add)
 }
 
-/// Data specific to the item's quality; an unknown quality has none.
+/// Data specific to the item's `quality`; an unknown quality has none.
 fn read_quality_data(
     reader: &mut BitReader<'_>,
-    item: &mut Item,
+    quality: Quality,
     base: &ItemBase,
-) -> Result<(), ReadError> {
-    match item.quality {
-        Quality::Inferior | Quality::Superior => {
-            item.file_index = Some(reader.read_bits_u16::<3>()?);
-        }
-        Quality::Magic => {
-            item.magic_prefix = reader.read_bits(11)? as i32;
-            item.magic_suffix = reader.read_bits(11)? as i32;
-        }
-        Quality::Set | Quality::Unique => {
-            item.file_index = Some(reader.read_bits_u16::<12>()?);
-        }
-        Quality::Rare | Quality::Crafted => {
-            read_rare_name(reader, item)?;
-            for i in 0..3 {
-                if reader.read_bool()? {
-                    item.rare_prefixes[i] = reader.read_bits(11)? as i32;
-                }
-                if reader.read_bool()? {
-                    item.rare_suffixes[i] = reader.read_bits(11)? as i32;
-                }
-            }
-        }
-        Quality::Tempered => read_rare_name(reader, item)?,
-        Quality::Normal => read_normal_data(reader, item, base)?,
-        Quality::Unknown(_) => {}
+) -> Result<QualityData, ReadError> {
+    Ok(match quality {
+        Quality::Inferior => QualityData::Inferior {
+            row: Some(reader.read_bits_u8::<3>()?),
+        },
+        Quality::Normal => QualityData::Normal {
+            charm_affix: read_normal_data(reader, base)?,
+        },
+        Quality::Superior => QualityData::Superior {
+            row: reader.read_bits_u8::<3>()?,
+        },
+        Quality::Magic => QualityData::Magic {
+            prefix: reader.read_bits_u16::<11>()?,
+            suffix: reader.read_bits_u16::<11>()?,
+        },
+        Quality::Set => QualityData::Set {
+            row: reader.read_bits_u16::<12>()?,
+        },
+        Quality::Rare => QualityData::Rare(read_rare_affixes(reader)?),
+        Quality::Unique => QualityData::Unique {
+            row: reader.read_bits_u16::<12>()?,
+        },
+        Quality::Crafted => QualityData::Crafted(read_rare_affixes(reader)?),
+        Quality::Tempered => QualityData::Tempered(read_rare_name(reader)?),
+        Quality::Unknown(value) => QualityData::Unknown(value),
+    })
+}
+
+/// Name and affixes of a rare or crafted item: two name words, then three prefix and suffix
+/// slots, each affix announced by a bit.
+fn read_rare_affixes(reader: &mut BitReader<'_>) -> Result<RareAffixes, ReadError> {
+    let name = read_rare_name(reader)?;
+    let mut prefixes = [None; 3];
+    let mut suffixes = [None; 3];
+    for (prefix, suffix) in prefixes.iter_mut().zip(&mut suffixes) {
+        *prefix = read_optional_affix(reader)?;
+        *suffix = read_optional_affix(reader)?;
     }
-    Ok(())
+    Ok(RareAffixes {
+        name,
+        prefixes,
+        suffixes,
+    })
+}
+
+/// Affix of 11 bits announced by a bit, none if the bit is 0.
+fn read_optional_affix(reader: &mut BitReader<'_>) -> Result<Option<u16>, ReadError> {
+    Ok(if reader.read_bool()? {
+        Some(reader.read_bits_u16::<11>()?)
+    } else {
+        None
+    })
 }
 
 /// The two name words of a rare, crafted or tempered item.
-fn read_rare_name(reader: &mut BitReader<'_>, item: &mut Item) -> Result<(), ReadError> {
-    item.rare_name_1 = i32::from(reader.read_u8()?);
-    item.rare_name_2 = i32::from(reader.read_u8()?);
-    Ok(())
+fn read_rare_name(reader: &mut BitReader<'_>) -> Result<RareName, ReadError> {
+    Ok(RareName {
+        first: reader.read_u8()?,
+        second: reader.read_u8()?,
+    })
 }
 
-/// Normal quality: affix of a charm (prefix if the bit is 1, suffix otherwise), 10 bits of
-/// a body part (except a player's part), 5 bits of a scroll or a book.
+/// Normal quality: affix of a charm (prefix if the bit is 1, suffix otherwise), returned;
+/// 10 bits of a body part (except a player's part), 5 bits of a scroll or a book, skipped.
 fn read_normal_data(
     reader: &mut BitReader<'_>,
-    item: &mut Item,
     base: &ItemBase,
-) -> Result<(), ReadError> {
+) -> Result<Option<CharmAffix>, ReadError> {
     if base.charm {
         let affix = if reader.read_bool()? {
-            &mut item.magic_prefix
+            CharmAffix::Prefix
         } else {
-            &mut item.magic_suffix
+            CharmAffix::Suffix
         };
-        *affix = reader.read_bits(11)? as i32;
-    } else if base.body_part && !base.player_part {
+        return Ok(Some(affix(reader.read_bits_u16::<11>()?)));
+    }
+    if base.body_part && !base.player_part {
         reader.read_bits(10)?;
     } else if base.scroll_or_book {
         reader.read_bits(5)?;
     }
-    Ok(())
+    Ok(None)
 }
 
 /// Maximum durability, then current one if the maximum is positive.
@@ -752,9 +851,10 @@ fn read_stack_size(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::{
-        FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
+        CharmAffix, FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
         FLAG_ETHEREAL, FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item,
-        ItemFlags, ItemStat, Mode, Quality, read_item, read_item_list,
+        ItemFlags, ItemStat, Mode, Quality, QualityData, RareAffixes, RareName, read_item,
+        read_item_list,
     };
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
@@ -807,15 +907,8 @@ pub(crate) mod tests {
             x,
             y: 0,
             page: Some(0),
-            quality: Quality::Normal,
             level: 1,
-            file_index: None,
-            magic_prefix: 0,
-            magic_suffix: 0,
-            rare_name_1: 0,
-            rare_name_2: 0,
-            rare_prefixes: [0; 3],
-            rare_suffixes: [0; 3],
+            quality: QualityData::Normal { charm_affix: None },
             runeword_id: None,
             personalized_name: None,
             ear_name: None,
@@ -1150,7 +1243,7 @@ pub(crate) mod tests {
                 code: "hax".to_owned(),
                 x: 0,
                 page: Some(4),
-                quality: Quality::Inferior,
+                quality: QualityData::Inferior { row: None },
                 ..expected_rune(0)
             }
         );
@@ -1214,7 +1307,11 @@ pub(crate) mod tests {
 
     #[test]
     fn reads_the_data_of_inferior_and_superior_qualities() {
-        for (bits, quality) in [(1, Quality::Inferior), (3, Quality::Superior)] {
+        let cases = [
+            (1, QualityData::Inferior { row: Some(3) }),
+            (3, QualityData::Superior { row: 3 }),
+        ];
+        for (bits, data) in cases {
             // 3-bit index; weapon: max durability 10, current 9
             let axe = complete_item(IDENTIFIED, "hax", bits)
                 .write(3, 3)
@@ -1226,8 +1323,7 @@ pub(crate) mod tests {
                 .write(0, 1)
                 .bytes;
             let axe = read(105, &axe).unwrap();
-            assert_eq!(axe.quality, quality);
-            assert_eq!(axe.file_index, Some(3));
+            assert_eq!(axe.quality, data);
             assert_eq!((axe.max_durability, axe.durability), (Some(10), Some(9)));
         }
     }
@@ -1242,8 +1338,13 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let amulet = read(105, &amulet).unwrap();
-        assert_eq!((amulet.magic_prefix, amulet.magic_suffix), (705, 287));
-        assert_eq!(amulet.file_index, None);
+        assert_eq!(
+            amulet.quality,
+            QualityData::Magic {
+                prefix: 705,
+                suffix: 287
+            }
+        );
     }
 
     #[test]
@@ -1259,7 +1360,7 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let shako = read(105, &shako).unwrap();
-        assert_eq!(shako.file_index, Some(4000));
+        assert_eq!(shako.quality, QualityData::Unique { row: 4000 });
         // defense: Save Add of 10 in the game tables
         assert_eq!(shako.defense, Some(141));
         assert_eq!(
@@ -1290,9 +1391,20 @@ pub(crate) mod tests {
                 .write(0, 1)
                 .bytes;
             let ring = read(105, &ring).unwrap();
-            assert_eq!((ring.rare_name_1, ring.rare_name_2), (158, 133));
-            assert_eq!(ring.rare_prefixes, [417, 0, 601]);
-            assert_eq!(ring.rare_suffixes, [174, 368, 0]);
+            let affixes = RareAffixes {
+                name: RareName {
+                    first: 158,
+                    second: 133,
+                },
+                prefixes: [Some(417), None, Some(601)],
+                suffixes: [Some(174), Some(368), None],
+            };
+            let expected = if quality == 6 {
+                QualityData::Rare(affixes)
+            } else {
+                QualityData::Crafted(affixes)
+            };
+            assert_eq!(ring.quality, expected);
         }
     }
 
@@ -1306,8 +1418,13 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let amulet = read(105, &amulet).unwrap();
-        assert_eq!((amulet.rare_name_1, amulet.rare_name_2), (12, 34));
-        assert_eq!(amulet.rare_prefixes, [0; 3]);
+        assert_eq!(
+            amulet.quality,
+            QualityData::Tempered(RareName {
+                first: 12,
+                second: 34
+            })
+        );
     }
 
     #[test]
@@ -1322,7 +1439,7 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let axe = read(105, &axe).unwrap();
-        assert_eq!((axe.quality, axe.file_index), (Quality::Unknown(0), None));
+        assert_eq!(axe.quality, QualityData::Unknown(0));
         assert_eq!((axe.max_durability, axe.durability), (Some(0), None));
         assert_eq!(axe.quantity, Some(4));
     }
@@ -1354,8 +1471,41 @@ pub(crate) mod tests {
             }
             let ring = ring.write(STAT_TERMINATOR, 9).write(0, 1).bytes;
             let items = read_all(105, &[ring, rune(105, 1)]);
-            assert_eq!(items[0].quality, quality, "{bits}");
+            assert_eq!(items[0].quality.kind(), quality, "{bits}");
             assert_eq!(items[1], expected_rune(1), "{bits}");
+        }
+    }
+
+    #[test]
+    fn quality_belong_to_their_quality() {
+        let rare = RareAffixes {
+            name: RareName {
+                first: 1,
+                second: 2,
+            },
+            prefixes: [None; 3],
+            suffixes: [None; 3],
+        };
+        let cases = [
+            (QualityData::Inferior { row: None }, Quality::Inferior),
+            (QualityData::Normal { charm_affix: None }, Quality::Normal),
+            (QualityData::Superior { row: 1 }, Quality::Superior),
+            (
+                QualityData::Magic {
+                    prefix: 1,
+                    suffix: 2,
+                },
+                Quality::Magic,
+            ),
+            (QualityData::Set { row: 1 }, Quality::Set),
+            (QualityData::Rare(rare), Quality::Rare),
+            (QualityData::Unique { row: 1 }, Quality::Unique),
+            (QualityData::Crafted(rare), Quality::Crafted),
+            (QualityData::Tempered(rare.name), Quality::Tempered),
+            (QualityData::Unknown(12), Quality::Unknown(12)),
+        ];
+        for (data, quality) in cases {
+            assert_eq!(data.kind(), quality, "{data:?}");
         }
     }
 
@@ -1401,7 +1551,12 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let prefix = read(105, &prefix).unwrap();
-        assert_eq!((prefix.magic_prefix, prefix.magic_suffix), (300, 0));
+        assert_eq!(
+            prefix.quality,
+            QualityData::Normal {
+                charm_affix: Some(CharmAffix::Prefix(300))
+            }
+        );
         let suffix = complete_item(IDENTIFIED, "cm1", 2)
             .write(0, 1)
             .write(400, 11)
@@ -1410,7 +1565,12 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let suffix = read(105, &suffix).unwrap();
-        assert_eq!((suffix.magic_prefix, suffix.magic_suffix), (0, 400));
+        assert_eq!(
+            suffix.quality,
+            QualityData::Normal {
+                charm_affix: Some(CharmAffix::Suffix(400))
+            }
+        );
     }
 
     #[test]
@@ -1766,7 +1926,7 @@ pub(crate) mod tests {
             .bytes;
         let items = read_all(105, &[amulet, rune(105, 2)]);
         let amulet = &items[0];
-        assert_eq!(amulet.file_index, Some(60));
+        assert_eq!(amulet.quality, QualityData::Set { row: 60 });
         assert_eq!((amulet.total_sockets, amulet.filled_sockets), (3, 0));
         assert_eq!(amulet.stats, [stat(0, 0, 10)]);
         assert_eq!(

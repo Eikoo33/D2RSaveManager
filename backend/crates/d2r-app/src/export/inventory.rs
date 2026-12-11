@@ -116,7 +116,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{self, En, Fr};
     use d2r_core::scan_labels::Location;
-    use d2r_save::item::{Item, Quality};
+    use d2r_save::item::{Item, QualityData};
 
     use super::{ExportContent, ExportFile, InventoryExport, file_name, tables};
     use crate::export::format::ExportFormat;
@@ -133,9 +133,19 @@ mod tests {
     use crate::time::local_time::DateTime;
     use crate::time::timestamp::Timestamp;
 
+    /// Row of no unique and no set item: the item keeps the name of its base.
+    const NO_ROW: u16 = 4095;
+    // quality data without affix nor known row
+    const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+    const MAGIC: QualityData = QualityData::Magic {
+        prefix: 0,
+        suffix: 0,
+    };
+    const UNIQUE: QualityData = QualityData::Unique { row: NO_ROW };
+
     /// The item `id` of `code` and `quality`, held by Lydia, archived in `folder` unless it is
     /// empty.
-    fn record(id: &str, code: &str, quality: Quality, folder: &str) -> ItemRecord {
+    fn record(id: &str, code: &str, quality: QualityData, folder: &str) -> ItemRecord {
         ItemRecord {
             id: id.to_owned(),
             item: ItemDescriber::game().describe_item(
@@ -181,11 +191,11 @@ mod tests {
     fn inventory() -> [ItemRecord; 5] {
         // Hand Axe, El rune, Super Healing Potion
         [
-            record("magic axe", "hax", Quality::Magic, ""),
-            record("rune", "r01", Quality::Normal, ""),
-            record("potion", "hp5", Quality::Normal, ""),
-            record("archived unique axe", "hax", Quality::Unique, "Mules"),
-            record("unique axe", "hax", Quality::Unique, ""),
+            record("magic axe", "hax", MAGIC, ""),
+            record("rune", "r01", NORMAL, ""),
+            record("potion", "hp5", NORMAL, ""),
+            record("archived unique axe", "hax", UNIQUE, "Mules"),
+            record("unique axe", "hax", UNIQUE, ""),
         ]
     }
 
@@ -219,7 +229,7 @@ mod tests {
 
     #[test]
     fn nothing_to_export_gives_no_table() {
-        let potion = record("potion", "hp5", Quality::Normal, "");
+        let potion = record("potion", "hp5", NORMAL, "");
         assert_eq!(tables(&snapshot(&[potion], En)), []);
     }
 

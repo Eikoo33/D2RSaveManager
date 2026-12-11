@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
-use d2r_save::item::{Item, ItemStat};
+use d2r_save::item::{CharmAffix, Item, ItemStat, QualityData, RareName};
 use d2r_save::stash::{StashTab, read_d2i};
 use serde_json::{Map, Value, json};
 
@@ -39,7 +39,57 @@ fn items_value(items: &[Item]) -> Value {
     Value::Array(items.iter().map(item_value).collect())
 }
 
+/// Row of the quality's table (inferior, superior, set, unique), -1 without.
+fn file_index(data: QualityData) -> i32 {
+    match data {
+        QualityData::Inferior { row } => row.map_or(-1, i32::from),
+        QualityData::Superior { row } => i32::from(row),
+        QualityData::Set { row } | QualityData::Unique { row } => i32::from(row),
+        _ => -1,
+    }
+}
+
+/// Magic prefix and suffix, of a magic item or a normal charm, 0 without.
+fn magic_affixes(data: QualityData) -> (u16, u16) {
+    match data {
+        QualityData::Magic { prefix, suffix } => (prefix, suffix),
+        QualityData::Normal {
+            charm_affix: Some(CharmAffix::Prefix(prefix)),
+        } => (prefix, 0),
+        QualityData::Normal {
+            charm_affix: Some(CharmAffix::Suffix(suffix)),
+        } => (0, suffix),
+        _ => (0, 0),
+    }
+}
+
+/// Name words of a rare, crafted or tempered item, 0 without.
+fn rare_name(data: QualityData) -> RareName {
+    match data {
+        QualityData::Rare(affixes) | QualityData::Crafted(affixes) => affixes.name,
+        QualityData::Tempered(name) => name,
+        _ => RareName {
+            first: 0,
+            second: 0,
+        },
+    }
+}
+
+/// Prefixes and suffixes of a rare or crafted item, 0 for an absent one.
+fn rare_affixes(data: QualityData) -> ([u16; 3], [u16; 3]) {
+    match data {
+        QualityData::Rare(affixes) | QualityData::Crafted(affixes) => (
+            affixes.prefixes.map(|affix| affix.unwrap_or(0)),
+            affixes.suffixes.map(|affix| affix.unwrap_or(0)),
+        ),
+        _ => ([0; 3], [0; 3]),
+    }
+}
+
 fn item_value(item: &Item) -> Value {
+    let (magic_prefix, magic_suffix) = magic_affixes(item.quality);
+    let rare_name = rare_name(item.quality);
+    let (rare_prefixes, rare_suffixes) = rare_affixes(item.quality);
     let mut map = Map::new();
     let mut put = |key: &str, value: Value| {
         map.insert(key.to_string(), value);
@@ -51,26 +101,26 @@ fn item_value(item: &Item) -> Value {
     put("durability", json!(item.durability));
     put("earLevel", json!(item.ear_level));
     put("earName", json!(item.ear_name));
-    put("fileIndex", json!(item.file_index.map_or(-1, i32::from)));
+    put("fileIndex", json!(file_index(item.quality)));
     put("filledSockets", json!(item.filled_sockets));
     put("flags", json!(item.flags.bits()));
     put("graphic", json!(item.graphic.map_or(-1, i32::from)));
     put("level", json!(item.level));
-    put("magicPrefix", json!(item.magic_prefix));
-    put("magicSuffix", json!(item.magic_suffix));
+    put("magicPrefix", json!(magic_prefix));
+    put("magicSuffix", json!(magic_suffix));
     put("maxDurability", json!(item.max_durability));
     put("mode", json!(u8::from(item.mode)));
     put("personalizedName", json!(item.personalized_name));
-    put("quality", json!(u8::from(item.quality)));
+    put("quality", json!(u8::from(item.quality.kind())));
     put("quantity", json!(item.quantity));
     put(
         "questDifficulty",
         json!(item.quest_difficulty.unwrap_or(-1)),
     );
-    put("rareName1", json!(item.rare_name_1));
-    put("rareName2", json!(item.rare_name_2));
-    put("rarePrefixes", json!(item.rare_prefixes));
-    put("rareSuffixes", json!(item.rare_suffixes));
+    put("rareName1", json!(rare_name.first));
+    put("rareName2", json!(rare_name.second));
+    put("rarePrefixes", json!(rare_prefixes));
+    put("rareSuffixes", json!(rare_suffixes));
     put("runewordId", json!(item.runeword_id.map_or(-1, i32::from)));
     put("runewordStats", stats_value(&item.runeword_stats));
     put(
