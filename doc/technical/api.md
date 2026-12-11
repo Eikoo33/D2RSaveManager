@@ -23,6 +23,19 @@ Routes served under `/api` by the axum router of `d2r-http` (`router.rs` and `ro
 | GET | `/set?key=` | `SetInfo` |
 | GET | `/unique?id=` | `UniqueInfo` |
 | GET | `/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=` | `ItemPage` ; `code`: base codes separated by commas (e.g. `cm3,cs2`), inside `category`; `minSockets` at 0 or below filters nothing; `page` from 0 (negative: 0), `size` 100 by default, 1–1000 (0 or less: 100) |
+| GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
+
+### Inventory export
+
+`GET /api/items/export?format=csv|json|xlsx` sends every indexed item of the current snapshot, archived characters included and whatever the search, sorted into sheets (one per type, a sheet with no items left out; potions, scrolls, tomes, arrows, bolts and the Horadric Cube are not exported). The sheets and the column headers are labelled in the interface language, the item texts in the item language. The answer (200) is a download:
+
+| `format` | `Content-Type` | Body |
+|---|---|---|
+| `csv` | `application/zip` | a zip holding one CSV file `<label of the sheet>.csv` per sheet (RFC 4180, `,`, `\r\n`, UTF-8 with a BOM) |
+| `json` | `application/json` | `ExportSheet[]`, serialised like the other answers (see [data-model.md](data-model.md)) |
+| `xlsx` | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` | an Excel workbook, one tab per sheet named after its label |
+
+Each answer carries `Content-Disposition: attachment; filename="<name>"`, the name in the interface language and dated of the local day of the export: `d2r-inventory-2026-12-11.zip` / `.json` / `.xlsx` in English, `d2r-inventaire-2026-12-11.xlsx` in French (ASCII only). Errors, in the single format: `format` absent (400, `MISSING_PARAMETER`, `Missing parameter: format`); an unknown value, compared as is (`CSV` and an empty `format=` are refused), is refused before any scan (400, `BAD_REQUEST`, `Invalid value of format: 'pdf' (csv, json or xlsx expected)` / `Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)`); a file that cannot be written (500, `IO_ERROR`, `Cannot write the export file: {reason}` / `Écriture du fichier d'export impossible : {reason}`, logged like the other input / output errors); another method than GET (405, `METHOD_NOT_ALLOWED`, `Allow: GET,HEAD`). The golden files record the JSON export and the two refusals of `format`, in English and in French; the zip and the workbook (binary, and named after the day) are checked by the router tests (`d2r-http` `router/export`, fake writers: exact bytes and headers) and by `d2r-server` `tests/inventory_export.rs` (the real writers on the reference saves: the zip and the workbook read back, their files and tabs named after the sheets of the JSON export).
 
 Syntax of `q` (normalised without accents or capitals, over name, base, properties, socketed items and owner; terms separated by any Unicode whitespace, no-break spaces included, and trimmed of it):
 

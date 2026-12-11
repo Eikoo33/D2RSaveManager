@@ -1,6 +1,6 @@
 # Inventory export (feature in progress)
 
-- **Status**: in progress, increments 1, 2a to 2d, 3a to 3c and 5 and 4a of 11 done, increment 4b left (2026-12-11).
+- **Status**: in progress, increments 1, 2a to 2d, 3a to 3c and 5 4a and 4b of 12 done, increment 4c left (2026-12-11).
 - **Branch**: `feature/item-export`, created from `main` on 2026-12-11.
 - **Roadmap item**: [roadmap.md](../roadmap.md#features).
 
@@ -77,6 +77,8 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 - **New crates**: `rust_xlsxwriter` for the `.xlsx`, and `zip` for the CSV archive, both dependencies of `d2r-infra`. Both are under MIT / Apache-2.0, licences already allowed by `backend/deny.toml`.
 - **Sheet labels**: the backend texts (`translations/en.json` and `fr.json`) hold the label of each sheet, the headers of the columns and the yes / no of the boolean columns.
 - **Format writers behind a port** (user decision, 2026-12-11): `d2r-app` defines the port `TableWriter` (`export::table`), which turns the sheets (`ExportTable`: name, headers, rows of text) into the bytes of a file, in memory. `d2r-infra` holds one adapter per format (zip of CSV files, `.xlsx`), assembled by `d2r-server`. The JSON needs no writer: `d2r-app` builds a DTO and `d2r-http` serialises it like any other response.
+- **Route** (`d2r-http` `router/export.rs`): the format is checked before the snapshot is read, so an unknown format starts no scan; an empty `format=` is a `BAD_REQUEST`, a missing one a `MISSING_PARAMETER`. The answer carries `Content-Disposition: attachment; filename="…"` and the media type of the format. `d2r-server` builds `InventoryExport::new(CsvZipWriter, XlsxWriter::new(clock), clock)` with the system clock.
+- **Golden files**: the JSON export and the two parameter errors, in en and fr (99 requests per language). The zip and the `.xlsx` are binary and stay out: they are checked by the tests of the router with the fake writers (exact bytes and headers) and by an integration test of `d2r-server` on the reference saves with the real writers (the zip opens, its files and the tabs of the workbook are the sheets, in en and fr).
 - **Use case** (`d2r-app` `export::inventory`): `InventoryExport<Z, X, C>` owns the two writers and the clock; `export(snapshot, format)` gives an `ExportFile` (name, media type, content). The content is the bytes of the writer for CSV and Excel, and the sheets (`ExportSheet`, which borrow the items of the snapshot) for JSON, serialised by the route. `export::format` holds `ExportFormat` (key, extension, media type, `parse`). The interface language is the one of the snapshot.
 - **Parallel work** (user request, 2026-12-11, for this request only): once the port is committed (increment 2a), increments 2b, 2c, 3a, 3b and 5 are independent and are developed by five agents at once, each in its own worktree; increment 4 follows their merge.
 
@@ -93,5 +95,6 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 | 2d | Backend: socketed gems and jewels in the Properties cell (`export::rows`) | done |
 | 3c | Backend: creation date of the `.xlsx` given by the clock (`d2r-infra` `xlsx_writer`) | done |
 | 4a | Backend: use case that assembles the export (`d2r-app` `export::format`, `export::inventory`), errors (unknown format, write failure), fake of the writer port | done |
-| 4b | Backend: route `GET /api/items/export`, assembly of the writers in `d2r-server`, golden files, `api.md` / `openapi.yaml` | to do |
+| 4b | Backend: route `GET /api/items/export`, assembly of the writers in `d2r-server`, golden files, `api.md` / `openapi.yaml` | done |
+| 4c | Backend: `ExportFormat::parse` returns a typed error that carries the refused value, without the name of the HTTP parameter; the route names the parameter and answers the same `BAD_REQUEST` text (user decision, 2026-12-11, after the review of the refactoring backlog against the hexagonal architecture: no error of `d2r-app` names an HTTP parameter) | to do |
 | 5 | Front end: Export button and format choice in the Items tab, i18n | done |

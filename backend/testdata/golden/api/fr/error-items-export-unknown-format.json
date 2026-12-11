@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items/export",
+    "params": {
+      "format": "pdf"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

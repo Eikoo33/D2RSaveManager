@@ -435,6 +435,7 @@ dependencies = [
  "d2r-infra",
  "d2r-replay",
  "embed-resource",
+ "serde_json",
  "tempfile",
  "tokio",
  "tower",
@@ -443,6 +444,7 @@ dependencies = [
  "tracing-subscriber",
  "tray-icon",
  "winit",
+ "zip",
 ]
 
 [[package]]

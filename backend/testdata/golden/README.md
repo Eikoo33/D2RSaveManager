@@ -41,7 +41,7 @@ Read by: `backend/crates/d2r-save/tests/golden_parse.rs` (`parse/`), `backend/cr
 
 ## API responses (`api/`)
 
-Each file is one exchange with the complete application, started once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`) on a copy of the reference saves in a temporary folder; the requests are sent in the order of the index (`API_REQUESTS` of `d2r-replay`, 96 names per language).
+Each file is one exchange with the complete application, started once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`) on a copy of the reference saves in a temporary folder; the requests are sent in the order of the index (`API_REQUESTS` of `d2r-replay`, 99 names per language). The inventory export is there for its JSON form and its two parameter errors only: the zip of CSV files and the `.xlsx` are binary, which the replay does not record; they are checked by the tests of `d2r-http` and by `d2r-server/tests/inventory_export.rs`.
 
 ### Server conditions
 

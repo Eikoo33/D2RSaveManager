@@ -5,6 +5,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use d2r_app::backup::git_sync::GitRepo;
+use d2r_app::export::format::ExportFormat;
+use d2r_app::export::inventory::{ExportFile, InventoryExport};
+use d2r_app::export::table::ExportWriteError;
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::history_store::{RunPage, page_of};
 use d2r_app::history::scan_history::ScanRecord;
@@ -12,6 +15,8 @@ use d2r_app::scan::Languages;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::settings::{Backup, Settings};
+use d2r_app::testing::clock::FakeClock;
+use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
@@ -73,6 +78,17 @@ pub(crate) struct FakeApp {
     pub backup_commands: FakeBackupCommands,
     /// The archiving.
     pub archive: FakeArchive,
+    /// The export of the inventory.
+    pub export: FakeExport,
+}
+
+/// The export of the fake application: its writers are fakes, its clock stopped at
+/// [`NEW_YEAR`], in UTC.
+pub(crate) type FakeExport = InventoryExport<FakeTableWriter, FakeTableWriter, FakeClock>;
+
+/// The export writing the zip of CSV files with `csv` and the `.xlsx` with `xlsx`.
+pub(crate) fn fake_export(csv: FakeTableWriter, xlsx: FakeTableWriter) -> FakeExport {
+    InventoryExport::new(csv, xlsx, FakeClock::new(NEW_YEAR, 0))
 }
 
 impl FakeApp {
@@ -120,6 +136,10 @@ impl FakeApp {
             settings_commands: FakeSettingsCommands::default(),
             backup_commands: FakeBackupCommands::default(),
             archive: FakeArchive::default(),
+            export: fake_export(
+                FakeTableWriter::returning(b"csv files"),
+                FakeTableWriter::returning(b"workbook"),
+            ),
         }
     }
 
@@ -209,5 +229,13 @@ impl Application for FakeApp {
 
     fn now(&self) -> Timestamp {
         Timestamp::from_millis(NEW_YEAR)
+    }
+
+    fn export_inventory<'a>(
+        &self,
+        snapshot: &'a Snapshot,
+        format: ExportFormat,
+    ) -> Result<ExportFile<'a>, ExportWriteError> {
+        self.export.export(snapshot, format)
     }
 }

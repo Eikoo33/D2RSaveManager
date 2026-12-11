@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 96] = [
+pub const API_REQUESTS: [&str; 99] = [
     "status",
     "settings",
     "backup",
@@ -61,6 +61,7 @@ pub const API_REQUESTS: [&str; 96] = [
     "items-sort-quality",
     "items-sort-level",
     "items-combined",
+    "items-export-json",
     "error-character-unknown",
     "error-character-unknown-folder",
     "error-character-missing-name",
@@ -73,6 +74,8 @@ pub const API_REQUESTS: [&str; 96] = [
     "error-items-min-sockets-not-a-number",
     "error-items-ethereal-invalid",
     "error-items-page-not-a-number",
+    "error-items-export-unknown-format",
+    "error-items-export-missing-format",
     "error-scans-size-not-a-number",
     "error-route-unknown",
     "error-method-not-allowed",
