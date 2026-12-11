@@ -35,26 +35,29 @@ impl<'a> ItemDescriber<'a> {
         if item.flags & FLAG_RUNEWORD != 0 {
             return self
                 .runewords
-                .runeword(item.runeword_id)
+                .runeword(item.runeword_id?)
                 .map(|runeword| named(&runeword.name_key));
         }
         match item.quality {
             Quality::Unique => self
                 .uniques_and_sets
-                .unique(item.file_index)
+                .unique(item.file_index?)
                 .map(|unique| named(&unique.name_key)),
             Quality::Set => self
                 .uniques_and_sets
-                .set_item(item.file_index)
+                .set_item(item.file_index?)
                 .map(|set_item| named(&set_item.name_key)),
             Quality::Magic => self.magic_name(item, base_raw, language),
             Quality::Rare | Quality::Crafted | Quality::Tempered => self.rare_name(item, language),
-            Quality::Inferior => self.affixes.low_quality_key(item.file_index).map(|low| {
-                format_name(
-                    self.text("LowqualityFormat", language),
-                    &[self.text(low, language), base_raw],
-                )
-            }),
+            Quality::Inferior => self
+                .affixes
+                .low_quality_key(i32::from(item.file_index?))
+                .map(|low| {
+                    format_name(
+                        self.text("LowqualityFormat", language),
+                        &[self.text(low, language), base_raw],
+                    )
+                }),
             Quality::Superior => Some(format_name(
                 self.text("HiqualityFormat", language),
                 &[self.text("Hiquality", language), base_raw],
@@ -152,7 +155,7 @@ mod tests {
     fn a_runeword_is_named_by_its_runeword_whatever_its_quality() {
         let spirit = Item {
             flags: FLAG_RUNEWORD,
-            runeword_id: 20635,
+            runeword_id: Some(20635),
             ..item("lsd", Quality::Superior)
         };
         assert_eq!(names(&spirit), pair("Spirit", "Esprit"));
@@ -162,7 +165,7 @@ mod tests {
     fn an_unknown_runeword_is_named_by_its_base_whatever_its_quality() {
         let unknown = Item {
             flags: FLAG_RUNEWORD,
-            runeword_id: 181,
+            runeword_id: Some(181),
             ..item("lsd", Quality::Superior)
         };
         assert_eq!(names(&unknown), pair("Long Sword", "Rapière"));
@@ -171,7 +174,7 @@ mod tests {
     #[test]
     fn a_unique_is_named_by_its_row() {
         let harlequin_crest = Item {
-            file_index: 248,
+            file_index: Some(248),
             ..item("uap", Quality::Unique)
         };
         assert_eq!(
@@ -183,7 +186,7 @@ mod tests {
     #[test]
     fn an_unknown_unique_is_named_by_its_base() {
         let unknown = Item {
-            file_index: 9999,
+            file_index: Some(9999),
             ..item("uap", Quality::Unique)
         };
         assert_eq!(names(&unknown), pair("Shako", "Shako"));
@@ -192,7 +195,7 @@ mod tests {
     #[test]
     fn a_set_item_is_named_by_its_row() {
         let icy_clutch = Item {
-            file_index: 92,
+            file_index: Some(92),
             ..item("xtg", Quality::Set)
         };
         assert_eq!(
@@ -204,7 +207,7 @@ mod tests {
     #[test]
     fn an_unknown_set_item_is_named_by_its_base() {
         let unknown = Item {
-            file_index: 9999,
+            file_index: Some(9999),
             ..item("xtg", Quality::Set)
         };
         assert_eq!(
@@ -299,12 +302,12 @@ mod tests {
     #[test]
     fn an_inferior_item_agrees_its_low_quality_name() {
         let crude = Item {
-            file_index: 0,
+            file_index: Some(0),
             ..item("cap", Quality::Inferior)
         };
         assert_eq!(names(&crude), pair("Crude Cap", "Coiffe primitive"));
         let low_quality = Item {
-            file_index: 3,
+            file_index: Some(3),
             ..item("hlm", Quality::Inferior)
         };
         assert_eq!(
@@ -316,10 +319,27 @@ mod tests {
     #[test]
     fn an_inferior_item_without_low_quality_name_is_named_by_its_base() {
         let unknown = Item {
-            file_index: 4,
+            file_index: Some(4),
             ..item("cap", Quality::Inferior)
         };
         assert_eq!(names(&unknown), pair("Cap", "Coiffe"));
+    }
+
+    #[test]
+    fn an_item_without_its_row_is_named_by_its_base() {
+        // an inferior item bought from the player has no file index
+        for quality in [Quality::Inferior, Quality::Unique, Quality::Set] {
+            assert_eq!(
+                names(&item("cap", quality)),
+                pair("Cap", "Coiffe"),
+                "{quality:?}"
+            );
+        }
+        let runeword = Item {
+            flags: FLAG_RUNEWORD,
+            ..item("lsd", Quality::Superior)
+        };
+        assert_eq!(names(&runeword), pair("Long Sword", "Rapière"));
     }
 
     #[test]

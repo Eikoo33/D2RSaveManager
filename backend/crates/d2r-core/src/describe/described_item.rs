@@ -102,12 +102,14 @@ impl ItemDescriber<'_> {
     ) -> DescribedItem {
         let base = self.codec.item(&item.code).expect("base of a read item");
         let runeword = item.flags & FLAG_RUNEWORD != 0;
-        let unique = (item.quality == Quality::Unique)
-            .then(|| self.uniques_and_sets.unique(item.file_index))
-            .flatten();
-        let set_item = (item.quality == Quality::Set)
-            .then(|| self.uniques_and_sets.set_item(item.file_index))
-            .flatten();
+        let unique = item
+            .file_index
+            .filter(|_| item.quality == Quality::Unique)
+            .and_then(|id| self.uniques_and_sets.unique(id));
+        let set_item = item
+            .file_index
+            .filter(|_| item.quality == Quality::Set)
+            .and_then(|id| self.uniques_and_sets.set_item(id));
         let row_level_req = unique
             .map(|unique| unique.level_req)
             .or(set_item.map(|set_item| set_item.level_req))
@@ -166,7 +168,7 @@ impl ItemDescriber<'_> {
             unique_id: unique.map(|unique| unique.id),
             inv_width: base.inv_width,
             inv_height: base.inv_height,
-            graphic: u8::try_from(item.graphic).ok(),
+            graphic: item.graphic,
         }
     }
 
@@ -233,9 +235,9 @@ mod tests {
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
 
     // uniqueitems.txt and setitems.txt
-    const HARLEQUIN_CREST: i32 = 248;
-    const MAVINAS_ICY_CLUTCH: i32 = 92;
-    const UNKNOWN: i32 = 9999;
+    const HARLEQUIN_CREST: u16 = 248;
+    const MAVINAS_ICY_CLUTCH: u16 = 92;
+    const UNKNOWN: u16 = 9999;
     const MAVINAS_BATTLE_HYMN: &str = "M'avina's Battle Hymn";
 
     /// Identified item of the code and quality, the other fields at their default values.
@@ -248,9 +250,9 @@ mod tests {
     }
 
     /// Known or unknown unique or set item `file_index` of the code and quality.
-    fn row(code: &str, quality: Quality, file_index: i32) -> Item {
+    fn row(code: &str, quality: Quality, file_index: u16) -> Item {
         Item {
-            file_index,
+            file_index: Some(file_index),
             ..item(code, quality)
         }
     }
@@ -398,9 +400,9 @@ mod tests {
     fn the_required_level_is_the_highest_of_the_base_and_of_the_known_row() {
         let cases = [
             // base 0, no row: no requirement
-            (row("rin", Quality::Normal, -1), None),
+            (item("rin", Quality::Normal), None),
             // base 25
-            (row("xtg", Quality::Normal, -1), Some(25)),
+            (item("xtg", Quality::Normal), Some(25)),
             // Flame Rift 75, base 0
             (row("cm3", Quality::Unique, 402), Some(75)),
             // Harlequin Crest 62, base 43
@@ -426,7 +428,7 @@ mod tests {
             assert_eq!(
                 english(&item).level_req,
                 level_req,
-                "{} {:?} {}",
+                "{} {:?} {:?}",
                 item.code,
                 item.quality,
                 item.file_index
@@ -439,7 +441,7 @@ mod tests {
         let (en, fr) = both(&row("xtg", Quality::Set, MAVINAS_ICY_CLUTCH));
         let expected = (
             Some(MAVINAS_BATTLE_HYMN.to_owned()),
-            Some(MAVINAS_ICY_CLUTCH),
+            Some(i32::from(MAVINAS_ICY_CLUTCH)),
             None,
         );
         assert_eq!((en.set_key, en.set_item_id, en.unique_id), expected);
@@ -452,14 +454,14 @@ mod tests {
         let cases = [
             (
                 row("uap", Quality::Unique, HARLEQUIN_CREST),
-                (None, None, Some(HARLEQUIN_CREST)),
+                (None, None, Some(i32::from(HARLEQUIN_CREST))),
             ),
             (row("xtg", Quality::Set, UNKNOWN), none.clone()),
             (row("uap", Quality::Unique, UNKNOWN), none.clone()),
             // unique 92 is Victors Silk, not the set item 92: the quality chooses the table
             (
                 row("xtg", Quality::Unique, MAVINAS_ICY_CLUTCH),
-                (None, None, Some(MAVINAS_ICY_CLUTCH)),
+                (None, None, Some(i32::from(MAVINAS_ICY_CLUTCH))),
             ),
             (row("uap", Quality::Set, HARLEQUIN_CREST), none.clone()),
             (row("uap", Quality::Magic, HARLEQUIN_CREST), none.clone()),
@@ -474,7 +476,7 @@ mod tests {
                     described.unique_id
                 ),
                 expected,
-                "{} {:?} {}",
+                "{} {:?} {:?}",
                 item.code,
                 item.quality,
                 item.file_index
@@ -506,13 +508,13 @@ mod tests {
     }
 
     #[test]
-    fn the_picture_variant_is_kept_when_not_negative() {
-        for (graphic, expected) in [(-1, None), (0, Some(0)), (2, Some(2))] {
+    fn the_picture_variant_is_kept() {
+        for graphic in [None, Some(0), Some(2)] {
             let charm = Item {
                 graphic,
                 ..item("cm1", Quality::Magic)
             };
-            assert_eq!(english(&charm).graphic, expected);
+            assert_eq!(english(&charm).graphic, graphic, "{graphic:?}");
         }
     }
 

@@ -43,7 +43,7 @@ fn reads_a_recent_character() {
     assert!(character.golem_items.is_empty());
     let first = &character.items[0];
     assert_eq!((first.code.as_str(), first.x, first.y), ("cm3", 3, 1));
-    assert_eq!(first.file_index, 402);
+    assert_eq!(first.file_index, Some(402));
 }
 
 #[test]
@@ -104,7 +104,7 @@ fn reads_every_tab_of_the_shared_stash() {
         (amulet.code.as_str(), amulet.quality),
         ("amu", Quality::Unique)
     );
-    assert_eq!((amulet.file_index, amulet.x, amulet.y), (302, 1, 7));
+    assert_eq!((amulet.file_index, amulet.x, amulet.y), (Some(302), 1, 7));
     assert_eq!(amulet.page, Some(4));
     // materials tab: stacked gems
     let gem = &tabs[5].items[0];

@@ -90,13 +90,13 @@ impl UniquesAndSets {
     }
 
     /// Unique item `id`, `None` if unknown.
-    pub fn unique(&self, id: i32) -> Option<&UniqueDef> {
-        self.uniques.get(&id)
+    pub fn unique(&self, id: u16) -> Option<&UniqueDef> {
+        self.uniques.get(&i32::from(id))
     }
 
     /// Set item `id`, `None` if unknown.
-    pub fn set_item(&self, id: i32) -> Option<&SetItemDef> {
-        self.set_items.get(&id)
+    pub fn set_item(&self, id: u16) -> Option<&SetItemDef> {
+        self.set_items.get(&i32::from(id))
     }
 
     /// Items of the set (index in `sets.txt`), by identifier.
@@ -171,7 +171,7 @@ mod tests {
              Expansion\n\
              Negative\t-3\thax\t5\n",
         );
-        for id in [-3, -1, 0, 1] {
+        for id in [0, 1] {
             assert_eq!(tables.unique(id), None);
         }
     }
@@ -207,7 +207,7 @@ mod tests {
              Expansion\n\
              Negative\t-3\tCiverb's Vestments\tlrg\t9\n",
         );
-        for id in [-3, -1, 0, 1] {
+        for id in [0, 1] {
             assert_eq!(tables.set_item(id), None);
         }
     }
@@ -262,7 +262,6 @@ mod tests {
                 level_req: 62,
             })
         );
-        assert_eq!(UniquesAndSets::game().unique(-1), None);
     }
 
     #[test]
