@@ -3,7 +3,7 @@
 use crate::bit_reader::BitReader;
 use crate::codec_tables::CodecTables;
 use crate::error::{ReadError, Section};
-use crate::item::{ITEM_LIST_MARKER, Item, read_item, read_item_list};
+use crate::item::{ITEM_LIST_MARKER, Item, ItemListSpan, read_item, read_item_list};
 
 /// Signature at the start of a save (and of each tab of a shared stash).
 pub(crate) const SIGNATURE: u32 = 0xAA55_AA55;
@@ -71,10 +71,15 @@ pub struct Character {
     pub has_mercenary: bool,
     /// Items of the character.
     pub items: Vec<Item>,
+    /// Where the item list of the character lies; none if it could not be read entirely.
+    pub item_list: Option<ItemListSpan>,
     /// Items of the corpses.
     pub corpse_items: Vec<Item>,
     /// Items of the mercenary.
     pub merc_items: Vec<Item>,
+    /// Where the item list of the mercenary lies; none if the file has none (classic
+    /// character, no mercenary) or if it could not be read entirely.
+    pub merc_item_list: Option<ItemListSpan>,
     /// Item of the golem.
     pub golem_items: Vec<Item>,
     /// Error that stopped the reading of the items; the items read before it are kept.
@@ -117,19 +122,23 @@ fn read_items(
     version: u32,
     tables: &CodecTables,
 ) -> Result<(), ReadError> {
-    character.items = read_item_list(reader, version, tables)?;
+    let (items, span) = read_item_list(reader, version, tables)?;
+    character.items = items;
+    character.item_list = Some(span);
     expect_marker(reader, 16, u32::from(ITEM_LIST_MARKER), Section::Corpses)?;
     let corpse_count = reader.read_u16()?;
     for _ in 0..corpse_count {
         reader.skip_bytes(12);
         character
             .corpse_items
-            .extend(read_item_list(reader, version, tables)?);
+            .extend(read_item_list(reader, version, tables)?.0);
     }
     if character.expansion {
         expect_marker(reader, 16, MERCENARY_MARKER, Section::Mercenary)?;
         if character.has_mercenary {
-            character.merc_items = read_item_list(reader, version, tables)?;
+            let (items, span) = read_item_list(reader, version, tables)?;
+            character.merc_items = items;
+            character.merc_item_list = Some(span);
         }
         // the flag is only read after the marker
         if u32::from(reader.read_u16()?) == GOLEM_MARKER && reader.read_u8()? != 0 {
@@ -265,7 +274,9 @@ mod tests {
     use super::{Character, read_d2s};
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
-    use crate::item::tests::{LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune};
+    use crate::item::tests::{
+        LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune, rune_list_span,
+    };
 
     const HARDCORE: u32 = 0x04;
     const DIED: u32 = 0x08;
@@ -438,8 +449,10 @@ mod tests {
             stash_gold: 0,
             has_mercenary: false,
             items: vec![expected_rune(0, d2s.first_item_start())],
+            item_list: Some(rune_list_span(d2s.first_item_start() - 2, 1)),
             corpse_items: Vec::new(),
             merc_items: Vec::new(),
+            merc_item_list: None,
             golem_items: Vec::new(),
             item_error: None,
         }
@@ -603,10 +616,14 @@ mod tests {
             (0, 3, 0, true),
             (0, 0, 1000, true),
         ] {
-            let (mercenary, merc_items) = if has_mercenary {
-                (list(&[rune(105, 4)]), vec![expected_rune(4, merc_start)])
+            let (mercenary, merc_items, merc_item_list) = if has_mercenary {
+                (
+                    list(&[rune(105, 4)]),
+                    vec![expected_rune(4, merc_start)],
+                    Some(rune_list_span(merc_start - 2, 1)),
+                )
             } else {
-                (Vec::new(), Vec::new())
+                (Vec::new(), Vec::new(), None)
             };
             let d2s = D2s {
                 merc_seed,
@@ -620,11 +637,49 @@ mod tests {
                 Ok(Character {
                     has_mercenary,
                     merc_items,
+                    merc_item_list,
                     ..expected()
                 }),
                 "mercenary {merc_seed} {merc_name} {merc_xp}"
             );
         }
+    }
+
+    #[test]
+    fn records_where_an_empty_item_list_lies() {
+        let d2s = D2s {
+            items: list(&[]),
+            ..D2s::default()
+        };
+        // the count follows the `JM` marker, just before the tail
+        let count_offset = d2s.tail_start() - 2;
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                items: Vec::new(),
+                item_list: Some(rune_list_span(count_offset, 0)),
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn records_where_an_empty_mercenary_list_lies() {
+        let d2s = D2s {
+            merc_seed: 1,
+            tail: [corpses(&[]), b"jf".to_vec(), list(&[]), b"kf\0".to_vec()].concat(),
+            ..D2s::default()
+        };
+        // after the empty corpse section, the mercenary marker and the `JM` marker
+        let count_offset = d2s.tail_start() + LIST_HEADER_SIZE + 2 + 2;
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                has_mercenary: true,
+                merc_item_list: Some(rune_list_span(count_offset, 0)),
+                ..expected()
+            })
+        );
     }
 
     #[test]
@@ -665,6 +720,7 @@ mod tests {
             read_d2s(&d2s.bytes()),
             Ok(Character {
                 items: Vec::new(),
+                item_list: None,
                 item_error: Some(ReadError::ItemListExpected { found: 0x4E4A }),
                 ..expected()
             })

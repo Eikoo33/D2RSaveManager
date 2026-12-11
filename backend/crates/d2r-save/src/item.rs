@@ -434,20 +434,38 @@ impl Item {
 /// Marker of an item list, `JM`.
 pub const ITEM_LIST_MARKER: u16 = 0x4D4A;
 
-/// Reads an item list: the `JM` marker, the number of items on 16 bits, then each item.
+/// Where an item list lies in its file, in absolute byte positions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemListSpan {
+    /// Position of the number of items (16 bits, after the `JM` marker).
+    pub count_offset: usize,
+    /// Bytes of the items, socketed items included: from the start of the first item to the
+    /// end of the last one; empty, just after the count, for an empty list.
+    pub items: Range<usize>,
+}
+
+/// Reads an item list: the `JM` marker, the number of items on 16 bits, then each item;
+/// returns the items and where the list lies.
 pub fn read_item_list(
     reader: &mut BitReader<'_>,
     version: u32,
     tables: &CodecTables,
-) -> Result<Vec<Item>, ReadError> {
+) -> Result<(Vec<Item>, ItemListSpan), ReadError> {
     let marker = reader.read_u16()?;
     if marker != ITEM_LIST_MARKER {
         return Err(ReadError::ItemListExpected { found: marker });
     }
+    let count_offset = reader.byte_position();
     let count = reader.read_u16()?;
-    (0..count)
+    let start = reader.byte_position();
+    let items = (0..count)
         .map(|_| read_item(reader, version, tables))
-        .collect()
+        .collect::<Result<_, _>>()?;
+    let span = ItemListSpan {
+        count_offset,
+        items: start..reader.byte_position(),
+    };
+    Ok((items, span))
 }
 
 /// Reads an item of a save of version 97 to 105, then aligns to the next byte.
@@ -861,8 +879,8 @@ pub(crate) mod tests {
     use super::{
         CharmAffix, FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
         FLAG_ETHEREAL, FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item,
-        ItemFlags, ItemStat, Mode, Quality, QualityData, RareAffixes, RareName, read_item,
-        read_item_list,
+        ItemFlags, ItemListSpan, ItemStat, Mode, Quality, QualityData, RareAffixes, RareName,
+        read_item, read_item_list,
     };
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
@@ -899,6 +917,15 @@ pub(crate) mod tests {
 
     /// Size of a compact rune, in bytes, in every version but 100 and 101.
     pub(crate) const RUNE_SIZE: usize = 10;
+
+    /// Where a list of `runes` runes lies, its count at `count_offset`.
+    pub(crate) fn rune_list_span(count_offset: usize, runes: usize) -> ItemListSpan {
+        let start = count_offset + 2;
+        ItemListSpan {
+            count_offset,
+            items: start..start + runes * RUNE_SIZE,
+        }
+    }
 
     /// Compact Ral rune (r08), in column x, in the version's format.
     pub(crate) fn rune(version: u32, x: u64) -> Vec<u8> {
@@ -2230,10 +2257,13 @@ pub(crate) mod tests {
         let mut reader = BitReader::new(&bytes);
         assert_eq!(
             read_item_list(&mut reader, 105, CodecTables::for_version(105)),
-            Ok(vec![
-                expected_rune(1, LIST_HEADER_SIZE),
-                expected_rune(2, LIST_HEADER_SIZE + RUNE_SIZE)
-            ])
+            Ok((
+                vec![
+                    expected_rune(1, LIST_HEADER_SIZE),
+                    expected_rune(2, LIST_HEADER_SIZE + RUNE_SIZE)
+                ],
+                rune_list_span(2, 2)
+            ))
         );
         assert_eq!(reader.bits_remaining(), 0);
     }

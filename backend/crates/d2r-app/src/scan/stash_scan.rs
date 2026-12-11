@@ -324,9 +324,12 @@ mod tests {
     fn tab(kind: TabKind, gold: u32, items: Vec<Item>) -> StashTab {
         StashTab {
             index: 0,
+            version: 105,
+            byte_range: 0..0,
             kind,
             gold,
             items,
+            item_list: None,
             error: None,
         }
     }

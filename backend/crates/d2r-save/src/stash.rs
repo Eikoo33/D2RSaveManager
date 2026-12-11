@@ -1,13 +1,19 @@
 //! Reading of the shared stashes (`.d2i`): a sequence of tabs, each with a 64-byte header.
 
+use std::ops::Range;
+
 use crate::bit_reader::BitReader;
 use crate::character::SIGNATURE;
 use crate::codec_tables::CodecTables;
 use crate::error::ReadError;
-use crate::item::{Item, read_item_list};
+use crate::item::{Item, ItemListSpan, read_item_list};
 
 /// Size of a tab header, in bytes.
 const HEADER_SIZE: usize = 64;
+
+/// Position, from the start of a tab, of the size of the tab (16 bits, little-endian, header
+/// included).
+pub const TAB_SIZE_OFFSET: usize = 16;
 
 /// Type of a stash tab, read from the byte at offset 20 of its header.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,12 +55,19 @@ impl TabKind {
 pub struct StashTab {
     /// Position of the tab in the file, from 0.
     pub index: usize,
+    /// Save format version of the tab, from its header.
+    pub version: u32,
+    /// Bytes of the whole tab, header included, in the file.
+    pub byte_range: Range<usize>,
     /// Tab type.
     pub kind: TabKind,
     /// Gold of the tab.
     pub gold: u32,
     /// Items of the tab (none if its item list could not be read).
     pub items: Vec<Item>,
+    /// Where the item list of the tab lies; none for a chronicle tab or if the list could
+    /// not be read.
+    pub item_list: Option<ItemListSpan>,
     /// Error that stopped the reading of the item list.
     pub error: Option<ReadError>,
 }
@@ -84,22 +97,27 @@ pub fn read_d2i(bytes: &[u8]) -> Vec<StashTab> {
         if size == 0 {
             break;
         }
-        let (items, error) = if kind == TabKind::Chronicle {
+        let start = bytes.len() - rest.len();
+        let (items, item_list, error) = if kind == TabKind::Chronicle {
             // no `JM` item list in a chronicle tab
-            (Vec::new(), None)
+            (Vec::new(), None, None)
         } else {
             // positions in the whole file, for the errors
-            reader.set_byte_position(bytes.len() - rest.len() + HEADER_SIZE);
+            reader.set_byte_position(start + HEADER_SIZE);
             match read_item_list(&mut reader, version, CodecTables::for_version(version)) {
-                Ok(items) => (items, None),
-                Err(error) => (Vec::new(), Some(error)),
+                Ok((items, span)) => (items, Some(span), None),
+                Err(error) => (Vec::new(), None, Some(error)),
             }
         };
         tabs.push(StashTab {
             index: tabs.len(),
+            version,
+            // a tab larger than the file stops at its end
+            byte_range: start..start + size.min(rest.len()),
             kind,
             gold,
             items,
+            item_list,
             error,
         });
         // past the end of the data: nothing left
@@ -113,7 +131,9 @@ mod tests {
     use super::{HEADER_SIZE, StashTab, TabKind, read_d2i};
     use crate::bit_writer::BitWriter;
     use crate::error::ReadError;
-    use crate::item::tests::{LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune};
+    use crate::item::tests::{
+        LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune, rune_list_span,
+    };
 
     const SIGNATURE: u32 = 0xAA55_AA55;
 
@@ -167,9 +187,12 @@ mod tests {
             read_d2i(&stash),
             vec![StashTab {
                 index: 0,
+                version: 105,
+                byte_range: 0..stash.len(),
                 kind: TabKind::Normal,
                 gold: 1234,
                 items: vec![expected_rune(3, HEADER_SIZE + LIST_HEADER_SIZE)],
+                item_list: Some(rune_list_span(HEADER_SIZE + 2, 1)),
                 error: None,
             }]
         );
@@ -183,9 +206,12 @@ mod tests {
             read_d2i(&stash),
             vec![StashTab {
                 index: 0,
+                version: 105,
+                byte_range: 0..stash.len(),
                 kind: TabKind::Chronicle,
                 gold: 0,
                 items: Vec::new(),
+                item_list: None,
                 error: None,
             }]
         );
@@ -207,19 +233,25 @@ mod tests {
             vec![
                 StashTab {
                     index: 0,
+                    version: 105,
+                    byte_range: 0..second_tab,
                     kind: TabKind::Normal,
                     gold: 5,
                     items: vec![expected_rune(2, HEADER_SIZE + LIST_HEADER_SIZE)],
+                    item_list: Some(rune_list_span(HEADER_SIZE + 2, 1)),
                     error: None,
                 },
                 StashTab {
                     index: 1,
+                    version: 105,
+                    byte_range: second_tab..stash.len(),
                     kind: TabKind::Materials,
                     gold: 6,
                     items: vec![
                         expected_rune(0, second_tab + HEADER_SIZE + LIST_HEADER_SIZE),
                         expected_rune(1, second_tab + HEADER_SIZE + LIST_HEADER_SIZE + RUNE_SIZE)
                     ],
+                    item_list: Some(rune_list_span(second_tab + HEADER_SIZE + 2, 2)),
                     error: None,
                 },
             ]
@@ -247,9 +279,12 @@ mod tests {
             vec![
                 StashTab {
                     index: 0,
+                    version: 105,
+                    byte_range: 0..second_tab,
                     kind: TabKind::Normal,
                     gold: 0,
                     items: Vec::new(),
+                    item_list: None,
                     error: Some(ReadError::UnreadableItem {
                         code: "zzz".to_owned(),
                         // 64 bytes of header, 32 bits of list header, the rune, the flags
@@ -262,12 +297,15 @@ mod tests {
                 },
                 StashTab {
                     index: 1,
+                    version: 105,
+                    byte_range: second_tab..stash.len(),
                     kind: TabKind::Normal,
                     gold: 9,
                     items: vec![expected_rune(
                         4,
                         second_tab + HEADER_SIZE + LIST_HEADER_SIZE
                     )],
+                    item_list: Some(rune_list_span(second_tab + HEADER_SIZE + 2, 1)),
                     error: None,
                 }
             ]
@@ -279,13 +317,17 @@ mod tests {
         tab(TabKind::Normal, gold, &list(&[]))
     }
 
-    /// The only tab read: a normal tab without items, with its gold.
+    /// The only tab read: a normal tab without items, with its gold, at the start of the
+    /// file.
     fn only(gold: u32) -> Vec<StashTab> {
         vec![StashTab {
             index: 0,
+            version: 105,
+            byte_range: 0..HEADER_SIZE + LIST_HEADER_SIZE,
             kind: TabKind::Normal,
             gold,
             items: Vec::new(),
+            item_list: Some(rune_list_span(HEADER_SIZE + 2, 0)),
             error: None,
         }]
     }
@@ -334,9 +376,12 @@ mod tests {
             tabs[1],
             StashTab {
                 index: 1,
+                version: 105,
+                byte_range: 68..stash.len(),
                 kind: TabKind::Normal,
                 gold: 4,
                 items: Vec::new(),
+                item_list: None,
                 error: Some(ReadError::EndOfFile { bit: (68 + 64) * 8 }),
             }
         );
@@ -344,7 +389,17 @@ mod tests {
 
     #[test]
     fn a_tab_larger_than_the_file_is_the_last_one() {
+        // its range stops at the end of the file
         let stash = tab_of_size(SIGNATURE, 1, TabKind::Normal, &list(&[]), 1000);
         assert_eq!(read_d2i(&stash), only(1));
+    }
+
+    #[test]
+    fn each_tab_keeps_the_version_of_its_header() {
+        let mut stash = [empty_tab(1), empty_tab(2)].concat();
+        // version 99 in the header of the first tab
+        stash[8] = 99;
+        let versions: Vec<_> = read_d2i(&stash).iter().map(|tab| tab.version).collect();
+        assert_eq!(versions, [99, 105]);
     }
 }

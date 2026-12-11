@@ -6,8 +6,8 @@ use std::path::Path;
 use d2r_save::bit_reader::BitReader;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::codec_tables::CodecTables;
-use d2r_save::item::{Item, QualityData, read_item};
-use d2r_save::stash::{TabKind, read_d2i};
+use d2r_save::item::{Item, ItemListSpan, QualityData, read_item};
+use d2r_save::stash::{TAB_SIZE_OFFSET, TabKind, read_d2i};
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
 fn bytes(name: &str) -> Vec<u8> {
@@ -163,17 +163,20 @@ fn check_byte_ranges(file: &str, bytes: &[u8], version: u32, items: &[Item]) {
     }
 }
 
+/// The reference characters.
+const CHARACTERS: [&str; 7] = [
+    "Eikar.d2s",
+    "Lydia.d2s",
+    "Mule-OneHand.d2s",
+    "MuleItemIII.d2s",
+    "MuleItemV.d2s",
+    "MuleItemVI.d2s",
+    "TotoI.d2s",
+];
+
 #[test]
 fn every_item_of_the_reference_characters_occupies_whole_bytes() {
-    for file in [
-        "Eikar.d2s",
-        "Lydia.d2s",
-        "Mule-OneHand.d2s",
-        "MuleItemIII.d2s",
-        "MuleItemV.d2s",
-        "MuleItemVI.d2s",
-        "TotoI.d2s",
-    ] {
+    for file in CHARACTERS {
         let bytes = bytes(file);
         let character = read_d2s(&bytes).unwrap();
         assert!(!character.items.is_empty(), "{file}");
@@ -196,5 +199,62 @@ fn every_item_of_the_reference_shared_stash_occupies_whole_bytes() {
     let version = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
     for tab in read_d2i(&bytes) {
         check_byte_ranges(file, &bytes, version, &tab.items);
+    }
+}
+
+/// Checks where a list of `items` lies: the `JM` marker before the count, the count equal
+/// to the number of items, the bytes of the items exactly covered (an empty range just
+/// after the count for an empty list).
+fn check_list_span(file: &str, bytes: &[u8], span: &ItemListSpan, items: &[Item]) {
+    let at = span.count_offset;
+    assert_eq!(&bytes[at - 2..at], b"JM", "{file}: {span:?}");
+    let count = u16::from_le_bytes([bytes[at], bytes[at + 1]]);
+    assert_eq!(usize::from(count), items.len(), "{file}: {span:?}");
+    let expected = match (items.first(), items.last()) {
+        (Some(first), Some(last)) => first.byte_range.start..last.byte_range.end,
+        _ => at + 2..at + 2,
+    };
+    assert_eq!(span.items, expected, "{file}");
+}
+
+#[test]
+fn the_item_lists_of_the_reference_characters_are_located() {
+    for file in CHARACTERS {
+        let bytes = bytes(file);
+        let character = read_d2s(&bytes).unwrap();
+        let span = character.item_list.as_ref().expect(file);
+        check_list_span(file, &bytes, span, &character.items);
+        // a mercenary list exists only for an expansion character with a mercenary
+        let has_merc_list = character.expansion && character.has_mercenary;
+        assert_eq!(character.merc_item_list.is_some(), has_merc_list, "{file}");
+        if let Some(span) = &character.merc_item_list {
+            check_list_span(file, &bytes, span, &character.merc_items);
+        }
+    }
+}
+
+#[test]
+fn the_tabs_and_item_lists_of_the_reference_shared_stash_are_located() {
+    let file = "ModernSharedStashSoftCoreV2.d2i";
+    let bytes = bytes(file);
+    let tabs = read_d2i(&bytes);
+    // contiguous tabs, from the start to the end of the file
+    assert_eq!(tabs[0].byte_range.start, 0);
+    for pair in tabs.windows(2) {
+        assert_eq!(pair[0].byte_range.end, pair[1].byte_range.start);
+    }
+    assert_eq!(tabs[tabs.len() - 1].byte_range.end, bytes.len());
+    for tab in &tabs {
+        let start = tab.byte_range.start;
+        let size = u16::from_le_bytes([
+            bytes[start + TAB_SIZE_OFFSET],
+            bytes[start + TAB_SIZE_OFFSET + 1],
+        ]);
+        assert_eq!(usize::from(size), tab.byte_range.len(), "tab {}", tab.index);
+        assert_eq!(tab.version, 105, "tab {}", tab.index);
+        match &tab.item_list {
+            Some(span) => check_list_span(file, &bytes, span, &tab.items),
+            None => assert_eq!(tab.kind, TabKind::Chronicle, "tab {}", tab.index),
+        }
     }
 }
