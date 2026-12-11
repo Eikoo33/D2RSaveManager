@@ -5,11 +5,11 @@ import { clearPicks, isPicked, pickCount, togglePick } from '../selection'
 import { store } from '../store'
 import OwnerPanel from './OwnerPanel.vue'
 
-/** objet `id` de son propriétaire, à l'emplacement `location`, en (x, y) */
-const rec = (ownerId: string, n: number, location: string, x = 0, y = 0) =>
+/** objet `id` de son propriétaire, à l'emplacement `location`, en (x, y) ; `code` : type (`box` : cube horadrique) */
+const rec = (ownerId: string, n: number, location: string, x = 0, y = 0, code = 'hax') =>
   ({
     id: `${ownerId}#${n}`,
-    item: { name: `Objet ${n}`, code: 'hax', category: 'weap', quality: 'magic', invWidth: 1, invHeight: 1 },
+    item: { name: `Objet ${n}`, code, category: 'weap', quality: 'magic', invWidth: 1, invHeight: 1 },
     contentHash: `hash-${n}`,
     ownerType: ownerId.endsWith('.d2i') ? 'stash' : 'character',
     ownerId,
@@ -26,7 +26,13 @@ const CHARACTERS = [
 ] as CharacterInfo[]
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 3 }] as StashInfo[]
 
-const AZULA = [rec('/Azula', 1, 'equipped', 1), rec('/Azula', 2, 'inventory', 3, 1), rec('/Azula', 3, 'cube', 0, 0)]
+// Azula possède un cube horadrique, rangé dans son coffre personnel
+const AZULA = [
+  rec('/Azula', 1, 'equipped', 1),
+  rec('/Azula', 2, 'inventory', 3, 1),
+  rec('/Azula', 3, 'cube', 0, 0),
+  rec('/Azula', 4, 'stash', 0, 0, 'box'),
+]
 const SHARED = [rec('/Shared.d2i', 1, 'stash-tab-1', 0, 0), rec('/Shared.d2i', 2, 'stash-tab-3', 9, 9)]
 
 /** fiche d'un personnage telle que l'API la renvoie */
@@ -80,7 +86,7 @@ describe("panneau d'un propriétaire : choix", () => {
     expect(characterSheet).not.toHaveBeenCalled()
   })
 
-  it("montre l'équipement, le mercenaire, l'inventaire, le coffre personnel et le cube d'un personnage", async () => {
+  it("montre l'équipement, le mercenaire, l'inventaire, le cube et le coffre personnel d'un personnage", async () => {
     const w = open()
     await choose(w, '/Azula')
     expect(characterSheet).toHaveBeenCalledWith('', 'Azula')
@@ -88,13 +94,14 @@ describe("panneau d'un propriétaire : choix", () => {
       'Equipment',
       'Mercenary (0)',
       'Inventory (1)',
-      'Personal stash (0)',
       'Horadric Cube (1)',
+      'Personal stash (1)',
     ])
     expect(w.findAll('.tile').map((b) => [b.attributes('title'), b.attributes('draggable')])).toEqual([
       ['Objet 1', 'true'],
       ['Objet 2', 'true'],
       ['Objet 3', 'true'],
+      ['Objet 4', 'true'],
     ])
     // potions : cases hachurées
     expect(w.findAll('.hidden-cell')).toHaveLength(1)
@@ -104,7 +111,15 @@ describe("panneau d'un propriétaire : choix", () => {
     const w = open()
     await choose(w, 'Mules/Bob')
     expect(characterSheet).toHaveBeenCalledWith('Mules', 'Bob')
-    expect(titles(w)).toEqual(['Equipment', 'Inventory (0)', 'Personal stash (0)', 'Horadric Cube (0)'])
+    // Bob ne possède pas de cube : pas de panneau du cube
+    expect(titles(w)).toEqual(['Equipment', 'Inventory (0)', 'Personal stash (0)'])
+  })
+
+  it("ne montre pas le cube d'une mule, même si elle en possède un", async () => {
+    store.status = { language: 'en', muleRegex: '^Azu' } as Status
+    const w = open()
+    await choose(w, '/Azula')
+    expect(titles(w)).toEqual(['Equipment', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (1)'])
   })
 
   it("montre chaque onglet normal d'un coffre partagé, vides compris", async () => {
@@ -144,13 +159,8 @@ describe("panneau d'un propriétaire : relecture", () => {
     store.revision++
     await flushPromises()
     expect(characterSheet).toHaveBeenCalledTimes(2)
-    expect(titles(w)).toEqual([
-      'Equipment',
-      'Mercenary (0)',
-      'Inventory (1)',
-      'Personal stash (0)',
-      'Horadric Cube (0)',
-    ])
+    // le cube a disparu avec les autres objets
+    expect(titles(w)).toEqual(['Equipment', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (0)'])
   })
 
   it("ne lit rien quand les sauvegardes changent sans propriétaire choisi", async () => {
@@ -215,7 +225,7 @@ describe("panneau d'un propriétaire : sélection et glisser-déposer", () => {
     const panels = w.findAll('section.panel')
     dispatch(panels[0].findAll('.slot')[1].element, 'drop')
     dispatch(panels[1].findAll('.slot')[0].element, 'drop')
-    dispatch(panels[4].findAll('.drop-cell')[5].element, 'drop')
+    dispatch(panels[3].findAll('.drop-cell')[5].element, 'drop')
     expect(w.emitted('drop')).toEqual([
       [{ owner: '/Azula', place: 'equipped', slot: 1 }],
       [{ owner: '/Azula', place: 'mercenary', slot: 4 }],
