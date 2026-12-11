@@ -9,10 +9,9 @@
 `d2r-core/src/codec_tables.rs` copies part of `d2r-save/src/codec_tables.rs`:
 - **Duplicated code**:
   - ~~`descendants` is identical in both files;~~ done (D1, D2, 2026-12-11): `d2r_save::codec_tables::ItemTypes`, used by both;
-  - so are the loop of `parse_items`, the `*ID` / `ID` resolution and `STAT_COUNT`.
-- **Dead fields**: these are read by no production code; only `charm` is used.
-  - on the `d2r-core` side, `ItemBase` carries 9 family flags (`armor`, `weapon`, `gold`…);
-  - `StatDef` carries about ten fields (`csv_*`, `save_*`…).
+  - ~~the `*ID` / `ID` resolution and `STAT_COUNT`~~: done (D3, 2026-12-11), `stat_id` and `STAT_COUNT` of `d2r-save`;
+  - left duplicated, out of batch D: the loop of `parse_items` (`weapons`, `armor`, `misc`, first code wins) and the frame of `parse_stats`, which read different columns into different containers.
+- ~~**Dead fields**~~: done (D4, 2026-12-11). 8 fields removed from the `ItemBase` of `d2r-core` and 11 from its `StatDef`; `charm`, `missile` and `scroll_or_book` stay (read by the describer and by the inventory export). Candidates noticed and not removed, to decide: `ItemBase.type_code` / `type2_code` (no reader found outside `codec_tables.rs`) and `TxtTable::get_bool` of `d2r-save` (no caller left in production).
 
 **Proposal**: `d2r-save` exposes the tree of item types (`descendants`), and the `ItemBase` of `d2r-core` keeps only what the description needs.
 
@@ -38,7 +37,7 @@ Ideally, the data specific to the quality becomes an enum: magic prefixes, rare 
 ## 5. Strings where the type is known
 
 - `Owner.kind: &'static str` becomes `owner_type: String` in `ItemRecord`, and `location` is a `String` too: they are serialized enums.
-- `Backup.daily_time` is a `String` parsed again by a regex at each call of `daily()`: storing the `TimeOfDay` is enough.
+- ~~`Backup.daily_time` is a `String` parsed again by a regex at each call of `daily()`.~~ Done (F3, 2026-12-11): `Option<TimeOfDay>`, parsed once.
 - The intervals are `i32` values where `0` means disabled, and `page` / `size` are signed `i32` values.
 - ~~`ScanTrigger`, `GitStatus` and `BackupTrigger` have a `name()` method that repeats by hand the `rename_all` of serde.~~ Dropped: a test already compares each `name()` with its serde form, so the duplication is guarded and kept.
 
@@ -87,8 +86,6 @@ Done (2026-12-11): B1 (`AppSettings` survives a poisoned lock; the in-memory set
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| D3 | resolution of a stat identifier (`*ID`, `ID`, rank) and `STAT_COUNT` shared | test of the public function | both `codec_tables.rs` |
-| D4 | dead fields removed from `ItemBase` and `StatDef` on the `d2r-core` side | none: the compiler points out the fields in use | `d2r-core/src/codec_tables.rs`, `tests/codec_tables_stack.rs` |
 
 D4: the list of dead fields comes from an approximate grep. A field is removed; if production code breaks, it is kept. The tests that only read these fields go with them.
 
@@ -114,7 +111,6 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 |---|---|---|---|
 | F1 | enum `OwnerKind`, serialized `character` / `stash` | the JSON of an `ItemRecord` is unchanged | `scan.rs`, `models/items.rs`, `models/sets_and_uniques.rs`, the two scans |
 | F2 | `ItemRecord.location: Location` (the enum already exists in `scan_labels.rs`) | the same; `character_scan.rs:133` compares the enum | `models/items.rs`, `models/saves.rs`, `character_scan.rs` |
-| F3 | `Backup.daily_time: TimeOfDay`, parsed when loading and when updating | an invalid time refused on update, ignored on load, served again as `HH:MM` | `settings.rs`, `backup_scheduler.rs`, `json_settings_store.rs`, HTTP views |
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
@@ -186,9 +182,9 @@ Documents to update along the way:
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
 | I | done (2026-12-11) |
-| D | D1, D2 done (2026-12-11); D3, D4 in progress |
-| E | E1, E8 done (2026-12-11); E2 to E7 in series |
-| F1 to F3 | F3 in progress; F1, F2 after batch E |
-| G | G1, G2 done (2026-12-11); G3 after F3, then G4 |
+| D | done (2026-12-11) |
+| E | E1, E8 done (2026-12-11); E2 to E7 in progress |
+| F1 to F3 | F3 done (2026-12-11); F1, F2 in progress |
+| G | G1, G2 done (2026-12-11); G3 in progress, then G4 |
 | H | H2 done (2026-12-11); H3, H4 last |
 | F4, F5 | done (2026-12-11) |

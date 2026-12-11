@@ -208,7 +208,7 @@ mod tests {
     use d2r_save::error::ReadError;
 
     use d2r_save::character::{Character, read_d2s};
-    use d2r_save::item::{Item, ItemStat};
+    use d2r_save::item::{Item, ItemStat, Mode};
 
     use super::{Source, readable, scan_character};
     use crate::models::items::{ItemRecord, OwnerKind};
@@ -732,8 +732,8 @@ mod tests {
         readable(&ItemDescriber::game(), source, &character, languages)
     }
 
-    /// Item `code` in `mode` (0 stored, 1 equipped…), body slot, column, row and store page.
-    fn item(code: &str, mode: i32, body_location: u8, x: u16, y: u16, page: i32) -> Item {
+    /// Item `code` in `mode`, body slot, column, row and store page.
+    fn item(code: &str, mode: Mode, body_location: u8, x: u16, y: u16, page: Option<u8>) -> Item {
         Item {
             code: code.to_owned(),
             mode,
@@ -748,10 +748,16 @@ mod tests {
     #[test]
     fn the_items_of_the_mercenary_the_corpses_and_the_golem_follow_those_of_the_character() {
         let character = Character {
-            items: vec![item("r08", 0, 0, 2, 3, 0), item("r09", 1, 3, 5, 2, 0)],
-            merc_items: vec![item("r10", 1, 4, 7, 2, 0)],
-            corpse_items: vec![item("r11", 0, 0, 1, 1, 0), item("r12", 1, 1, 6, 1, 0)],
-            golem_items: vec![item("r13", 0, 0, 0, 0, -1)],
+            items: vec![
+                item("r08", Mode::Stored, 0, 2, 3, Some(0)),
+                item("r09", Mode::Equipped, 3, 5, 2, Some(0)),
+            ],
+            merc_items: vec![item("r10", Mode::Equipped, 4, 7, 2, Some(0))],
+            corpse_items: vec![
+                item("r11", Mode::Stored, 0, 1, 1, Some(0)),
+                item("r12", Mode::Equipped, 1, 6, 1, Some(0)),
+            ],
+            golem_items: vec![item("r13", Mode::Stored, 0, 0, 0, None)],
             ..Character::default()
         };
         assert_eq!(
@@ -799,15 +805,15 @@ mod tests {
     fn the_potions_are_not_listed_but_their_cells_in_the_grids_are_kept() {
         let character = Character {
             items: vec![
-                item("hp1", 0, 0, 1, 2, 0),
-                item("mp2", 2, 0, 3, 0, 0),
-                item("r08", 0, 0, 4, 0, 3),
-                item("hp3", 0, 0, 2, 1, 3),
-                item("rvl", 0, 0, 9, 8, 4),
-                item("yps", 0, 0, 0, 0, 5),
-                item("vps", 4, 0, 0, 0, 0),
+                item("hp1", Mode::Stored, 0, 1, 2, Some(0)),
+                item("mp2", Mode::Belt, 0, 3, 0, Some(0)),
+                item("r08", Mode::Stored, 0, 4, 0, Some(3)),
+                item("hp3", Mode::Stored, 0, 2, 1, Some(3)),
+                item("rvl", Mode::Stored, 0, 9, 8, Some(4)),
+                item("yps", Mode::Stored, 0, 0, 0, Some(5)),
+                item("vps", Mode::Cursor, 0, 0, 0, Some(0)),
             ],
-            merc_items: vec![item("wms", 0, 0, 5, 1, 0)],
+            merc_items: vec![item("wms", Mode::Stored, 0, 5, 1, Some(0))],
             ..Character::default()
         };
         let detail = azula(character, ENGLISH);
@@ -853,7 +859,7 @@ mod tests {
 
     #[test]
     fn a_character_of_level_0_has_its_items_described_at_level_1() {
-        let mut cap = item("cap", 0, 0, 0, 0, 0);
+        let mut cap = item("cap", Mode::Stored, 0, 0, 0, Some(0));
         cap.stats = vec![ItemStat {
             id: ITEM_ARMOR_PERLEVEL,
             layer: 0,
@@ -901,7 +907,7 @@ mod tests {
     #[test]
     fn an_item_error_is_kept_with_the_items_read_before_it() {
         let character = Character {
-            items: vec![item("r08", 0, 0, 0, 0, 0)],
+            items: vec![item("r08", Mode::Stored, 0, 0, 0, Some(0))],
             item_error: Some(ReadError::EndOfFile { bit: 1234 }),
             ..Character::default()
         };
