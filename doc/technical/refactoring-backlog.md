@@ -71,7 +71,7 @@ Done (batch I, 2026-12-11). `Services` held application logic (it sequenced "sca
 
 ## Implementation plan
 
-Proposed on 2026-12-10: 8 batches, 34 increments, plus 2 optional increments advised against for now (E9, F6). **Started on 2026-12-11** with batches A, B, I, F4 and F5 (decisions and progress at the end of this section).
+Proposed on 2026-12-10: 8 batches, 34 increments, plus 2 optional increments advised against at first (E9, done since at the user's request; F6). **Started on 2026-12-11** with batches A, B, I, F4 and F5 (decisions and progress at the end of this section).
 
 Each increment follows the usual cycle: red, green, refactor, runner report, commit. None changes the API: `git diff testdata/golden` stays empty unless stated otherwise.
 
@@ -96,9 +96,8 @@ One field at a time. The test `golden_parse.rs` writes its own JSON: it keeps wr
 
 | # | Increment | Red test | Files touched besides `item.rs` |
 |---|---|---|---|
-| E9 (optional) | enum `QualityData` grouping prefixes, rare names and index | — | the whole describer |
 
-E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are stable.
+E9 is done (2026-12-11, at the user's request once E1 to E8 were merged): `Item.quality` is a `QualityData`, an enum whose variants carry what the file holds for that quality: `Inferior { row: Option<u8> }` (no row for an item bought from the player), `Normal { charm_affix: Option<CharmAffix> }`, `Superior { row: u8 }`, `Magic { prefix: u16, suffix: u16 }`, `Set { row: u16 }`, `Rare(RareAffixes)`, `Unique { row: u16 }`, `Crafted(RareAffixes)`, `Tempered(RareName)`, `Unknown(u8)`. An absence is an `Option` only where the file tells it apart (the presence bit of each rare affix); elsewhere 0 keeps meaning "none", as in the game tables. The fields `file_index`, `magic_prefix`, `magic_suffix`, `rare_name_1`, `rare_name_2`, `rare_prefixes` and `rare_suffixes` left `Item`; `QualityData::kind()` gives the `Quality` without data. The affix keys of `d2r-core` `affixes.rs` take a `u8` or a `u16`.
 
 ### Batch F: domain types in `d2r-app`
 
@@ -168,7 +167,7 @@ Documents to update along the way:
 - **Batch I**: the facade of `d2r-app` sequences "scan, then record the history" under its own lock, which keeps the order of the scans; `SaveLibrary` does not know the history. The inbound ports stay separate traits, one per inbound adapter (settled with I3a).
 - **Batch G**: `thiserror`.
 - **H1**: dropped. No mutant is excluded by pattern in `mutants.toml`; the `+` on bits stays (§ 8).
-- **E9 and F6**: out of scope.
+- **F6**: out of scope. **E9**: out of scope at first, then asked by the user on 2026-12-11 and done.
 
 ### Progress
 
@@ -178,7 +177,7 @@ Documents to update along the way:
 | B | done (2026-12-11) |
 | I | done (2026-12-11) |
 | D | done (2026-12-11) |
-| E | E1 to E8 done (2026-12-11); E9 excluded |
+| E | done (2026-12-11), E9 included |
 | F1 to F3 | done (2026-12-11) |
 | G | done (2026-12-11) |
 | H | H2 to H4 done (2026-12-11); H1 dropped |
