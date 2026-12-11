@@ -1,10 +1,10 @@
 //! Hand-written rewriter for the tests of the rewrite of the saves: files held in memory,
 //! copied, written, renamed and deleted through the port, with the refusal of a given
-//! operation on a given path on demand.
+//! operation on a given path on demand. Its clones share the same files.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::save_store::{SaveRewriter, SaveStoreError};
 
@@ -24,9 +24,9 @@ pub enum Operation {
 /// Files whose content changes with the operations of the port. An operation may be refused
 /// on a path: every call of this operation whose target is this path fails, and changes
 /// nothing.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct FakeRewriter {
-    files: Mutex<BTreeMap<PathBuf, Vec<u8>>>,
+    files: Arc<Mutex<BTreeMap<PathBuf, Vec<u8>>>>,
     refused: Vec<(Operation, PathBuf)>,
 }
 
@@ -35,6 +35,12 @@ impl FakeRewriter {
     pub fn with_file(self, file: &str, content: &str) -> Self {
         self.files()
             .insert(PathBuf::from(file), content.as_bytes().to_vec());
+        self
+    }
+
+    /// Adds the file `file`, whose content is the bytes `content`.
+    pub fn with_bytes(self, file: &str, content: &[u8]) -> Self {
+        self.files().insert(PathBuf::from(file), content.to_vec());
         self
     }
 
@@ -53,6 +59,11 @@ impl FakeRewriter {
                 (path.clone(), text)
             })
             .collect()
+    }
+
+    /// Every file and its content, as bytes.
+    pub fn bytes(&self) -> BTreeMap<PathBuf, Vec<u8>> {
+        self.files().clone()
     }
 
     fn files(&self) -> MutexGuard<'_, BTreeMap<PathBuf, Vec<u8>>> {
