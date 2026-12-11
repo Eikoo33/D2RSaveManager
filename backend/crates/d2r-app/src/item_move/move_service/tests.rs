@@ -14,6 +14,7 @@ use d2r_save::error::{ReadError, Section};
 use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item};
 use d2r_save::item::Mode;
 use d2r_save::item_position::{Placement, StoragePage, place_item};
+use d2r_save::stash_graft::StashGraftError;
 
 use super::{
     Destination, ItemMoveError, MovePreview, MoveService, RefusedSource, Target, verify_rewrite,
@@ -698,8 +699,8 @@ fn every_error_has_an_english_text_for_the_logs() {
             "Lydia.d2s does not read back as expected once rewritten",
         ),
         (
-            ItemMoveError::StashNotWritable,
-            "a move from or to a shared stash cannot be written yet",
+            ItemMoveError::StashGraft(StashGraftError::NoTab(7)),
+            "the item cannot be grafted in the shared stash",
         ),
         (
             ItemMoveError::Rewrite(RewriteError::Failed {
@@ -741,6 +742,13 @@ fn a_store_or_reading_error_is_given_as_the_source() {
             .source()
             .map(ToString::to_string),
         Some(full.to_string())
+    );
+    let no_tab = StashGraftError::NoTab(7);
+    assert_eq!(
+        ItemMoveError::StashGraft(no_tab.clone())
+            .source()
+            .map(ToString::to_string),
+        Some(no_tab.to_string())
     );
     let failed = || RewriteError::Failed {
         step: RewriteStep::Replace,

@@ -1,7 +1,8 @@
-//! Use case "move an item" between the character files (`.d2s`): the preview, which says
-//! whether the move is possible and with which warnings, without writing anything, and the
-//! execution, which grafts the bytes of the item, checks the result by reading it again and
-//! rewrites the files, all or nothing. Refused while the game runs, with no way to force it.
+//! Use case "move an item" between the character files (`.d2s`) and the tabs of the shared
+//! stashes (`.d2i`): the preview, which says whether the move is possible and with which
+//! warnings, without writing anything, and the execution, which grafts the bytes of the item,
+//! checks the result by reading it again (tab by tab for a shared stash) and rewrites the
+//! files, all or nothing. Refused while the game runs, with no way to force it.
 
 use std::ops::Range;
 use std::path::{Path, PathBuf};
@@ -19,6 +20,7 @@ use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item}
 use d2r_save::item::{Item, Mode};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{StashTab, TabKind, read_d2i};
+use d2r_save::stash_graft::{self, StashGraftError};
 use thiserror::Error;
 
 use crate::archive::Invalidate;
@@ -161,15 +163,15 @@ pub enum ItemMoveError {
     /// The item cannot be cut out of its source or grafted into its destination.
     #[error("the item cannot be grafted")]
     Graft(#[source] GraftError),
+    /// The item cannot be cut out of its tab or grafted into its tab of a shared stash.
+    #[error("the item cannot be grafted in the shared stash")]
+    StashGraft(#[source] StashGraftError),
     /// A rewritten file does not read back with the expected items; nothing was written.
     #[error("{} does not read back as expected once rewritten", file.display())]
     RewriteCheckFailed {
         /// The save file.
         file: PathBuf,
     },
-    /// The move takes an item from or to a shared stash, whose writing does not exist yet.
-    #[error("a move from or to a shared stash cannot be written yet")]
-    StashNotWritable,
     /// The files could not be rewritten.
     #[error("the saves could not be rewritten")]
     Rewrite(#[from] RewriteError),
@@ -242,13 +244,14 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
                 })
             }
         };
-        let (placement, warnings, destination_list) = match (&receiver, destination.target) {
+        let (placement, warnings, receiving) = match (&receiver, destination.target) {
             (Save::Character(receiver), Target::Grid { page, cell }) => {
                 same_version(receiver.version)?;
+                let (x, y) = place_in_grid(tables, receiver, &moved, page, cell)?;
                 (
-                    place_in_grid(tables, receiver, &moved, page, cell)?,
+                    Placement::Stored { page, x, y },
                     Vec::new(),
-                    Some(ListKind::Character),
+                    Receiving::List(ListKind::Character),
                 )
             }
             (Save::Character(receiver), Target::Equip { wearer, slot }) => {
@@ -257,37 +260,37 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
                     Placement::Equipped { slot: slot as u8 },
                     check_equip(tables, receiver, &moved, wearer, slot)
                         .map_err(ItemMoveError::Equip)?,
-                    Some(worn_list(wearer)),
+                    Receiving::List(worn_list(wearer)),
                 )
             }
             (Save::Stash(tabs), Target::StashTab { tab, cell }) => {
                 let found = normal_tab(tabs, tab).ok_or(ItemMoveError::NoSuchTab(tab))?;
                 same_version(found.version)?;
+                let index = found.index;
+                let (x, y) = place_in_tab(tables, tabs, &moved, tab, cell)?;
+                let page = StoragePage::Stash;
                 (
-                    place_in_tab(tables, tabs, &moved, tab, cell)?,
+                    Placement::Stored { page, x, y },
                     Vec::new(),
-                    None,
+                    Receiving::Tab { index, x, y },
                 )
             }
             (_, target) => return Err(ItemMoveError::TargetNotInSave(target)),
         };
         let item_hash = content_hash(&source_bytes[moved.byte_range.clone()]);
-        let graft = match (source_list, destination_list) {
-            (Some(source_list), Some(destination_list)) => Graft::Characters(CharacterGraft {
-                version,
-                source: SaveContent {
-                    file: source_file,
-                    bytes: source_bytes,
-                },
-                source_list,
-                moved: moved.byte_range,
-                destination: destination_bytes.map(|bytes| SaveContent {
-                    file: destination_file,
-                    bytes,
-                }),
-                destination_list,
+        let graft = MoveGraft {
+            version,
+            source: SaveContent {
+                file: source_file,
+                bytes: source_bytes,
+            },
+            from: source_list,
+            moved: moved.byte_range,
+            destination: destination_bytes.map(|bytes| SaveContent {
+                file: destination_file,
+                bytes,
             }),
-            _ => Graft::Stash,
+            to: receiving,
         };
         Ok(Plan {
             graft,
@@ -363,10 +366,7 @@ impl<S: SaveStore, G: GameProbe, R: SaveRewriter, L: Invalidate> MoveService<S, 
         if plan.preview.item_hash != item_hash {
             return Err(ItemMoveError::ItemChanged(item.clone()));
         }
-        let Graft::Characters(graft) = &plan.graft else {
-            return Err(ItemMoveError::StashNotWritable);
-        };
-        let rewrites = graft.rewrites(plan.preview.placement)?;
+        let rewrites = plan.graft.rewrites(plan.preview.placement)?;
         let rewritten = rewrite_saves(&self.rewriter, &rewrites);
         self.library.invalidate();
         rewritten?;
@@ -383,82 +383,172 @@ struct SaveContent {
 /// A move whose checks passed.
 struct Plan {
     /// What its execution changes in the files.
-    graft: Graft,
+    graft: MoveGraft,
     /// Where the item goes, the warnings and the hash of the item.
     preview: MovePreview,
 }
 
-/// What the execution of a move changes in the files.
-enum Graft {
-    /// A move between the lists of characters.
-    Characters(CharacterGraft),
-    /// A move from or to a shared stash, not written yet (increment 6b').
-    Stash,
+/// An item list of a save: a list of a character, or a tab of a shared stash.
+#[derive(Clone, Copy)]
+enum ItemList {
+    /// A list of a character (`.d2s`).
+    Character(ListKind),
+    /// The tab of this index (from 0, all the tabs counted) of a shared stash (`.d2i`).
+    Tab(usize),
 }
 
-/// A move between the lists of one or two character files.
-struct CharacterGraft {
+impl ItemList {
+    /// Place of the list among the lists of its file, as [`ItemList::ranges`] gives them.
+    fn index(self) -> usize {
+        match self {
+            ItemList::Character(ListKind::Character) => 0,
+            ItemList::Character(ListKind::Mercenary) => 1,
+            ItemList::Tab(index) => index,
+        }
+    }
+
+    /// Where the items of each list of `save`, a save already read without error and of the
+    /// kind of this list, lie.
+    fn ranges(self, save: &[u8]) -> Vec<Vec<Range<usize>>> {
+        match self {
+            ItemList::Character(_) => lists_of(&read_d2s(save).expect("a save already read")),
+            ItemList::Tab(_) => tabs_of(&read_d2i(save)),
+        }
+    }
+
+    /// `save` without its item of this list whose bytes are `item`.
+    fn cut(self, save: &[u8], item: Range<usize>) -> Vec<u8> {
+        match self {
+            ItemList::Character(list) => {
+                remove_item(save, list, item).expect("an item of its list")
+            }
+            ItemList::Tab(tab) => {
+                stash_graft::remove_item(save, tab, item).expect("an item of its tab")
+            }
+        }
+    }
+
+    /// Refuses `rewritten`, the new content of `file`, unless its lists hold exactly the
+    /// items `expected`.
+    fn verify(
+        self,
+        file: &Path,
+        rewritten: &[u8],
+        expected: &[Vec<&[u8]>],
+    ) -> Result<(), ItemMoveError> {
+        match self {
+            ItemList::Character(_) => verify_rewrite(file, rewritten, expected),
+            ItemList::Tab(_) => verify_stash_rewrite(file, rewritten, expected),
+        }
+    }
+}
+
+/// The list that receives the item, and its cell in a tab of a shared stash.
+#[derive(Clone, Copy)]
+enum Receiving {
+    /// A list of a character.
+    List(ListKind),
+    /// The tab of this index (from 0, all the tabs counted), on column `x` and row `y`.
+    Tab {
+        /// Index of the tab.
+        index: usize,
+        /// Column of the item.
+        x: u8,
+        /// Row of the item.
+        y: u8,
+    },
+}
+
+impl Receiving {
+    /// The list.
+    fn list(self) -> ItemList {
+        match self {
+            Receiving::List(list) => ItemList::Character(list),
+            Receiving::Tab { index, .. } => ItemList::Tab(index),
+        }
+    }
+
+    /// `save` with `placed`, the bytes of an item of a file of `version`, added at the end of
+    /// the list.
+    fn insert(self, save: &[u8], placed: &[u8], version: u32) -> Result<Vec<u8>, ItemMoveError> {
+        match self {
+            Receiving::List(list) => {
+                insert_item(save, list, placed, version).map_err(ItemMoveError::Graft)
+            }
+            Receiving::Tab { index, .. } => stash_graft::insert_item(save, index, placed, version)
+                .map_err(ItemMoveError::StashGraft),
+        }
+    }
+
+    /// `save` with its item of this list whose bytes are `item` moved in place to
+    /// `placement`.
+    fn move_in_place(self, save: &[u8], item: Range<usize>, placement: Placement) -> Vec<u8> {
+        let checked = "a placement checked by the preview";
+        match self {
+            Receiving::List(list) => move_item(save, list, item, placement).expect(checked),
+            Receiving::Tab { index, x, y } => {
+                stash_graft::move_item(save, index, item, index, x, y).expect(checked)
+            }
+        }
+    }
+}
+
+/// A move between the lists of one or two save files.
+struct MoveGraft {
     /// Version of the source and of the destination files.
     version: u32,
     /// The file the item leaves.
     source: SaveContent,
     /// The list the item leaves.
-    source_list: ListKind,
+    from: ItemList,
     /// The bytes of the item in the source file.
     moved: Range<usize>,
     /// The file that receives the item, none if it is the source file.
     destination: Option<SaveContent>,
     /// The list that receives the item.
-    destination_list: ListKind,
+    to: Receiving,
 }
 
-impl CharacterGraft {
+impl MoveGraft {
     /// The new content of the one or two files, the item at `placement`, each checked by
     /// reading it again.
     fn rewrites(&self, placement: Placement) -> Result<Vec<FileRewrite>, ItemMoveError> {
         let source = &self.source.bytes;
         let placed = place_item(&source[self.moved.clone()], self.version, placement)
             .expect("a placement checked by the preview");
-        let (from, to) = (
-            list_index(self.source_list),
-            list_index(self.destination_list),
-        );
-        let ranges = item_ranges(source);
+        let (from, to) = (self.from.index(), self.to.list().index());
+        let ranges = self.from.ranges(source);
         let at = ranges[from]
             .iter()
             .position(|range| *range == self.moved)
             .expect("an item of its list");
         let mut source_items = item_bytes(source, &ranges);
         source_items[from].remove(at);
-        let cut = || {
-            remove_item(source, self.source_list, self.moved.clone()).expect("an item of its list")
-        };
-        let insert = |into: &[u8]| {
-            insert_item(into, self.destination_list, &placed, self.version)
-                .map_err(ItemMoveError::Graft)
-        };
+        let cut = || self.from.cut(source, self.moved.clone());
+        let insert = |into: &[u8]| self.to.insert(into, &placed, self.version);
         let mut rewrites = Vec::new();
         match &self.destination {
             None => {
                 let content = if from == to {
                     source_items[from].insert(at, &placed);
-                    move_item(source, self.source_list, self.moved.clone(), placement)
-                        .expect("a placement checked by the preview")
+                    self.to.move_in_place(source, self.moved.clone(), placement)
                 } else {
                     source_items[to].push(&placed);
                     insert(&cut())?
                 };
-                verify_rewrite(&self.source.file, &content, &source_items)?;
+                self.from
+                    .verify(&self.source.file, &content, &source_items)?;
                 rewrites.push(rewrite(&self.source.file, content));
             }
             Some(destination) => {
                 let received = insert(&destination.bytes)?;
+                let to_list = self.to.list();
                 let mut destination_items =
-                    item_bytes(&destination.bytes, &item_ranges(&destination.bytes));
+                    item_bytes(&destination.bytes, &to_list.ranges(&destination.bytes));
                 destination_items[to].push(&placed);
                 let left = cut();
-                verify_rewrite(&self.source.file, &left, &source_items)?;
-                verify_rewrite(&destination.file, &received, &destination_items)?;
+                self.from.verify(&self.source.file, &left, &source_items)?;
+                to_list.verify(&destination.file, &received, &destination_items)?;
                 rewrites.push(rewrite(&self.source.file, left));
                 rewrites.push(rewrite(&destination.file, received));
             }
@@ -483,20 +573,6 @@ fn worn_list(wearer: Wearer) -> ListKind {
     }
 }
 
-/// Place of `list` among the lists of [`item_ranges`].
-fn list_index(list: ListKind) -> usize {
-    match list {
-        ListKind::Character => 0,
-        ListKind::Mercenary => 1,
-    }
-}
-
-/// Where the items of each list of `save` lie, a save already read without error: character,
-/// mercenary, corpses, golem.
-fn item_ranges(save: &[u8]) -> Vec<Vec<Range<usize>>> {
-    lists_of(&read_d2s(save).expect("a save already read"))
-}
-
 /// Where the items of each list of `character` lie: character, mercenary, corpses, golem.
 fn lists_of(character: &Character) -> Vec<Vec<Range<usize>>> {
     [
@@ -508,6 +584,18 @@ fn lists_of(character: &Character) -> Vec<Vec<Range<usize>>> {
     .iter()
     .map(|items| items.iter().map(|item| item.byte_range.clone()).collect())
     .collect()
+}
+
+/// Where the items of each tab of `tabs` lie, all the tabs counted.
+fn tabs_of(tabs: &[StashTab]) -> Vec<Vec<Range<usize>>> {
+    tabs.iter()
+        .map(|tab| {
+            tab.items
+                .iter()
+                .map(|item| item.byte_range.clone())
+                .collect()
+        })
+        .collect()
 }
 
 /// The bytes of `save` at each range of `ranges`, list by list.
@@ -532,9 +620,32 @@ fn verify_rewrite(
         {
             Ok(())
         }
-        _ => Err(ItemMoveError::RewriteCheckFailed {
-            file: file.to_path_buf(),
-        }),
+        _ => Err(rewrite_check_failed(file)),
+    }
+}
+
+/// Refuses `rewritten`, the new content of the shared stash `file`, unless each of its tabs
+/// reads back without error and holds exactly the items `expected` of that tab, all the tabs
+/// counted.
+fn verify_stash_rewrite(
+    file: &Path,
+    rewritten: &[u8],
+    expected: &[Vec<&[u8]>],
+) -> Result<(), ItemMoveError> {
+    let tabs = read_d2i(rewritten);
+    if tabs.iter().all(|tab| tab.error.is_none())
+        && item_bytes(rewritten, &tabs_of(&tabs)) == expected
+    {
+        Ok(())
+    } else {
+        Err(rewrite_check_failed(file))
+    }
+}
+
+/// The refusal of the new content of `file`.
+fn rewrite_check_failed(file: &Path) -> ItemMoveError {
+    ItemMoveError::RewriteCheckFailed {
+        file: file.to_path_buf(),
     }
 }
 
@@ -550,16 +661,14 @@ enum Save {
 }
 
 impl Save {
-    /// The item `item` of the save, numbered as the scan numbers them, its list for an item
-    /// of a character (none for a shared stash) and the version of its file or tab; refused
-    /// if it lies where it cannot be moved from.
-    fn item(&self, item: &ItemId) -> Result<(Option<ListKind>, Item, u32), ItemMoveError> {
+    /// The item `item` of the save, numbered as the scan numbers them, its list and the
+    /// version of its file or tab; refused if it lies where it cannot be moved from.
+    fn item(&self, item: &ItemId) -> Result<(ItemList, Item, u32), ItemMoveError> {
         match self {
             Save::Character(character) => source_item(character, item)
-                .map(|(list, found)| (Some(list), found, character.version)),
-            Save::Stash(tabs) => {
-                stash_item(tabs, item).map(|(version, found)| (None, found, version))
-            }
+                .map(|(list, found)| (ItemList::Character(list), found, character.version)),
+            Save::Stash(tabs) => stash_item(tabs, item)
+                .map(|(tab, found)| (ItemList::Tab(tab.index), found, tab.version)),
         }
     }
 
@@ -576,10 +685,13 @@ impl Save {
     }
 }
 
-/// The item `item` of the shared stash read as `tabs` and the version of its tab, numbered as
-/// the scan numbers them: the items of the normal tabs and the stacks of the materials tab,
-/// in the order of the file; a stack is refused.
-fn stash_item(tabs: &[StashTab], item: &ItemId) -> Result<(u32, Item), ItemMoveError> {
+/// The item `item` of the shared stash read as `tabs` and its tab, numbered as the scan
+/// numbers them: the items of the normal tabs and the stacks of the materials tab, in the
+/// order of the file; a stack is refused.
+fn stash_item<'a>(
+    tabs: &'a [StashTab],
+    item: &ItemId,
+) -> Result<(&'a StashTab, Item), ItemMoveError> {
     let mut number = item.number;
     let numbered = tabs
         .iter()
@@ -592,7 +704,7 @@ fn stash_item(tabs: &[StashTab], item: &ItemId) -> Result<(u32, Item), ItemMoveE
         if tab.kind == TabKind::Materials {
             return Err(ItemMoveError::SourceNotAllowed(RefusedSource::MaterialsTab));
         }
-        return Ok((tab.version, found.clone()));
+        return Ok((tab, found.clone()));
     }
     Err(ItemMoveError::ItemNotFound(item.clone()))
 }
@@ -658,14 +770,15 @@ fn has_cube(character: &Character) -> bool {
     })
 }
 
-/// Where `item` goes in the grid `page` of `receiver`: on `cell`, or on the first free cell.
+/// Column and row where `item` goes in the grid `page` of `receiver`: on `cell`, or on the
+/// first free cell.
 fn place_in_grid(
     tables: &CodecTables,
     receiver: &Character,
     item: &Item,
     page: StoragePage,
     cell: Option<Cell>,
-) -> Result<Placement, ItemMoveError> {
+) -> Result<(u8, u8), ItemMoveError> {
     let location = match page {
         StoragePage::Inventory => Location::Inventory,
         StoragePage::Cube => Location::Cube,
@@ -676,31 +789,30 @@ fn place_in_grid(
     }
     let occupancy =
         character_occupancy(tables, receiver, location).expect("a grid of the character");
-    place(tables, &occupancy, item, page, cell)
+    place(tables, &occupancy, item, cell)
 }
 
-/// Where `item` goes in the normal tab `tab` of the shared stash read as `tabs`, a tab that
-/// exists: on `cell`, or on the first free cell.
+/// Column and row where `item` goes in the normal tab `tab` of the shared stash read as
+/// `tabs`, a tab that exists: on `cell`, or on the first free cell.
 fn place_in_tab(
     tables: &CodecTables,
     tabs: &[StashTab],
     item: &Item,
     tab: u32,
     cell: Option<Cell>,
-) -> Result<Placement, ItemMoveError> {
+) -> Result<(u8, u8), ItemMoveError> {
     let occupancy = stash_occupancy(tables, tabs, Location::StashTab(tab)).expect("a normal tab");
-    place(tables, &occupancy, item, StoragePage::Stash, cell)
+    place(tables, &occupancy, item, cell)
 }
 
-/// Where `item` goes in the grid of `occupancy`, stored in `page`: on `cell`, or on the first
+/// Column and row where `item` goes in the grid of `occupancy`: on `cell`, or on the first
 /// free cell.
 fn place(
     tables: &CodecTables,
     occupancy: &Occupancy,
     item: &Item,
-    page: StoragePage,
     cell: Option<Cell>,
-) -> Result<Placement, ItemMoveError> {
+) -> Result<(u8, u8), ItemMoveError> {
     let size = item_size(tables, item).map_err(|_| ItemMoveError::UnknownSize)?;
     let cell = match cell {
         Some(cell) => check_cell(occupancy.grid, &occupancy.occupied, size, cell)
@@ -710,11 +822,7 @@ fn place(
             .ok_or(ItemMoveError::NoRoom)?,
     };
     let coordinate = |value: u16| u8::try_from(value).expect("a cell of a grid");
-    Ok(Placement::Stored {
-        page,
-        x: coordinate(cell.x),
-        y: coordinate(cell.y),
-    })
+    Ok((coordinate(cell.x), coordinate(cell.y)))
 }
 
 #[cfg(test)]

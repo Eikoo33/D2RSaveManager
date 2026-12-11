@@ -6,19 +6,23 @@ use std::ops::Range;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
+use d2r_save::character::read_d2s;
+use d2r_save::graft::{self, GraftError, ListKind};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
-use d2r_save::stash::read_d2i;
-use d2r_save::stash_graft;
+use d2r_save::stash::{TAB_SIZE_OFFSET, read_d2i};
+use d2r_save::stash_graft::{self, StashGraftError};
 
 use super::{
-    EIKAR, STASH, assert_files, equip, execute, grid, hash, item, owner, preview, store, stored,
-    untouched,
+    EIKAR, Game, LYDIA, STASH, TOTO, assert_files, equip, execute, execute_with, grid, hash, item,
+    item_range, lists, owner, preview, rewriter, store, stored, untouched,
 };
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{
-    Destination, ItemMoveError, MovePreview, RefusedSource, Target,
+    Destination, ItemList, ItemMoveError, MovePreview, RefusedSource, Target, verify_stash_rewrite,
 };
+use crate::item_move::save_rewrite::{RewriteError, RewriteStep};
 use crate::save_store::SaveStoreError;
+use crate::testing::save_rewriter::Operation;
 use crate::testing::save_store::{FakeStore, saves};
 
 /// The shared stash `Shared.d2i` of the folder `folder`.
@@ -306,20 +310,407 @@ fn a_shared_stash_of_an_invalid_or_missing_folder_is_not_found() {
     );
 }
 
+/// `item`, bytes of an item of version 105, stored at column `x` and row `y` of a stash.
+fn in_stash(item: &[u8], x: u8, y: u8) -> Vec<u8> {
+    let cell = Placement::Stored {
+        page: StoragePage::Stash,
+        x,
+        y,
+    };
+    place_item(item, 105, cell).unwrap()
+}
+
+/// The bytes of the items of each tab of the shared stash `d2i`, all the tabs counted.
+fn tab_lists(d2i: &[u8]) -> Vec<Vec<&[u8]>> {
+    read_d2i(d2i)
+        .iter()
+        .map(|tab| {
+            tab.items
+                .iter()
+                .map(|item| &d2i[item.byte_range.clone()])
+                .collect()
+        })
+        .collect()
+}
+
+/// The reference shared stash whose empty tab of index 3 holds as many copies of `item`
+/// at (0, 0) as its 16-bit size allows, and the size of this tab.
+fn crowded(item: &[u8]) -> (Vec<u8>, usize) {
+    let filler = in_stash(item, 0, 0);
+    let empty = &read_d2i(STASH)[3];
+    let span = empty.item_list.clone().unwrap();
+    let copies = (usize::from(u16::MAX) - empty.byte_range.len()) / filler.len();
+    let at = span.items.end;
+    let mut crowded = [&STASH[..at], &filler.repeat(copies), &STASH[at..]].concat();
+    let count = u16::try_from(copies).unwrap();
+    crowded[span.count_offset..span.count_offset + 2].copy_from_slice(&count.to_le_bytes());
+    let size = empty.byte_range.len() + copies * filler.len();
+    let size_at = empty.byte_range.start + TAB_SIZE_OFFSET;
+    crowded[size_at..size_at + 2].copy_from_slice(&u16::try_from(size).unwrap().to_le_bytes());
+    (crowded, size)
+}
+
 #[test]
-fn a_move_from_or_to_a_shared_stash_is_not_written_yet() {
-    let from_the_stash = execute(
+fn an_item_of_a_character_moves_to_a_tab_of_a_shared_stash() {
+    let charm = item_range(EIKAR, 0);
+    let executed = execute(
+        &[],
+        &item("Eikar", 0),
+        hash(EIKAR, 0),
+        &tab("", 4, Some((5, 5))),
+    );
+    assert_eq!(
+        executed.result,
+        Ok(stored(hash(EIKAR, 0), StoragePage::Stash, 5, 5))
+    );
+    let mut expected = untouched(&[]);
+    expected.insert(
+        saves("Eikar.d2s"),
+        graft::remove_item(EIKAR, ListKind::Character, charm.clone()).unwrap(),
+    );
+    expected.insert(saves("Eikar.d2s.bak"), EIKAR.to_vec());
+    expected.insert(
+        saves("Shared.d2i"),
+        stash_graft::insert_item(STASH, 3, &in_stash(&EIKAR[charm], 5, 5), 105).unwrap(),
+    );
+    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    assert_files(&executed.files, &expected);
+    assert_eq!(executed.invalidations, 1);
+}
+
+#[test]
+fn an_equipped_item_or_an_item_of_the_mercenary_moves_to_a_tab() {
+    // Eikar's Magefist, equipped, to the first free cell of the empty fourth tab
+    let magefist = item_range(EIKAR, 9);
+    let executed = execute(&[], &item("Eikar", 9), hash(EIKAR, 9), &tab("", 4, None));
+    assert_eq!(
+        executed.result,
+        Ok(stored(hash(EIKAR, 9), StoragePage::Stash, 0, 0))
+    );
+    let mut expected = untouched(&[]);
+    expected.insert(
+        saves("Eikar.d2s"),
+        graft::remove_item(EIKAR, ListKind::Character, magefist.clone()).unwrap(),
+    );
+    expected.insert(saves("Eikar.d2s.bak"), EIKAR.to_vec());
+    expected.insert(
+        saves("Shared.d2i"),
+        stash_graft::insert_item(STASH, 3, &in_stash(&EIKAR[magefist], 0, 0), 105).unwrap(),
+    );
+    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    assert_files(&executed.files, &expected);
+    // Eikar's mercenary wears a copy of Eikar's helm: item 38, after the 38 of Eikar
+    let helm = item_range(EIKAR, 13);
+    let with_helm =
+        graft::insert_item(EIKAR, ListKind::Mercenary, &EIKAR[helm.clone()], 105).unwrap();
+    let changed = [("Eikar.d2s", Ok(with_helm.clone()))];
+    let executed = execute(
+        &changed,
+        &item("Eikar", 38),
+        hash(EIKAR, 13),
+        &tab("", 4, None),
+    );
+    assert_eq!(
+        executed.result,
+        Ok(stored(hash(EIKAR, 13), StoragePage::Stash, 0, 0))
+    );
+    let worn = read_d2s(&with_helm).unwrap().merc_items[0]
+        .byte_range
+        .clone();
+    let mut expected = untouched(&changed);
+    expected.insert(
+        saves("Eikar.d2s"),
+        graft::remove_item(&with_helm, ListKind::Mercenary, worn).unwrap(),
+    );
+    expected.insert(saves("Eikar.d2s.bak"), with_helm);
+    expected.insert(
+        saves("Shared.d2i"),
+        stash_graft::insert_item(STASH, 3, &in_stash(&EIKAR[helm], 0, 0), 105).unwrap(),
+    );
+    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    assert_files(&executed.files, &expected);
+    assert_eq!(executed.invalidations, 1);
+}
+
+#[test]
+fn an_item_of_a_shared_stash_moves_to_a_character() {
+    // Seraph's Hymn to the first free cell of Lydia's inventory
+    let hymn = tab_item_range(STASH, 0, 0);
+    let executed = execute(
         &[],
         &stash_item(0),
         stash_hash(0, 0),
-        &grid("Lydia", StoragePage::Stash, None),
+        &grid("Lydia", StoragePage::Inventory, None),
     );
-    let to_the_stash = execute(&[], &item("Eikar", 0), hash(EIKAR, 0), &tab("", 4, None));
-    for refused in [from_the_stash, to_the_stash] {
-        assert_eq!(refused.result, Err(ItemMoveError::StashNotWritable));
-        assert_files(&refused.files, &untouched(&[]));
-        assert_eq!(refused.invalidations, 0);
+    assert_eq!(
+        executed.result,
+        Ok(stored(stash_hash(0, 0), StoragePage::Inventory, 2, 1))
+    );
+    let in_the_inventory = Placement::Stored {
+        page: StoragePage::Inventory,
+        x: 2,
+        y: 1,
+    };
+    let placed = place_item(&STASH[hymn.clone()], 105, in_the_inventory).unwrap();
+    let mut expected = untouched(&[]);
+    expected.insert(
+        saves("Shared.d2i"),
+        stash_graft::remove_item(STASH, 0, hymn).unwrap(),
+    );
+    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(
+        saves("Lydia.d2s"),
+        graft::insert_item(LYDIA, ListKind::Character, &placed, 105).unwrap(),
+    );
+    expected.insert(saves("Lydia.d2s.bak"), LYDIA.to_vec());
+    assert_files(&executed.files, &expected);
+    assert_eq!(executed.invalidations, 1);
+}
+
+#[test]
+fn an_item_of_a_shared_stash_is_equipped_on_a_character_or_its_mercenary() {
+    // Seraph's Hymn on TotoI's neck, Harlequin Crest on the head of Lydia's mercenary
+    let cases = [
+        (0, 0, "TotoI", TOTO, Wearer::Character, Slot::Neck),
+        (23, 23, "Lydia", LYDIA, Wearer::Mercenary, Slot::Head),
+    ];
+    for (number, in_tab, name, save, wearer, slot) in cases {
+        let moved = tab_item_range(STASH, 0, in_tab);
+        let executed = execute(
+            &[],
+            &stash_item(number),
+            stash_hash(0, in_tab),
+            &equip(name, wearer, slot),
+        );
+        let worn = Placement::Equipped { slot: slot as u8 };
+        assert_eq!(
+            executed.result.map(|done| done.placement),
+            Ok(worn),
+            "{name}"
+        );
+        let placed = place_item(&STASH[moved.clone()], 105, worn).unwrap();
+        let list = match wearer {
+            Wearer::Character => ListKind::Character,
+            Wearer::Mercenary => ListKind::Mercenary,
+        };
+        let mut expected = untouched(&[]);
+        expected.insert(
+            saves("Shared.d2i"),
+            stash_graft::remove_item(STASH, 0, moved).unwrap(),
+        );
+        expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+        expected.insert(
+            saves(&format!("{name}.d2s")),
+            graft::insert_item(save, list, &placed, 105).unwrap(),
+        );
+        expected.insert(saves(&format!("{name}.d2s.bak")), save.to_vec());
+        assert_files(&executed.files, &expected);
+        assert_eq!(executed.invalidations, 1);
     }
+}
+
+#[test]
+fn an_item_moves_in_its_shared_stash_to_another_tab_or_another_cell() {
+    // (scan number, tab index and number in the tab of the item, destination, its tab
+    // index and cell): Seraph's Hymn to the empty fourth tab, then to another cell of its
+    // own tab; item 68, the first of the tab of index 4, to the first tab
+    let cases = [
+        (0, 0, 0, 4, 3, None, (0, 0)),
+        (0, 0, 0, 1, 0, Some((0, 2)), (0, 2)),
+        (68, 4, 0, 1, 0, Some((0, 2)), (0, 2)),
+    ];
+    for (number, from, in_tab, to, index, cell, (x, y)) in cases {
+        let moved = tab_item_range(STASH, from, in_tab);
+        let executed = execute(
+            &[],
+            &stash_item(number),
+            stash_hash(from, in_tab),
+            &tab("", to, cell),
+        );
+        assert_eq!(
+            executed.result,
+            Ok(stored(stash_hash(from, in_tab), StoragePage::Stash, x, y))
+        );
+        let mut expected = untouched(&[]);
+        expected.insert(
+            saves("Shared.d2i"),
+            stash_graft::move_item(STASH, from, moved, index, x, y).unwrap(),
+        );
+        expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+        assert_files(&executed.files, &expected);
+        assert_eq!(executed.invalidations, 1);
+    }
+}
+
+#[test]
+fn an_item_moves_to_another_shared_stash_after_a_safety_copy_of_both() {
+    let hymn = tab_item_range(STASH, 0, 0);
+    let executed = execute(
+        &[],
+        &stash_item(0),
+        stash_hash(0, 0),
+        &tab("Archive", 4, Some((3, 3))),
+    );
+    assert_eq!(
+        executed.result,
+        Ok(stored(stash_hash(0, 0), StoragePage::Stash, 3, 3))
+    );
+    let mut expected = untouched(&[]);
+    expected.insert(
+        saves("Shared.d2i"),
+        stash_graft::remove_item(STASH, 0, hymn.clone()).unwrap(),
+    );
+    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(
+        saves("Archive/Shared.d2i"),
+        stash_graft::insert_item(STASH, 3, &in_stash(&STASH[hymn], 3, 3), 105).unwrap(),
+    );
+    expected.insert(saves("Archive/Shared.d2i.bak"), STASH.to_vec());
+    assert_files(&executed.files, &expected);
+    assert_eq!(executed.invalidations, 1);
+}
+
+#[test]
+fn a_tab_that_would_outgrow_its_size_is_refused() {
+    // the empty fourth tab crowded with copies of Eikar's grand charm, all at (0, 0)
+    let charm = &EIKAR[item_range(EIKAR, 0)];
+    let (full, size) = crowded(charm);
+    let changed = [("Shared.d2i", Ok(full))];
+    let executed = execute(
+        &changed,
+        &item("Eikar", 0),
+        hash(EIKAR, 0),
+        &tab("", 4, Some((5, 5))),
+    );
+    assert_eq!(
+        executed.result,
+        Err(ItemMoveError::StashGraft(StashGraftError::TabTooLarge {
+            tab: 3,
+            size: size + charm.len(),
+        }))
+    );
+    assert_files(&executed.files, &untouched(&changed));
+    assert_eq!(executed.invalidations, 0);
+    // the same tab crowded with copies of Havoc Whorl, which moves from the first tab
+    let jewel = &STASH[tab_item_range(STASH, 0, 15)];
+    let (full, size) = crowded(jewel);
+    let changed = [("Shared.d2i", Ok(full))];
+    let executed = execute(
+        &changed,
+        &stash_item(15),
+        stash_hash(0, 15),
+        &tab("", 4, Some((5, 5))),
+    );
+    assert_eq!(
+        executed.result,
+        Err(ItemMoveError::StashGraft(StashGraftError::TabTooLarge {
+            tab: 3,
+            size: size + jewel.len(),
+        }))
+    );
+    assert_files(&executed.files, &untouched(&changed));
+    assert_eq!(executed.invalidations, 0);
+}
+
+#[test]
+fn an_item_of_a_shared_stash_is_refused_by_a_full_character_list() {
+    // Lydia's list filled up to 65535 items with copies of a potion of Eikar's belt
+    let lydia = read_d2s(LYDIA).unwrap();
+    let span = lydia.item_list.unwrap();
+    let potion = &EIKAR[item_range(EIKAR, 11)];
+    let filler = potion.repeat(usize::from(u16::MAX) - lydia.items.len());
+    let at = span.items.end;
+    let mut full = [&LYDIA[..at], &filler, &LYDIA[at..]].concat();
+    full[span.count_offset..span.count_offset + 2].copy_from_slice(&u16::MAX.to_le_bytes());
+    let changed = [("Lydia.d2s", Ok(full))];
+    let executed = execute(
+        &changed,
+        &stash_item(0),
+        stash_hash(0, 0),
+        &grid("Lydia", StoragePage::Stash, Some((5, 5))),
+    );
+    assert_eq!(
+        executed.result,
+        Err(ItemMoveError::Graft(GraftError::ListFull(
+            ListKind::Character
+        )))
+    );
+    assert_files(&executed.files, &untouched(&changed));
+    assert_eq!(executed.invalidations, 0);
+}
+
+#[test]
+fn an_item_of_a_shared_stash_that_changed_since_it_was_seen_is_not_moved() {
+    // Seraph's Hymn seen with the hash of the next item of its tab
+    let executed = execute(&[], &stash_item(0), stash_hash(0, 1), &tab("", 4, None));
+    assert_eq!(
+        executed.result,
+        Err(ItemMoveError::ItemChanged(stash_item(0)))
+    );
+    assert_files(&executed.files, &untouched(&[]));
+    assert_eq!(executed.invalidations, 0);
+}
+
+#[test]
+fn a_failed_rewrite_of_a_shared_stash_changes_no_save() {
+    let executed = execute_with(
+        Game(false),
+        rewriter(&[]).refusing(Operation::Replace, "saves/Shared.d2i"),
+        &[],
+        &item("Eikar", 0),
+        hash(EIKAR, 0),
+        &tab("", 4, Some((5, 5))),
+    );
+    assert_eq!(
+        executed.result,
+        Err(ItemMoveError::Rewrite(RewriteError::Failed {
+            step: RewriteStep::Replace,
+            file: saves("Shared.d2i"),
+            cause: SaveStoreError::Unwritable {
+                path: saves("Shared.d2i"),
+                reason: "refused".to_owned(),
+            },
+        }))
+    );
+    // both saves untouched, with their safety copies
+    let mut expected = untouched(&[]);
+    expected.insert(saves("Eikar.d2s.bak"), EIKAR.to_vec());
+    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    assert_files(&executed.files, &expected);
+    assert_eq!(executed.invalidations, 1);
+}
+
+#[test]
+fn a_rewritten_shared_stash_must_read_back_tab_by_tab_with_the_expected_items() {
+    let file = saves("Shared.d2i");
+    let failed = || {
+        Err(ItemMoveError::RewriteCheckFailed {
+            file: saves("Shared.d2i"),
+        })
+    };
+    let without = stash_graft::remove_item(STASH, 0, tab_item_range(STASH, 0, 0)).unwrap();
+    let mut expected = tab_lists(STASH);
+    expected[0].remove(0);
+    assert_eq!(verify_stash_rewrite(&file, &without, &expected), Ok(()));
+    // the item is still in the file
+    assert_eq!(verify_stash_rewrite(&file, STASH, &expected), failed());
+    // the item is in another tab: the same items, but not in the expected tabs
+    let elsewhere = stash_graft::move_item(STASH, 0, tab_item_range(STASH, 0, 0), 3, 0, 0).unwrap();
+    assert_eq!(verify_stash_rewrite(&file, &elsewhere, &expected), failed());
+    // tabs are missing: the file ends inside the first one
+    assert_eq!(
+        verify_stash_rewrite(&file, &without[..100], &expected),
+        failed()
+    );
+    // the items of a tab cannot be read: the `JM` marker of the first tab broken
+    let mut broken = STASH.to_vec();
+    broken[64] = b'X';
+    let mut nothing_in_the_first = tab_lists(STASH);
+    nothing_in_the_first[0].clear();
+    assert_eq!(
+        verify_stash_rewrite(&file, &broken, &nothing_in_the_first),
+        failed()
+    );
 }
 
 #[test]
@@ -350,5 +741,25 @@ fn a_tab_without_room_for_the_item_is_refused() {
     assert_eq!(
         preview(store(&[]), &item("Eikar", 0), &tab("", 4, Some((0, 8)))),
         Err(ItemMoveError::Cell(Refusal::OutsideGrid))
+    );
+}
+
+#[test]
+fn each_rewritten_file_is_read_back_as_its_kind_of_save() {
+    let refused = |file: &str| Err(ItemMoveError::RewriteCheckFailed { file: saves(file) });
+    // the item still in the file: a character list read as a character
+    let mut without_charm = lists(EIKAR);
+    without_charm[0].remove(0);
+    let character = ItemList::Character(ListKind::Character);
+    assert_eq!(
+        character.verify(&saves("Eikar.d2s"), EIKAR, &without_charm),
+        refused("Eikar.d2s")
+    );
+    // and a tab read tab by tab
+    let mut without_hymn = tab_lists(STASH);
+    without_hymn[0].remove(0);
+    assert_eq!(
+        ItemList::Tab(0).verify(&saves("Shared.d2i"), STASH, &without_hymn),
+        refused("Shared.d2i")
     );
 }
