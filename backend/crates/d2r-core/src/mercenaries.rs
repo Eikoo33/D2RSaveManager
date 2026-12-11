@@ -39,6 +39,17 @@ pub struct MercenaryDef {
 pub struct Mercenaries {
     /// Mercenary types by identifier (`Id`).
     by_id: HashMap<i32, MercenaryDef>,
+    /// Level steps of each mercenary type (`Id`), in the order of the table.
+    steps_by_id: HashMap<i32, Vec<LevelStep>>,
+}
+
+/// A row of a mercenary type in `hireling.txt`: from its level on, the experience factor of
+/// the next level.
+struct LevelStep {
+    /// First level of the row (`Level`).
+    level: u8,
+    /// Experience factor (`Exp/Lvl`).
+    experience_per_level: u64,
 }
 
 impl Mercenaries {
@@ -53,6 +64,7 @@ impl Mercenaries {
     pub fn parse(hireling: &str) -> Mercenaries {
         let table = TxtTable::parse(hireling);
         let mut by_id = HashMap::new();
+        let mut steps_by_id: HashMap<i32, Vec<LevelStep>> = HashMap::new();
         for row in 0..table.size() {
             if table.get_int(row, "Version") != EXPANSION {
                 continue;
@@ -60,22 +72,52 @@ impl Mercenaries {
             let Some(kind) = kind(table.get(row, "Class")) else {
                 continue;
             };
+            let id = table.get_int(row, "Id");
             let code = table.get(row, "equivalentcharclass");
-            by_id
-                .entry(table.get_int(row, "Id"))
-                .or_insert_with(|| MercenaryDef {
-                    kind,
-                    class_id: class_id(code),
-                });
+            by_id.entry(id).or_insert_with(|| MercenaryDef {
+                kind,
+                class_id: class_id(code),
+            });
+            steps_by_id.entry(id).or_default().push(LevelStep {
+                level: table.get_number(row, "Level"),
+                experience_per_level: table.get_number(row, "Exp/Lvl"),
+            });
         }
-        Mercenaries { by_id }
+        Mercenaries { by_id, steps_by_id }
     }
 
     /// Mercenary type `mercenary_type` (`Character.mercenary_type`), `None` if unknown.
     pub fn mercenary(&self, mercenary_type: u16) -> Option<&MercenaryDef> {
         self.by_id.get(&i32::from(mercenary_type))
     }
+
+    /// Level of a mercenary of type `mercenary_type` (`Character.mercenary_type`) that has
+    /// `experience` (`Character.mercenary_experience`), `None` if the type is unknown.
+    ///
+    /// As in the game, a mercenary of level `L` reaches `L + 1` with
+    /// `Exp/Lvl × (L + 1)² × (L + 2)` experience, `Exp/Lvl` read in the row of level `L` (the
+    /// last row whose `Level` is at most `L`, otherwise the first one); the level stops at
+    /// [`MAX_LEVEL`].
+    pub fn level(&self, mercenary_type: u16, experience: u32) -> Option<u8> {
+        let steps = self.steps_by_id.get(&i32::from(mercenary_type))?;
+        let experience = u64::from(experience);
+        // the first level whose next level is out of reach: a bounded search, never endless
+        let level = (1..MAX_LEVEL)
+            .find(|&level| {
+                let step = steps
+                    .iter()
+                    .rfind(|step| step.level <= level)
+                    .unwrap_or(&steps[0]);
+                let next = u64::from(level) + 1;
+                experience < step.experience_per_level * next * next * (next + 1)
+            })
+            .unwrap_or(MAX_LEVEL);
+        Some(level)
+    }
 }
+
+/// Highest level of a mercenary: the highest level of a character (99) minus one.
+const MAX_LEVEL: u8 = 98;
 
 /// `Version` of the rows of an expansion character, the only one with an equipable mercenary.
 const EXPANSION: i32 = 100;
@@ -192,6 +234,96 @@ mod tests {
             mercenaries.mercenary(2),
             Some(&definition(MercenaryKind::Rogue, None))
         );
+    }
+
+    /// Header of the level tests: the columns that make the level.
+    const LEVEL_HEADER: &str = "Hireling\tVersion\tId\tClass\tLevel\tExp/Lvl\n";
+
+    /// A rogue (`Id` 0) whose `Exp/Lvl` is 100 from level 3, 110 from level 36 and 120 from
+    /// level 67, like the first rogue of the game.
+    fn rogue() -> Mercenaries {
+        Mercenaries::parse(&format!(
+            "{LEVEL_HEADER}\
+             Rogue Scout\t100\t0\t271\t3\t100\n\
+             Rogue Scout\t100\t0\t271\t36\t110\n\
+             Rogue Scout\t100\t0\t271\t67\t120\n"
+        ))
+    }
+
+    #[test]
+    fn a_mercenary_without_experience_is_level_one() {
+        assert_eq!(rogue().level(0, 0), Some(1));
+    }
+
+    #[test]
+    fn a_level_is_reached_exactly_at_its_experience() {
+        // below the first row (level 3), the first row gives Exp/Lvl: 100 × 2² × 3
+        let rogue = rogue();
+        assert_eq!(rogue.level(0, 1199), Some(1));
+        assert_eq!(rogue.level(0, 1200), Some(2));
+        // level 5 needs 100 × 5² × 6
+        assert_eq!(rogue.level(0, 14_999), Some(4));
+        assert_eq!(rogue.level(0, 15_000), Some(5));
+    }
+
+    #[test]
+    fn the_row_of_the_current_level_gives_the_experience_of_the_next() {
+        let rogue = rogue();
+        // level 36 is reached at level 35, with the row of level 3: 100 × 36² × 37
+        assert_eq!(rogue.level(0, 4_795_199), Some(35));
+        assert_eq!(rogue.level(0, 4_795_200), Some(36));
+        // level 37 is reached at level 36, with the row of level 36: 110 × 37² × 38
+        // (100 × 37² × 38 = 5 202 200 is not enough)
+        assert_eq!(rogue.level(0, 5_202_200), Some(36));
+        assert_eq!(rogue.level(0, 5_722_419), Some(36));
+        assert_eq!(rogue.level(0, 5_722_420), Some(37));
+        // level 71 is reached at level 70, with the last row at or below it (level 67):
+        // 120 × 71² × 72 (110 × 71² × 72 = 39 924 720 only reaches level 68, as level 69
+        // needs 120 × 69² × 70 = 39 992 400)
+        assert_eq!(rogue.level(0, 39_924_720), Some(68));
+        assert_eq!(rogue.level(0, 43_554_239), Some(70));
+        assert_eq!(rogue.level(0, 43_554_240), Some(71));
+    }
+
+    #[test]
+    fn the_level_of_a_mercenary_stops_at_98() {
+        let rogue = rogue();
+        // level 98 needs 120 × 98² × 99
+        assert_eq!(rogue.level(0, 114_095_519), Some(97));
+        assert_eq!(rogue.level(0, 114_095_520), Some(98));
+        // 120 × 99² × 100 would give level 99
+        assert_eq!(rogue.level(0, 117_612_000), Some(98));
+        assert_eq!(rogue.level(0, u32::MAX), Some(98));
+    }
+
+    #[test]
+    fn only_the_expansion_rows_of_a_known_type_give_a_level() {
+        let mercenaries = Mercenaries::parse(&format!(
+            "{LEVEL_HEADER}\
+             Rogue Scout\t0\t3\t271\t1\t200\n\
+             Rogue Scout\t100\t3\t271\t1\t100\n\
+             Rogue Scout\t0\t7\t271\t1\t100\n\
+             Unknown\t100\t8\t270\t1\t100\n"
+        ));
+        // the classic row (200) is ignored: level 2 needs 100 × 2² × 3
+        assert_eq!(mercenaries.level(3, 1200), Some(2));
+        assert_eq!(mercenaries.level(7, 1200), None);
+        assert_eq!(mercenaries.level(8, 1200), None);
+        assert_eq!(mercenaries.level(1, 1200), None);
+    }
+
+    /// Levels of the act 2 mercenaries of the reference characters, from their type and
+    /// experience (`backend/testdata/saves/`): Eikar's (34, Exp/Lvl 130 from level 75) and
+    /// Lydia's (11, Exp/Lvl 120 from level 43, 120 from level 75).
+    #[test]
+    fn levels_of_the_mercenaries_of_the_game() {
+        let game = Mercenaries::game();
+        assert_eq!(game.level(34, 110_609_912), Some(94));
+        assert_eq!(game.level(11, 100_734_770), Some(94));
+        // first rogue of the game: 100, then 110 from level 36
+        assert_eq!(game.level(0, 5_722_419), Some(36));
+        assert_eq!(game.level(0, 5_722_420), Some(37));
+        assert_eq!(game.level(39, u32::MAX), None);
     }
 
     /// Mercenary types of the game (3.4.95032): Eikar (34) is a desert mercenary of act 2 in
