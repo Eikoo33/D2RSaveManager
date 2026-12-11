@@ -140,7 +140,7 @@ impl Walk<'_> {
         let mut files = match self.store.list(dir) {
             Ok(files) => files,
             Err(error) => {
-                warn_unlistable(dir, &error);
+                warn_unlistable(&error);
                 return;
             }
         };
@@ -333,7 +333,7 @@ fn add_to_fingerprint(fingerprint: i64, file: &Path, metadata: FileMetadata) -> 
 /// The folders to walk: the root, then its archive folders sorted by lower case name.
 fn folders(store: &dyn SaveStore, root: &Path) -> Vec<PathBuf> {
     let entries = store.list(root).unwrap_or_else(|error| {
-        warn_unlistable(root, &error);
+        warn_unlistable(&error);
         Vec::new()
     });
     with_archive_folders(store, root, entries)
@@ -351,9 +351,12 @@ fn with_archive_folders(store: &dyn SaveStore, root: &Path, entries: Vec<PathBuf
     dirs
 }
 
-/// Logs a folder that could not be listed.
-fn warn_unlistable(folder: &Path, error: &SaveStoreError) {
-    tracing::warn!("Cannot read {}: {}", folder.display(), error.reason());
+/// Logs a folder that could not be listed (the error names it).
+fn warn_unlistable(error: &SaveStoreError) {
+    tracing::warn!(
+        "Cannot scan a folder: {}",
+        crate::error_chain::ErrorChain(error)
+    );
 }
 
 #[cfg(test)]
@@ -688,7 +691,10 @@ mod tests {
         let store = FakeStore::new(&["Azula.d2s"], &["Mules"]).with_unlistable("");
         let root = Path::new(SAVES);
         let (snapshot, logged) = captured(|| scan(&store, root, ENGLISH));
-        let warning = (Level::WARN, "Cannot read saves: absent".to_owned());
+        let warning = (
+            Level::WARN,
+            "Cannot scan a folder: cannot list the folder saves: absent".to_owned(),
+        );
         assert_eq!(logged[..2], [warning.clone(), warning]);
         assert_eq!(
             (snapshot.root_exists, snapshot.folders, snapshot.fingerprint),
@@ -705,7 +711,10 @@ mod tests {
             logged[0],
             (
                 Level::WARN,
-                format!("Cannot read {}: absent", saves("Mules").display())
+                format!(
+                    "Cannot scan a folder: cannot list the folder {}: absent",
+                    saves("Mules").display()
+                )
             )
         );
         assert_eq!(
@@ -809,7 +818,7 @@ mod tests {
             [
                 (
                     Level::WARN,
-                    "Character Lea read again (new) in 25 ms: unreadable (InvalidSignature { found: 0 })"
+                    "Character Lea read again (new) in 25 ms: unreadable (save signature 0xaa55aa55 expected, found 0x00000000)"
                         .to_owned()
                 ),
                 (

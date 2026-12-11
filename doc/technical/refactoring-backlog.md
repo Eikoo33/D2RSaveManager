@@ -26,18 +26,18 @@ Done (batch I, 2026-12-11): the channels and `record_received()` are removed. `R
 ## 4. Raw item model: sentinel values and bare integers
 
 In `d2r-save/src/item.rs` (lines 88 to 157):
-- `file_index`, `runeword_id`, `quest_difficulty` and `graphic` are `-1` for "absent": they should be `Option`s. ~~`page`~~: done (E3, 2026-12-11), `Option<u8>`.
+- ~~`page`, `file_index`, `runeword_id`, `quest_difficulty` and `graphic` are `-1` for "absent".~~ Done (E3 to E5, 2026-12-11): `page: Option<u8>`, `file_index` and `runeword_id: Option<u16>`, `quest_difficulty: Option<i32>` (the value read minus `Save Add` may be negative), `graphic: Option<u8>`. The lookups `unique`, `set_item` and `runeword` of `d2r-core` take a `u16`. Left aside: indexing these tables by `u16` instead of `i32`.
 - ~~`quality: i32`, with 9 constants, should be an enum `Quality`.~~ Done (E1, 2026-12-11): the describer matches the enum.
 - ~~`mode: i32` is compared with `1` and `3` written in place, `scan.rs` included.~~ Done (E2, 2026-12-11): enum `Mode` (`Stored`, `Equipped`, `Belt`, `Ground`, `Cursor`, `Other(u8)`; `Belt` and `Cursor` were added to the four values planned, since the game writes them).
 - ~~`flags: u32` read bit by bit by its users.~~ Done (E7, 2026-12-11): `ItemFlags` wraps the saved bits, with one method per flag read (`is_identified`, `is_ethereal`, `is_runeword`, `is_compact`, `is_ear`, `is_socketed`, `is_personalized`, `has_chronicle`, `has_compact_chronicle`) and `bits()` for `golden_parse.rs`. `Item::new` still takes the `u32` and wraps it; the `FLAG_*` constants stay, they give the layout of the bits.
-- `compact` duplicates a bit of `flags`.
+- ~~`compact` duplicates a bit of `flags`.~~ Done (E6, 2026-12-11): method `Item::is_compact()`.
 - ~~`StashTab.kind` is a `u8` with three constants.~~ Done (E8, 2026-12-11): enum `TabKind`.
 
 Ideally, the data specific to the quality becomes an enum: magic prefixes, rare names, file index. A magic item then can no longer carry `rare_prefixes`. This is the largest piece of work: it touches the describer, and maybe the reference files of the parser, which have not been reviewed yet.
 
 ## 5. Strings where the type is known
 
-- `Owner.kind: &'static str` becomes `owner_type: String` in `ItemRecord`, and `location` is a `String` too: they are serialized enums.
+- ~~`Owner.kind: &'static str` becomes `owner_type: String` in `ItemRecord`, and `location` is a `String` too: they are serialized enums.~~ Done (F1 and F2, 2026-12-11): enum `OwnerKind` (`d2r-app` `models/items.rs`, written `character` / `stash`) and `Location` of `d2r-core`, serialized by its key, in `ItemRecord`, `OccupiedCells` and `SetOwner` (the last one was not planned: it copies the location of a record). The JSON is unchanged.
 - ~~`Backup.daily_time` is a `String` parsed again by a regex at each call of `daily()`.~~ Done (F3, 2026-12-11): `Option<TimeOfDay>`, parsed once.
 - The intervals are `i32` values where `0` means disabled, and `page` / `size` are signed `i32` values.
 - ~~`ScanTrigger`, `GitStatus` and `BackupTrigger` have a `name()` method that repeats by hand the `rename_all` of serde.~~ Dropped: a test already compares each `name()` with its serde form, so the duplication is guarded and kept.
@@ -48,7 +48,7 @@ Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned loc
 
 ## 7. Errors outside the `std::error::Error` ecosystem
 
-`ArchiveError`, `SettingsError` and `BackupError` implement neither `Display` nor `Error` (`ReadError`, `SaveStoreError`, `FolderNameError` and `GitCallError` do since G1 and G2). So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
+~~`ArchiveError`, `SettingsError` and `BackupError` implement neither `Display` nor `Error`~~ (done, G3, 2026-12-11; `ReadError`, `SaveStoreError`, `FolderNameError` and `GitCallError` do since G1 and G2). So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
 
 `InvalidParameter` and `ParameterType`, notions of `d2r-http`, moved there (F5, 2026-12-11, `d2r-http/src/params.rs`). The rule stays (review of 2026-12-11): no error of `d2r-app` or `d2r-core` may name an HTTP parameter; the domain returns a typed error that carries the refused value, and the route names the parameter (`ExportFormat::parse` is the only parser concerned today).
 
@@ -96,9 +96,6 @@ One field at a time. The test `golden_parse.rs` writes its own JSON: it keeps wr
 
 | # | Increment | Red test | Files touched besides `item.rs` |
 |---|---|---|---|
-| E4 | `file_index` and `runeword_id` as `Option<u16>` | a magic item without an index, a runeword | `name.rs`, `described_item.rs`, `uniques_and_sets.rs`, `runewords.rs` |
-| E5 | `quest_difficulty: Option<i32>`, `graphic: Option<u8>` | a charm with and without a variant | `described_item.rs` |
-| E6 | the `compact` field replaced by a method | none | `golden_parse.rs` |
 | E9 (optional) | enum `QualityData` grouping prefixes, rare names and index | — | the whole describer |
 
 E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are stable.
@@ -107,8 +104,6 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| F1 | enum `OwnerKind`, serialized `character` / `stash` | the JSON of an `ItemRecord` is unchanged | `scan.rs`, `models/items.rs`, `models/sets_and_uniques.rs`, the two scans |
-| F2 | `ItemRecord.location: Location` (the enum already exists in `scan_labels.rs`) | the same; `character_scan.rs:133` compares the enum | `models/items.rs`, `models/saves.rs`, `character_scan.rs` |
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
@@ -118,14 +113,16 @@ Notes on batch F:
 
 ### Batch G: standard errors
 
-G1 is done (2026-12-11): `ReadError` derives `thiserror::Error` (2.0.21, declared crate by crate, already in the graph through `tray-icon`). Its text does not repeat its cause, given by `source()`: a log that writes `{error}` must walk the chain of sources (to handle in G4).
+G1 is done (2026-12-11): `ReadError` derives `thiserror::Error` (2.0.21, declared crate by crate, already in the graph through `tray-icon`). Its text does not repeat its cause, given by `source()`: a log that writes `{error}` must walk the chain of sources (done in G4).
 
 G2 is done (2026-12-11): `SaveStoreError`, `FolderNameError` and `GitCallError` derive `thiserror::Error`; they have no source (their `reason` is a text), so their text holds it. `GitCallError::NotStarted` keeps its raw `reason` for the user (`error_text`): that text is not the `Display`.
 
+G3 is done (2026-12-11): `ArchiveError`, `SettingsError` and `BackupError` derive `thiserror::Error`, with an English text for the logs (the texts shown to the user still come from `error_messages.rs`). `ArchiveError` converts from `FolderNameError` and from `SaveStoreError` (`Store`) with `?`: eight `map_err` left `archive.rs`. Kept: the `map_err` of `CannotCreateFolder` and of the three `Store` results held in a variable while the library is invalidated.
+
+G4 is done (2026-12-11): `d2r_app::error_chain::ErrorChain` writes an error followed by its sources (`text: source: source`), and the logs that wrote an error with `{error:?}` or `.reason()` use it: the refused backup of the scheduler, the failed put-back of the archive, the folder that cannot be listed (`warn_unlistable` no longer takes the folder, named by the error) and the unreadable save of `cached_read.rs`, which now reads `unreadable (save signature 0xaa55aa55 expected, found 0x00000000)` instead of the `Debug` form. `timer.rs` had nothing to change (its only error, tokio's `JoinError`, has no source). Left as it is: `startup.rs` writes `Server stopped ({served:?})`, a `Result` in `Debug` that no test reads. `SaveStoreError::reason()` is still used by `error_messages.rs`, for the text shown to the user.
+
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| G3 | the same for `ArchiveError`, `SettingsError`, `BackupError`, with `From` for `FolderNameError` and the `Store` case | the same, plus a `?` that converts | `archive.rs`, `settings.rs`, `backup.rs` |
-| G4 | logs with `{error}` instead of `{error:?}` and `.reason()` | `log_capture` tests updated | `d2r-app`, `d2r-server/src/timer.rs` |
 
 Constraints on batch G:
 - **Serialization**: `ReadError` and `SaveStoreError` are written in the scan history file. Their serialized form must not move: only `Display` is added.
@@ -181,8 +178,8 @@ Documents to update along the way:
 | B | done (2026-12-11) |
 | I | done (2026-12-11) |
 | D | done (2026-12-11) |
-| E | E1, E2, E3, E7, E8 done (2026-12-11); E4 to E6 in progress |
-| F1 to F3 | F3 done (2026-12-11); F1, F2 in progress |
-| G | G1, G2 done (2026-12-11); G3 in progress, then G4 |
-| H | H2 done (2026-12-11); H3, H4 last |
+| E | E1 to E8 done (2026-12-11); E9 excluded |
+| F1 to F3 | done (2026-12-11) |
+| G | done (2026-12-11) |
+| H | H2 done (2026-12-11); H4 in progress (`d2r-save`), H3 last |
 | F4, F5 | done (2026-12-11) |

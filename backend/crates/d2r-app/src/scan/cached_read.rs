@@ -7,6 +7,7 @@ use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::stash::{StashTab, read_d2i};
 
+use crate::error_chain::ErrorChain;
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::parse_cache::ParseCache;
 use crate::time::clock::Clock;
@@ -29,9 +30,11 @@ impl Analysis for Result<Character, ReadError> {
         read_d2s(bytes)
     }
 
-    /// The error, as written by `Debug` until the errors have their text (step 6).
+    /// The error, followed by the chain of its causes.
     fn failure(&self) -> Option<String> {
-        self.as_ref().err().map(|error| format!("{error:?}"))
+        self.as_ref()
+            .err()
+            .map(|error| ErrorChain(error).to_string())
     }
 }
 
@@ -285,7 +288,7 @@ mod tests {
                 logged,
                 [(
                     Level::WARN,
-                    "Character Eikar read again (new) in 25 ms: unreadable (InvalidSignature { found: 0 })"
+                    "Character Eikar read again (new) in 25 ms: unreadable (save signature 0xaa55aa55 expected, found 0x00000000)"
                         .to_owned()
                 )]
             );
