@@ -31,7 +31,7 @@ In `d2r-save/src/item.rs` (lines 88 to 157):
 - `quality: i32`, with 9 constants, should be an enum `Quality`. Today `described_item.rs` indexes an array with this integer.
 - `mode: i32` is compared with `1` and `3` written in place, `scan.rs` included.
 - `compact` duplicates a bit of `flags`.
-- `StashTab.kind` is a `u8` with three constants.
+- ~~`StashTab.kind` is a `u8` with three constants.~~ Done (E8, 2026-12-11): enum `TabKind`.
 
 Ideally, the data specific to the quality becomes an enum: magic prefixes, rare names, file index. A magic item then can no longer carry `rare_prefixes`. This is the largest piece of work: it touches the describer, and maybe the reference files of the parser, which have not been reviewed yet.
 
@@ -107,7 +107,6 @@ One field at a time. The test `golden_parse.rs` writes its own JSON: it keeps wr
 | E5 | `quest_difficulty: Option<i32>`, `graphic: Option<u8>` | a charm with and without a variant | `described_item.rs` |
 | E6 | the `compact` field replaced by a method | none | `golden_parse.rs` |
 | E7 | `ItemFlags`: wrapper type with `is_ethereal()`, `is_runeword()`… | one test per flag | `described_item.rs`, `name.rs`, `item_search.rs` |
-| E8 | enum `TabKind` for `StashTab.kind` | normal, materials, chronicle and unknown tabs | `stash.rs`, `stash_scan.rs` |
 | E9 (optional) | enum `QualityData` grouping prefixes, rare names and index | — | the whole describer |
 
 E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are stable.
