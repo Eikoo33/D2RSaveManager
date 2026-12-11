@@ -83,13 +83,12 @@ mod tests {
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, TrayFacade,
     };
-    use d2r_app::item_move::buffer::ItemAddress;
+    use d2r_app::item_move::item_id::{ItemId, OwnerId};
     use d2r_app::scan::Languages;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
-    use d2r_core::move_buffer::{ItemList, SaveFile};
     use d2r_infra::system_clock::SystemClock;
 
     use super::{Services, services};
@@ -329,13 +328,12 @@ mod tests {
     fn the_move_buffer_is_kept_in_the_data_folder() {
         let fixture = Fixture::new();
         fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
-        let venom_grip = ItemAddress {
-            file: SaveFile {
+        let venom_grip = ItemId {
+            owner: OwnerId {
                 folder: String::new(),
-                name: "Lydia.d2s".to_owned(),
+                name: "Lydia".to_owned(),
             },
-            list: ItemList::Character,
-            index: 0,
+            number: 0,
         };
 
         let added = fixture.services().add_to_buffer(&venom_grip).unwrap();

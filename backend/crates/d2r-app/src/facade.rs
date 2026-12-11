@@ -27,7 +27,7 @@ use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
     MoveCommands, SettingsCommands, TrayFacade,
 };
-use crate::item_move::buffer::{BufferError, BufferListing, BufferService, ItemAddress};
+use crate::item_move::buffer::{BufferError, BufferListing, BufferService};
 use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::item_id::ItemId;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, MoveService};
@@ -346,10 +346,10 @@ impl<P: Ports> ArchiveCommands for AppFacade<P> {
 }
 
 impl<P: Ports> BufferCommands for AppFacade<P> {
-    fn add_to_buffer(&self, address: &ItemAddress) -> Result<ItemReference, BufferError> {
+    fn add_to_buffer(&self, item: &ItemId) -> Result<ItemReference, BufferError> {
         let settings = self.settings.current();
         self.buffer(&settings.saves_dir)
-            .add(address, settings.item_language)
+            .add_item(item, settings.item_language)
     }
 
     fn list_buffer(&self) -> BufferListing {
