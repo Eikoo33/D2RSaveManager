@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/item-move`, not created yet). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/). The user-facing description is in the [roadmap](../roadmap.md).
 
-**State (2026-12-11): plan under discussion, four decisions taken (see [Decisions taken](#decisions-taken)), no code written.** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
+**State (2026-12-11): plan under discussion, five decisions taken (see [Decisions taken](#decisions-taken)), no code written.** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
 
 ## Goal
 
@@ -43,7 +43,7 @@ Two facts this approach relies on are **not verified yet**; increment 1 establis
 | 5 | Writing port: safety copy, temporary files, rename of the two files, rollback of the first if the second fails | `d2r-app`, `d2r-infra` | to do |
 | 6 | Use case "move": refused while the game runs, preview, rescan after the write | `d2r-app` | to do |
 | 7 | Routes, contract, golden files | `d2r-http` | to do |
-| 8 | Buffer kept in the data folder | `d2r-app`, `d2r-infra` | to do |
+| 8 | Buffer kept in the data folder: references to the items to move, checked again when they are dropped | `d2r-app`, `d2r-infra` | to do |
 | 9 | Interface: selection, "Move to…", preview and warning popup; then the dual view and drag and drop | `frontend` | to do |
 
 Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer (8) and the dual view can come in a second delivery.
@@ -59,6 +59,7 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | While D2R is running, the interface shows a **warning popup**. Reading of the orchestrator, to confirm: the backend still refuses the action (as archiving does, RG-ARC-04), and the popup is where the user is warned and may force it |
 | 2026-12-11 | Items can be moved by **drag and drop**. The order of delivery is left to the orchestrator: selection, "Move to…" and preview first (the smallest interface that exercises the whole backend), then the dual view and drag and drop. The backend accepts a chosen cell from the start |
 | 2026-12-11 | The feature is a **move**, not a copy: the item is removed from its source |
+| 2026-12-11 | The **buffer only holds references** to the items to move: an item put in the buffer stays in its save until it is dropped. Nothing is lost if the file of the buffer is. To design in increment 8: what a reference is made of (file, list, position, and a way to recognise the item), and what happens to a reference whose item has moved or disappeared since (the game was played, the save archived) |
 
 ## Decisions to take
 
@@ -67,7 +68,6 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 1 | Graft of bytes, or a full writer? | The graft |
 | 3 | Destinations allowed | Inventory, personal stash, cube, normal tabs of the shared stash; not the equipment, not the materials tab (stacks), not the chronicle |
 | 4 | Source and destination files of different versions (v97 to v105): the encoding of an item may differ | Refused at first |
-| 5 | The buffer, now that the feature is a move: does an item put in the buffer leave its save at once (it then only exists in a file of the application), or does it stay in its source until it is dropped? | It stays in its source: the buffer is a list of items to move, nothing can be lost if the application's file is |
 | 6 | A move inside one file (inventory to stash or cube of the same character): in the scope? | Yes, it is the simplest case of the same code |
 
 ## Rules for the tests
