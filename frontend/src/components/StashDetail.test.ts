@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type ItemRecord, type StashInfo, type Status } from '../api'
 import { store } from '../store'
+import { clearPicks } from '../selection'
 import StashDetail from './StashDetail.vue'
 
 const STASH: StashInfo = {
@@ -439,5 +440,82 @@ describe('fiche du coffre partagé', () => {
       await w.setProps({ focus: null })
       expect(w.get('.list .item.sel').text()).toContain('Shako')
     })
+  })
+})
+
+describe('choix des objets à déplacer, sur le coffre partagé', () => {
+  /** objet de l'API, du coffre MODERN */
+  const owned = (id: string, name: string, location: string, label: string, item: Partial<ItemRecord['item']> = {}) =>
+    ({ ...rec(name, location, item), id, ownerId: MODERN.id, locationLabel: label }) as ItemRecord
+  const STASH_ITEMS = [
+    owned('/Shared#1', 'Shako', 'stash-tab-1', 'Tab 1'),
+    owned('/Shared#2', 'Épée', 'stash-tab-1', 'Tab 1'),
+    owned('/Shared#3', 'Lance', 'stash-tab-2', 'Tab 2'),
+    owned('/Shared#4', 'El Rune', 'stash-runes', 'Runes', { code: 'r01', quantity: 3 }),
+  ]
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.spyOn(api, 'stash').mockResolvedValue(STASH_ITEMS)
+  })
+  afterEach(clearPicks)
+
+  async function sheet() {
+    const w = mount(StashDetail, { props: { stash: MODERN }, global: { stubs: STUBS } })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof sheet>>
+  const row = (w: W, name: string) => w.findAll('.list .row').find((r) => r.find('.item-text').text().startsWith(name))
+  const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
+  const bar = (w: W) => w.find('.move-selection')
+  const chip = (w: W, label: string) => w.findAll('.chips .chip').find((c) => c.text().startsWith(label))!
+
+  it('offre une case pour les objets des onglets normaux, pas pour les piles de Runes', async () => {
+    const w = await sheet()
+    for (const name of ['Shako', 'Épée', 'Lance']) {
+      expect(box(w, name)?.exists(), name).toBe(true)
+      expect(box(w, name)!.attributes('aria-label')).toBe('Select for moving')
+    }
+    expect(w.find('.stacks').exists()).toBe(true)
+    expect(w.find('.stacks input[type="checkbox"]').exists()).toBe(false)
+  })
+
+  it("cocher une case choisit l'objet et le marque, sans changer l'objet affiché", async () => {
+    const w = await sheet()
+    expect(box(w, 'Shako')?.exists()).toBe(true)
+
+    await box(w, 'Shako')!.trigger('click')
+
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect(row(w, 'Shako')!.classes()).toContain('picked')
+    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+    expect(w.find('.item.sel').exists()).toBe(false)
+  })
+
+  it("garde la sélection en changeant d'onglet", async () => {
+    const w = await sheet()
+    expect(box(w, 'Shako')?.exists()).toBe(true)
+    await box(w, 'Shako')!.trigger('click')
+
+    await chip(w, 'Tab 2').trigger('click')
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    await box(w, 'Lance')!.trigger('click')
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+
+    await chip(w, 'Tab 1').trigger('click')
+    expect((box(w, 'Shako')!.element as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
+    const w = await sheet()
+    expect(box(w, 'Lance')?.exists()).toBe(true)
+    await box(w, 'Lance')!.trigger('click')
+
+    vi.mocked(api.stash).mockResolvedValue(STASH_ITEMS.filter((r) => r.id !== '/Shared#3'))
+    await w.setProps({ stash: { ...MODERN } })
+    await flushPromises()
+
+    expect(bar(w).exists()).toBe(false)
   })
 })

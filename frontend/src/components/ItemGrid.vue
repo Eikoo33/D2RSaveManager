@@ -3,6 +3,7 @@ import type { ItemRecord, OccupiedCells } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
+import { isPicked } from '../selection'
 
 /**
  * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
@@ -42,7 +43,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       :key="r.id"
       type="button"
       class="tile"
-      :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, eth: r.item.ethereal }]"
+      :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal }]"
       :style="placed(r)"
       :title="r.item.name"
       @click="emit('select', r)"
@@ -106,6 +107,10 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   outline: 2px solid var(--red);
   outline-offset: -1px;
   background: rgba(90, 30, 26, 0.9);
+}
+/* objet choisi pour un déplacement : bord intérieur doré, distinct de l'objet affiché (sel) */
+.tile.picked {
+  box-shadow: inset 0 0 0 2px var(--gold);
 }
 .tile.eth {
   opacity: 0.7;

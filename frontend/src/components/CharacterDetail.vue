@@ -14,6 +14,8 @@ import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import MoveMenu from './MoveMenu.vue'
+import MoveSelectionBar from './MoveSelectionBar.vue'
+import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 
 const props = defineProps<{
@@ -42,6 +44,7 @@ async function load() {
     items.value = res.items
     hiddenCells.value = res.hiddenCells
     selected.value = null
+    prunePicks(props.character.id, res.items)
   } catch (e) {
     toastError(e)
   } finally {
@@ -197,6 +200,8 @@ async function restore() {
       <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
     </div>
 
+    <MoveSelectionBar />
+
     <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
 
     <div class="files faint">
@@ -250,23 +255,29 @@ async function restore() {
             <span class="chevron">▾</span>
             {{ g.label }} <span class="faint">({{ g.items.length }})</span>
           </button>
-          <button
-            v-for="r in isCollapsed(g.key) ? [] : g.items"
-            :key="r.id"
-            class="item"
-            :class="{ sel: selected?.id === r.id }"
-            @click="selected = r"
-          >
-            <ItemTypeIcon :item="r.item" small />
-            <span class="item-text">
-              <span :class="qualityClass(r.item.quality, r.item.runeword)">{{ r.item.name }}</span>
-              <span class="faint small">
-                {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-                <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
+          <div v-for="r in isCollapsed(g.key) ? [] : g.items" :key="r.id" class="row" :class="{ picked: isPicked(r.id) }">
+            <input
+              v-if="isPickable(r)"
+              type="checkbox"
+              class="pick"
+              :checked="isPicked(r.id)"
+              :aria-label="t('pick.toggle')"
+              :title="t('pick.toggle')"
+              @click="togglePick(r)"
+            />
+            <span v-else class="pick" />
+            <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
+              <ItemTypeIcon :item="r.item" small />
+              <span class="item-text">
+                <span :class="qualityClass(r.item.quality, r.item.runeword)">{{ r.item.name }}</span>
+                <span class="faint small">
+                  {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+                  <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
+                </span>
               </span>
-            </span>
-            <ItemBadges class="item-badges" :item="r.item" />
-          </button>
+              <ItemBadges class="item-badges" :item="r.item" />
+            </button>
+          </div>
         </div>
       </div>
       <div class="preview">
@@ -446,6 +457,23 @@ h2 {
 .item-badges {
   flex: none;
   max-width: 45%;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.row .item {
+  min-width: 0;
+}
+/* case de sélection, ou sa place vide pour garder les lignes alignées */
+.pick {
+  flex: none;
+  width: 16px;
+  margin: 0;
+}
+.row.picked .item {
+  border-color: var(--gold);
 }
 .item:hover {
   background: var(--panel-3);

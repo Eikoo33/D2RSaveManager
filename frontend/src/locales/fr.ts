@@ -176,6 +176,10 @@ const messages: Record<Key, string> = {
   'chars.selectAll': 'Tout cocher',
   'chars.unselectAll': 'Tout décocher',
   'chars.selected': '{n} sélectionné(s)',
+  // objets choisis pour un déplacement
+  'pick.count': '{n} objets sélectionnés',
+  'pick.countOne': '1 objet sélectionné',
+  'pick.toggle': 'Sélectionner pour le déplacement',
   'loading': 'Chargement…',
   'chars.noMatch': 'Aucun personnage ne correspond.',
   'chars.spaceAny': 'Place libre : toutes',
