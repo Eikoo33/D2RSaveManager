@@ -176,6 +176,7 @@ Documents to update along the way:
 ### Decisions (user, 2026-12-11)
 
 - **Scope**: the architecture first, on `main`: batches A, B and I, then F4 and F5, in this order, one increment at a time. Batches D, E, G, H and the rest of F stay in this backlog.
+- **Second scope** (user, 2026-12-11, once the first was done): the rest of the backlog, on `main`: batches D, E (E1 to E8), F1 to F3, G and H2 to H4, with up to five agents in parallel on independent increments, each in its own worktree.
 - **Batch I**: the facade of `d2r-app` sequences "scan, then record the history" under its own lock, which keeps the order of the scans; `SaveLibrary` does not know the history. The inbound ports stay separate traits, one per inbound adapter (settled with I3a).
 - **Batch G**: `thiserror`.
 - **H1**: dropped. No mutant is excluded by pattern in `mutants.toml`; the `+` on bits stays (§ 8).
@@ -188,5 +189,5 @@ Documents to update along the way:
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
 | I | done (2026-12-11) |
-| D, E, G, H, rest of F | to do, out of the first scope |
+| D, E, F1 to F3, G, H2 to H4 | in progress (second scope) |
 | F4, F5 | done (2026-12-11) |
