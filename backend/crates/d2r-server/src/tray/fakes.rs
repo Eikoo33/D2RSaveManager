@@ -5,9 +5,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use d2r_app::backup::BackupError;
+use d2r_app::inbound::{LastCopy, TrayFacade};
 use d2r_core::language::Language;
 
-use super::{LastCopy, Tray, TrayFacade};
+use super::Tray;
 use crate::browser::Browser;
 
 /// The application: its answers set by the test, what the menu asked recorded.

@@ -4,11 +4,12 @@
 use std::sync::Arc;
 
 use d2r_app::backup::BackupError;
+use d2r_app::inbound::{LastCopy, TrayFacade};
 use d2r_app::testing::log_capture::captured;
 use d2r_core::language::Language;
 use d2r_server::browser::Browser;
 use d2r_server::notification_area;
-use d2r_server::tray::{LastCopy, Tray, TrayFacade};
+use d2r_server::tray::Tray;
 
 /// An application whose menu is never used.
 struct Idle;

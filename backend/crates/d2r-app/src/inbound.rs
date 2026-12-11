@@ -1,0 +1,90 @@
+//! The inbound ports of the application: what its inbound adapters read and command, one trait
+//! per adapter (interface segregation): [`Application`] and its commands ([`ArchiveCommands`],
+//! [`SettingsCommands`], [`BackupCommands`]) for the routes of `d2r-http`, [`Jobs`] for the
+//! timers and [`TrayFacade`] for the icon of the notification area. The adapters depend on
+//! these traits only, so that they are tested with hand-written fakes. They are implemented by
+//! the assembly (`Services` of `d2r-server`) today, by an application facade of this crate
+//! next.
+
+use std::path::Path;
+use std::sync::Arc;
+
+use crate::backup::git_sync::GitRepo;
+use crate::export::format::ExportFormat;
+use crate::export::inventory::ExportFile;
+use crate::export::table::ExportWriteError;
+use crate::history::backup_history::BackupRecord;
+use crate::history::history_store::RunPage;
+use crate::history::scan_history::ScanRecord;
+use crate::scan::library::{ScanSettings, ScanTrigger};
+use crate::scan::snapshot::Snapshot;
+use crate::settings::Settings;
+use crate::time::timestamp::Timestamp;
+
+mod archive_commands;
+mod backup_commands;
+mod jobs;
+mod settings_commands;
+mod tray;
+pub use archive_commands::ArchiveCommands;
+pub use backup_commands::BackupCommands;
+pub use jobs::{Job, Jobs};
+pub use settings_commands::SettingsCommands;
+pub use tray::{LastCopy, TrayFacade};
+
+/// The application, as the routes read it: elementary reads, and the commands of the writes
+/// through the traits it requires; the bodies of the routes are built by the router.
+pub trait Application: ArchiveCommands + SettingsCommands + BackupCommands + Send + Sync {
+    /// Values of the settings (`AppSettings`).
+    fn settings(&self) -> Settings;
+
+    /// The snapshot of the saves for `settings`, scanned first if there is none or if it was
+    /// taken with other settings (`SaveLibrary`).
+    fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot>;
+
+    /// Trigger of the last scan, none before the first one (`SaveLibrary`).
+    fn last_scan_trigger(&self) -> Option<ScanTrigger>;
+
+    /// Next automatic scan; none if disabled (`ScanScheduler`).
+    fn next_scan_at(&self) -> Option<Timestamp>;
+
+    /// Whether the continuous scan is active, the game running (`ScanScheduler`).
+    fn is_live_scan(&self) -> bool;
+
+    /// The page `page` of `size` scans (bounded by the history), the most recent first
+    /// (`ScanHistory`).
+    fn scan_page(&self, page: i32, size: i32) -> RunPage<ScanRecord>;
+
+    /// Whether a copy of the saves is running (`BackupService`).
+    fn is_backup_running(&self) -> bool;
+
+    /// The page `page` of `size` copies (bounded by the history), the most recent first
+    /// (`BackupHistory`).
+    fn backup_page(&self, page: i32, size: i32) -> RunPage<BackupRecord>;
+
+    /// The last copy, none before the first one (`BackupHistory`).
+    fn last_backup(&self) -> Option<BackupRecord>;
+
+    /// Next daily copy; none if disabled (`BackupScheduler`).
+    fn next_daily_backup_at(&self) -> Option<Timestamp>;
+
+    /// Next copy while the game runs; none if there is none (`BackupScheduler`).
+    fn next_game_backup_at(&self) -> Option<Timestamp>;
+
+    /// The git repository that holds `dir`, the detection cached for a while (`GitSync`).
+    fn git_repo(&self, dir: &Path) -> GitRepo;
+
+    /// Whether the game is running (the game probe).
+    fn is_game_running(&self) -> bool;
+
+    /// Now (the clock).
+    fn now(&self) -> Timestamp;
+
+    /// The file of `format` holding the inventory of `snapshot`, or why it could not be
+    /// written (`InventoryExport`).
+    fn export_inventory<'a>(
+        &self,
+        snapshot: &'a Snapshot,
+        format: ExportFormat,
+    ) -> Result<ExportFile<'a>, ExportWriteError>;
+}

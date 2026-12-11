@@ -1,14 +1,15 @@
-//! Use cases (scan, list, search, export, archive, back up, configure) and the ports (traits) they
-//! need: `SaveStore`, `HistoryStore` (histories of the scans and of the copies, in files),
-//! `GameProcess`, `Clock`, `GitClient`, `SettingsStore`, `BackupTarget`. Also holds the typed
-//! business errors and their messages; their presentation (HTTP status, API DTOs, JSON dates)
-//! belongs to `d2r-http`.
+//! Use cases (scan, list, search, export, archive, back up, configure), the inbound ports their
+//! adapters use (`inbound`) and the outbound ports (traits) they need: `SaveStore`,
+//! `HistoryStore` (histories of the scans and of the copies, in files), `GameProcess`, `Clock`,
+//! `GitClient`, `SettingsStore`, `BackupTarget`. Also holds the typed business errors and their
+//! messages; their presentation (HTTP status, API DTOs, JSON dates) belongs to `d2r-http`.
 
 pub mod archive;
 pub mod backup;
 pub mod error_messages;
 pub mod export;
 pub mod history;
+pub mod inbound;
 pub mod models;
 pub mod save_store;
 pub mod scan;

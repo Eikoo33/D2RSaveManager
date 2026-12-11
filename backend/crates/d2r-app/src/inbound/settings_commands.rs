@@ -1,7 +1,7 @@
 //! The commands of the settings: `PUT /api/settings` and `POST /api/rescan`.
 
-use d2r_app::scan::library::ScanSettings;
-use d2r_app::settings::{Settings, SettingsError, SettingsUpdate};
+use crate::scan::library::ScanSettings;
+use crate::settings::{Settings, SettingsError, SettingsUpdate};
 
 /// The commands of the settings, as the routes send them.
 pub trait SettingsCommands {

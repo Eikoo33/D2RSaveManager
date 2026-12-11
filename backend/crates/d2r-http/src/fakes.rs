@@ -11,6 +11,7 @@ use d2r_app::export::table::ExportWriteError;
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::history_store::{RunPage, page_of};
 use d2r_app::history::scan_history::ScanRecord;
+use d2r_app::inbound::Application;
 use d2r_app::scan::Languages;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
@@ -22,7 +23,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use serde_json::Value;
 
-use crate::ports::{ApiState, Application};
+use crate::ports::ApiState;
 
 mod settings_commands;
 pub(crate) use settings_commands::{FakeSettingsCommands, SettingsCommand};
