@@ -3,8 +3,10 @@
 
 use std::path::Path;
 
+use d2r_save::bit_reader::BitReader;
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::item::QualityData;
+use d2r_save::codec_tables::CodecTables;
+use d2r_save::item::{Item, QualityData, read_item};
 use d2r_save::stash::{TabKind, read_d2i};
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
@@ -109,4 +111,90 @@ fn reads_every_tab_of_the_shared_stash() {
     // materials tab: stacked gems
     let gem = &tabs[5].items[0];
     assert_eq!((gem.code.as_str(), gem.stack_size), ("glb", Some(21)));
+}
+
+/// The item and its socketed items, their byte ranges emptied.
+fn without_ranges(item: &Item) -> Item {
+    Item {
+        byte_range: 0..0,
+        socketed: item.socketed.iter().map(without_ranges).collect(),
+        ..item.clone()
+    }
+}
+
+/// Checks the byte ranges of a list of items read from `bytes`: not empty, contiguous in
+/// the reading order, the socketed items following their parent's own bytes and ending
+/// with it; each range, read alone, gives the same item and is entirely consumed, so every
+/// item starts and ends on a byte boundary.
+fn check_byte_ranges(file: &str, bytes: &[u8], version: u32, items: &[Item]) {
+    for pair in items.windows(2) {
+        assert_eq!(
+            pair[0].byte_range.end, pair[1].byte_range.start,
+            "{file}: {} then {}",
+            pair[0].code, pair[1].code
+        );
+    }
+    for item in items {
+        let range = item.byte_range.clone();
+        assert!(range.start < range.end, "{file}: {} {range:?}", item.code);
+        let mut reader = BitReader::new(&bytes[range.clone()]);
+        let alone = read_item(&mut reader, version, CodecTables::for_version(version));
+        assert_eq!(
+            alone.as_ref().map(without_ranges),
+            Ok(without_ranges(item)),
+            "{file}: {} {range:?}",
+            item.code
+        );
+        assert_eq!(
+            reader.bits_remaining(),
+            0,
+            "{file}: {} {range:?}",
+            item.code
+        );
+        if let (Some(first), Some(last)) = (item.socketed.first(), item.socketed.last()) {
+            assert!(
+                range.start < first.byte_range.start,
+                "{file}: {} {range:?}",
+                item.code
+            );
+            assert_eq!(last.byte_range.end, range.end, "{file}: {}", item.code);
+        }
+        check_byte_ranges(file, bytes, version, &item.socketed);
+    }
+}
+
+#[test]
+fn every_item_of_the_reference_characters_occupies_whole_bytes() {
+    for file in [
+        "Eikar.d2s",
+        "Lydia.d2s",
+        "Mule-OneHand.d2s",
+        "MuleItemIII.d2s",
+        "MuleItemV.d2s",
+        "MuleItemVI.d2s",
+        "TotoI.d2s",
+    ] {
+        let bytes = bytes(file);
+        let character = read_d2s(&bytes).unwrap();
+        assert!(!character.items.is_empty(), "{file}");
+        for items in [
+            &character.items,
+            &character.corpse_items,
+            &character.merc_items,
+            &character.golem_items,
+        ] {
+            check_byte_ranges(file, &bytes, character.version, items);
+        }
+    }
+}
+
+#[test]
+fn every_item_of_the_reference_shared_stash_occupies_whole_bytes() {
+    let file = "ModernSharedStashSoftCoreV2.d2i";
+    let bytes = bytes(file);
+    // the version of a tab is at byte 8 of its header; every tab of this file has the same
+    let version = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
+    for tab in read_d2i(&bytes) {
+        check_byte_ranges(file, &bytes, version, &tab.items);
+    }
 }

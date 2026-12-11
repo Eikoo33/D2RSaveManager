@@ -27,16 +27,17 @@ Chosen by the user on 2026-12-11. The roadmap planned a full binary writer (read
 
 Nothing has to re-encode an item (Huffman codes, properties). The risk is limited to a few fields, each checked by reading the result again.
 
-Two facts this approach relies on are **not verified yet**; increment 1 establishes them on the reference saves:
+Two facts this approach relies on:
 
-- every item ends on a byte boundary, in every version read (v97 to v105);
-- where the bits of the position are, in each version.
+- every item starts and ends on a byte boundary: **established** by increment 1a on the reference saves (`.d2s` v97, v98, v99 and v105, `.d2i` v105, materials tab included): the bytes of an item read alone give the same item, and the items of a list are contiguous. No reference save is in v100 to v104 nor has an item on a corpse, a mercenary or a golem: these cases are only covered by synthetic tests;
+- where the bits of the position are, in each version: **not verified yet** (increment 2).
 
 ## Increments (proposal)
 
 | # | Content | Where | State |
 |---|---|---|---|
-| 1 | The reader exposes the byte range of each item and of each item list | `d2r-save` | to do |
+| 1a | The reader exposes the byte range of each item (`Item.byte_range`, absolute, socketed items included) | `d2r-save` | **done** (2026-12-11) |
+| 1b | The reader exposes the byte range of each item list (count, size of a stash tab) | `d2r-save` | to do |
 | 2 | Graft into a `.d2s` and removal from it: insertion or cut, position, count, size, checksum; reading the result gives the original model plus, or minus, the item | `d2r-save` | to do |
 | 3 | The same for a tab of a `.d2i` | `d2r-save` | to do |
 | 4 | Free space: occupied cells (potions included), automatic placement; equipment slots of the character and of the mercenary (free slot, type accepted) | `d2r-core`, `d2r-app` | to do |

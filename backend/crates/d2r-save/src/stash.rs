@@ -110,10 +110,10 @@ pub fn read_d2i(bytes: &[u8]) -> Vec<StashTab> {
 
 #[cfg(test)]
 mod tests {
-    use super::{StashTab, TabKind, read_d2i};
+    use super::{HEADER_SIZE, StashTab, TabKind, read_d2i};
     use crate::bit_writer::BitWriter;
     use crate::error::ReadError;
-    use crate::item::tests::{expected_rune, list, rune};
+    use crate::item::tests::{LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune};
 
     const SIGNATURE: u32 = 0xAA55_AA55;
 
@@ -169,7 +169,7 @@ mod tests {
                 index: 0,
                 kind: TabKind::Normal,
                 gold: 1234,
-                items: vec![expected_rune(3)],
+                items: vec![expected_rune(3, HEADER_SIZE + LIST_HEADER_SIZE)],
                 error: None,
             }]
         );
@@ -195,6 +195,8 @@ mod tests {
     fn reads_the_tabs_in_order_using_their_declared_size() {
         // the first tab declares 10 more bytes than its item list: they are skipped
         let first = [list(&[rune(105, 2)]), vec![0xEE; 10]].concat();
+        // start of the second tab
+        let second_tab = HEADER_SIZE + first.len();
         let stash = [
             tab(TabKind::Normal, 5, &first),
             tab(TabKind::Materials, 6, &list(&[rune(105, 0), rune(105, 1)])),
@@ -207,14 +209,17 @@ mod tests {
                     index: 0,
                     kind: TabKind::Normal,
                     gold: 5,
-                    items: vec![expected_rune(2)],
+                    items: vec![expected_rune(2, HEADER_SIZE + LIST_HEADER_SIZE)],
                     error: None,
                 },
                 StashTab {
                     index: 1,
                     kind: TabKind::Materials,
                     gold: 6,
-                    items: vec![expected_rune(0), expected_rune(1)],
+                    items: vec![
+                        expected_rune(0, second_tab + HEADER_SIZE + LIST_HEADER_SIZE),
+                        expected_rune(1, second_tab + HEADER_SIZE + LIST_HEADER_SIZE + RUNE_SIZE)
+                    ],
                     error: None,
                 },
             ]
@@ -230,6 +235,8 @@ mod tests {
             .write_code("zzz ")
             .bytes;
         let unreadable = list(&[rune(105, 0), unknown]);
+        // start of the second tab
+        let second_tab = HEADER_SIZE + unreadable.len();
         let stash = [
             tab(TabKind::Normal, 0, &unreadable),
             tab(TabKind::Normal, 9, &list(&[rune(105, 4)])),
@@ -257,7 +264,10 @@ mod tests {
                     index: 1,
                     kind: TabKind::Normal,
                     gold: 9,
-                    items: vec![expected_rune(4)],
+                    items: vec![expected_rune(
+                        4,
+                        second_tab + HEADER_SIZE + LIST_HEADER_SIZE
+                    )],
                     error: None,
                 }
             ]

@@ -265,12 +265,15 @@ mod tests {
     use super::{Character, read_d2s};
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
-    use crate::item::tests::{expected_rune, list, rune};
+    use crate::item::tests::{LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune};
 
     const HARDCORE: u32 = 0x04;
     const DIED: u32 = 0x08;
     const EXPANSION: u32 = 0x20;
     const LADDER: u32 = 0x40;
+
+    /// Bytes of a corpse before its item list.
+    const CORPSE_SIZE: usize = 12;
 
     /// Corpse section: `JM`, count, then for each corpse 12 bytes and its item list.
     fn corpses(lists: &[Vec<u8>]) -> Vec<u8> {
@@ -279,7 +282,7 @@ mod tests {
                 .write(0x4D4A, 16)
                 .write(lists.len() as u64, 16)
                 .bytes,
-            |bytes, list| [bytes, vec![0xEE; 12], list.clone()].concat(),
+            |bytes, list| [bytes, vec![0xEE; CORPSE_SIZE], list.clone()].concat(),
         )
     }
 
@@ -401,10 +404,25 @@ mod tests {
                 .write_bytes(&self.tail)
                 .bytes
         }
+
+        /// Position of the tail in the file.
+        fn tail_start(&self) -> usize {
+            self.bytes().len() - self.tail.len()
+        }
+
+        /// Position of the first item of the character's list.
+        fn first_item_start(&self) -> usize {
+            self.tail_start() - self.items.len() + LIST_HEADER_SIZE
+        }
     }
 
     /// Character of the default file.
     fn expected() -> Character {
+        expected_for(&D2s::default())
+    }
+
+    /// Character of the default file, its rune at the place it has in this file.
+    fn expected_for(d2s: &D2s) -> Character {
         Character {
             version: 105,
             name: "Synthe".to_owned(),
@@ -419,7 +437,7 @@ mod tests {
             gold: 0,
             stash_gold: 0,
             has_mercenary: false,
-            items: vec![expected_rune(0)],
+            items: vec![expected_rune(0, d2s.first_item_start())],
             corpse_items: Vec::new(),
             merc_items: Vec::new(),
             golem_items: Vec::new(),
@@ -450,7 +468,7 @@ mod tests {
             Ok(Character {
                 gold: 990_000,
                 stash_gold: 2_500_000,
-                ..expected()
+                ..expected_for(&d2s)
             })
         );
     }
@@ -499,7 +517,7 @@ mod tests {
                 version,
                 game_version,
                 expansion,
-                ..expected()
+                ..expected_for(&d2s)
             }),
             "version {version}, flags {flags:#x}, game {stored}"
         );
@@ -528,7 +546,7 @@ mod tests {
                 Ok(Character {
                     version,
                     name: name.to_owned(),
-                    ..expected()
+                    ..expected_for(&d2s)
                 }),
                 "version {version}"
             );
@@ -548,6 +566,11 @@ mod tests {
         assert_game(99, 0, 4, 1, false);
     }
 
+    /// Position of the first item of the first corpse.
+    fn first_corpse_item(d2s: &D2s) -> usize {
+        d2s.tail_start() + LIST_HEADER_SIZE + CORPSE_SIZE + LIST_HEADER_SIZE
+    }
+
     #[test]
     fn reads_the_items_of_each_corpse() {
         let corpses = corpses(&[list(&[rune(105, 1)]), list(&[rune(105, 2), rune(105, 3)])]);
@@ -555,10 +578,16 @@ mod tests {
             tail: [corpses, b"jfkf\0".to_vec()].concat(),
             ..D2s::default()
         };
+        let first = first_corpse_item(&d2s);
+        let second = first + RUNE_SIZE + CORPSE_SIZE + LIST_HEADER_SIZE;
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
-                corpse_items: vec![expected_rune(1), expected_rune(2), expected_rune(3)],
+                corpse_items: vec![
+                    expected_rune(1, first),
+                    expected_rune(2, second),
+                    expected_rune(3, second + RUNE_SIZE)
+                ],
                 ..expected()
             })
         );
@@ -566,6 +595,8 @@ mod tests {
 
     #[test]
     fn any_mercenary_field_means_a_mercenary() {
+        // after the empty corpse section and the mercenary marker
+        let merc_start = D2s::default().tail_start() + LIST_HEADER_SIZE + 2 + LIST_HEADER_SIZE;
         for (merc_seed, merc_name, merc_xp, has_mercenary) in [
             (0, 0, 0, false),
             (7, 0, 0, true),
@@ -573,7 +604,7 @@ mod tests {
             (0, 0, 1000, true),
         ] {
             let (mercenary, merc_items) = if has_mercenary {
-                (list(&[rune(105, 4)]), vec![expected_rune(4)])
+                (list(&[rune(105, 4)]), vec![expected_rune(4, merc_start)])
             } else {
                 (Vec::new(), Vec::new())
             };
@@ -605,7 +636,8 @@ mod tests {
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
-                golem_items: vec![expected_rune(6)],
+                // after the empty corpse section, the golem marker and its flag
+                golem_items: vec![expected_rune(6, d2s.tail_start() + LIST_HEADER_SIZE + 5)],
                 ..expected()
             })
         );
@@ -665,7 +697,7 @@ mod tests {
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
-                corpse_items: vec![expected_rune(1)],
+                corpse_items: vec![expected_rune(1, first_corpse_item(&d2s))],
                 item_error: Some(ReadError::MissingSection {
                     section: Section::Mercenary
                 }),
@@ -821,7 +853,7 @@ mod tests {
             read_d2s(&bytes),
             Ok(Character {
                 has_mercenary: true,
-                corpse_items: vec![expected_rune(1)],
+                corpse_items: vec![expected_rune(1, first_corpse_item(&d2s))],
                 item_error: Some(ReadError::EndOfFile {
                     bit: (bytes.len() as u64 - 2) * 8
                 }),
