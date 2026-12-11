@@ -1,6 +1,7 @@
 //! The copies of the saves and their history: each copy that ran is in the history when the
-//! call that started it returns.
+//! call that started it returns, and is seen running until it is recorded.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Mutex, PoisonError};
 
@@ -16,6 +17,9 @@ pub struct RecordedBackups<B, H> {
     /// Held from the start of a copy to the end of its record: the copies are recorded in
     /// their order.
     recording: Mutex<()>,
+    /// Set from the start of a copy to the end of its record: a copy no longer seen running
+    /// is in the history.
+    running: AtomicBool,
 }
 
 impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
@@ -26,6 +30,7 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
             // the copies are recorded by their caller, not received
             history: BackupHistory::new(store, mpsc::channel().1),
             recording: Mutex::new(()),
+            running: AtomicBool::new(false),
         }
     }
 
@@ -33,19 +38,34 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
     pub fn page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
         self.history.page(page, size)
     }
+
+    /// Whether a copy is running or being recorded: once it is no longer seen running, it is
+    /// the last one of the history.
+    pub fn is_running(&self) -> bool {
+        self.running.load(Ordering::SeqCst)
+    }
+
+    /// The last copy recorded, none before the first one (`lastRun` of `GET /api/backup`).
+    pub fn last(&self) -> Option<BackupRecord> {
+        self.history.last()
+    }
 }
 
 impl<B: Backups, H: HistoryStore> Backups for RecordedBackups<B, H> {
     /// Copies the saves (`trigger`), then records the copy in the history; a refused copy is
-    /// not recorded.
+    /// not recorded. The copy is seen running until it is recorded.
     fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
         let _recording = self
             .recording
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let run = self.backups.run(trigger)?;
-        self.history.record(&run);
-        Ok(run)
+        self.running.store(true, Ordering::SeqCst);
+        let run = self.backups.run(trigger);
+        if let Ok(run) = &run {
+            self.history.record(run);
+        }
+        self.running.store(false, Ordering::SeqCst);
+        run
     }
 }
 
@@ -205,6 +225,37 @@ mod tests {
         );
         assert_eq!(recorded.page(0, 20).total, 0);
         assert_eq!(store.backups(), None);
+        assert!(!recorded.is_running());
+    }
+
+    #[test]
+    fn a_copy_is_running_until_it_is_recorded_then_it_is_the_last_one() {
+        let store = FakeHistoryStore::default();
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> =
+            Arc::new(RecordedBackups::new(backups.clone(), store.clone()));
+        assert!(!recorded.is_running());
+        assert_eq!(recorded.last(), None);
+        // seen during the copy, then while its record is written
+        let seen: Arc<Mutex<Vec<bool>>> = Arc::default();
+        let (during, running) = (recorded.clone(), seen.clone());
+        backups.state().during_run = Some(Box::new(move || {
+            running.lock().expect("seen").push(during.is_running());
+        }));
+        let (saving, running) = (recorded.clone(), seen.clone());
+        store.before_next_backup_save(move || {
+            running.lock().expect("seen").push(saving.is_running());
+        });
+        recorded.run(BackupTrigger::Manual).expect("copied");
+        assert_eq!(*seen.lock().expect("seen"), [true, true]);
+        assert!(!recorded.is_running());
+        assert_eq!(
+            recorded.last(),
+            Some(BackupRecord {
+                id: 1,
+                run: run(1, BackupTrigger::Manual),
+            })
+        );
     }
 
     #[test]

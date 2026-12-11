@@ -17,7 +17,7 @@ use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_replay::{API_REQUESTS, Replay, replay};
 use d2r_server::config::Config;
-use d2r_server::services::Services;
+use d2r_server::services::services;
 use tempfile::TempDir;
 
 /// Modification date of every save of the copy: 2026-01-01T00:00:00Z.
@@ -103,7 +103,7 @@ async fn replay_language(language: &str) {
     let dir = TempDir::new().unwrap();
     let saves = dir.path().join("saves");
     copy_saves(&saves);
-    let services = Arc::new(Services::new(
+    let services = Arc::new(services(
         &config(dir.path(), &saves, language),
         Arc::new(StoppedGame),
     ));

@@ -3,8 +3,7 @@
 //! [`SettingsCommands`], [`BackupCommands`]) for the routes of `d2r-http`, [`Jobs`] for the
 //! timers and [`TrayFacade`] for the icon of the notification area. The adapters depend on
 //! these traits only, so that they are tested with hand-written fakes. They are implemented by
-//! the assembly (`Services` of `d2r-server`) today, by an application facade of this crate
-//! next.
+//! the application facade ([`crate::facade::AppFacade`]).
 
 use std::path::Path;
 use std::sync::Arc;

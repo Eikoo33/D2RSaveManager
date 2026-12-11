@@ -29,7 +29,7 @@ use crate::logging::{self, LogClock, LogFile, install_globally};
 use crate::notification_area;
 use crate::quit::{self, LockedFolder, until_asked};
 use crate::server::{Server, app};
-use crate::services::{Probe, Services};
+use crate::services::{Probe, Services, services};
 use crate::single_instance::{self, interface_url};
 use crate::stop_signal::until_console_stops;
 use crate::timer::{repeat, run_start, startup_backup_failed, startup_scan_failed};
@@ -135,7 +135,7 @@ fn start(
             return ExitCode::FAILURE;
         }
     };
-    let services = Arc::new(Services::new(&config, probe));
+    let services = Arc::new(services(&config, probe));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

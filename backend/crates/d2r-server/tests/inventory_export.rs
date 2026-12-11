@@ -17,7 +17,7 @@ use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
-use d2r_server::services::Services;
+use d2r_server::services::services;
 use serde_json::Value;
 use tempfile::TempDir;
 use tower::ServiceExt;
@@ -62,7 +62,7 @@ fn application(dir: &Path, language: &str) -> axum::Router {
     .into();
     let config = Config::read(&args, &|_| None, dir.join("home")).unwrap();
     router(ApiState {
-        app: Arc::new(Services::new(&config, Arc::new(StoppedGame))),
+        app: Arc::new(services(&config, Arc::new(StoppedGame))),
         describer: ItemDescriber::game(),
     })
 }

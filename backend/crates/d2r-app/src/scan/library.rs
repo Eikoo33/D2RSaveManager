@@ -12,6 +12,7 @@ use crate::save_store::SaveStore;
 use crate::scan::Languages;
 use crate::scan::parse_cache::{CacheStats, SaveCache};
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::settings::Settings;
 use crate::time::clock::Clock;
 use crate::time::millis;
 use crate::time::timestamp::Timestamp;
@@ -52,6 +53,19 @@ pub struct ScanSettings {
     pub saves_dir: PathBuf,
     /// Languages of the interface and of the items.
     pub languages: Languages,
+}
+
+impl ScanSettings {
+    /// Folder of the saves and languages of `settings`.
+    pub(crate) fn of(settings: &Settings) -> Self {
+        ScanSettings {
+            saves_dir: settings.saves_dir.clone(),
+            languages: Languages {
+                ui: settings.language,
+                items: settings.item_language,
+            },
+        }
+    }
 }
 
 /// A finished scan, sent by the library to the history of the scans.

@@ -1,0 +1,702 @@
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use d2r_core::language::Language;
+
+use super::{Adapters, AppFacade, Ports, Setup};
+use crate::archive::{ArchiveError, CharacterRef};
+use crate::backup::game_process::GameProbe;
+use crate::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
+use crate::backup::{BackupError, BackupTarget, BackupTrigger, CopyReport};
+use crate::export::format::ExportFormat;
+use crate::export::inventory::ExportContent;
+use crate::inbound::{
+    Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands, TrayFacade,
+};
+use crate::scan::Languages;
+use crate::scan::library::{ScanSettings, ScanTrigger};
+use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
+use crate::testing::clock::FakeClock;
+use crate::testing::disk::FakeDisk;
+use crate::testing::history_store::FakeHistoryStore;
+use crate::testing::settings_store::FakeSettingsStore;
+use crate::testing::table_writer::FakeTableWriter;
+use crate::time::clock::Clock;
+use crate::time::timestamp::Timestamp;
+
+/// 2026-06-15 10:00 UTC.
+const T0: i64 = 1_781_517_600_000;
+const SECOND: i64 = 1000;
+const MINUTE: i64 = 60 * SECOND;
+const SAVES: &str = "C:\\D2R\\saves";
+const COPIES: &str = "C:\\D2R\\copies";
+
+/// The game, running or not as the test says; its clones share it.
+#[derive(Clone, Default)]
+struct FakeGame(Arc<AtomicBool>);
+
+impl FakeGame {
+    fn set_running(&self, running: bool) {
+        self.0.store(running, Ordering::SeqCst);
+    }
+}
+
+impl GameProbe for FakeGame {
+    fn is_running(&self) -> bool {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
+/// What the fake target holds, and what it does during the next copy.
+#[derive(Default)]
+struct TargetState {
+    folders: HashSet<PathBuf>,
+    during_copy: Option<Box<dyn FnOnce() + Send>>,
+}
+
+/// Target of the copies whose folders are set by the test, which copies nothing; its clones
+/// share its state.
+#[derive(Clone, Default)]
+struct FakeTarget(Arc<Mutex<TargetState>>);
+
+impl FakeTarget {
+    fn with_folder(self, folder: &str) -> Self {
+        self.state().folders.insert(PathBuf::from(folder));
+        self
+    }
+
+    /// Runs `action` during the next copy.
+    fn during_next_copy(&self, action: impl FnOnce() + Send + 'static) {
+        self.state().during_copy = Some(Box::new(action));
+    }
+
+    fn state(&self) -> MutexGuard<'_, TargetState> {
+        self.0.lock().expect("target")
+    }
+}
+
+impl BackupTarget for FakeTarget {
+    fn is_directory(&self, path: &Path) -> bool {
+        self.state().folders.contains(path)
+    }
+
+    fn copy_new_files(&self, _source: &Path, target: &Path) -> CopyReport {
+        let action = self.state().during_copy.take();
+        if let Some(action) = action {
+            action();
+        }
+        self.state().folders.insert(target.to_path_buf());
+        CopyReport::default()
+    }
+}
+
+/// git, missing.
+struct NoGit;
+
+impl GitClient for NoGit {
+    fn run(&self, _call: &GitCall) -> Result<GitOutput, GitCallError> {
+        Err(GitCallError::NotStarted {
+            reason: "not found".to_owned(),
+        })
+    }
+}
+
+/// The fakes of the ports.
+struct FakePorts;
+
+impl Ports for FakePorts {
+    type Saves = FakeDisk;
+    type Clock = FakeClock;
+    type Histories = FakeHistoryStore;
+    type Settings = FakeSettingsStore;
+    type Game = FakeGame;
+    type Target = FakeTarget;
+    type Git = NoGit;
+    type Csv = FakeTableWriter;
+    type Xlsx = FakeTableWriter;
+}
+
+type Facade = AppFacade<FakePorts>;
+
+/// The saves in an empty folder [`SAVES`], seen by the target of the copies, a scan every 10
+/// minutes, no live check, no copy; the clock stays at [`T0`] until the test sets it.
+struct Fixture {
+    configured: ConfiguredSettings,
+    user_profile: Option<PathBuf>,
+    disk: FakeDisk,
+    clock: FakeClock,
+    histories: FakeHistoryStore,
+    game: FakeGame,
+    target: FakeTarget,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        Fixture {
+            configured: ConfiguredSettings {
+                saves_dir: SAVES.to_owned(),
+                scan_interval_minutes: 10,
+                live_scan_seconds: 0,
+                ..ConfiguredSettings::default()
+            },
+            user_profile: None,
+            disk: FakeDisk::default().with_folder(SAVES),
+            clock: FakeClock::new(T0, 0),
+            histories: FakeHistoryStore::default(),
+            game: FakeGame::default(),
+            target: FakeTarget::default().with_folder(SAVES),
+        }
+    }
+
+    /// Copies enabled into [`COPIES`], at startup if `on_startup`.
+    fn with_copies(mut self, on_startup: bool) -> Self {
+        self.configured.backup_enabled = true;
+        self.configured.backup_dir = COPIES.to_owned();
+        self.configured.backup_on_startup = on_startup;
+        self
+    }
+
+    fn facade(&self) -> Facade {
+        AppFacade::new(
+            Adapters {
+                saves: self.disk.clone(),
+                clock: self.clock.clone(),
+                histories: self.histories.clone(),
+                settings: FakeSettingsStore::empty(),
+                game: self.game.clone(),
+                backup_target: self.target.clone(),
+                git: NoGit,
+                csv: FakeTableWriter::returning(b"csv"),
+                xlsx: FakeTableWriter::returning(b"xlsx"),
+            },
+            &Setup {
+                configured: &self.configured,
+                user_profile: self.user_profile.as_deref(),
+                user_home: Path::new("C:\\Users\\Home"),
+                data_dir: PathBuf::from("C:\\data"),
+                git_ssh_command: false,
+            },
+        )
+    }
+
+    /// Triggers of the scans written to the store of the histories, the oldest first.
+    fn written_scans(&self) -> Vec<ScanTrigger> {
+        self.histories
+            .scans()
+            .map_or_else(Vec::new, |h| h.runs.iter().map(|r| r.trigger).collect())
+    }
+
+    /// Triggers of the copies written to the store of the histories, the oldest first.
+    fn written_copies(&self) -> Vec<BackupTrigger> {
+        self.histories
+            .backups()
+            .map_or_else(Vec::new, |h| h.runs.iter().map(|r| r.run.trigger).collect())
+    }
+}
+
+/// The scan settings of `facade`.
+fn scan_settings(facade: &Facade) -> ScanSettings {
+    let settings = facade.settings();
+    ScanSettings {
+        saves_dir: settings.saves_dir,
+        languages: Languages {
+            ui: settings.language,
+            items: settings.item_language,
+        },
+    }
+}
+
+fn at(millis: i64) -> Option<Timestamp> {
+    Some(Timestamp::from_millis(millis))
+}
+
+#[test]
+fn without_a_folder_of_the_saves_it_is_looked_for_in_the_windows_profile() {
+    let mut fixture = Fixture::new();
+    let saves = "C:\\Users\\Hero\\Saved Games\\Diablo II Resurrected";
+    fixture.disk = fixture.disk.clone().with_folder(saves);
+    fixture.configured.saves_dir = String::new();
+    fixture.user_profile = Some(PathBuf::from("C:\\Users\\Hero"));
+    assert_eq!(fixture.facade().settings().saves_dir, PathBuf::from(saves));
+}
+
+#[test]
+fn the_first_snapshot_scans_and_is_recorded_in_the_history_of_the_scans() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    assert_eq!(facade.last_scan_trigger(), None);
+    assert_eq!(facade.scan_page(0, 10).total, 0);
+
+    let snapshot = facade.snapshot(&scan_settings(&facade));
+
+    assert!(snapshot.root_exists);
+    assert_eq!(snapshot.root, PathBuf::from(SAVES));
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Startup));
+    let page = facade.scan_page(0, 10);
+    assert_eq!(page.total, 1);
+    assert_eq!(page.items[0].trigger, ScanTrigger::Startup);
+    assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);
+}
+
+#[test]
+fn each_scan_is_written_to_the_history_before_its_call_returns() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    facade.snapshot(&scan_settings(&facade));
+    assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);
+    facade.rescan(&scan_settings(&facade));
+    facade.rescan_now();
+    assert_eq!(fixture.written_scans().len(), 3);
+    // a snapshot taken after a change
+    facade.create_folder(Path::new(SAVES), Some("New")).unwrap();
+    facade.snapshot(&scan_settings(&facade));
+    assert_eq!(
+        fixture.written_scans(),
+        [
+            ScanTrigger::Startup,
+            ScanTrigger::Manual,
+            ScanTrigger::Manual,
+            ScanTrigger::Change
+        ]
+    );
+
+    let fixture = Fixture::new();
+    fixture.facade().start_scans();
+    assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);
+}
+
+#[test]
+fn each_copy_is_written_to_the_history_before_its_call_returns() {
+    let fixture = Fixture::new().with_copies(true);
+    let facade = fixture.facade();
+    facade.start_backups();
+    assert_eq!(fixture.written_copies(), [BackupTrigger::Startup]);
+    facade.run_backup(BackupTrigger::Manual).unwrap();
+    facade.backup_now().unwrap();
+    assert_eq!(
+        fixture.written_copies(),
+        [
+            BackupTrigger::Startup,
+            BackupTrigger::Manual,
+            BackupTrigger::Manual
+        ]
+    );
+}
+
+#[test]
+fn nothing_is_scheduled_before_the_start() {
+    let facade = Fixture::new().with_copies(false).facade();
+    assert_eq!(facade.next_scan_at(), None);
+    assert!(!facade.is_live_scan());
+    assert_eq!(facade.next_daily_backup_at(), None);
+    assert_eq!(facade.next_game_backup_at(), None);
+    for job in Job::ALL {
+        assert_eq!(facade.next_at(job), None);
+    }
+}
+
+#[test]
+fn a_copy_is_seen_running_until_it_is_in_the_history() {
+    let fixture = Fixture::new().with_copies(false);
+    let facade = Arc::new(fixture.facade());
+    assert!(!facade.is_backup_running());
+    assert_eq!(facade.last_backup(), None);
+    // seen during the copy, then while its record is written
+    let seen: Arc<Mutex<Vec<bool>>> = Arc::default();
+    let (during, running) = (Arc::clone(&facade), Arc::clone(&seen));
+    fixture.target.during_next_copy(move || {
+        running
+            .lock()
+            .expect("seen")
+            .push(during.is_backup_running());
+    });
+    let (recording, running) = (Arc::clone(&facade), Arc::clone(&seen));
+    fixture.histories.before_next_backup_save(move || {
+        running
+            .lock()
+            .expect("seen")
+            .push(recording.is_backup_running());
+    });
+
+    facade.run_backup(BackupTrigger::Manual).unwrap();
+
+    assert_eq!(*seen.lock().expect("seen"), [true, true]);
+    assert!(!facade.is_backup_running());
+    let last = facade.last_backup().unwrap();
+    assert_eq!(last.run.trigger, BackupTrigger::Manual);
+    assert_eq!(facade.backup_page(0, 10).total, 1);
+    assert_eq!(fixture.written_copies(), [BackupTrigger::Manual]);
+}
+
+#[test]
+fn a_copy_while_the_game_runs_gives_the_next_one() {
+    let fixture = Fixture::new().with_copies(false);
+    fixture.game.set_running(true);
+    let facade = fixture.facade();
+    facade.start_backups();
+    assert_eq!(facade.next_at(Job::GameBackup), at(T0 + 15 * SECOND));
+    fixture.clock.set(T0 + 15 * SECOND);
+
+    facade.run_if_due(Job::GameBackup);
+
+    assert_eq!(fixture.written_copies(), [BackupTrigger::GameStart]);
+    assert_eq!(
+        facade.next_game_backup_at(),
+        at(T0 + 15 * SECOND + 30 * MINUTE)
+    );
+    assert_eq!(facade.next_at(Job::GameBackup), at(T0 + 30 * SECOND));
+}
+
+#[test]
+fn the_game_is_the_one_of_the_probe() {
+    let fixture = Fixture::new();
+    fixture.game.set_running(true);
+    let facade = fixture.facade();
+    assert!(facade.is_game_running());
+    assert!(facade.game_running());
+    let facade = Fixture::new().facade();
+    assert!(!facade.is_game_running());
+    assert!(!facade.game_running());
+}
+
+#[test]
+fn git_is_the_client_of_the_ports() {
+    let repo = Fixture::new().facade().git_repo(Path::new(SAVES));
+    assert!(!repo.git_found);
+}
+
+#[test]
+fn the_time_is_the_one_of_the_clock() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    fixture.clock.set(T0 + 5);
+    assert_eq!(Application::now(&facade), Timestamp::from_millis(T0 + 5));
+    assert_eq!(Jobs::now(&facade), Timestamp::from_millis(T0 + 5));
+}
+
+#[test]
+fn the_start_of_the_scans_scans_and_schedules_the_next_one() {
+    let facade = Fixture::new().facade();
+
+    facade.start_scans();
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Startup));
+    assert_eq!(facade.next_scan_at(), at(T0 + 10 * MINUTE));
+    assert_eq!(facade.next_at(Job::Scan), at(T0 + 10 * MINUTE));
+    assert_eq!(facade.next_at(Job::LiveScan), None);
+}
+
+#[test]
+fn the_periodic_scan_runs_once_due_and_is_recorded() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    facade.start_scans();
+
+    facade.run_if_due(Job::Scan);
+    assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);
+
+    fixture.clock.set(T0 + 10 * MINUTE);
+    facade.run_if_due(Job::Scan);
+
+    assert_eq!(
+        fixture.written_scans(),
+        [ScanTrigger::Startup, ScanTrigger::Scheduled]
+    );
+    assert_eq!(facade.next_at(Job::Scan), at(T0 + 20 * MINUTE));
+}
+
+#[test]
+fn the_live_check_sees_the_game_once_due_and_scans_a_changed_save() {
+    let mut fixture = Fixture::new();
+    fixture.configured.live_scan_seconds = 1;
+    fixture.game.set_running(true);
+    let facade = fixture.facade();
+    facade.start_scans();
+    assert_eq!(facade.next_at(Job::LiveScan), at(T0 + SECOND));
+    facade.run_if_due(Job::LiveScan);
+    assert!(!facade.is_live_scan());
+
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Hero.d2s", "save");
+    fixture.clock.set(T0 + SECOND);
+    facade.run_if_due(Job::LiveScan);
+
+    assert!(facade.is_live_scan());
+    assert_eq!(facade.next_at(Job::LiveScan), at(T0 + 2 * SECOND));
+    assert_eq!(
+        fixture.written_scans(),
+        [ScanTrigger::Startup, ScanTrigger::Live]
+    );
+}
+
+#[test]
+fn the_start_of_the_copies_copies_and_schedules_them() {
+    let fixture = Fixture::new().with_copies(true);
+    let facade = fixture.facade();
+
+    facade.start_backups();
+
+    assert_eq!(
+        facade.last_backup().unwrap().run.trigger,
+        BackupTrigger::Startup
+    );
+    let daily = facade.next_daily_backup_at().unwrap();
+    assert!(daily > Timestamp::from_millis(T0));
+    assert_eq!(facade.next_at(Job::DailyBackup), Some(daily));
+    assert_eq!(facade.next_at(Job::GameBackup), at(T0 + 15 * SECOND));
+}
+
+#[test]
+fn the_daily_copy_runs_once_due_and_is_recorded() {
+    let fixture = Fixture::new().with_copies(false);
+    let facade = fixture.facade();
+    facade.start_backups();
+
+    facade.run_if_due(Job::DailyBackup);
+    facade.run_if_due(Job::GameBackup);
+    assert_eq!(facade.last_backup(), None);
+
+    let daily = facade.next_daily_backup_at().unwrap();
+    fixture.clock.set(daily.as_millis());
+    facade.run_if_due(Job::DailyBackup);
+
+    assert_eq!(fixture.written_copies(), [BackupTrigger::Daily]);
+    assert!(facade.next_daily_backup_at().unwrap() > daily);
+}
+
+#[test]
+fn a_new_scan_interval_reschedules_the_periodic_scan() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    facade.start_scans();
+    fixture.clock.set(T0 + SECOND);
+
+    let settings = facade
+        .update_settings(&SettingsUpdate {
+            scan_interval_minutes: Some(20),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    assert_eq!(settings.scan_interval_minutes, 20);
+    assert_eq!(facade.next_scan_at(), at(T0 + SECOND + 20 * MINUTE));
+}
+
+#[test]
+fn a_refused_setting_changes_nothing() {
+    let facade = Fixture::new().facade();
+    let refused = facade.update_settings(&SettingsUpdate {
+        scan_interval_minutes: Some(-1),
+        ..SettingsUpdate::default()
+    });
+    assert!(matches!(
+        refused,
+        Err(SettingsError::ScanIntervalOutOfRange { .. })
+    ));
+    assert_eq!(facade.settings().scan_interval_minutes, 10);
+}
+
+#[test]
+fn a_rescan_scans_with_the_manual_trigger() {
+    let facade = Fixture::new().facade();
+    facade.snapshot(&scan_settings(&facade));
+
+    facade.rescan(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
+    assert_eq!(facade.scan_page(0, 10).total, 2);
+}
+
+#[test]
+fn a_daily_copy_set_then_rescheduled_is_scheduled() {
+    let facade = Fixture::new().facade();
+    facade
+        .update_backup(&BackupUpdate {
+            enabled: Some(true),
+            dir: Some(COPIES.to_owned()),
+            ..BackupUpdate::default()
+        })
+        .unwrap();
+    assert!(facade.settings().backup.active());
+    assert_eq!(facade.next_daily_backup_at(), None);
+
+    facade.reschedule_daily_backup();
+
+    assert!(facade.next_daily_backup_at().unwrap() > Timestamp::from_millis(T0));
+}
+
+#[test]
+fn a_refused_copy_setting_changes_nothing() {
+    let facade = Fixture::new().facade();
+    let refused = facade.update_backup(&BackupUpdate {
+        enabled: Some(true),
+        ..BackupUpdate::default()
+    });
+    assert_eq!(refused, Err(SettingsError::MissingBackupDir));
+    assert!(!facade.settings().backup.enabled);
+}
+
+#[test]
+fn a_copy_asked_runs_even_disabled_but_needs_a_folder() {
+    let mut fixture = Fixture::new();
+    assert_eq!(
+        fixture.facade().run_backup(BackupTrigger::Manual),
+        Err(BackupError::NoBackupFolder)
+    );
+    assert_eq!(fixture.written_copies(), []);
+    fixture.configured.backup_dir = COPIES.to_owned();
+    let facade = fixture.facade();
+
+    facade.run_backup(BackupTrigger::Manual).unwrap();
+
+    assert_eq!(
+        facade.last_backup().unwrap().run.trigger,
+        BackupTrigger::Manual
+    );
+}
+
+#[test]
+fn a_folder_created_renamed_then_deleted_changes_the_disk_and_the_snapshot() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+    facade.snapshot(&scan_settings(&facade));
+
+    facade.create_folder(saves, Some("Old")).unwrap();
+    assert_eq!(fixture.disk.names(SAVES), ["Old"]);
+    let snapshot = facade.snapshot(&scan_settings(&facade));
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    let names: Vec<&str> = snapshot.folders.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, ["", "Old"]);
+
+    facade
+        .rename_folder(saves, "Old", Some("New"), false)
+        .unwrap();
+    assert_eq!(fixture.disk.names(SAVES), ["New"]);
+
+    facade.delete_folder(saves, "New").unwrap();
+    assert!(fixture.disk.names(SAVES).is_empty());
+    let snapshot = facade.snapshot(&scan_settings(&facade));
+    assert_eq!(snapshot.folders.len(), 1);
+}
+
+#[test]
+fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
+    let mut fixture = Fixture::new();
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Hero.d2s", "save");
+    fixture.game.set_running(true);
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+    let hero = [CharacterRef {
+        folder: None,
+        name: "Hero".to_owned(),
+    }];
+
+    assert_eq!(
+        facade.move_characters(saves, &hero, "Old", true, false),
+        Err(ArchiveError::GameRunning)
+    );
+    assert_eq!(fixture.disk.names(SAVES), ["Hero.d2s"]);
+
+    let moved = facade
+        .move_characters(saves, &hero, "Old", true, true)
+        .unwrap();
+
+    assert_eq!(moved[0].files, ["Hero.d2s"]);
+    assert_eq!(fixture.disk.names("C:\\D2R\\saves\\Old"), ["Hero.d2s"]);
+}
+
+#[test]
+fn the_inventory_is_exported_by_the_writer_of_its_format() {
+    let facade = Fixture::new().facade();
+    let snapshot = facade.snapshot(&scan_settings(&facade));
+    let content = |format| facade.export_inventory(&snapshot, format).unwrap().content;
+    assert_eq!(
+        content(ExportFormat::Csv),
+        ExportContent::Bytes(b"csv".to_vec())
+    );
+    assert_eq!(
+        content(ExportFormat::Xlsx),
+        ExportContent::Bytes(b"xlsx".to_vec())
+    );
+}
+
+#[test]
+fn the_menu_of_the_tray_reads_the_last_copy() {
+    let fixture = Fixture::new().with_copies(false);
+    let facade = fixture.facade();
+    assert_eq!(facade.last_copy(), None);
+
+    facade.backup_now().unwrap();
+
+    assert_eq!(
+        facade.last_backup().unwrap().run.trigger,
+        BackupTrigger::Manual
+    );
+    assert_eq!(
+        facade.last_copy(),
+        Some(LastCopy {
+            at: fixture.clock.local_date_time(Timestamp::from_millis(T0)),
+            failed: false,
+        })
+    );
+}
+
+#[test]
+fn the_menu_of_the_tray_cannot_back_up_without_a_folder() {
+    let facade = Fixture::new().facade();
+    assert_eq!(facade.backup_now(), Err(BackupError::NoBackupFolder));
+    assert_eq!(facade.last_copy(), None);
+}
+
+#[test]
+fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
+    let mut fixture = Fixture::new();
+    assert_eq!(fixture.facade().interface_language(), Language::Fr);
+    fixture.configured.language = "en".to_owned();
+    assert_eq!(fixture.facade().interface_language(), Language::En);
+}
+
+#[test]
+fn the_menu_of_the_tray_sees_a_failed_copy() {
+    let mut fixture = Fixture::new().with_copies(false);
+    // the folder of the saves, missing for the copy
+    fixture.target = FakeTarget::default();
+    let facade = fixture.facade();
+
+    facade.backup_now().unwrap();
+
+    assert!(facade.last_backup().unwrap().run.error.is_some());
+    assert!(facade.last_copy().unwrap().failed);
+}
+
+#[test]
+fn the_menu_of_the_tray_rescans_with_the_settings() {
+    let mut fixture = Fixture::new();
+    fixture.configured.language = "en".to_owned();
+    fixture.configured.item_language = "fr".to_owned();
+    let facade = fixture.facade();
+
+    facade.rescan_now();
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
+    assert_eq!(fixture.written_scans(), [ScanTrigger::Manual]);
+    // the snapshot of the settings is the one scanned
+    let snapshot = facade.snapshot(&scan_settings(&facade));
+    assert_eq!(snapshot.root, PathBuf::from(SAVES));
+    assert_eq!(
+        snapshot.languages,
+        Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        }
+    );
+    assert_eq!(fixture.written_scans(), [ScanTrigger::Manual]);
+}

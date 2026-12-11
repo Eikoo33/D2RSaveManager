@@ -8,6 +8,9 @@ use crate::history::backup_history::BackupHistoryData;
 use crate::history::history_store::HistoryStore;
 use crate::history::scan_history::ScanHistoryData;
 
+/// What runs once, at the next write of the history of the copies.
+type SaveHook = Box<dyn FnOnce() + Send>;
+
 /// What the fake store holds.
 #[derive(Default)]
 struct State {
@@ -15,6 +18,7 @@ struct State {
     backups: Option<BackupHistoryData>,
     unreadable: Option<String>,
     unwritable: bool,
+    before_backup_save: Option<SaveHook>,
 }
 
 /// Histories in memory; its clones share them.
@@ -44,6 +48,12 @@ impl FakeHistoryStore {
     pub fn unwritable(self) -> Self {
         self.state().unwritable = true;
         self
+    }
+
+    /// Runs `hook` once, at the start of the next write of the history of the copies,
+    /// outside of the lock of the store.
+    pub fn before_next_backup_save(&self, hook: impl FnOnce() + Send + 'static) {
+        self.state().before_backup_save = Some(Box::new(hook));
     }
 
     /// The history of the scans last written, none before.
@@ -94,6 +104,10 @@ impl HistoryStore for FakeHistoryStore {
     }
 
     fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()> {
+        let hook = self.state().before_backup_save.take();
+        if let Some(hook) = hook {
+            hook();
+        }
         self.refused()?;
         self.state().backups = Some(history.clone());
         Ok(())

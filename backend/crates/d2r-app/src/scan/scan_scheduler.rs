@@ -12,9 +12,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use crate::backup::game_process::GameProbe;
+use crate::history::history_store::HistoryStore;
 use crate::save_store::SaveStore;
-use crate::scan::Languages;
-use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use crate::scan::library::{ScanSettings, ScanTrigger};
+use crate::scan::recorded_scans::RecordedScans;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, Settings, SettingsError, SettingsUpdate};
 use crate::time::clock::Clock;
@@ -30,37 +31,29 @@ pub trait Scans {
     fn refresh_if_changed(&self, trigger: ScanTrigger) -> bool;
 }
 
-/// The library, scanned with the current settings.
-pub struct LibraryScans<S, C, T> {
-    /// The library of the saves.
-    pub library: Arc<SaveLibrary<S, C>>,
+/// The scans of the library, recorded in their history, with the current settings.
+pub struct LibraryScans<S, C, H, T> {
+    /// The library of the saves and the history of its scans.
+    pub scans: Arc<RecordedScans<S, C, H>>,
     /// The settings: folder of the saves and languages.
     pub settings: Arc<AppSettings<T>>,
 }
 
-impl<S: SaveStore, C: Clock, T: SettingsStore> Scans for LibraryScans<S, C, T> {
+impl<S: SaveStore, C: Clock, H: HistoryStore, T: SettingsStore> Scans for LibraryScans<S, C, H, T> {
     fn refresh(&self, trigger: ScanTrigger) {
-        self.library.refresh(&self.scan_settings(), trigger);
+        self.scans.refresh(&self.scan_settings(), trigger);
     }
 
     fn refresh_if_changed(&self, trigger: ScanTrigger) -> bool {
-        self.library
+        self.scans
             .refresh_if_changed(&self.scan_settings(), trigger)
-            .is_some()
     }
 }
 
-impl<S, C, T: SettingsStore> LibraryScans<S, C, T> {
+impl<S, C, H, T: SettingsStore> LibraryScans<S, C, H, T> {
     /// Folder of the saves and languages of the current settings.
     fn scan_settings(&self) -> ScanSettings {
-        let settings = self.settings.current();
-        ScanSettings {
-            saves_dir: settings.saves_dir,
-            languages: Languages {
-                ui: settings.language,
-                items: settings.item_language,
-            },
-        }
+        ScanSettings::of(&self.settings.current())
     }
 }
 
@@ -250,8 +243,10 @@ mod tests {
     use crate::backup::game_process::GameProbe;
     use crate::scan::Languages;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::scan::recorded_scans::RecordedScans;
     use crate::settings::{AppSettings, ConfiguredSettings, SettingsError, SettingsUpdate};
     use crate::testing::clock::FakeClock;
+    use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
     use crate::testing::settings_store::FakeSettingsStore;
@@ -626,7 +621,7 @@ mod tests {
     }
 
     #[test]
-    fn the_library_is_scanned_with_the_current_settings() {
+    fn the_library_is_scanned_with_the_current_settings_and_each_scan_recorded() {
         let library = Arc::new(SaveLibrary::new(
             FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]),
             FakeClock::new(1000, 25),
@@ -634,8 +629,12 @@ mod tests {
             std::sync::mpsc::channel().0,
         ));
         let settings = Arc::new(app_settings());
+        let recorded = Arc::new(RecordedScans::new(
+            Arc::clone(&library),
+            FakeHistoryStore::default(),
+        ));
         let scans = LibraryScans {
-            library: Arc::clone(&library),
+            scans: Arc::clone(&recorded),
             settings: Arc::clone(&settings),
         };
         scans.refresh(ScanTrigger::Manual);
@@ -673,5 +672,12 @@ mod tests {
             ["Toto"]
         );
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
+        let triggers: Vec<ScanTrigger> = recorded
+            .page(0, 10)
+            .items
+            .iter()
+            .map(|r| r.trigger)
+            .collect();
+        assert_eq!(triggers, [ScanTrigger::Live, ScanTrigger::Manual]);
     }
 }

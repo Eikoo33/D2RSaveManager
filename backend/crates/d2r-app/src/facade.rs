@@ -1,0 +1,404 @@
+//! The application facade: the use cases wired together over the outbound ports, behind the
+//! inbound ports of [`crate::inbound`]. It sequences what spans several use cases (a scan, then
+//! its record in the history; a copy, then its record; a change of the settings, then the
+//! schedule of the scans), so that an assembly only builds the adapters and hands the facade to
+//! its inbound adapters (routes, timers, icon).
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, mpsc};
+
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::language::Language;
+
+use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
+use crate::backup::backup_scheduler::{BackupScheduler, Backups};
+use crate::backup::game_process::{GameProbe, GameProcess};
+use crate::backup::git_sync::{GitClient, GitRepo, GitSync};
+use crate::backup::recorded_backups::RecordedBackups;
+use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
+use crate::export::format::ExportFormat;
+use crate::export::inventory::{ExportFile, InventoryExport};
+use crate::export::table::{ExportWriteError, TableWriter};
+use crate::history::backup_history::BackupRecord;
+use crate::history::history_store::{HistoryStore, RunPage};
+use crate::history::scan_history::ScanRecord;
+use crate::inbound::{
+    Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands, TrayFacade,
+};
+use crate::models::archive::MoveResult;
+use crate::save_store::SaveWriter;
+use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use crate::scan::recorded_scans::RecordedScans;
+use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
+use crate::scan::snapshot::Snapshot;
+use crate::settings::settings_store::SettingsStore;
+use crate::settings::{
+    AppSettings, BackupUpdate, ConfiguredSettings, Settings, SettingsError, SettingsUpdate,
+    detect_saves_dir,
+};
+use crate::time::clock::Clock;
+use crate::time::timestamp::Timestamp;
+
+#[cfg(test)]
+mod tests;
+
+/// The outbound ports of the application, as one set of adapter types.
+pub trait Ports: 'static {
+    /// The save files, read and written (shared by the scan, the archiving and git).
+    type Saves: SaveWriter + Clone + Send + Sync + 'static;
+    /// The clock (shared by every use case).
+    type Clock: Clock + Clone + Send + Sync + 'static;
+    /// The files of the histories (shared by the scans and the copies).
+    type Histories: HistoryStore + Clone + Send + Sync + 'static;
+    /// The file of the settings.
+    type Settings: SettingsStore + Send + Sync + 'static;
+    /// The processes of the system, where the game is looked for.
+    type Game: GameProbe + Send + Sync + 'static;
+    /// The files of the copies of the saves.
+    type Target: BackupTarget + Send + Sync + 'static;
+    /// The git processes.
+    type Git: GitClient + Send + Sync + 'static;
+    /// The writer of the CSV export.
+    type Csv: TableWriter + Send + Sync + 'static;
+    /// The writer of the `.xlsx` export.
+    type Xlsx: TableWriter + Send + Sync + 'static;
+}
+
+/// The adapters of the outbound ports `P`.
+pub struct Adapters<P: Ports> {
+    /// The save files.
+    pub saves: P::Saves,
+    /// The clock.
+    pub clock: P::Clock,
+    /// The files of the histories.
+    pub histories: P::Histories,
+    /// The file of the settings.
+    pub settings: P::Settings,
+    /// The probe of the game.
+    pub game: P::Game,
+    /// The files of the copies.
+    pub backup_target: P::Target,
+    /// The git processes.
+    pub git: P::Git,
+    /// The writer of the CSV export.
+    pub csv: P::Csv,
+    /// The writer of the `.xlsx` export.
+    pub xlsx: P::Xlsx,
+}
+
+/// What the facade is configured with, besides its adapters.
+pub struct Setup<'a> {
+    /// The settings configured by the environment, overridden by the file of the settings.
+    pub configured: &'a ConfiguredSettings,
+    /// The Windows profile (`USERPROFILE`), where the saves are looked for first.
+    pub user_profile: Option<&'a Path>,
+    /// The home folder of the user, where the saves are looked for next.
+    pub user_home: &'a Path,
+    /// The data folder, where git keeps the fingerprints of its servers.
+    pub data_dir: PathBuf,
+    /// `GIT_SSH_COMMAND` is in the environment of the backend.
+    pub git_ssh_command: bool,
+}
+
+type Library<P> = SaveLibrary<<P as Ports>::Saves, <P as Ports>::Clock>;
+type Game<P> = Arc<GameProcess<<P as Ports>::Game, <P as Ports>::Clock>>;
+type Git<P> = Arc<
+    GitSync<<P as Ports>::Git, <P as Ports>::Saves, <P as Ports>::Clock, <P as Ports>::Settings>,
+>;
+type Scans<P> = RecordedScans<<P as Ports>::Saves, <P as Ports>::Clock, <P as Ports>::Histories>;
+type ScanSchedule<P> = ScanScheduler<
+    LibraryScans<
+        <P as Ports>::Saves,
+        <P as Ports>::Clock,
+        <P as Ports>::Histories,
+        <P as Ports>::Settings,
+    >,
+    Game<P>,
+    <P as Ports>::Clock,
+>;
+type Copies<P> = Arc<
+    RecordedBackups<
+        BackupService<<P as Ports>::Target, Git<P>, <P as Ports>::Clock, <P as Ports>::Settings>,
+        <P as Ports>::Histories,
+    >,
+>;
+type CopySchedule<P> =
+    BackupScheduler<Copies<P>, Game<P>, <P as Ports>::Clock, <P as Ports>::Settings>;
+
+/// The use cases of the application over the adapters of `P`, behind its inbound ports.
+pub struct AppFacade<P: Ports> {
+    settings: Arc<AppSettings<P::Settings>>,
+    library: Arc<Library<P>>,
+    scans: Arc<Scans<P>>,
+    scan_schedule: ScanSchedule<P>,
+    copies: Copies<P>,
+    copy_schedule: CopySchedule<P>,
+    git: Git<P>,
+    game: Game<P>,
+    archive: ArchiveService<P::Saves, Game<P>, Arc<Library<P>>>,
+    export: InventoryExport<P::Csv, P::Xlsx, P::Clock>,
+    clock: P::Clock,
+}
+
+impl<P: Ports> AppFacade<P> {
+    /// The use cases over `adapters`, configured by `setup`: the settings and the histories
+    /// are read, nothing is scanned nor scheduled yet. Without a configured or saved folder of
+    /// the saves, it is looked for in the Windows profile, then in the home folder.
+    pub fn new(adapters: Adapters<P>, setup: &Setup) -> Self {
+        let Adapters {
+            saves,
+            clock,
+            histories,
+            settings,
+            game,
+            backup_target,
+            git,
+            csv,
+            xlsx,
+        } = adapters;
+        let settings = Arc::new(AppSettings::new(setup.configured, settings, || {
+            detect_saves_dir(&saves, setup.user_profile, setup.user_home)
+        }));
+        // the histories are recorded by the facade: the channels are received by nobody
+        let library = Arc::new(SaveLibrary::new(
+            saves.clone(),
+            clock.clone(),
+            ItemDescriber::game(),
+            mpsc::channel().0,
+        ));
+        let scans = Arc::new(RecordedScans::new(library.clone(), histories.clone()));
+        let game = Arc::new(GameProcess::new(game, clock.clone()));
+        let scan_schedule = ScanScheduler::new(
+            LibraryScans {
+                scans: scans.clone(),
+                settings: settings.clone(),
+            },
+            game.clone(),
+            clock.clone(),
+        );
+        let git = Arc::new(GitSync::new(
+            settings.clone(),
+            git,
+            saves.clone(),
+            clock.clone(),
+            setup.data_dir.clone(),
+            setup.git_ssh_command,
+        ));
+        let copies = Arc::new(RecordedBackups::new(
+            BackupService::new(
+                settings.clone(),
+                backup_target,
+                git.clone(),
+                clock.clone(),
+                mpsc::channel().0,
+            ),
+            histories,
+        ));
+        let copy_schedule = BackupScheduler::new(
+            settings.clone(),
+            copies.clone(),
+            game.clone(),
+            clock.clone(),
+        );
+        let archive = ArchiveService::new(saves, game.clone(), library.clone());
+        let export = InventoryExport::new(csv, xlsx, clock.clone());
+        AppFacade {
+            settings,
+            library,
+            scans,
+            scan_schedule,
+            copies,
+            copy_schedule,
+            git,
+            game,
+            archive,
+            export,
+            clock,
+        }
+    }
+
+    /// Schedules the scans following the settings, then scans at once (`Startup`).
+    pub fn start_scans(&self) {
+        let settings = self.settings.current();
+        self.scan_schedule
+            .start(settings.scan_interval_minutes, settings.live_scan_seconds);
+    }
+
+    /// Schedules the copies following the settings, then copies at once if asked at startup.
+    pub fn start_backups(&self) {
+        self.copy_schedule.start();
+    }
+}
+
+impl<P: Ports> Jobs for AppFacade<P> {
+    fn now(&self) -> Timestamp {
+        self.clock.now()
+    }
+
+    fn next_at(&self, job: Job) -> Option<Timestamp> {
+        match job {
+            Job::Scan => self.scan_schedule.next_run(),
+            Job::LiveScan => self.scan_schedule.next_live_check(),
+            Job::DailyBackup => self.copy_schedule.next_daily_at(),
+            Job::GameBackup => self.copy_schedule.next_game_check(),
+        }
+    }
+
+    fn run_if_due(&self, job: Job) {
+        match job {
+            Job::Scan => self.scan_schedule.scan_if_due(),
+            Job::LiveScan => self.scan_schedule.live_check_if_due(),
+            Job::DailyBackup => self.copy_schedule.daily_if_due(),
+            Job::GameBackup => self.copy_schedule.game_check_if_due(),
+        }
+    }
+}
+
+impl<P: Ports> SettingsCommands for AppFacade<P> {
+    fn update_settings(&self, update: &SettingsUpdate) -> Result<Settings, SettingsError> {
+        update_settings(&self.settings, &self.scan_schedule, update)
+    }
+
+    fn rescan(&self, settings: &ScanSettings) {
+        self.scans.refresh(settings, ScanTrigger::Manual);
+    }
+}
+
+impl<P: Ports> BackupCommands for AppFacade<P> {
+    fn update_backup(&self, update: &BackupUpdate) -> Result<(), SettingsError> {
+        self.settings.update_backup(update)
+    }
+
+    fn reschedule_daily_backup(&self) {
+        self.copy_schedule.reschedule_daily();
+    }
+
+    fn run_backup(&self, trigger: BackupTrigger) -> Result<(), BackupError> {
+        self.copies.run(trigger).map(|_| ())
+    }
+}
+
+impl<P: Ports> ArchiveCommands for AppFacade<P> {
+    fn move_characters(
+        &self,
+        saves_dir: &Path,
+        characters: &[CharacterRef],
+        target: &str,
+        create_target: bool,
+        force: bool,
+    ) -> Result<Vec<MoveResult>, ArchiveError> {
+        self.archive
+            .move_characters(saves_dir, characters, target, create_target, force)
+    }
+
+    fn create_folder(&self, saves_dir: &Path, name: Option<&str>) -> Result<(), ArchiveError> {
+        self.archive.create_folder(saves_dir, name)
+    }
+
+    fn rename_folder(
+        &self,
+        saves_dir: &Path,
+        name: &str,
+        new_name: Option<&str>,
+        force: bool,
+    ) -> Result<(), ArchiveError> {
+        self.archive.rename_folder(saves_dir, name, new_name, force)
+    }
+
+    fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
+        self.archive.delete_folder(saves_dir, name)
+    }
+}
+
+impl<P: Ports> Application for AppFacade<P> {
+    fn settings(&self) -> Settings {
+        self.settings.current()
+    }
+
+    fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot> {
+        self.scans.snapshot(settings)
+    }
+
+    fn last_scan_trigger(&self) -> Option<ScanTrigger> {
+        self.library.last_trigger()
+    }
+
+    fn next_scan_at(&self) -> Option<Timestamp> {
+        self.scan_schedule.next_run()
+    }
+
+    fn is_live_scan(&self) -> bool {
+        self.scan_schedule.is_live()
+    }
+
+    fn scan_page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
+        self.scans.page(page, size)
+    }
+
+    /// Running until the copy is in the history: a copy no longer seen running is the
+    /// [`Application::last_backup`] read afterwards.
+    fn is_backup_running(&self) -> bool {
+        self.copies.is_running()
+    }
+
+    fn backup_page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
+        self.copies.page(page, size)
+    }
+
+    fn last_backup(&self) -> Option<BackupRecord> {
+        self.copies.last()
+    }
+
+    fn next_daily_backup_at(&self) -> Option<Timestamp> {
+        self.copy_schedule.next_daily_at()
+    }
+
+    fn next_game_backup_at(&self) -> Option<Timestamp> {
+        self.copy_schedule.next_game_at()
+    }
+
+    fn git_repo(&self, dir: &Path) -> GitRepo {
+        self.git.detect_cached(dir)
+    }
+
+    fn is_game_running(&self) -> bool {
+        self.game.is_running()
+    }
+
+    fn now(&self) -> Timestamp {
+        self.clock.now()
+    }
+
+    fn export_inventory<'a>(
+        &self,
+        snapshot: &'a Snapshot,
+        format: ExportFormat,
+    ) -> Result<ExportFile<'a>, ExportWriteError> {
+        self.export.export(snapshot, format)
+    }
+}
+
+impl<P: Ports> TrayFacade for AppFacade<P> {
+    fn game_running(&self) -> bool {
+        self.game.is_running()
+    }
+
+    fn last_copy(&self) -> Option<LastCopy> {
+        self.copies.last().map(|last| LastCopy {
+            at: self.clock.local_date_time(last.run.started_at),
+            failed: last.run.error.is_some(),
+        })
+    }
+
+    fn interface_language(&self) -> Language {
+        self.settings.current().language
+    }
+
+    fn backup_now(&self) -> Result<(), BackupError> {
+        self.run_backup(BackupTrigger::Manual)
+    }
+
+    fn rescan_now(&self) {
+        self.rescan(&ScanSettings::of(&self.settings.current()));
+    }
+}
