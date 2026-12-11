@@ -85,11 +85,7 @@ impl Location {
     pub fn label(self, language: Language) -> String {
         let key = match self {
             Location::Equipped(slot) => {
-                // a slot outside the game values (damaged file) is unknown
-                let name = usize::from(slot)
-                    .checked_sub(1)
-                    .and_then(|index| BODY_SLOTS.get(index))
-                    .map_or("?", |&key| text(language, key));
+                let name = slot_name(slot, language);
                 return text_with(language, "location.equipped", &[("slot", &name)]);
             }
             Location::StashTab(number) => {
@@ -110,6 +106,15 @@ impl Location {
         };
         text(language, key).to_string()
     }
+}
+
+/// Name of the body slot `slot` (1 head … 12 left swap hand) in `language`; a slot outside
+/// the game values (damaged file) is unknown, `?`.
+pub fn slot_name(slot: u8, language: Language) -> &'static str {
+    usize::from(slot)
+        .checked_sub(1)
+        .and_then(|index| BODY_SLOTS.get(index))
+        .map_or("?", |&key| text(language, key))
 }
 
 /// A location is written as its key in the API.

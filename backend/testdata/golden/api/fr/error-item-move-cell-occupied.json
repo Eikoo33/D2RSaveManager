@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#4\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"inventory\",\"cell\":{\"x\":0,\"y\":0}}}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "CELL_REFUSED",
+      "message": "L'objet recouvrirait une case occupée.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

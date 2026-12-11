@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/TotoI#16\",\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\",\"slot\":4}}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "EQUIP_REFUSED",
+      "message": "This slot does not take this item, which goes on: Head.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}
