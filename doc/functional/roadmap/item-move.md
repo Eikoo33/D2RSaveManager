@@ -76,6 +76,8 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 9c | Interface: a new "Move" tab in the main navigation, with two owner panels side by side (each with its owner picker and its grids, equipment and mercenary, or the tabs of a stash); drag and drop between and inside the panels onto a chosen cell or slot, checked by the preview (a drop with warnings or refused shows why and moves nothing); the picked selection usable there; a failure to load the owners handled | `frontend` | **done** (2026-12-11) |
 | 9d | Interface: buffer panel in the "Move" tab (after 7b-b): add by dragging an item onto it or from the selection bar, drop by dragging an entry onto a grid, remove and clear, messages for the removed and unverified references | `frontend` | **done** (2026-12-11): `moveBuffer.ts`, `BufferPanel`; "Put in the buffer" in every selection bar; messages until closed |
 | 9e | Layout of the Transfer tab, after a visual check under Edge on a copy of the saves: the character panel overflowed onto the stash one with tiny cells, the stash tabs had different sizes, the empty buffer was tall; fixed widths with 34 px cells, wrapping, compact empty buffer | `frontend` | **done** (2026-12-11) |
+| 9f | Put an item in the buffer **directly from a button on the item's banner** (user request, 2026-12-11, for the next session), instead of ticking its checkbox then using "Put in the buffer" of the selection bar | `frontend` | to do |
+| 9g | **Show that an item is in the buffer** (user request, 2026-12-11, for the next session): a mark on the item's image (tile) and on its banner | `frontend` | to do |
 
 Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer (8) and the dual view can come in a second delivery.
 
@@ -144,7 +146,11 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 
 ## Decisions to take
 
-None at the moment.
+For 9f and 9g (next session, to ask the user):
+- which "banner of the item" is meant: the row of the item in the list of a sheet, the header of its card (`ItemTooltip`), or both; and whether the button also exists in the Transfer tab and in the results of the Items tab;
+- whether the checkbox stays for "Move to…" (only the buffer path changes) or goes away;
+- what the button does on an item already in the buffer (remove it, or disabled);
+- the look of the mark (icon, outline colour distinct from the gold of a picked item and the red of the selected one) and its text for screen readers.
 
 ## Rules for the tests
 
