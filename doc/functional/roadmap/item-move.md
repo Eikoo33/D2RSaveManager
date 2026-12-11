@@ -61,10 +61,11 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 6c | One write at a time (`d2r_app::saves_write_lock::SavesWriteLock`, created once by the facade): the archiving takes it; the move takes it in `execute` once wired (6c') | `d2r-app` | **done** (2026-12-11) |
 | 6c' | `MoveService` built by the facade with the shared lock, taken at the start of `execute` | `d2r-app` | to do |
 | 6d | The scheduled backup and the git commit of the saves take the same lock while they read the saves, so that a backup never holds an item twice (or not at all) between the two replacements of a move | `d2r-app` | to do |
-| 7 | Routes, contract, golden files | `d2r-http` | to do |
+| 7a | `ItemRecord.contentHash`: fingerprint of the item (`content_hash` of its bytes, 16 hex digits), computed by the scan from the bytes kept in the parse cache; contract and golden files | `d2r-app` | **done** (2026-12-11) |
+| 7b | Routes of the preview, the move and the buffer, translated messages, contract, golden files | `d2r-http` | to do |
 | 8a | Buffer, references: `d2r_save::Item.identifier` (32-bit identifier of a complete item); `d2r_core::move_buffer`: `ItemReference` (file, list, range, identifier, hash, name), `resolve` over candidate files (found, modified, missing), `content_hash` (FNV-1a without the position bits), `MoveBuffer::add` refuses the same item twice | `d2r-save`, `d2r-core` | **done** (2026-12-11) |
 | 8b | Buffer kept in the data folder (`move-buffer.json`, see [storage.md](../../technical/storage.md)): port `MoveBufferStore`, adapter `JsonMoveBufferStore`, `BufferService` add / list / remove / clear; candidate files: the folder of the reference, then the root, then the archive folders by name; missing or modified references removed with the name of the item, references whose file cannot be read kept as unverified | `d2r-app`, `d2r-infra` | **done** (2026-12-11) |
-| 8c | Buffer wired into the facade and the server | `d2r-app`, `d2r-server` | to do |
+| 8c | Buffer wired into the facade (`inbound::BufferCommands`: add, list, remove, clear, on the saves folder and in the item language of the settings) and the server (`JsonMoveBufferStore` on the data folder) | `d2r-app`, `d2r-server` | **done** (2026-12-11) |
 | 9a | Interface: selection of the items to move (a checkbox per movable item in the lists of `CharacterDetail` and `StashDetail`, picked tiles outlined in gold, `MoveSelectionBar` with the count and "Unselect all"); the selection is emptied when a picked item disappears | `frontend` | **done** (2026-12-11) |
 | 9b | Interface: "Move to…", preview and warning popup; then the dual view and drag and drop | `frontend` | to do |
 

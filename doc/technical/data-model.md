@@ -37,7 +37,10 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   ownerType: "character" | "stash", ownerId, ownerName, ownerClass?,
   folder, archived,           // folder "" = active (seen by the game)
   location, locationLabel,
-  x, y }
+  x, y,
+  contentHash }               // fingerprint of the bytes of the item in its file, without its position:
+                              // 16 lower-case hexadecimal digits (FNV-1a 64-bit); the item move checks it
+                              // to refuse an item modified since it was listed
 ```
 Values of `location`:
 - **character**: `equipped`, `inventory`, `belt`, `cube`, `stash` (personal stash), `cursor`, `mercenary`, `corpse`, `golem`, `other` (unknown storage page, damaged save);
