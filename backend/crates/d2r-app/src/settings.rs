@@ -239,9 +239,9 @@ impl<S: SettingsStore> AppSettings<S> {
         self.lock().clone()
     }
 
-    /// Changes the settings given by `update` (absent = unchanged; a blank folder or language
-    /// too) and writes them. Nothing changes if a value is refused. A write that fails is
-    /// logged, and the changes are kept in memory.
+    /// Changes the settings given by `update` (absent = unchanged; a blank folder too) and
+    /// writes them. Nothing changes if a value is refused. A write that fails is logged, and
+    /// the changes are kept in memory.
     pub fn update(&self, update: &SettingsUpdate) -> Result<(), SettingsError> {
         let mut settings = self.lock();
         if let Some(seconds) = update.live_scan_seconds
@@ -273,20 +273,15 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(dir) = update.saves_dir.as_deref().filter(|d| !d.trim().is_empty()) {
             settings.saves_dir = local_path(dir);
         }
-        if let Some(language) = update.language.as_deref().filter(|l| !l.trim().is_empty()) {
-            let language = Language::parse(language);
+        if let Some(language) = update.language {
             // the default message follows the language; a custom one is kept
             if settings.backup.git_message == default_git_message(settings.language) {
                 settings.backup.git_message = default_git_message(language).to_owned();
             }
             settings.language = language;
         }
-        if let Some(language) = update
-            .item_language
-            .as_deref()
-            .filter(|l| !l.trim().is_empty())
-        {
-            settings.item_language = Language::parse(language);
+        if let Some(language) = update.item_language {
+            settings.item_language = language;
         }
         self.save(&settings);
         Ok(())
@@ -409,10 +404,10 @@ pub struct BackupUpdate {
 pub struct SettingsUpdate {
     /// Folder of the saves, as typed (see [`local_path`]); blank = unchanged.
     pub saves_dir: Option<String>,
-    /// Language of the interface; blank = unchanged.
-    pub language: Option<String>,
-    /// Language of the items; blank = unchanged.
-    pub item_language: Option<String>,
+    /// Language of the interface (see [`language_update`]).
+    pub language: Option<Language>,
+    /// Language of the items (see [`language_update`]).
+    pub item_language: Option<Language>,
     /// Interval of the automatic scan, 0 to [`MAX_SCAN_INTERVAL`] minutes.
     pub scan_interval_minutes: Option<i32>,
     /// Pattern of the mules, trimmed.
@@ -488,6 +483,12 @@ pub fn detect_saves_dir(
 /// path is kept as typed, a Windows path `F:\folder` is not turned into a WSL path.
 pub fn local_path(path: &str) -> PathBuf {
     path_of(path.trim())
+}
+
+/// A language typed for a change of the settings: `None` (unchanged) if blank, otherwise
+/// [`Language::parse`] (French if it starts with `fr` regardless of case, English otherwise).
+pub fn language_update(value: &str) -> Option<Language> {
+    (!value.trim().is_empty()).then(|| Language::parse(value))
 }
 
 /// Applies the valid values of the file to `settings`, and returns its non-blank folder of
@@ -641,7 +642,7 @@ mod tests {
     use super::{
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE,
         MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
-        detect_saves_dir, is_valid_git_message, local_path,
+        detect_saves_dir, is_valid_git_message, language_update, local_path,
     };
     use crate::settings::settings_store::{SettingsStore, StoredSettings};
     use crate::testing::log_capture::captured;
@@ -896,15 +897,15 @@ mod tests {
     #[test]
     fn a_change_of_language_replaces_the_default_message_but_never_a_custom_one() {
         let (settings, _) = app_settings();
-        let language = |language: &str| SettingsUpdate {
-            language: Some(language.to_owned()),
+        let language = |language| SettingsUpdate {
+            language: Some(language),
             ..SettingsUpdate::default()
         };
         let message =
             |settings: &AppSettings<FakeSettingsStore>| settings.current().backup.git_message;
-        assert_eq!(settings.update(&language("en")), Ok(()));
+        assert_eq!(settings.update(&language(En)), Ok(()));
         assert_eq!(message(&settings), ENGLISH_MESSAGE);
-        assert_eq!(settings.update(&language("fr")), Ok(()));
+        assert_eq!(settings.update(&language(Fr)), Ok(()));
         assert_eq!(message(&settings), FRENCH_MESSAGE);
         // the default of the other language, typed by the user: kept
         let typed = BackupUpdate {
@@ -912,14 +913,14 @@ mod tests {
             ..BackupUpdate::default()
         };
         assert_eq!(settings.update_backup(&typed), Ok(()));
-        assert_eq!(settings.update(&language("fr")), Ok(()));
+        assert_eq!(settings.update(&language(Fr)), Ok(()));
         assert_eq!(message(&settings), ENGLISH_MESSAGE);
         let custom = BackupUpdate {
             git_message: Some("Copie du {date}".to_owned()),
             ..BackupUpdate::default()
         };
         assert_eq!(settings.update_backup(&custom), Ok(()));
-        assert_eq!(settings.update(&language("en")), Ok(()));
+        assert_eq!(settings.update(&language(En)), Ok(()));
         assert_eq!(message(&settings), "Copie du {date}");
         // a blank message: the default one of the language of the moment
         let blank = BackupUpdate {
@@ -1043,8 +1044,8 @@ mod tests {
         let (settings, store) = app_settings();
         let update = SettingsUpdate {
             saves_dir: Some(" other ".to_owned()),
-            language: Some("en".to_owned()),
-            item_language: Some("fr".to_owned()),
+            language: Some(En),
+            item_language: Some(Fr),
             scan_interval_minutes: Some(0),
             mule_regex: Some(" ^Stock ".to_owned()),
             live_scan_seconds: Some(30),
@@ -1070,13 +1071,23 @@ mod tests {
     }
 
     #[test]
+    fn a_typed_language_is_parsed_and_a_blank_one_changes_nothing() {
+        assert_eq!(language_update("fr"), Some(Fr));
+        assert_eq!(language_update("FR-ca"), Some(Fr));
+        assert_eq!(language_update("en"), Some(En));
+        // an unknown value is English, as in the file
+        assert_eq!(language_update("de"), Some(En));
+        assert_eq!(language_update(" fr"), Some(En));
+        assert_eq!(language_update(""), None);
+        assert_eq!(language_update(" \t"), None);
+    }
+
+    #[test]
     fn absent_or_blank_values_are_unchanged_but_the_settings_are_written() {
         let (settings, store) = app_settings();
         let before = settings.current();
         let update = SettingsUpdate {
             saves_dir: Some(" ".to_owned()),
-            language: Some(String::new()),
-            item_language: Some(" ".to_owned()),
             ..SettingsUpdate::default()
         };
         assert_eq!(settings.update(&update), Ok(()));
