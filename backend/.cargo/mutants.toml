@@ -24,6 +24,7 @@ exclude_globs = [
     "crates/d2r-app/src/testing/clock.rs",
     "crates/d2r-app/src/testing/disk.rs",
     "crates/d2r-app/src/testing/history_store.rs",
+    "crates/d2r-app/src/testing/save_rewriter.rs",
     "crates/d2r-app/src/testing/save_store.rs",
     "crates/d2r-app/src/testing/settings_store.rs",
     "crates/d2r-app/src/testing/table_writer.rs",
