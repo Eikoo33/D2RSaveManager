@@ -32,6 +32,8 @@ pub(crate) use archive_commands::ArchiveCommand;
 use archive_commands::FakeArchive;
 mod backup_commands;
 pub(crate) use backup_commands::{BackupCommand, FakeBackupCommands};
+mod move_commands;
+pub(crate) use move_commands::{FakeMoves, MoveCommand};
 
 /// 2026-01-01T00:00:00Z, the time of the fake clock.
 pub(crate) const NEW_YEAR: i64 = 1_767_225_600_000;
@@ -81,6 +83,8 @@ pub(crate) struct FakeApp {
     pub archive: FakeArchive,
     /// The export of the inventory.
     pub export: FakeExport,
+    /// The item move.
+    pub moves: FakeMoves,
 }
 
 /// The export of the fake application: its writers are fakes, its clock stopped at
@@ -144,6 +148,7 @@ impl FakeApp {
                 FakeTableWriter::returning(b"csv files"),
                 FakeTableWriter::returning(b"workbook"),
             ),
+            moves: FakeMoves::default(),
         }
     }
 

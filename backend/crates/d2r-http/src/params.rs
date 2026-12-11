@@ -159,7 +159,7 @@ fn refusal(state: &ApiState, error: ParamError) -> Response {
 }
 
 /// The message of the missing parameter `name`, in `language`.
-fn missing_text(language: Language, name: &str) -> String {
+pub(crate) fn missing_text(language: Language, name: &str) -> String {
     text_with(language, "error.http.missingParameter", &[("name", &name)])
 }
 

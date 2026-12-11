@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#4\",\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"}}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "location": "inventory",
+      "locationLabel": "Inventaire",
+      "x": 2,
+      "y": 1,
+      "contentHash": "e83120aeac99aa76",
+      "warnings": []
+    }
+  }
+}

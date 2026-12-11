@@ -709,6 +709,15 @@ fn has_cube(character: &Character) -> bool {
     })
 }
 
+/// The location of the grid `page` of a character.
+pub(crate) fn grid_location(page: StoragePage) -> Location {
+    match page {
+        StoragePage::Inventory => Location::Inventory,
+        StoragePage::Cube => Location::Cube,
+        StoragePage::Stash => Location::Stash,
+    }
+}
+
 /// Column and row where `item` goes in the grid `page` of `receiver`: on `cell`, or on the
 /// first free cell.
 fn place_in_grid(
@@ -718,11 +727,7 @@ fn place_in_grid(
     page: StoragePage,
     cell: Option<Cell>,
 ) -> Result<(u8, u8), ItemMoveError> {
-    let location = match page {
-        StoragePage::Inventory => Location::Inventory,
-        StoragePage::Cube => Location::Cube,
-        StoragePage::Stash => Location::Stash,
-    };
+    let location = grid_location(page);
     if location == Location::Cube && !has_cube(receiver) {
         return Err(ItemMoveError::NoCube);
     }

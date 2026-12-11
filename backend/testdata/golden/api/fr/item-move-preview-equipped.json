@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/TotoI#30\",\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\",\"slot\":4}}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "location": "equipped",
+      "locationLabel": "Équipé — Main droite",
+      "x": 4,
+      "y": 0,
+      "contentHash": "701797e716d27629",
+      "warnings": [
+        {
+          "kind": "strength",
+          "message": "Demande 40 en force ; le personnage en a 15.",
+          "required": 40,
+          "actual": 15
+        }
+      ]
+    }
+  }
+}

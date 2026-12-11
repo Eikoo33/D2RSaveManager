@@ -12,6 +12,20 @@ pub struct OwnerId {
     pub name: String,
 }
 
+impl OwnerId {
+    /// The owner named `id`, `None` if `id` does not name a character nor a shared stash.
+    pub fn parse(id: &str) -> Option<OwnerId> {
+        let (folder, name) = id.rsplit_once('/')?;
+        if name.is_empty() {
+            return None;
+        }
+        Some(OwnerId {
+            folder: folder.to_owned(),
+            name: name.to_owned(),
+        })
+    }
+}
+
 /// An item of a character, as the API names it: `<folder>/<name>#<number>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ItemId {
@@ -26,15 +40,8 @@ impl ItemId {
     /// The item named `id`, `None` if `id` does not name an item of a character.
     pub fn parse(id: &str) -> Option<ItemId> {
         let (owner, number) = id.rsplit_once('#')?;
-        let (folder, name) = owner.rsplit_once('/')?;
-        if name.is_empty() {
-            return None;
-        }
         Some(ItemId {
-            owner: OwnerId {
-                folder: folder.to_owned(),
-                name: name.to_owned(),
-            },
+            owner: OwnerId::parse(owner)?,
             number: number.parse().ok()?,
         })
     }
@@ -61,6 +68,35 @@ mod tests {
             ItemId::parse("Archive/Lydia#51"),
             Some(item("Archive", "Lydia", 51))
         );
+    }
+
+    fn owner(folder: &str, name: &str) -> OwnerId {
+        OwnerId {
+            folder: folder.to_owned(),
+            name: name.to_owned(),
+        }
+    }
+
+    #[test]
+    fn parses_the_owner_identifiers_of_the_api() {
+        assert_eq!(OwnerId::parse("/Eikar"), Some(owner("", "Eikar")));
+        assert_eq!(
+            OwnerId::parse("Archive/Lydia"),
+            Some(owner("Archive", "Lydia"))
+        );
+        assert_eq!(
+            OwnerId::parse("/SharedStashSoftCoreV2.d2i"),
+            Some(owner("", "SharedStashSoftCoreV2.d2i"))
+        );
+        // the name follows the last slash
+        assert_eq!(OwnerId::parse("a/b/c"), Some(owner("a/b", "c")));
+    }
+
+    #[test]
+    fn refuses_what_is_not_an_owner() {
+        for id in ["", "Eikar", "/", "Archive/"] {
+            assert_eq!(OwnerId::parse(id), None, "{id}");
+        }
     }
 
     #[test]
