@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{ALLOW, CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::export::inventory::tables;
-use d2r_app::models::items::ItemRecord;
+use d2r_app::models::items::{ItemRecord, OwnerKind};
 use d2r_app::scan::Languages;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::search_index::IndexedItem;
@@ -17,6 +17,7 @@ use d2r_app::testing::log_capture::captured;
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use d2r_core::scan_labels::Location;
 use d2r_save::item::{Item, Quality};
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -85,13 +86,13 @@ fn item(n: usize, code: &str, quality: Quality) -> IndexedItem {
             1,
             Language::En,
         ),
-        owner_type: "character".to_owned(),
+        owner_type: OwnerKind::Character,
         owner_id: "/Aaron".to_owned(),
         owner_name: "Aaron".to_owned(),
         owner_class: Some("Warlock".to_owned()),
         folder: String::new(),
         archived: false,
-        location: "inventory".to_owned(),
+        location: Location::Inventory,
         location_label: "Inventory".to_owned(),
         x: n as u16,
         y: 0,

@@ -26,9 +26,10 @@ Done (batch I, 2026-12-11): the channels and `record_received()` are removed. `R
 ## 4. Raw item model: sentinel values and bare integers
 
 In `d2r-save/src/item.rs` (lines 88 to 157):
-- `page`, `file_index`, `runeword_id`, `quest_difficulty` and `graphic` are `-1` for "absent": they should be `Option`s.
+- `file_index`, `runeword_id`, `quest_difficulty` and `graphic` are `-1` for "absent": they should be `Option`s. ~~`page`~~: done (E3, 2026-12-11), `Option<u8>`.
 - ~~`quality: i32`, with 9 constants, should be an enum `Quality`.~~ Done (E1, 2026-12-11): the describer matches the enum.
-- `mode: i32` is compared with `1` and `3` written in place, `scan.rs` included.
+- ~~`mode: i32` is compared with `1` and `3` written in place, `scan.rs` included.~~ Done (E2, 2026-12-11): enum `Mode` (`Stored`, `Equipped`, `Belt`, `Ground`, `Cursor`, `Other(u8)`; `Belt` and `Cursor` were added to the four values planned, since the game writes them).
+- ~~`flags: u32` read bit by bit by its users.~~ Done (E7, 2026-12-11): `ItemFlags` wraps the saved bits, with one method per flag read (`is_identified`, `is_ethereal`, `is_runeword`, `is_compact`, `is_ear`, `is_socketed`, `is_personalized`, `has_chronicle`, `has_compact_chronicle`) and `bits()` for `golden_parse.rs`. `Item::new` still takes the `u32` and wraps it; the `FLAG_*` constants stay, they give the layout of the bits.
 - `compact` duplicates a bit of `flags`.
 - ~~`StashTab.kind` is a `u8` with three constants.~~ Done (E8, 2026-12-11): enum `TabKind`.
 
@@ -95,12 +96,9 @@ One field at a time. The test `golden_parse.rs` writes its own JSON: it keeps wr
 
 | # | Increment | Red test | Files touched besides `item.rs` |
 |---|---|---|---|
-| E2 | enum `Mode` (`Stored`, `Equipped`, `Ground`, `Other(u8)`) | an equipped, a stored and a ground item | `d2r-app/src/scan.rs`, `scan_labels.rs` |
-| E3 | `page: Option<u8>` | a ground item without a page | `scan_labels.rs` |
 | E4 | `file_index` and `runeword_id` as `Option<u16>` | a magic item without an index, a runeword | `name.rs`, `described_item.rs`, `uniques_and_sets.rs`, `runewords.rs` |
 | E5 | `quest_difficulty: Option<i32>`, `graphic: Option<u8>` | a charm with and without a variant | `described_item.rs` |
 | E6 | the `compact` field replaced by a method | none | `golden_parse.rs` |
-| E7 | `ItemFlags`: wrapper type with `is_ethereal()`, `is_runeword()`… | one test per flag | `described_item.rs`, `name.rs`, `item_search.rs` |
 | E9 (optional) | enum `QualityData` grouping prefixes, rare names and index | — | the whole describer |
 
 E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are stable.
@@ -183,7 +181,7 @@ Documents to update along the way:
 | B | done (2026-12-11) |
 | I | done (2026-12-11) |
 | D | done (2026-12-11) |
-| E | E1, E8 done (2026-12-11); E2 to E7 in progress |
+| E | E1, E2, E3, E7, E8 done (2026-12-11); E4 to E6 in progress |
 | F1 to F3 | F3 done (2026-12-11); F1, F2 in progress |
 | G | G1, G2 done (2026-12-11); G3 in progress, then G4 |
 | H | H2 done (2026-12-11); H3, H4 last |

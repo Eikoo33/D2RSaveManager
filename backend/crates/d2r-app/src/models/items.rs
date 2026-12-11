@@ -1,7 +1,18 @@
 //! Items found by the search: where each one lies, the rows of results and the facets.
 
 use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::scan_labels::Location;
 use serde::Serialize;
+
+/// Kind of the owner of an item.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OwnerKind {
+    /// A character (`.d2s` file).
+    Character,
+    /// A shared stash (`.d2i` file).
+    Stash,
+}
 
 /// An item and where it lies.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -12,7 +23,7 @@ pub struct ItemRecord {
     /// Description of the item, in the language of the items.
     pub item: DescribedItem,
     /// `character` or `stash`.
-    pub owner_type: String,
+    pub owner_type: OwnerKind,
     /// Identifier of the owner.
     pub owner_id: String,
     /// Name of the owner.
@@ -23,8 +34,8 @@ pub struct ItemRecord {
     pub folder: String,
     /// The owner lies in an archive folder.
     pub archived: bool,
-    /// Key of the location (`equipped`, `inventory`…).
-    pub location: String,
+    /// Where the item lies, written as its key (`equipped`, `inventory`…).
+    pub location: Location,
     /// Label of the location, in the interface language.
     pub location_label: String,
     /// Column in the grid (inventory, stash, cube); slot number of an equipped item.
@@ -81,9 +92,18 @@ pub struct Facet {
 pub(super) mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
 
-    use super::{Facet, ItemGroup, ItemPage, ItemRecord};
+    use super::{Facet, ItemGroup, ItemPage, ItemRecord, OwnerKind};
+
+    #[test]
+    fn an_owner_kind_is_written_with_the_names_of_the_api() {
+        assert_eq!(
+            serde_json::to_string(&[OwnerKind::Character, OwnerKind::Stash]).expect("serializable"),
+            r#"["character","stash"]"#
+        );
+    }
 
     pub(crate) fn rune() -> ItemRecord {
         ItemRecord {
@@ -96,13 +116,13 @@ pub(super) mod tests {
                 95,
                 Language::En,
             ),
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: "Mules/Azula".to_owned(),
             owner_name: "Azula".to_owned(),
             owner_class: Some("Warlock".to_owned()),
             folder: "Mules".to_owned(),
             archived: true,
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: "Inventory".to_owned(),
             x: 2,
             y: 3,

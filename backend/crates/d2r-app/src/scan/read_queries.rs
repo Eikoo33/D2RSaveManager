@@ -155,13 +155,13 @@ pub fn set_info(
 fn set_owner(record: &ItemRecord) -> SetOwner {
     SetOwner {
         item_id: record.id.clone(),
-        owner_type: record.owner_type.clone(),
+        owner_type: record.owner_type,
         owner_id: record.owner_id.clone(),
         owner_name: record.owner_name.clone(),
         owner_class: record.owner_class.clone(),
         folder: record.folder.clone(),
         archived: record.archived,
-        location: record.location.clone(),
+        location: record.location,
         location_label: record.location_label.clone(),
     }
 }
@@ -210,13 +210,14 @@ mod tests {
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
 
     use super::{
         NotFound, SnapshotStatus, character, character_counts, characters, owner_items, set_info,
         snapshot_status, unique_info,
     };
-    use crate::models::items::ItemRecord;
+    use crate::models::items::{ItemRecord, OwnerKind};
     use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::models::sets_and_uniques::SetOwner;
     use crate::scan::Languages;
@@ -264,13 +265,13 @@ mod tests {
                 1,
                 Language::En,
             ),
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: owner_id.to_owned(),
             owner_name: owner_name.to_owned(),
             owner_class: Some("Warlock".to_owned()),
             folder: folder.to_owned(),
             archived: !folder.is_empty(),
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: "Inventory".to_owned(),
             x: 0,
             y: 0,
@@ -286,7 +287,7 @@ mod tests {
 
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             x,
             y: 0,
             width: 1,
@@ -457,13 +458,13 @@ mod tests {
         let record = &indexed.record;
         SetOwner {
             item_id: record.id.clone(),
-            owner_type: record.owner_type.clone(),
+            owner_type: record.owner_type,
             owner_id: record.owner_id.clone(),
             owner_name: record.owner_name.clone(),
             owner_class: record.owner_class.clone(),
             folder: record.folder.clone(),
             archived: record.archived,
-            location: record.location.clone(),
+            location: record.location,
             location_label: record.location_label.clone(),
         }
     }
@@ -482,9 +483,9 @@ mod tests {
         let eva = unique("/éva", 2, "Shako (3)");
         let stash = record("/Shared.d2i", 3, |record| {
             record.item.unique_id = Some(10);
-            record.owner_type = "stash".to_owned();
+            record.owner_type = OwnerKind::Stash;
             record.owner_class = None;
-            record.location = "stash-1".to_owned();
+            record.location = Location::StashTab(1);
             record.location_label = "Tab 1".to_owned();
         });
         let other = record("/Fred", 4, |record| record.item.unique_id = Some(11));

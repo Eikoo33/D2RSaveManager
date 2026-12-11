@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/item-copy`, not created yet). It holds the decisions, the increments and their state, and is updated after each validated increment. It is removed when the feature is merged into `main`: its rules then move to the documents of their category. The user-facing description is in the [roadmap](../roadmap.md).
 
-**State (2026-12-11): plan under discussion, nothing decided, no code written.** The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
+**State (2026-12-11): plan under discussion, two decisions taken (see [Decisions taken](#decisions-taken)), no code written.** The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
 
 ## Goal
 
@@ -13,7 +13,7 @@ What the roadmap already states:
 - the copied item is never modified, unique identifier included: only its position changes;
 - the free space is checked by the backend;
 - the modified file is written through a temporary file then renamed, after a safety copy, with rollback on error;
-- the action is refused while D2R is running, with the same option to force as archiving;
+- the action is refused while D2R is running, with the same option to force as archiving; the interface then shows a warning popup (user decision, 2026-12-11);
 - a preview is shown before anything is written.
 
 ## Proposed approach: graft the bytes, do not rewrite the file
@@ -49,6 +49,13 @@ Two facts this approach relies on are **not verified yet**; increment 1 establis
 Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer (8) and the dual view can come in a second delivery.
 
 The refactoring batch E ([refactoring backlog](../../technical/refactoring-backlog.md)) changes `d2r-save/src/item.rs`: increment 1 starts after it.
+
+## Decisions taken
+
+| Date | Decision |
+|---|---|
+| 2026-12-11 | While D2R is running, the interface shows a **warning popup**. Reading of the orchestrator, to confirm: the backend still refuses the action (as archiving does, RG-ARC-04), and the popup is where the user is warned and may force it |
+| 2026-12-11 | Items can be copied by **drag and drop**. Whether it belongs to the first scope of the interface is still question 5 below |
 
 ## Decisions to take
 

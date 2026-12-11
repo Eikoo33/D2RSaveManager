@@ -92,7 +92,7 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::Arc;
 
-    use d2r_app::models::items::ItemRecord;
+    use d2r_app::models::items::{ItemRecord, OwnerKind};
     use d2r_app::models::saves::{
         CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
@@ -102,6 +102,7 @@ mod tests {
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
     use serde::Serialize;
@@ -164,13 +165,13 @@ mod tests {
                 1,
                 Language::En,
             ),
-            owner_type: "stash".to_owned(),
+            owner_type: OwnerKind::Stash,
             owner_id: owner_id.to_owned(),
             owner_name: "Shared".to_owned(),
             owner_class: None,
             folder: String::new(),
             archived: false,
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: "Inventory".to_owned(),
             x,
             y: 0,
@@ -215,7 +216,7 @@ mod tests {
             character: character("", "Lydia"),
             items: vec![item("/Lydia", 1)],
             hidden_cells: vec![OccupiedCells {
-                location: "inventory".to_owned(),
+                location: Location::Inventory,
                 x: 1,
                 y: 2,
                 width: 1,

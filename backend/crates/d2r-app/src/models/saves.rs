@@ -1,5 +1,6 @@
 //! Saves as listed and detailed: characters, shared stashes, their occupied cells, folders.
 
+use d2r_core::scan_labels::Location;
 use serde::Serialize;
 
 use crate::models::items::ItemRecord;
@@ -112,8 +113,8 @@ pub struct CharacterDetail {
 /// Rectangle of cells taken in a grid (`location`: inventory, stash, cube).
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct OccupiedCells {
-    /// Key of the grid.
-    pub location: String,
+    /// The grid, written as its key.
+    pub location: Location,
     /// Column of the top left cell.
     pub x: u16,
     /// Row of the top left cell.
@@ -142,6 +143,7 @@ pub struct FolderInfo {
 mod tests {
     use std::path::PathBuf;
 
+    use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
 
     use super::{CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
@@ -221,7 +223,7 @@ mod tests {
     #[test]
     fn occupied_cells_are_written_with_the_names_of_the_api() {
         let cells = OccupiedCells {
-            location: "stash".to_owned(),
+            location: Location::Stash,
             x: 9,
             y: 8,
             width: 1,

@@ -20,7 +20,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - **selection**: click on an item, Ctrl / Shift + click for several. **Copy to…** actions (choice of the character and the location) and **Put in the buffer**; also from the Items tab (search result);
   - **buffer**: a collapsible panel, visible on all views, with the number of items and their icons. They are dropped by drag and drop or with **Drop all** into a chosen grid, and emptied one by one or all at once;
   - **drop**: the destination grid shows the free cells and the planned location live (green: there is room, red: there is no room). Automatic placement is offered in the first free spot;
-  - **preview before writing**: the list of items, the destination and the files rewritten; one confirms, then a toast gives the result. The action is refused if D2R is running (same rule as archiving, with the same option to force).
+  - **preview before writing**: the list of items, the destination and the files rewritten; one confirms, then a toast gives the result. The action is refused if D2R is running (same rule as archiving, with the same option to force); a warning popup then says so (user decision, 2026-12-11).
 
   Technical points to plan:
   - **faithful copy**: the raw bytes of each item, with its sockets, its properties and its socketed items. **The copied item is never modified**, unique identifier included: no byte is regenerated or rewritten, only the position (slot, column, row) changes. It must be checked on a test copy (never on the real saves) that the game loads two items with the same identifier. If it refuses them, the user is consulted before touching anything;

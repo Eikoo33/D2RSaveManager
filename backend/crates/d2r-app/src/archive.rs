@@ -1302,5 +1302,7 @@ mod tests {
             converted(Err(unwritable())),
             Err(ArchiveError::Store(unwritable()))
         );
+        // the same instantiation lets a success through
+        assert_eq!(converted::<SaveStoreError>(Ok(())), Ok(()));
     }
 }
