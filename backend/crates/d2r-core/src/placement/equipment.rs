@@ -1,8 +1,9 @@
 //! Body slots: whether an item can be equipped on a slot of a character. The slot must accept
 //! the type of the item (`BodyLoc1`, `BodyLoc2` of `itemtypes.txt`) and be free, and the two
 //! hands of a weapon set must follow the rules of the game (two-handed weapons, two weapons,
-//! quivers). A class restriction and a base strength or dexterity below the requirement of
-//! the base of the item do not block: they are warnings for the preview.
+//! quivers). A class restriction, a level below the required level of the item and a base
+//! strength or dexterity below the requirement of the base of the item do not block: they are
+//! warnings for the preview.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -156,6 +157,14 @@ pub enum EquipWarning {
         /// Class identifier of the item (`Character.class_id`).
         required_class_id: u8,
     },
+    /// The level of the character is below the complete required level of the item
+    /// (`DescribedItem.level_req`).
+    Level {
+        /// Level the item requires.
+        required: u32,
+        /// Level of the character (`Character.level`).
+        actual: u32,
+    },
     /// The base strength of the character is below the strength the base of the item needs.
     Strength {
         /// Strength the base of the item needs (`reqstr`).
@@ -172,12 +181,14 @@ pub enum EquipWarning {
     },
 }
 
-/// Whether `item` can be equipped by `wearer` of `character` on `slot`, given the items the
-/// character already wears; the warnings when it can.
+/// Whether `item`, which requires the level `required_level` (none without requirement), can
+/// be equipped by `wearer` of `character` on `slot`, given the items the character already
+/// wears; the warnings when it can.
 pub fn check_equip(
     tables: &CodecTables,
     character: &Character,
     item: &Item,
+    required_level: Option<u32>,
     wearer: Wearer,
     slot: Slot,
 ) -> Result<Vec<EquipWarning>, EquipRefusal> {
@@ -202,6 +213,13 @@ pub fn check_equip(
         .class_id(&base.type_code)
         .filter(|&class_id| class_id != character.class_id)
         .map(|required_class_id| EquipWarning::Class { required_class_id });
+    let actual_level = u32::from(character.level);
+    let level = required_level
+        .filter(|&required| actual_level < required)
+        .map(|required| EquipWarning::Level {
+            required,
+            actual: actual_level,
+        });
     let strength =
         (character.strength < base.required_strength).then_some(EquipWarning::Strength {
             required: base.required_strength,
@@ -212,13 +230,16 @@ pub fn check_equip(
             required: base.required_dexterity,
             actual: character.dexterity,
         });
-    Ok([class, strength, dexterity].into_iter().flatten().collect())
+    Ok([class, level, strength, dexterity]
+        .into_iter()
+        .flatten()
+        .collect())
 }
 
 /// Whether `item` can be equipped by the mercenary of `character` on `slot`. The mercenary
 /// takes on each of its slots the item types of its kind, and no item restricted to another
-/// class than its equivalent class; its strength and dexterity are not read, so it gets no
-/// warning.
+/// class than its equivalent class; its level, strength and dexterity are not read, so it
+/// gets no warning.
 fn check_mercenary_equip(
     tables: &CodecTables,
     character: &Character,
@@ -574,16 +595,38 @@ mod tests {
         }
     }
 
-    /// Checks the equipping of `code` by `character` itself on `slot`.
+    /// Naked expansion character of class `class_id` and of level `level`, strong and
+    /// dexterous enough for every item.
+    fn at_level(class_id: u8, level: u8) -> Character {
+        Character {
+            level,
+            ..character(class_id, &[])
+        }
+    }
+
+    /// Checks the equipping of `code`, without level requirement, by `character` itself on
+    /// `slot`.
     fn check(
         character: &Character,
         code: &str,
+        slot: Slot,
+    ) -> Result<Vec<EquipWarning>, EquipRefusal> {
+        check_leveled(character, code, None, slot)
+    }
+
+    /// Checks the equipping of `code`, which requires the level `required_level`, by
+    /// `character` itself on `slot`.
+    fn check_leveled(
+        character: &Character,
+        code: &str,
+        required_level: Option<u32>,
         slot: Slot,
     ) -> Result<Vec<EquipWarning>, EquipRefusal> {
         check_equip(
             CodecTables::game(),
             character,
             &item(code),
+            required_level,
             Wearer::Character,
             slot,
         )
@@ -913,6 +956,7 @@ mod tests {
             CodecTables::game(),
             character,
             &item(code),
+            None,
             Wearer::Mercenary,
             slot,
         )
@@ -1304,13 +1348,21 @@ mod tests {
     }
 
     #[test]
-    fn class_strength_and_dexterity_warnings_come_together_in_this_order() {
+    fn class_level_strength_and_dexterity_warnings_come_together_in_this_order() {
         // am1 (Stag Bow, amazon only): reqstr 30, reqdex 45
+        let weak_beginner = Character {
+            level: 1,
+            ..with_stats(SORCERESS, 29, 44)
+        };
         assert_eq!(
-            check(&with_stats(SORCERESS, 29, 44), "am1", Slot::RightHand),
+            check_leveled(&weak_beginner, "am1", Some(18), Slot::RightHand),
             Ok(vec![
                 EquipWarning::Class {
                     required_class_id: AMAZON
+                },
+                EquipWarning::Level {
+                    required: 18,
+                    actual: 1
                 },
                 EquipWarning::Strength {
                     required: 30,
@@ -1329,6 +1381,65 @@ mod tests {
         let weakling = with_stats(AMAZON, 0, 0);
         assert_eq!(check(&weakling, "cap", Slot::Head), Ok(vec![]));
         assert_eq!(check(&weakling, "rin", Slot::RightRing), Ok(vec![]));
+    }
+
+    #[test]
+    fn a_level_below_the_required_level_is_a_warning() {
+        assert_eq!(
+            check_leveled(&at_level(AMAZON, 42), "uap", Some(43), Slot::Head),
+            Ok(vec![EquipWarning::Level {
+                required: 43,
+                actual: 42
+            }])
+        );
+    }
+
+    #[test]
+    fn a_level_equal_to_or_above_the_required_level_warns_nothing() {
+        assert_eq!(
+            check_leveled(&at_level(AMAZON, 43), "uap", Some(43), Slot::Head),
+            Ok(vec![])
+        );
+        assert_eq!(
+            check_leveled(&at_level(AMAZON, 44), "uap", Some(43), Slot::Head),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn an_item_without_required_level_warns_nothing_at_level_one() {
+        assert_eq!(
+            check_leveled(&at_level(AMAZON, 1), "cap", None, Slot::Head),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn the_mercenary_gets_no_level_warning() {
+        // its level is not read
+        assert_eq!(
+            check_equip(
+                CodecTables::game(),
+                &mercenary(IRON_WOLF, &[]),
+                &item("cap"),
+                Some(99),
+                Wearer::Mercenary,
+                Slot::Head,
+            ),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn a_lack_of_level_does_not_hide_a_refusal() {
+        let capped = Character {
+            items: vec![worn("cap", Slot::Head)],
+            ..at_level(AMAZON, 1)
+        };
+        assert_eq!(
+            check_leveled(&capped, "uap", Some(43), Slot::Head),
+            Err(EquipRefusal::SlotTaken)
+        );
     }
 
     #[test]

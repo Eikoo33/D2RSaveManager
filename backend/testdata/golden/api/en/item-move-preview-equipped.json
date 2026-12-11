@@ -16,6 +16,12 @@
       "contentHash": "701797e716d27629",
       "warnings": [
         {
+          "kind": "level",
+          "message": "Requires level 8; the character is level 1.",
+          "required": 8,
+          "actual": 1
+        },
+        {
           "kind": "strength",
           "message": "Requires 40 strength; the character has 15.",
           "required": 40,

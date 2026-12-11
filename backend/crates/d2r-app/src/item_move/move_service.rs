@@ -8,6 +8,8 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemList as BufferList;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer, check_equip};
@@ -76,7 +78,7 @@ pub struct Destination {
 pub struct MovePreview {
     /// The new position of the item.
     pub placement: Placement,
-    /// Warnings of an equipment (class, strength, dexterity), in this order.
+    /// Warnings of an equipment (class, level, strength, dexterity), in this order.
     pub warnings: Vec<EquipWarning>,
     /// Hash of the bytes of the item, its position left out (`move_buffer::content_hash`):
     /// the execution refuses the move if the item no longer has it.
@@ -259,9 +261,10 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             }
             (Save::Character(receiver), Target::Equip { wearer, slot }) => {
                 same_version(receiver.version)?;
+                let required_level = required_level(receiver, &moved);
                 (
                     Placement::Equipped { slot: slot as u8 },
-                    check_equip(tables, receiver, &moved, wearer, slot)
+                    check_equip(tables, receiver, &moved, required_level, wearer, slot)
                         .map_err(ItemMoveError::Equip)?,
                     Receiving::List(worn_list(wearer)),
                 )
@@ -693,6 +696,15 @@ fn normal_tab(tabs: &[StashTab], number: u32) -> Option<&StashTab> {
                 .filter(|tab| tab.kind == TabKind::Normal)
                 .nth(index)
         })
+}
+
+/// The complete level `item` requires (`DescribedItem.level_req`), none without requirement;
+/// `receiver` is the character that receives it.
+fn required_level(receiver: &Character, item: &Item) -> Option<u32> {
+    ItemDescriber::game()
+        .describe_item(item, i32::from(receiver.level), Language::En)
+        .level_req
+        .map(i32::unsigned_abs)
 }
 
 /// Code of the Horadric Cube.
