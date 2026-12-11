@@ -172,10 +172,16 @@ pub struct ItemBase {
     pub name_key: String,
     /// Category, from the type.
     pub category: Category,
+    /// Code of the item type (`type`).
+    pub type_code: String,
     /// Tier, `None` without `normcode`.
     pub tier: Option<Tier>,
     /// Required level (`levelreq`).
     pub level_req: i32,
+    /// Weapon held in both hands (`2handed`).
+    pub two_handed: bool,
+    /// Two-handed weapon a barbarian holds in one hand (`1or2handed`).
+    pub one_or_two_handed: bool,
     /// Type descending from `char`.
     pub charm: bool,
     /// Type descending from `scro` or from `book`.
@@ -294,8 +300,11 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 code: code.to_owned(),
                 name_key: text("namestr"),
                 category,
+                type_code: item_type.to_owned(),
                 tier: tier(&table, row, code),
                 level_req: int("levelreq"),
+                two_handed: int("2handed") != 0,
+                one_or_two_handed: int("1or2handed") != 0,
                 charm: charms.contains(item_type),
                 scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
                 missile: missiles.contains(item_type),
@@ -403,7 +412,10 @@ mod tests {
             name_key: String::new(),
             category: Category::Misc,
             tier: None,
+            type_code: String::new(),
             level_req: 0,
+            two_handed: false,
+            one_or_two_handed: false,
             charm: false,
             scroll_or_book: false,
             missile: false,
@@ -465,14 +477,17 @@ mod tests {
             TYPES,
             NO_ITEMS,
             NO_ITEMS,
-            "code\tnamestr\tlevelreq\tinvwidth\tinvheight\n\
-             abc\tName\t12\t2\t3\n",
+            "code\tnamestr\ttype\tlevelreq\t2handed\t1or2handed\tinvwidth\tinvheight\n\
+             abc\tName\tswor\t12\t1\t1\t2\t3\n",
         );
         assert_eq!(
             tables.item("abc"),
             Some(&ItemBase {
                 name_key: "Name".to_owned(),
+                type_code: "swor".to_owned(),
                 level_req: 12,
+                two_handed: true,
+                one_or_two_handed: true,
                 inv_width: 2,
                 inv_height: 3,
                 ..item("abc")
@@ -691,6 +706,7 @@ mod tests {
             Some(&ItemBase {
                 name_key: "uap".to_owned(),
                 category: Category::Helm,
+                type_code: "helm".to_owned(),
                 tier: Some(Tier::Elite),
                 level_req: 43,
                 inv_width: 2,
@@ -703,6 +719,7 @@ mod tests {
             Some(&ItemBase {
                 name_key: "gcv".to_owned(),
                 category: Category::Gem,
+                type_code: "gema".to_owned(),
                 level_req: 1,
                 inv_width: 1,
                 inv_height: 1,

@@ -1,7 +1,9 @@
 //! Free space in a grid (inventory, personal stash, cube, normal tab of the shared stash):
 //! whether an item fits on a chosen cell, and the first free place in the game's order. The
-//! grids of a save read from its file are given by [`occupancy`].
+//! grids of a save read from its file are given by [`occupancy`]; the body slots are checked
+//! by [`equipment`].
 
+pub mod equipment;
 pub mod occupancy;
 
 use std::num::NonZeroU32;

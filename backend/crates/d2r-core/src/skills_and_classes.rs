@@ -15,7 +15,7 @@ static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
 });
 
 /// Codes of the classes (`charclass`), in the order of their identifiers.
-const CLASS_CODES: [&str; 8] = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"];
+pub(crate) const CLASS_CODES: [&str; 8] = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"];
 
 /// A skill of `skills.txt`.
 #[derive(Debug, PartialEq)]
