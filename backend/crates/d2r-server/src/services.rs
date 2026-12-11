@@ -2,8 +2,8 @@
 //! and the facade of the routes ([`Application`]) over them.
 
 use std::path::Path;
+use std::sync::Arc;
 use std::sync::mpsc;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_app::archive::{ArchiveError, ArchiveService, CharacterRef};
 use d2r_app::backup::backup_scheduler::BackupScheduler;
@@ -53,7 +53,7 @@ type Scans = ScanScheduler<
     SystemClock,
 >;
 /// One archiving at a time.
-type Archive = Mutex<ArchiveService<FsSaveStore, Arc<Game>, Arc<Library>>>;
+type Archive = ArchiveService<FsSaveStore, Arc<Game>, Arc<Library>>;
 type Git = GitSync<ProcessGit, FsSaveStore, SystemClock, JsonSettingsStore>;
 type Copies = BackupService<FsBackupTarget, Arc<Git>, SystemClock, JsonSettingsStore>;
 type CopySchedule = BackupScheduler<Arc<Copies>, Arc<Game>, SystemClock, JsonSettingsStore>;
@@ -130,11 +130,7 @@ impl Services {
             game.clone(),
             clock.clone(),
         );
-        let archive = Mutex::new(ArchiveService::new(
-            FsSaveStore,
-            game.clone(),
-            library.clone(),
-        ));
+        let archive = ArchiveService::new(FsSaveStore, game.clone(), library.clone());
         let export =
             InventoryExport::new(CsvZipWriter, XlsxWriter::new(clock.clone()), clock.clone());
         Services {
@@ -223,14 +219,6 @@ impl BackupCommands for Services {
     }
 }
 
-impl Services {
-    /// The archiving, locked; an archiving that panicked left the disk to the next one, which
-    /// checks it again.
-    fn archive(&self) -> MutexGuard<'_, ArchiveService<FsSaveStore, Arc<Game>, Arc<Library>>> {
-        self.archive.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-}
-
 impl ArchiveCommands for Services {
     fn move_characters(
         &self,
@@ -240,12 +228,12 @@ impl ArchiveCommands for Services {
         create_target: bool,
         force: bool,
     ) -> Result<Vec<MoveResult>, ArchiveError> {
-        self.archive()
+        self.archive
             .move_characters(saves_dir, characters, target, create_target, force)
     }
 
     fn create_folder(&self, saves_dir: &Path, name: Option<&str>) -> Result<(), ArchiveError> {
-        self.archive().create_folder(saves_dir, name)
+        self.archive.create_folder(saves_dir, name)
     }
 
     fn rename_folder(
@@ -255,12 +243,11 @@ impl ArchiveCommands for Services {
         new_name: Option<&str>,
         force: bool,
     ) -> Result<(), ArchiveError> {
-        self.archive()
-            .rename_folder(saves_dir, name, new_name, force)
+        self.archive.rename_folder(saves_dir, name, new_name, force)
     }
 
     fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
-        self.archive().delete_folder(saves_dir, name)
+        self.archive.delete_folder(saves_dir, name)
     }
 }
 

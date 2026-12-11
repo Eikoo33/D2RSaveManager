@@ -1175,7 +1175,7 @@ mod tests {
     fn a_shared_library_is_invalidated_through_the_share() {
         let game = FakeGame::default();
         let library = Arc::new(FakeLibrary::default());
-        let mut archives = ArchiveService::new(saves(), &game, Arc::clone(&library));
+        let archives = ArchiveService::new(saves(), &game, Arc::clone(&library));
         assert_eq!(
             archives.create_folder(Path::new(SAVES), Some("Mules")),
             Ok(())
