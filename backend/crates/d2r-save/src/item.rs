@@ -249,14 +249,12 @@ pub struct Item {
     pub y: u16,
     /// Storage page: 0 inventory, 3 cube, 4 stash; none on the ground or when the file saves 0.
     pub page: Option<u8>,
-    /// Compact item.
-    pub compact: bool,
     /// Quality.
     pub quality: Quality,
     /// Item level.
     pub level: i32,
-    /// Row of the quality's table (set, unique, inferior, superior), -1 otherwise.
-    pub file_index: i32,
+    /// Row of the quality's table (set, unique, inferior, superior), none otherwise.
+    pub file_index: Option<u16>,
     /// Magic prefix.
     pub magic_prefix: i32,
     /// Magic suffix.
@@ -269,8 +267,8 @@ pub struct Item {
     pub rare_prefixes: [i32; 3],
     /// Rare suffixes.
     pub rare_suffixes: [i32; 3],
-    /// Runeword identifier, -1 otherwise.
-    pub runeword_id: i32,
+    /// Runeword identifier, none otherwise.
+    pub runeword_id: Option<u16>,
     /// Personalized name.
     pub personalized_name: Option<String>,
     /// Character name of an ear.
@@ -291,10 +289,10 @@ pub struct Item {
     pub total_sockets: u32,
     /// Number of filled sockets (socketed items that follow).
     pub filled_sockets: u8,
-    /// Difficulty of a quest item, -1 otherwise.
-    pub quest_difficulty: i32,
-    /// Graphic variant (charms, rings, amulets, jewels…), from 0 to 7, -1 otherwise.
-    pub graphic: i32,
+    /// Difficulty of a quest item, none otherwise.
+    pub quest_difficulty: Option<i32>,
+    /// Graphic variant (charms, rings, amulets, jewels…), from 0 to 7, none otherwise.
+    pub graphic: Option<u8>,
     /// Own stats.
     pub stats: Vec<ItemStat>,
     /// Bonus lists of a set item.
@@ -306,8 +304,8 @@ pub struct Item {
 }
 
 impl Item {
-    /// Empty item carrying these flags: level 1, normal quality, no page, -1 for the absent file
-    /// index, runeword, quest difficulty and graphic, zero or empty elsewhere.
+    /// Empty item carrying these flags: level 1, normal quality, no page, file index,
+    /// runeword, quest difficulty nor graphic, zero or empty elsewhere.
     pub fn new(flags: u32) -> Item {
         let flags = ItemFlags::new(flags);
         Item {
@@ -318,17 +316,16 @@ impl Item {
             x: 0,
             y: 0,
             page: None,
-            compact: flags.is_compact(),
             quality: Quality::Normal,
             level: 1,
-            file_index: -1,
+            file_index: None,
             magic_prefix: 0,
             magic_suffix: 0,
             rare_name_1: 0,
             rare_name_2: 0,
             rare_prefixes: [0; 3],
             rare_suffixes: [0; 3],
-            runeword_id: -1,
+            runeword_id: None,
             personalized_name: None,
             ear_name: None,
             ear_level: 0,
@@ -339,13 +336,18 @@ impl Item {
             stack_size: None,
             total_sockets: 0,
             filled_sockets: 0,
-            quest_difficulty: -1,
-            graphic: -1,
+            quest_difficulty: None,
+            graphic: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
             runeword_stats: Vec::new(),
             socketed: Vec::new(),
         }
+    }
+
+    /// Compact item: its flags announce it.
+    pub fn is_compact(&self) -> bool {
+        self.flags.is_compact()
     }
 }
 
@@ -377,7 +379,7 @@ pub fn read_item(
 ) -> Result<Item, ReadError> {
     let flags = reader.read_u32()?;
     let mut item = Item::new(flags & !REMOVED_FLAGS);
-    let outcome = if item.compact {
+    let outcome = if item.is_compact() {
         read_compact(reader, &mut item, version, tables).map(|()| 0)
     } else {
         let bought = flags & FLAG_LOW_QUALITY != 0;
@@ -424,7 +426,7 @@ fn read_compact(
     let base = tables.item(&item.code)?;
     if base.quest && base.quest_difficulty {
         let stat = tables.stat(STAT_QUEST_DIFFICULTY)?;
-        item.quest_difficulty = read_value(reader, stat)?;
+        item.quest_difficulty = Some(read_value(reader, stat)?);
     }
     read_realm_data(reader)?;
     read_stack_size(reader, item, version)
@@ -451,7 +453,7 @@ fn read_complete(
     item.level = (reader.read_bits(7)? as i32).max(1);
     item.quality = Quality::from(reader.read_bits(4)? as u8);
     if reader.read_bool()? {
-        item.graphic = reader.read_bits(3)? as i32;
+        item.graphic = Some(reader.read_bits(3)? as u8);
     }
     if reader.read_bool()? {
         // automatic affix
@@ -460,7 +462,7 @@ fn read_complete(
     let base = tables.item(&item.code)?;
     read_quality_data(reader, item, base)?;
     if item.flags.is_runeword() {
-        item.runeword_id = i32::from(reader.read_u16()?);
+        item.runeword_id = Some(reader.read_u16()?);
     }
     if item.flags.is_ear() {
         read_ear(reader, item, version)?;
@@ -554,14 +556,14 @@ fn read_quality_data(
 ) -> Result<(), ReadError> {
     match item.quality {
         Quality::Inferior | Quality::Superior => {
-            item.file_index = reader.read_bits(3)? as i32;
+            item.file_index = Some(reader.read_bits(3)? as u16);
         }
         Quality::Magic => {
             item.magic_prefix = reader.read_bits(11)? as i32;
             item.magic_suffix = reader.read_bits(11)? as i32;
         }
         Quality::Set | Quality::Unique => {
-            item.file_index = reader.read_bits(12)? as i32;
+            item.file_index = Some(reader.read_bits(12)? as u16);
         }
         Quality::Rare | Quality::Crafted => {
             read_rare_name(reader, item)?;
@@ -806,17 +808,16 @@ pub(crate) mod tests {
             x,
             y: 0,
             page: Some(0),
-            compact: true,
             quality: Quality::Normal,
             level: 1,
-            file_index: -1,
+            file_index: None,
             magic_prefix: 0,
             magic_suffix: 0,
             rare_name_1: 0,
             rare_name_2: 0,
             rare_prefixes: [0; 3],
             rare_suffixes: [0; 3],
-            runeword_id: -1,
+            runeword_id: None,
             personalized_name: None,
             ear_name: None,
             ear_level: 0,
@@ -827,8 +828,8 @@ pub(crate) mod tests {
             stack_size: None,
             total_sockets: 0,
             filled_sockets: 0,
-            quest_difficulty: -1,
-            graphic: -1,
+            quest_difficulty: None,
+            graphic: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
             runeword_stats: Vec::new(),
@@ -873,7 +874,7 @@ pub(crate) mod tests {
             .bytes;
         let item = read(105, &bytes).unwrap();
         assert_eq!(item.flags, ItemFlags::new(COMPACT | 0x8000_0000));
-        assert!(item.compact);
+        assert!(item.is_compact());
     }
 
     #[test]
@@ -1003,7 +1004,7 @@ pub(crate) mod tests {
             .write(0, 2)
             .bytes;
         let book = read(105, &book).unwrap();
-        assert_eq!(book.quest_difficulty, 2);
+        assert_eq!(book.quest_difficulty, Some(2));
         assert_eq!(book.stack_size, None);
         // Horadric Cube (box): quest item without difficulty
         let cube = stored(COMPACT, 0, 0, 0, 0)
@@ -1013,7 +1014,7 @@ pub(crate) mod tests {
             .write(5, 8)
             .bytes;
         let cube = read(105, &cube).unwrap();
-        assert_eq!(cube.quest_difficulty, -1);
+        assert_eq!(cube.quest_difficulty, None);
         assert_eq!(cube.stack_size, Some(5));
     }
 
@@ -1032,7 +1033,7 @@ pub(crate) mod tests {
             .write(0, 2)
             .bytes;
         let item = read_item(&mut BitReader::new(&bytes), 105, &tables).unwrap();
-        assert_eq!(item.quest_difficulty, 2);
+        assert_eq!(item.quest_difficulty, Some(2));
     }
 
     #[test]
@@ -1150,7 +1151,6 @@ pub(crate) mod tests {
                 code: "hax".to_owned(),
                 x: 0,
                 page: Some(4),
-                compact: false,
                 quality: Quality::Inferior,
                 ..expected_rune(0)
             }
@@ -1192,14 +1192,13 @@ pub(crate) mod tests {
                 body_location: 6,
                 x: 6,
                 page: None,
-                compact: false,
                 level: 127,
-                graphic: 5,
+                graphic: Some(5),
                 ..expected_rune(0)
             }
         );
         assert_eq!(items[1], expected_rune(3));
-        // level 0: raised to 1
+        // level 0: raised to 1, without graphic variant
         let zero = stored(IDENTIFIED, 0, 0, 0, 4)
             .write_code("rin ")
             .write(0, 3)
@@ -1210,7 +1209,8 @@ pub(crate) mod tests {
             .write(STAT_TERMINATOR, 9)
             .write(0, 1)
             .bytes;
-        assert_eq!(read(105, &zero).unwrap().level, 1);
+        let zero = read(105, &zero).unwrap();
+        assert_eq!((zero.level, zero.graphic), (1, None));
     }
 
     #[test]
@@ -1228,7 +1228,7 @@ pub(crate) mod tests {
                 .bytes;
             let axe = read(105, &axe).unwrap();
             assert_eq!(axe.quality, quality);
-            assert_eq!(axe.file_index, 3);
+            assert_eq!(axe.file_index, Some(3));
             assert_eq!((axe.max_durability, axe.durability), (Some(10), Some(9)));
         }
     }
@@ -1244,6 +1244,7 @@ pub(crate) mod tests {
             .bytes;
         let amulet = read(105, &amulet).unwrap();
         assert_eq!((amulet.magic_prefix, amulet.magic_suffix), (705, 287));
+        assert_eq!(amulet.file_index, None);
     }
 
     #[test]
@@ -1259,7 +1260,7 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let shako = read(105, &shako).unwrap();
-        assert_eq!(shako.file_index, 4000);
+        assert_eq!(shako.file_index, Some(4000));
         // defense: Save Add of 10 in the game tables
         assert_eq!(shako.defense, Some(141));
         assert_eq!(
@@ -1322,7 +1323,7 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let axe = read(105, &axe).unwrap();
-        assert_eq!((axe.quality, axe.file_index), (Quality::Unknown(0), -1));
+        assert_eq!((axe.quality, axe.file_index), (Quality::Unknown(0), None));
         assert_eq!((axe.max_durability, axe.durability), (Some(0), None));
         assert_eq!(axe.quantity, Some(4));
     }
@@ -1766,7 +1767,7 @@ pub(crate) mod tests {
             .bytes;
         let items = read_all(105, &[amulet, rune(105, 2)]);
         let amulet = &items[0];
-        assert_eq!(amulet.file_index, 60);
+        assert_eq!(amulet.file_index, Some(60));
         assert_eq!((amulet.total_sockets, amulet.filled_sockets), (3, 0));
         assert_eq!(amulet.stats, [stat(0, 0, 10)]);
         assert_eq!(
@@ -1808,7 +1809,7 @@ pub(crate) mod tests {
         let items = read_all(105, &[sword, rune(105, 9)]);
         assert_eq!(items.len(), 2);
         let sword = &items[0];
-        assert_eq!(sword.runeword_id, 20523);
+        assert_eq!(sword.runeword_id, Some(20523));
         assert_eq!(
             (sword.max_durability, sword.durability),
             (Some(20), Some(18))

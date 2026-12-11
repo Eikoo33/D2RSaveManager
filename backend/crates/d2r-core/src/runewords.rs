@@ -66,10 +66,10 @@ impl Runewords {
 
     /// Runeword saved as `saved_id`: the identifier of its name in the strings (D2R), else
     /// its row in `runes.txt`; `None` if unknown.
-    pub fn runeword(&self, saved_id: i32) -> Option<&RunewordDef> {
+    pub fn runeword(&self, saved_id: u16) -> Option<&RunewordDef> {
         let index = match self.by_string_id.get(&i64::from(saved_id)) {
             Some(&index) => index,
-            None => usize::try_from(saved_id).ok()?,
+            None => usize::from(saved_id),
         };
         self.runewords.get(index)
     }
@@ -114,7 +114,6 @@ mod tests {
         assert_eq!(english_name(0), Some("Ancients' Pledge"));
         assert_eq!(english_name(1), Some("Armageddon"));
         assert_eq!(english_name(2), None);
-        assert_eq!(english_name(-1), None);
     }
 
     #[test]
@@ -138,6 +137,5 @@ mod tests {
         assert_eq!(english_name(1), Some("Armageddon"));
         assert_eq!(english_name(180), Some("Ritual"));
         assert_eq!(english_name(181), None);
-        assert_eq!(english_name(-1), None);
     }
 }

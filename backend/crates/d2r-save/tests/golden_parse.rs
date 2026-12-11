@@ -46,15 +46,15 @@ fn item_value(item: &Item) -> Value {
     };
     put("bodyLocation", json!(item.body_location));
     put("code", json!(item.code));
-    put("compact", json!(item.compact));
+    put("compact", json!(item.is_compact()));
     put("defense", json!(item.defense));
     put("durability", json!(item.durability));
     put("earLevel", json!(item.ear_level));
     put("earName", json!(item.ear_name));
-    put("fileIndex", json!(item.file_index));
+    put("fileIndex", json!(item.file_index.map_or(-1, i32::from)));
     put("filledSockets", json!(item.filled_sockets));
     put("flags", json!(item.flags.bits()));
-    put("graphic", json!(item.graphic));
+    put("graphic", json!(item.graphic.map_or(-1, i32::from)));
     put("level", json!(item.level));
     put("magicPrefix", json!(item.magic_prefix));
     put("magicSuffix", json!(item.magic_suffix));
@@ -63,12 +63,15 @@ fn item_value(item: &Item) -> Value {
     put("personalizedName", json!(item.personalized_name));
     put("quality", json!(u8::from(item.quality)));
     put("quantity", json!(item.quantity));
-    put("questDifficulty", json!(item.quest_difficulty));
+    put(
+        "questDifficulty",
+        json!(item.quest_difficulty.unwrap_or(-1)),
+    );
     put("rareName1", json!(item.rare_name_1));
     put("rareName2", json!(item.rare_name_2));
     put("rarePrefixes", json!(item.rare_prefixes));
     put("rareSuffixes", json!(item.rare_suffixes));
-    put("runewordId", json!(item.runeword_id));
+    put("runewordId", json!(item.runeword_id.map_or(-1, i32::from)));
     put("runewordStats", stats_value(&item.runeword_stats));
     put(
         "setBonusStats",
