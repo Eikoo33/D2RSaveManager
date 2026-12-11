@@ -406,6 +406,10 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 const enc = encodeURIComponent
 
+/** formats d'export de l'inventaire (`GET /api/items/export`) : CSV (zip d'un fichier par feuille), JSON, Excel */
+export const EXPORT_FORMATS = ['csv', 'json', 'xlsx'] as const
+export type ExportFormat = (typeof EXPORT_FORMATS)[number]
+
 export const api = {
   status: () => request<Status>('GET', '/api/status'),
   rescan: () => request<Status>('POST', '/api/rescan'),
@@ -447,4 +451,9 @@ export const api = {
       .join('&')
     return request<ItemPage>('GET', `/api/items?${qs}`)
   },
+  /**
+   * URL de téléchargement de tout l'inventaire (sans recherche ni filtre) : on y navigue, sans fetch,
+   * et le backend nomme le fichier (Content-Disposition)
+   */
+  exportUrl: (format: ExportFormat) => `/api/items/export?format=${format}`,
 }

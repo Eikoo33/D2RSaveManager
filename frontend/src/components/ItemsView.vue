@@ -9,6 +9,7 @@ import UniquePanel from './UniquePanel.vue'
 import OwnerLink from './OwnerLink.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
+import ExportMenu from './ExportMenu.vue'
 
 const PAGE_SIZE = 150
 
@@ -254,6 +255,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <option value="level">{{ t('sort.levelReq') }}</option>
           </select>
         </label>
+        <ExportMenu />
       </div>
       <div ref="listEl" class="list scroll">
         <div v-if="!loading && entries.length === 0" class="empty">{{ t('items.none') }}</div>

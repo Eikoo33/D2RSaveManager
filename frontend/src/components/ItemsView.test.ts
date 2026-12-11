@@ -34,6 +34,23 @@ describe('boutons à texte des filtres', () => {
   })
 })
 
+describe("export de l'inventaire", () => {
+  it("met le bouton Export dans la barre d'outils, actif même quand la recherche ne trouve rien", async () => {
+    const w = mount(ItemsView)
+    await flushPromises()
+    expect(w.get('.empty').text()).toBe('No item matches the search.')
+    const button = w.get('.toolbar button.export')
+    expect(button.text()).toBe('Export')
+    expect(button.attributes('disabled')).toBeUndefined()
+    await button.trigger('click')
+    expect(w.findAll('.toolbar a[download]').map((a) => a.attributes('href'))).toEqual([
+      '/api/items/export?format=csv',
+      '/api/items/export?format=json',
+      '/api/items/export?format=xlsx',
+    ])
+  })
+})
+
 function record(id: string): ItemRecord {
   const item = {
     name: `Objet ${id}`,
