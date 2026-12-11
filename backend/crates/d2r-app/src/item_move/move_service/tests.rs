@@ -532,6 +532,50 @@ fn the_mercenary_is_equipped_by_its_own_rule() {
     );
 }
 
+/// Offset of the experience of the mercenary (32 bits) in the header of a `.d2s` of
+/// version 105.
+const MERCENARY_EXPERIENCE: usize = 171;
+
+/// `save`, of version 105, with the experience of its mercenary set to `experience`.
+fn with_mercenary_experience(save: &[u8], experience: u32) -> Vec<u8> {
+    let mut bytes = save.to_vec();
+    bytes[MERCENARY_EXPERIENCE..MERCENARY_EXPERIENCE + 4]
+        .copy_from_slice(&experience.to_le_bytes());
+    assert_eq!(
+        read_d2s(&bytes).expect("readable").mercenary_experience,
+        Some(experience)
+    );
+    bytes
+}
+
+#[test]
+fn the_mercenary_is_warned_against_its_own_level() {
+    // Eikar's Harlequin Crest requires level 62; Lydia's mercenary is of level 94, and of
+    // level 1 once its experience is set to 0
+    let veteran = preview(
+        store(&[]),
+        &item("Eikar", 13),
+        &equip("Lydia", Wearer::Mercenary, Slot::Head),
+    );
+    assert_eq!(veteran.map(|preview| preview.warnings), Ok(Vec::new()));
+    let beginner = preview(
+        store(&[("Lydia.d2s", Ok(with_mercenary_experience(LYDIA, 0)))]),
+        &item("Eikar", 13),
+        &equip("Lydia", Wearer::Mercenary, Slot::Head),
+    );
+    assert_eq!(
+        beginner,
+        Ok(MovePreview {
+            placement: Placement::Equipped { slot: 1 },
+            warnings: vec![EquipWarning::Level {
+                required: 62,
+                actual: 1
+            }],
+            item_hash: hash(EIKAR, 13),
+        })
+    );
+}
+
 #[test]
 fn an_item_of_the_mercenary_can_be_moved() {
     // Eikar's mercenary wears a copy of Eikar's helm: item 38, after the 38 of Eikar

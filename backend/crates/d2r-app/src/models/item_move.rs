@@ -50,7 +50,8 @@ pub struct MoveWarning {
 pub enum WarningKind {
     /// The item is reserved for another class.
     Class,
-    /// The level of the character is below the required level of the item.
+    /// The level of the wearer (character or mercenary) is below the required level of the
+    /// item.
     Level,
     /// The strength of the character is below the requirement.
     Strength,
@@ -86,15 +87,16 @@ impl MoveAnswer {
             warnings: preview
                 .warnings
                 .iter()
-                .map(|warning| MoveWarning::of(*warning, language))
+                .map(|warning| MoveWarning::of(*warning, location, language))
                 .collect(),
         }
     }
 }
 
 impl MoveWarning {
-    /// The warning `warning`, its text in `language`.
-    fn of(warning: EquipWarning, language: Language) -> Self {
+    /// The warning `warning` of a move to `location`, its text in `language`: the level
+    /// warning names the mercenary when the item goes to it.
+    fn of(warning: EquipWarning, location: Location, language: Language) -> Self {
         let measured = |kind, key, required: u32, actual: u32| MoveWarning {
             kind,
             message: text_with(
@@ -114,7 +116,11 @@ impl MoveWarning {
             },
             EquipWarning::Level { required, actual } => measured(
                 WarningKind::Level,
-                "itemMove.warning.level",
+                if location == Location::Mercenary {
+                    "itemMove.warning.mercenaryLevel"
+                } else {
+                    "itemMove.warning.level"
+                },
                 required,
                 actual,
             ),
@@ -382,6 +388,39 @@ mod tests {
         assert_eq!(
             written,
             r#"[{"kind":"level","message":"Requires level 45; the character is level 1.","required":45,"actual":1}]"#
+        );
+    }
+
+    #[test]
+    fn the_level_warning_of_the_mercenary_names_the_mercenary() {
+        let to_the_mercenary = |language| {
+            let target = Target::Equip {
+                wearer: Wearer::Mercenary,
+                slot: Slot::Head,
+            };
+            let level = vec![EquipWarning::Level {
+                required: 62,
+                actual: 1,
+            }];
+            answer(target, Placement::Equipped { slot: 1 }, level, language).warnings
+        };
+        assert_eq!(
+            to_the_mercenary(En),
+            [warning(
+                WarningKind::Level,
+                "Requires level 62; the mercenary is level 1.",
+                Some(62),
+                Some(1)
+            )]
+        );
+        assert_eq!(
+            to_the_mercenary(Fr),
+            [warning(
+                WarningKind::Level,
+                "Demande le niveau 62 ; le mercenaire est au niveau 1.",
+                Some(62),
+                Some(1)
+            )]
         );
     }
 

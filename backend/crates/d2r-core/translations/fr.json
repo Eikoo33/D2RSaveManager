@@ -170,6 +170,7 @@
   "itemMove.reservedForClass": "Réservé à la classe {class}.",
   "itemMove.warning.dexterity": "Demande {required} en dextérité ; le personnage en a {actual}.",
   "itemMove.warning.level": "Demande le niveau {required} ; le personnage est au niveau {actual}.",
+  "itemMove.warning.mercenaryLevel": "Demande le niveau {required} ; le mercenaire est au niveau {actual}.",
   "itemMove.warning.strength": "Demande {required} en force ; le personnage en a {actual}.",
   "location.belt": "Ceinture (potions)",
   "location.corpse": "Cadavre",

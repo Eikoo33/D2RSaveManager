@@ -170,6 +170,7 @@
   "itemMove.reservedForClass": "Reserved for the {class} class.",
   "itemMove.warning.dexterity": "Requires {required} dexterity; the character has {actual}.",
   "itemMove.warning.level": "Requires level {required}; the character is level {actual}.",
+  "itemMove.warning.mercenaryLevel": "Requires level {required}; the mercenary is level {actual}.",
   "itemMove.warning.strength": "Requires {required} strength; the character has {actual}.",
   "location.belt": "Belt",
   "location.corpse": "Corpse",
