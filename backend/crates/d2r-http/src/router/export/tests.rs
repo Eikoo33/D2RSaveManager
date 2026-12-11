@@ -18,7 +18,7 @@ use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
-use d2r_save::item::{Item, Quality};
+use d2r_save::item::{Item, QualityData};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use tracing::Level;
@@ -73,8 +73,14 @@ async fn call(app: &Arc<FakeApp>, method: &str, uri: &str) -> Answer {
     }
 }
 
+/// Row of no unique and no set item: the item keeps the name of its base.
+const NO_ROW: u16 = 4095;
+// quality data without affix nor known row
+const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+const UNIQUE: QualityData = QualityData::Unique { row: NO_ROW };
+
 /// The item `n` of Aaron, of base `code` and of `quality`, described in English.
-fn item(n: usize, code: &str, quality: Quality) -> IndexedItem {
+fn item(n: usize, code: &str, quality: QualityData) -> IndexedItem {
     IndexedItem::new(ItemRecord {
         id: format!("/Aaron#{n}"),
         item: ItemDescriber::game().describe_item(
@@ -108,9 +114,9 @@ fn inventory(language: Language) -> Snapshot {
         items: Language::En,
     };
     snapshot.items = vec![
-        item(0, "r09", Quality::Normal),
-        item(1, "rin", Quality::Unique),
-        item(2, "hp5", Quality::Normal),
+        item(0, "r09", NORMAL),
+        item(1, "rin", UNIQUE),
+        item(2, "hp5", NORMAL),
     ];
     snapshot
 }

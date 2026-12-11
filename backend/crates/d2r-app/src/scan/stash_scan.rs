@@ -239,7 +239,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
 
     use d2r_save::error::ReadError;
-    use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, Quality};
+    use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
@@ -536,8 +536,15 @@ mod tests {
         );
     }
 
+    /// Row of no unique and no set item: the item keeps the name of its base.
+    const NO_ROW: u16 = 4095;
+    // quality data without affix nor known row
+    const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+    const SET: QualityData = QualityData::Set { row: NO_ROW };
+    const UNIQUE: QualityData = QualityData::Unique { row: NO_ROW };
+
     /// Item `code` of `quality` with `flags`.
-    fn quality(code: &str, quality: Quality, flags: u32) -> Item {
+    fn quality(code: &str, quality: QualityData, flags: u32) -> Item {
         Item {
             quality,
             flags: ItemFlags::new(flags),
@@ -556,9 +563,9 @@ mod tests {
                         item("r08", 0, 0),
                         item("gcv", 0, 0),
                         item("toa", 0, 0),
-                        quality("rin", Quality::Unique, 0),
-                        quality("amu", Quality::Set, 0),
-                        quality("crs", Quality::Normal, FLAG_RUNEWORD),
+                        quality("rin", UNIQUE, 0),
+                        quality("amu", SET, 0),
+                        quality("crs", NORMAL, FLAG_RUNEWORD),
                         item("hp1", 0, 0),
                     ],
                 ),

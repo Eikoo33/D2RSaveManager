@@ -1,6 +1,6 @@
 //! Name of an item: base, magic, rare, set, unique and runeword names, and the ear name.
 
-use d2r_save::item::{Item, Quality};
+use d2r_save::item::{CharmAffix, Item, QualityData, RareAffixes, RareName};
 
 use super::item_describer::ItemDescriber;
 use super::text_format::{format_name, plain};
@@ -18,19 +18,13 @@ impl<'a> ItemDescriber<'a> {
         match &item.ear_name {
             Some(character) => format!("{character} — {} ({})", plain(base_raw), item.ear_level),
             None => self
-                .own_name(item, base.charm, base_raw, language)
+                .own_name(item, base_raw, language)
                 .unwrap_or_else(|| plain(base_raw)),
         }
     }
 
     /// Name given by the runeword or the quality, `None` to keep the name of the base.
-    fn own_name(
-        &self,
-        item: &Item,
-        charm: bool,
-        base_raw: &str,
-        language: Language,
-    ) -> Option<String> {
+    fn own_name(&self, item: &Item, base_raw: &str, language: Language) -> Option<String> {
         let named = |key: &str| plain(self.text(key, language));
         if item.flags.is_runeword() {
             return self
@@ -39,44 +33,56 @@ impl<'a> ItemDescriber<'a> {
                 .map(|runeword| named(&runeword.name_key));
         }
         match item.quality {
-            Quality::Unique => self
+            QualityData::Unique { row } => self
                 .uniques_and_sets
-                .unique(item.file_index?)
+                .unique(row)
                 .map(|unique| named(&unique.name_key)),
-            Quality::Set => self
+            QualityData::Set { row } => self
                 .uniques_and_sets
-                .set_item(item.file_index?)
+                .set_item(row)
                 .map(|set_item| named(&set_item.name_key)),
-            Quality::Magic => self.magic_name(item, base_raw, language),
-            Quality::Rare | Quality::Crafted | Quality::Tempered => self.rare_name(item, language),
-            Quality::Inferior => self
-                .affixes
-                .low_quality_key(i32::from(item.file_index?))
-                .map(|low| {
-                    format_name(
-                        self.text("LowqualityFormat", language),
-                        &[self.text(low, language), base_raw],
-                    )
-                }),
-            Quality::Superior => Some(format_name(
+            QualityData::Magic { prefix, suffix } => {
+                self.magic_name(prefix, suffix, base_raw, language)
+            }
+            QualityData::Rare(RareAffixes { name, .. })
+            | QualityData::Crafted(RareAffixes { name, .. })
+            | QualityData::Tempered(name) => self.rare_name(name, language),
+            QualityData::Inferior { row } => self.affixes.low_quality_key(row?).map(|low| {
+                format_name(
+                    self.text("LowqualityFormat", language),
+                    &[self.text(low, language), base_raw],
+                )
+            }),
+            QualityData::Superior { .. } => Some(format_name(
                 self.text("HiqualityFormat", language),
                 &[self.text("Hiquality", language), base_raw],
             )),
-            // a normal charm is named by its affixes
-            _ if charm => self.magic_name(item, base_raw, language),
-            _ => None,
+            // a normal charm is named by its affix
+            QualityData::Normal {
+                charm_affix: Some(CharmAffix::Prefix(prefix)),
+            } => self.magic_name(prefix, 0, base_raw, language),
+            QualityData::Normal {
+                charm_affix: Some(CharmAffix::Suffix(suffix)),
+            } => self.magic_name(0, suffix, base_raw, language),
+            QualityData::Normal { charm_affix: None } | QualityData::Unknown(_) => None,
         }
     }
 
-    /// Name of a magic item from its prefix and suffix (an empty key is absent), `None` without
-    /// affix.
-    fn magic_name(&self, item: &Item, base_raw: &str, language: Language) -> Option<String> {
+    /// Name of a magic item from its prefix and suffix (0 or an empty key is absent), `None`
+    /// without affix.
+    fn magic_name(
+        &self,
+        prefix: u16,
+        suffix: u16,
+        base_raw: &str,
+        language: Language,
+    ) -> Option<String> {
         let affix = |key: Option<&'a str>| {
             key.filter(|key| !key.is_empty())
                 .map(|key| self.text(key, language))
         };
-        let prefix = affix(self.affixes.magic_prefix_key(item.magic_prefix));
-        let suffix = affix(self.affixes.magic_suffix_key(item.magic_suffix));
+        let prefix = affix(self.affixes.magic_prefix_key(prefix));
+        let suffix = affix(self.affixes.magic_suffix_key(suffix));
         let (format, args) = match (prefix, suffix) {
             (Some(prefix), Some(suffix)) => ("MagicFormat", vec![prefix, base_raw, suffix]),
             (Some(prefix), None) => ("ItemNameMagicFormatPrefixOnly", vec![prefix, base_raw]),
@@ -88,14 +94,14 @@ impl<'a> ItemDescriber<'a> {
 
     /// Name of a rare, crafted or tempered item from its two affixes (a missing one is an empty
     /// text), `None` without affix.
-    fn rare_name(&self, item: &Item, language: Language) -> Option<String> {
-        let affix = |id| {
+    fn rare_name(&self, name: RareName, language: Language) -> Option<String> {
+        let affix = |id: u8| {
             self.affixes
                 .rare_affix_key(id)
                 .map(|key| self.text(key, language))
         };
-        let first = affix(item.rare_name_1);
-        let second = affix(item.rare_name_2);
+        let first = affix(name.first);
+        let second = affix(name.second);
         (first.is_some() || second.is_some()).then(|| {
             format_name(
                 self.text("RareFormat", language),
@@ -107,13 +113,18 @@ impl<'a> ItemDescriber<'a> {
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{FLAG_EAR, FLAG_RUNEWORD, Item, ItemFlags, Quality};
+    use d2r_save::item::{
+        CharmAffix, FLAG_EAR, FLAG_RUNEWORD, Item, ItemFlags, QualityData, RareAffixes, RareName,
+    };
 
     use crate::describe::item_describer::ItemDescriber;
     use crate::language::Language::{En, Fr};
 
-    /// Item of the code and quality, the other fields at their default values.
-    fn item(code: &str, quality: Quality) -> Item {
+    const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+    const SUPERIOR: QualityData = QualityData::Superior { row: 0 };
+
+    /// Item of the code and quality data, the other fields at their default values.
+    fn item(code: &str, quality: QualityData) -> Item {
         Item {
             code: code.to_owned(),
             quality,
@@ -132,23 +143,19 @@ mod tests {
     }
 
     /// Magic `Cap` (`[fs]Coiffe`) with these affixes.
-    fn magic_cap(prefix: i32, suffix: i32) -> Item {
-        Item {
-            magic_prefix: prefix,
-            magic_suffix: suffix,
-            ..item("cap", Quality::Magic)
-        }
+    fn magic_cap(prefix: u16, suffix: u16) -> Item {
+        item("cap", QualityData::Magic { prefix, suffix })
     }
 
     // magicprefix.txt: 3 Glorious, 9 empty name; magicsuffix.txt: 170 of Alacrity, 4 empty name
-    const GLORIOUS: i32 = 3;
-    const EMPTY_PREFIX: i32 = 9;
-    const OF_ALACRITY: i32 = 170;
-    const EMPTY_SUFFIX: i32 = 4;
+    const GLORIOUS: u16 = 3;
+    const EMPTY_PREFIX: u16 = 9;
+    const OF_ALACRITY: u16 = 170;
+    const EMPTY_SUFFIX: u16 = 4;
 
     #[test]
     fn a_normal_item_is_named_by_its_base() {
-        assert_eq!(names(&item("hlm", Quality::Normal)), pair("Helm", "Heaume"));
+        assert_eq!(names(&item("hlm", NORMAL)), pair("Helm", "Heaume"));
     }
 
     #[test]
@@ -156,7 +163,7 @@ mod tests {
         let spirit = Item {
             flags: ItemFlags::new(FLAG_RUNEWORD),
             runeword_id: Some(20635),
-            ..item("lsd", Quality::Superior)
+            ..item("lsd", SUPERIOR)
         };
         assert_eq!(names(&spirit), pair("Spirit", "Esprit"));
     }
@@ -166,17 +173,14 @@ mod tests {
         let unknown = Item {
             flags: ItemFlags::new(FLAG_RUNEWORD),
             runeword_id: Some(181),
-            ..item("lsd", Quality::Superior)
+            ..item("lsd", SUPERIOR)
         };
         assert_eq!(names(&unknown), pair("Long Sword", "Rapière"));
     }
 
     #[test]
     fn a_unique_is_named_by_its_row() {
-        let harlequin_crest = Item {
-            file_index: Some(248),
-            ..item("uap", Quality::Unique)
-        };
+        let harlequin_crest = item("uap", QualityData::Unique { row: 248 });
         assert_eq!(
             names(&harlequin_crest),
             pair("Harlequin Crest", "Cimier arlequin")
@@ -185,19 +189,13 @@ mod tests {
 
     #[test]
     fn an_unknown_unique_is_named_by_its_base() {
-        let unknown = Item {
-            file_index: Some(9999),
-            ..item("uap", Quality::Unique)
-        };
+        let unknown = item("uap", QualityData::Unique { row: 9999 });
         assert_eq!(names(&unknown), pair("Shako", "Shako"));
     }
 
     #[test]
     fn a_set_item_is_named_by_its_row() {
-        let icy_clutch = Item {
-            file_index: Some(92),
-            ..item("xtg", Quality::Set)
-        };
+        let icy_clutch = item("xtg", QualityData::Set { row: 92 });
         assert_eq!(
             names(&icy_clutch),
             pair("M'avina's Icy Clutch", "Étreinte glacée de M’avina")
@@ -206,10 +204,7 @@ mod tests {
 
     #[test]
     fn an_unknown_set_item_is_named_by_its_base() {
-        let unknown = Item {
-            file_index: Some(9999),
-            ..item("xtg", Quality::Set)
-        };
+        let unknown = item("xtg", QualityData::Set { row: 9999 });
         assert_eq!(
             names(&unknown),
             pair("Battle Gauntlets", "Gantelets de bataille")
@@ -230,10 +225,13 @@ mod tests {
             names(&magic_cap(GLORIOUS, 0)),
             pair("Glorious Cap", "Coiffe glorieuse")
         );
-        let helm = Item {
-            magic_prefix: GLORIOUS,
-            ..item("hlm", Quality::Magic)
-        };
+        let helm = item(
+            "hlm",
+            QualityData::Magic {
+                prefix: GLORIOUS,
+                suffix: 0,
+            },
+        );
         assert_eq!(names(&helm), pair("Glorious Helm", "Heaume glorieux"));
     }
 
@@ -263,53 +261,57 @@ mod tests {
         );
     }
 
-    /// Item of the quality named by these rare affixes (156 Beast, 146 master, 0 none).
-    fn rare(quality: Quality, first: i32, second: i32) -> Item {
-        Item {
-            rare_name_1: first,
-            rare_name_2: second,
-            ..item("cap", quality)
+    /// Rare cap named by these rare affixes (156 Beast, 146 master, 0 none), without other
+    /// affix.
+    fn rare(first: u8, second: u8) -> Item {
+        item("cap", QualityData::Rare(rare_affixes(first, second)))
+    }
+
+    fn rare_affixes(first: u8, second: u8) -> RareAffixes {
+        RareAffixes {
+            name: RareName { first, second },
+            prefixes: [None; 3],
+            suffixes: [None; 3],
         }
     }
 
     #[test]
     fn a_rare_crafted_or_tempered_item_is_named_by_its_two_affixes() {
-        for quality in [Quality::Rare, Quality::Crafted, Quality::Tempered] {
+        // the other affixes do not name the item
+        let affixes = RareAffixes {
+            prefixes: [Some(1), None, Some(2)],
+            suffixes: [Some(3), Some(4), None],
+            ..rare_affixes(156, 146)
+        };
+        for data in [
+            QualityData::Rare(affixes),
+            QualityData::Crafted(affixes),
+            QualityData::Tempered(affixes.name),
+        ] {
             assert_eq!(
-                names(&rare(quality, 156, 146)),
-                pair("Beast Master", "Maître de la bête")
+                names(&item("cap", data)),
+                pair("Beast Master", "Maître de la bête"),
+                "{data:?}"
             );
         }
     }
 
     #[test]
     fn a_missing_rare_affix_leaves_an_empty_text() {
-        assert_eq!(
-            names(&rare(Quality::Rare, 0, 146)),
-            pair("Master", "Maître")
-        );
-        assert_eq!(
-            names(&rare(Quality::Rare, 156, 0)),
-            pair("Beast", "de la bête")
-        );
+        assert_eq!(names(&rare(0, 146)), pair("Master", "Maître"));
+        assert_eq!(names(&rare(156, 0)), pair("Beast", "de la bête"));
     }
 
     #[test]
     fn a_rare_item_without_affix_is_named_by_its_base() {
-        assert_eq!(names(&rare(Quality::Rare, 0, 0)), pair("Cap", "Coiffe"));
+        assert_eq!(names(&rare(0, 0)), pair("Cap", "Coiffe"));
     }
 
     #[test]
     fn an_inferior_item_agrees_its_low_quality_name() {
-        let crude = Item {
-            file_index: Some(0),
-            ..item("cap", Quality::Inferior)
-        };
+        let crude = item("cap", QualityData::Inferior { row: Some(0) });
         assert_eq!(names(&crude), pair("Crude Cap", "Coiffe primitive"));
-        let low_quality = Item {
-            file_index: Some(3),
-            ..item("hlm", Quality::Inferior)
-        };
+        let low_quality = item("hlm", QualityData::Inferior { row: Some(3) });
         assert_eq!(
             names(&low_quality),
             pair("Low Quality Helm", "Heaume de faible qualité")
@@ -318,26 +320,20 @@ mod tests {
 
     #[test]
     fn an_inferior_item_without_low_quality_name_is_named_by_its_base() {
-        let unknown = Item {
-            file_index: Some(4),
-            ..item("cap", Quality::Inferior)
-        };
+        let unknown = item("cap", QualityData::Inferior { row: Some(4) });
         assert_eq!(names(&unknown), pair("Cap", "Coiffe"));
     }
 
     #[test]
     fn an_item_without_its_row_is_named_by_its_base() {
-        // an inferior item bought from the player has no file index
-        for quality in [Quality::Inferior, Quality::Unique, Quality::Set] {
-            assert_eq!(
-                names(&item("cap", quality)),
-                pair("Cap", "Coiffe"),
-                "{quality:?}"
-            );
-        }
+        // an inferior item bought from the player has no row
+        assert_eq!(
+            names(&item("cap", QualityData::Inferior { row: None })),
+            pair("Cap", "Coiffe")
+        );
         let runeword = Item {
             flags: ItemFlags::new(FLAG_RUNEWORD),
-            ..item("lsd", Quality::Superior)
+            ..item("lsd", SUPERIOR)
         };
         assert_eq!(names(&runeword), pair("Long Sword", "Rapière"));
     }
@@ -345,39 +341,39 @@ mod tests {
     #[test]
     fn a_superior_item_agrees_with_its_base() {
         assert_eq!(
-            names(&item("cap", Quality::Superior)),
+            names(&item("cap", SUPERIOR)),
             pair("Superior Cap", "Coiffe supérieure")
         );
         assert_eq!(
-            names(&item("hbt", Quality::Superior)),
+            names(&item("hbt", SUPERIOR)),
             pair("Superior Greaves", "Grèves supérieures")
         );
     }
 
     #[test]
-    fn a_normal_charm_is_named_by_its_magic_affixes() {
-        let charm = Item {
-            magic_prefix: GLORIOUS,
-            ..item("cm1", Quality::Normal)
-        };
+    fn a_normal_charm_is_named_by_its_magic_affix() {
+        let charm = |charm_affix| item("cm1", QualityData::Normal { charm_affix });
         assert_eq!(
-            names(&charm),
+            names(&charm(Some(CharmAffix::Prefix(GLORIOUS)))),
             pair("Glorious Small Charm", "Charme mineur glorieux")
         );
         assert_eq!(
-            names(&item("cm1", Quality::Normal)),
+            names(&charm(Some(CharmAffix::Suffix(OF_ALACRITY)))),
+            pair("Small Charm of Alacrity", "Charme mineur d’alacrité")
+        );
+        assert_eq!(
+            names(&charm(Some(CharmAffix::Prefix(0)))),
             pair("Small Charm", "Charme mineur")
         );
+        assert_eq!(names(&charm(None)), pair("Small Charm", "Charme mineur"));
     }
 
     #[test]
-    fn the_affixes_of_another_normal_item_are_ignored() {
-        let helm = Item {
-            magic_prefix: GLORIOUS,
-            magic_suffix: OF_ALACRITY,
-            ..item("hlm", Quality::Normal)
-        };
-        assert_eq!(names(&helm), pair("Helm", "Heaume"));
+    fn an_item_of_unknown_quality_is_named_by_its_base() {
+        assert_eq!(
+            names(&item("cm1", QualityData::Unknown(12))),
+            pair("Small Charm", "Charme mineur")
+        );
     }
 
     #[test]
@@ -386,7 +382,7 @@ mod tests {
             flags: ItemFlags::new(FLAG_EAR),
             ear_name: Some("Lydia".to_owned()),
             ear_level: 42,
-            ..item("ear", Quality::Normal)
+            ..item("ear", NORMAL)
         };
         assert_eq!(
             names(&ear),

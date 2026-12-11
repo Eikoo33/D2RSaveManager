@@ -131,7 +131,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{En, Fr};
     use d2r_save::character::read_d2s;
-    use d2r_save::item::{FLAG_RUNEWORD, Item, Quality};
+    use d2r_save::item::{FLAG_RUNEWORD, Item, QualityData, RareAffixes, RareName};
     use d2r_save::stash::read_d2i;
 
     use super::Sheet;
@@ -144,9 +144,34 @@ mod tests {
     const STASH: &[u8] =
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
+    /// Row of no unique and no set item: the item keeps the name of its base.
+    const NO_ROW: u16 = 4095;
+    /// Rare name and affixes all absent.
+    const NO_RARE_AFFIXES: RareAffixes = RareAffixes {
+        name: RareName {
+            first: 0,
+            second: 0,
+        },
+        prefixes: [None; 3],
+        suffixes: [None; 3],
+    };
+    // quality data without affix nor known row
+    const INFERIOR: QualityData = QualityData::Inferior { row: None };
+    const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+    const SUPERIOR: QualityData = QualityData::Superior { row: 0 };
+    const MAGIC: QualityData = QualityData::Magic {
+        prefix: 0,
+        suffix: 0,
+    };
+    const SET: QualityData = QualityData::Set { row: NO_ROW };
+    const RARE: QualityData = QualityData::Rare(NO_RARE_AFFIXES);
+    const UNIQUE: QualityData = QualityData::Unique { row: NO_ROW };
+    const CRAFTED: QualityData = QualityData::Crafted(NO_RARE_AFFIXES);
+    const TEMPERED: QualityData = QualityData::Tempered(NO_RARE_AFFIXES.name);
+
     /// Description of the item of `code`, `quality` and `flags`, the other fields at their
     /// default values.
-    fn described(code: &str, quality: Quality, flags: u32) -> DescribedItem {
+    fn described(code: &str, quality: QualityData, flags: u32) -> DescribedItem {
         ItemDescriber::game().describe_item(
             &Item {
                 code: code.to_owned(),
@@ -158,7 +183,7 @@ mod tests {
         )
     }
 
-    fn sheet(code: &str, quality: Quality) -> Option<Sheet> {
+    fn sheet(code: &str, quality: QualityData) -> Option<Sheet> {
         Sheet::of(&described(code, quality, 0))
     }
 
@@ -244,7 +269,7 @@ mod tests {
         // Super Healing Potion, Scroll of Town Portal, Scroll of Identify, Scroll of
         // Knowledge, Tome of Town Portal, Tome of Identify
         for code in ["hp5", "tsc", "isc", "0sc", "tbk", "ibk"] {
-            assert_eq!(sheet(code, Quality::Normal), None, "{code}");
+            assert_eq!(sheet(code, NORMAL), None, "{code}");
         }
     }
 
@@ -252,7 +277,7 @@ mod tests {
     fn arrows_bolts_the_horadric_cube_and_the_key_are_not_exported_whatever_their_quality() {
         // Arrows, Bolts, Horadric Cube, Key (opens the chests)
         for code in ["aqv", "cqv", "box", "key"] {
-            for quality in [Quality::Normal, Quality::Magic, Quality::Rare] {
+            for quality in [NORMAL, MAGIC, RARE] {
                 assert_eq!(sheet(code, quality), None, "{code} {quality:?}");
             }
         }
@@ -260,7 +285,7 @@ mod tests {
 
     #[test]
     fn a_runeword_is_in_the_runewords_whatever_the_quality_of_its_base() {
-        for quality in [Quality::Normal, Quality::Superior] {
+        for quality in [NORMAL, SUPERIOR] {
             assert_eq!(
                 Sheet::of(&described("crs", quality, FLAG_RUNEWORD)),
                 Some(Sheet::Runewords),
@@ -275,7 +300,7 @@ mod tests {
         // Diablo's Horn, Western Worldstone Shard, Horn (body part)
         for code in ["r01", "gpy", "tes", "toa", "dhn", "xa1", "hrn"] {
             assert_eq!(
-                sheet(code, Quality::Normal),
+                sheet(code, NORMAL),
                 Some(Sheet::RunesGemsMaterials),
                 "{code}"
             );
@@ -287,7 +312,7 @@ mod tests {
         // Key of Terror, Key of Hate, Key of Destruction
         for code in ["pk1", "pk2", "pk3"] {
             assert_eq!(
-                sheet(code, Quality::Normal),
+                sheet(code, NORMAL),
                 Some(Sheet::RunesGemsMaterials),
                 "{code}"
             );
@@ -297,15 +322,15 @@ mod tests {
     #[test]
     fn a_misc_item_of_another_quality_is_in_the_sheet_of_its_quality() {
         // built: the game makes no magic nor rare essence
-        assert_eq!(sheet("tes", Quality::Magic), Some(Sheet::Magic));
-        assert_eq!(sheet("tes", Quality::Rare), Some(Sheet::Rares));
+        assert_eq!(sheet("tes", MAGIC), Some(Sheet::Magic));
+        assert_eq!(sheet("tes", RARE), Some(Sheet::Rares));
     }
 
     #[test]
     fn a_charm_is_in_the_charms_whatever_its_quality() {
         // Small, Large and Grand Charms
         for code in ["cm1", "cm2", "cm3"] {
-            for quality in [Quality::Normal, Quality::Magic, Quality::Unique] {
+            for quality in [NORMAL, MAGIC, UNIQUE] {
                 assert_eq!(
                     sheet(code, quality),
                     Some(Sheet::Charms),
@@ -319,18 +344,18 @@ mod tests {
     fn the_other_items_are_in_the_sheet_of_their_quality() {
         // Hand Axe
         let cases = [
-            (Quality::Unique, Sheet::Uniques),
-            (Quality::Set, Sheet::Sets),
-            (Quality::Rare, Sheet::Rares),
-            (Quality::Tempered, Sheet::Tempered),
-            (Quality::Crafted, Sheet::Crafted),
-            (Quality::Magic, Sheet::Magic),
-            (Quality::Superior, Sheet::Normal),
-            (Quality::Normal, Sheet::Normal),
-            (Quality::Inferior, Sheet::Normal),
+            (UNIQUE, Sheet::Uniques),
+            (SET, Sheet::Sets),
+            (RARE, Sheet::Rares),
+            (TEMPERED, Sheet::Tempered),
+            (CRAFTED, Sheet::Crafted),
+            (MAGIC, Sheet::Magic),
+            (SUPERIOR, Sheet::Normal),
+            (NORMAL, Sheet::Normal),
+            (INFERIOR, Sheet::Normal),
             // unknown qualities
-            (Quality::Unknown(0), Sheet::Normal),
-            (Quality::Unknown(42), Sheet::Normal),
+            (QualityData::Unknown(0), Sheet::Normal),
+            (QualityData::Unknown(42), Sheet::Normal),
         ];
         for (quality, expected) in cases {
             assert_eq!(sheet("hax", quality), Some(expected), "{quality:?}");
