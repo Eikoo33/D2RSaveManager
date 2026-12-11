@@ -1,5 +1,6 @@
 //! Columns of the export: the headers of a sheet and the row of an item, as text.
 
+use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;
 use d2r_core::translations;
 
@@ -34,11 +35,14 @@ pub fn headers(language: Language) -> Vec<String> {
 /// Row of `record`, one cell per header, in the order of [`headers`].
 pub fn row(record: &ItemRecord, language: Language) -> Vec<String> {
     let item = &record.item;
-    let properties: Vec<&str> = item
+    // the runes of a runeword are left out: its properties already hold those of the runeword
+    let socketed_items: &[DescribedItem] = if item.runeword { &[] } else { &item.socketed };
+    let properties: Vec<String> = item
         .properties
         .iter()
         .chain(&item.set_bonuses)
-        .map(String::as_str)
+        .cloned()
+        .chain(socketed_items.iter().map(socketed))
         .collect();
     vec![
         item.name.clone(),
@@ -56,6 +60,15 @@ pub fn row(record: &ItemRecord, language: Language) -> Vec<String> {
         yes_no(item.ethereal, language),
         properties.join(" | "),
     ]
+}
+
+/// `<name>: <properties>` of an item socketed in another, its name alone without properties.
+fn socketed(item: &DescribedItem) -> String {
+    if item.properties.is_empty() {
+        item.name.clone()
+    } else {
+        format!("{}: {}", item.name, item.properties.join(", "))
+    }
 }
 
 /// Digits of `number`, an empty cell without number.
@@ -182,6 +195,55 @@ mod tests {
                 "+2 to All Skills | +1 to Life | +10 to Strength",
             ]
         );
+    }
+
+    /// Item of base `code` named `name`, with `properties`, as socketed in another item.
+    fn socketed(code: &str, name: &str, properties: &[&str]) -> DescribedItem {
+        let mut item = ItemDescriber::game().describe_item(
+            &Item {
+                code: code.to_owned(),
+                ..Item::new(0)
+            },
+            95,
+            En,
+        );
+        item.name = name.to_owned();
+        item.properties = properties
+            .iter()
+            .map(|&property| property.to_owned())
+            .collect();
+        item
+    }
+
+    #[test]
+    fn the_socketed_gems_and_jewels_follow_the_set_bonuses_in_the_properties_cell() {
+        let record = record(|item| {
+            item.properties = vec!["+2 to All Skills".to_owned(), "+1 to Life".to_owned()];
+            item.set_bonuses = vec!["+10 to Strength".to_owned()];
+            item.socketed = vec![
+                socketed("gpy", "Perfect Topaz", &[]),
+                socketed(
+                    "jew",
+                    "Rainbow Facet",
+                    &["+5% to Fire Skill Damage", "-5% to Enemy Fire Resistance"],
+                ),
+            ];
+        });
+        assert_eq!(
+            row(&record, En)[13],
+            "+2 to All Skills | +1 to Life | +10 to Strength | Perfect Topaz \
+             | Rainbow Facet: +5% to Fire Skill Damage, -5% to Enemy Fire Resistance"
+        );
+    }
+
+    #[test]
+    fn the_runes_of_a_runeword_are_not_repeated_after_its_properties() {
+        let record = record(|item| {
+            item.runeword = true;
+            item.properties = vec!["+75% Damage to Undead".to_owned()];
+            item.socketed = vec![socketed("r28", "Pul Rune", &[])];
+        });
+        assert_eq!(row(&record, En)[13], "+75% Damage to Undead");
     }
 
     #[test]
