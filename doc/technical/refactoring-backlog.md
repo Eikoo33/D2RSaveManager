@@ -179,14 +179,14 @@ Added on 2026-12-11 (§ 9). It replaces batch C. The increments are to be detail
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| I3 | the inbound ports (`Application`, `Jobs`, `TrayFacade` and the command traits) are defined in `d2r-app` and implemented by one facade there; `d2r-http` and `d2r-server` import them | the facade answers each port with the fakes; the tests of behaviour of `services.rs` move with it | `d2r-app` (new module), `d2r-http/src/ports.rs`, `d2r-server/src/services.rs`, timers, icon |
+| I3b | one facade of `d2r-app` implements the inbound ports (I3a, done: they are defined in `d2r_app::inbound`); it composes `RecordedScans` and `RecordedBackups` | the facade answers each port with the fakes; the tests of behaviour of `services.rs` move with it | `d2r-app` (new module), `d2r-server/src/services.rs` |
 | I4 | `Services` only builds the adapters and the facade: no `mpsc`, no `record_received()`, no `Receiver` | none: the tests left in `services.rs` check the wiring only | `services.rs`, the two histories |
 
 I1 is done (2026-12-11): `RecordedScans` (`d2r-app/src/scan/recorded_scans.rs`) composes `SaveLibrary` and `ScanHistory` under its own `recording` lock, taken before the `scanning` lock of the library; the library returns each `ScanRun` and still sends it through its channel, which `Services` keeps using until I4 (the `Sender`, `record_received()` and the dead `Receiver` built by `RecordedScans::new` go away then).
 
 I2 is done (2026-12-11): `RecordedBackups` (`d2r-app/src/backup/recorded_backups.rs`) does the same for a `Backups` and `BackupHistory`; it implements `Backups` itself, so the scheduler can run through it. `Services` keeps the channel of `BackupService` until I4. To settle in I3: between the end of a backup and its recording, a read of the state can see "not running" with the previous `lastRun`, because the reads do not take the `recording` lock.
 
-Open point of batch I: whether the three inbound ports stay three traits or become one (settled when I3 is taken up).
+I3a is done (2026-12-11): the inbound ports are defined in `d2r_app::inbound` and stay separate traits, one per inbound adapter (`Application` with its command traits, `Jobs`, `TrayFacade`), so that each adapter only sees what it calls (choice of the orchestrator; the point was left open). `d2r-http/src/ports.rs` only keeps `ApiState`.
 
 ### Order and dependencies
 
@@ -205,7 +205,7 @@ Documents to update along the way:
 ### Decisions (user, 2026-12-11)
 
 - **Scope**: the architecture first, on `main`: batches A, B and I, then F4 and F5, in this order, one increment at a time. Batches D, E, G, H and the rest of F stay in this backlog.
-- **Batch I**: the facade of `d2r-app` sequences "scan, then record the history" under its own lock, which keeps the order of the scans; `SaveLibrary` does not know the history. Whether the three inbound ports stay three traits or become one is settled when I3 is taken up.
+- **Batch I**: the facade of `d2r-app` sequences "scan, then record the history" under its own lock, which keeps the order of the scans; `SaveLibrary` does not know the history. The inbound ports stay separate traits, one per inbound adapter (settled with I3a).
 - **Batch G**: `thiserror`.
 - **H1**: dropped. No mutant is excluded by pattern in `mutants.toml`; the `+` on bits stays (§ 8).
 - **E9 and F6**: out of scope.
@@ -216,5 +216,5 @@ Documents to update along the way:
 |---|---|
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
-| I | I1, I2, I5 done (2026-12-11); I3 in progress |
+| I | I1, I2, I3a, I5 done (2026-12-11); I3b in progress, then I4 |
 | F4, F5 | done (2026-12-11) |
