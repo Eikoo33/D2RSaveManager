@@ -1,0 +1,961 @@
+//! The move buffer, kept through the `MoveBufferStore` port: add an item read from its save,
+//! list the references (each one checked against the saves read again: a reference whose item
+//! is missing or modified is removed), remove a reference, empty the buffer. Adding writes no
+//! save: it is allowed while the game runs.
+
+use std::iter;
+use std::path::{Path, PathBuf};
+
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::language::Language;
+use d2r_core::move_buffer::{
+    AlreadyInBuffer, Candidate, ItemList, ItemPlace, ItemReference, MoveBuffer, Resolution,
+    SaveFile, SaveItems, resolve,
+};
+use d2r_core::save_files::extension;
+use d2r_save::character::{Character, read_d2s};
+use d2r_save::error::ReadError;
+use d2r_save::item::Item;
+use d2r_save::stash::{StashTab, read_d2i};
+
+use crate::item_move::buffer_store::MoveBufferStore;
+use crate::save_store::{SaveStore, SaveStoreError};
+use crate::scan::save_files::{file_name, is_archive_folder};
+
+/// An item to put in the buffer: its file, its list and its rank among the top-level items of
+/// that list (`Character::items`, `Character::merc_items` or the items of the tab).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemAddress {
+    /// The save file.
+    pub file: SaveFile,
+    /// The list of the item.
+    pub list: ItemList,
+    /// Rank of the item in its list, from 0.
+    pub index: usize,
+}
+
+/// Why an action on the buffer failed.
+#[derive(Debug, PartialEq)]
+pub enum BufferError {
+    /// The save file could not be read.
+    Store(SaveStoreError),
+    /// The save file is not a readable save.
+    Format(ReadError),
+    /// The list of the file has no such item (or the file has no such list).
+    NoSuchItem,
+    /// The item is already in the buffer.
+    AlreadyInBuffer,
+    /// The reference to remove is not in the buffer.
+    NotInBuffer,
+    /// The buffer could not be written, for the reason given.
+    Unwritable(String),
+}
+
+/// A reference of the buffer whose item was found again, and where it lies now.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BufferEntry {
+    /// The reference, as kept in the buffer.
+    pub reference: ItemReference,
+    /// The file that holds the item now.
+    pub file: SaveFile,
+    /// Where the item lies now in that file.
+    pub place: ItemPlace,
+}
+
+/// Why a reference was removed from the buffer when it was listed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RemovalReason {
+    /// The item is in none of the candidate files.
+    Missing,
+    /// The item was found by its identifier in `file`, but it was modified.
+    Modified {
+        /// The file that holds the modified item.
+        file: SaveFile,
+    },
+}
+
+/// A reference removed from the buffer when it was listed: the name of its item and why.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RemovedReference {
+    /// Name of the item.
+    pub name: String,
+    /// Why it was removed.
+    pub reason: RemovalReason,
+}
+
+/// The buffer as listed: the references kept, in their order, and those removed.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BufferListing {
+    /// The references whose item was found, in the order they were added.
+    pub entries: Vec<BufferEntry>,
+    /// The references removed, in the order they were added.
+    pub removed: Vec<RemovedReference>,
+    /// The references kept without being checked, in the order they were added.
+    pub unverified: Vec<UnverifiedReference>,
+}
+
+/// A reference kept without being checked: a candidate file, searched before the item was
+/// found, exists but cannot be read whole (locked, not a save, item list read in part).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnverifiedReference {
+    /// The reference, kept as it is.
+    pub reference: ItemReference,
+    /// The file that cannot be read.
+    pub file: SaveFile,
+}
+
+/// The use cases of the buffer, on the saves of `saves_dir` read through `saves`, the buffer
+/// being kept through `buffer`.
+pub struct BufferService<'a> {
+    /// The save files.
+    pub saves: &'a dyn SaveStore,
+    /// The file of the buffer.
+    pub buffer: &'a dyn MoveBufferStore,
+    /// The saves folder.
+    pub saves_dir: &'a Path,
+}
+
+impl BufferService<'_> {
+    /// Adds the item at `address`, read from its file, named in `language`; refused if the
+    /// buffer already holds it. An unreadable buffer is logged and starts empty.
+    pub fn add(
+        &self,
+        address: &ItemAddress,
+        language: Language,
+    ) -> Result<ItemReference, BufferError> {
+        let bytes = self
+            .saves
+            .read(&self.path(&address.file))
+            .map_err(BufferError::Store)?;
+        let save = ReadSave::read(&address.file.name, &bytes).map_err(BufferError::Format)?;
+        let item = save
+            .items(address.list)
+            .and_then(|items| items.get(address.index))
+            .ok_or(BufferError::NoSuchItem)?;
+        // the name of an item does not depend on the level of its owner
+        let name = ItemDescriber::game().describe_item(item, 1, language).name;
+        let reference = ItemReference::new(address.file.clone(), address.list, item, &bytes, name);
+        let mut buffer = self.load();
+        buffer
+            .add(reference.clone())
+            .map_err(|AlreadyInBuffer| BufferError::AlreadyInBuffer)?;
+        self.save(buffer.references())?;
+        Ok(reference)
+    }
+
+    /// The references of the buffer, each one looked for in its file, then in the file of the
+    /// same name of the root and of the archive folders: a reference whose item is missing or
+    /// modified is removed, and the buffer rewritten only then (a failed write is logged). A
+    /// reference is kept unverified when a file searched before its item is found cannot be
+    /// read whole.
+    pub fn list(&self) -> BufferListing {
+        let folders = self.folders();
+        let mut listing = BufferListing::default();
+        let mut kept = Vec::new();
+        for reference in self.load().references() {
+            match self.check(reference, &folders) {
+                Check::Found { file, place } => {
+                    kept.push(reference.clone());
+                    listing.entries.push(BufferEntry {
+                        reference: reference.clone(),
+                        file,
+                        place,
+                    });
+                }
+                Check::Unverified(file) => {
+                    kept.push(reference.clone());
+                    listing.unverified.push(UnverifiedReference {
+                        reference: reference.clone(),
+                        file,
+                    });
+                }
+                Check::Removed(reason) => listing.removed.push(RemovedReference {
+                    name: reference.name.clone(),
+                    reason,
+                }),
+            }
+        }
+        if !listing.removed.is_empty()
+            && let Err(error) = self.buffer.save(&kept)
+        {
+            tracing::warn!("Cannot write the move buffer: {error}");
+        }
+        listing
+    }
+
+    /// Removes `reference` from the buffer.
+    pub fn remove(&self, reference: &ItemReference) -> Result<(), BufferError> {
+        let mut references = self.load().references().to_vec();
+        let index = references
+            .iter()
+            .position(|present| present == reference)
+            .ok_or(BufferError::NotInBuffer)?;
+        references.remove(index);
+        self.save(&references)
+    }
+
+    /// Empties the buffer.
+    pub fn clear(&self) -> Result<(), BufferError> {
+        self.save(&[])
+    }
+
+    /// The buffer kept; an unreadable buffer is logged and starts empty, a reference already
+    /// there is left out.
+    fn load(&self) -> MoveBuffer {
+        let references = self.buffer.load().unwrap_or_else(|reason| {
+            tracing::warn!("The move buffer cannot be read, it starts empty: {reason}");
+            None
+        });
+        let mut buffer = MoveBuffer::default();
+        for reference in references.unwrap_or_default() {
+            let _ = buffer.add(reference);
+        }
+        buffer
+    }
+
+    /// Writes `references` as the buffer.
+    fn save(&self, references: &[ItemReference]) -> Result<(), BufferError> {
+        self.buffer
+            .save(references)
+            .map_err(|error| BufferError::Unwritable(error.to_string()))
+    }
+
+    /// Path of `file` in the saves folder.
+    fn path(&self, file: &SaveFile) -> PathBuf {
+        self.saves_dir.join(&file.folder).join(&file.name)
+    }
+
+    /// The root (empty name), then the archive folders sorted by lower case name.
+    fn folders(&self) -> Vec<String> {
+        let mut archives: Vec<String> = self
+            .saves
+            .list(self.saves_dir)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|dir| is_archive_folder(self.saves, dir))
+            .map(|dir| file_name(&dir))
+            .collect();
+        archives.sort_by_cached_key(|name| name.to_lowercase());
+        let mut folders = vec![String::new()];
+        folders.extend(archives);
+        folders
+    }
+
+    /// What became of the item of `reference`, searched in its folder, then in `folders`.
+    fn check(&self, reference: &ItemReference, folders: &[String]) -> Check {
+        let own = &reference.file.folder;
+        for folder in iter::once(own).chain(folders.iter().filter(|folder| *folder != own)) {
+            let file = SaveFile {
+                folder: folder.clone(),
+                name: reference.file.name.clone(),
+            };
+            let path = self.path(&file);
+            if !self.saves.is_regular_file(&path) {
+                continue;
+            }
+            let read = self.saves.read(&path).ok().and_then(|bytes| {
+                let save = ReadSave::read(&file.name, &bytes).ok()?;
+                save.is_whole().then_some((bytes, save))
+            });
+            let Some((bytes, save)) = read else {
+                return Check::Unverified(file);
+            };
+            let candidate = Candidate {
+                file: &file,
+                bytes: &bytes,
+                items: save.items_of_lists(),
+            };
+            match resolve(reference, &[candidate]) {
+                Resolution::Found { file, place } => return Check::Found { file, place },
+                Resolution::Modified { file } => {
+                    return Check::Removed(RemovalReason::Modified { file });
+                }
+                Resolution::Missing => {}
+            }
+        }
+        Check::Removed(RemovalReason::Missing)
+    }
+}
+
+/// What the listing makes of a reference.
+enum Check {
+    /// Its item lies in `file`, at `place`.
+    Found { file: SaveFile, place: ItemPlace },
+    /// The file, searched before the item was found, cannot be read whole.
+    Unverified(SaveFile),
+    /// The reference is removed.
+    Removed(RemovalReason),
+}
+
+/// A save read from its bytes: a character (`.d2s`) or a shared stash (`.d2i`, by its
+/// extension, regardless of case).
+enum ReadSave {
+    Character(Box<Character>),
+    Stash(Vec<StashTab>),
+}
+
+impl ReadSave {
+    /// The save of the file `name` whose content is `bytes`.
+    fn read(name: &str, bytes: &[u8]) -> Result<ReadSave, ReadError> {
+        if extension(name).eq_ignore_ascii_case("d2i") {
+            Ok(ReadSave::Stash(read_d2i(bytes)))
+        } else {
+            read_d2s(bytes).map(|character| ReadSave::Character(Box::new(character)))
+        }
+    }
+
+    /// The items of `list`, none if the save has no such list.
+    fn items(&self, list: ItemList) -> Option<&[Item]> {
+        match (self, list) {
+            (ReadSave::Character(character), ItemList::Character) => Some(&character.items),
+            (ReadSave::Character(character), ItemList::Mercenary) => Some(&character.merc_items),
+            (ReadSave::Stash(tabs), ItemList::StashTab(tab)) => {
+                tabs.get(tab).map(|tab| tab.items.as_slice())
+            }
+            _ => None,
+        }
+    }
+
+    /// Whether every item list was read whole.
+    fn is_whole(&self) -> bool {
+        match self {
+            ReadSave::Character(character) => character.item_error.is_none(),
+            ReadSave::Stash(tabs) => tabs.iter().all(|tab| tab.error.is_none()),
+        }
+    }
+
+    /// The item lists, for the resolution of a reference.
+    fn items_of_lists(&self) -> SaveItems<'_> {
+        match self {
+            ReadSave::Character(character) => SaveItems::Character(character),
+            ReadSave::Stash(tabs) => SaveItems::Stash(tabs),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use d2r_core::language::Language;
+    use d2r_core::move_buffer::{ItemList, ItemReference, SaveFile};
+    use d2r_save::character::read_d2s;
+    use d2r_save::graft::{ListKind, insert_item};
+    use d2r_save::stash::read_d2i;
+    use tracing::Level;
+
+    use super::{
+        BufferEntry, BufferError, BufferListing, BufferService, ItemAddress, RemovalReason,
+        RemovedReference, UnverifiedReference,
+    };
+    use crate::save_store::SaveStoreError;
+    use crate::testing::log_capture::captured;
+    use crate::testing::move_buffer_store::FakeMoveBufferStore;
+    use crate::testing::save_store::{FakeStore, SAVES, saves};
+
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+    const STASH: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+    const STASH_NAME: &str = "ModernSharedStashSoftCoreV2.d2i";
+
+    fn file(folder: &str, name: &str) -> SaveFile {
+        SaveFile {
+            folder: folder.to_owned(),
+            name: name.to_owned(),
+        }
+    }
+
+    fn address(folder: &str, name: &str, list: ItemList, index: usize) -> ItemAddress {
+        ItemAddress {
+            file: file(folder, name),
+            list,
+            index,
+        }
+    }
+
+    /// Reference to the item `index` of the list `list` of `bytes`, kept as `file`.
+    fn reference(
+        file: SaveFile,
+        bytes: &[u8],
+        list: ItemList,
+        index: usize,
+        name: &str,
+    ) -> ItemReference {
+        let item = match list {
+            ItemList::StashTab(tab) => read_d2i(bytes)[tab].items[index].clone(),
+            // no reference save has an item on a mercenary
+            _ => read_d2s(bytes).expect("character").items[index].clone(),
+        };
+        ItemReference::new(file, list, &item, bytes, name.to_owned())
+    }
+
+    /// Reference to the first item of Lydia (Venom Grip), kept in `folder`.
+    fn venom_grip(folder: &str) -> ItemReference {
+        reference(
+            file(folder, "Lydia.d2s"),
+            LYDIA,
+            ItemList::Character,
+            0,
+            "Venom Grip",
+        )
+    }
+
+    /// Reference to the first item of the third tab of the shared stash, kept in `folder`.
+    fn sacred_charge(folder: &str) -> ItemReference {
+        reference(
+            file(folder, STASH_NAME),
+            STASH,
+            ItemList::StashTab(2),
+            0,
+            "Bul-Kathos' Sacred Charge",
+        )
+    }
+
+    fn service<'a>(saves: &'a FakeStore, buffer: &'a FakeMoveBufferStore) -> BufferService<'a> {
+        BufferService {
+            saves,
+            buffer,
+            saves_dir: Path::new(SAVES),
+        }
+    }
+
+    /// Saves held in memory, under the folders `archives`: each file is `(path relative to
+    /// the saves folder, content)`.
+    fn store(archives: &[&str], files: &[(&str, &[u8])]) -> FakeStore {
+        files
+            .iter()
+            .fold(FakeStore::new(&[], archives), |store, (path, content)| {
+                store.with_file(path, Ok(content.to_vec()), 0)
+            })
+    }
+
+    /// The entry of `reference`, found in `file` at the place it records.
+    fn entry_in(reference: &ItemReference, file: SaveFile) -> BufferEntry {
+        BufferEntry {
+            reference: reference.clone(),
+            file,
+            place: reference.place.clone(),
+        }
+    }
+
+    // ------------------------------------------------------------------ add
+
+    #[test]
+    fn adding_an_item_keeps_a_reference_to_it_named_in_the_language_of_the_items() {
+        let saves = store(
+            &["Archive"],
+            &[("Lydia.d2s", LYDIA), ("Archive/Stash.d2i", STASH)],
+        );
+        let buffer = FakeMoveBufferStore::default();
+        let service = service(&saves, &buffer);
+        let added = service.add(
+            &address("", "Lydia.d2s", ItemList::Character, 0),
+            Language::En,
+        );
+        assert_eq!(added, Ok(venom_grip("")));
+        let added = service.add(
+            &address("Archive", "Stash.d2i", ItemList::StashTab(2), 0),
+            Language::Fr,
+        );
+        let charge = reference(
+            file("Archive", "Stash.d2i"),
+            STASH,
+            ItemList::StashTab(2),
+            0,
+            "Fulgurance sacrée de Bul-Kathos",
+        );
+        assert_eq!(added, Ok(charge.clone()));
+        assert_eq!(buffer.references(), Some(vec![venom_grip(""), charge]));
+        assert_eq!(buffer.writes(), 2);
+    }
+
+    #[test]
+    fn the_same_item_is_not_added_twice() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("Old")]);
+        let added = service(&saves, &buffer).add(
+            &address("", "Lydia.d2s", ItemList::Character, 0),
+            Language::En,
+        );
+        assert_eq!(added, Err(BufferError::AlreadyInBuffer));
+        assert_eq!(buffer.references(), Some(vec![venom_grip("Old")]));
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn an_item_that_is_not_in_its_list_is_refused() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
+        let buffer = FakeMoveBufferStore::default();
+        let service = service(&saves, &buffer);
+        let refused = [
+            address("", "Lydia.d2s", ItemList::Character, 52),
+            address("", "Lydia.d2s", ItemList::Mercenary, 0),
+            address("", "Lydia.d2s", ItemList::StashTab(0), 0),
+            address("", STASH_NAME, ItemList::StashTab(2), 6),
+            address("", STASH_NAME, ItemList::StashTab(7), 0),
+            address("", STASH_NAME, ItemList::Character, 0),
+            address("", STASH_NAME, ItemList::Mercenary, 0),
+        ];
+        for address in refused {
+            assert_eq!(
+                service.add(&address, Language::En),
+                Err(BufferError::NoSuchItem),
+                "{address:?}"
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn the_last_item_of_a_list_can_be_added() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
+        let buffer = FakeMoveBufferStore::default();
+        let service = service(&saves, &buffer);
+        let lydia = service.add(
+            &address("", "Lydia.d2s", ItemList::Character, 51),
+            Language::En,
+        );
+        assert_eq!(lydia.map(|added| added.place.list), Ok(ItemList::Character));
+        let stash = service.add(
+            &address("", STASH_NAME, ItemList::StashTab(2), 5),
+            Language::En,
+        );
+        assert_eq!(
+            stash.map(|added| added.place.list),
+            Ok(ItemList::StashTab(2))
+        );
+    }
+
+    #[test]
+    fn an_item_of_the_mercenary_is_added_from_its_list() {
+        // Lydia's mercenary carries nothing: Venom Grip is copied onto him, in memory
+        let lydia = read_d2s(LYDIA).expect("character");
+        let grip = &LYDIA[lydia.items[0].byte_range.clone()];
+        let with_mercenary_item =
+            insert_item(LYDIA, ListKind::Mercenary, grip, lydia.version).expect("grafted");
+        let saves = store(&[], &[("Lydia.d2s", &with_mercenary_item)]);
+        let buffer = FakeMoveBufferStore::default();
+        let added = service(&saves, &buffer).add(
+            &address("", "Lydia.d2s", ItemList::Mercenary, 0),
+            Language::En,
+        );
+        let mercenary = read_d2s(&with_mercenary_item).expect("character");
+        let expected = ItemReference::new(
+            file("", "Lydia.d2s"),
+            ItemList::Mercenary,
+            &mercenary.merc_items[0],
+            &with_mercenary_item,
+            "Venom Grip".to_owned(),
+        );
+        assert_eq!(added, Ok(expected));
+    }
+
+    #[test]
+    fn an_unreadable_or_invalid_save_is_refused() {
+        let files = FakeStore::new(&[], &[])
+            .with_file("Locked.d2s", Err("locked"), 0)
+            .with_file("Broken.d2s", Ok(b"not a save".to_vec()), 0);
+        let buffer = FakeMoveBufferStore::default();
+        let service = service(&files, &buffer);
+        assert_eq!(
+            service.add(
+                &address("", "Locked.d2s", ItemList::Character, 0),
+                Language::En
+            ),
+            Err(BufferError::Store(SaveStoreError::Unreadable {
+                file: saves("Locked.d2s"),
+                reason: "locked".to_owned(),
+            }))
+        );
+        assert_eq!(
+            service.add(
+                &address("", "Broken.d2s", ItemList::Character, 0),
+                Language::En
+            ),
+            Err(BufferError::Format(
+                read_d2s(b"not a save").expect_err("not a save")
+            ))
+        );
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn an_unreadable_buffer_is_logged_and_the_addition_starts_it_again() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().unreadable("broken");
+        let (added, logs) = captured(|| {
+            service(&saves, &buffer).add(
+                &address("", "Lydia.d2s", ItemList::Character, 0),
+                Language::En,
+            )
+        });
+        assert_eq!(added, Ok(venom_grip("")));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The move buffer cannot be read, it starts empty: broken".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn an_addition_that_cannot_be_written_is_refused() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().unwritable();
+        let added = service(&saves, &buffer).add(
+            &address("", "Lydia.d2s", ItemList::Character, 0),
+            Language::En,
+        );
+        assert_eq!(added, Err(BufferError::Unwritable("disk full".to_owned())));
+        assert_eq!(buffer.references(), None);
+    }
+
+    // ------------------------------------------------------------------ list
+
+    #[test]
+    fn references_found_in_their_file_are_listed_and_the_buffer_is_not_rewritten() {
+        let saves = store(
+            &["Archive"],
+            &[("Lydia.d2s", LYDIA), ("Archive/Stash.d2i", STASH)],
+        );
+        let charge = sacred_charge("Archive");
+        let charge = ItemReference {
+            file: file("Archive", "Stash.d2i"),
+            ..charge
+        };
+        let buffer =
+            FakeMoveBufferStore::default().with_references(vec![venom_grip(""), charge.clone()]);
+        let listing = service(&saves, &buffer).list();
+        assert_eq!(
+            listing,
+            BufferListing {
+                entries: vec![
+                    entry_in(&venom_grip(""), file("", "Lydia.d2s")),
+                    entry_in(&charge, file("Archive", "Stash.d2i")),
+                ],
+                removed: Vec::new(),
+                unverified: Vec::new(),
+            }
+        );
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn an_empty_or_absent_buffer_lists_nothing() {
+        let saves = store(&[], &[]);
+        let buffer = FakeMoveBufferStore::default();
+        assert_eq!(service(&saves, &buffer).list(), BufferListing::default());
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn a_reference_is_found_again_in_the_file_of_the_same_name_of_another_folder() {
+        let saves = store(
+            &["Archive"],
+            &[("Archive/Lydia.d2s", LYDIA), (STASH_NAME, STASH)],
+        );
+        let buffer = FakeMoveBufferStore::default()
+            .with_references(vec![venom_grip(""), sacred_charge("Archive")]);
+        let listing = service(&saves, &buffer).list();
+        assert_eq!(
+            listing.entries,
+            [
+                entry_in(&venom_grip(""), file("Archive", "Lydia.d2s")),
+                entry_in(&sacred_charge("Archive"), file("", STASH_NAME)),
+            ]
+        );
+        assert_eq!(listing.removed, []);
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    /// What became of a reference to Venom Grip kept in `folder`, whose hash no longer matches
+    /// the item, among the saves `saves`: the file named by its removal.
+    fn modified_in(saves: &FakeStore, folder: &str) -> Vec<RemovedReference> {
+        let mut changed = venom_grip(folder);
+        changed.hash ^= 1;
+        let buffer = FakeMoveBufferStore::default().with_references(vec![changed]);
+        service(saves, &buffer).list().removed
+    }
+
+    fn modified(folder: &str) -> Vec<RemovedReference> {
+        vec![RemovedReference {
+            name: "Venom Grip".to_owned(),
+            reason: RemovalReason::Modified {
+                file: file(folder, "Lydia.d2s"),
+            },
+        }]
+    }
+
+    #[test]
+    fn the_file_of_the_reference_is_searched_first_then_the_root_then_the_archive_folders_by_name()
+    {
+        let archives = store(
+            &["b", "A"],
+            &[("b/Lydia.d2s", LYDIA), ("A/Lydia.d2s", LYDIA)],
+        );
+        assert_eq!(modified_in(&archives, "b"), modified("b"));
+        assert_eq!(modified_in(&archives, "Gone"), modified("A"));
+        let with_root = store(
+            &["b", "A"],
+            &[
+                ("b/Lydia.d2s", LYDIA),
+                ("A/Lydia.d2s", LYDIA),
+                ("Lydia.d2s", LYDIA),
+            ],
+        );
+        assert_eq!(modified_in(&with_root, "Gone"), modified(""));
+        assert_eq!(modified_in(&with_root, "A"), modified("A"));
+    }
+
+    #[test]
+    fn a_folder_that_is_not_an_archive_folder_is_not_searched() {
+        let saves = store(
+            &[".git", "Old.d2s"],
+            &[(".git/Lydia.d2s", LYDIA), ("Old.d2s/Lydia.d2s", LYDIA)],
+        );
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
+        let listing = service(&saves, &buffer).list();
+        assert_eq!(
+            listing.removed,
+            [RemovedReference {
+                name: "Venom Grip".to_owned(),
+                reason: RemovalReason::Missing,
+            }]
+        );
+    }
+
+    #[test]
+    fn a_reference_whose_item_is_nowhere_is_removed_with_its_name_and_the_buffer_rewritten() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let mut unknown = venom_grip("");
+        unknown.identifier = unknown.identifier.map(|identifier| !identifier);
+        unknown.name = "Lost Shako".to_owned();
+        let stash_gone = sacred_charge("");
+        let buffer = FakeMoveBufferStore::default().with_references(vec![
+            unknown,
+            venom_grip(""),
+            stash_gone,
+        ]);
+        let listing = service(&saves, &buffer).list();
+        assert_eq!(
+            listing,
+            BufferListing {
+                entries: vec![entry_in(&venom_grip(""), file("", "Lydia.d2s"))],
+                removed: vec![
+                    RemovedReference {
+                        name: "Lost Shako".to_owned(),
+                        reason: RemovalReason::Missing,
+                    },
+                    RemovedReference {
+                        name: "Bul-Kathos' Sacred Charge".to_owned(),
+                        reason: RemovalReason::Missing,
+                    },
+                ],
+                unverified: Vec::new(),
+            }
+        );
+        assert_eq!(buffer.references(), Some(vec![venom_grip("")]));
+        assert_eq!(buffer.writes(), 1);
+    }
+
+    #[test]
+    fn a_reference_whose_item_was_modified_is_removed_naming_its_file() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let mut changed = venom_grip("");
+        changed.hash ^= 1;
+        let buffer = FakeMoveBufferStore::default().with_references(vec![changed]);
+        let listing = service(&saves, &buffer).list();
+        assert_eq!(
+            listing,
+            BufferListing {
+                entries: Vec::new(),
+                removed: modified(""),
+                unverified: Vec::new(),
+            }
+        );
+        assert_eq!(buffer.references(), Some(Vec::new()));
+    }
+
+    #[test]
+    fn a_listing_whose_buffer_cannot_be_rewritten_is_given_and_the_failure_logged() {
+        let saves = store(&[], &[]);
+        let buffer = FakeMoveBufferStore::default()
+            .with_references(vec![venom_grip("")])
+            .unwritable();
+        let (listing, logs) = captured(|| service(&saves, &buffer).list());
+        assert_eq!(listing.removed.len(), 1);
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "Cannot write the move buffer: disk full".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn an_unreadable_buffer_is_logged_and_lists_nothing() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().unreadable("broken");
+        let (listing, logs) = captured(|| service(&saves, &buffer).list());
+        assert_eq!(listing, BufferListing::default());
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The move buffer cannot be read, it starts empty: broken".to_owned()
+            )]
+        );
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn identical_items_without_identifier_are_found_in_their_list() {
+        // Lydia's items 27 to 29 are full rejuvenation potions, compact (no identifier)
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let potion = reference(
+            file("", "Lydia.d2s"),
+            LYDIA,
+            ItemList::Character,
+            28,
+            "Full Rejuvenation Potion",
+        );
+        assert_eq!(potion.identifier, None);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![potion.clone()]);
+        let listing = service(&saves, &buffer).list();
+        assert_eq!(listing.entries, [entry_in(&potion, file("", "Lydia.d2s"))]);
+    }
+
+    /// What the listing of a buffer holding Venom Grip (kept in the root) and a lost item
+    /// gives among `saves`, and what the buffer holds afterwards.
+    fn listed_with_a_lost_item(saves: &FakeStore) -> (BufferListing, Option<Vec<ItemReference>>) {
+        let mut lost = venom_grip("Gone");
+        lost.identifier = lost.identifier.map(|identifier| !identifier);
+        lost.file.name = "Nobody.d2s".to_owned();
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip(""), lost]);
+        let listing = service(saves, &buffer).list();
+        (listing, buffer.references())
+    }
+
+    fn unverified(folder: &str, name: &str) -> Vec<UnverifiedReference> {
+        vec![UnverifiedReference {
+            reference: venom_grip(""),
+            file: file(folder, name),
+        }]
+    }
+
+    #[test]
+    fn a_reference_whose_candidate_file_cannot_be_read_is_kept_unverified() {
+        let saves = FakeStore::new(&[], &["Archive"])
+            .with_file("Lydia.d2s", Err("locked"), 0)
+            .with_file("Archive/Lydia.d2s", Ok(LYDIA.to_vec()), 0);
+        let (listing, kept) = listed_with_a_lost_item(&saves);
+        assert_eq!(listing.entries, []);
+        assert_eq!(listing.removed.len(), 1);
+        assert_eq!(listing.unverified, unverified("", "Lydia.d2s"));
+        assert_eq!(kept, Some(vec![venom_grip("")]));
+    }
+
+    #[test]
+    fn a_reference_whose_candidate_save_is_invalid_or_read_in_part_is_kept_unverified() {
+        let truncated = &LYDIA[..LYDIA.len() - 40];
+        assert!(read_d2s(truncated).expect("character").item_error.is_some());
+        for content in [b"not a save".as_slice(), truncated] {
+            let saves = FakeStore::new(&[], &["Archive"])
+                .with_file("Archive/Lydia.d2s", Ok(content.to_vec()), 0)
+                .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 0);
+            let mut moved = venom_grip("Archive");
+            moved.hash ^= 1;
+            let buffer = FakeMoveBufferStore::default().with_references(vec![moved.clone()]);
+            let listing = service(&saves, &buffer).list();
+            assert_eq!(
+                listing.unverified,
+                [UnverifiedReference {
+                    reference: moved,
+                    file: file("Archive", "Lydia.d2s"),
+                }]
+            );
+            assert_eq!((listing.entries.len(), listing.removed.len()), (0, 0));
+            assert_eq!(buffer.writes(), 0);
+        }
+    }
+
+    #[test]
+    fn a_reference_whose_shared_stash_has_a_tab_read_in_part_is_kept_unverified() {
+        // cut in the middle of the jewels of the fifth tab
+        let truncated = &STASH[..read_d2i(STASH)[4].byte_range.start + 200];
+        assert!(read_d2i(truncated).iter().any(|tab| tab.error.is_some()));
+        let saves = store(&[], &[(STASH_NAME, truncated)]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![sacred_charge("")]);
+        let listing = service(&saves, &buffer).list();
+        assert_eq!(
+            listing.unverified,
+            [UnverifiedReference {
+                reference: sacred_charge(""),
+                file: file("", STASH_NAME),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_candidate_after_the_file_that_holds_the_item_is_not_read() {
+        let saves = FakeStore::new(&[], &["Archive"])
+            .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 0)
+            .with_file("Archive/Lydia.d2s", Err("locked"), 0);
+        let (listing, _) = listed_with_a_lost_item(&saves);
+        assert_eq!(
+            listing.entries,
+            [entry_in(&venom_grip(""), file("", "Lydia.d2s"))]
+        );
+        assert_eq!(listing.unverified, []);
+    }
+
+    // ------------------------------------------------------------------ remove, clear
+
+    #[test]
+    fn a_reference_is_removed_from_the_buffer() {
+        let saves = store(&[], &[]);
+        let buffer =
+            FakeMoveBufferStore::default().with_references(vec![venom_grip(""), sacred_charge("")]);
+        assert_eq!(service(&saves, &buffer).remove(&venom_grip("")), Ok(()));
+        assert_eq!(buffer.references(), Some(vec![sacred_charge("")]));
+    }
+
+    #[test]
+    fn removing_a_reference_that_is_not_in_the_buffer_is_refused() {
+        let saves = store(&[], &[]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![sacred_charge("")]);
+        assert_eq!(
+            service(&saves, &buffer).remove(&venom_grip("")),
+            Err(BufferError::NotInBuffer)
+        );
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn a_removal_that_cannot_be_written_is_refused() {
+        let saves = store(&[], &[]);
+        let buffer = FakeMoveBufferStore::default()
+            .with_references(vec![venom_grip("")])
+            .unwritable();
+        assert_eq!(
+            service(&saves, &buffer).remove(&venom_grip("")),
+            Err(BufferError::Unwritable("disk full".to_owned()))
+        );
+    }
+
+    #[test]
+    fn clearing_empties_the_buffer() {
+        let saves = store(&[], &[]);
+        let buffer =
+            FakeMoveBufferStore::default().with_references(vec![venom_grip(""), sacred_charge("")]);
+        assert_eq!(service(&saves, &buffer).clear(), Ok(()));
+        assert_eq!(buffer.references(), Some(Vec::new()));
+        let unwritable = FakeMoveBufferStore::default().unwritable();
+        assert_eq!(
+            service(&saves, &unwritable).clear(),
+            Err(BufferError::Unwritable("disk full".to_owned()))
+        );
+    }
+}
