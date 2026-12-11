@@ -15,7 +15,7 @@ use d2r_app::inbound::Application;
 use d2r_app::scan::Languages;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
-use d2r_app::settings::{Backup, Settings};
+use d2r_app::settings::{Backup, Settings, TimeOfDay};
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_app::time::timestamp::Timestamp;
@@ -109,7 +109,10 @@ impl FakeApp {
                     dir: String::new(),
                     on_startup: true,
                     game_interval_minutes: 30,
-                    daily_time: "22:00".to_owned(),
+                    daily_time: Some(TimeOfDay {
+                        hour: 22,
+                        minute: 0,
+                    }),
                     git: false,
                     git_message: "{date}".to_owned(),
                     git_ssh_key: String::new(),
