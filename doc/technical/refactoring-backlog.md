@@ -179,12 +179,13 @@ Added on 2026-12-11 (§ 9). It replaces batch C. The increments are to be detail
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| I2 | the same for `BackupService` and `BackupHistory` | the same | `backup.rs`, `history/backup_history.rs` |
 | I3 | the inbound ports (`Application`, `Jobs`, `TrayFacade` and the command traits) are defined in `d2r-app` and implemented by one facade there; `d2r-http` and `d2r-server` import them | the facade answers each port with the fakes; the tests of behaviour of `services.rs` move with it | `d2r-app` (new module), `d2r-http/src/ports.rs`, `d2r-server/src/services.rs`, timers, icon |
 | I4 | `Services` only builds the adapters and the facade: no `mpsc`, no `record_received()`, no `Receiver` | none: the tests left in `services.rs` check the wiring only | `services.rs`, the two histories |
 | I5 | the counts and the revision of `status` are built in `d2r-app` | the read model of the status with a fake snapshot | `d2r-app/src/scan/read_queries.rs`, `d2r-http/src/router.rs` |
 
 I1 is done (2026-12-11): `RecordedScans` (`d2r-app/src/scan/recorded_scans.rs`) composes `SaveLibrary` and `ScanHistory` under its own `recording` lock, taken before the `scanning` lock of the library; the library returns each `ScanRun` and still sends it through its channel, which `Services` keeps using until I4 (the `Sender`, `record_received()` and the dead `Receiver` built by `RecordedScans::new` go away then).
+
+I2 is done (2026-12-11): `RecordedBackups` (`d2r-app/src/backup/recorded_backups.rs`) does the same for a `Backups` and `BackupHistory`; it implements `Backups` itself, so the scheduler can run through it. `Services` keeps the channel of `BackupService` until I4. To settle in I3: between the end of a backup and its recording, a read of the state can see "not running" with the previous `lastRun`, because the reads do not take the `recording` lock.
 
 Open point of batch I: whether the three inbound ports stay three traits or become one (settled when I3 is taken up).
 
@@ -216,5 +217,5 @@ Documents to update along the way:
 |---|---|
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
-| I | I1 done (2026-12-11); I2 in progress |
+| I | I1, I2 done (2026-12-11); I3, I5 in progress |
 | F4, F5 | done (2026-12-11) |
