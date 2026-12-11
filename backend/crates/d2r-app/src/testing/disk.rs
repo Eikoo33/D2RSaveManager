@@ -35,9 +35,9 @@ impl FakeDisk {
     }
 
     /// Adds the file `file`, whose content is `content`.
-    pub fn with_file(self, file: &str, content: &str) -> Self {
+    pub fn with_file(self, file: &str, content: impl AsRef<[u8]>) -> Self {
         self.entries()
-            .insert(PathBuf::from(file), Some(content.as_bytes().to_vec()));
+            .insert(PathBuf::from(file), Some(content.as_ref().to_vec()));
         self
     }
 

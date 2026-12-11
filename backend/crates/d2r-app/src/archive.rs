@@ -498,7 +498,7 @@ mod tests {
             |disk, extension| {
                 disk.with_file(
                     &format!("{folder}/{name}.{extension}"),
-                    &format!("{name}{extension}"),
+                    format!("{name}{extension}"),
                 )
             },
         )
