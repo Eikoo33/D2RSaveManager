@@ -6,7 +6,7 @@ use serde::Serialize;
 
 /// The characters moved (`{ moved }`).
 #[derive(Debug, PartialEq, Serialize)]
-pub struct Moved {
+pub(crate) struct Moved {
     /// The characters moved, in the order asked.
     pub moved: Vec<MoveResult>,
 }

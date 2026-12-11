@@ -11,20 +11,20 @@ use serde_json::{Value, json};
 use crate::compare::Server;
 
 /// A server answering each connection with `answer(<request target>)`, then closing it.
-pub struct FakeServer {
+pub(super) struct FakeServer {
     /// `127.0.0.1:<port>`.
     pub authority: String,
     requests: Arc<Mutex<Vec<String>>>,
 }
 
 impl FakeServer {
-    pub fn start(answer: impl Fn(&str) -> Vec<u8> + Send + 'static) -> Self {
+    pub(super) fn start(answer: impl Fn(&str) -> Vec<u8> + Send + 'static) -> Self {
         FakeServer::serve(move |_, target, _| answer(target))
     }
 
     /// A server answering each connection with `answer(<method>, <request target>, <body>)`,
     /// then closing it.
-    pub fn serve(answer: impl Fn(&str, &str, &str) -> Vec<u8> + Send + 'static) -> Self {
+    pub(super) fn serve(answer: impl Fn(&str, &str, &str) -> Vec<u8> + Send + 'static) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let authority = listener.local_addr().unwrap().to_string();
         let requests = Arc::new(Mutex::new(Vec::new()));
@@ -58,19 +58,19 @@ impl FakeServer {
     }
 
     /// The requests received so far (head and body), in order.
-    pub fn requests(&self) -> Vec<String> {
+    pub(super) fn requests(&self) -> Vec<String> {
         self.requests.lock().unwrap().clone()
     }
 }
 
 /// A response with a JSON body.
-pub fn json_response(status: u16, body: &Value) -> Vec<u8> {
+pub(super) fn json_response(status: u16, body: &Value) -> Vec<u8> {
     format!("HTTP/1.1 {status} Status\r\nContent-Type: application/json\r\n\r\n{body}").into_bytes()
 }
 
 /// A server whose saves folder is `saves_dir` and that answers the other requests with
 /// `answer(<request target>)`.
-pub fn server(saves_dir: &'static str, answer: fn(&str) -> Vec<u8>) -> FakeServer {
+pub(super) fn server(saves_dir: &'static str, answer: fn(&str) -> Vec<u8>) -> FakeServer {
     FakeServer::start(move |target| {
         if target == "/api/settings" {
             json_response(200, &json!({ "language": "en", "savesDir": saves_dir }))
@@ -81,19 +81,19 @@ pub fn server(saves_dir: &'static str, answer: fn(&str) -> Vec<u8>) -> FakeServe
 }
 
 /// Answers `{ "target": <request target> }`.
-pub fn echo(target: &str) -> Vec<u8> {
+pub(super) fn echo(target: &str) -> Vec<u8> {
     json_response(200, &json!({ "target": target }))
 }
 
 /// The server `fake`, to compare.
-pub fn of(fake: &FakeServer) -> Server {
+pub(super) fn of(fake: &FakeServer) -> Server {
     Server {
         authority: fake.authority.clone(),
     }
 }
 
 /// The requests received by `fake` after its settings: method, target and body.
-pub fn sent(fake: &FakeServer) -> Vec<String> {
+pub(super) fn sent(fake: &FakeServer) -> Vec<String> {
     fake.requests()[1..]
         .iter()
         .map(|request| {
@@ -107,7 +107,7 @@ pub fn sent(fake: &FakeServer) -> Vec<String> {
 /// A server on the saves `saves_dir` whose languages start at `languages` (interface, items) and
 /// follow `PUT /api/settings`; it gives them in `GET /api/settings` and `GET /api/status`, and
 /// answers the other requests with `data(<"language/itemLanguage">, <request target>)`.
-pub fn multilingual(
+pub(super) fn multilingual(
     saves_dir: &'static str,
     languages: (&str, &str),
     data: fn(&str, &str) -> Vec<u8>,

@@ -13,7 +13,7 @@ use serde::{Serialize, Serializer};
 use super::saves::{CharacterDetailView, CharacterView, StashView};
 
 /// The folders of a snapshot (`GET /api/folders`, and the archiving routes).
-pub struct Folders(pub Arc<Snapshot>);
+pub(crate) struct Folders(pub Arc<Snapshot>);
 
 impl Serialize for Folders {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -23,7 +23,7 @@ impl Serialize for Folders {
 
 /// The characters of a snapshot, all of them or those of a folder (`GET /api/characters`),
 /// their errors in its interface language.
-pub struct Characters {
+pub(crate) struct Characters {
     /// The snapshot read.
     pub snapshot: Arc<Snapshot>,
     /// Folder of the characters, empty for the root; none for all of them.
@@ -44,7 +44,7 @@ impl Serialize for Characters {
 
 /// The detail of a character (`GET /api/character`), the error of its character in
 /// `language`.
-pub struct CharacterDetailBody {
+pub(crate) struct CharacterDetailBody {
     /// The detail served.
     pub detail: CharacterDetail,
     /// Language of the error.
@@ -59,7 +59,7 @@ impl Serialize for CharacterDetailBody {
 
 /// The shared stashes of a snapshot (`GET /api/stashes`), their errors in its interface
 /// language.
-pub struct Stashes(pub Arc<Snapshot>);
+pub(crate) struct Stashes(pub Arc<Snapshot>);
 
 impl Serialize for Stashes {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -74,7 +74,7 @@ impl Serialize for Stashes {
 }
 
 /// The items of an owner in a snapshot (`GET /api/stash`), none if it is unknown.
-pub struct OwnerItems {
+pub(crate) struct OwnerItems {
     /// The snapshot read.
     pub snapshot: Arc<Snapshot>,
     /// Identifier of the owner.

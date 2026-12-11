@@ -9,20 +9,20 @@ use tempfile::TempDir;
 
 use crate::verify::{Output, Runner, Scope};
 
-pub const TOOLCHAIN: &str = "nightly-2026-12-01";
+pub(crate) const TOOLCHAIN: &str = "nightly-2026-12-01";
 
 /// Fake runner: records each call (`program args…`) and returns the output set for its
 /// subcommand (first argument that does not start with `+`), otherwise a success with an
 /// empty output.
 #[derive(Default)]
-pub struct FakeRunner {
+pub(crate) struct FakeRunner {
     pub calls: Vec<String>,
     outputs: HashMap<&'static str, Output>,
     errors: HashMap<&'static str, String>,
 }
 
 impl FakeRunner {
-    pub fn set_output(&mut self, subcommand: &'static str, success: bool, stdout: &str) {
+    pub(crate) fn set_output(&mut self, subcommand: &'static str, success: bool, stdout: &str) {
         self.outputs.insert(
             subcommand,
             Output {
@@ -33,11 +33,11 @@ impl FakeRunner {
     }
 
     /// Makes the launch of `subcommand` return `Err(message)`.
-    pub fn set_error(&mut self, subcommand: &'static str, message: &str) {
+    pub(crate) fn set_error(&mut self, subcommand: &'static str, message: &str) {
         self.errors.insert(subcommand, message.to_string());
     }
 
-    pub fn subcommands(&self) -> Vec<String> {
+    pub(crate) fn subcommands(&self) -> Vec<String> {
         self.calls
             .iter()
             .map(|call| {
@@ -75,13 +75,13 @@ impl Runner for FakeRunner {
 
 /// Compliant temporary workspace: coverage toolchain, empty ledgers, mutation report
 /// without gaps; the fake runner returns a coverage summary without files.
-pub struct Workspace {
+pub(crate) struct Workspace {
     dir: TempDir,
     pub runner: FakeRunner,
 }
 
 impl Workspace {
-    pub fn new() -> Workspace {
+    pub(crate) fn new() -> Workspace {
         let mut workspace = Workspace {
             dir: TempDir::new().unwrap(),
             runner: FakeRunner::default(),
@@ -97,22 +97,22 @@ impl Workspace {
         workspace
     }
 
-    pub fn root(&self) -> &Path {
+    pub(crate) fn root(&self) -> &Path {
         self.dir.path()
     }
 
-    pub fn write(&self, relative: &str, content: &str) {
+    pub(crate) fn write(&self, relative: &str, content: &str) {
         let path = self.root().join(relative);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, content).unwrap();
     }
 
-    pub fn remove(&self, relative: &str) {
+    pub(crate) fn remove(&self, relative: &str) {
         fs::remove_file(self.root().join(relative)).unwrap();
     }
 
     /// Coverage summary: `(relative path, lines, covered, branches, covered)`.
-    pub fn set_coverage(&mut self, files: &[(&str, u64, u64, u64, u64)]) {
+    pub(crate) fn set_coverage(&mut self, files: &[(&str, u64, u64, u64, u64)]) {
         let files: Vec<serde_json::Value> = files
             .iter()
             .map(
@@ -131,19 +131,19 @@ impl Workspace {
         self.runner.set_output("llvm-cov", true, &json);
     }
 
-    pub fn verify(&mut self) -> Vec<String> {
+    pub(crate) fn verify(&mut self) -> Vec<String> {
         let root = self.dir.path().to_path_buf();
         crate::verify::verify(&root, &mut self.runner, Scope::All)
     }
 
-    pub fn verify_without_mutants(&mut self) -> Vec<String> {
+    pub(crate) fn verify_without_mutants(&mut self) -> Vec<String> {
         let root = self.dir.path().to_path_buf();
         crate::verify::verify(&root, &mut self.runner, Scope::WithoutMutants)
     }
 }
 
 /// cargo-mutants report: successful baseline then `(file, description, summary)`.
-pub fn mutation_report(mutants: &[(&str, &str, &str)]) -> String {
+pub(crate) fn mutation_report(mutants: &[(&str, &str, &str)]) -> String {
     let mut issues = vec![serde_json::json!({ "scenario": "Baseline", "summary": "Success" })];
     for (file, description, summary) in mutants {
         issues.push(serde_json::json!({

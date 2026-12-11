@@ -9,7 +9,7 @@ use super::{Arguments, Clock, Launcher, Server};
 /// `D2R_ADDRESS` (inherited or given: it would move the server off `127.0.0.1:<port>`) and
 /// with `D2R_PORT` set to the measured port (whatever the variables say). Its outputs go to
 /// the standard error, so that the standard output only carries the summary.
-pub struct SystemLauncher;
+pub(super) struct SystemLauncher;
 
 impl Launcher for SystemLauncher {
     fn launch(&mut self, arguments: &Arguments) -> Result<Box<dyn Server>, String> {
@@ -67,12 +67,12 @@ impl Server for SystemServer {
 }
 
 /// The clock of the system, from its creation.
-pub struct SystemClock {
+pub(super) struct SystemClock {
     origin: Instant,
 }
 
 impl SystemClock {
-    pub fn new() -> SystemClock {
+    pub(super) fn new() -> SystemClock {
         SystemClock {
             origin: Instant::now(),
         }
