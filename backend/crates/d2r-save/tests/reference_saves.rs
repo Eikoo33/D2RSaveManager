@@ -78,6 +78,25 @@ fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
 }
 
 #[test]
+fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
+    for (file, mercenary_experience) in [
+        ("Eikar.d2s", Some(110_609_912)),
+        ("Lydia.d2s", Some(100_734_770)),
+        ("Mule-OneHand.d2s", None),
+        ("MuleItemIII.d2s", None),
+        ("MuleItemV.d2s", None),
+        ("MuleItemVI.d2s", None),
+        ("TotoI.d2s", None),
+    ] {
+        assert_eq!(
+            read(file).mercenary_experience,
+            mercenary_experience,
+            "{file}"
+        );
+    }
+}
+
+#[test]
 fn reads_the_older_formats() {
     for (file, version, name, items, last_save_time) in [
         ("MuleItemIII.d2s", 99, "MuleItemIII", 32, 1_676_994_668),
