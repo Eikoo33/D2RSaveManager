@@ -7,6 +7,7 @@
 
 pub mod archive;
 pub mod backup;
+pub mod error_chain;
 pub mod error_messages;
 pub mod export;
 pub mod facade;
