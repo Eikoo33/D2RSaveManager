@@ -51,7 +51,7 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 4f | Level warning, once the required level counts affixes, runewords and socketed items (roadmap item "Required level") | `d2r-core` | to do |
 | 5a | Rewrite of one or more saves, all or nothing: port `SaveRewriter`, use case `rewrite_saves` (`<file>.bak`, `<file>.tmp`, put back from the `.bak` if a rename fails) | `d2r-app` | **done** (2026-12-11) |
 | 5b | Adapter of `SaveRewriter` on the disk (`FsSaveStore`: replace in one step, copy and write overwrite then `sync_all`; a read-only save is refused) | `d2r-infra` | **done** (2026-12-11) |
-| 5c | `*.bak` and `*.tmp` left out of the scheduled backup and of the git commit of the saves | `d2r-app`, `d2r-infra` | to do |
+| 5c | `*.bak` and `*.tmp` left out of the scheduled backup and of the git commit of the saves (`backup::is_left_out`, exclude pathspecs; RG-COP-05) | `d2r-app`, `d2r-infra` | **done** (2026-12-11) |
 | 6 | Use case "move": refused while the game runs, preview, rescan after the write | `d2r-app` | to do |
 | 7 | Routes, contract, golden files | `d2r-http` | to do |
 | 8 | Buffer kept in the data folder: references to the items to move, checked again when they are dropped | `d2r-app`, `d2r-infra` | to do |
@@ -83,6 +83,7 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | **Rules of the hands, those of the game, blocking**: a two-handed weapon needs the other hand empty; two weapons only for a barbarian (his one-or-two-handed swords included), two claws only for an assassin; a shield in either hand; quiver matched with its weapon (arrows with a bow, bolts with a crossbow); slots 11 and 12 only for an expansion character |
 | 2026-12-11 | **Strength and dexterity warnings later**, against the **base** values (points given): a later increment of `d2r-save` reads them. Increment 4c only warns about the class |
 | 2026-12-11 | **Level warning after the complete required level**: the required level known today does not count magic and rare affixes, runewords and socketed items; the level warning waits for the roadmap item "Required level" |
+| 2026-12-11 | A `.bak` already tracked by the git repository of the saves is left as it is (no `git rm --cached`): its changes are no longer committed (choice of the orchestrator); the extension is compared without case |
 | 2026-12-11 | Up to **five agents in parallel** for the session that starts the development, each in its own worktree |
 
 ## Decisions to take
