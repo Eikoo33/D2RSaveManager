@@ -8,6 +8,7 @@
 pub mod backup_scheduler;
 pub mod game_process;
 pub mod git_sync;
+pub mod recorded_backups;
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};

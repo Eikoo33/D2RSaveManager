@@ -65,8 +65,15 @@ impl<H: HistoryStore> BackupHistory<H> {
         drop(self.state());
     }
 
+    /// Records the copies received and not yet recorded, then the copy `run`, writing the
+    /// history after each one; a failed write is logged and the copy stays in memory.
+    pub fn record(&self, run: &BackupRun) {
+        let mut state = self.state();
+        self.record_in(&mut state.data, run.clone());
+    }
+
     /// Records the copy `run` in `data` and writes the history; a failed write is logged.
-    fn record(&self, data: &mut BackupHistoryData, run: BackupRun) {
+    fn record_in(&self, data: &mut BackupHistoryData, run: BackupRun) {
         let id = data.runs.last().map_or(1, |last| last.id + 1);
         data.runs.push(BackupRecord { id, run });
         // the 500 most recent: ids above `id - HISTORY`, without going below 0
@@ -92,7 +99,7 @@ impl<H: HistoryStore> BackupHistory<H> {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let State { data, runs } = &mut *state;
         for run in runs.try_iter() {
-            self.record(data, run);
+            self.record_in(data, run);
         }
         state
     }
@@ -293,6 +300,29 @@ mod tests {
             .map(|r| (r.id, r.run.started_at.as_millis()))
             .collect();
         assert_eq!(written, [(1, 10), (2, 20)]);
+    }
+
+    #[test]
+    fn a_copy_recorded_by_its_caller_follows_the_copies_received_and_is_written() {
+        let store = FakeHistoryStore::default();
+        let history = history_of(store.clone());
+        history.send(run(10));
+        history.record(&run(20));
+        let written: Vec<_> = store
+            .backups()
+            .expect("written")
+            .runs
+            .iter()
+            .map(|r| (r.id, r.run.started_at.as_millis()))
+            .collect();
+        assert_eq!(written, [(1, 10), (2, 20)]);
+        assert_eq!(
+            history.last(),
+            Some(BackupRecord {
+                id: 2,
+                run: run(20)
+            })
+        );
     }
 
     #[test]
