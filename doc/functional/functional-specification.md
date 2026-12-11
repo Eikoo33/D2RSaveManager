@@ -255,5 +255,5 @@ Each function of the interface goes through a REST route (details: [api.md](../t
 | Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` |
 | Stashes | `GET /api/stashes`, `GET /api/stash` |
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` |
-| Item move (in development on `feature/item-move`) | `POST /api/items/move/preview`, `POST /api/items/move` |
+| Item move (in development on `feature/item-move`) | `POST /api/items/move/preview`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove` |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` |

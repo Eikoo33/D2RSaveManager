@@ -133,6 +133,13 @@ MovePreview     { location, locationLabel,       // where the item arrives (Item
                   contentHash,                    // of the item, to give back to POST /api/items/move
                   warnings: MoveWarning[] }       // in the order class, level, strength, dexterity; they never block the move
 MoveWarning     { kind, message, required, actual }  // kind: class | level | strength | dexterity; required / actual: null for the class
+BufferView      { entries: BufferedItem[], removed: RemovedBufferItem[], unverified: UnverifiedBufferItem[] }  // move buffer
+BufferedItem    { reference,                      // key of the reference (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>)
+                  name,                           // in the item language when it was added
+                  itemId, ownerId, folder, location, locationLabel, x, y,  // where the item lies now, as in ItemRecord
+                  contentHash }                   // to give to POST /api/items/move
+RemovedBufferItem { name, reason, message }       // reason: missing | modified; message in the interface language, without the name
+UnverifiedBufferItem { reference, name, file }    // file: <folder>/<file> that cannot be read; the reference is kept
 Error           { code, message, timestamp }         // message in the interface language; timestamp: when it was answered, RFC 3339 UTC with milliseconds
                   // code: an application code, or ROUTE_NOT_FOUND (404) / METHOD_NOT_ALLOWED (405, Allow header) /
                   // MALFORMED_BODY (400) / UNSUPPORTED_MEDIA_TYPE (415, Accept header) / MISSING_PARAMETER (400) /

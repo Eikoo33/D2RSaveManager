@@ -42,12 +42,13 @@ The API serves these histories through `GET /api/scans` and `GET /api/backup/run
 
 ## Move buffer
 
-`move-buffer.json` (`d2r-infra` `JsonMoveBufferStore`, port `MoveBufferStore` of `d2r-app`; feature in development on `feature/item-move`: created by the server in its data folder, no route yet) keeps the **references** of the items put aside to be moved, never their content: an item stays in its save until it is dropped (decisions in [roadmap/item-move.md](../functional/roadmap/item-move.md)).
+`move-buffer.json` (`d2r-infra` `JsonMoveBufferStore`, port `MoveBufferStore` of `d2r-app`; feature in development on `feature/item-move`: created by the server in its data folder, served by the `/api/buffer` routes) keeps the **references** of the items put aside to be moved, never their content: an item stays in its save until it is dropped (decisions in [roadmap/item-move.md](../functional/roadmap/item-move.md)).
 
 - a JSON object `{"version":1,"references":[…]}`, written compact through a temporary file then renamed (like the histories); the data folder is created if missing;
 - each reference: `folder` (`""` for the root), `file`, `list` (`character`, `mercenary` or `stashTab` with `tab`), `start` and `end` (byte range of the item in its file), `identifier` (32-bit identifier of the item, `null` without), `hash` (FNV-1a fingerprint of the bytes of the item without its position, as 16 lower-case hexadecimal digits) and `name` (name of the item in the item language, for the messages);
 - a missing file is an empty buffer; an unreadable one (not JSON, another version, unknown list, bad hash) is logged as a warning and the buffer starts empty; a duplicate in the file is ignored;
-- when the buffer is listed, each reference is looked for in its file, then in the file of the same name at the root and in the archive folders: a reference whose item is nowhere, or was modified, is removed (and the file rewritten), one whose file cannot be read is kept as unverified.
+- when the buffer is listed, each reference is looked for in its file, then in the file of the same name at the root and in the archive folders: a reference whose item is nowhere, or was modified, is removed (and the file rewritten), one whose file cannot be read is kept as unverified;
+- removing a reference compares its file, list, range, identifier and hash, not the name of the item.
 
 ## Logs
 
