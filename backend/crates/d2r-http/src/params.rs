@@ -29,9 +29,9 @@ use axum::extract::FromRequestParts;
 use axum::http::StatusCode;
 use axum::http::request::Parts;
 use axum::response::Response;
-use d2r_app::error_messages::{ErrorCode, InvalidParameter, ParameterType, ToErrorReport};
+use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
 use d2r_core::language::Language;
-use d2r_core::translations::text_with;
+use d2r_core::translations::{text, text_with};
 use serde::de::value::MapDeserializer;
 use serde::de::{self, DeserializeOwned, Deserializer, IntoDeserializer, Visitor};
 
@@ -72,6 +72,54 @@ impl de::Error for ParamError {
 
     fn missing_field(field: &'static str) -> Self {
         ParamError::Missing(field)
+    }
+}
+
+/// A query parameter whose value is not of its type.
+#[derive(Debug, PartialEq)]
+pub(crate) struct InvalidParameter {
+    /// Name of the parameter.
+    pub name: &'static str,
+    /// Value received, as decoded.
+    pub value: String,
+    /// Type of the parameter.
+    pub expected: ParameterType,
+}
+
+/// Type of a typed query parameter.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum ParameterType {
+    /// A decimal integer.
+    Integer,
+    /// `true` or `false`.
+    Boolean,
+    /// A format of the export: `csv`, `json` or `xlsx`.
+    ExportFormat,
+}
+
+impl ToErrorReport for InvalidParameter {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
+        let InvalidParameter {
+            name,
+            value,
+            expected,
+        } = self;
+        let expected = text(
+            language,
+            match expected {
+                ParameterType::Integer => "error.parameter.integerExpected",
+                ParameterType::Boolean => "error.parameter.booleanExpected",
+                ParameterType::ExportFormat => "error.parameter.exportFormatExpected",
+            },
+        );
+        ErrorReport {
+            code: ErrorCode::BadRequest,
+            message: text_with(
+                language,
+                "error.parameter.invalid",
+                &[("name", name), ("value", value), ("expected", &expected)],
+            ),
+        }
     }
 }
 
@@ -322,16 +370,19 @@ impl Visitor<'_> for OptionalBoolean {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
     use std::sync::Arc;
 
     use axum::http::StatusCode;
-    use d2r_app::error_messages::{InvalidParameter, ParameterType};
+    use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
+    use d2r_core::language::Language::{En, Fr};
     use serde::Deserialize;
     use serde::de::Visitor;
+    use serde_json::Value;
 
     use super::{
-        OptionalBoolean, OptionalInteger, ParamError, RequiredInteger, boolean, number, read_query,
-        refusal, required_number,
+        InvalidParameter, OptionalBoolean, OptionalInteger, ParamError, ParameterType,
+        RequiredInteger, boolean, number, read_query, refusal, required_number,
     };
     use crate::fakes::{FakeApp, error_now};
 
@@ -366,11 +417,20 @@ mod tests {
 
     /// The refusal of the parameter `name`, whose `value` is not of the type `expected`.
     fn invalid(name: &'static str, value: &str, expected: ParameterType) -> ParamError {
-        ParamError::Invalid(InvalidParameter {
+        ParamError::Invalid(invalid_parameter(name, value, expected))
+    }
+
+    /// The parameter `name`, whose `value` is not of the type `expected`.
+    fn invalid_parameter(
+        name: &'static str,
+        value: &str,
+        expected: ParameterType,
+    ) -> InvalidParameter {
+        InvalidParameter {
             name,
             value: value.to_owned(),
             expected,
-        })
+        }
     }
 
     /// Typed parameters, optional.
@@ -532,6 +592,74 @@ mod tests {
         assert_eq!(boolean, Err(unreadable("a boolean")));
         let required = RequiredInteger.visit_str::<ParamError>("x");
         assert_eq!(required, Err(unreadable("an integer")));
+    }
+
+    #[test]
+    fn a_wrongly_typed_parameter_is_a_bad_request_naming_it_with_its_value() {
+        let cases = [
+            (
+                invalid_parameter("minSockets", "abc", ParameterType::Integer),
+                "Invalid value of minSockets: 'abc' (integer expected)",
+                "Valeur invalide pour minSockets : « abc » (nombre entier attendu)",
+            ),
+            (
+                invalid_parameter("ethereal", "maybe", ParameterType::Boolean),
+                "Invalid value of ethereal: 'maybe' (true or false expected)",
+                "Valeur invalide pour ethereal : « maybe » (true ou false attendu)",
+            ),
+            (
+                invalid_parameter("format", "pdf", ParameterType::ExportFormat),
+                "Invalid value of format: 'pdf' (csv, json or xlsx expected)",
+                "Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)",
+            ),
+        ];
+        for (error, english, french) in cases {
+            for (language, message) in [(En, english), (Fr, french)] {
+                assert_eq!(
+                    error.to_error_report(language),
+                    ErrorReport {
+                        code: ErrorCode::BadRequest,
+                        message: message.to_owned(),
+                    }
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_wrongly_typed_parameter_answers_the_message_of_its_golden_file() {
+        let cases = [
+            (
+                invalid_parameter("id", "abc", ParameterType::Integer),
+                "error-unique-not-a-number",
+            ),
+            (
+                invalid_parameter("ethereal", "maybe", ParameterType::Boolean),
+                "error-items-ethereal-invalid",
+            ),
+            (
+                invalid_parameter("format", "pdf", ParameterType::ExportFormat),
+                "error-items-export-unknown-format",
+            ),
+        ];
+        let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/golden/api");
+        for (error, name) in cases {
+            for (language, folder) in [(En, "en"), (Fr, "fr")] {
+                let path = golden.join(folder).join(format!("{name}.json"));
+                let text = std::fs::read_to_string(&path).expect("golden file");
+                let golden: Value = serde_json::from_str(&text).expect("golden JSON");
+                let body = &golden["response"]["body"];
+                let report = error.to_error_report(language);
+                assert_eq!(
+                    (
+                        serde_json::to_value(report.code).expect("serializable"),
+                        Value::from(report.message),
+                    ),
+                    (body["code"].clone(), body["message"].clone()),
+                    "{name} {folder}"
+                );
+            }
+        }
     }
 
     #[test]

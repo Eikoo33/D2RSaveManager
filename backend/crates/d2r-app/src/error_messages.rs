@@ -125,51 +125,6 @@ impl ToErrorReport for NoCharacterSelected {
     }
 }
 
-/// A query parameter whose value is not of its type.
-#[derive(Debug, PartialEq)]
-pub struct InvalidParameter {
-    /// Name of the parameter.
-    pub name: &'static str,
-    /// Value received, as decoded.
-    pub value: String,
-    /// Type of the parameter.
-    pub expected: ParameterType,
-}
-
-/// Type of a typed query parameter.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum ParameterType {
-    /// A decimal integer.
-    Integer,
-    /// `true` or `false`.
-    Boolean,
-    /// A format of the export: `csv`, `json` or `xlsx`.
-    ExportFormat,
-}
-
-impl ToErrorReport for InvalidParameter {
-    fn to_error_report(&self, language: Language) -> ErrorReport {
-        let InvalidParameter {
-            name,
-            value,
-            expected,
-        } = self;
-        let expected = text(
-            language,
-            match expected {
-                ParameterType::Integer => "error.parameter.integerExpected",
-                ParameterType::Boolean => "error.parameter.booleanExpected",
-                ParameterType::ExportFormat => "error.parameter.exportFormatExpected",
-            },
-        );
-        bad_request(text_with(
-            language,
-            "error.parameter.invalid",
-            &[("name", name), ("value", value), ("expected", &expected)],
-        ))
-    }
-}
-
 impl ToErrorReport for ArchiveError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
         let with_name = |key, name: &String| text_with(language, key, &[("name", name)]);
@@ -353,8 +308,8 @@ mod tests {
     use serde_json::Value;
 
     use super::{
-        ErrorCode, ErrorReport, InvalidParameter, NoCharacterSelected, ParameterType,
-        ToErrorReport, read_error_message, save_error_message,
+        ErrorCode, ErrorReport, NoCharacterSelected, ToErrorReport, read_error_message,
+        save_error_message,
     };
     use std::path::PathBuf;
 
@@ -518,55 +473,6 @@ mod tests {
     #[test]
     fn a_move_without_character_is_a_bad_request() {
         assert_golden(&NoCharacterSelected, golden!("error-move-no-character"));
-    }
-
-    #[test]
-    fn a_wrongly_typed_parameter_is_a_bad_request_naming_it_with_its_value() {
-        let invalid = |name, value: &str, expected| InvalidParameter {
-            name,
-            value: value.to_owned(),
-            expected,
-        };
-        let cases = [
-            (
-                invalid("minSockets", "abc", ParameterType::Integer),
-                "Invalid value of minSockets: 'abc' (integer expected)",
-                "Valeur invalide pour minSockets : « abc » (nombre entier attendu)",
-            ),
-            (
-                invalid("ethereal", "maybe", ParameterType::Boolean),
-                "Invalid value of ethereal: 'maybe' (true or false expected)",
-                "Valeur invalide pour ethereal : « maybe » (true ou false attendu)",
-            ),
-            (
-                invalid("format", "pdf", ParameterType::ExportFormat),
-                "Invalid value of format: 'pdf' (csv, json or xlsx expected)",
-                "Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)",
-            ),
-        ];
-        for (error, english, french) in cases {
-            for (language, message) in [(En, english), (Fr, french)] {
-                assert_eq!(
-                    error.to_error_report(language),
-                    ErrorReport {
-                        code: ErrorCode::BadRequest,
-                        message: message.to_owned(),
-                    }
-                );
-            }
-        }
-        assert_golden(
-            &invalid("id", "abc", ParameterType::Integer),
-            golden!("error-unique-not-a-number"),
-        );
-        assert_golden(
-            &invalid("ethereal", "maybe", ParameterType::Boolean),
-            golden!("error-items-ethereal-invalid"),
-        );
-        assert_golden(
-            &invalid("format", "pdf", ParameterType::ExportFormat),
-            golden!("error-items-export-unknown-format"),
-        );
     }
 
     #[test]
