@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer",
+    "params": {},
+    "body": "{\"itemId\":\"Eikar#4\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Identifiant d'objet invalide : 'Eikar#4' (<dossier>/<nom>#<numéro> attendu)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

@@ -27,6 +27,9 @@ pub enum InvalidMoveRequest {
     SlotNotAllowed,
     /// `destination.cell` for an equipment slot.
     CellNotAllowed,
+    /// `reference` does not name a reference of the buffer
+    /// (`<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>`).
+    Reference(String),
 }
 
 /// Why the destination of a move request is refused.

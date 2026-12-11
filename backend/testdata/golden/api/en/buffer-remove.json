@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer/remove",
+    "params": {},
+    "body": "{\"reference\":\"/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76\"}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "entries": [
+        {
+          "reference": "Archive/Lydia.d2s|character|920-959|2662620430|84aa7b8472e06373",
+          "name": "Venom Grip",
+          "itemId": "Archive/Lydia#0",
+          "ownerId": "Archive/Lydia",
+          "folder": "Archive",
+          "location": "stash",
+          "locationLabel": "Personal stash",
+          "x": 0,
+          "y": 4,
+          "contentHash": "84aa7b8472e06373"
+        }
+      ],
+      "removed": [],
+      "unverified": []
+    }
+  }
+}

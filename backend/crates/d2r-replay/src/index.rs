@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 113] = [
+pub const API_REQUESTS: [&str; 127] = [
     "status",
     "settings",
     "backup",
@@ -114,6 +114,20 @@ pub const API_REQUESTS: [&str; 113] = [
     "error-item-move-cell-occupied",
     "error-item-move-equip-refused",
     "error-item-move-item-changed",
+    "error-item-move-unknown-folder",
+    "buffer-empty",
+    "buffer-add",
+    "buffer-add-archived",
+    "error-buffer-already-in",
+    "error-buffer-source-not-allowed",
+    "error-buffer-unknown-folder",
+    "error-buffer-invalid-item",
+    "error-buffer-missing-item",
+    "buffer",
+    "buffer-remove",
+    "error-buffer-invalid-reference",
+    "error-buffer-unknown-reference",
+    "buffer-clear",
     "item-move",
     "rescan",
 ];

@@ -114,7 +114,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::NoRoom
         | ErrorCode::CellRefused
         | ErrorCode::EquipRefused
-        | ErrorCode::ItemChanged => StatusCode::CONFLICT,
+        | ErrorCode::ItemChanged
+        | ErrorCode::AlreadyInBuffer => StatusCode::CONFLICT,
     }
 }
 
@@ -136,7 +137,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 18] = [
+    const STATUSES: [(ErrorCode, u16); 19] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -154,6 +155,7 @@ mod tests {
         (ErrorCode::CellRefused, 409),
         (ErrorCode::EquipRefused, 409),
         (ErrorCode::ItemChanged, 409),
+        (ErrorCode::AlreadyInBuffer, 409),
         (ErrorCode::MoveFailed, 500),
     ];
 

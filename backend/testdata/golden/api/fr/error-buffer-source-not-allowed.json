@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer",
+    "params": {},
+    "body": "{\"itemId\":\"/Lydia#21\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "SOURCE_NOT_ALLOWED",
+      "message": "Un objet ne se déplace que depuis l'inventaire, le coffre personnel, le cube, l'équipement ou un onglet d'un coffre partagé.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

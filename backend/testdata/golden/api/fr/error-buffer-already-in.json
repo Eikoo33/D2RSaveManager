@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#4\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "ALREADY_IN_BUFFER",
+      "message": "L'objet est déjà dans le tampon.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

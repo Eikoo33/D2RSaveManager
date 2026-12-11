@@ -57,6 +57,8 @@ pub enum ErrorCode {
     EquipRefused,
     /// The item changed since it was seen.
     ItemChanged,
+    /// The item is already in the move buffer.
+    AlreadyInBuffer,
     /// The move failed before any save was written.
     MoveFailed,
 }
@@ -322,6 +324,7 @@ fn owned(language: Language, key: &str) -> String {
     text(language, key).to_owned()
 }
 
+mod buffer;
 mod item_move;
 
 #[cfg(test)]

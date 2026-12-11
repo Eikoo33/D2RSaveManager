@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer/remove",
+    "params": {},
+    "body": "{\"reference\":\"nope\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Référence du tampon invalide : 'nope' (<dossier>/<fichier>|<liste>|<début>-<fin>|<identifiant>|<empreinte> attendu)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

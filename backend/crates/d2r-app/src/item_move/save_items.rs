@@ -40,7 +40,8 @@ pub(crate) enum OwnerFileError {
 }
 
 /// The save of `owner` in the saves folder `saves_dir`, its name compared regardless of
-/// case: the `.d2s` of a character, or the shared stash whose file name `owner` gives.
+/// case: the `.d2s` of a character, or the shared stash whose file name `owner` gives. A
+/// folder that does not exist holds no save: the owner is not found.
 pub(crate) fn owner_file(
     store: &dyn SaveStore,
     saves_dir: &Path,
@@ -55,6 +56,9 @@ pub(crate) fn owner_file(
         }
     };
     let folder = resolve_folder(saves_dir, Some(&owner.folder)).map_err(|_| not_found())?;
+    if !store.is_directory(&folder) {
+        return Err(not_found());
+    }
     let found = if stash {
         store
             .list(&folder)

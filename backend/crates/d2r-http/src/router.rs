@@ -142,6 +142,23 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/items/move",
             with_body(item_move::execute_move),
         ),
+        read("/api/buffer", buffer::list_buffer),
+        route(
+            Method::POST,
+            "/api/buffer",
+            with_body(buffer::add_to_buffer),
+        )
+        .answering(StatusCode::CREATED),
+        route(
+            Method::POST,
+            "/api/buffer/remove",
+            with_body(buffer::remove_from_buffer),
+        ),
+        route(
+            Method::DELETE,
+            "/api/buffer",
+            without_body(buffer::clear_buffer),
+        ),
     ]
 }
 
@@ -625,6 +642,7 @@ pub(crate) fn json(status: StatusCode, body: &impl Serialize) -> Response {
 mod archive;
 mod backup_writes;
 mod body;
+mod buffer;
 mod export;
 mod item_move;
 mod settings_update;

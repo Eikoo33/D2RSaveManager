@@ -118,7 +118,7 @@ impl ToErrorReport for ItemMoveError {
 }
 
 /// Key of the message of a source the move refuses.
-fn source_key(source: RefusedSource) -> &'static str {
+pub(super) fn source_key(source: RefusedSource) -> &'static str {
     match source {
         RefusedSource::Mode(_) | RefusedSource::Elsewhere => "error.itemMove.source.place",
         RefusedSource::Corpse => "error.itemMove.source.corpse",
@@ -176,6 +176,9 @@ impl ToErrorReport for InvalidMoveRequest {
             }
             InvalidMoveRequest::CellNotAllowed => {
                 owned(language, "error.itemMove.request.cellNotAllowed")
+            }
+            InvalidMoveRequest::Reference(value) => {
+                with_value("error.itemMove.request.reference", value)
             }
         })
     }
@@ -651,6 +654,13 @@ mod tests {
                  mercenary.",
                 "Une grille ou un onglet n'a pas d'emplacement : destination.slot ne sert \
                  qu'à equipped et mercenary.",
+            ),
+            (
+                InvalidMoveRequest::Reference("nope".to_owned()),
+                "Invalid buffer reference: 'nope' \
+                 (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash> expected)",
+                "Référence du tampon invalide : 'nope' \
+                 (<dossier>/<fichier>|<liste>|<début>-<fin>|<identifiant>|<empreinte> attendu)",
             ),
             (
                 InvalidMoveRequest::CellNotAllowed,

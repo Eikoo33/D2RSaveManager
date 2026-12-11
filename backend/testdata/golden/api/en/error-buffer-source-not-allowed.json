@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer",
+    "params": {},
+    "body": "{\"itemId\":\"/Lydia#21\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "SOURCE_NOT_ALLOWED",
+      "message": "An item moves only from the inventory, the personal stash, the cube, the equipment or a tab of a shared stash.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}
