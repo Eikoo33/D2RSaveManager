@@ -1,7 +1,9 @@
 //! One write of the saves at a time: the services that change the save files (the archiving,
 //! the moves of items) share one [`SavesWriteLock`] and hold it during their writes, so that
 //! two writes never cross (each would read a file before the other writes it, and an item
-//! could be doubled or lost). A second write waits for the first one: writes are short.
+//! could be doubled or lost). A second write waits for the first one: writes are short. The
+//! copy of the saves and the git commit also hold it while they read the saves, so that they
+//! never see a move between its two replacements of files.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -24,6 +26,12 @@ impl SavesWriteLock {
         SavesWriteGuard {
             _held: self.0.lock().unwrap_or_else(PoisonError::into_inner),
         }
+    }
+
+    /// Whether a write holds the lock now, for the tests that check when a service holds it.
+    #[cfg(test)]
+    pub(crate) fn is_held(&self) -> bool {
+        matches!(self.0.try_lock(), Err(std::sync::TryLockError::WouldBlock))
     }
 }
 
@@ -61,6 +69,17 @@ mod tests {
             );
             assert!(after_the_first, "the second write never started");
         });
+    }
+
+    #[test]
+    fn the_lock_is_seen_held_through_its_clones_only_while_a_guard_lives() {
+        let lock = SavesWriteLock::default();
+        let shared = lock.clone();
+        assert!(!lock.is_held());
+        let guard = shared.hold();
+        assert!(lock.is_held());
+        drop(guard);
+        assert!(!lock.is_held());
     }
 
     #[test]

@@ -24,6 +24,7 @@ use thiserror::Error;
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::save_store::FileMetadata;
+use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, absolute, is_inside, local_path};
 use crate::time::clock::Clock;
@@ -163,17 +164,26 @@ pub struct BackupService<T, G, C, S> {
     settings: Arc<AppSettings<S>>,
     /// Held during a copy: two copies never overlap.
     exclusive: Mutex<()>,
+    /// The lock of the writes of the saves, shared with the services that write them.
+    writes: SavesWriteLock,
 }
 
 impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<T, G, C, S> {
-    /// The copies of the saves of `settings`.
-    pub fn new(settings: Arc<AppSettings<S>>, target: T, git: G, clock: C) -> Self {
+    /// The copies of the saves of `settings`, read under the shared lock `writes`.
+    pub fn new(
+        settings: Arc<AppSettings<S>>,
+        target: T,
+        git: G,
+        clock: C,
+        writes: SavesWriteLock,
+    ) -> Self {
         BackupService {
             target,
             git,
             clock,
             settings,
             exclusive: Mutex::new(()),
+            writes,
         }
     }
 
@@ -206,6 +216,9 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             Some(text(language, "backup.error.insideSaves").to_owned())
         } else {
             created_folder = !self.target.is_directory(&target);
+            // the saves are read under the lock of the writes, released before git, which
+            // takes it itself
+            let _writes = self.writes.hold();
             report = self.target.copy_new_files(&source, &target);
             report.aborted.clone().or_else(|| {
                 report
@@ -408,6 +421,7 @@ mod tests {
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
     use crate::save_store::FileMetadata;
+    use crate::saves_write_lock::SavesWriteLock;
     use crate::settings::{AppSettings, ConfiguredSettings};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
@@ -471,11 +485,14 @@ mod tests {
         }
     }
 
-    /// Git that answers a known result and notes what it is asked; its clones share it.
+    /// Git that answers a known result and notes what it is asked, and whether the watched
+    /// lock was held at each commit; its clones share it.
     #[derive(Clone)]
     struct FakeGit {
         result: GitResult,
         calls: Arc<Mutex<Vec<(PathBuf, BackupTrigger, String)>>>,
+        watched: SavesWriteLock,
+        held: Arc<Mutex<Vec<bool>>>,
     }
 
     impl FakeGit {
@@ -487,16 +504,32 @@ mod tests {
                     message: message.map(str::to_owned),
                 },
                 calls: Arc::default(),
+                watched: SavesWriteLock::default(),
+                held: Arc::default(),
+            }
+        }
+
+        /// The same git, noting whether `lock` is held at each commit.
+        fn watching(self, lock: &SavesWriteLock) -> Self {
+            FakeGit {
+                watched: lock.clone(),
+                ..self
             }
         }
 
         fn calls(&self) -> Vec<(PathBuf, BackupTrigger, String)> {
             self.calls.lock().expect("calls").clone()
         }
+
+        /// Whether the watched lock was held, at each commit.
+        fn held(&self) -> Vec<bool> {
+            self.held.lock().expect("held").clone()
+        }
     }
 
     impl CommitSaves for FakeGit {
         fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult {
+            self.held.lock().expect("held").push(self.watched.is_held());
             self.calls.lock().expect("calls").push((
                 dir.to_path_buf(),
                 trigger,
@@ -524,12 +557,23 @@ mod tests {
     /// The copies of `configured` into `target`, committed by `git`; each reading of the
     /// clock is 250 ms after the previous one, at UTC+1.
     fn backups(configured: &ConfiguredSettings, target: &FakeTarget, git: &FakeGit) -> Service {
+        backups_under(configured, target, git, &SavesWriteLock::default())
+    }
+
+    /// Like [`backups`], the saves read under the lock of the writes `writes`.
+    fn backups_under(
+        configured: &ConfiguredSettings,
+        target: &FakeTarget,
+        git: &FakeGit,
+        writes: &SavesWriteLock,
+    ) -> Service {
         let settings = AppSettings::new(configured, FakeSettingsStore::empty(), PathBuf::new);
         BackupService::new(
             Arc::new(settings),
             target.clone(),
             git.clone(),
             FakeClock::new(T0, 250).in_zone(|_| 3600),
+            writes.clone(),
         )
     }
 
@@ -654,6 +698,58 @@ mod tests {
         thread.join().expect("second copy");
         assert!(!ended, "the second copy ran during the first one");
         assert_eq!(target.copies().len(), 2);
+    }
+
+    #[test]
+    fn a_copy_waits_for_the_end_of_a_write_of_the_saves() {
+        // a write (a move of items) holds the shared lock between its two replacements of
+        // files: a copy asked meanwhile must not read the saves before the write ends
+        let writes = SavesWriteLock::default();
+        let target = FakeTarget::default().with_folder(SAVES);
+        let service = backups_under(
+            &configured("C:\\copies", false),
+            &target,
+            &no_git(),
+            &writes,
+        );
+        let (done, done_rx) = mpsc::channel();
+        thread::scope(|scope| {
+            let write = writes.hold();
+            let copy = scope.spawn(|| {
+                let run = service.run(BackupTrigger::Manual);
+                let _ = done.send(());
+                run
+            });
+            // a copy that does not wait for the write ends now, during it
+            let ended = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+            let copied_during_the_write = target.copies().len();
+            drop(write);
+            assert!(copy.join().expect("copy").is_ok());
+            assert!(!ended, "the copy ran during a write of the saves");
+            assert_eq!(copied_during_the_write, 0);
+        });
+        assert_eq!(target.copies().len(), 1);
+    }
+
+    #[test]
+    fn the_copy_holds_the_lock_of_the_writes_but_git_runs_without_it() {
+        // the copy reads the saves under the lock; git takes it itself while it reads them,
+        // and its push, long, must not hold back the writes
+        let writes = SavesWriteLock::default();
+        let target = FakeTarget::default().with_folder(SAVES);
+        let held_during_copy: Arc<Mutex<Vec<bool>>> = Arc::default();
+        let (seen, watched) = (Arc::clone(&held_during_copy), writes.clone());
+        target.state().during_copy = Some(Box::new(move || {
+            seen.lock().expect("seen").push(watched.is_held());
+        }));
+        let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None).watching(&writes);
+        let service = backups_under(&configured("C:\\copies", true), &target, &git, &writes);
+
+        service.run(BackupTrigger::Manual).expect("run");
+
+        assert_eq!(*held_during_copy.lock().expect("seen"), [true]);
+        assert_eq!(git.held(), [false]);
+        assert!(!writes.is_held());
     }
 
     #[test]
@@ -920,6 +1016,7 @@ mod tests {
             FakeTarget::default().with_folder(SAVES),
             no_git(),
             FakeClock::new(T0, -250),
+            SavesWriteLock::default(),
         );
         let run = service.run(BackupTrigger::Manual).expect("copied");
         assert_eq!(run.duration, Duration::ZERO);
