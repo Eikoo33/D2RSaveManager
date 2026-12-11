@@ -1,0 +1,62 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\",\"slot\":6},\"items\":[{\"itemId\":\"/Eikar#20\"},{\"itemId\":\"/Lydia#22\"},{\"itemId\":\"/Lydia#23\",\"slot\":7}]}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "itemId": "/Eikar#20",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Equipped — Right ring",
+            "x": 6,
+            "y": 0,
+            "contentHash": "dd10691bc5a6b2ca",
+            "warnings": [
+              {
+                "kind": "level",
+                "message": "Requires level 65; the character is level 1.",
+                "required": 65,
+                "actual": 1
+              }
+            ]
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Lydia#22",
+          "preview": null,
+          "error": {
+            "code": "EQUIP_REFUSED",
+            "message": "This slot already holds an item."
+          }
+        },
+        {
+          "itemId": "/Lydia#23",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Equipped — Left ring",
+            "x": 7,
+            "y": 0,
+            "contentHash": "f4239045101d1c02",
+            "warnings": [
+              {
+                "kind": "level",
+                "message": "Requires level 45; the character is level 1.",
+                "required": 45,
+                "actual": 1
+              }
+            ]
+          },
+          "error": null
+        }
+      ]
+    }
+  }
+}

@@ -171,11 +171,18 @@ impl ToErrorReport for InvalidMoveRequest {
             InvalidMoveRequest::Owner(value) => with_value("error.itemMove.request.owner", value),
             InvalidMoveRequest::Place(value) => with_value("error.itemMove.request.place", value),
             InvalidMoveRequest::Slot(value) => with_value("error.itemMove.request.slot", value),
-            InvalidMoveRequest::SlotNotAllowed => {
-                owned(language, "error.itemMove.request.slotNotAllowed")
-            }
-            InvalidMoveRequest::CellNotAllowed => {
-                owned(language, "error.itemMove.request.cellNotAllowed")
+            InvalidMoveRequest::SlotNotAllowed(field) => text_with(
+                language,
+                "error.itemMove.request.slotNotAllowed",
+                &[("field", field)],
+            ),
+            InvalidMoveRequest::CellNotAllowed(field) => text_with(
+                language,
+                "error.itemMove.request.cellNotAllowed",
+                &[("field", field)],
+            ),
+            InvalidMoveRequest::EmptySeries => {
+                owned(language, "error.itemMove.request.emptySeries")
             }
             InvalidMoveRequest::Reference(value) => {
                 with_value("error.itemMove.request.reference", value)
@@ -649,10 +656,10 @@ mod tests {
                 "Emplacement invalide : 13 (1 à 12 attendu)",
             ),
             (
-                InvalidMoveRequest::SlotNotAllowed,
-                "A grid or a tab has no slot: destination.slot is only for equipped and \
+                InvalidMoveRequest::SlotNotAllowed("items[1].slot".to_owned()),
+                "A grid or a tab has no slot: items[1].slot is only for equipped and \
                  mercenary.",
-                "Une grille ou un onglet n'a pas d'emplacement : destination.slot ne sert \
+                "Une grille ou un onglet n'a pas d'emplacement : items[1].slot ne sert \
                  qu'à equipped et mercenary.",
             ),
             (
@@ -663,10 +670,15 @@ mod tests {
                  (<dossier>/<fichier>|<liste>|<début>-<fin>|<identifiant>|<empreinte> attendu)",
             ),
             (
-                InvalidMoveRequest::CellNotAllowed,
+                InvalidMoveRequest::CellNotAllowed("destination.cell".to_owned()),
                 "An equipment slot has no cell: destination.cell is only for a grid or a tab.",
                 "Un emplacement d'équipement n'a pas de case : destination.cell ne sert qu'à \
                  une grille ou un onglet.",
+            ),
+            (
+                InvalidMoveRequest::EmptySeries,
+                "The series names no item: items must name at least one item.",
+                "La série ne nomme aucun objet : items doit nommer au moins un objet.",
             ),
         ];
         for (error, english, french) in cases {

@@ -1,0 +1,48 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\"},{\"itemId\":\"/TotoI#27\"},{\"itemId\":\"/Eikar#7\"}]}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "itemId": "/Eikar#0",
+          "preview": {
+            "location": "inventory",
+            "locationLabel": "Inventory",
+            "x": 2,
+            "y": 1,
+            "contentHash": "c4ba2642a64b0708",
+            "warnings": []
+          },
+          "error": null
+        },
+        {
+          "itemId": "/TotoI#27",
+          "preview": null,
+          "error": {
+            "code": "NO_ROOM",
+            "message": "Not enough room for this item at this place."
+          }
+        },
+        {
+          "itemId": "/Eikar#7",
+          "preview": {
+            "location": "inventory",
+            "locationLabel": "Inventory",
+            "x": 9,
+            "y": 0,
+            "contentHash": "53d03a739d86e3cc",
+            "warnings": []
+          },
+          "error": null
+        }
+      ]
+    }
+  }
+}

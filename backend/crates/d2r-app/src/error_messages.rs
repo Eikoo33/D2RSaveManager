@@ -64,7 +64,7 @@ pub enum ErrorCode {
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ErrorReport {
     /// Code of the refusal.
     pub code: ErrorCode,

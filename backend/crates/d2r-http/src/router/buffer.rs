@@ -43,7 +43,9 @@ pub(super) fn add_to_buffer(
     body: &RequestBody,
 ) -> Result<BufferView, Failure> {
     let request: AddBody = json_body(body)?;
-    let id = request.item_id.ok_or(Failure::Missing("itemId"))?;
+    let id = request
+        .item_id
+        .ok_or(Failure::Missing("itemId".to_owned()))?;
     let settings = state.app.settings();
     let item = ItemId::parse(&id)
         .ok_or_else(|| app_error(&InvalidMoveRequest::ItemId(id.clone()), &settings))?;
@@ -58,7 +60,9 @@ pub(super) fn remove_from_buffer(
     body: &RequestBody,
 ) -> Result<BufferView, Failure> {
     let request: RemoveBody = json_body(body)?;
-    let key = request.reference.ok_or(Failure::Missing("reference"))?;
+    let key = request
+        .reference
+        .ok_or(Failure::Missing("reference".to_owned()))?;
     let reference = parse_reference_key(&key).ok_or_else(|| {
         app_error(
             &InvalidMoveRequest::Reference(key.clone()),

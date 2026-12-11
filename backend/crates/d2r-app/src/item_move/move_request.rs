@@ -23,10 +23,14 @@ pub enum InvalidMoveRequest {
     Place(String),
     /// `destination.slot` is outside 1 to 12.
     Slot(u8),
-    /// `destination.slot` for a grid or a tab.
-    SlotNotAllowed,
-    /// `destination.cell` for an equipment slot.
-    CellNotAllowed,
+    /// A slot for a grid or a tab, the field named by its JSON path (`destination.slot`,
+    /// `items[1].slot`).
+    SlotNotAllowed(String),
+    /// A cell for an equipment slot, the field named by its JSON path (`destination.cell`,
+    /// `items[1].cell`).
+    CellNotAllowed(String),
+    /// A series of moves names no item.
+    EmptySeries,
     /// `reference` does not name a reference of the buffer
     /// (`<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>`).
     Reference(String),
@@ -37,6 +41,10 @@ pub enum InvalidMoveRequest {
 pub enum DestinationError {
     /// `destination.slot` is missing, for an equipment slot.
     MissingSlot,
+    /// A slot is given for a grid or a tab.
+    SlotNotAllowed,
+    /// A cell is given for an equipment slot.
+    CellNotAllowed,
     /// A field is invalid.
     Invalid(InvalidMoveRequest),
 }
@@ -58,7 +66,7 @@ pub fn parse_destination(
     };
     let target = match (kind, slot) {
         (Place::Grid(_) | Place::Tab(_), Some(_)) => {
-            return invalid(InvalidMoveRequest::SlotNotAllowed);
+            return Err(DestinationError::SlotNotAllowed);
         }
         (Place::Grid(page), None) => Target::Grid { page, cell },
         (Place::Tab(tab), None) => Target::StashTab { tab, cell },
@@ -68,7 +76,7 @@ pub fn parse_destination(
                 return invalid(InvalidMoveRequest::Slot(number));
             };
             if cell.is_some() {
-                return invalid(InvalidMoveRequest::CellNotAllowed);
+                return Err(DestinationError::CellNotAllowed);
             }
             Target::Equip { wearer, slot }
         }
@@ -231,7 +239,7 @@ mod tests {
         for (owner, place) in [("/Eikar", "inventory"), ("/Shared.d2i", "stash-tab-1")] {
             assert_eq!(
                 parse_destination(owner, place, Some(4), None),
-                invalid(InvalidMoveRequest::SlotNotAllowed),
+                Err(DestinationError::SlotNotAllowed),
                 "{place}"
             );
         }
@@ -239,7 +247,7 @@ mod tests {
         for place in ["equipped", "mercenary"] {
             assert_eq!(
                 parse_destination("/Eikar", place, Some(4), cell),
-                invalid(InvalidMoveRequest::CellNotAllowed),
+                Err(DestinationError::CellNotAllowed),
                 "{place}"
             );
         }

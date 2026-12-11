@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
-use d2r_core::placement::Cell;
+use d2r_core::placement::{Cell, Refusal};
 use d2r_core::scan_labels::Location;
 use d2r_save::character::read_d2s;
 use d2r_save::item_position::{Placement, StoragePage};
@@ -25,7 +25,7 @@ use crate::inbound::{
 };
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, Target};
+use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::models::items::ContentHash;
 use crate::save_store::SaveStore;
 use crate::saves_write_lock::SavesWriteLock;
@@ -987,6 +987,30 @@ fn a_move_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
         .facade()
         .preview_move(&eikar_charm(), &lydia_stash());
     assert_eq!(refused, Err(ItemMoveError::GameRunning));
+}
+
+#[test]
+fn a_series_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
+    let fixture = with_eikar_and_lydia();
+    let facade = fixture.facade();
+    let lydia_stash = lydia_stash();
+    let charm = SeriesMove {
+        item: eikar_charm(),
+        target: lydia_stash.target,
+    };
+    // the same charm twice on the same cell: the second finds the cell taken by the first
+    let previewed = facade.preview_move_series(&lydia_stash.owner, &[charm.clone(), charm]);
+
+    assert_eq!(
+        previewed,
+        Ok(vec![
+            Ok(charm_in_the_stash()),
+            Err(ItemMoveError::Cell(Refusal::Occupied))
+        ])
+    );
+    assert_eq!(fixture.disk.names(SAVES), ["Eikar.d2s", "Lydia.d2s"]);
+    assert_eq!(save(&fixture.disk, "Eikar.d2s"), EIKAR);
+    assert_eq!(save(&fixture.disk, "Lydia.d2s"), LYDIA);
 }
 
 #[test]

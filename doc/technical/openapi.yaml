@@ -563,6 +563,43 @@ paths:
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
 
+  /items/move/preview-series:
+    post:
+      operationId: previewItemMoveSeries
+      tags: [items]
+      summary: Where each item of a series would go in one destination, each after the previous ones; nothing is written
+      description: |
+        The items are previewed in the order given, as the series of single moves would place them: each accepted
+        item (with or without warnings) takes its cells or its slot for the next ones, an item of the destination
+        file itself leaves its own cells first, and a refused item takes no room and does not stop the others. Each
+        item is answered with its preview or its refusal, with the code and the message of the single preview.
+        Refused as a whole while the game is running, with no way to force it, and when the save of the destination
+        owner is not found or cannot be read. The saves are read again: the answer does not depend on the last scan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemMoveSeriesRequest' }
+      responses:
+        '200':
+          description: The preview of each item, in the order of the request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MoveSeriesPreview' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Game running, or the save of the destination cannot be read entirely
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
   /items/move:
     post:
       operationId: moveItem
@@ -1404,6 +1441,79 @@ components:
       properties:
         x: { type: integer, minimum: 0, description: column }
         y: { type: integer, minimum: 0, description: row }
+    ItemMoveSeriesRequest:
+      type: object
+      additionalProperties: false
+      required: [destination, items]
+      properties:
+        destination: { $ref: '#/components/schemas/MoveSeriesDestination' }
+        items:
+          type: array
+          minItems: 1
+          description: the items, in the order of the series
+          items: { $ref: '#/components/schemas/MoveSeriesItem' }
+    MoveSeriesDestination:
+      type: object
+      additionalProperties: false
+      required: [owner, place]
+      properties:
+        owner: { $ref: '#/components/schemas/OwnerId' }
+        place:
+          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1)'
+          type: string
+          anyOf:
+            - enum: [inventory, stash, cube, equipped, mercenary]
+            - pattern: '^stash-tab-(0|[1-9][0-9]*)$'
+        slot:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+          description: 'equipment slot of the items that do not name theirs (equipped and mercenary), refused elsewhere'
+    MoveSeriesItem:
+      type: object
+      additionalProperties: false
+      required: [itemId]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        cell:
+          description: 'top left cell of the item in a grid or a tab, instead of the first free cell; refused for equipped and mercenary'
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/GridCell'
+        slot:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+          description: 'equipment slot of the item, instead of the slot of the destination; refused for a grid or a tab'
+    MoveSeriesPreview:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MoveSeriesItemPreview' } }
+    MoveSeriesItemPreview:
+      description: the preview of an item of a series, exactly one of `preview` and `error` being set
+      type: object
+      additionalProperties: false
+      required: [itemId, preview, error]
+      properties:
+        itemId: { type: string, description: '`itemId` of the request' }
+        preview:
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/MovePreview'
+        error:
+          description: why the item is refused, with the code and the message of the single preview
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/MoveRefusal'
+    MoveRefusal:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: { $ref: '#/components/schemas/ErrorCode' }
+        message: { type: string, description: in the interface language }
     MovePreview:
       type: object
       additionalProperties: false

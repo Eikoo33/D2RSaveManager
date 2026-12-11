@@ -1,0 +1,62 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\",\"slot\":6},\"items\":[{\"itemId\":\"/Eikar#20\"},{\"itemId\":\"/Lydia#22\"},{\"itemId\":\"/Lydia#23\",\"slot\":7}]}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "itemId": "/Eikar#20",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Équipé — Anneau droit",
+            "x": 6,
+            "y": 0,
+            "contentHash": "dd10691bc5a6b2ca",
+            "warnings": [
+              {
+                "kind": "level",
+                "message": "Demande le niveau 65 ; le personnage est au niveau 1.",
+                "required": 65,
+                "actual": 1
+              }
+            ]
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Lydia#22",
+          "preview": null,
+          "error": {
+            "code": "EQUIP_REFUSED",
+            "message": "Cet emplacement contient déjà un objet."
+          }
+        },
+        {
+          "itemId": "/Lydia#23",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Équipé — Anneau gauche",
+            "x": 7,
+            "y": 0,
+            "contentHash": "f4239045101d1c02",
+            "warnings": [
+              {
+                "kind": "level",
+                "message": "Demande le niveau 45 ; le personnage est au niveau 1.",
+                "required": 45,
+                "actual": 1
+              }
+            ]
+          },
+          "error": null
+        }
+      ]
+    }
+  }
+}

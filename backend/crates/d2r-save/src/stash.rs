@@ -51,7 +51,7 @@ impl TabKind {
 }
 
 /// Tab of a shared stash.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct StashTab {
     /// Position of the tab in the file, from 0.
     pub index: usize,

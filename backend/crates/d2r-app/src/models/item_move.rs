@@ -9,7 +9,10 @@ use d2r_core::translations::text_with;
 use d2r_save::item_position::Placement;
 use serde::Serialize;
 
-use crate::item_move::move_service::{Destination, MovePreview, Target, grid_location};
+use crate::error_messages::{ErrorReport, ToErrorReport};
+use crate::item_move::move_service::{
+    Destination, ItemMoveError, MovePreview, Target, grid_location,
+};
 use crate::models::items::ContentHash;
 use crate::scan::character_scan::class_name;
 
@@ -29,6 +32,47 @@ pub struct MoveAnswer {
     pub content_hash: ContentHash,
     /// Warnings of an equipment (class, level, strength, dexterity), in this order.
     pub warnings: Vec<MoveWarning>,
+}
+
+/// The preview of a series of moves, as the API answers it: one entry per item, in the order
+/// of the series.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct SeriesAnswer {
+    /// The preview of each item.
+    pub items: Vec<SeriesItemAnswer>,
+}
+
+/// The preview of an item of a series: where it would go, or why it is refused.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SeriesItemAnswer {
+    /// The item, as the request names it.
+    pub item_id: String,
+    /// Where it would go and its warnings, none if it is refused.
+    pub preview: Option<MoveAnswer>,
+    /// Why it is refused, none if it is accepted.
+    pub error: Option<ErrorReport>,
+}
+
+impl SeriesItemAnswer {
+    /// The answer of the item `item_id`, whose move to `destination` ended with `outcome`, its
+    /// texts in `language`.
+    pub fn of(
+        item_id: &str,
+        outcome: &Result<MovePreview, ItemMoveError>,
+        destination: &Destination,
+        language: Language,
+    ) -> Self {
+        let (preview, error) = match outcome {
+            Ok(preview) => (Some(MoveAnswer::of(preview, destination, language)), None),
+            Err(error) => (None, Some(error.to_error_report(language))),
+        };
+        SeriesItemAnswer {
+            item_id: item_id.to_owned(),
+            preview,
+            error,
+        }
+    }
 }
 
 /// A warning of the preview: the move is possible, but the item may not be usable.
@@ -153,9 +197,9 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::item_position::{Placement, StoragePage};
 
-    use super::{MoveAnswer, MoveWarning, WarningKind};
+    use super::{MoveAnswer, MoveWarning, SeriesItemAnswer, WarningKind};
     use crate::item_move::item_id::OwnerId;
-    use crate::item_move::move_service::{Destination, MovePreview, Target};
+    use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, Target};
     use crate::models::items::ContentHash;
 
     /// A move of an item of hash `0xab` to `target` of `/Eikar`, at `placement`, with
@@ -428,5 +472,57 @@ mod tests {
     fn the_hash_of_the_item_is_answered_for_the_execution() {
         let answer = to_grid(StoragePage::Inventory, 0, 0, En);
         assert_eq!(answer.content_hash, ContentHash(0xab));
+    }
+
+    #[test]
+    fn an_accepted_item_of_a_series_answers_its_preview_and_no_error() {
+        let page = StoragePage::Inventory;
+        let destination = Destination {
+            owner: OwnerId {
+                folder: String::new(),
+                name: "Lydia".to_owned(),
+            },
+            target: Target::Grid { page, cell: None },
+        };
+        let preview = MovePreview {
+            placement: Placement::Stored { page, x: 2, y: 1 },
+            warnings: Vec::new(),
+            item_hash: 0xab,
+        };
+        let accepted = SeriesItemAnswer::of("/Eikar#0", &Ok(preview), &destination, Fr);
+        assert_eq!(
+            serde_json::to_string(&accepted).expect("serializable"),
+            r#"{"itemId":"/Eikar#0","preview":{"location":"inventory","locationLabel":"Inventaire","x":2,"y":1,"contentHash":"00000000000000ab","warnings":[]},"error":null}"#
+        );
+    }
+
+    #[test]
+    fn a_refused_item_of_a_series_answers_the_code_and_the_message_of_its_refusal() {
+        let destination = Destination {
+            owner: OwnerId {
+                folder: String::new(),
+                name: "Lydia".to_owned(),
+            },
+            target: Target::Grid {
+                page: StoragePage::Inventory,
+                cell: None,
+            },
+        };
+        let refused = |language| {
+            SeriesItemAnswer::of(
+                "Archive/Eikar#7",
+                &Err(ItemMoveError::NoRoom),
+                &destination,
+                language,
+            )
+        };
+        assert_eq!(
+            serde_json::to_string(&refused(En)).expect("serializable"),
+            r#"{"itemId":"Archive/Eikar#7","preview":null,"error":{"code":"NO_ROOM","message":"Not enough room for this item at this place."}}"#
+        );
+        assert_eq!(
+            refused(Fr).error.map(|error| error.message),
+            Some("Pas assez de place pour cet objet à cet endroit.".to_owned())
+        );
     }
 }

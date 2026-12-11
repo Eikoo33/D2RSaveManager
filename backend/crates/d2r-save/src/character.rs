@@ -45,7 +45,7 @@ const STAT_GOLD: u32 = 14;
 const STAT_STASH_GOLD: u32 = 15;
 
 /// Character read from a `.d2s` file.
-#[derive(Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Character {
     /// Save format version.
     pub version: u32,

@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 127] = [
+pub const API_REQUESTS: [&str; 132] = [
     "status",
     "settings",
     "backup",
@@ -105,6 +105,11 @@ pub const API_REQUESTS: [&str; 127] = [
     "item-move-preview-first-free",
     "item-move-preview-equipped",
     "item-move-preview-stash-tab",
+    "item-move-preview-series",
+    "item-move-preview-series-refused",
+    "item-move-preview-series-cells",
+    "item-move-preview-series-equipped",
+    "error-item-move-series-empty",
     "error-item-move-unknown-item",
     "error-item-move-unknown-character",
     "error-item-move-invalid-place",
