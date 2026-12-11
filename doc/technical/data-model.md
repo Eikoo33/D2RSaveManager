@@ -132,6 +132,10 @@ MovePreview     { location, locationLabel,       // where the item arrives (Item
                   x, y,                           // column and row; equipment: x = slot number (1–12), y = 0
                   contentHash,                    // of the item, to give back to POST /api/items/move
                   warnings: MoveWarning[] }       // in the order class, level, strength, dexterity; they never block the move
+MoveSeriesItem  { itemId, cell?, slot? }         // POST /api/items/move/preview-series: an item of the series; cell { x, y } or slot overrides the destination's
+MoveSeriesPreview { items: [{ itemId,            // answer of the series preview, one entry per item in the order given
+                  preview: MovePreview | null,    // where the item would arrive, after the previous accepted items
+                  error: { code, message } | null }] }  // why it is refused (code and message of the single preview)
 MoveWarning     { kind, message, required, actual }  // kind: class | level | strength | dexterity; required / actual: null for the class
 BufferView      { entries: BufferedItem[], removed: RemovedBufferItem[], unverified: UnverifiedBufferItem[] }  // move buffer
 BufferedItem    { reference,                      // key of the reference (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>)
