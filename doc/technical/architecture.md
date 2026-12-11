@@ -86,7 +86,7 @@ backend/
     d2r-core/     pure domain: codec_tables (description side; families and categories from the `ItemTypes` of `d2r-save`), string_table (en / fr strings), affixes, runewords,
                   uniques_and_sets, skills_and_classes, language, describe/ (text_format, name, stat, stats,
                   described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),
-                  scan_labels (locations and labels), save_files (name rules, Windows folder names),
+                  scan_labels (locations, serialized by their API key, and labels), save_files (name rules, Windows folder names),
                   text (lengths counted in UTF-16, like Windows and the `maxlength` of the front end),
                   translations (texts the backend writes for the user, looked up by key: text, text_with);
                   donnees/excel/ and donnees/strings/ (embedded tables); translations/en.json and fr.json

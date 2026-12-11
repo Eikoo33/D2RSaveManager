@@ -37,7 +37,7 @@ Ideally, the data specific to the quality becomes an enum: magic prefixes, rare 
 
 ## 5. Strings where the type is known
 
-- `Owner.kind: &'static str` becomes `owner_type: String` in `ItemRecord`, and `location` is a `String` too: they are serialized enums.
+- ~~`Owner.kind: &'static str` becomes `owner_type: String` in `ItemRecord`, and `location` is a `String` too: they are serialized enums.~~ Done (F1 and F2, 2026-12-11): enum `OwnerKind` (`d2r-app` `models/items.rs`, written `character` / `stash`) and `Location` of `d2r-core`, serialized by its key, in `ItemRecord`, `OccupiedCells` and `SetOwner` (the last one was not planned: it copies the location of a record). The JSON is unchanged.
 - ~~`Backup.daily_time` is a `String` parsed again by a regex at each call of `daily()`.~~ Done (F3, 2026-12-11): `Option<TimeOfDay>`, parsed once.
 - The intervals are `i32` values where `0` means disabled, and `page` / `size` are signed `i32` values.
 - ~~`ScanTrigger`, `GitStatus` and `BackupTrigger` have a `name()` method that repeats by hand the `rename_all` of serde.~~ Dropped: a test already compares each `name()` with its serde form, so the duplication is guarded and kept.
@@ -48,7 +48,7 @@ Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned loc
 
 ## 7. Errors outside the `std::error::Error` ecosystem
 
-`ArchiveError`, `SettingsError` and `BackupError` implement neither `Display` nor `Error` (`ReadError`, `SaveStoreError`, `FolderNameError` and `GitCallError` do since G1 and G2). So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
+~~`ArchiveError`, `SettingsError` and `BackupError` implement neither `Display` nor `Error`~~ (done, G3, 2026-12-11; `ReadError`, `SaveStoreError`, `FolderNameError` and `GitCallError` do since G1 and G2). So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
 
 `InvalidParameter` and `ParameterType`, notions of `d2r-http`, moved there (F5, 2026-12-11, `d2r-http/src/params.rs`). The rule stays (review of 2026-12-11): no error of `d2r-app` or `d2r-core` may name an HTTP parameter; the domain returns a typed error that carries the refused value, and the route names the parameter (`ExportFormat::parse` is the only parser concerned today).
 
@@ -107,8 +107,6 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| F1 | enum `OwnerKind`, serialized `character` / `stash` | the JSON of an `ItemRecord` is unchanged | `scan.rs`, `models/items.rs`, `models/sets_and_uniques.rs`, the two scans |
-| F2 | `ItemRecord.location: Location` (the enum already exists in `scan_labels.rs`) | the same; `character_scan.rs:133` compares the enum | `models/items.rs`, `models/saves.rs`, `character_scan.rs` |
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
@@ -122,9 +120,10 @@ G1 is done (2026-12-11): `ReadError` derives `thiserror::Error` (2.0.21, declare
 
 G2 is done (2026-12-11): `SaveStoreError`, `FolderNameError` and `GitCallError` derive `thiserror::Error`; they have no source (their `reason` is a text), so their text holds it. `GitCallError::NotStarted` keeps its raw `reason` for the user (`error_text`): that text is not the `Display`.
 
+G3 is done (2026-12-11): `ArchiveError`, `SettingsError` and `BackupError` derive `thiserror::Error`, with an English text for the logs (the texts shown to the user still come from `error_messages.rs`). `ArchiveError` converts from `FolderNameError` and from `SaveStoreError` (`Store`) with `?`: eight `map_err` left `archive.rs`. Kept: the `map_err` of `CannotCreateFolder` and of the three `Store` results held in a variable while the library is invalidated.
+
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| G3 | the same for `ArchiveError`, `SettingsError`, `BackupError`, with `From` for `FolderNameError` and the `Store` case | the same, plus a `?` that converts | `archive.rs`, `settings.rs`, `backup.rs` |
 | G4 | logs with `{error}` instead of `{error:?}` and `.reason()` | `log_capture` tests updated | `d2r-app`, `d2r-server/src/timer.rs` |
 
 Constraints on batch G:
@@ -182,7 +181,7 @@ Documents to update along the way:
 | I | done (2026-12-11) |
 | D | done (2026-12-11) |
 | E | E1, E2, E3, E7, E8 done (2026-12-11); E4 to E6 in progress |
-| F1 to F3 | F3 done (2026-12-11); F1, F2 in progress |
-| G | G1, G2 done (2026-12-11); G3 in progress, then G4 |
-| H | H2 done (2026-12-11); H3, H4 last |
+| F1 to F3 | done (2026-12-11) |
+| G | G1 to G3 done (2026-12-11); G4 in progress |
+| H | H2 done (2026-12-11); H4 in progress (`d2r-save`), H3 last |
 | F4, F5 | done (2026-12-11) |
