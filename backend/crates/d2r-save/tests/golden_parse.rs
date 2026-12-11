@@ -59,7 +59,7 @@ fn item_value(item: &Item) -> Value {
     put("magicPrefix", json!(item.magic_prefix));
     put("magicSuffix", json!(item.magic_suffix));
     put("maxDurability", json!(item.max_durability));
-    put("mode", json!(item.mode));
+    put("mode", json!(u8::from(item.mode)));
     put("personalizedName", json!(item.personalized_name));
     put("quality", json!(u8::from(item.quality)));
     put("quantity", json!(item.quantity));
@@ -82,7 +82,7 @@ fn item_value(item: &Item) -> Value {
     put("socketed", items_value(&item.socketed));
     put("stackSize", json!(item.stack_size));
     put("stats", stats_value(&item.stats));
-    put("storePage", json!(item.page));
+    put("storePage", json!(item.page.map_or(-1, i32::from)));
     put("totalSockets", json!(item.total_sockets));
     put("x", json!(item.x));
     put("y", json!(item.y));
