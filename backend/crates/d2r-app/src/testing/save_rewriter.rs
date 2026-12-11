@@ -33,9 +33,7 @@ pub struct FakeRewriter {
 impl FakeRewriter {
     /// Adds the file `file`, whose content is `content`.
     pub fn with_file(self, file: &str, content: &str) -> Self {
-        self.files()
-            .insert(PathBuf::from(file), content.as_bytes().to_vec());
-        self
+        self.with_bytes(file, content.as_bytes())
     }
 
     /// Adds the file `file`, whose content is the bytes `content`.

@@ -3,9 +3,11 @@
 //! execution, which grafts the bytes of the item, checks the result by reading it again and
 //! rewrites the files, all or nothing. Refused while the game runs, with no way to force it.
 
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
+use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer, check_equip};
 use d2r_core::placement::occupancy::{character_occupancy, item_size};
 use d2r_core::placement::{Cell, Refusal, check_cell, first_free_cell};
@@ -13,15 +15,15 @@ use d2r_core::save_files::extension;
 use d2r_core::scan_labels::{Location, character_location};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
-use d2r_save::graft::{GraftError, ListKind};
+use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item};
 use d2r_save::item::{Item, Mode};
-use d2r_save::item_position::{Placement, StoragePage};
+use d2r_save::item_position::{Placement, StoragePage, place_item};
 use thiserror::Error;
 
 use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::save_rewrite::RewriteError;
+use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
 use crate::scan::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
 
@@ -177,50 +179,76 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         item: &ItemId,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {
+        self.plan(saves_dir, item, destination)
+            .map(|plan| plan.preview)
+    }
+
+    /// The checks of a move of `item` to `destination`, and what its execution needs.
+    fn plan(
+        &self,
+        saves_dir: &Path,
+        item: &ItemId,
+        destination: &Destination,
+    ) -> Result<Plan, ItemMoveError> {
         if self.game.is_running() {
             return Err(ItemMoveError::GameRunning);
         }
         let source_file = self.save_file(saves_dir, &item.owner)?;
-        let source = self.read(&source_file)?;
-        let moved = source_item(&source, item)?;
-        let source_version = source.version;
+        let (source_bytes, source) = self.read(&source_file)?;
+        let (source_list, moved) = source_item(&source, item)?;
+        let version = source.version;
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
-        let receiver = if destination_file == source_file {
+        let (destination_bytes, receiver) = if destination_file == source_file {
             // inside its file, the item leaves its own cells and slot
             let mut receiver = source;
             let other = |item: &Item| item.byte_range != moved.byte_range;
             receiver.items.retain(other);
             receiver.merc_items.retain(other);
-            receiver
+            (None, receiver)
         } else {
-            self.read(&destination_file)?
+            let (bytes, receiver) = self.read(&destination_file)?;
+            (Some(bytes), receiver)
         };
-        if receiver.version != source_version {
+        if receiver.version != version {
             return Err(ItemMoveError::VersionMismatch {
-                source_version,
+                source_version: version,
                 destination: receiver.version,
             });
         }
         let tables = CodecTables::game();
-        match destination.target {
-            Target::Grid { page, cell } => {
-                let placement = place_in_grid(tables, &receiver, &moved, page, cell)?;
-                Ok(MovePreview {
-                    placement,
-                    warnings: Vec::new(),
-                    item_hash: 0,
-                })
-            }
-            Target::Equip { wearer, slot } => {
-                let warnings = check_equip(tables, &receiver, &moved, wearer, slot)
-                    .map_err(ItemMoveError::Equip)?;
-                Ok(MovePreview {
-                    placement: Placement::Equipped { slot: slot as u8 },
-                    warnings,
-                    item_hash: 0,
-                })
-            }
-        }
+        let (placement, warnings, destination_list) = match destination.target {
+            Target::Grid { page, cell } => (
+                place_in_grid(tables, &receiver, &moved, page, cell)?,
+                Vec::new(),
+                ListKind::Character,
+            ),
+            Target::Equip { wearer, slot } => (
+                Placement::Equipped { slot: slot as u8 },
+                check_equip(tables, &receiver, &moved, wearer, slot)
+                    .map_err(ItemMoveError::Equip)?,
+                worn_list(wearer),
+            ),
+        };
+        let item_hash = content_hash(&source_bytes[moved.byte_range.clone()]);
+        Ok(Plan {
+            version,
+            source: SaveContent {
+                file: source_file,
+                bytes: source_bytes,
+            },
+            source_list,
+            moved: moved.byte_range,
+            destination: destination_bytes.map(|bytes| SaveContent {
+                file: destination_file,
+                bytes,
+            }),
+            destination_list,
+            preview: MovePreview {
+                placement,
+                warnings,
+                item_hash,
+            },
+        })
     }
 
     /// The save (`.d2s`) of the character `owner` in the saves folder `saves_dir`.
@@ -233,16 +261,18 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             .ok_or_else(not_found)
     }
 
-    /// The character saved in `file`, refused if it or its items cannot all be read.
-    fn read(&self, file: &Path) -> Result<Character, ItemMoveError> {
+    /// The content of `file` and the character saved in it, refused if it or its items cannot
+    /// all be read.
+    fn read(&self, file: &Path) -> Result<(Vec<u8>, Character), ItemMoveError> {
         let unreadable = |error| ItemMoveError::Unreadable {
             file: file.to_path_buf(),
             error,
         };
-        let character = read_d2s(&self.store.read(file)?).map_err(unreadable)?;
+        let bytes = self.store.read(file)?;
+        let character = read_d2s(&bytes).map_err(unreadable)?;
         match character.item_error.clone() {
             Some(error) => Err(unreadable(error)),
-            None => Ok(character),
+            None => Ok((bytes, character)),
         }
     }
 }
@@ -259,10 +289,154 @@ impl<S: SaveStore, G: GameProbe, R: SaveRewriter, L: Invalidate> MoveService<S, 
         item_hash: u64,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {
-        // red step: the preview only, nothing is written
-        let _ = (item_hash, &self.rewriter, &self.library);
-        self.preview(saves_dir, item, destination)
+        let plan = self.plan(saves_dir, item, destination)?;
+        if plan.preview.item_hash != item_hash {
+            return Err(ItemMoveError::ItemChanged(item.clone()));
+        }
+        let rewrites = plan.rewrites()?;
+        let rewritten = rewrite_saves(&self.rewriter, &rewrites);
+        self.library.invalidate();
+        rewritten?;
+        Ok(plan.preview)
     }
+}
+
+/// A save file and its content.
+struct SaveContent {
+    file: PathBuf,
+    bytes: Vec<u8>,
+}
+
+/// A move whose checks passed.
+struct Plan {
+    /// Version of the source and of the destination files.
+    version: u32,
+    /// The file the item leaves.
+    source: SaveContent,
+    /// The list the item leaves.
+    source_list: ListKind,
+    /// The bytes of the item in the source file.
+    moved: Range<usize>,
+    /// The file that receives the item, none if it is the source file.
+    destination: Option<SaveContent>,
+    /// The list that receives the item.
+    destination_list: ListKind,
+    /// Where the item goes, the warnings and the hash of the item.
+    preview: MovePreview,
+}
+
+impl Plan {
+    /// The new content of the one or two files, each checked by reading it again.
+    fn rewrites(&self) -> Result<Vec<FileRewrite>, ItemMoveError> {
+        let source = &self.source.bytes;
+        let placed = place_item(
+            &source[self.moved.clone()],
+            self.version,
+            self.preview.placement,
+        )
+        .expect("a placement checked by the preview");
+        let (from, to) = (
+            list_index(self.source_list),
+            list_index(self.destination_list),
+        );
+        let ranges = item_ranges(source);
+        let at = ranges[from]
+            .iter()
+            .position(|range| *range == self.moved)
+            .expect("an item of its list");
+        let mut source_items = item_bytes(source, &ranges);
+        source_items[from].remove(at);
+        let cut = || {
+            remove_item(source, self.source_list, self.moved.clone()).expect("an item of its list")
+        };
+        let insert = |into: &[u8]| {
+            insert_item(into, self.destination_list, &placed, self.version)
+                .map_err(ItemMoveError::Graft)
+        };
+        let mut rewrites = Vec::new();
+        match &self.destination {
+            None => {
+                let content = if from == to {
+                    source_items[from].insert(at, &placed);
+                    move_item(
+                        source,
+                        self.source_list,
+                        self.moved.clone(),
+                        self.preview.placement,
+                    )
+                    .expect("a placement checked by the preview")
+                } else {
+                    source_items[to].push(&placed);
+                    insert(&cut())?
+                };
+                verify_rewrite(&self.source.file, &content, &source_items)?;
+                rewrites.push(rewrite(&self.source.file, content));
+            }
+            Some(destination) => {
+                let received = insert(&destination.bytes)?;
+                let mut destination_items =
+                    item_bytes(&destination.bytes, &item_ranges(&destination.bytes));
+                destination_items[to].push(&placed);
+                let left = cut();
+                verify_rewrite(&self.source.file, &left, &source_items)?;
+                verify_rewrite(&destination.file, &received, &destination_items)?;
+                rewrites.push(rewrite(&self.source.file, left));
+                rewrites.push(rewrite(&destination.file, received));
+            }
+        }
+        Ok(rewrites)
+    }
+}
+
+/// The rewrite of `file` with `content`.
+fn rewrite(file: &Path, content: Vec<u8>) -> FileRewrite {
+    FileRewrite {
+        file: file.to_path_buf(),
+        content,
+    }
+}
+
+/// The list of the items worn by `wearer`.
+fn worn_list(wearer: Wearer) -> ListKind {
+    match wearer {
+        Wearer::Character => ListKind::Character,
+        Wearer::Mercenary => ListKind::Mercenary,
+    }
+}
+
+/// Place of `list` among the lists of [`item_ranges`].
+fn list_index(list: ListKind) -> usize {
+    match list {
+        ListKind::Character => 0,
+        ListKind::Mercenary => 1,
+    }
+}
+
+/// Where the items of each list of `save` lie, a save already read without error: character,
+/// mercenary, corpses, golem.
+fn item_ranges(save: &[u8]) -> Vec<Vec<Range<usize>>> {
+    lists_of(&read_d2s(save).expect("a save already read"))
+}
+
+/// Where the items of each list of `character` lie: character, mercenary, corpses, golem.
+fn lists_of(character: &Character) -> Vec<Vec<Range<usize>>> {
+    [
+        &character.items,
+        &character.merc_items,
+        &character.corpse_items,
+        &character.golem_items,
+    ]
+    .iter()
+    .map(|items| items.iter().map(|item| item.byte_range.clone()).collect())
+    .collect()
+}
+
+/// The bytes of `save` at each range of `ranges`, list by list.
+fn item_bytes<'a>(save: &'a [u8], ranges: &[Vec<Range<usize>>]) -> Vec<Vec<&'a [u8]>> {
+    ranges
+        .iter()
+        .map(|list| list.iter().map(|range| &save[range.clone()]).collect())
+        .collect()
 }
 
 /// Refuses `rewritten`, the new content of `file`, unless it reads back entirely and its item
@@ -272,14 +446,22 @@ fn verify_rewrite(
     rewritten: &[u8],
     expected: &[Vec<&[u8]>],
 ) -> Result<(), ItemMoveError> {
-    // red step: nothing is checked
-    let _ = (file, rewritten, expected);
-    Ok(())
+    match read_d2s(rewritten) {
+        Ok(character)
+            if character.item_error.is_none()
+                && item_bytes(rewritten, &lists_of(&character)) == expected =>
+        {
+            Ok(())
+        }
+        _ => Err(ItemMoveError::RewriteCheckFailed {
+            file: file.to_path_buf(),
+        }),
+    }
 }
 
-/// The item `item` of `character`, numbered as the scan numbers them, refused if it lies where
-/// it cannot be moved from.
-fn source_item(character: &Character, item: &ItemId) -> Result<Item, ItemMoveError> {
+/// The item `item` of `character` and its list, numbered as the scan numbers them, refused if
+/// it lies where it cannot be moved from.
+fn source_item(character: &Character, item: &ItemId) -> Result<(ListKind, Item), ItemMoveError> {
     let lists = [
         (Ok(ListKind::Character), &character.items),
         (Ok(ListKind::Mercenary), &character.merc_items),
@@ -296,7 +478,7 @@ fn source_item(character: &Character, item: &ItemId) -> Result<Item, ItemMoveErr
         if list == ListKind::Character {
             check_character_source(found).map_err(ItemMoveError::SourceNotAllowed)?;
         }
-        return Ok(found.clone());
+        return Ok((list, found.clone()));
     }
     Err(ItemMoveError::ItemNotFound(item.clone()))
 }
@@ -434,13 +616,10 @@ mod tests {
     fn rewriter(changed: &[SaveFile<'_>]) -> FakeRewriter {
         files(changed)
             .into_iter()
-            .fold(
-                FakeRewriter::default(),
-                |rewriter, (file, content)| match content {
-                    Ok(bytes) => rewriter.with_bytes(&format!("{SAVES}/{file}"), &bytes),
-                    Err(_) => rewriter,
-                },
-            )
+            .filter_map(|(file, content)| content.ok().map(|bytes| (file, bytes)))
+            .fold(FakeRewriter::default(), |rewriter, (file, bytes)| {
+                rewriter.with_bytes(&format!("{SAVES}/{file}"), &bytes)
+            })
     }
 
     fn preview(
@@ -838,6 +1017,7 @@ mod tests {
             Ok(MovePreview {
                 placement: Placement::Equipped { slot: 1 },
                 warnings: Vec::new(),
+                item_hash: hash(EIKAR, 13),
             })
         );
         // a mercenary wears no amulet
@@ -880,6 +1060,7 @@ mod tests {
             Ok(MovePreview {
                 placement: Placement::Equipped { slot: 1 },
                 warnings: Vec::new(),
+                item_hash: hash(EIKAR, 13),
             })
         );
     }
@@ -1307,6 +1488,37 @@ mod tests {
             insert_item(TOTO, ListKind::Character, &placed, 105).unwrap(),
         );
         expected.insert(saves("TotoI.d2s.bak"), TOTO.to_vec());
+        assert_files(&executed.files, &expected);
+        assert_eq!(executed.invalidations, 1);
+    }
+
+    #[test]
+    fn an_item_is_equipped_on_the_mercenary_of_another_character() {
+        // Eikar's helm on the free head of Lydia's mercenary
+        let helm = item_range(EIKAR, 13);
+        let executed = execute(
+            &[],
+            &item("Eikar", 13),
+            hash(EIKAR, 13),
+            &equip("Lydia", Wearer::Mercenary, Slot::Head),
+        );
+        assert_eq!(
+            executed.result.map(|done| done.placement),
+            Ok(Placement::Equipped { slot: 1 })
+        );
+        let placed =
+            place_item(&EIKAR[helm.clone()], 105, Placement::Equipped { slot: 1 }).unwrap();
+        let mut expected = untouched(&[]);
+        expected.insert(
+            saves("Eikar.d2s"),
+            remove_item(EIKAR, ListKind::Character, helm).unwrap(),
+        );
+        expected.insert(saves("Eikar.d2s.bak"), EIKAR.to_vec());
+        expected.insert(
+            saves("Lydia.d2s"),
+            insert_item(LYDIA, ListKind::Mercenary, &placed, 105).unwrap(),
+        );
+        expected.insert(saves("Lydia.d2s.bak"), LYDIA.to_vec());
         assert_files(&executed.files, &expected);
         assert_eq!(executed.invalidations, 1);
     }
