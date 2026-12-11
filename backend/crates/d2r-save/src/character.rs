@@ -35,6 +35,10 @@ const MERCENARY_MARKER: u32 = 0x666A;
 /// Marker of the golem section, `kf`.
 const GOLEM_MARKER: u32 = 0x666B;
 
+/// Stat of the base strength (`strength`, `*ID` 0 of `itemstatcost.txt`).
+const STAT_STRENGTH: u32 = 0;
+/// Stat of the base dexterity (`dexterity`, `*ID` 2 of `itemstatcost.txt`).
+const STAT_DEXTERITY: u32 = 2;
 /// Stat of the gold carried.
 const STAT_GOLD: u32 = 14;
 /// Stat of the gold in the personal stash.
@@ -63,6 +67,10 @@ pub struct Character {
     pub game_version: u8,
     /// Date of the last save, in seconds since 1970.
     pub last_save_time: u32,
+    /// Base strength: the points the character has, without the bonuses of its items.
+    pub strength: u32,
+    /// Base dexterity: the points the character has, without the bonuses of its items.
+    pub dexterity: u32,
     /// Gold carried.
     pub gold: u32,
     /// Gold in the personal stash.
@@ -250,7 +258,7 @@ fn skip_quests_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadErro
 }
 
 /// Stats (`gf`): 9-bit identifier up to 0x1FF, then the value on the stat's `CSvBits`;
-/// keeps the gold.
+/// keeps the base strength and dexterity, and the gold.
 fn read_stats(
     reader: &mut BitReader<'_>,
     character: &mut Character,
@@ -264,6 +272,8 @@ fn read_stats(
         }
         let value = reader.read_bits(tables.stat(id)?.character_bits)?;
         match id {
+            STAT_STRENGTH => character.strength = value,
+            STAT_DEXTERITY => character.dexterity = value,
             STAT_GOLD => character.gold = value,
             STAT_STASH_GOLD => character.stash_gold = value,
             _ => {}
@@ -451,6 +461,8 @@ mod tests {
             ladder: false,
             game_version: 3,
             last_save_time: 1_700_000_000,
+            strength: 0,
+            dexterity: 0,
             gold: 0,
             stash_gold: 0,
             has_mercenary: false,
@@ -486,11 +498,40 @@ mod tests {
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
+                strength: 55,
                 gold: 990_000,
                 stash_gold: 2_500_000,
                 ..expected_for(&d2s)
             })
         );
+    }
+
+    #[test]
+    fn reads_the_base_strength_and_dexterity_from_the_stats() {
+        // dexterity before strength: each stat carries its identifier, the order is free
+        let d2s = D2s {
+            stats: vec![(2, 10, 77), (0, 10, 156), (12, 7, 80)],
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                strength: 156,
+                dexterity: 77,
+                ..expected_for(&d2s)
+            })
+        );
+    }
+
+    #[test]
+    fn an_absent_strength_or_dexterity_is_zero() {
+        // the game does not write a stat whose value is zero
+        let d2s = D2s {
+            stats: vec![(14, 25, 990_000), (12, 7, 80)],
+            ..D2s::default()
+        };
+        let character = read_d2s(&d2s.bytes()).unwrap();
+        assert_eq!((character.strength, character.dexterity), (0, 0));
     }
 
     #[test]
