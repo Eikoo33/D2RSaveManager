@@ -7,6 +7,7 @@ pub mod item_search;
 pub mod library;
 pub mod parse_cache;
 pub mod read_queries;
+pub mod recorded_scans;
 pub mod save_files;
 pub mod scan_scheduler;
 pub mod search_index;

@@ -46,6 +46,7 @@ impl<S: SaveStore, C: Clock, T: SettingsStore> Scans for LibraryScans<S, C, T> {
     fn refresh_if_changed(&self, trigger: ScanTrigger) -> bool {
         self.library
             .refresh_if_changed(&self.scan_settings(), trigger)
+            .is_some()
     }
 }
 

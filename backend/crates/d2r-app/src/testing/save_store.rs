@@ -1,7 +1,10 @@
-//! Hand-written save store for the tests: files and folders under `saves`, held in memory.
+//! Hand-written save store for the tests: files and folders under `saves`, held in memory, and
+//! the same store stopped by the test during a scan.
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::time::timestamp::Timestamp;
@@ -152,5 +155,67 @@ impl SaveStore for FakeStore {
                 file: path.to_path_buf(),
                 reason,
             })
+    }
+}
+
+/// Bound of every wait of the concurrency tests: a test that fails never hangs.
+pub const WAIT: Duration = Duration::from_secs(10);
+
+/// The gate of a [`GatedStore`]: told when a listing reaches it, then held until released.
+struct Gate {
+    reached: Sender<()>,
+    released: Receiver<()>,
+}
+
+/// A [`FakeStore`] whose next listing, once armed, stops the scan until the test releases it;
+/// its clones share the store and the gate.
+#[derive(Clone)]
+pub struct GatedStore {
+    store: Arc<FakeStore>,
+    gate: Arc<Mutex<Option<Gate>>>,
+}
+
+impl GatedStore {
+    /// `store`, without gate.
+    pub fn new(store: FakeStore) -> Self {
+        GatedStore {
+            store: Arc::new(store),
+            gate: Arc::default(),
+        }
+    }
+
+    /// Stops the next listing: the receiver tells it is reached, the sender releases it.
+    pub fn arm(&self) -> (Receiver<()>, Sender<()>) {
+        let (reached, reached_rx) = mpsc::channel();
+        let (release, released) = mpsc::channel();
+        *self.gate.lock().expect("gate") = Some(Gate { reached, released });
+        (reached_rx, release)
+    }
+}
+
+impl SaveStore for GatedStore {
+    fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
+        let gate = self.gate.lock().expect("gate").take();
+        if let Some(gate) = gate {
+            gate.reached.send(()).expect("test waiting");
+            let _ = gate.released.recv_timeout(WAIT);
+        }
+        self.store.list(folder)
+    }
+
+    fn is_regular_file(&self, path: &Path) -> bool {
+        self.store.is_regular_file(path)
+    }
+
+    fn is_directory(&self, path: &Path) -> bool {
+        self.store.is_directory(path)
+    }
+
+    fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
+        self.store.metadata(path)
+    }
+
+    fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
+        self.store.read(path)
     }
 }
