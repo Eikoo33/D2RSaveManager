@@ -86,11 +86,11 @@ mod tests {
     use std::io::Write;
 
     use super::RollingFile;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     #[test]
     fn the_lines_are_appended_to_the_file_of_the_folder_created_if_missing() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let folder = dir.path().join("logs");
         let mut file = RollingFile::open(&folder, "app", 13, 2).unwrap();
         file.write_all(b"first\n").unwrap();
@@ -108,7 +108,7 @@ mod tests {
 
     #[test]
     fn a_line_is_in_the_file_as_soon_as_written_without_a_flush() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let mut file = RollingFile::open(dir.path(), "app", 100, 1).unwrap();
         file.write_all(b"line\n").unwrap();
 
@@ -120,7 +120,7 @@ mod tests {
 
     #[test]
     fn a_write_beyond_the_size_rolls_the_file_and_keeps_the_most_recent_ones() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let mut file = RollingFile::open(dir.path(), "app", 10, 2).unwrap();
         for line in ["a", "b", "c", "d"] {
             file.write_all(line.repeat(6).as_bytes()).unwrap();
@@ -135,7 +135,7 @@ mod tests {
 
     #[test]
     fn a_line_longer_than_the_size_is_written_whole_in_a_new_file() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let mut file = RollingFile::open(dir.path(), "app", 4, 1).unwrap();
         file.write_all(b"long line\n").unwrap();
         // an empty file does not roll
@@ -154,7 +154,7 @@ mod tests {
 
     #[test]
     fn a_folder_that_cannot_be_created_refuses_the_file() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let taken = dir.path().join("logs");
         fs::write(&taken, "a file").unwrap();
 

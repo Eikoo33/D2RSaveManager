@@ -92,7 +92,7 @@ mod tests {
     use d2r_app::time::timestamp::Timestamp;
 
     use super::FsSaveStore;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     /// Writes `content` to `file`, dated `modified` milliseconds after 1970 (before if
     /// negative).
@@ -118,7 +118,7 @@ mod tests {
 
     #[test]
     fn a_folder_lists_its_files_and_folders() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         write(&dir.path().join("Azula.d2s"), b"", 0);
         fs::create_dir(dir.path().join("Mules")).expect("folder");
         let mut listed = FsSaveStore.list(dir.path()).expect("listed");
@@ -131,7 +131,7 @@ mod tests {
 
     #[test]
     fn an_absent_folder_or_a_file_is_unlistable() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let file = dir.path().join("Azula.d2s");
         write(&file, b"", 0);
         let absent = dir.path().join("Absent");
@@ -148,7 +148,7 @@ mod tests {
 
     #[test]
     fn the_kind_of_an_entry_is_that_of_the_file_system_and_an_absent_one_has_none() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let file = dir.path().join("Azula.d2s");
         write(&file, b"", 0);
         let absent = dir.path().join("Absent.d2s");
@@ -163,7 +163,7 @@ mod tests {
 
     #[test]
     fn a_file_has_its_date_in_milliseconds_and_its_size() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let file = dir.path().join("Azula.d2s");
         for (content, modified) in [(&b"save"[..], 1_767_225_600_123), (b"", -1500)] {
             write(&file, content, modified);
@@ -179,7 +179,7 @@ mod tests {
 
     #[test]
     fn an_absent_file_has_no_metadata_and_cannot_be_read() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let file = dir.path().join("Absent.d2s");
         let unreadable = SaveStoreError::Unreadable {
             file: file.clone(),
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn a_file_is_read_whole() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let file = dir.path().join("Azula.d2s");
         write(&file, b"\x55\xAA\x55\xAA", 0);
         assert_eq!(FsSaveStore.read(&file), Ok(vec![0x55, 0xAA, 0x55, 0xAA]));
@@ -225,7 +225,7 @@ mod tests {
 
     #[test]
     fn a_file_or_a_folder_is_moved_with_its_content() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         write(&dir.path().join("Azula.d2s"), b"save", 0);
         fs::create_dir_all(dir.path().join("Old/Inner")).expect("folders");
         fs::create_dir(dir.path().join("Mules")).expect("folder");
@@ -248,7 +248,7 @@ mod tests {
 
     #[test]
     fn a_move_onto_an_existing_entry_is_refused_and_changes_nothing() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let from = dir.path().join("Azula.d2s");
         let to = dir.path().join("Mules/Azula.d2s");
         write(&from, b"new", 0);
@@ -266,7 +266,7 @@ mod tests {
     #[test]
     fn a_folder_cannot_be_moved_to_its_own_name_in_another_case() {
         // Windows file names ignore case: `RUNES` is the folder `Runes` itself
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let from = dir.path().join("Runes");
         fs::create_dir(&from).expect("folder");
         let already_there = io::Result::<()>::Err(io::ErrorKind::AlreadyExists.into());
@@ -279,7 +279,7 @@ mod tests {
 
     #[test]
     fn an_absent_entry_cannot_be_moved() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let from = dir.path().join("Absent.d2s");
         let to = dir.path().join("Azula.d2s");
         assert_eq!(
@@ -290,7 +290,7 @@ mod tests {
 
     #[test]
     fn a_folder_is_created_once() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let folder = dir.path().join("Mules");
         FsSaveStore.create_folder(&folder).expect("created");
         assert!(folder.is_dir());
@@ -302,7 +302,7 @@ mod tests {
 
     #[test]
     fn only_an_existing_empty_folder_is_deleted() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let full = dir.path().join("Full");
         fs::create_dir(&full).expect("folder");
         write(&full.join("Azula.d2s"), b"", 0);

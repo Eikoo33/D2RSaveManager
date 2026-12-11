@@ -129,7 +129,7 @@ mod tests {
 
     use super::{Server, app};
     use crate::http_client::{Response, request};
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     /// An API of `/api/status`, answering « unknown » to the other paths.
     fn api() -> Router {
@@ -254,7 +254,7 @@ mod tests {
 
     #[tokio::test]
     async fn the_files_of_the_front_end_are_served_outside_the_api() {
-        let web = TempDir::new();
+        let web = TempDir::new().expect("temporary folder");
         fs::write(web.path().join("index.html"), "<html>").unwrap();
         fs::create_dir(web.path().join("assets")).unwrap();
         fs::write(web.path().join("assets").join("app.js"), "js").unwrap();
@@ -306,7 +306,7 @@ mod tests {
 
     /// A front end of an `index.html`, a `favicon.svg` and an `assets/app.js`.
     fn front_end() -> TempDir {
-        let web = TempDir::new();
+        let web = TempDir::new().expect("temporary folder");
         fs::write(web.path().join("index.html"), "<html>").unwrap();
         fs::write(web.path().join("favicon.svg"), "<svg>").unwrap();
         fs::create_dir(web.path().join("assets")).unwrap();

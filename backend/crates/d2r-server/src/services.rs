@@ -87,7 +87,7 @@ mod tests {
 
     use super::{Services, services};
     use crate::config::Config;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     /// The game, running or not as the test says.
     #[derive(Default)]
@@ -109,7 +109,7 @@ mod tests {
     impl Fixture {
         /// The saves in an empty `saves` folder, nothing scheduled nor copied, git missing.
         fn new() -> Self {
-            let dir = Arc::new(TempDir::new());
+            let dir = Arc::new(TempDir::new().expect("temporary folder"));
             fs::create_dir(dir.path().join("saves")).unwrap();
             let config = Config {
                 configured: ConfiguredSettings {

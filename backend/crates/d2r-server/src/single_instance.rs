@@ -74,11 +74,11 @@ mod tests {
     use std::fs;
 
     use super::{held, interface_url, lock};
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     #[test]
     fn the_lock_of_a_data_folder_is_refused_while_held_and_given_once_released() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let held = lock(dir.path()).unwrap();
         assert!(held.is_some());
 
@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn a_missing_data_folder_is_created_to_be_locked() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let data_dir = dir.path().join("new").join("data");
 
         assert!(lock(&data_dir).unwrap().is_some());
@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn the_lock_is_seen_held_only_while_a_backend_holds_it() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let data_dir = dir.path().join("data");
         // no data folder: no backend ever ran there, and none is created
         assert!(!held(&data_dir).unwrap());
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn a_lock_file_that_cannot_be_opened_is_an_error() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         // a folder where the lock file would be
         fs::create_dir_all(dir.path().join("d2r-save-manager.lock")).unwrap();
         assert!(held(dir.path()).is_err());

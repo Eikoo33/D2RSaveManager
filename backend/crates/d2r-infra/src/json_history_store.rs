@@ -116,7 +116,7 @@ mod tests {
     use d2r_core::language::Language;
 
     use super::JsonHistoryStore;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     fn scans() -> ScanHistoryData {
         ScanHistoryData {
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn absent_files_are_no_history() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let store = JsonHistoryStore::new(dir.path());
         assert_eq!(store.load_scans(), Ok(None));
         assert_eq!(store.load_backups(), Ok(None));
@@ -168,7 +168,7 @@ mod tests {
 
     #[test]
     fn each_history_is_written_in_its_own_file_with_its_version_first_and_read_back() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let store = JsonHistoryStore::new(dir.path());
         store.save_scans(&scans()).expect("written");
         assert_eq!(store.load_backups(), Ok(None));
@@ -194,7 +194,7 @@ mod tests {
 
     #[test]
     fn a_new_write_replaces_the_history() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let store = JsonHistoryStore::new(dir.path());
         store.save_backups(&backups()).expect("written");
         store
@@ -205,7 +205,7 @@ mod tests {
 
     /// The reason why the history of the scans holding `content` cannot be read.
     fn unreadable(content: &[u8]) -> String {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(dir.path().join("history")).expect("folder");
         fs::write(file(&dir, "scans.json"), content).expect("written");
         let reason = JsonHistoryStore::new(dir.path())
@@ -231,7 +231,7 @@ mod tests {
 
     #[test]
     fn an_unreadable_file_of_the_copies_is_reported_with_its_path() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(dir.path().join("history")).expect("folder");
         fs::write(file(&dir, "backups.json"), "{\"version\":1,\"runs\":7}").expect("written");
         let reason = JsonHistoryStore::new(dir.path())
@@ -248,7 +248,7 @@ mod tests {
 
     #[test]
     fn a_folder_that_cannot_be_created_fails_the_write() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         fs::write(dir.path().join("history"), "").expect("a file in the way");
         let store = JsonHistoryStore::new(dir.path());
         assert!(store.save_scans(&scans()).is_err());
@@ -257,7 +257,7 @@ mod tests {
 
     #[test]
     fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(file(&dir, "scans.json")).expect("a folder in the way");
         let store = JsonHistoryStore::new(dir.path());
         assert!(store.save_scans(&scans()).is_err());
