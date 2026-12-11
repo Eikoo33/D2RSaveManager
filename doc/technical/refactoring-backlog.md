@@ -179,14 +179,15 @@ Added on 2026-12-11 (§ 9). It replaces batch C. The increments are to be detail
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| I3b | one facade of `d2r-app` implements the inbound ports (I3a, done: they are defined in `d2r_app::inbound`); it composes `RecordedScans` and `RecordedBackups` | the facade answers each port with the fakes; the tests of behaviour of `services.rs` move with it | `d2r-app` (new module), `d2r-server/src/services.rs` |
 | I4 | `Services` only builds the adapters and the facade: no `mpsc`, no `record_received()`, no `Receiver` | none: the tests left in `services.rs` check the wiring only | `services.rs`, the two histories |
 
 I1 is done (2026-12-11): `RecordedScans` (`d2r-app/src/scan/recorded_scans.rs`) composes `SaveLibrary` and `ScanHistory` under its own `recording` lock, taken before the `scanning` lock of the library; the library returns each `ScanRun` and still sends it through its channel, which `Services` keeps using until I4 (the `Sender`, `record_received()` and the dead `Receiver` built by `RecordedScans::new` go away then).
 
-I2 is done (2026-12-11): `RecordedBackups` (`d2r-app/src/backup/recorded_backups.rs`) does the same for a `Backups` and `BackupHistory`; it implements `Backups` itself, so the scheduler can run through it. `Services` keeps the channel of `BackupService` until I4. To settle in I3: between the end of a backup and its recording, a read of the state can see "not running" with the previous `lastRun`, because the reads do not take the `recording` lock.
+I2 is done (2026-12-11): `RecordedBackups` (`d2r-app/src/backup/recorded_backups.rs`) does the same for a `Backups` and `BackupHistory`; it implements `Backups` itself, so the scheduler can run through it. `Services` keeps the channel of `BackupService` until I4. Settled in I3b: a backup stays running (`RecordedBackups::is_running`) until it is recorded, so a read never sees "not running" with the previous `lastRun`.
 
 I3a is done (2026-12-11): the inbound ports are defined in `d2r_app::inbound` and stay separate traits, one per inbound adapter (`Application` with its command traits, `Jobs`, `TrayFacade`), so that each adapter only sees what it calls (choice of the orchestrator; the point was left open). `d2r-http/src/ports.rs` only keeps `ApiState`.
+
+I3b is done (2026-12-11): `d2r_app::facade::AppFacade` implements every inbound port and composes the use cases; `d2r-server/src/services.rs` only chooses the real adapters (`ServerPorts`) and builds it. The channels are no longer used in production; I4 removes them, with `BackupService::is_running`.
 
 ### Order and dependencies
 
@@ -216,5 +217,5 @@ Documents to update along the way:
 |---|---|
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
-| I | I1, I2, I3a, I5 done (2026-12-11); I3b in progress, then I4 |
+| I | I1, I2, I3a, I3b, I5 done (2026-12-11); I4 in progress |
 | F4, F5 | done (2026-12-11) |
