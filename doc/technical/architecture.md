@@ -110,7 +110,7 @@ backend/
                           the Horadric Cube), table (`ExportTable`: a sheet as text, name, headers and rows; port
                           `TableWriter`: the sheets become the bytes of a file, in memory, one adapter per format;
                           `ExportWriteError`), rows (`headers`: the 14 column headers in the interface language;
-                          `row`: the cells of an `ItemRecord`, in the same order), grouping (`group`: the indexed
+                          `row`: the cells of an `ItemRecord`, in the same order, socketed gems and jewels included), grouping (`group`: the indexed
                           items sorted into the sheets, in their order, exclusions dropped, empty sheets absent;
                           `json_sheets`: the sheets of the JSON export);
                     settings.rs + settings/: settings (AppSettings, detect_saves_dir), settings_store (port);
@@ -118,7 +118,8 @@ backend/
     d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,
                   json_settings_store, json_history_store, git_process (ProcessGit), game_probe (ProcessProbe,
                   sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size),
-                  csv_zip_writer (CsvZipWriter) and xlsx_writer (XlsxWriter): the two adapters of the port
+                  csv_zip_writer (CsvZipWriter) and xlsx_writer (XlsxWriter<C: Clock>, which dates the workbook with
+                  the instant of the clock): the two adapters of the port
                   `TableWriter` of the inventory export, bytes built in memory;
                   temp_dir (folder of a test, deleted when dropped; tests only)
     d2r-http/     inbound HTTP adapter (axum Router): router (route table, 404 / 405 answers `ROUTE_NOT_FOUND` /

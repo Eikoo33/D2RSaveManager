@@ -1,6 +1,6 @@
 # Inventory export (feature in progress)
 
-- **Status**: in progress, increments 1, 2a, 2b, 2c, 3a, 3b and 5 of 10 done (2026-12-11).
+- **Status**: in progress, increments 1, 2a to 2d, 3a to 3c and 5 of 10 done, increment 4 left (2026-12-11).
 - **Branch**: `feature/item-export`, created from `main` on 2026-12-11.
 - **Roadmap item**: [roadmap.md](../roadmap.md#features).
 
@@ -50,10 +50,10 @@ The CSV files and the `.xlsx` have the same 14 columns, in this order (`d2r-app`
 | Defense | empty when the item has none |
 | Sockets | empty for 0 |
 | Ethereal | yes / no |
-| Properties | the properties of the item (those of its runeword included), then its set bonuses, joined by ` \| ` in one cell |
+| Properties | the properties of the item (those of its runeword included), then its set bonuses, then its socketed gems and jewels, joined by ` \| ` in one cell |
 
 - The headers, the yes / no and the location are in the interface language (`language`). The item texts (name, base, properties) are in the item language (`itemLanguage`); so are the quality and the category, which are the labels of the search facets and of the item card (user decision, 2026-12-11).
-- The gems and jewels socketed in an item that is not a runeword are added to the Properties cell, after the properties of the item: `<name of the socketed item>: <its properties>`, joined by ` | ` like the rest (user decision, 2026-12-11; increment 2d).
+- The gems and jewels socketed in an item that is not a runeword are added to the Properties cell, after its properties and its set bonuses, in the order of the item card (`ItemTooltip`): `<name of the socketed item>: <its properties joined by ", ">`, each socketed item being one segment between ` | ` (user decision, 2026-12-11). A gem or a rune has no property of its own (its effect is already in the properties of the item): only its name is written; only jewels carry properties. The runes of a runeword are not repeated.
 - Numbers are written in digits, without a separator.
 - Not exported: durability, quantity, class of the owner, position in the grid.
 
@@ -68,7 +68,7 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 ## Formats
 
 - **CSV** (user decision, 2026-12-11): RFC 4180, separator `,`, `\r\n` line endings, UTF-8 with a BOM so that Excel reads the accents. One file per sheet in the zip, named after the label of the sheet in the interface language (orchestrator's choice); no label holds a character forbidden in a Windows file name. The entries of the zip are deflated and dated 1980-01-01, so that the bytes depend on the sheets only.
-- **Excel**: one tab per sheet, named after the label of the sheet. A cell whose text is an unsigned integer (item level, required level, defense, sockets) is written as a number, so that Excel sorts it as such (orchestrator's choice); an empty cell is not written; the headers are in bold. The creation date written in the properties of the workbook is the date and time of the export, given by the clock of the application (port `Clock`; user decision, 2026-12-11; increment 3c: until then it is the constant 1980-01-01). An inventory with nothing to export gives a workbook with the default empty tab of the crate, since Excel refuses a workbook without a tab.
+- **Excel**: one tab per sheet, named after the label of the sheet. A cell whose text is an unsigned integer (item level, required level, defense, sockets) is written as a number, so that Excel sorts it as such (orchestrator's choice); an empty cell is not written; the headers are in bold. The creation date written in the properties of the workbook is the date and time of the export, given by the clock of the application (port `Clock`; user decision, 2026-12-11), in UTC, to the second; an instant outside the years 1900 to 9999 is refused (`ExportWriteError`). An inventory with nothing to export gives a workbook with the default empty tab of the crate, since Excel refuses a workbook without a tab.
 - **Interface**: the Export button is at the end of the toolbar of the Items tab, after the sort; the formats are in a menu under it, each one a download link (see [frontend.md](../../technical/frontend.md)).
 
 ## Technical choices
@@ -88,7 +88,7 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 | 2c | Backend: items grouped by sheet, in order, exclusions dropped, archived included; DTO of the JSON export (`d2r-app` `export::grouping`) | done |
 | 3a | Backend: writer of the zip of CSV files (`d2r-infra`) | done |
 | 3b | Backend: writer of the `.xlsx` (`d2r-infra`) | done |
-| 2d | Backend: socketed gems and jewels in the Properties cell (`export::rows`) | to do |
-| 3c | Backend: creation date of the `.xlsx` given by the clock (`d2r-infra` `xlsx_writer`) | to do |
+| 2d | Backend: socketed gems and jewels in the Properties cell (`export::rows`) | done |
+| 3c | Backend: creation date of the `.xlsx` given by the clock (`d2r-infra` `xlsx_writer`) | done |
 | 4 | Backend: use case that assembles the export, route `GET /api/items/export`, errors (unknown format), golden files, `api.md` / `openapi.yaml` | to do |
 | 5 | Front end: Export button and format choice in the Items tab, i18n | done |
