@@ -419,7 +419,8 @@ fn an_equipped_item_goes_to_a_grid() {
 
 #[test]
 fn an_item_is_equipped_with_the_warnings_of_the_preview() {
-    // Lycander's Aim, an amazon bow, for TotoI, a necromancer of strength 15, dexterity 25
+    // Lycander's Aim, an amazon bow of level 42, for TotoI, a necromancer of level 1,
+    // strength 15, dexterity 25
     let moved = preview(
         store(&[]),
         &item("Lydia", 2),
@@ -433,6 +434,10 @@ fn an_item_is_equipped_with_the_warnings_of_the_preview() {
                 EquipWarning::Class {
                     required_class_id: 0
                 },
+                EquipWarning::Level {
+                    required: 42,
+                    actual: 1
+                },
                 EquipWarning::Strength {
                     required: 73,
                     actual: 15
@@ -443,6 +448,34 @@ fn an_item_is_equipped_with_the_warnings_of_the_preview() {
                 },
             ],
             item_hash: hash(LYDIA, 2),
+        })
+    );
+}
+
+#[test]
+fn the_level_warning_is_against_the_complete_required_level() {
+    // Lydia's Archer's War Gauntlets of Alacrity: base level 25, level 45 by their affixes;
+    // TotoI is of level 1 and of strength 15, War Gauntlets need 110
+    let moved = preview(
+        store(&[]),
+        &item("Lydia", 26),
+        &equip("TotoI", Wearer::Character, Slot::Gloves),
+    );
+    assert_eq!(
+        moved,
+        Ok(MovePreview {
+            placement: Placement::Equipped { slot: 10 },
+            warnings: vec![
+                EquipWarning::Level {
+                    required: 45,
+                    actual: 1
+                },
+                EquipWarning::Strength {
+                    required: 110,
+                    actual: 15
+                },
+            ],
+            item_hash: hash(LYDIA, 26),
         })
     );
 }
