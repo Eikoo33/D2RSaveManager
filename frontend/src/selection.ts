@@ -1,12 +1,13 @@
-import { reactive } from 'vue'
+import { shallowReactive } from 'vue'
 import type { ItemRecord } from './api'
 
 /**
  * Objets choisis pour un déplacement (ids de l'API, `ItemRecord.id`), gardés d'une fiche à l'autre pour préparer
- * un déplacement depuis plusieurs sources. Chaque id garde son propriétaire, pour que la fiche rechargée de ce
- * propriétaire sache si l'un de ses objets choisis a disparu.
+ * un déplacement depuis plusieurs sources, dans l'ordre où ils ont été choisis. Chaque id garde l'objet tel qu'il a
+ * été lu (propriétaire, empreinte), pour que la fiche rechargée de ce propriétaire sache si l'un de ses objets choisis
+ * a disparu, et pour le déplacer.
  */
-const picks = reactive(new Map<string, string>())
+const picks = shallowReactive(new Map<string, ItemRecord>())
 
 /** emplacements d'où un objet peut partir : pas la ceinture, ni les onglets Runes / Gems / Materials */
 const PICKABLE = /^(equipped|mercenary|inventory|stash|cube|stash-tab-\d+)$/
@@ -23,7 +24,7 @@ export function isPicked(id: string): boolean {
 
 /** choisit l'objet, ou le retire s'il l'était */
 export function togglePick(r: ItemRecord): void {
-  if (!picks.delete(r.id)) picks.set(r.id, r.ownerId)
+  if (!picks.delete(r.id)) picks.set(r.id, r)
 }
 
 /** vide la sélection */
@@ -42,5 +43,15 @@ export function pickCount(): number {
  */
 export function prunePicks(ownerId: string, items: ItemRecord[]): void {
   const present = new Set(items.map((r) => r.id))
-  if ([...picks].some(([id, owner]) => owner === ownerId && !present.has(id))) picks.clear()
+  if ([...picks.values()].some((r) => r.ownerId === ownerId && !present.has(r.id))) picks.clear()
+}
+
+/** objets choisis, dans l'ordre où ils l'ont été */
+export function pickedItems(): ItemRecord[] {
+  return [...picks.values()]
+}
+
+/** retire un objet de la sélection (déplacé) */
+export function unpick(id: string): void {
+  picks.delete(id)
 }

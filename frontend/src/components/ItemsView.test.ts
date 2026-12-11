@@ -146,6 +146,7 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
     locationLabel: 'Inventory',
     x: 0,
     y: 0,
+    contentHash: '0000000000000000',
     ...other,
   }
 }

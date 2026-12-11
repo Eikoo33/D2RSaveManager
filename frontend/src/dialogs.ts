@@ -4,7 +4,7 @@ import { changed, toast, toastError } from './store'
 import { t } from './i18n'
 
 export interface DialogState {
-  kind: 'confirm' | 'prompt'
+  kind: 'confirm' | 'prompt' | 'alert'
   title: string
   message: string
   okLabel: string
@@ -35,6 +35,11 @@ export async function confirmDialog(
   danger = false,
 ): Promise<boolean> {
   return (await open({ kind: 'confirm', title, message, okLabel, danger, value: '', placeholder: '' })) !== null
+}
+
+/** Avertissement à un seul bouton : se résout quand l'utilisateur l'a fermé. */
+export async function alertDialog(title: string, message: string): Promise<void> {
+  await open({ kind: 'alert', title, message, okLabel: t('ok'), danger: false, value: '', placeholder: '' })
 }
 
 export function promptDialog(title: string, message: string, value = '', okLabel = t('ok'), placeholder = '') {

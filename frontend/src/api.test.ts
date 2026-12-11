@@ -144,6 +144,31 @@ describe('routes', () => {
     ['stash', () => api.stash('Mules/Shared.d2i'), 'GET', '/api/stash?id=Mules%2FShared.d2i', undefined],
     ['set', () => api.set('set:12'), 'GET', '/api/set?key=set%3A12', undefined],
     ['unique', () => api.unique(42), 'GET', '/api/unique?id=42', undefined],
+    [
+      'previewItemMove',
+      () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'inventory' }),
+      'POST',
+      '/api/items/move/preview',
+      { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'inventory' } },
+    ],
+    [
+      'previewItemMove (emplacement)',
+      () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'mercenary', slot: 4 }),
+      'POST',
+      '/api/items/move/preview',
+      { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'mercenary', slot: 4 } },
+    ],
+    [
+      'moveItem',
+      () => api.moveItem('/Azula#3', '0123456789abcdef', { owner: '/Shared.d2i', place: 'stash-tab-2' }),
+      'POST',
+      '/api/items/move',
+      {
+        itemId: '/Azula#3',
+        contentHash: '0123456789abcdef',
+        destination: { owner: '/Shared.d2i', place: 'stash-tab-2' },
+      },
+    ],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()
