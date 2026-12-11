@@ -131,8 +131,8 @@ MoveDestination { owner, place, slot?, cell? }   // item move: owner = id of Cha
 MovePreview     { location, locationLabel,       // where the item arrives (ItemRecord.location and its label in the interface language)
                   x, y,                           // column and row; equipment: x = slot number (1–12), y = 0
                   contentHash,                    // of the item, to give back to POST /api/items/move
-                  warnings: MoveWarning[] }       // in the order class, strength, dexterity; they never block the move
-MoveWarning     { kind, message, required, actual }  // kind: class | strength | dexterity; required / actual: null for the class
+                  warnings: MoveWarning[] }       // in the order class, level, strength, dexterity; they never block the move
+MoveWarning     { kind, message, required, actual }  // kind: class | level | strength | dexterity; required / actual: null for the class
 Error           { code, message, timestamp }         // message in the interface language; timestamp: when it was answered, RFC 3339 UTC with milliseconds
                   // code: an application code, or ROUTE_NOT_FOUND (404) / METHOD_NOT_ALLOWED (405, Allow header) /
                   // MALFORMED_BODY (400) / UNSUPPORTED_MEDIA_TYPE (415, Accept header) / MISSING_PARAMETER (400) /

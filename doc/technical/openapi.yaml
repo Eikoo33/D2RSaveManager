@@ -536,7 +536,7 @@ paths:
       summary: Whether an item can move to a destination, where it would go and the warnings of an equipment; nothing is written
       description: |
         Refused while the game is running, with no way to force it. The saves are read again: the answer does not
-        depend on the last scan. The warnings (class, strength, dexterity) do not block the move.
+        depend on the last scan. The warnings (class, level, strength, dexterity) do not block the move.
       requestBody:
         required: true
         content:
@@ -1341,12 +1341,12 @@ components:
           description: 'content hash of the item, to give back to `POST /items/move`'
         warnings: { type: array, items: { $ref: '#/components/schemas/MoveWarning' } }
     MoveWarning:
-      description: what does not block the move but may make the item unusable, in the order class, strength, dexterity
+      description: what does not block the move but may make the item unusable, in the order class, level, strength, dexterity
       type: object
       additionalProperties: false
       required: [kind, message, required, actual]
       properties:
-        kind: { type: string, enum: [class, strength, dexterity] }
+        kind: { type: string, enum: [class, level, strength, dexterity] }
         message: { type: string, description: in the interface language }
         required: { type: [integer, 'null'], minimum: 0, description: 'value required by the item; null for the class' }
         actual: { type: [integer, 'null'], minimum: 0, description: 'value of the character; null for the class' }
