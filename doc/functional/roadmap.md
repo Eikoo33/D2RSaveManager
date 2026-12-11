@@ -9,7 +9,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 - [ ] **Configurable cleanup of the histories** (user's idea, 2026-12-09): purge of the scan and backup histories (`history/scans.json`, `history/backups.json`, see [storage.md](../technical/storage.md)) according to settings editable in the interface, for example a retention period or a number of entries per history, instead of today's fixed limits (RG-BD-02 for the scans, `HISTORY` for the backups). Exact settings and default values to be decided with the user.
 - [ ] **Compare two states** (two backups or two scans): items that appeared, disappeared or moved (check an exchange between mules).
 - [ ] **Bonuses of socketed gems and runes** added to the properties of the parent item (current limit, see [business-rules.md](business-rules.md)).
-- [ ] **Required level** taking magic and rare affixes into account (current limit).
+- [x] **Required level** taking magic and rare affixes into account: the game's rule (affixes, automagic affix, crafted items, socketed items, skills carried), developed on `feature/item-move` (increment 4f1).
 - [ ] **Collection tracking** ("Holy Grail"): uniques and sets owned / missing, percentage.
 - [ ] **Moving items between characters** (and shared stashes); plan under discussion in its working file, [roadmap/item-move.md](roadmap/item-move.md). It is a move, not a copy (user decision, 2026-12-11): the item leaves its source. One or more items are moved from one character to another, in two ways:
   - **directly**, when the source and the destination are both displayed;

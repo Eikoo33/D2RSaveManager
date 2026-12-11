@@ -97,9 +97,10 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **EF-OBJ-01** Each item is described as in the game, in the item language:
   - name according to quality: inferior, normal, superior, magic, rare, set, unique, crafted, tempered (*Reign of the Warlock*), runeword;
   - base type and tier (normal, exceptional, elite);
-  - defence, durability, quantity, required level;
+  - defence, durability, quantity, required level (`RG-OBJ-02`);
   - properties, set bonuses;
   - socketed items (with the runes of a runeword in socket order), ethereal, number of sockets.
+- **RG-OBJ-02** The the required level is the game's own: magic, the highest of its prefix, suffix and automagic affix; rare, of its affixes and its automagic affix; crafted, its highest affix + 10 + 3 per affix, at most 98; unique and set, the level of their row; then the highest with the base, each socketed item (same rule) and each skill carried (its level; +6 for a skill of any class), plus the stat "required level +x", at least 0. An affix counts its general level, never the lower level of its own class. Identification and ethereal change nothing; an unknown affix is ignored.
 - **EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
   - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
   - for a unique, a box that lists all its copies and their holders, the current copy highlighted.
@@ -241,7 +242,6 @@ The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per pag
 ## 7. Known limitations
 
 - The bonuses of socketed gems and runes are not added to the properties of the parent item.
-- The required level ignores magic and rare affixes.
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items; another one would display as `#<index>`.
 - The backend runs while the user's session is open; when the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 
