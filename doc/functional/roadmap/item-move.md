@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/item-move`, created from `main` on 2026-12-11). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/). The user-facing description is in the [roadmap](../roadmap.md).
 
-**State (2026-12-11): development started on the branch, with increment 1; the main decisions are taken (see [Decisions taken](#decisions-taken)).** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; every point of [Decisions to take](#decisions-to-take) is the user's.
+**State (2026-12-11): development started on the branch, with increment 1; the main decisions are taken (see [Decisions taken](#decisions-taken)).** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; the decisions are the user's.
 
 ## Goal
 
@@ -64,12 +64,13 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | **Graft of bytes**, not a full writer |
 | 2026-12-11 | **Sources and destinations**: the inventory, the personal stash and the cube of a character, the normal tabs of the shared stash, and also the equipment of the character and of its mercenary, as a source and as a destination. Not kept: the materials, runes and gems tabs (stacks) and the chronicle |
 | 2026-12-11 | Source and destination files of **different versions**: refused at first, with a clear message |
+| 2026-12-11 | **Safety copy next to the file**: before a `.d2s` / `.d2i` is rewritten, it is copied as `<file name>.bak` in the same folder (`Name.d2s.bak`). **Only the last copy is kept**: each move overwrites the previous `.bak` of the file |
+| 2026-12-11 | **Equipping** (character and mercenary): the backend refuses a taken slot and a type the slot does not accept (a helm in a hand, a type the mercenary does not take). The level, the strength, the dexterity and the class restriction do not block: they are shown as a **warning in the preview** |
+| 2026-12-11 | Up to **five agents in parallel** for the session that starts the development, each in its own worktree |
 
 ## Decisions to take
 
-| # | Question | Proposal of the orchestrator |
-|---|---|---|
-| 1 | Equipping from the application (character and mercenary): which conditions of the game does the backend check before writing? The slot and the type of item it accepts are a minimum (a helm does not go in a hand; a mercenary only takes some types). The level, the strength, the dexterity and the class restriction are the others | To ask when the increment is designed: the slot and the type always, the requirements shown as a warning in the preview |
+None at the moment.
 
 ## Rules for the tests
 
