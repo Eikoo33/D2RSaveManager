@@ -23,6 +23,8 @@ const ENTRY: BufferedItem = {
   locationLabel: 'Inventory',
   x: 2,
   y: 0,
+  invWidth: 1,
+  invHeight: 1,
   contentHash: 'e83120aeac99aa76',
 }
 const view = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })

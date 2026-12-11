@@ -16,6 +16,8 @@
   --green: #5cb85c;
   /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du rouge (affiché) */
   --buffer: #4fc3d9;
+  /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
+  --footprint: #f4f1ea;
   --blue: #6a8fd8;
 
   --q-unique: #c8b07a;

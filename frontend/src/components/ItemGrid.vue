@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { ItemRecord, OccupiedCells } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
-import { startItemDrag } from '../itemDrag'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
 
 /**
@@ -36,14 +36,49 @@ const area = (x: number, y: number, w: number, h: number) => ({
   gridRow: `${y + 1} / span ${h}`,
 })
 function dragStart(e: DragEvent, r: ItemRecord) {
-  startItemDrag(e, r.id)
+  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight)
   emit('drag', r)
 }
 /** cases de la grille, ligne par ligne : chacune reçoit un dépôt */
 const cells = computed(() =>
   Array.from({ length: props.cols * props.rows }, (_, i) => ({ x: i % props.cols, y: Math.floor(i / props.cols) })),
 )
-const placed = (r: ItemRecord) => area(r.x, r.y, r.item.invWidth ?? 1, r.item.invHeight ?? 1)
+/** place de l'objet : taille inconnue, une case */
+const rect = (r: ItemRecord) => ({ x: r.x, y: r.y, w: r.item.invWidth ?? 1, h: r.item.invHeight ?? 1 })
+const placed = (r: ItemRecord) => {
+  const { x, y, w, h } = rect(r)
+  return area(x, y, w, h)
+}
+
+/** cette grille, comme zone où l'objet glissé laisse son empreinte ; la case survolée, coin haut gauche de l'objet */
+const zone = Symbol('grille')
+const over = ref({ x: 0, y: 0 })
+function enter(c: { x: number; y: number }) {
+  if (enterDropZone(zone)) over.value = c
+}
+function dropAt(c: { x: number; y: number }) {
+  endItemDrag()
+  emit('drop', c)
+}
+/**
+ * Empreinte de l'objet glissé sur la case survolée : réduite à sa partie dans la grille ; mauvaise (rouge) si
+ * l'objet sortirait de la grille ou couvrirait un autre objet ou une case cachée. L'objet glissé quitte ses cases.
+ */
+const footprint = computed(() => {
+  if (itemDrag.zone !== zone) return null
+  const { id, width, height } = itemDrag.item!
+  const { x, y } = over.value
+  const taken = [
+    ...props.items.filter((r) => r.id !== id).map(rect),
+    ...(props.hidden ?? []).map((c) => ({ x: c.x, y: c.y, w: c.width, h: c.height })),
+  ]
+  const outside = x + width > props.cols || y + height > props.rows
+  const covers = taken.some((t) => t.x < x + width && x < t.x + t.w && t.y < y + height && y < t.y + t.h)
+  return {
+    style: area(x, y, Math.min(width, props.cols - x), Math.min(height, props.rows - y)),
+    bad: outside || covers,
+  }
+})
 const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.item)
 </script>
 
@@ -63,9 +98,12 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         class="drop-cell"
         :style="area(c.x, c.y, 1, 1)"
         @dragover.prevent
-        @drop.prevent="emit('drop', c)"
+        @dragenter="enter(c)"
+        @dragleave="leaveDropZone(zone)"
+        @drop.prevent="dropAt(c)"
       />
     </template>
+    <div v-if="footprint" class="footprint" :class="{ bad: footprint.bad }" :style="footprint.style" />
     <div v-for="(s, i) in highlight ?? []" :key="`s${i}`" class="spot" :style="area(s.x, s.y, s.w, s.h)" />
     <button
       v-for="r in items"
@@ -78,6 +116,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       :draggable="movable"
       @click="emit('select', r)"
       @dragstart="dragStart($event, r)"
+      @dragend="endItemDrag"
     >
       <img v-if="icon(r).kind === 'image'" :src="(icon(r) as { src: string }).src" alt="" />
       <svg v-else viewBox="0 0 24 24" aria-hidden="true">
@@ -127,6 +166,16 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   border-radius: 3px;
   background: rgba(24, 92, 38, 0.45);
   pointer-events: none;
+}
+/* empreinte de l'objet glissé : blanche s'il tiendrait, rouge sinon ; laisse le dépôt aux cases dessous */
+.footprint {
+  border: 2px solid var(--footprint);
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 1;
+}
+.footprint.bad {
+  border-color: var(--red);
 }
 .hidden-cell {
   border: 1px dashed var(--border);

@@ -1,11 +1,13 @@
-import { mount } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BufferedItem, DescribedItem, ItemRecord, Status } from '../api'
 import { moveBuffer } from '../moveBuffer'
+import { endItemDrag } from '../itemDrag'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { store } from '../store'
 import { clearPicks, togglePick } from '../selection'
 import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
+import ItemGrid from './ItemGrid.vue'
 
 /** objet équipé à l'emplacement `x` du jeu */
 function equipped(id: string, x: number, over: Partial<DescribedItem> = {}): ItemRecord {
@@ -183,5 +185,96 @@ describe('objets du tampon, sur la poupée', () => {
     const marked = w.findAll('button.tile').filter((t) => t.find('.buffer-mark').exists())
     expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet h'])
     expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
+  })
+})
+
+describe("empreinte de l'objet glissé, sur la poupée", () => {
+  afterEach(endItemDrag)
+
+  const HELM = equipped('h', 1, { invWidth: 2, invHeight: 2 })
+  const SWORD = equipped('s', 4)
+  const movable = (items: ItemRecord[], weaponSet = 0) =>
+    mount(EquipmentDoll, { props: { items, slots: SLOTS, cols: 8, rows: 7, weaponSet, movable: true } })
+  const grab = (w: VueWrapper, title: string) =>
+    w.get(`button.tile[title="${title}"]`).trigger('dragstart', { dataTransfer: new DataTransfer() })
+  /** emplacements entourés : leur nom (clé de l'infobulle vide ou objet), et s'ils sont rouges */
+  const outlined = (w: VueWrapper) =>
+    w.findAll('.slot').flatMap((s, i) =>
+      s.classes().includes('footprint') ? [[SLOTS[i].key, s.classes().includes('bad')]] : [],
+    )
+
+  it("entoure en blanc l'emplacement survolé, en rouge s'il est pris par un autre objet", async () => {
+    const w = movable([HELM, SWORD])
+    const [head, rhand, neck] = w.findAll('.slot')
+    await grab(w, 'Objet h')
+    // son propre emplacement : il le quitte
+    await head.trigger('dragenter')
+    expect(outlined(w)).toEqual([['head', false]])
+    await rhand.trigger('dragenter')
+    await head.trigger('dragleave')
+    expect(outlined(w)).toEqual([['rhand', true]])
+    await neck.trigger('dragenter')
+    await rhand.trigger('dragleave')
+    expect(outlined(w)).toEqual([['neck', false]])
+  })
+
+  it("garde le contour en passant sur l'objet de l'emplacement", async () => {
+    const w = movable([HELM, SWORD])
+    const rhand = w.findAll('.slot')[1]
+    await grab(w, 'Objet h')
+    await rhand.trigger('dragenter')
+    await rhand.get('button.tile').trigger('dragenter')
+    await rhand.trigger('dragleave')
+    expect(outlined(w)).toEqual([['rhand', true]])
+  })
+
+  it("juge l'emplacement dans le jeu d'armes affiché", async () => {
+    const w = movable([HELM, SWORD], 1)
+    await grab(w, 'Objet h')
+    await w.findAll('.slot')[1].trigger('dragenter')
+    expect(outlined(w)).toEqual([['rhand', false]])
+  })
+
+  it('disparaît en quittant la poupée, au dépôt et à la fin du glisser', async () => {
+    const w = movable([HELM])
+    const neck = w.findAll('.slot')[2]
+    await grab(w, 'Objet h')
+    await neck.trigger('dragenter')
+    await neck.trigger('dragleave')
+    expect(outlined(w)).toEqual([])
+
+    await neck.trigger('dragenter')
+    await neck.trigger('drop')
+    expect(outlined(w)).toEqual([])
+    expect(w.emitted('drop')).toEqual([[2]])
+    await neck.trigger('dragenter')
+    expect(outlined(w)).toEqual([])
+
+    await grab(w, 'Objet h')
+    await neck.trigger('dragenter')
+    await w.get('button.tile').trigger('dragend')
+    expect(outlined(w)).toEqual([])
+  })
+
+  it("n'entoure rien sans glisser-déposer, ni pour un glisser qui ne vient pas d'un objet", async () => {
+    const still = doll([SWORD])
+    const w = movable([HELM])
+    await still.findAll('.slot')[0].trigger('dragenter')
+    await w.findAll('.slot')[2].trigger('dragenter')
+    expect(outlined(w)).toEqual([])
+    await grab(w, 'Objet h')
+    await still.findAll('.slot')[0].trigger('dragenter')
+    expect(outlined(still)).toEqual([])
+  })
+
+  it("donne la taille de l'objet saisi sur la poupée à son empreinte sur une grille", async () => {
+    const w = movable([HELM])
+    const grid = mount(ItemGrid, { props: { items: [], cols: 10, rows: 4, movable: true } })
+    await grab(w, 'Objet h')
+    await grid.findAll('.drop-cell')[13].trigger('dragenter')
+    expect(grid.findAll('.footprint').map((f) => f.attributes('style'))).toEqual([
+      'grid-column: 4 / span 2; grid-row: 2 / span 2;',
+    ])
+    expect(outlined(w)).toEqual([])
   })
 })

@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import type { BufferedItem, BufferReference, CharacterInfo, StashInfo } from '../api'
 import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
-import { startItemDrag } from '../itemDrag'
+import { endItemDrag, startItemDrag } from '../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../moveBuffer'
 
 /**
@@ -52,7 +52,7 @@ async function clear() {
 }
 
 function dragStart(e: DragEvent, entry: BufferedItem) {
-  startItemDrag(e, entry.itemId)
+  startItemDrag(e, entry.itemId, entry.invWidth, entry.invHeight)
   emit('drag', entry)
 }
 </script>
@@ -97,6 +97,7 @@ function dragStart(e: DragEvent, entry: BufferedItem) {
         class="entry"
         draggable="true"
         @dragstart="dragStart($event, e)"
+        @dragend="endItemDrag"
       >
         <span class="name">{{ e.name }}</span>
         <span class="where muted">{{ ownerLabel(e) }} · {{ e.locationLabel }}</span>

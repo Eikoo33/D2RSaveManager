@@ -72,6 +72,8 @@ const CHARM: BufferedItem = {
   locationLabel: 'Inventory',
   x: 2,
   y: 0,
+  invWidth: 1,
+  invHeight: 1,
   contentHash: 'e83120aeac99aa76',
 }
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({

@@ -395,6 +395,9 @@ export interface BufferedItem {
   locationLabel: string
   x: number
   y: number
+  /** taille de l'objet en cases d'inventaire, comme `DescribedItem.invWidth` / `invHeight` */
+  invWidth: number
+  invHeight: number
   /** empreinte de l'objet, à donner au déplacement */
   contentHash: string
 }
