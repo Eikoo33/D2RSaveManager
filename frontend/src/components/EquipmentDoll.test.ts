@@ -121,3 +121,50 @@ describe("objets choisis pour un déplacement, sur la poupée", () => {
     expect(w.findAll('.tile.picked').map((t) => t.attributes('title'))).toEqual(['Objet h'])
   })
 })
+
+describe('glisser-déposer sur la poupée (onglet Transfert)', () => {
+  const dispatch = (el: Element, type: string) => {
+    const e = new Event(type, { bubbles: true, cancelable: true })
+    el.dispatchEvent(e)
+    return e
+  }
+
+  it("sans glisser-déposer, l'objet n'est pas déplaçable et les emplacements refusent le survol", () => {
+    const w = doll([equipped('h', 1)])
+    expect(w.get('button.tile').attributes('draggable')).toBe('false')
+    expect(dispatch(w.findAll('.slot')[1].element, 'dragover').defaultPrevented).toBe(false)
+  })
+
+  it("rend l'objet équipé déplaçable et envoie l'objet saisi, son id dans les données du glisser", async () => {
+    const helm = equipped('h', 1)
+    const w = mount(EquipmentDoll, { props: { items: [helm], slots: SLOTS, cols: 8, rows: 7, movable: true } })
+    const tile = w.get('button.tile')
+    expect(tile.attributes('draggable')).toBe('true')
+    const dataTransfer = new DataTransfer()
+    await tile.trigger('dragstart', { dataTransfer })
+    expect(w.emitted('drag')).toEqual([[helm]])
+    expect(dataTransfer.getData('text/plain')).toBe('h')
+    expect(dataTransfer.effectAllowed).toBe('move')
+  })
+
+  it("accepte le survol d'un emplacement, même occupé, et envoie le numéro de l'emplacement déposé", () => {
+    const w = mount(EquipmentDoll, {
+      props: { items: [equipped('h', 1)], slots: SLOTS, cols: 8, rows: 7, movable: true },
+    })
+    const [head, rhand] = w.findAll('.slot')
+    expect(dispatch(head.element, 'dragover').defaultPrevented).toBe(true)
+    // déposé sur l'objet qui l'occupe : l'événement remonte à l'emplacement
+    expect(dispatch(head.get('button.tile').element, 'drop').defaultPrevented).toBe(true)
+    dispatch(rhand.element, 'drop')
+    expect(w.emitted('drop')).toEqual([[1], [4]])
+  })
+
+  it("envoie l'emplacement du jeu d'armes affiché", () => {
+    const w = mount(EquipmentDoll, {
+      props: { items: [], slots: SLOTS, cols: 8, rows: 7, weaponSet: 1, movable: true },
+    })
+    dispatch(w.findAll('.slot')[1].element, 'drop')
+    dispatch(w.findAll('.slot')[2].element, 'drop')
+    expect(w.emitted('drop')).toEqual([[11], [2]])
+  })
+})

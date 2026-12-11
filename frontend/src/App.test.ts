@@ -8,11 +8,12 @@ import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
+import MoveView from './components/MoveView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 // même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
 import favicon from '/favicon.svg'
 
-const VIEWS = { characters: CharactersView, items: ItemsView, backup: BackupView, scans: ScansView }
+const VIEWS = { characters: CharactersView, items: ItemsView, transfer: MoveView, backup: BackupView, scans: ScansView }
 
 function status(over: Partial<Status> = {}): Status {
   return {
@@ -41,6 +42,7 @@ async function open() {
       stubs: {
         CharactersView: true,
         ItemsView: true,
+        MoveView: true,
         BackupView: true,
         ScansView: true,
         SettingsDialog: true,
@@ -91,7 +93,8 @@ describe('en-tête', () => {
   it('affiche les compteurs du statut, dans la langue de l’interface', async () => {
     const w = await open()
     expect(w.get('.stats').text()).toBe('12 active · 3 archived · 4,567 items')
-    expect(w.findAll('[role="tab"]').map((b) => b.text())).toEqual(['Characters', 'Items', 'Backups', 'Scans'])
+    const tabs = w.findAll('[role="tab"]').map((b) => b.text())
+    expect(tabs).toEqual(['Characters', 'Items', 'Transfer', 'Backups', 'Scans'])
   })
 
   it('les affiche en français et règle la langue du document', async () => {
@@ -165,6 +168,7 @@ describe('onglets', () => {
     const w = await open()
     for (const [label, view] of [
       ['Items', 'items'],
+      ['Transfer', 'transfer'],
       ['Backups', 'backup'],
       ['Scans', 'scans'],
       ['Characters', 'characters'],
@@ -175,6 +179,18 @@ describe('onglets', () => {
       expect(w.findAll('[role="tab"].on')).toHaveLength(1)
       expect(localStorage.getItem('tab')).toBe(view)
     }
+  })
+
+  it("place l'onglet Transfert après les objets, dans la langue de l'interface", async () => {
+    const labels = async () => (await open()).findAll('[role="tab"]').map((b) => b.text())
+    expect(await labels()).toEqual(['Characters', 'Items', 'Transfer', 'Backups', 'Scans'])
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
+    expect(await labels()).toEqual(['Personnages', 'Objets', 'Transfert', 'Sauvegardes', 'Scans'])
+  })
+
+  it("rouvre l'onglet Transfert retenu", async () => {
+    localStorage.setItem('tab', 'transfer')
+    expect(shownView(await open())).toEqual(['transfer'])
   })
 
   it('rouvre le dernier onglet retenu', async () => {

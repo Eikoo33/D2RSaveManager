@@ -4,6 +4,7 @@ import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
+import { startItemDrag } from '../itemDrag'
 
 /** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
 export interface DollSlot {
@@ -27,12 +28,32 @@ const props = defineProps<{
   /** jeu d'armes affiché : 0 principal, 1 secondaire */
   weaponSet?: number
   selectedId?: string | null
+  /** glisser-déposer (onglet Transfert) : objets déplaçables, emplacements où déposer */
+  movable?: boolean
 }>()
-const emit = defineEmits<{ select: [item: ItemRecord] }>()
+const emit = defineEmits<{
+  select: [item: ItemRecord]
+  /** objet saisi */
+  drag: [item: ItemRecord]
+  /** numéro du jeu de l'emplacement où l'objet est déposé */
+  drop: [slot: number]
+}>()
+
+/** numéro du jeu de l'emplacement, pour le jeu d'armes affiché */
+const slotLocation = (slot: DollSlot) => slot.locations[Math.min(props.weaponSet ?? 0, slot.locations.length - 1)]
 
 function slotItem(slot: DollSlot): ItemRecord | undefined {
-  const loc = slot.locations[Math.min(props.weaponSet ?? 0, slot.locations.length - 1)]
-  return props.items.find((r) => r.x === loc)
+  return props.items.find((r) => r.x === slotLocation(slot))
+}
+
+/** survol d'un emplacement : accepté seulement avec le glisser-déposer */
+function dragOver(e: DragEvent) {
+  if (props.movable) e.preventDefault()
+}
+
+function dragStart(e: DragEvent, r: ItemRecord) {
+  startItemDrag(e, r.id)
+  emit('drag', r)
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
@@ -58,6 +79,8 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       class="slot"
       :style="gridArea(slot)"
       :title="slotItem(slot) ? undefined : t(`layout.slot.${slot.key}` as Parameters<typeof t>[0])"
+      @dragover="dragOver"
+      @drop.prevent="emit('drop', slotLocation(slot))"
     >
       <button
         v-if="slotItem(slot)"
@@ -66,7 +89,9 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
+        :draggable="movable"
         @click="emit('select', slotItem(slot)!)"
+        @dragstart="dragStart($event, slotItem(slot)!)"
       >
         <img v-if="icon(slotItem(slot)!).kind === 'image'" :src="(icon(slotItem(slot)!) as { src: string }).src" alt="" />
         <svg v-else viewBox="0 0 24 24" aria-hidden="true">

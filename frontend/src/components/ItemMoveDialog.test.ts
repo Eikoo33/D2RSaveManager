@@ -117,6 +117,19 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
+  it('dit pourquoi les propriétaires ne peuvent pas être lus, et ne propose alors aucune destination', async () => {
+    vi.spyOn(api, 'stashes').mockRejectedValue(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
+    const w = await open()
+    const error = w.get('.load-error')
+    expect(error.text()).toBe('The backend is not responding')
+    expect(error.classes()).toContain('error-text')
+    expect(options(w, 'select.owner')).toEqual([['', 'Choose a character or a shared stash…', '']])
+  })
+
+  it("n'affiche aucune erreur quand les propriétaires sont lus", async () => {
+    expect((await open()).find('.load-error').exists()).toBe(false)
+  })
+
   it("propose, pour un personnage, ses grilles, ses emplacements d'équipement et ceux de son mercenaire", async () => {
     const w = await open()
     await choose(w, '/Azula')
@@ -214,6 +227,8 @@ describe('fenêtre de déplacement : aperçu', () => {
         location: 'equipped',
         locationLabel: 'Equipped — Head',
         warnings: [
+          { kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1 },
+          { kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42 },
           { kind: 'strength', message: 'Requires 50 strength (has 30)', required: 50, actual: 30 },
           { kind: 'dexterity', message: 'Requires 40 dexterity (has 20)', required: 40, actual: 20 },
         ],
@@ -222,6 +237,8 @@ describe('fenêtre de déplacement : aperçu', () => {
     const w = await open()
     await choose(w, '/Azula', 'equipped:1')
     expect(w.findAll('.previews .warnings li').map((li) => li.text())).toEqual([
+      'Reserved to the Paladin',
+      'Requires level 60 (is 42)',
       'Requires 50 strength (has 30)',
       'Requires 40 dexterity (has 20)',
     ])

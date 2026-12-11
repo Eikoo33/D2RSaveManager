@@ -1,0 +1,235 @@
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, ApiError, type CharacterInfo, type ItemRecord, type Status, type StashInfo } from '../api'
+import { clearPicks, isPicked, pickCount, togglePick } from '../selection'
+import { store } from '../store'
+import OwnerPanel from './OwnerPanel.vue'
+
+/** objet `id` de son propriétaire, à l'emplacement `location`, en (x, y) */
+const rec = (ownerId: string, n: number, location: string, x = 0, y = 0) =>
+  ({
+    id: `${ownerId}#${n}`,
+    item: { name: `Objet ${n}`, code: 'hax', category: 'weap', quality: 'magic', invWidth: 1, invHeight: 1 },
+    contentHash: `hash-${n}`,
+    ownerType: ownerId.endsWith('.d2i') ? 'stash' : 'character',
+    ownerId,
+    ownerName: 'Azula',
+    folder: '',
+    location,
+    x,
+    y,
+  }) as ItemRecord
+
+const CHARACTERS = [
+  { id: '/Azula', name: 'Azula', folder: '', archived: false, expansion: true, hasMercenary: true },
+  { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, expansion: false, hasMercenary: false },
+] as CharacterInfo[]
+const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 3 }] as StashInfo[]
+
+const AZULA = [rec('/Azula', 1, 'equipped', 1), rec('/Azula', 2, 'inventory', 3, 1), rec('/Azula', 3, 'cube', 0, 0)]
+const SHARED = [rec('/Shared.d2i', 1, 'stash-tab-1', 0, 0), rec('/Shared.d2i', 2, 'stash-tab-3', 9, 9)]
+
+/** fiche d'un personnage telle que l'API la renvoie */
+const sheet = (character: CharacterInfo, items: ItemRecord[]) =>
+  ({ character, items, hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }] }) as Awaited<
+    ReturnType<typeof api.character>
+  >
+
+let characterSheet: ReturnType<typeof vi.spyOn>
+let stashItems: ReturnType<typeof vi.spyOn>
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+  store.revision = 0
+  clearPicks()
+  characterSheet = vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
+    sheet(CHARACTERS.find((c) => c.name === name)!, name === 'Azula' ? AZULA : []),
+  )
+  stashItems = vi.spyOn(api, 'stash').mockResolvedValue(SHARED)
+})
+
+function open() {
+  return mount(OwnerPanel, { props: { characters: CHARACTERS, stashes: STASHES } })
+}
+
+async function choose(w: VueWrapper, owner: string) {
+  await w.get('select.owner').setValue(owner)
+  await flushPromises()
+}
+
+const titles = (w: VueWrapper) => w.findAll('.panel-title').map((p) => p.text())
+const dispatch = (el: Element, type: string) => el.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))
+
+describe("panneau d'un propriétaire : choix", () => {
+  it('propose les personnages puis les coffres partagés, le dossier des archivés entre parenthèses', () => {
+    const w = open()
+    const options = [...w.get('select.owner').element.querySelectorAll('option')].map((o) => [
+      o.value,
+      o.textContent!.trim(),
+      o.parentElement instanceof HTMLOptGroupElement ? o.parentElement.label : '',
+    ])
+    expect(options).toEqual([
+      ['', 'Choose a character or a shared stash…', ''],
+      ['/Azula', 'Azula', 'Characters'],
+      ['Mules/Bob', 'Bob (Mules)', 'Characters'],
+      ['/Shared.d2i', 'Shared stash', 'Shared stashes'],
+    ])
+    expect(w.find('.panel').exists()).toBe(false)
+    expect(characterSheet).not.toHaveBeenCalled()
+  })
+
+  it("montre l'équipement, le mercenaire, l'inventaire, le coffre personnel et le cube d'un personnage", async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    expect(characterSheet).toHaveBeenCalledWith('', 'Azula')
+    expect(titles(w)).toEqual([
+      'Equipment',
+      'Mercenary (0)',
+      'Inventory (1)',
+      'Personal stash (0)',
+      'Horadric Cube (1)',
+    ])
+    expect(w.findAll('.tile').map((b) => [b.attributes('title'), b.attributes('draggable')])).toEqual([
+      ['Objet 1', 'true'],
+      ['Objet 2', 'true'],
+      ['Objet 3', 'true'],
+    ])
+    // potions : cases hachurées
+    expect(w.findAll('.hidden-cell')).toHaveLength(1)
+  })
+
+  it("lit un personnage archivé dans son dossier, sans mercenaire s'il n'en a pas", async () => {
+    const w = open()
+    await choose(w, 'Mules/Bob')
+    expect(characterSheet).toHaveBeenCalledWith('Mules', 'Bob')
+    expect(titles(w)).toEqual(['Equipment', 'Inventory (0)', 'Personal stash (0)', 'Horadric Cube (0)'])
+  })
+
+  it("montre chaque onglet normal d'un coffre partagé, vides compris", async () => {
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    expect(stashItems).toHaveBeenCalledWith('/Shared.d2i')
+    expect(titles(w)).toEqual(['Tab 1 (1)', 'Tab 2 (0)', 'Tab 3 (1)'])
+    const grids = w.findAll('.grid.cells')
+    expect(grids.map((g) => g.attributes('style'))).toEqual(Array(3).fill('--cols: 10; --rows: 10;'))
+    expect(grids[2].findAll('.tile').map((b) => [b.attributes('title'), b.attributes('draggable')])).toEqual([
+      ['Objet 2', 'true'],
+    ])
+  })
+
+  it('nomme les onglets du coffre en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    expect(titles(w)).toEqual(['Onglet 1 (1)', 'Onglet 2 (0)', 'Onglet 3 (1)'])
+  })
+
+  it("passe d'un propriétaire à l'autre, et ne montre plus rien quand aucun n'est choisi", async () => {
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    await choose(w, '/Azula')
+    expect(titles(w)[0]).toBe('Equipment')
+    await choose(w, '')
+    expect(w.find('.panel').exists()).toBe(false)
+  })
+})
+
+describe("panneau d'un propriétaire : relecture", () => {
+  it('relit le propriétaire choisi quand les sauvegardes changent', async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    characterSheet.mockResolvedValue(sheet(CHARACTERS[0], [rec('/Azula', 1, 'inventory', 5, 2)]))
+    store.revision++
+    await flushPromises()
+    expect(characterSheet).toHaveBeenCalledTimes(2)
+    expect(titles(w)).toEqual([
+      'Equipment',
+      'Mercenary (0)',
+      'Inventory (1)',
+      'Personal stash (0)',
+      'Horadric Cube (0)',
+    ])
+  })
+
+  it("ne lit rien quand les sauvegardes changent sans propriétaire choisi", async () => {
+    open()
+    store.revision++
+    await flushPromises()
+    expect(characterSheet).not.toHaveBeenCalled()
+    expect(stashItems).not.toHaveBeenCalled()
+  })
+
+  it('dit pourquoi le propriétaire ne peut pas être lu, puis efface le message à la lecture suivante', async () => {
+    stashItems.mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'Cannot read Shared.d2i'))
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    const error = w.get('.load-error')
+    expect(error.text()).toBe('Cannot read Shared.d2i')
+    expect(error.classes()).toContain('error-text')
+    expect(w.find('.panel').exists()).toBe(false)
+    store.revision++
+    await flushPromises()
+    expect(w.find('.load-error').exists()).toBe(false)
+    expect(titles(w)).toEqual(['Tab 1 (1)', 'Tab 2 (0)', 'Tab 3 (1)'])
+  })
+
+  it("vide la sélection quand un objet choisi de ce propriétaire a disparu", async () => {
+    togglePick(rec('/Azula', 9, 'inventory'))
+    const w = open()
+    await choose(w, '/Azula')
+    expect(pickCount()).toBe(0)
+    togglePick(AZULA[1])
+    await choose(w, '/Shared.d2i')
+    expect(pickCount()).toBe(1)
+  })
+})
+
+describe("panneau d'un propriétaire : sélection et glisser-déposer", () => {
+  it("choisit ou retire de la sélection l'objet cliqué, d'un personnage comme d'un coffre", async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    await w.findAll('.tile')[1].trigger('click')
+    expect(isPicked('/Azula#2')).toBe(true)
+    expect(w.findAll('.tile.picked').map((b) => b.attributes('title'))).toEqual(['Objet 2'])
+    await w.findAll('.tile')[1].trigger('click')
+    expect(isPicked('/Azula#2')).toBe(false)
+    await choose(w, '/Shared.d2i')
+    await w.findAll('.tile')[0].trigger('click')
+    expect(isPicked('/Shared.d2i#1')).toBe(true)
+  })
+
+  it("envoie l'objet saisi, d'un personnage comme d'un coffre", async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    await w.findAll('.tile')[2].trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await choose(w, '/Shared.d2i')
+    await w.findAll('.tile')[1].trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(w.emitted('drag')).toEqual([[AZULA[2]], [SHARED[1]]])
+  })
+
+  it('envoie la destination du dépôt chez un personnage : propriétaire, place, case ou emplacement', async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    const panels = w.findAll('section.panel')
+    dispatch(panels[0].findAll('.slot')[1].element, 'drop')
+    dispatch(panels[1].findAll('.slot')[0].element, 'drop')
+    dispatch(panels[4].findAll('.drop-cell')[5].element, 'drop')
+    expect(w.emitted('drop')).toEqual([
+      [{ owner: '/Azula', place: 'equipped', slot: 1 }],
+      [{ owner: '/Azula', place: 'mercenary', slot: 4 }],
+      [{ owner: '/Azula', place: 'cube', cell: { x: 2, y: 1 } }],
+    ])
+  })
+
+  it("envoie la destination du dépôt dans un onglet du coffre : propriétaire, onglet, case", async () => {
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    const tab2 = w.findAll('section.panel')[1]
+    const cell = tab2.findAll('.drop-cell')[34].element
+    expect(dispatch(cell, 'dragover')).toBe(false)
+    dispatch(cell, 'drop')
+    expect(w.emitted('drop')).toEqual([[{ owner: '/Shared.d2i', place: 'stash-tab-2', cell: { x: 4, y: 3 } }]])
+  })
+})

@@ -355,9 +355,9 @@ export interface MoveDestination {
   cell?: { x: number; y: number }
 }
 
-/** avertissement d'un aperçu de déplacement (classe, force, dextérité…) : n'empêche pas le backend de déplacer */
+/** avertissement d'un aperçu de déplacement, dans cet ordre : n'empêche pas le backend de déplacer */
 export interface MoveWarning {
-  kind: string
+  kind: 'class' | 'level' | 'strength' | 'dexterity'
   /** dans la langue de l'interface */
   message: string
   required: number
