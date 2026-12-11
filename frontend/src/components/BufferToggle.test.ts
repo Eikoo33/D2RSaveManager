@@ -18,9 +18,10 @@ beforeEach(() => {
 })
 
 describe('bouton du tampon sur la ligne d’un objet', () => {
-  it('est un bouton icône (ghost), qui propose de mettre l’objet dans le tampon', () => {
+  it('est un bouton icône encadré (small, pas ghost), qui propose de mettre l’objet dans le tampon', () => {
     const b = mount(BufferToggle, { props: { item: rec('inventory') } }).get('button.buffer-toggle')
-    expect(b.classes()).toContain('ghost')
+    expect(b.classes()).not.toContain('ghost')
+    expect(b.classes()).toContain('small')
     expect(b.attributes('title')).toBe('Put in the buffer')
     expect(b.attributes('aria-label')).toBe('Put in the buffer')
     expect(b.attributes('aria-pressed')).toBe('false')

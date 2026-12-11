@@ -8,6 +8,7 @@ import { isPickable } from '../selection'
 /**
  * Bouton du tampon sur la ligne d'un objet : le met dans le tampon, ou l'en retire s'il y est (cyan). Seulement pour
  * un objet que le tampon accepte (les mêmes emplacements que la case de sélection). Le clic ne sélectionne pas la ligne.
+ * Bouton icône encadré (`small`), exception à la règle des boutons icônes `ghost`.
  */
 const props = defineProps<{ item: ItemRecord }>()
 
@@ -20,7 +21,7 @@ const label = computed(() => (inBuffer.value ? t('buffer.remove') : t('buffer.pu
   <button
     v-if="isPickable(item)"
     type="button"
-    class="ghost buffer-toggle"
+    class="small buffer-toggle"
     :class="{ on: inBuffer }"
     :title="label"
     :aria-label="label"
@@ -32,22 +33,25 @@ const label = computed(() => (inBuffer.value ? t('buffer.remove') : t('buffer.pu
 </template>
 
 <style scoped>
+/* encadré comme un bouton (fond et bordure de style.css) : 18 px d'icône + 4 px de marge + bordure = 28 px */
 .buffer-toggle {
   flex: none;
   display: grid;
   place-items: center;
-  padding: 3px;
-  color: var(--faint);
+  padding: 4px 6px;
+  color: var(--muted);
 }
-.buffer-toggle:hover {
+.buffer-toggle:hover:not(:disabled) {
   color: var(--text);
 }
-.buffer-toggle.on {
+.buffer-toggle.on,
+.buffer-toggle.on:hover:not(:disabled) {
   color: var(--buffer);
+  border-color: var(--buffer);
 }
 svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
