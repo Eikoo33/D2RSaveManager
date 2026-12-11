@@ -1,4 +1,4 @@
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
@@ -7,6 +7,9 @@ import {
   type ItemRecord,
   type MoveDestination,
   type MovePreview,
+  type MoveSeriesItem,
+  type MoveSeriesPreview,
+  type OccupiedCells,
   type Status,
   type StashInfo,
 } from '../api'
@@ -19,7 +22,7 @@ import ItemMoveDialog from './ItemMoveDialog.vue'
 const rec = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
   ({
     id,
-    item: { name },
+    item: { name, code: 'zzz', category: 'misc', invWidth: 1, invHeight: 1 },
     contentHash: `hash-${id}`,
     ownerType: 'character',
     ownerId: id.split('#')[0],
@@ -31,7 +34,10 @@ const rec = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
     ...over,
   }) as ItemRecord
 
-const SHAKO = rec('/Azula#1', 'Shako')
+/** le même objet, à cette taille d'inventaire */
+const sized = (r: ItemRecord, w: number, h: number) => ({ ...r, item: { ...r.item, invWidth: w, invHeight: h } })
+
+const SHAKO = sized(rec('/Azula#1', 'Shako'), 2, 2)
 const RING = rec('/Azula#2', 'Ring')
 const AMULET = rec('/Azula#3', 'Amulet')
 
@@ -42,7 +48,7 @@ const CHARACTERS = [
 
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 3 }] as StashInfo[]
 
-/** aperçu accepté : première case libre de l'inventaire */
+/** aperçu accepté : place d'arrivée dans l'inventaire */
 const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
   location: 'inventory',
   locationLabel: 'Inventory',
@@ -53,12 +59,18 @@ const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
   ...over,
 })
 
+/** réponse de l'aperçu d'une série : un objet accepté (sa place d'arrivée), ou refusé */
+const accepted = (itemId: string, over: Partial<MovePreview> = {}) => ({ itemId, preview: preview(over), error: null })
+const refused = (itemId: string, code: string, message: string) => ({ itemId, preview: null, error: { code, message } })
+const series = (...items: MoveSeriesPreview['items']): MoveSeriesPreview => ({ items })
+
 let previewMove: ReturnType<typeof vi.spyOn>
+let seriesPreview: ReturnType<typeof vi.spyOn>
 let characterSheet: ReturnType<typeof vi.spyOn>
 
-/** fiche d'Azula relue par l'API : ces objets, avec leurs ids du moment */
+/** fiche d'Azula relue par l'API : ces objets, avec leurs ids du moment, et ces cases cachées */
 const sheet = (...items: ItemRecord[]) =>
-  ({ character: CHARACTERS[0], items, hiddenCells: [] }) as Awaited<ReturnType<typeof api.character>>
+  ({ character: CHARACTERS[0], items, hiddenCells: [] as OccupiedCells[] }) as Awaited<ReturnType<typeof api.character>>
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
@@ -69,7 +81,14 @@ beforeEach(() => {
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
   vi.spyOn(api, 'characters').mockResolvedValue(CHARACTERS)
   vi.spyOn(api, 'stashes').mockResolvedValue(STASHES)
+  vi.spyOn(api, 'stash').mockResolvedValue([])
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())
+  // par défaut, chaque objet est accepté, deux colonnes après le précédent, sur la troisième ligne
+  seriesPreview = vi
+    .spyOn(api, 'previewItemMoveSeries')
+    .mockImplementation(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
+      series(...items.map((it, i) => accepted(it.itemId, { x: 2 * i, y: 2 }))),
+    )
   // par défaut, la fiche relue garde les ids d'origine
   characterSheet = vi.spyOn(api, 'character').mockResolvedValue(sheet(SHAKO, RING, AMULET))
 })
@@ -98,6 +117,44 @@ const options = (w: VueWrapper, select: string) =>
 const moveButton = (w: VueWrapper) => w.get('button.primary')
 const rows = (w: VueWrapper) => w.findAll('.previews > li')
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
+
+/** tuiles de l'aperçu de la place (grille) : nom, case et taille, objet arrivant */
+const tiles = (w: VueWrapper) =>
+  w
+    .findAll('.preview-layout button.tile')
+    .map((b) => [b.attributes('title'), b.attributes('style'), b.classes('arriving')])
+/** emplacements occupés de l'aperçu de la place (poupée) : nom de l'objet, place de l'emplacement, objet arrivant */
+const slotted = (w: VueWrapper) =>
+  w
+    .findAll('.preview-layout .slot')
+    .filter((s) => s.find('button.tile').exists())
+    .map((s) => {
+      const b = s.get('button.tile')
+      return [b.attributes('title'), s.attributes('style'), b.classes('arriving')]
+    })
+/** trouvé, sinon un échec qui dit ce qui manque dans l'aperçu */
+function found<T>(what: T | undefined, missing: string): T {
+  if (what === undefined) throw new Error(`absent de l'aperçu : ${missing}`)
+  return what
+}
+const tile = (w: VueWrapper, name: string) =>
+  found(
+    w.findAll('.preview-layout button.tile').find((b) => b.attributes('title') === name),
+    `tuile ${name}`,
+  )
+/** case (x, y) d'une grille de `cols` colonnes de l'aperçu */
+const cell = (w: VueWrapper, x: number, y: number, cols = 10) =>
+  found(w.findAll('.preview-layout .drop-cell')[y * cols + x], `case (${x}, ${y})`)
+/** emplacement n de la poupée de l'aperçu, dans l'ordre de ses emplacements */
+const slot = (w: VueWrapper, n: number) => found(w.findAll('.preview-layout .slot')[n], `emplacement ${n}`)
+/** saisit l'objet de l'aperçu et le dépose sur la case ou l'emplacement */
+async function dragTo(w: VueWrapper, name: string, target: DOMWrapper<Element>) {
+  await tile(w, name).trigger('dragstart', { dataTransfer: new DataTransfer() })
+  await target.trigger('drop')
+  await flushPromises()
+}
+/** objets envoyés au dernier aperçu de série */
+const lastSeries = () => seriesPreview.mock.lastCall![1]
 
 describe('fenêtre de déplacement : destinations', () => {
   it("nomme l'objet à déplacer, ou le nombre d'objets", async () => {
@@ -195,47 +252,49 @@ describe('fenêtre de déplacement : destinations', () => {
   })
 })
 
-describe('fenêtre de déplacement : aperçu', () => {
-  it("demande l'aperçu de chaque objet pour la place choisie, et montre leur place d'arrivée", async () => {
-    previewMove.mockResolvedValueOnce(preview()).mockResolvedValueOnce(preview({ x: 2, y: 0 }))
+describe('fenêtre de déplacement : aperçu de la série', () => {
+  it("demande en un seul appel l'aperçu de la série, dans l'ordre choisi ; aucun texte s'il est accepté", async () => {
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
 
-    const destination: MoveDestination = { owner: '/Azula', place: 'inventory' }
-    expect(previewMove.mock.calls).toEqual([
-      ['/Azula#1', destination],
-      ['/Azula#2', destination],
+    expect(seriesPreview.mock.calls).toEqual([
+      [{ owner: '/Azula', place: 'inventory' }, [{ itemId: '/Azula#1' }, { itemId: '/Azula#2' }]],
     ])
-    expect(rows(w).map((r) => r.text())).toEqual([
-      'Shako → Inventory, column 1, row 3',
-      'Ring → Inventory, column 3, row 1',
-    ])
+    expect(previewMove).not.toHaveBeenCalled()
+    expect(rows(w)).toHaveLength(0)
     expect(moveButton(w).attributes('disabled')).toBeUndefined()
   })
 
-  it("envoie le numéro d'emplacement, et ne montre que le libellé d'un objet équipé", async () => {
-    previewMove.mockResolvedValue(preview({ location: 'mercenary', locationLabel: 'Mercenary — Head', x: 1 }))
+  it("envoie le numéro d'emplacement de la place choisie", async () => {
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'mercenary', x: 1, y: 0 })))
     const w = await open()
     await choose(w, '/Azula', 'mercenary:1')
-    expect(previewMove).toHaveBeenCalledWith('/Azula#1', { owner: '/Azula', place: 'mercenary', slot: 1 })
-    expect(rows(w).map((r) => r.text())).toEqual(['Shako → Mercenary — Head'])
+    expect(seriesPreview).toHaveBeenCalledWith({ owner: '/Azula', place: 'mercenary', slot: 1 }, [
+      { itemId: '/Azula#1' },
+    ])
   })
 
-  it("montre les avertissements, et le déplacement n'est alors pas disponible", async () => {
-    previewMove.mockResolvedValue(
-      preview({
-        location: 'equipped',
-        locationLabel: 'Equipped — Head',
-        warnings: [
-          { kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1 },
-          { kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42 },
-          { kind: 'strength', message: 'Requires 50 strength (has 30)', required: 50, actual: 30 },
-          { kind: 'dexterity', message: 'Requires 40 dexterity (has 20)', required: 40, actual: 20 },
-        ],
-      }),
+  it("nomme l'objet et donne ses avertissements ; le déplacement n'est alors pas disponible", async () => {
+    seriesPreview.mockResolvedValue(
+      series(
+        accepted('/Azula#1', {
+          location: 'equipped',
+          x: 1,
+          warnings: [
+            { kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1 },
+            { kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42 },
+            { kind: 'strength', message: 'Requires 50 strength (has 30)', required: 50, actual: 30 },
+            { kind: 'dexterity', message: 'Requires 40 dexterity (has 20)', required: 40, actual: 20 },
+          ],
+        }),
+        accepted('/Azula#2', { location: 'equipped', x: 6 }),
+      ),
     )
-    const w = await open()
+    const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'equipped:1')
+    // seul l'objet averti a une ligne
+    expect(rows(w)).toHaveLength(1)
+    expect(rows(w)[0].get('.name').text()).toBe('Shako')
     expect(w.findAll('.previews .warnings li').map((li) => li.text())).toEqual([
       'Reserved to the Paladin',
       'Requires level 60 (is 42)',
@@ -245,40 +304,243 @@ describe('fenêtre de déplacement : aperçu', () => {
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it("nomme l'objet refusé et donne la raison du backend ; le déplacement n'est pas disponible", async () => {
-    previewMove
-      .mockResolvedValueOnce(preview())
-      .mockRejectedValueOnce(new ApiError(409, 'NO_ROOM', 'No room for this item'))
+  it("nomme l'objet refusé avec la raison du backend ; il n'est pas dessiné, déplacement indisponible", async () => {
+    seriesPreview.mockResolvedValue(
+      series(accepted('/Azula#1'), refused('/Azula#2', 'NO_ROOM', 'No room for this item')),
+    )
+    characterSheet.mockResolvedValue(sheet())
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
-    const refused = w.get('.previews .refused')
-    expect(refused.text()).toBe('Ring: No room for this item')
-    expect(refused.classes()).toContain('error-text')
+    expect(rows(w)).toHaveLength(1)
+    const refusal = w.get('.previews .refused')
+    expect(refusal.text()).toBe('Ring: No room for this item')
+    expect(refusal.classes()).toContain('error-text')
+    expect(tiles(w).map(([name]) => name)).toEqual(['Shako'])
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
   it('nomme aussi l’objet refusé en français', async () => {
     store.status = { language: 'fr' } as Status
-    previewMove.mockRejectedValue(new ApiError(409, 'EQUIP_REFUSED', 'Emplacement occupé'))
+    seriesPreview.mockResolvedValue(series(refused('/Azula#1', 'EQUIP_REFUSED', 'Emplacement occupé')))
     const w = await open()
     await choose(w, '/Azula', 'equipped:1')
     expect(w.get('.previews .refused').text()).toBe('Shako : Emplacement occupé')
   })
 
+  it("refuse chaque objet, nommé, quand l'aperçu de la série échoue en entier", async () => {
+    seriesPreview.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    const w = await open([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    expect(w.findAll('.previews .refused').map((r) => r.text())).toEqual([
+      'Shako: Backend unreachable',
+      'Ring: Backend unreachable',
+    ])
+    expect(moveButton(w).attributes('disabled')).toBeDefined()
+  })
+
   it("efface la place et l'aperçu quand le propriétaire change", async () => {
+    seriesPreview.mockResolvedValue(series(refused('/Azula#1', 'NO_ROOM', 'No room for this item')))
     const w = await open()
     await choose(w, '/Azula', 'inventory')
-    expect(rows(w)[0].text()).toContain('→')
+    expect(rows(w)).toHaveLength(1)
+    expect(w.find('.preview-layout').exists()).toBe(true)
     await choose(w, '/Shared.d2i')
     expect((w.get('select.place').element as HTMLSelectElement).value).toBe('')
-    expect(rows(w).map((r) => r.text())).toEqual(['Shako'])
+    expect(rows(w)).toHaveLength(0)
+    expect(w.find('.preview-layout').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeDefined()
+  })
+})
+
+describe('fenêtre de déplacement : disposition de la place choisie', () => {
+  it('montre la grille de la place, ses objets, ses cases cachées, et les objets arrivants à leur case', async () => {
+    const charm = sized(rec('/Azula#7', 'Grand Charm', { x: 5, y: 1 }), 1, 3)
+    const jewel = rec('/Azula#8', 'Jewel', { location: 'stash', x: 1, y: 1 })
+    const hidden: OccupiedCells[] = [
+      { location: 'inventory', x: 9, y: 3, width: 1, height: 1 },
+      { location: 'stash', x: 0, y: 0, width: 1, height: 1 },
+    ]
+    // Shako, encore dans l'inventaire d'Azula, n'est dessiné qu'à sa place d'arrivée
+    characterSheet.mockResolvedValue({ ...sheet(SHAKO, charm, jewel), hiddenCells: hidden })
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+
+    expect(characterSheet).toHaveBeenCalledWith('', 'Azula')
+    expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(40)
+    expect(w.findAll('.preview-layout .hidden-cell')).toHaveLength(1)
+    expect(tiles(w)).toEqual([
+      ['Grand Charm', 'grid-column: 6 / span 1; grid-row: 2 / span 3;', false],
+      ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
+    ])
+  })
+
+  it("montre le cube (3 × 4) et le coffre personnel (10 × 10), lus dans le dossier d'un archivé", async () => {
+    const w = await open()
+    await choose(w, 'Mules/Bob', 'cube')
+    expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(12)
+    await choose(w, 'Mules/Bob', 'stash')
+    expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(100)
+    expect(characterSheet).toHaveBeenCalledWith('Mules', 'Bob')
+  })
+
+  it("montre l'onglet choisi d'un coffre partagé (10 × 10), avec ses objets", async () => {
+    const own = (id: string, name: string, over: Partial<ItemRecord>) =>
+      rec(id, name, { ownerType: 'stash', ownerId: '/Shared.d2i', ...over })
+    const stash = vi
+      .spyOn(api, 'stash')
+      .mockResolvedValue([
+        own('/Shared.d2i#1', 'Ber', { location: 'stash-tab-1' }),
+        own('/Shared.d2i#2', 'Jah', { location: 'stash-tab-2', x: 3, y: 4 }),
+      ])
+    const w = await open()
+    await choose(w, '/Shared.d2i', 'stash-tab-2')
+
+    expect(stash).toHaveBeenCalledWith('/Shared.d2i')
+    expect(characterSheet).not.toHaveBeenCalled()
+    expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(100)
+    expect(tiles(w)).toEqual([
+      ['Jah', 'grid-column: 4 / span 1; grid-row: 5 / span 1;', false],
+      ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
+    ])
+  })
+
+  it("montre la poupée d'équipement du personnage, l'objet arrivant dans son emplacement", async () => {
+    const ring = rec('/Azula#5', 'Ring', { location: 'equipped', x: 6 })
+    const mercHelm = rec('/Azula#6', 'Mercenary helm', { location: 'mercenary', x: 1 })
+    characterSheet.mockResolvedValue(sheet(SHAKO, ring, mercHelm))
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 1, y: 0 })))
+    const w = await open()
+    await choose(w, '/Azula', 'equipped:1')
+
+    expect(w.get('.preview-layout .grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
+    expect(slotted(w)).toEqual([
+      ['Shako', 'grid-column: 4 / span 2; grid-row: 1 / span 2;', true],
+      ['Ring', 'grid-column: 3 / span 1; grid-row: 6 / span 1;', false],
+    ])
+  })
+
+  it('montre le second jeu d’armes quand la place est une main du jeu II', async () => {
+    const axe = rec('/Azula#5', 'Axe', { location: 'equipped', x: 4 })
+    characterSheet.mockResolvedValue(sheet(SHAKO, axe))
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 11, y: 0 })))
+    const w = await open()
+    await choose(w, '/Azula', 'equipped:11')
+    expect(slotted(w)).toEqual([['Shako', 'grid-column: 1 / span 2; grid-row: 2 / span 4;', true]])
+  })
+
+  it('montre la poupée du mercenaire, sans l’équipement du personnage', async () => {
+    const ring = rec('/Azula#5', 'Ring', { location: 'equipped', x: 6 })
+    const mercArmor = rec('/Azula#6', 'Mercenary armor', { location: 'mercenary', x: 3 })
+    characterSheet.mockResolvedValue(sheet(SHAKO, ring, mercArmor))
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'mercenary', x: 1, y: 0 })))
+    const w = await open()
+    await choose(w, '/Azula', 'mercenary:1')
+
+    expect(w.get('.preview-layout .grid.doll').attributes('style')).toBe('--cols: 6; --rows: 5;')
+    expect(slotted(w)).toEqual([
+      ['Shako', 'grid-column: 3 / span 2; grid-row: 1 / span 2;', true],
+      ['Mercenary armor', 'grid-column: 3 / span 2; grid-row: 3 / span 3;', false],
+    ])
+  })
+
+  it('dit pourquoi la place ne peut pas être lue', async () => {
+    characterSheet.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    const error = w.get('.layout-error')
+    expect(error.text()).toBe('Backend unreachable')
+    expect(error.classes()).toContain('error-text')
+    expect(w.find('.preview-layout .grid').exists()).toBe(false)
+  })
+})
+
+describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () => {
+  it("redemande l'aperçu de la série avec la case choisie, et dessine l'objet à sa nouvelle place", async () => {
+    const w = await open([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    seriesPreview.mockResolvedValueOnce(
+      series(accepted('/Azula#1', { x: 4, y: 1 }), accepted('/Azula#2', { x: 0, y: 0 })),
+    )
+    await dragTo(w, 'Shako', cell(w, 4, 1))
+
+    expect(seriesPreview).toHaveBeenCalledTimes(2)
+    expect(seriesPreview.mock.lastCall).toEqual([
+      { owner: '/Azula', place: 'inventory' },
+      [{ itemId: '/Azula#1', cell: { x: 4, y: 1 } }, { itemId: '/Azula#2' }],
+    ])
+    expect(tile(w, 'Shako').attributes('style')).toBe('grid-column: 5 / span 2; grid-row: 2 / span 2;')
+    expect(tile(w, 'Ring').attributes('style')).toBe('grid-column: 1 / span 1; grid-row: 1 / span 1;')
+  })
+
+  it("garde la case choisie d'un objet quand un autre est déplacé", async () => {
+    const w = await open([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Shako', cell(w, 4, 1))
+    await dragTo(w, 'Ring', cell(w, 0, 3))
+    expect(lastSeries()).toEqual([
+      { itemId: '/Azula#1', cell: { x: 4, y: 1 } },
+      { itemId: '/Azula#2', cell: { x: 0, y: 3 } },
+    ])
+  })
+
+  it("redemande l'aperçu avec l'emplacement choisi sur la poupée", async () => {
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
+    const w = await open()
+    await choose(w, '/Azula', 'equipped:4')
+    // emplacements de la poupée : main droite, puis tête
+    await dragTo(w, 'Shako', slot(w, 1))
+    expect(seriesPreview.mock.lastCall).toEqual([
+      { owner: '/Azula', place: 'equipped', slot: 4 },
+      [{ itemId: '/Azula#1', slot: 1 }],
+    ])
+  })
+
+  it('oublie les places choisies quand la place ou le propriétaire change', async () => {
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Shako', cell(w, 4, 1))
+    await w.get('select.place').setValue('stash')
+    await flushPromises()
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
+
+    await dragTo(w, 'Shako', cell(w, 4, 1))
+    await choose(w, '/Shared.d2i', 'stash-tab-1')
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
+  })
+
+  it("ne déplace pas dans l'aperçu un objet déjà en place, ni un dépôt sans objet saisi", async () => {
+    characterSheet.mockResolvedValue(sheet(sized(rec('/Azula#7', 'Grand Charm', { x: 5, y: 1 }), 1, 3)))
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    await cell(w, 1, 0).trigger('drop')
+    await flushPromises()
+    expect(seriesPreview).toHaveBeenCalledOnce()
+  })
+
+  it('rend les tuiles transparentes au pointeur pendant le glisser ; un dépôt après sa fin est ignoré', async () => {
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    const layout = () => w.get('.preview-layout')
+    expect(layout().classes()).not.toContain('dragging')
+
+    await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(layout().classes()).toContain('dragging')
+    await tile(w, 'Shako').trigger('dragend')
+    expect(layout().classes()).not.toContain('dragging')
+    await cell(w, 4, 1).trigger('drop')
+    await flushPromises()
+    expect(seriesPreview).toHaveBeenCalledOnce()
+
+    await dragTo(w, 'Shako', cell(w, 4, 1))
+    expect(layout().classes()).not.toContain('dragging')
+    expect(seriesPreview).toHaveBeenCalledTimes(2)
   })
 })
 
 describe('fenêtre de déplacement : jeu en cours', () => {
   it("avertit par une fenêtre qu'il faut quitter le jeu, sans proposer de forcer", async () => {
-    previewMove.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
+    seriesPreview.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
     expect(dialog.current).toMatchObject({
@@ -287,6 +549,7 @@ describe('fenêtre de déplacement : jeu en cours', () => {
       message: 'Quit the game before moving items: the move cannot be forced while the game is running.',
     })
     expect(w.find('.previews .refused').exists()).toBe(false)
+    expect(w.find('.preview-layout .tile.arriving').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
@@ -306,7 +569,7 @@ describe('fenêtre de déplacement : jeu en cours', () => {
 })
 
 describe('fenêtre de déplacement : déplacement', () => {
-  it("déplace l'objet avec son empreinte, le retire de la sélection, rafraîchit la vue et se ferme", async () => {
+  it("déplace l'objet (empreinte, case de son aperçu), le retire de la sélection, rafraîchit et se ferme", async () => {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     togglePick(SHAKO)
     togglePick(AMULET)
@@ -315,12 +578,46 @@ describe('fenêtre de déplacement : déplacement', () => {
     await moveButton(w).trigger('click')
     await flushPromises()
 
-    expect(move).toHaveBeenCalledWith('/Azula#1', 'hash-/Azula#1', { owner: 'Mules/Bob', place: 'stash' })
+    expect(move).toHaveBeenCalledWith('/Azula#1', 'hash-/Azula#1', {
+      owner: 'Mules/Bob',
+      place: 'stash',
+      cell: { x: 0, y: 2 },
+    })
     expect(isPicked('/Azula#1')).toBe(false)
     expect(isPicked('/Azula#3')).toBe(true)
     expect(store.revision).toBe(1)
     expect(toasts()).toEqual([['ok', 'Shako moved to Bob']])
     expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('pose chaque objet à la case de son aperçu, celle choisie en glissant comprise', async () => {
+    const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+    const w = await open([SHAKO, RING])
+    await choose(w, '/Shared.d2i', 'stash-tab-2')
+    seriesPreview.mockResolvedValueOnce(
+      series(accepted('/Azula#1', { x: 4, y: 1 }), accepted('/Azula#2', { x: 0, y: 0 })),
+    )
+    await dragTo(w, 'Shako', cell(w, 4, 1))
+    await moveButton(w).trigger('click')
+    await flushPromises()
+
+    expect(move.mock.calls.map(([, , destination]) => destination)).toEqual([
+      { owner: '/Shared.d2i', place: 'stash-tab-2', cell: { x: 4, y: 1 } },
+      { owner: '/Shared.d2i', place: 'stash-tab-2', cell: { x: 0, y: 0 } },
+    ])
+  })
+
+  it("équipe l'objet à l'emplacement de son aperçu, celui choisi en glissant", async () => {
+    const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
+    const w = await open()
+    await choose(w, '/Azula', 'equipped:4')
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 1, y: 0 })))
+    await dragTo(w, 'Shako', slot(w, 1))
+    await moveButton(w).trigger('click')
+    await flushPromises()
+
+    expect(move).toHaveBeenCalledWith('/Azula#1', 'hash-/Azula#1', { owner: '/Azula', place: 'equipped', slot: 1 })
   })
 
   it("déplace plusieurs objets un par un, dans l'ordre, et l'annonce", async () => {
@@ -414,11 +711,13 @@ describe('fenêtre de déplacement : déplacement', () => {
 })
 
 describe('fenêtre de déplacement : série, objet retrouvé après chaque déplacement', () => {
-  /** lance le déplacement vers le coffre personnel de Bob et rend l'espion de moveItem */
+  /** lance le déplacement vers le coffre personnel de Bob et rend l'espion de moveItem ; seules les relectures de la
+   * série comptent dans l'espion de la fiche (la disposition de la destination a déjà été lue) */
   async function run(items: ItemRecord[], destination: [string, string] = ['Mules/Bob', 'stash']) {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     const w = await open(items)
     await choose(w, destination[0], destination[1])
+    characterSheet.mockClear()
     await moveButton(w).trigger('click')
     await flushPromises()
     return { w, move }
@@ -429,10 +728,10 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     characterSheet.mockResolvedValue(sheet(rec('/Azula#1', 'Ring', { contentHash: 'hash-/Azula#2' })))
     const { move } = await run([SHAKO, RING])
 
-    const destination = { owner: 'Mules/Bob', place: 'stash' }
+    const destination = (x: number) => ({ owner: 'Mules/Bob', place: 'stash', cell: { x, y: 2 } })
     expect(move.mock.calls).toEqual([
-      ['/Azula#1', 'hash-/Azula#1', destination],
-      ['/Azula#1', 'hash-/Azula#2', destination],
+      ['/Azula#1', 'hash-/Azula#1', destination(0)],
+      ['/Azula#1', 'hash-/Azula#2', destination(2)],
     ])
     expect(characterSheet).toHaveBeenCalledOnce()
     expect(characterSheet).toHaveBeenCalledWith('', 'Azula')

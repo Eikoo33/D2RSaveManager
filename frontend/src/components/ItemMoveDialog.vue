@@ -7,18 +7,25 @@ import {
   type ItemRecord,
   type MoveDestination,
   type MovePreview,
+  type MoveSeriesItem,
+  type OccupiedCells,
   type StashInfo,
 } from '../api'
 import { alertDialog } from '../dialogs'
+import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import { t, type Key } from '../i18n'
 import { unpick } from '../selection'
 import { changed, toast } from '../store'
+import EquipmentDoll from './EquipmentDoll.vue'
+import ItemGrid from './ItemGrid.vue'
 
 /**
- * Fenêtre « Déplacer vers… » des objets choisis : propriétaire (personnage ou coffre partagé), puis place ; le backend
- * prend la première case libre. L'aperçu de chaque objet montre sa place d'arrivée ; un avertissement ou un refus rend
- * le déplacement indisponible. Les objets partent un par un, dans l'ordre de la sélection, et le premier refus arrête
- * la série.
+ * Fenêtre « Déplacer vers… » des objets choisis : propriétaire (personnage ou coffre partagé), puis place. L'aperçu de
+ * la série (un seul appel) place chaque objet après les précédents ; la place choisie est dessinée (grille ou poupée)
+ * avec ses objets et les objets arrivants, entourés de la couleur du tampon, qu'on peut glisser vers une autre case ou
+ * un autre emplacement. Seuls les avertissements et les refus sont écrits ; ils rendent le déplacement indisponible.
+ * Les objets partent un par un, dans l'ordre de la sélection, chacun à la place de son aperçu, et le premier refus
+ * arrête la série.
  */
 const props = defineProps<{ items: ItemRecord[] }>()
 const emit = defineEmits<{ close: [] }>()
@@ -40,6 +47,10 @@ const EQUIPMENT_SLOTS: [number, Key][] = [
 ]
 /** emplacements que le mercenaire peut porter : tête, torse, deux mains */
 const MERCENARY_SLOTS = new Set([1, 3, 4, 5])
+/** taille des grilles du personnage ; un onglet de coffre partagé fait 10 × 10 */
+const GRID_SIZES: Record<string, [number, number]> = { inventory: [10, 4], stash: [10, 10], cube: [3, 4] }
+/** taille d'une case de l'aperçu, en px (celle des grilles de l'onglet Transfert) */
+const CELL_PX = 34
 
 interface PlaceOption {
   value: string
@@ -58,6 +69,14 @@ const running = ref(false)
 const stopped = ref<string | null>(null)
 /** les propriétaires n'ont pas pu être lus : aucune destination n'est proposée */
 const loadError = ref<string | null>(null)
+/** objets et cases cachées du propriétaire choisi, ou l'erreur de leur lecture */
+const ownerItems = ref<ItemRecord[]>([])
+const ownerHidden = ref<OccupiedCells[]>([])
+const layoutError = ref<string | null>(null)
+/** case ou emplacement choisi en glissant, par id d'objet ; oublié quand la destination change */
+const chosen = ref(new Map<string, Omit<MoveSeriesItem, 'itemId'>>())
+/** objet arrivant saisi dans l'aperçu */
+const dragged = ref<string | null>(null)
 
 onMounted(async () => {
   try {
@@ -123,24 +142,51 @@ watch(owner, () => {
   place.value = ''
 })
 
+/** lit les objets du propriétaire choisi, pour dessiner la place */
+async function readOwner() {
+  try {
+    if (character.value) {
+      const res = await api.character(character.value.folder, character.value.name)
+      ownerItems.value = res.items
+      ownerHidden.value = res.hiddenCells
+    } else ownerItems.value = await api.stash(owner.value)
+  } catch (e) {
+    layoutError.value = (e as Error).message
+  }
+}
+
+/** aperçu de la série, avec les places choisies en glissant ; une erreur de la requête refuse chaque objet */
+async function previewSeries() {
+  const accepted = new Map<string, MovePreview>()
+  const refused = new Map<string, string>()
+  try {
+    const res = await api.previewItemMoveSeries(
+      destination(),
+      props.items.map((r) => ({ itemId: r.id, ...chosen.value.get(r.id) })),
+    )
+    res.items.forEach((e, i) => {
+      const r = props.items[i]
+      if (e.preview) accepted.set(r.id, e.preview)
+      else refused.set(r.id, refusal(r, e.error))
+    })
+  } catch (e) {
+    if (isGameRunning(e)) void warnGameRunning()
+    else for (const r of props.items) refused.set(r.id, refusal(r, e))
+  }
+  previews.value = accepted
+  refusals.value = refused
+}
+
 watch(place, async () => {
   previews.value = new Map()
   refusals.value = new Map()
   stopped.value = null
+  chosen.value = new Map()
+  ownerItems.value = []
+  ownerHidden.value = []
+  layoutError.value = null
   if (place.value === '') return
-  const dest = destination()
-  let gameRunning = false
-  await Promise.all(
-    props.items.map(async (r) => {
-      try {
-        previews.value.set(r.id, await api.previewItemMove(r.id, dest))
-      } catch (e) {
-        if (isGameRunning(e)) gameRunning = true
-        else refusals.value.set(r.id, refusal(r, e))
-      }
-    }),
-  )
-  if (gameRunning) void warnGameRunning()
+  await Promise.all([readOwner(), previewSeries()])
 })
 
 const canMove = computed(
@@ -150,10 +196,50 @@ const canMove = computed(
     props.items.every((r) => previews.value.get(r.id)?.warnings.length === 0),
 )
 
-function arrival(p: MovePreview): string {
-  const slot = p.location === 'equipped' || p.location === 'mercenary'
-  if (slot) return t('itemMove.arrivalSlot', { place: p.locationLabel })
-  return t('itemMove.arrival', { place: p.locationLabel, x: p.x + 1, y: p.y + 1 })
+/** place dessinée : la clé de la place choisie, sans l'emplacement */
+const placeKey = computed(() => destination().place)
+const isDoll = computed(() => placeKey.value === 'equipped' || placeKey.value === 'mercenary')
+const doll = computed(() =>
+  placeKey.value === 'mercenary'
+    ? { slots: MERC_SLOTS, cols: MERC_COLS, rows: MERC_ROWS }
+    : { slots: SLOTS, cols: DOLL_COLS, rows: DOLL_ROWS },
+)
+/** une main du second jeu d'armes (11, 12) montre le jeu II */
+const weaponSet = computed(() => (destination().slot! > 10 ? 1 : 0))
+const gridSize = computed(() => GRID_SIZES[placeKey.value] ?? [10, 10])
+const layoutCols = computed(() => (isDoll.value ? doll.value.cols : gridSize.value[0]))
+/** objets arrivants, chacun à la place de son aperçu */
+const arriving = computed(() =>
+  props.items.flatMap((r) => {
+    const p = previews.value.get(r.id)
+    return p ? [{ ...r, location: p.location, x: p.x, y: p.y }] : []
+  }),
+)
+/** objets déjà à cette place (les objets choisis n'y sont dessinés qu'à leur arrivée), puis les arrivants */
+const layoutItems = computed(() => [
+  ...ownerItems.value.filter((r) => r.location === placeKey.value && !props.items.some((p) => p.id === r.id)),
+  ...arriving.value,
+])
+const arrivingIds = computed(() => arriving.value.map((r) => r.id))
+const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location === placeKey.value))
+
+/** seul un objet arrivant se déplace dans l'aperçu */
+function drag(r: ItemRecord) {
+  dragged.value = arrivingIds.value.includes(r.id) ? r.id : null
+}
+/** dépôt de l'objet saisi : sa place choisie, puis l'aperçu de la série redemandé */
+async function drop(choice: Omit<MoveSeriesItem, 'itemId'>) {
+  const id = dragged.value
+  dragged.value = null
+  if (id === null) return
+  chosen.value.set(id, choice)
+  await previewSeries()
+}
+
+/** destination d'un objet : la case (grille) ou l'emplacement (poupée) de son aperçu */
+function arrivalOf(p: MovePreview): MoveDestination {
+  const { owner, place } = destination()
+  return isDoll.value ? { owner, place, slot: p.x } : { owner, place, cell: { x: p.x, y: p.y } }
 }
 
 /**
@@ -175,12 +261,11 @@ async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRec
 
 async function move() {
   running.value = true
-  const dest = destination()
   const done: MovePreview[] = []
   for (const picked of props.items) {
     try {
       const r = done.length === 0 ? picked : await current(picked, done)
-      done.push(await api.moveItem(r.id, r.contentHash, dest))
+      done.push(await api.moveItem(r.id, r.contentHash, arrivalOf(previews.value.get(picked.id)!)))
       unpick(picked.id)
     } catch (e) {
       if (isGameRunning(e)) void warnGameRunning()
@@ -228,19 +313,48 @@ async function move() {
           </optgroup>
         </select>
       </div>
+      <p v-if="layoutError" class="layout-error error-text">{{ layoutError }}</p>
+      <div
+        v-else-if="place !== ''"
+        class="preview-layout"
+        :class="{ dragging: dragged !== null }"
+        :style="{ width: `${layoutCols * CELL_PX}px` }"
+        @dragend="dragged = null"
+      >
+        <EquipmentDoll
+          v-if="isDoll"
+          :items="layoutItems"
+          :slots="doll.slots"
+          :cols="doll.cols"
+          :rows="doll.rows"
+          :weapon-set="weaponSet"
+          :arriving="arrivingIds"
+          movable
+          @drag="drag"
+          @drop="drop({ slot: $event })"
+        />
+        <ItemGrid
+          v-else
+          :items="layoutItems"
+          :cols="gridSize[0]"
+          :rows="gridSize[1]"
+          :hidden="hiddenHere"
+          :arriving="arrivingIds"
+          movable
+          @drag="drag"
+          @drop="drop({ cell: $event })"
+        />
+      </div>
       <ul class="previews">
-        <li v-for="r in items" :key="r.id">
-          <span v-if="refusals.has(r.id)" class="refused error-text">{{ refusals.get(r.id) }}</span>
-          <template v-else>
+        <template v-for="r in items" :key="r.id">
+          <li v-if="refusals.has(r.id)"><span class="refused error-text">{{ refusals.get(r.id) }}</span></li>
+          <li v-else-if="previews.get(r.id)?.warnings.length">
             <span class="name">{{ r.item.name }}</span>
-            <template v-if="previews.get(r.id)">
-              {{ ' ' }}<span class="arrival">{{ arrival(previews.get(r.id)!) }}</span>
-              <ul v-if="previews.get(r.id)!.warnings.length > 0" class="warnings">
-                <li v-for="(w, i) in previews.get(r.id)!.warnings" :key="i">{{ w.message }}</li>
-              </ul>
-            </template>
-          </template>
-        </li>
+            <ul class="warnings">
+              <li v-for="(w, i) in previews.get(r.id)!.warnings" :key="i">{{ w.message }}</li>
+            </ul>
+          </li>
+        </template>
       </ul>
       <p v-if="stopped" class="stopped error-text">{{ stopped }}</p>
       <div class="actions">
@@ -294,8 +408,13 @@ p {
   flex-direction: column;
   gap: 6px;
 }
-.arrival {
-  color: var(--muted);
+.preview-layout {
+  max-width: 100%;
+  align-self: center;
+}
+/* pendant le glisser, les tuiles laissent passer le pointeur : le dépôt atteint les cases et les emplacements */
+.preview-layout.dragging :deep(.tile) {
+  pointer-events: none;
 }
 .warnings {
   margin: 4px 0 0;

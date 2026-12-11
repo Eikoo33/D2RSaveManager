@@ -196,8 +196,6 @@ const messages = {
   'itemMove.choosePlace': 'Choose a place…',
   'itemMove.slot.rhand2': 'Right hand (weapon set II)',
   'itemMove.slot.lhand2': 'Left hand (weapon set II)',
-  'itemMove.arrival': '→ {place}, column {x}, row {y}',
-  'itemMove.arrivalSlot': '→ {place}',
   'itemMove.refused': '{name}: {message}',
   'itemMove.notFound': 'the item is no longer in {owner}',
   'itemMove.submit': 'Move',

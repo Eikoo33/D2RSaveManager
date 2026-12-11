@@ -4,7 +4,8 @@ import type { ItemRecord, MoveDestination, OccupiedCells } from '../api'
 import { t } from '../i18n'
 import { isMule } from '../store'
 import ItemGrid from './ItemGrid.vue'
-import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
+import EquipmentDoll from './EquipmentDoll.vue'
+import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
 
 /**
@@ -36,9 +37,6 @@ const emit = defineEmits<{
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
 
-// poupée d'équipement sur une grille de 8 × 7 cases (la main droite est à gauche de l'écran, comme dans le jeu)
-const DOLL_COLS = 8
-const DOLL_ROWS = 7
 /** taille des cases : les panneaux passent à la ligne plutôt que de descendre sous MIN, et ne grossissent pas au-delà de MAX */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
@@ -51,29 +49,6 @@ const panelStyle = (cols: number) =>
   props.movable
     ? { flexShrink: 0, flexBasis: `${cols * MAX_CELL_PX}px` }
     : { flexGrow: cols, minWidth: `${cols * MIN_CELL_PX}px`, maxWidth: `${cols * MAX_CELL_PX}px` }
-const SLOTS: DollSlot[] = [
-  { key: 'rhand', locations: [4, 11], x: 0, y: 1, w: 2, h: 4 },
-  { key: 'head', locations: [1], x: 3, y: 0, w: 2, h: 2 },
-  { key: 'neck', locations: [2], x: 5, y: 1, w: 1, h: 1 },
-  { key: 'torso', locations: [3], x: 3, y: 2, w: 2, h: 3 },
-  { key: 'lhand', locations: [5, 12], x: 6, y: 1, w: 2, h: 4 },
-  { key: 'gloves', locations: [10], x: 0, y: 5, w: 2, h: 2 },
-  { key: 'rring', locations: [6], x: 2, y: 5, w: 1, h: 1 },
-  { key: 'belt', locations: [8], x: 3, y: 5, w: 2, h: 1 },
-  { key: 'lring', locations: [7], x: 5, y: 5, w: 1, h: 1 },
-  { key: 'boots', locations: [9], x: 6, y: 5, w: 2, h: 2 },
-]
-
-// mercenaire : arme, tête, torse et main gauche (bouclier), sur une grille de 6 × 5 cases
-const MERC_COLS = 6
-const MERC_ROWS = 5
-const MERC_SLOTS: DollSlot[] = [
-  { key: 'rhand', locations: [4], x: 0, y: 0, w: 2, h: 4 },
-  { key: 'head', locations: [1], x: 2, y: 0, w: 2, h: 2 },
-  { key: 'torso', locations: [3], x: 2, y: 2, w: 2, h: 3 },
-  { key: 'lhand', locations: [5], x: 4, y: 0, w: 2, h: 4 },
-]
-
 /** jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) */
 const weaponSet = ref(0)
 

@@ -22,6 +22,8 @@ const props = defineProps<{
   highlight?: { x: number; y: number; w: number; h: number }[]
   /** glisser-déposer (onglet Transfert) : tuiles déplaçables, une case de dépôt sous chaque case */
   movable?: boolean
+  /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
+  arriving?: string[]
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -72,7 +74,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       :key="r.id"
       type="button"
       class="tile"
-      :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal }]"
+      :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id) }]"
       :style="placed(r)"
       :title="r.item.name"
       :draggable="movable"
@@ -153,6 +155,11 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   padding: 1px;
   border-radius: 3px;
   background: rgba(8, 7, 6, 0.8);
+}
+/* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
+.tile.arriving {
+  outline: 2px solid var(--buffer);
+  outline-offset: -1px;
 }
 .tile.eth {
   opacity: 0.7;

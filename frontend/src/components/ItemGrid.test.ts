@@ -183,3 +183,19 @@ describe('objets du tampon, sur la grille', () => {
     expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
   })
 })
+
+describe('objets arrivants (aperçu de « Déplacer vers… »)', () => {
+  it('distingue les tuiles des objets arrivants, et elles seules', () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RING, RUNEWORD], cols: 10, rows: 4, arriving: ['a', 'w'] } })
+    expect(w.findAll('button.tile').map((b) => [b.attributes('title'), b.classes('arriving')])).toEqual([
+      ['Objet a', true],
+      ['Objet r', false],
+      ['Objet w', true],
+    ])
+  })
+
+  it("sans objet arrivant, aucune tuile n'est distinguée", () => {
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4 } })
+    expect(w.find('.tile.arriving').exists()).toBe(false)
+  })
+})

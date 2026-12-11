@@ -191,8 +191,6 @@ const messages: Record<Key, string> = {
   'itemMove.choosePlace': 'Choisir une place…',
   'itemMove.slot.rhand2': 'Main droite (arme II)',
   'itemMove.slot.lhand2': 'Main gauche (arme II)',
-  'itemMove.arrival': '→ {place}, colonne {x}, ligne {y}',
-  'itemMove.arrivalSlot': '→ {place}',
   'itemMove.refused': '{name} : {message}',
   'itemMove.notFound': "l'objet n'est plus dans {owner}",
   'itemMove.submit': 'Déplacer',
