@@ -183,12 +183,37 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-BD-02** Every scan with changes is kept in the history; among the scans without changes, only those within the last 2,000 scans are kept (history file `history/scans.json`).
 - **EF-BD-02** *Removed* (user decision, 2026-12-08): the database console that could be disabled. There is no database any more.
 
+### 4.13 Inventory export
+
+- **EF-EXP-01** The **Full export** button of the Items tab (`Export complet` in French) downloads the whole inventory in a chosen format: CSV (one file per sheet, in a zip), JSON or Excel (`.xlsx`). The file is built by the backend and named after the inventory in the interface language, with the local day of the export: `d2r-inventaire-2026-12-11.xlsx`, `d2r-inventory-2026-12-11.zip`.
+- **RG-EXP-01** The export holds every indexed item, whatever the search and the filters shown in the Items tab, the items of the archived characters included. Are not exported: potions (RG-OBJ-01), scrolls, tomes, arrows, bolts, the Horadric Cube and the Key that opens the chests. The three keys of the Pandemonium are exported.
+- **RG-EXP-02** The items are split into sheets, one tab of the workbook or one CSV file each, in this order; a sheet with no items is left out. The first rule that matches wins:
+
+  | Sheet (en / fr) | Items |
+  |---|---|
+  | Uniques / Uniques | unique quality |
+  | Sets / Sets | set quality |
+  | Runewords / Mots runiques | runewords, whatever their quality |
+  | Rares / Rares | rare quality |
+  | Tempered / Trempés | tempered quality |
+  | Crafted / Artisanaux | crafted quality |
+  | Magic / Magiques | magic quality |
+  | Normal / Normaux | superior, normal, inferior and unknown qualities |
+  | Charms / Charmes | every charm, whatever its quality: a unique charm is here, not in Uniques |
+  | Runes, gems and materials / Runes, gemmes et matériaux | runes, gems and the miscellaneous items without a real quality (keys of the Pandemonium, essences, tokens, organs…) |
+
+  A runeword is recognised first, then a charm, then the quality.
+- **RG-EXP-03** The CSV files and the workbook have the same 14 columns: name, quality, base type, category; owner, folder, archived, location; item level, required level, defense, sockets, ethereal; properties. A value the item does not have gives an empty cell (no required level, no defense, no socket); archived and ethereal read yes / no. The Properties cell joins with ` | ` the properties of the item (those of its runeword included), then its set bonuses, then its socketed gems and jewels (not the runes of a runeword): `<name>: <properties joined by ", ">`, or the name alone for a gem, which has no property line of its own.
+- **RG-EXP-04** The names of the sheets, the column headers, the yes / no and the location are in the interface language; the texts of the items (name, base, quality, category, properties) are in the item language (RG-LANG-01).
+- **EF-EXP-02** The CSV files follow RFC 4180 (separator `,`, `\r\n`), in UTF-8 with a BOM so that Excel reads the accents. In the workbook, the headers are in bold, a cell holding only digits is a number, and the creation date is the instant of the export.
+- **EF-EXP-03** The JSON file is an array of sheets `{ sheet, label, items }`, holding the complete items as the search returns them.
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
 |---|---|---|
 | Characters | folder menu, cards, character or stash sheet | 4.2, 4.3, 4.4, 4.8 |
-| Items | search, facets, grouped results, preview | 4.5, 4.6 |
+| Items | search, facets, grouped results, preview, full export | 4.5, 4.6, 4.13 |
 | Backups | copy and git settings, copy history | 4.9 |
 | Scans | scan settings, scan history | 4.1 |
 | ⚙ Settings (dialogue) | folder, languages, mule pattern | 4.10, 4.11 |
@@ -228,5 +253,5 @@ Each function of the interface goes through a REST route (details: [api.md](../t
 | Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` |
 | Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` |
 | Stashes | `GET /api/stashes`, `GET /api/stash` |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique` |
+| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` |

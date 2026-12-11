@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { api, ApiError, instantMs } from './api'
-import type { ApiInstant, Status } from './api'
+import { api, ApiError, EXPORT_FORMATS, instantMs } from './api'
+import type { ApiInstant, ExportFormat, Status } from './api'
 import { store } from './store'
 
 /** réponse simulée du backend */
@@ -163,6 +163,23 @@ describe('routes', () => {
       'mot clé': 'a&b',
     })
     expect(sent(spy).url).toBe('/api/items?q=ber%7Cjah&page=0&eth=true&mot%20cl%C3%A9=a%26b')
+  })
+})
+
+describe("export de l'inventaire", () => {
+  it('propose CSV, JSON et Excel', () => {
+    expectTypeOf<ExportFormat>().toEqualTypeOf<'csv' | 'json' | 'xlsx'>()
+    expect(EXPORT_FORMATS).toEqual(['csv', 'json', 'xlsx'])
+  })
+
+  it("donne l'URL de téléchargement d'un format, sans appeler le backend", () => {
+    const spy = stubFetch()
+    expect(EXPORT_FORMATS.map((f) => api.exportUrl(f))).toEqual([
+      '/api/items/export?format=csv',
+      '/api/items/export?format=json',
+      '/api/items/export?format=xlsx',
+    ])
+    expect(spy).not.toHaveBeenCalled()
   })
 })
 

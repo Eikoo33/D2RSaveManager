@@ -1,7 +1,8 @@
 //! The axum router of the API: the routes, their parameters and bodies, the errors of the
 //! application and of the HTTP layer (unknown route, method not allowed, body missing,
 //! malformed, not JSON or too large, required parameter missing) written
-//! `{ code, message, timestamp }`.
+//! `{ code, message, timestamp }`. The answers are JSON, except the files of the export of the
+//! inventory.
 
 use std::fmt::Display;
 use std::sync::Arc;
@@ -79,6 +80,10 @@ type Read<P, R> = fn(&ApiState, P) -> Result<R, Failure>;
 /// the body `R` served as JSON.
 type Write<P, R> = fn(&ApiState, P, &RequestBody) -> Result<R, Failure>;
 
+/// A read route whose handler writes its whole answer (a file to download), its refusal
+/// answered like the others.
+type Download<P> = fn(&ApiState, P) -> Result<Response, Failure>;
+
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
     vec![
@@ -95,6 +100,11 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/unique", unique),
         read("/api/set", set),
         read("/api/items", items),
+        route(
+            Method::GET,
+            "/api/items/export",
+            download(export::export_inventory),
+        ),
         route(Method::PUT, "/api/settings", with_body(update_settings)),
         route(Method::POST, "/api/rescan", without_body(rescan)),
         route(Method::PUT, "/api/backup", with_body(update_backup)),
@@ -197,6 +207,19 @@ fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
                     Err(rejection) => Err(Failure::Body(rejection.into())),
                 };
                 answer(&state, status, answered)
+            },
+        )
+    })
+}
+
+/// A handler that answers from the parameters of the request alone with the answer it writes
+/// (always `200 OK`), its body ignored.
+fn download<P: Extracted>(handler: Download<P>) -> Handler {
+    Box::new(move |method, _| {
+        on(
+            method,
+            move |State(state): State<ApiState>, params: P| async move {
+                handler(&state, params).unwrap_or_else(|failure| refusal(&state, failure))
             },
         )
     })
@@ -586,6 +609,7 @@ pub(crate) fn json(status: StatusCode, body: &impl Serialize) -> Response {
 mod archive;
 mod backup_writes;
 mod body;
+mod export;
 mod settings_update;
 
 #[cfg(test)]

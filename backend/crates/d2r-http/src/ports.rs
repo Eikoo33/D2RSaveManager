@@ -2,7 +2,7 @@
 //! receives it in its state ([`ApiState`]), so that it is tested with a hand-written fake, and
 //! the assembly wires a single adapter over the services of `d2r-app` (`AppSettings`,
 //! `SaveLibrary`, `ScanScheduler`, `ScanHistory`, `BackupService`, `BackupHistory`,
-//! `BackupScheduler`, `GitSync`, the game probe and the clock). The facade only gives
+//! `BackupScheduler`, `GitSync`, `InventoryExport`, the game probe and the clock). The facade only gives
 //! elementary reads, and the commands of the writes through the traits it requires
 //! ([`SettingsCommands`]): the bodies of the routes are built by the router.
 
@@ -10,6 +10,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use d2r_app::backup::git_sync::GitRepo;
+use d2r_app::export::format::ExportFormat;
+use d2r_app::export::inventory::ExportFile;
+use d2r_app::export::table::ExportWriteError;
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::history_store::RunPage;
 use d2r_app::history::scan_history::ScanRecord;
@@ -72,6 +75,14 @@ pub trait Application: ArchiveCommands + SettingsCommands + BackupCommands + Sen
 
     /// Now (the clock).
     fn now(&self) -> Timestamp;
+
+    /// The file of `format` holding the inventory of `snapshot`, or why it could not be
+    /// written (`InventoryExport`).
+    fn export_inventory<'a>(
+        &self,
+        snapshot: &'a Snapshot,
+        format: ExportFormat,
+    ) -> Result<ExportFile<'a>, ExportWriteError>;
 }
 
 /// What the routes read, shared by all the requests.

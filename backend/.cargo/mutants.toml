@@ -26,6 +26,7 @@ exclude_globs = [
     "crates/d2r-app/src/testing/history_store.rs",
     "crates/d2r-app/src/testing/save_store.rs",
     "crates/d2r-app/src/testing/settings_store.rs",
+    "crates/d2r-app/src/testing/table_writer.rs",
 ]
 # Lighter build profile, defined in Cargo.toml.
 profile = "mutants"

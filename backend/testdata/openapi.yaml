@@ -494,6 +494,41 @@ paths:
               schema: { $ref: '#/components/schemas/ItemPage' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
 
+  /items/export:
+    get:
+      operationId: exportItems
+      tags: [items]
+      summary: Export of the whole inventory (archived characters included) as a file to download
+      description: |
+        Every indexed item, whatever the search, sorted into sheets (one per type, in a fixed order, a sheet with no
+        items left out); potions, scrolls, tomes, arrows, bolts and the Horadric Cube are not exported. The sheets
+        and the column headers are labelled in the interface language, the item texts in the item language.
+      parameters:
+        - name: format
+          in: query
+          required: true
+          description: 'format of the file, compared as is (`CSV` is refused): `csv` (a zip of CSV files, one per sheet), `json` (the sheets and their items) or `xlsx` (an Excel workbook, one tab per sheet)'
+          schema: { type: string, enum: [csv, json, xlsx] }
+      responses:
+        '200':
+          description: The file, sent as an attachment
+          headers:
+            Content-Disposition:
+              description: '`attachment; filename="<name>"`, the name in the interface language and dated of the local day of the export: `d2r-inventory-2026-12-11.zip` in English, `d2r-inventaire-2026-12-11.xlsx` in French (extension `zip`, `json` or `xlsx`)'
+              required: true
+              schema: { type: string }
+          content:
+            application/zip:
+              schema: { type: string, description: 'bytes of the zip: one CSV file `<label of the sheet>.csv` per sheet (RFC 4180, UTF-8 with a BOM, `\r\n`)' }
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ExportSheet' }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, description: 'bytes of the workbook: one tab per sheet, named after its label' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+        '500': { $ref: '#/components/responses/IoError' }
+
 components:
   parameters:
     HistoryPage:
@@ -1079,6 +1114,18 @@ components:
           type: string
           pattern: '^(unique:[0-9]+|set:[0-9]+|runeword:.+|item:.+)$'
         items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemRecord' } }
+    ExportSheet:
+      description: A sheet of the JSON export of the inventory, the items of one type
+      type: object
+      additionalProperties: false
+      required: [sheet, label, items]
+      properties:
+        sheet:
+          type: string
+          enum: [uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, materials]
+          description: key of the sheet, the sheets in this order
+        label: { type: string, description: 'label of the sheet, in the interface language' }
+        items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemRecord' }, description: 'the items of the sheet, as the item search returns them' }
     Facet:
       type: object
       additionalProperties: false

@@ -13,11 +13,17 @@ workspace = true
 d2r-app = { path = "../d2r-app" }
 # time zone of the machine (Windows: name read from the system, bundled tz database)
 jiff = { version = "1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo"] }
+# inventory export: `.xlsx` writer
+rust_xlsxwriter = "0.105.0"
 
 serde = "1.0.230"
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+# inventory export: CSV files in a zip (deflate only)
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
+# fakes of the ports (clock of the `.xlsx` writer)
+d2r-app = { path = "../d2r-app", features = ["testing"] }
 d2r-core = { path = "../d2r-core" }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }

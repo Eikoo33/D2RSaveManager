@@ -64,6 +64,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `testing.md` for every task that creates, modifies or deletes tests, once the task is finished and validated by the runner (never an "in progress" state): "Current state" table (tests, files removed from the ledgers, simplifications), resolution order, testing conventions;
     - `functional-specification.md` for user-visible behaviour that is added, modified or removed (`EF-` / `RG-` / `ENF-` requirement to create or fix, without renumbering the others). Other documents cite these identifiers in parentheses (`RG-ARC-02`) next to the passage that details them: keep these references correct;
     - `roadmap.md`: tick a delivered item, add those the user keeps;
+    - `doc/functional/roadmap/<feature>.md`: one file per feature in progress (decisions, increments and their state), updated after each validated increment, removed when the feature is merged into `main` (its rules move to the documents of their category);
   - `llm.md` when a file of `doc/` is added, renamed or changes topic;
   - `CLAUDE.md` when a convention, a pitfall or a command changes.
 

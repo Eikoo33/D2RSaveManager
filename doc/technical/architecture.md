@@ -48,8 +48,8 @@ The domain knows neither HTTP, nor the files, nor the system.
 |---|---|---|---|---|
 | `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included); writing designed, not implemented | — | `serde` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names) | `d2r-save` | `serde`, `serde_json`, `unicode-normalization` |
-| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`); API DTOs (`models`); typed errors and their en / fr texts; `testing` module (hand-written fakes and `log_capture`, `testing` feature) for the tests | `d2r-core`, `d2r-save` | `regex`, `serde`, `tracing` |
-| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json` and histories in JSON, git process, D2R process detection, system clock, rolling log file | `d2r-app` | `jiff`, `serde`, `serde_json`, `sysinfo` |
+| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`, `TableWriter`); API DTOs (`models`); typed errors and their en / fr texts; `testing` module (hand-written fakes and `log_capture`, `testing` feature) for the tests | `d2r-core`, `d2r-save` | `regex`, `serde`, `tracing` |
+| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json` and histories in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app` | `jiff`, `serde`, `serde_json`, `sysinfo`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, wiring of the adapters to the use cases (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
@@ -93,9 +93,9 @@ backend/
                   (one embedded file per language, see below)
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs holds the use case
                   and declares the submodules of its folder):
-                    root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models.rs + models/ (API DTOs: saves, items, sets_and_uniques, archive),
+                    root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models.rs + models/ (API DTOs: saves, items, sets_and_uniques, archive, export: `ExportSheet`, a sheet of the JSON export, which borrows its items),
                           error_messages (codes and en / fr texts of the typed errors),
-                          testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, settings_store, history_store (hand-written fakes of the ports), log_capture;
+                          testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, settings_store, history_store, table_writer (hand-written fakes of the ports), log_capture;
                     scan.rs + scan/: scan, character_scan, stash_scan, cached_read, parse_cache (in memory),
                           snapshot (walk, fingerprint, signatures), library (SaveLibrary: shared snapshot, triggers),
                           scan_scheduler, save_files, read_queries, search_index, item_search (facets, groups,
@@ -104,15 +104,31 @@ backend/
                           backup_scheduler, git_sync (GitSync; port GitClient), game_process (GameProcess;
                           port GameProbe);
                     history.rs + history/: history_store (port), scan_history, backup_history;
+                    export.rs + export/: sheet (`Sheet`: the sheets of the inventory export, in their order,
+                          with a stable key and a label in the interface language; `Sheet::of` sorts a
+                          `DescribedItem` into its sheet, `None` for potions, scrolls, tomes, arrows, bolts, the
+                          Horadric Cube and the Key), table (`ExportTable`: a sheet as text, name, headers and rows; port
+                          `TableWriter`: the sheets become the bytes of a file, in memory, one adapter per format;
+                          `ExportWriteError`), rows (`headers`: the 14 column headers in the interface language;
+                          `row`: the cells of an `ItemRecord`, in the same order, socketed gems and jewels included), grouping (`group`: the indexed
+                          items sorted into the sheets, in their order, exclusions dropped, empty sheets absent;
+                          `json_sheets`: the sheets of the JSON export), format (`ExportFormat`: key, extension,
+                          media type, `parse`, whose refusal `UnknownExportFormat` only carries the value; the
+                          route names the `format` parameter), inventory (`InventoryExport<Z, X, C>`: the two writers and the
+                          clock; `export` gives the `ExportFile` of a format: dated name, media type, bytes of
+                          the writer or sheets of the JSON; `tables`, `file_name`);
                     settings.rs + settings/: settings (AppSettings, detect_saves_dir), settings_store (port);
                     time.rs + time/: clock (port `Clock`: `now`, `utc_offset_seconds`, `local_date_time`), timestamp (`Timestamp`: an instant in milliseconds since 1970, serialised as such), millis (a `Duration` as milliseconds, serde; a negative value read as 0), local_time; instants and durations are `Timestamp` / `Duration` inside, milliseconds only at the edges (`d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`)
     d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,
                   json_settings_store, json_history_store, git_process (ProcessGit), game_probe (ProcessProbe,
-                  sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size);
+                  sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size),
+                  csv_zip_writer (CsvZipWriter) and xlsx_writer (XlsxWriter<C: Clock>, which dates the workbook with
+                  the instant of the clock): the two adapters of the port
+                  `TableWriter` of the inventory export, bytes built in memory;
                   temp_dir (folder of a test, deleted when dropped; tests only)
     d2r-http/     inbound HTTP adapter (axum Router): router (route table, 404 / 405 answers `ROUTE_NOT_FOUND` /
                   `METHOD_NOT_ALLOWED`, refused bodies `MALFORMED_BODY` / `UNSUPPORTED_MEDIA_TYPE` / `PAYLOAD_TOO_LARGE`), router/body.rs (strict JSON bodies:
-                  missing, malformed with the text of serde_json, not JSON, or larger than axum's 2 MiB limit), router/settings_update.rs, router/archive.rs,
+                  missing, malformed with the text of serde_json, not JSON, or larger than axum's 2 MiB limit), router/settings_update.rs, router/archive.rs, router/export.rs (`GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON),
                   router/backup_writes.rs, params (typed query extractor `Query<T>`: serde reading of a struct, repeated texts joined by commas, refusal answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value), ports (Application facade, ArchiveCommands,
                   BackupCommands, SettingsCommands), views.rs + views/ (typed `Serialize` DTOs, fields in the served order: state (status, settings, backup), history (scan and backup runs), saves (character, character detail and stash with the error as text), archive (`moved`), of_snapshot (owning envelopes of the views that borrow the snapshot); every handler returns its typed struct, serialised once by the router),
                   api_error (HTTP status of each code, error bodies `{ code, message, timestamp }` (the time added when answering, `ApiError::body`), `HttpErrorCode` (codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`)), json_time (`rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z`); contract (OpenAPI validator, test-only feature);
@@ -144,7 +160,7 @@ frontend/src/
   itemBadges.ts     status icons (ethereal, sockets, skill of a grand charm with the icon of its class, resistances, min and max damage, enhanced damage, attack speed, cast speed, mana per kill, life and mana steal, life, mana, run speed, poison damage, hit recovery, gold found and magic find of charms, jewels, rings and amulets): a list of rules; one rule can give several badges
   classIcons.ts     images, tints, abbreviations of the classes; classIndexFromName() recognises a class by its name (en / fr)
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
-  components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect,
+  components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)

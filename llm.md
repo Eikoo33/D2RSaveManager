@@ -10,7 +10,7 @@ This file is the index of the technical documentation, to be read first by an LL
 
 What the application does and what it will do.
 
-- [Functional specification](doc/functional/functional-specification.md): what the application does from the user's point of view, as numbered requirements (`EF-…`, `RG-…`, `ENF-…`): scan, characters, mules, stashes, items, search, archiving, backups and git, settings, languages, scan history, limits.
+- [Functional specification](doc/functional/functional-specification.md): what the application does from the user's point of view, as numbered requirements (`EF-…`, `RG-…`, `ENF-…`): scan, characters, mules, stashes, items, search, archiving, backups and git, settings, languages, scan history, inventory export, limits.
 - [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits.
 - [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work, long-term ideas (Tauri desktop client) (roadmap, checkboxes).
 

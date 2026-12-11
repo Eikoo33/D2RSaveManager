@@ -52,6 +52,7 @@ The full, numbered list of requirements is in the [functional specification](doc
   - own image of the uniques and set items that have one;
   - otherwise, a pictogram tinted by quality.
 - **Full-text search** with facets (quality, type, base type, location, ethereal, sockets, owner), sorting and pagination. Copies of the same unique, set item or runeword are grouped on one row.
+- **Full export of the inventory** from the Items tab, as CSV files (in a zip), JSON or an Excel workbook: every item of every character and stash, archived ones included, sorted into sheets by type.
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card.
 - **Sets and uniques:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are.
 - **Navigation:** a character or stash name is clickable everywhere and opens its sheet on the item concerned. Selection also works with the keyboard (↑ ↓).
@@ -116,6 +117,10 @@ Search covers:
 - the owner, its location, its class and its archive folder.
 
 The facets, on the left, narrow the result and give the number of items for each value. When the **Charms** type is selected, a row of sub-filters separates small, large and grand charms.
+
+### Exporting the inventory
+
+In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters: choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. Potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out.
 
 ### Archiving a character
 

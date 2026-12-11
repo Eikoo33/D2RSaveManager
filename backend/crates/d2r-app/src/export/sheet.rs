@@ -1,0 +1,384 @@
+//! Sheets of the export: the kind of an item, one sheet (an `.xlsx` tab, a CSV file) per kind.
+
+use d2r_core::codec_tables::{Category, CodecTables};
+use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::language::Language;
+use d2r_core::translations;
+
+/// A sheet of the export.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sheet {
+    /// Unique items.
+    Uniques,
+    /// Set items.
+    Sets,
+    /// Runewords, whatever the quality of their base.
+    Runewords,
+    /// Rare items.
+    Rares,
+    /// Tempered items.
+    Tempered,
+    /// Crafted items.
+    Crafted,
+    /// Magic items.
+    Magic,
+    /// Superior, normal and inferior items, and those of an unknown quality.
+    Normal,
+    /// Charms, whatever their quality.
+    Charms,
+    /// Runes, gems and the other materials (keys, essences, tokens, organs…).
+    RunesGemsMaterials,
+}
+
+impl Sheet {
+    /// The sheets, in the order of the export.
+    pub const ALL: [Sheet; 10] = [
+        Sheet::Uniques,
+        Sheet::Sets,
+        Sheet::Runewords,
+        Sheet::Rares,
+        Sheet::Tempered,
+        Sheet::Crafted,
+        Sheet::Magic,
+        Sheet::Normal,
+        Sheet::Charms,
+        Sheet::RunesGemsMaterials,
+    ];
+
+    /// Stable key of the sheet.
+    pub fn key(self) -> &'static str {
+        match self {
+            Sheet::Uniques => "uniques",
+            Sheet::Sets => "sets",
+            Sheet::Runewords => "runewords",
+            Sheet::Rares => "rares",
+            Sheet::Tempered => "tempered",
+            Sheet::Crafted => "crafted",
+            Sheet::Magic => "magic",
+            Sheet::Normal => "normal",
+            Sheet::Charms => "charms",
+            Sheet::RunesGemsMaterials => "materials",
+        }
+    }
+
+    /// Label of the sheet in `language`.
+    pub fn label(self, language: Language) -> &'static str {
+        let key = match self {
+            Sheet::Uniques => "export.sheet.uniques",
+            Sheet::Sets => "export.sheet.sets",
+            Sheet::Runewords => "export.sheet.runewords",
+            Sheet::Rares => "export.sheet.rares",
+            Sheet::Tempered => "export.sheet.tempered",
+            Sheet::Crafted => "export.sheet.crafted",
+            Sheet::Magic => "export.sheet.magic",
+            Sheet::Normal => "export.sheet.normal",
+            Sheet::Charms => "export.sheet.charms",
+            Sheet::RunesGemsMaterials => "export.sheet.materials",
+        };
+        translations::text(language, key)
+    }
+
+    /// Sheet of `item`, `None` for an item that is not exported: potions, scrolls and tomes
+    /// (item types descending from `scro` or `book` in the tables of the game), arrows and
+    /// bolts whatever their quality (types descending from `misl`), the Horadric Cube (`box`)
+    /// and the Key that opens the chests (`key`). A runeword is in the runewords whatever the
+    /// quality of its base, and a charm in the charms whatever its quality; runes, gems and
+    /// the normal misc items (keys of the Pandemonium, essences, tokens, organs, worldstone
+    /// shards…) are materials; any other item is in the sheet of its quality, the superior,
+    /// inferior and unknown qualities with the normal one.
+    ///
+    /// # Panics
+    ///
+    /// If the code of `item` is unknown: the describer refuses such an item.
+    pub fn of(item: &DescribedItem) -> Option<Sheet> {
+        let base = CodecTables::game()
+            .item(&item.code)
+            .expect("base of a described item");
+        // excluded by code: the Horadric Cube has no type of its own (`ques`, like the
+        // essences, tokens and keys of the Pandemonium that are exported), and the type `key`
+        // of the Key also holds The Black Tower Key (`luv`)
+        if item.category == Category::Potion
+            || base.scroll_or_book
+            || base.missile
+            || item.code == "box"
+            || item.code == "key"
+        {
+            return None;
+        }
+        if item.runeword {
+            return Some(Sheet::Runewords);
+        }
+        let sheet = match (item.category, item.quality) {
+            (Category::Charm, _) => Sheet::Charms,
+            (Category::Rune | Category::Gem, _) | (Category::Misc, "normal") => {
+                Sheet::RunesGemsMaterials
+            }
+            (_, "unique") => Sheet::Uniques,
+            (_, "set") => Sheet::Sets,
+            (_, "rare") => Sheet::Rares,
+            (_, "tempered") => Sheet::Tempered,
+            (_, "crafted") => Sheet::Crafted,
+            (_, "magic") => Sheet::Magic,
+            _ => Sheet::Normal,
+        };
+        Some(sheet)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::describe::described_item::DescribedItem;
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language::{En, Fr};
+    use d2r_save::character::read_d2s;
+    use d2r_save::item::{
+        FLAG_RUNEWORD, Item, QUALITY_CRAFTED, QUALITY_INFERIOR, QUALITY_MAGIC, QUALITY_NORMAL,
+        QUALITY_RARE, QUALITY_SET, QUALITY_SUPERIOR, QUALITY_TEMPERED, QUALITY_UNIQUE,
+    };
+    use d2r_save::stash::read_d2i;
+
+    use super::Sheet;
+
+    /// Reference save of a level 95 warlock: crafted, superior, charms, cube, tome, belt potions.
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    /// Reference save of an amazon: runeword, arrows, cube, tome, key, sets, rares, belt potions.
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+    /// Reference shared stash: gems, jewels, charms, keys of the Pandemonium.
+    const STASH: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+
+    /// Description of the item of `code`, `quality` and `flags`, the other fields at their
+    /// default values.
+    fn described(code: &str, quality: i32, flags: u32) -> DescribedItem {
+        ItemDescriber::game().describe_item(
+            &Item {
+                code: code.to_owned(),
+                quality,
+                ..Item::new(flags)
+            },
+            50,
+            En,
+        )
+    }
+
+    fn sheet(code: &str, quality: i32) -> Option<Sheet> {
+        Sheet::of(&described(code, quality, 0))
+    }
+
+    /// Name and sheet of every item of `items`, socketed ones excluded.
+    fn sheets(items: &[Item]) -> Vec<(String, Option<Sheet>)> {
+        items
+            .iter()
+            .map(|item| {
+                let described = ItemDescriber::game().describe_item(item, 50, En);
+                (described.name.clone(), Sheet::of(&described))
+            })
+            .collect()
+    }
+
+    /// Sheet of the first item named `name` in `sheets`.
+    fn of_named(sheets: &[(String, Option<Sheet>)], name: &str) -> Option<Sheet> {
+        sheets
+            .iter()
+            .find(|(item, _)| item == name)
+            .expect("item of the save")
+            .1
+    }
+
+    fn character(bytes: &[u8]) -> Vec<(String, Option<Sheet>)> {
+        sheets(&read_d2s(bytes).expect("reference save").items)
+    }
+
+    #[test]
+    fn the_sheets_have_a_stable_key_in_the_order_of_the_export() {
+        assert_eq!(
+            Sheet::ALL.map(Sheet::key),
+            [
+                "uniques",
+                "sets",
+                "runewords",
+                "rares",
+                "tempered",
+                "crafted",
+                "magic",
+                "normal",
+                "charms",
+                "materials",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_sheet_is_labelled_in_the_language_asked_for() {
+        assert_eq!(
+            Sheet::ALL.map(|sheet| sheet.label(En)),
+            [
+                "Uniques",
+                "Sets",
+                "Runewords",
+                "Rares",
+                "Tempered",
+                "Crafted",
+                "Magic",
+                "Normal",
+                "Charms",
+                "Runes, gems and materials",
+            ]
+        );
+        assert_eq!(
+            Sheet::ALL.map(|sheet| sheet.label(Fr)),
+            [
+                "Uniques",
+                "Sets",
+                "Mots runiques",
+                "Rares",
+                "Trempés",
+                "Artisanaux",
+                "Magiques",
+                "Normaux",
+                "Charmes",
+                "Runes, gemmes et matériaux",
+            ]
+        );
+    }
+
+    #[test]
+    fn potions_scrolls_and_tomes_are_not_exported() {
+        // Super Healing Potion, Scroll of Town Portal, Scroll of Identify, Scroll of
+        // Knowledge, Tome of Town Portal, Tome of Identify
+        for code in ["hp5", "tsc", "isc", "0sc", "tbk", "ibk"] {
+            assert_eq!(sheet(code, QUALITY_NORMAL), None, "{code}");
+        }
+    }
+
+    #[test]
+    fn arrows_bolts_the_horadric_cube_and_the_key_are_not_exported_whatever_their_quality() {
+        // Arrows, Bolts, Horadric Cube, Key (opens the chests)
+        for code in ["aqv", "cqv", "box", "key"] {
+            for quality in [QUALITY_NORMAL, QUALITY_MAGIC, QUALITY_RARE] {
+                assert_eq!(sheet(code, quality), None, "{code} {quality}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_runeword_is_in_the_runewords_whatever_the_quality_of_its_base() {
+        for quality in [QUALITY_NORMAL, QUALITY_SUPERIOR] {
+            assert_eq!(
+                Sheet::of(&described("crs", quality, FLAG_RUNEWORD)),
+                Some(Sheet::Runewords),
+                "{quality}"
+            );
+        }
+    }
+
+    #[test]
+    fn runes_gems_and_normal_misc_items_are_materials() {
+        // El rune, Perfect Topaz, Twisted Essence of Suffering, Token of Absolution,
+        // Diablo's Horn, Western Worldstone Shard, Horn (body part)
+        for code in ["r01", "gpy", "tes", "toa", "dhn", "xa1", "hrn"] {
+            assert_eq!(
+                sheet(code, QUALITY_NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_keys_of_the_pandemonium_are_materials() {
+        // Key of Terror, Key of Hate, Key of Destruction
+        for code in ["pk1", "pk2", "pk3"] {
+            assert_eq!(
+                sheet(code, QUALITY_NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_misc_item_of_another_quality_is_in_the_sheet_of_its_quality() {
+        // built: the game makes no magic nor rare essence
+        assert_eq!(sheet("tes", QUALITY_MAGIC), Some(Sheet::Magic));
+        assert_eq!(sheet("tes", QUALITY_RARE), Some(Sheet::Rares));
+    }
+
+    #[test]
+    fn a_charm_is_in_the_charms_whatever_its_quality() {
+        // Small, Large and Grand Charms
+        for code in ["cm1", "cm2", "cm3"] {
+            for quality in [QUALITY_NORMAL, QUALITY_MAGIC, QUALITY_UNIQUE] {
+                assert_eq!(
+                    sheet(code, quality),
+                    Some(Sheet::Charms),
+                    "{code} {quality}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_other_items_are_in_the_sheet_of_their_quality() {
+        // Hand Axe
+        let cases = [
+            (QUALITY_UNIQUE, Sheet::Uniques),
+            (QUALITY_SET, Sheet::Sets),
+            (QUALITY_RARE, Sheet::Rares),
+            (QUALITY_TEMPERED, Sheet::Tempered),
+            (QUALITY_CRAFTED, Sheet::Crafted),
+            (QUALITY_MAGIC, Sheet::Magic),
+            (QUALITY_SUPERIOR, Sheet::Normal),
+            (QUALITY_NORMAL, Sheet::Normal),
+            (QUALITY_INFERIOR, Sheet::Normal),
+            // unknown qualities
+            (0, Sheet::Normal),
+            (42, Sheet::Normal),
+        ];
+        for (quality, expected) in cases {
+            assert_eq!(sheet("hax", quality), Some(expected), "{quality}");
+        }
+    }
+
+    #[test]
+    fn the_items_of_the_reference_saves_are_sorted_by_their_kind() {
+        let eikar = character(EIKAR);
+        let lydia = character(LYDIA);
+        let stash: Vec<Item> = read_d2i(STASH)
+            .into_iter()
+            .flat_map(|tab| tab.items)
+            .collect();
+        let stash = sheets(&stash);
+        let cases = [
+            (&lydia, "Lycander's Aim", Some(Sheet::Uniques)),
+            (&lydia, "M'avina's Caster", Some(Sheet::Sets)),
+            (&lydia, "Ice", Some(Sheet::Runewords)),
+            (&lydia, "Death Hold", Some(Sheet::Rares)),
+            (&eikar, "Raven Noose", Some(Sheet::Crafted)),
+            (
+                &lydia,
+                "Archer's War Gauntlets of Alacrity",
+                Some(Sheet::Magic),
+            ),
+            (&eikar, "Superior Dark Tome", Some(Sheet::Normal)),
+            (&stash, "Bone Visage", Some(Sheet::Normal)),
+            (&stash, "Perfect Topaz", Some(Sheet::RunesGemsMaterials)),
+            (&eikar, "Flame Rift", Some(Sheet::Charms)),
+            (&eikar, "Gheed's Fortune", Some(Sheet::Charms)),
+            (&stash, "Hellfire Torch", Some(Sheet::Charms)),
+            (&eikar, "Small Charm of Good Luck", Some(Sheet::Charms)),
+            (&stash, "Key of Terror", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Key", None),
+            (&lydia, "Arrows", None),
+            (&lydia, "Horadric Cube", None),
+            (&eikar, "Horadric Cube", None),
+            (&lydia, "Tome of Town Portal", None),
+            (&eikar, "Tome of Identify", None),
+            (&lydia, "Super Healing Potion", None),
+            (&eikar, "Full Rejuvenation Potion", None),
+        ];
+        for (items, name, expected) in cases {
+            assert_eq!(of_named(items, name), expected, "{name}");
+        }
+    }
+}

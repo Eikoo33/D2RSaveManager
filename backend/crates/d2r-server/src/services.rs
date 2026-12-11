@@ -10,6 +10,9 @@ use d2r_app::backup::backup_scheduler::BackupScheduler;
 use d2r_app::backup::game_process::{GameProbe, GameProcess};
 use d2r_app::backup::git_sync::{GitRepo, GitSync};
 use d2r_app::backup::{BackupError, BackupService, BackupTrigger};
+use d2r_app::export::format::ExportFormat;
+use d2r_app::export::inventory::{ExportFile, InventoryExport};
+use d2r_app::export::table::ExportWriteError;
 use d2r_app::history::backup_history::{BackupHistory, BackupRecord};
 use d2r_app::history::history_store::RunPage;
 use d2r_app::history::scan_history::{ScanHistory, ScanRecord};
@@ -26,12 +29,14 @@ use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
+use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::git_process::ProcessGit;
 use d2r_infra::json_history_store::JsonHistoryStore;
 use d2r_infra::json_settings_store::JsonSettingsStore;
 use d2r_infra::system_clock::SystemClock;
+use d2r_infra::xlsx_writer::XlsxWriter;
 
 use crate::config::Config;
 use crate::shared::Shared;
@@ -53,6 +58,7 @@ type Archive = Mutex<ArchiveService<FsSaveStore, Shared<Game>, Shared<Library>>>
 type Git = GitSync<ProcessGit, FsSaveStore, SystemClock, JsonSettingsStore>;
 type Copies = BackupService<FsBackupTarget, Shared<Git>, SystemClock, JsonSettingsStore>;
 type CopySchedule = BackupScheduler<Shared<Copies>, Shared<Game>, SystemClock, JsonSettingsStore>;
+type Export = InventoryExport<CsvZipWriter, XlsxWriter<SystemClock>, SystemClock>;
 
 /// The services of the application, wired.
 pub struct Services {
@@ -66,6 +72,7 @@ pub struct Services {
     git: Arc<Git>,
     game: Arc<Game>,
     archive: Archive,
+    export: Export,
     clock: SystemClock,
 }
 
@@ -129,8 +136,11 @@ impl Services {
             Shared(game.clone()),
             Shared(library.clone()),
         ));
+        let export =
+            InventoryExport::new(CsvZipWriter, XlsxWriter::new(clock.clone()), clock.clone());
         Services {
             archive,
+            export,
             settings,
             library,
             scans,
@@ -314,6 +324,14 @@ impl Application for Services {
 
     fn now(&self) -> Timestamp {
         Jobs::now(self)
+    }
+
+    fn export_inventory<'a>(
+        &self,
+        snapshot: &'a Snapshot,
+        format: ExportFormat,
+    ) -> Result<ExportFile<'a>, ExportWriteError> {
+        self.export.export(snapshot, format)
     }
 }
 

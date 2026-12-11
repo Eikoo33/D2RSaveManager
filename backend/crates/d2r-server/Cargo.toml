@@ -34,7 +34,12 @@ winit = { version = "0.30", default-features = false }
 crossbeam-channel = "0.5.17"
 # Replay of the API golden files against the assembled application (`tests/golden_replay.rs`).
 d2r-replay = { path = "../d2r-replay" }
+# The JSON export read back (`tests/inventory_export.rs`).
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 tempfile = "3.27.0"
+# The files of the inventory export read back (`tests/inventory_export.rs`): the zip of CSV files
+# and the `.xlsx`, itself a zip.
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 d2r-app = { path = "../d2r-app", features = ["testing"] }
 tokio = { version = "1.54.1", default-features = false, features = ["macros", "sync"] }
 

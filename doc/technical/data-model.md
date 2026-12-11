@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`) and `archive.rs` (`MoveResult`);
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`);
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -82,6 +82,10 @@ ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categorie
                   codes: Facet[] }   // codes: base types of the chosen category; key = codes joined by "," (bases with the same name grouped), empty without a category
 ItemGroup       { key, items: ItemRecord[] }        // key : unique:<id> | set:<setItemId> | runeword:<normalised name> | item:<id>
 Facet           { key, label, count }
+ExportSheet     { sheet, label, items: ItemRecord[] }   // a sheet of the JSON export (GET /items/export?format=json), the answer
+                  // being ExportSheet[] in the order of the sheets, a sheet with no items absent;
+                  // sheet: uniques | sets | runewords | rares | tempered | crafted | magic | normal | charms | materials;
+                  // label: label of the sheet in the interface language; items: as the item search returns them (at least one)
 SetInfo         { key, name, members: SetMember[] }
 SetMember       { id, name, baseName, code, category, categoryLabel, owners: SetOwner[] }
 UniqueInfo      { id, name, baseName, owners: SetOwner[] }

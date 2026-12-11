@@ -13,6 +13,7 @@ use serde::Serialize;
 
 use crate::archive::ArchiveError;
 use crate::backup::BackupError;
+use crate::export::table::ExportWriteError;
 use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
 use crate::scan::read_queries::NotFound;
@@ -142,6 +143,8 @@ pub enum ParameterType {
     Integer,
     /// `true` or `false`.
     Boolean,
+    /// A format of the export: `csv`, `json` or `xlsx`.
+    ExportFormat,
 }
 
 impl ToErrorReport for InvalidParameter {
@@ -156,6 +159,7 @@ impl ToErrorReport for InvalidParameter {
             match expected {
                 ParameterType::Integer => "error.parameter.integerExpected",
                 ParameterType::Boolean => "error.parameter.booleanExpected",
+                ParameterType::ExportFormat => "error.parameter.exportFormatExpected",
             },
         );
         bad_request(text_with(
@@ -222,6 +226,16 @@ impl ToErrorReport for ArchiveError {
             ),
             ArchiveError::Store(failure) => io_error(store_message(failure)),
         }
+    }
+}
+
+impl ToErrorReport for ExportWriteError {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
+        io_error(text_with(
+            language,
+            "error.export.writeFailed",
+            &[("reason", &self.reason)],
+        ))
     }
 }
 
@@ -349,6 +363,7 @@ mod tests {
 
     use crate::archive::ArchiveError;
     use crate::backup::BackupError;
+    use crate::export::table::ExportWriteError;
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
     use crate::scan::read_queries::NotFound;
@@ -523,6 +538,11 @@ mod tests {
                 "Invalid value of ethereal: 'maybe' (true or false expected)",
                 "Valeur invalide pour ethereal : « maybe » (true ou false attendu)",
             ),
+            (
+                invalid("format", "pdf", ParameterType::ExportFormat),
+                "Invalid value of format: 'pdf' (csv, json or xlsx expected)",
+                "Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)",
+            ),
         ];
         for (error, english, french) in cases {
             for (language, message) in [(En, english), (Fr, french)] {
@@ -542,6 +562,10 @@ mod tests {
         assert_golden(
             &invalid("ethereal", "maybe", ParameterType::Boolean),
             golden!("error-items-ethereal-invalid"),
+        );
+        assert_golden(
+            &invalid("format", "pdf", ParameterType::ExportFormat),
+            golden!("error-items-export-unknown-format"),
         );
     }
 
@@ -883,6 +907,21 @@ mod tests {
         assert_eq!(
             messages(&format),
             ["Unknown stat: 510", "Statistique inconnue : 510"]
+        );
+    }
+
+    #[test]
+    fn an_export_file_that_cannot_be_written_is_an_input_output_error_with_its_reason() {
+        let error = ExportWriteError {
+            reason: "out of memory".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::IoError,
+                "Cannot write the export file: out of memory",
+                "Écriture du fichier d'export impossible : out of memory",
+            )
         );
     }
 }
