@@ -63,6 +63,21 @@ fn reads_a_mule_without_mercenary() {
 }
 
 #[test]
+fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
+    for (file, mercenary_type) in [
+        ("Eikar.d2s", Some(34)),
+        ("Lydia.d2s", Some(11)),
+        ("Mule-OneHand.d2s", None),
+        ("MuleItemIII.d2s", None),
+        ("MuleItemV.d2s", None),
+        ("MuleItemVI.d2s", None),
+        ("TotoI.d2s", None),
+    ] {
+        assert_eq!(read(file).mercenary_type, mercenary_type, "{file}");
+    }
+}
+
+#[test]
 fn reads_the_older_formats() {
     for (file, version, name, items, last_save_time) in [
         ("MuleItemIII.d2s", 99, "MuleItemIII", 32, 1_676_994_668),
