@@ -66,6 +66,7 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | Source and destination files of **different versions**: refused at first, with a clear message |
 | 2026-12-11 | **Safety copy next to the file**: before a `.d2s` / `.d2i` is rewritten, it is copied as `<file name>.bak` in the same folder (`Name.d2s.bak`). **Only the last copy is kept**: each move overwrites the previous `.bak` of the file |
 | 2026-12-11 | **Equipping** (character and mercenary): the backend refuses a taken slot and a type the slot does not accept (a helm in a hand, a type the mercenary does not take). The level, the strength, the dexterity and the class restriction do not block: they are shown as a **warning in the preview** |
+| 2026-12-11 | The safety copies (`*.bak`) and the temporary files (`*.tmp`) of the saves folder are **left out of the scheduled backup and of the git repository of the saves**: neither copied nor committed. To do in its own increment (5c) |
 | 2026-12-11 | Up to **five agents in parallel** for the session that starts the development, each in its own worktree |
 
 ## Decisions to take
