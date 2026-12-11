@@ -122,7 +122,7 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
-- **F3**: the format of `settings.json` must not change, since the installer re-reads it line by line.
+- **F3**: the format of `settings.json` must not change, since the installer re-reads it line by line. Decision of the user (2026-12-11): a valid time read from `settings.json` or from the configuration is normalized to `HH:MM` like a time received by the API (`7:05`, typed by hand, is served and written back as `07:05`); today it is only trimmed. Nothing else changes: an invalid stored time is still ignored, an empty one still disables the daily backup.
 - **F6**: advised against. The API and the file serve `0` anyway, so the gain is small.
 - **Pagination**: moving `page` / `size` to unsigned types was left out of this batch. What `page_of` does with a negative value has not been read, and that behaviour may be frozen by the golden files.
 
