@@ -19,7 +19,7 @@ use crate::json_time::rfc3339_millis;
 /// cached files on in alphabetical order.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ScanRun {
+pub(crate) struct ScanRun {
     /// Start, as an ISO instant.
     pub started_at: String,
     /// Duration, in milliseconds.
@@ -66,7 +66,7 @@ pub struct ScanRun {
 /// kept from earlier versions).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct BackupRunRow {
+pub(crate) struct BackupRunRow {
     /// Size of the copied files, in bytes.
     pub copied_bytes: u64,
     /// Files copied.
@@ -103,7 +103,7 @@ pub struct BackupRunRow {
 
 impl ScanRun {
     /// The scan `record`, the messages of its read errors in `language`.
-    pub fn of(record: &ScanRecord, language: Language) -> Self {
+    pub(crate) fn of(record: &ScanRecord, language: Language) -> Self {
         ScanRun {
             started_at: rfc3339_millis(record.started_at),
             duration_ms: millis::of(record.duration),
@@ -131,7 +131,7 @@ impl ScanRun {
 
 impl BackupRunRow {
     /// The copy `record`.
-    pub fn of(record: &BackupRecord) -> Self {
+    pub(crate) fn of(record: &BackupRecord) -> Self {
         let run = &record.run;
         let git = run.git.as_ref();
         BackupRunRow {

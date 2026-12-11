@@ -11,7 +11,7 @@ const SHOWN: usize = 120;
 /// Where two values first differ: a JSON pointer (RFC 6901, empty for the whole value) and what
 /// each side has there.
 #[derive(Debug, PartialEq)]
-pub struct Difference {
+pub(super) struct Difference {
     pub pointer: String,
     pub reference: String,
     pub candidate: String,
@@ -19,7 +19,7 @@ pub struct Difference {
 
 /// The first difference between `reference` and `candidate`, members compared in their order, or
 /// `None` if they are equal.
-pub fn first_difference(reference: &Value, candidate: &Value) -> Option<Difference> {
+pub(super) fn first_difference(reference: &Value, candidate: &Value) -> Option<Difference> {
     difference_at(String::new(), reference, candidate)
 }
 

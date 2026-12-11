@@ -6,7 +6,7 @@ use d2r_app::time::local_time::DateTime;
 use d2r_app::time::timestamp::Timestamp;
 
 /// `at` in RFC 3339, UTC, the milliseconds always written: `2026-01-01T10:15:30.000Z`.
-pub fn rfc3339_millis(at: Timestamp) -> String {
+pub(crate) fn rfc3339_millis(at: Timestamp) -> String {
     let millis = at.as_millis();
     format!("{}.{:03}Z", date_time(millis), millis.rem_euclid(1000))
 }

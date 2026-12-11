@@ -14,7 +14,7 @@ const HEAD_END: &[u8] = b"\r\n\r\n";
 
 /// A response as received.
 #[derive(Debug, PartialEq)]
-pub struct Response {
+pub(super) struct Response {
     pub status: u16,
     /// `Content-Type` header, if any.
     pub content_type: Option<String>,
@@ -23,7 +23,7 @@ pub struct Response {
 
 /// `method target` on the server at `authority` (`host:port`), with the JSON `body` if any, or
 /// why there is no response.
-pub fn send(
+pub(super) fn send(
     authority: &str,
     method: &str,
     target: &str,
@@ -50,7 +50,7 @@ pub fn send(
 }
 
 /// `GET target` on the server at `authority` (`host:port`), or why there is no response.
-pub fn get(authority: &str, target: &str) -> Result<Response, String> {
+pub(super) fn get(authority: &str, target: &str) -> Result<Response, String> {
     send(authority, "GET", target, None)
 }
 
