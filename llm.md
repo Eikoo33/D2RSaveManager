@@ -47,6 +47,7 @@ Windows delivery (the Linux delivery has been removed).
 What changed from one version to the next.
 
 - [Version history](doc/versions/version-history.md): all the tagged versions, from the most recent to the oldest, with a summary of their commits (the README keeps only the last three).
+- [Release notes](doc/versions/release-notes/): one file per version, named after its tag (`X.Y.md`): the new features and the bug fixes, published as the note of the GitHub release.
 
 ## Other documents
 

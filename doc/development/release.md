@@ -28,8 +28,12 @@ Before starting:
 2. **Version history**:
    - an entry `## X.Y` is added at the top of [version-history.md](../versions/version-history.md). It summarises every commit since the previous tag (`git log --oneline <previous tag>..HEAD`): visible changes, API, configuration, fixes, CI, tests (counts);
    - the same entry, as `### X.Y`, is added at the top of the "Version history" section of the README, which keeps only the last three versions: the oldest one is removed from it.
-3. **[Roadmap](../functional/roadmap.md)**: the delivered items are ticked, then removed. A section left empty is removed.
-4. **`README.md`, `doc/`, `llm.md` and `CLAUDE.md`**: checked against the changes of the version, and updated where they are out of date.
+3. **Release note**: a file `doc/versions/release-notes/X.Y.md` (named after the tag) is written. It becomes the note of the GitHub release, read by its users (user decision, 2026-12-11):
+   - a summary of what the version brings, in two sections: `## New features` then `## Bug fixes`, one bullet per feature or fix, in the words of a user of the application (no crate, test count, CI or documentation change). A section with nothing to say is left out;
+   - it is written from the entry of the version history, which stays the complete summary;
+   - the workflow refuses to create a release whose note is missing or empty.
+4. **[Roadmap](../functional/roadmap.md)**: the delivered items are ticked, then removed. A section left empty is removed.
+5. **`README.md`, `doc/`, `llm.md` and `CLAUDE.md`**: checked against the changes of the version, and updated where they are out of date.
 
 ### 2. Version bump
 
@@ -67,7 +71,7 @@ The push goes through SSH, since HTTPS has no credentials.
 
 `release.yml` starts on the push of the tag:
 
-1. **`version`**: the tag is compared with `backend/Cargo.toml`, and the tagged commit must be in the history of `main`.
+1. **`version`**: the tag is compared with `backend/Cargo.toml`, the tagged commit must be in the history of `main`, and the release note `doc/versions/release-notes/X.Y.md` must exist and not be empty (unless the release already exists: it then keeps its note).
 2. **`ci`**: `ci.yml` is called with `mutations: false`. It runs the front end on Ubuntu and `cargo xtask verify --without-mutants` on Windows.
 3. **`windows`**: builds the setup on `windows-latest`:
    - Rust toolchain of `rust-toolchain.toml`;
@@ -76,7 +80,7 @@ The push goes through SSH, since HTTPS has no credentials.
    - Inno Setup;
    - MinGit;
    - `installer/windows/build.sh`.
-4. **`publish`**: creates the GitHub release `D2R Save Manager X.Y`, with the setup attached and notes generated from the commits. If the release already exists, the setup replaces the previous file.
+4. **`publish`**: creates the GitHub release `D2R Save Manager X.Y`, with the setup attached and the release note of the version as its note. If the release already exists, the setup replaces the previous file and the note is left as it is.
 
 Follow it with `gh` (`~/.local/opt/gh/bin`):
 

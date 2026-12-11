@@ -1,6 +1,7 @@
 # Release: on the push of a version tag (0.18, 0.19…), checks that the tag matches the version of the Rust
 # workspace, runs the full CI again (without the full mutation run for now: user decision, 2026-12-10), builds the Windows setup of the Rust backend, then
-# publishes a GitHub release with this setup. A release is always made from main: the tagged commit must be in
+# publishes a GitHub release with this setup. The note of the release is the file doc/versions/release-notes/<tag>.md
+# (new features and bug fixes, written at each release). A release is always made from main: the tagged commit must be in
 # the history of main, otherwise the workflow stops (user rule, 2026-12-10).
 #   git tag 0.18 && git push git@github.com:Eikoo33/D2RSaveManager.git main 0.18
 # Tag X.Y matches version X.Y.0 of [workspace.package] in backend/Cargo.toml, and the setup name carries that version.
@@ -64,6 +65,26 @@ jobs:
             echo "::error::Tag $TAG is not on main: a release is always made from main"
             exit 1
           fi
+      - name: Check the release note (doc/versions/release-notes/<tag>.md)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The note is required to create a release. A release that already exists keeps its note:
+          # only its setup is replaced, so an older tag without a note file can still be republished.
+          NOTE="doc/versions/release-notes/$TAG.md"
+          if [ -s "$NOTE" ]; then
+            cat "$NOTE"
+          elif gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "No $NOTE: release $TAG already exists and keeps its note"
+          else
+            echo "::error::$NOTE is missing or empty: write the release note (new features, bug fixes) before tagging"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-note
+          path: doc/versions/release-notes/${{ env.TAG }}.md
+          if-no-files-found: ignore
 
   ci:
     name: CI
@@ -138,8 +159,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
+          name: windows
           path: dist
-          merge-multiple: true
+      # absent when an existing release is republished from a tag without a note file
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: release-note
+          path: note
       - name: gh release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -149,5 +176,5 @@ jobs:
             gh release upload "$TAG" dist/* --clobber -R "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" \
-              --title "D2R Save Manager $TAG" --generate-notes --verify-tag
+              --title "D2R Save Manager $TAG" --notes-file "note/$TAG.md" --verify-tag
           fi
