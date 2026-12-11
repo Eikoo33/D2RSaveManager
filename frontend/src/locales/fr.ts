@@ -305,7 +305,7 @@ const messages: Record<Key, string> = {
   'items.count': 'objet(s)',
   'items.searching': 'recherche…',
   'items.sortBy': 'Trier par',
-  'items.export': 'Exporter',
+  'items.export': 'Export complet',
   'items.exportHint': "Exporter tout l'inventaire, quelle que soit la recherche",
   'items.exportFormat.csv': 'CSV (zip)',
   'items.exportFormat.json': 'JSON',

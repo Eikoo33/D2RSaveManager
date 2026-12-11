@@ -1,6 +1,6 @@
 # Inventory export (feature in progress)
 
-- **Status**: the first 12 increments are done (2026-12-11), so is increment 6 (changes asked by the user after their trial), increment 7 is in progress; the feature then waits for the user to declare it finished before it is merged into `main`.
+- **Status**: all the increments are done (2026-12-11), those asked by the user after their trial included (6 and 7); the feature waits for the user to declare it finished before it is merged into `main`.
 - **Branch**: `feature/item-export`, created from `main` on 2026-12-11.
 - **Roadmap item**: [roadmap.md](../roadmap.md#features).
 
@@ -70,7 +70,7 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 
 - **CSV** (user decision, 2026-12-11): RFC 4180, separator `,`, `\r\n` line endings, UTF-8 with a BOM so that Excel reads the accents. One file per sheet in the zip, named after the label of the sheet in the interface language (orchestrator's choice); no label holds a character forbidden in a Windows file name. The entries of the zip are deflated and dated 1980-01-01, so that the bytes depend on the sheets only.
 - **Excel**: one tab per sheet, named after the label of the sheet. A cell whose text is an unsigned integer (item level, required level, defense, sockets) is written as a number, so that Excel sorts it as such (orchestrator's choice); an empty cell is not written; the headers are in bold. The creation date written in the properties of the workbook is the date and time of the export, given by the clock of the application (port `Clock`; user decision, 2026-12-11), in UTC, to the second; an instant outside the years 1900 to 9999 is refused (`ExportWriteError`). An inventory with nothing to export gives a workbook with the default empty tab of the crate, since Excel refuses a workbook without a tab.
-- **Interface**: the Export button is at the end of the toolbar of the Items tab, after the sort; the formats are in a menu under it, each one a download link (see [frontend.md](../../technical/frontend.md)).
+- **Interface**: the Full export button is at the end of the toolbar of the Items tab, after the sort; the formats are in a menu under it, each one a download link (see [frontend.md](../../technical/frontend.md)).
 
 ## Technical choices
 
@@ -98,5 +98,5 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 | 4b | Backend: route `GET /api/items/export`, assembly of the writers in `d2r-server`, golden files, `api.md` / `openapi.yaml` | done |
 | 4c | Backend: `ExportFormat::parse` returns a typed error that carries the refused value, without the name of the HTTP parameter; the route names the parameter and answers the same `BAD_REQUEST` text (user decision, 2026-12-11, after the review of the refactoring backlog against the hexagonal architecture: no error of `d2r-app` names an HTTP parameter) | done |
 | 6 | Backend: the Key of the chests is no longer exported; the Superior sheet and the Normal and inferior sheet become one sheet `normal` ("Normal" / "Normaux"); the charms get their own sheet `charms` ("Charms" / "Charmes"), before the materials: 10 sheets; contract and golden files of the JSON export updated | done |
-| 7 | Front end: the button is labelled "Full export" / "Export complet" (`items.export`) | in progress |
+| 7 | Front end: the button is labelled "Full export" / "Export complet" (`items.export`) | done |
 | 5 | Front end: Export button and format choice in the Items tab, i18n | done |

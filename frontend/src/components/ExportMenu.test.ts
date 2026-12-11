@@ -25,7 +25,7 @@ beforeEach(() => {
 describe("export de l'inventaire", () => {
   it("montre un bouton texte encadré, fermé, dont l'info-bulle dit que la recherche est ignorée", () => {
     const button = trigger(menu())
-    expect(button.text()).toBe('Export')
+    expect(button.text()).toBe('Full export')
     expect(button.classes()).toEqual(['export'])
     expect(button.attributes('title')).toBe('Export the whole inventory, whatever the search')
     expect(button.attributes('aria-haspopup')).toBe('menu')
@@ -91,7 +91,7 @@ describe("export de l'inventaire", () => {
   it("parle la langue de l'interface", async () => {
     store.status = { language: 'fr' } as Status
     const w = menu()
-    expect(trigger(w).text()).toBe('Exporter')
+    expect(trigger(w).text()).toBe('Export complet')
     expect(trigger(w).attributes('title')).toBe("Exporter tout l'inventaire, quelle que soit la recherche")
     await trigger(w).trigger('click')
     expect(formats(w).map(([label]) => label)).toEqual(['CSV (zip)', 'JSON', 'Excel (.xlsx)'])

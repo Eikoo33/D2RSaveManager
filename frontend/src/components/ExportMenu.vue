@@ -4,7 +4,7 @@ import { api, EXPORT_FORMATS } from '../api'
 import { t } from '../i18n'
 
 /**
- * Bouton « Export » de l'onglet Objets et menu des formats, sous le bouton (comme la liste de SizeSelect).
+ * Bouton « Export complet » (« Full export ») de l'onglet Objets et menu des formats, sous le bouton (comme la liste de SizeSelect).
  * Chaque format est un lien de téléchargement : le navigateur suit l'URL et le backend nomme le fichier.
  * L'export contient tout l'inventaire, quels que soient la recherche et les filtres : le bouton est toujours actif.
  */
@@ -49,6 +49,10 @@ onBeforeUnmount(close)
 .export-menu {
   position: relative;
   display: inline-flex;
+}
+/* libellé court à côté d'un champ : toujours sur une ligne */
+.export {
+  white-space: nowrap;
 }
 /* même liste que celle de SizeSelect, alignée sur le bord droit du bouton (fin de la barre d'outils) */
 .options {

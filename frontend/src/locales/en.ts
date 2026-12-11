@@ -313,7 +313,7 @@ const messages = {
   'items.count': 'item(s)',
   'items.searching': 'searching…',
   'items.sortBy': 'Sort by',
-  'items.export': 'Export',
+  'items.export': 'Full export',
   'items.exportHint': 'Export the whole inventory, whatever the search',
   'items.exportFormat.csv': 'CSV (zip)',
   'items.exportFormat.json': 'JSON',
