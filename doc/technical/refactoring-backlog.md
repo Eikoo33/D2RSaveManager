@@ -113,15 +113,16 @@ Notes on batch F:
 
 ### Batch G: standard errors
 
-G1 is done (2026-12-11): `ReadError` derives `thiserror::Error` (2.0.21, declared crate by crate, already in the graph through `tray-icon`). Its text does not repeat its cause, given by `source()`: a log that writes `{error}` must walk the chain of sources (to handle in G4).
+G1 is done (2026-12-11): `ReadError` derives `thiserror::Error` (2.0.21, declared crate by crate, already in the graph through `tray-icon`). Its text does not repeat its cause, given by `source()`: a log that writes `{error}` must walk the chain of sources (done in G4).
 
 G2 is done (2026-12-11): `SaveStoreError`, `FolderNameError` and `GitCallError` derive `thiserror::Error`; they have no source (their `reason` is a text), so their text holds it. `GitCallError::NotStarted` keeps its raw `reason` for the user (`error_text`): that text is not the `Display`.
 
 G3 is done (2026-12-11): `ArchiveError`, `SettingsError` and `BackupError` derive `thiserror::Error`, with an English text for the logs (the texts shown to the user still come from `error_messages.rs`). `ArchiveError` converts from `FolderNameError` and from `SaveStoreError` (`Store`) with `?`: eight `map_err` left `archive.rs`. Kept: the `map_err` of `CannotCreateFolder` and of the three `Store` results held in a variable while the library is invalidated.
 
+G4 is done (2026-12-11): `d2r_app::error_chain::ErrorChain` writes an error followed by its sources (`text: source: source`), and the logs that wrote an error with `{error:?}` or `.reason()` use it: the refused backup of the scheduler, the failed put-back of the archive, the folder that cannot be listed (`warn_unlistable` no longer takes the folder, named by the error) and the unreadable save of `cached_read.rs`, which now reads `unreadable (save signature 0xaa55aa55 expected, found 0x00000000)` instead of the `Debug` form. `timer.rs` had nothing to change (its only error, tokio's `JoinError`, has no source). Left as it is: `startup.rs` writes `Server stopped ({served:?})`, a `Result` in `Debug` that no test reads. `SaveStoreError::reason()` is still used by `error_messages.rs`, for the text shown to the user.
+
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| G4 | logs with `{error}` instead of `{error:?}` and `.reason()` | `log_capture` tests updated | `d2r-app`, `d2r-server/src/timer.rs` |
 
 Constraints on batch G:
 - **Serialization**: `ReadError` and `SaveStoreError` are written in the scan history file. Their serialized form must not move: only `Display` is added.
@@ -179,6 +180,6 @@ Documents to update along the way:
 | D | done (2026-12-11) |
 | E | E1 to E8 done (2026-12-11); E9 excluded |
 | F1 to F3 | done (2026-12-11) |
-| G | G1 to G3 done (2026-12-11); G4 in progress |
+| G | done (2026-12-11) |
 | H | H2 done (2026-12-11); H4 in progress (`d2r-save`), H3 last |
 | F4, F5 | done (2026-12-11) |
