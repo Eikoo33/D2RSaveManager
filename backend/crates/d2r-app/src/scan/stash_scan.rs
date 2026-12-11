@@ -8,7 +8,7 @@ use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::scan_labels::{Location, materials_location, stash_name};
 use d2r_save::item::Item;
-use d2r_save::stash::{StashTab, TAB_MATERIALS, TAB_NORMAL};
+use d2r_save::stash::{StashTab, TabKind};
 
 use crate::models::items::ItemRecord;
 use crate::models::saves::StashInfo;
@@ -76,7 +76,7 @@ fn readable(
     for tab in tabs {
         gold += u64::from(tab.gold);
         match tab.kind {
-            TAB_MATERIALS => {
+            TabKind::Materials => {
                 materials_tab = true;
                 for item in &tab.items {
                     let (stack, quantity) = stack(describer, &owner, number, item, languages);
@@ -88,7 +88,7 @@ fn readable(
                     number += 1;
                 }
             }
-            TAB_NORMAL => {
+            TabKind::Normal => {
                 // only the normal tabs are numbered, as in the game
                 normal_tabs += 1;
                 let location = Location::StashTab(normal_tabs);
@@ -104,8 +104,8 @@ fn readable(
                     number += 1;
                 }
             }
-            // a chronicle tab has no item
-            _ => continue,
+            // a chronicle tab has no item, an unknown tab is not listed
+            TabKind::Chronicle | TabKind::Unknown(_) => continue,
         }
         if let Some(tab_error) = &tab.error {
             error = Some(tab_error.clone());
@@ -239,7 +239,7 @@ mod tests {
 
     use d2r_save::error::ReadError;
     use d2r_save::item::{FLAG_RUNEWORD, Item, Quality};
-    use d2r_save::stash::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
+    use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
     use crate::models::items::ItemRecord;
@@ -320,7 +320,7 @@ mod tests {
     }
 
     /// Tab of type `kind` with its gold and items.
-    fn tab(kind: u8, gold: u32, items: Vec<Item>) -> StashTab {
+    fn tab(kind: TabKind, gold: u32, items: Vec<Item>) -> StashTab {
         StashTab {
             index: 0,
             kind,
@@ -365,10 +365,14 @@ mod tests {
     fn the_normal_tabs_are_numbered_without_the_chronicle_and_the_gold_of_all_tabs_is_summed() {
         let scanned = stash(
             vec![
-                tab(TAB_NORMAL, 10, vec![item("r08", 2, 3), item("r09", 4, 5)]),
-                tab(TAB_CHRONICLE, 200, vec![item("r10", 0, 0)]),
-                tab(TAB_NORMAL, 0, Vec::new()),
-                tab(TAB_NORMAL, 3000, vec![item("r11", 6, 7)]),
+                tab(
+                    TabKind::Normal,
+                    10,
+                    vec![item("r08", 2, 3), item("r09", 4, 5)],
+                ),
+                tab(TabKind::Chronicle, 200, vec![item("r10", 0, 0)]),
+                tab(TabKind::Normal, 0, Vec::new()),
+                tab(TabKind::Normal, 3000, vec![item("r11", 6, 7)]),
             ],
             ENGLISH,
         );
@@ -430,9 +434,9 @@ mod tests {
     fn a_stack_of_the_materials_tab_has_its_size_as_quantity_and_an_empty_one_is_not_listed() {
         let scanned = stash(
             vec![
-                tab(TAB_NORMAL, 0, vec![item("r08", 2, 3)]),
+                tab(TabKind::Normal, 0, vec![item("r08", 2, 3)]),
                 tab(
-                    TAB_MATERIALS,
+                    TabKind::Materials,
                     0,
                     vec![
                         stack("glb", Some(21), Some(4)),
@@ -442,7 +446,7 @@ mod tests {
                         stack("gzv", None, None),
                     ],
                 ),
-                tab(TAB_NORMAL, 0, vec![item("r09", 4, 5)]),
+                tab(TabKind::Normal, 0, vec![item("r09", 4, 5)]),
             ],
             ENGLISH,
         );
@@ -545,7 +549,7 @@ mod tests {
         let scanned = stash(
             vec![
                 tab(
-                    TAB_NORMAL,
+                    TabKind::Normal,
                     0,
                     vec![
                         item("r08", 0, 0),
@@ -558,7 +562,7 @@ mod tests {
                     ],
                 ),
                 tab(
-                    TAB_MATERIALS,
+                    TabKind::Materials,
                     0,
                     vec![
                         stack("r10", Some(5), None),
@@ -587,7 +591,7 @@ mod tests {
     }
 
     /// Tab of type `kind` whose item list stopped at `bit`, after its `items`.
-    fn broken(kind: u8, bit: u64, items: Vec<Item>) -> StashTab {
+    fn broken(kind: TabKind, bit: u64, items: Vec<Item>) -> StashTab {
         StashTab {
             error: Some(ReadError::EndOfFile { bit }),
             ..tab(kind, 0, items)
@@ -599,17 +603,17 @@ mod tests {
         let error = |tabs| stash(tabs, ENGLISH).stash.error;
         assert_eq!(
             error(vec![
-                broken(TAB_NORMAL, 1, Vec::new()),
-                broken(TAB_MATERIALS, 2, Vec::new()),
-                tab(TAB_NORMAL, 0, Vec::new()),
+                broken(TabKind::Normal, 1, Vec::new()),
+                broken(TabKind::Materials, 2, Vec::new()),
+                tab(TabKind::Normal, 0, Vec::new()),
             ]),
             Some(SaveError::Format(ReadError::EndOfFile { bit: 2 }))
         );
         assert_eq!(
             error(vec![
-                broken(TAB_MATERIALS, 1, Vec::new()),
-                broken(TAB_NORMAL, 2, Vec::new()),
-                tab(TAB_MATERIALS, 0, Vec::new()),
+                broken(TabKind::Materials, 1, Vec::new()),
+                broken(TabKind::Normal, 2, Vec::new()),
+                tab(TabKind::Materials, 0, Vec::new()),
             ]),
             Some(SaveError::Format(ReadError::EndOfFile { bit: 2 }))
         );

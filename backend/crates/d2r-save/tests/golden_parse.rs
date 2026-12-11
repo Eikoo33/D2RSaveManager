@@ -118,7 +118,7 @@ fn tab_value(tab: &StashTab) -> Value {
         "gold": tab.gold,
         "index": tab.index,
         "items": items_value(&tab.items),
-        "type": tab.kind,
+        "type": tab.kind.byte(),
     })
 }
 

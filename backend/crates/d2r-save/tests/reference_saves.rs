@@ -5,7 +5,7 @@ use std::path::Path;
 
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::Quality;
-use d2r_save::stash::{TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
+use d2r_save::stash::{TabKind, read_d2i};
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
 fn bytes(name: &str) -> Vec<u8> {
@@ -89,13 +89,13 @@ fn reads_every_tab_of_the_shared_stash() {
     assert_eq!(
         summary,
         [
-            (0, TAB_NORMAL, 2_500_000, 38, &None),
-            (1, TAB_NORMAL, 2_500_000, 24, &None),
-            (2, TAB_NORMAL, 2_500_000, 6, &None),
-            (3, TAB_NORMAL, 2_171_529, 0, &None),
-            (4, TAB_NORMAL, 0, 38, &None),
-            (5, TAB_MATERIALS, 0, 91, &None),
-            (6, TAB_CHRONICLE, 0, 0, &None),
+            (0, TabKind::Normal, 2_500_000, 38, &None),
+            (1, TabKind::Normal, 2_500_000, 24, &None),
+            (2, TabKind::Normal, 2_500_000, 6, &None),
+            (3, TabKind::Normal, 2_171_529, 0, &None),
+            (4, TabKind::Normal, 0, 38, &None),
+            (5, TabKind::Materials, 0, 91, &None),
+            (6, TabKind::Chronicle, 0, 0, &None),
         ]
     );
     // first item of the stash: a unique amulet in (1, 7), on store page 4

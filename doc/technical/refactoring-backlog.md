@@ -31,7 +31,7 @@ In `d2r-save/src/item.rs` (lines 88 to 157):
 - `quality: i32`, with 9 constants, should be an enum `Quality`. Today `described_item.rs` indexes an array with this integer.
 - `mode: i32` is compared with `1` and `3` written in place, `scan.rs` included.
 - `compact` duplicates a bit of `flags`.
-- `StashTab.kind` is a `u8` with three constants.
+- ~~`StashTab.kind` is a `u8` with three constants.~~ Done (E8, 2026-12-11): enum `TabKind`.
 
 Ideally, the data specific to the quality becomes an enum: magic prefixes, rare names, file index. A magic item then can no longer carry `rare_prefixes`. This is the largest piece of work: it touches the describer, and maybe the reference files of the parser, which have not been reviewed yet.
 
@@ -107,7 +107,6 @@ One field at a time. The test `golden_parse.rs` writes its own JSON: it keeps wr
 | E5 | `quest_difficulty: Option<i32>`, `graphic: Option<u8>` | a charm with and without a variant | `described_item.rs` |
 | E6 | the `compact` field replaced by a method | none | `golden_parse.rs` |
 | E7 | `ItemFlags`: wrapper type with `is_ethereal()`, `is_runeword()`… | one test per flag | `described_item.rs`, `name.rs`, `item_search.rs` |
-| E8 | enum `TabKind` for `StashTab.kind` | normal, materials, chronicle and unknown tabs | `stash.rs`, `stash_scan.rs` |
 | E9 (optional) | enum `QualityData` grouping prefixes, rare names and index | — | the whole describer |
 
 E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are stable.
@@ -122,7 +121,7 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
-- **F3**: the format of `settings.json` must not change, since the installer re-reads it line by line.
+- **F3**: the format of `settings.json` must not change, since the installer re-reads it line by line. Decision of the user (2026-12-11): a valid time read from `settings.json` or from the configuration is normalized to `HH:MM` like a time received by the API (`7:05`, typed by hand, is served and written back as `07:05`); today it is only trimmed. Nothing else changes: an invalid stored time is still ignored, an empty one still disables the daily backup.
 - **F6**: advised against. The API and the file serve `0` anyway, so the gain is small.
 - **Pagination**: moving `page` / `size` to unsigned types was left out of this batch. What `page_of` does with a negative value has not been read, and that behaviour may be frozen by the golden files.
 
