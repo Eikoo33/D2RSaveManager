@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
+  type BufferedItem,
+  type BufferView,
   type CharacterInfo,
   type ItemRecord,
   type MovePreview,
@@ -10,6 +12,7 @@ import {
   type StashInfo,
 } from '../api'
 import { dialog } from '../dialogs'
+import { moveBuffer } from '../moveBuffer'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
 import MoveView from './MoveView.vue'
@@ -54,6 +57,29 @@ let characterSheet: ReturnType<typeof vi.spyOn>
 let stashItems: ReturnType<typeof vi.spyOn>
 let previewMove: ReturnType<typeof vi.spyOn>
 let moveItem: ReturnType<typeof vi.spyOn>
+let bufferRead: ReturnType<typeof vi.spyOn>
+let bufferAdd: ReturnType<typeof vi.spyOn>
+let bufferRemove: ReturnType<typeof vi.spyOn>
+
+/** objet du tampon : la charme d'Azula, dans son inventaire */
+const CHARM: BufferedItem = {
+  reference: '/Azula.d2s|character|1012-1034|4104371330|e83120aeac99aa76',
+  name: 'Ruby Small Charm',
+  itemId: '/Azula#5',
+  ownerId: '/Azula',
+  folder: '',
+  location: 'inventory',
+  locationLabel: 'Inventory',
+  x: 2,
+  y: 0,
+  contentHash: 'e83120aeac99aa76',
+}
+const bufferView = (over: Partial<BufferView> = {}): BufferView => ({
+  entries: [],
+  removed: [],
+  unverified: [],
+  ...over,
+})
 
 enableAutoUnmount(afterEach)
 
@@ -62,6 +88,10 @@ beforeEach(() => {
   store.revision = 0
   store.toasts.splice(0)
   dialog.current = null
+  moveBuffer.entries = []
+  moveBuffer.unverified = []
+  moveBuffer.notices = []
+  moveBuffer.loadError = null
   clearPicks()
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
   characters = vi.spyOn(api, 'characters').mockResolvedValue(CHARACTERS)
@@ -72,6 +102,9 @@ beforeEach(() => {
   stashItems = vi.spyOn(api, 'stash').mockResolvedValue([])
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())
   moveItem = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+  bufferRead = vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
+  bufferAdd = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView())
+  bufferRemove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
 })
 
 /** onglet Transfert : Azula à gauche, le coffre partagé à droite */
@@ -155,7 +188,11 @@ describe('onglet Transfert : sélection', () => {
     expect(w.find('.move-selection').exists()).toBe(false)
     await tile(w, 'Shako').trigger('click')
     expect(w.get('.move-selection').text()).toContain('1 item selected')
-    expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual(['Unselect all', 'Move to…'])
+    expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual([
+      'Unselect all',
+      'Move to…',
+      'Put in the buffer',
+    ])
   })
 })
 
@@ -293,5 +330,149 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(root().classes()).toContain('dragging')
     await stashCell(w, 1, 4, 2).trigger('drop')
     expect(root().classes()).not.toContain('dragging')
+  })
+})
+
+/** panneau du tampon de l'onglet */
+const bufferPanel = (w: VueWrapper) => w.find('.buffer-panel')
+/** objet du tampon, par son nom */
+const bufferEntry = (w: VueWrapper, name: string) =>
+  w.findAll('.buffer-panel .entry').find((e) => e.get('.name').text() === name)!
+/** noms des objets du tampon */
+const buffered = (w: VueWrapper) => w.findAll('.buffer-panel .entry .name').map((e) => e.text())
+
+describe('onglet Transfert : tampon', () => {
+  it("montre le panneau du tampon, lu à l'ouverture, avec le nom des propriétaires", async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    expect(bufferRead).toHaveBeenCalledOnce()
+    expect(bufferPanel(w).get('.entry .where').text()).toBe('Azula · Inventory')
+  })
+
+  it("met dans le tampon l'objet glissé sur le panneau, sans rien déplacer", async () => {
+    bufferAdd.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    expect(bufferAdd).toHaveBeenCalledWith('/Azula#1')
+    expect(buffered(w)).toEqual(['Ruby Small Charm'])
+    expect(store.toasts).toEqual([])
+    expect(previewMove).not.toHaveBeenCalled()
+    expect(store.revision).toBe(0)
+    expect(dialog.current).toBeNull()
+  })
+
+  it("dit pourquoi l'objet glissé n'entre pas dans le tampon, en le nommant, comme un dépôt refusé", async () => {
+    bufferAdd.mockRejectedValue(new ApiError(409, 'ALREADY_IN_BUFFER', 'The item is already in the buffer.'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    const refused = w.get('.drop-result .refused')
+    expect(refused.text()).toBe('Shako: The item is already in the buffer.')
+    expect(refused.classes()).toContain('error-text')
+    expect(store.toasts).toEqual([])
+  })
+
+  it("efface le refus d'un ajout précédent au dépôt suivant", async () => {
+    bufferAdd.mockRejectedValueOnce(new ApiError(409, 'ALREADY_IN_BUFFER', 'The item is already in the buffer.'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    expect(w.find('.drop-result').exists()).toBe(true)
+    await dragTo(tile(w, 'Ring'), bufferPanel(w))
+    expect(w.find('.drop-result').exists()).toBe(false)
+  })
+
+  it('montre dans le panneau les objets mis dans le tampon par la barre de sélection', async () => {
+    togglePick(SHAKO)
+    bufferAdd.mockResolvedValue(
+      bufferView({
+        entries: [CHARM],
+        removed: [{ name: 'Ring', reason: 'missing', message: 'The item is no longer in the saves.' }],
+      }),
+    )
+    const w = await open()
+    const button = w.get('.move-selection').findAll('button').find((b) => b.text() === 'Put in the buffer')!
+    await button.trigger('click')
+    await flushPromises()
+    expect(buffered(w)).toEqual(['Ruby Small Charm'])
+    expect(bufferPanel(w).findAll('.notice .text').map((n) => n.text())).toEqual([
+      'Removed from the buffer: Ring. The item is no longer in the saves.',
+    ])
+    expect(store.toasts.map((t) => t.text)).toEqual(['Shako put in the buffer'])
+  })
+
+  it("ignore un objet du tampon redéposé sur le tampon, et un dépôt qui ne vient pas d'un objet saisi", async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await bufferPanel(w).trigger('drop')
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), bufferPanel(w))
+    expect(bufferAdd).not.toHaveBeenCalled()
+  })
+})
+
+describe('onglet Transfert : dépôt depuis le tampon', () => {
+  beforeEach(() => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+  })
+
+  it("déplace l'objet du tampon vers la case choisie : l'aperçu, puis le déplacement avec son empreinte", async () => {
+    const w = await open()
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
+    const dest = { owner: '/Shared.d2i', place: 'stash-tab-1', cell: { x: 4, y: 2 } }
+    expect(previewMove).toHaveBeenCalledWith('/Azula#5', dest)
+    expect(moveItem).toHaveBeenCalledWith('/Azula#5', 'e83120aeac99aa76', dest)
+  })
+
+  it('le retire ensuite du tampon par sa référence, rafraîchit les vues et le confirme', async () => {
+    const w = await open()
+    bufferRead.mockResolvedValue(bufferView())
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
+    expect(bufferRemove).toHaveBeenCalledWith(CHARM.reference)
+    expect(moveItem.mock.invocationCallOrder[0]).toBeLessThan(bufferRemove.mock.invocationCallOrder[0])
+    expect(store.revision).toBe(1)
+    expect(store.toasts.map((t) => t.text)).toEqual(['Ruby Small Charm moved to Shared stash'])
+    expect(buffered(w)).toEqual([])
+  })
+
+  it('rafraîchit et confirme le déplacement même si le retrait du tampon échoue, et dit pourquoi', async () => {
+    bufferRemove.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'))
+    const w = await open()
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
+    expect(store.revision).toBe(1)
+    expect(store.toasts.map((t) => t.text)).toEqual(['Ruby Small Charm moved to Shared stash'])
+    expect(w.get('.drop-result .refused').text()).toBe('Ruby Small Charm: This reference is not in the buffer.')
+  })
+
+  it("ne déplace ni ne retire du tampon un objet dont l'aperçu a des avertissements", async () => {
+    previewMove.mockResolvedValue(
+      preview({ warnings: [{ kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42 }] }),
+    )
+    const w = await open()
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), panels(w)[0].findAll('.slot')[1])
+    expect(moveItem).not.toHaveBeenCalled()
+    expect(bufferRemove).not.toHaveBeenCalled()
+    expect(w.get('.drop-result .not-moved').text()).toBe('Ruby Small Charm not moved:')
+    expect(buffered(w)).toEqual(['Ruby Small Charm'])
+  })
+
+  it('nomme un objet du tampon refusé, sans le retirer du tampon', async () => {
+    moveItem.mockRejectedValue(new ApiError(409, 'ITEM_CHANGED', 'The item changed'))
+    const w = await open()
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
+    expect(w.get('.drop-result .refused').text()).toBe('Ruby Small Charm: The item changed')
+    expect(bufferRemove).not.toHaveBeenCalled()
+  })
+
+  it("avertit par une fenêtre que le jeu tourne, sans rien déplacer ni retirer du tampon", async () => {
+    previewMove.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
+    const w = await open()
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
+    expect(dialog.current).toMatchObject({ kind: 'alert', title: 'Diablo II: Resurrected is running' })
+    expect(moveItem).not.toHaveBeenCalled()
+    expect(bufferRemove).not.toHaveBeenCalled()
+  })
+
+  it("laisse passer le dépôt sous les objets pendant qu'un objet du tampon est saisi", async () => {
+    const w = await open()
+    await bufferEntry(w, 'Ruby Small Charm').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(w.get('.move-view').classes()).toContain('dragging')
   })
 })

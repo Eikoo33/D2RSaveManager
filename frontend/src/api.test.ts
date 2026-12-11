@@ -169,10 +169,43 @@ describe('routes', () => {
         destination: { owner: '/Shared.d2i', place: 'stash-tab-2' },
       },
     ],
+    ['buffer', () => api.buffer(), 'GET', '/api/buffer', undefined],
+    ['addToBuffer', () => api.addToBuffer('/Eikar#4'), 'POST', '/api/buffer', { itemId: '/Eikar#4' }],
+    [
+      'removeFromBuffer',
+      () => api.removeFromBuffer('/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76'),
+      'POST',
+      '/api/buffer/remove',
+      { reference: '/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76' },
+    ],
+    ['clearBuffer', () => api.clearBuffer(), 'DELETE', '/api/buffer', undefined],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()
     expect(sent(spy)).toEqual({ method, url, body })
+  })
+
+  it('renvoie la vue du tampon lue par le backend', async () => {
+    const view = {
+      entries: [
+        {
+          reference: '/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76',
+          name: 'Ruby Small Charm',
+          itemId: '/Eikar#4',
+          ownerId: '/Eikar',
+          folder: '',
+          location: 'inventory',
+          locationLabel: 'Inventory',
+          x: 2,
+          y: 0,
+          contentHash: 'e83120aeac99aa76',
+        },
+      ],
+      removed: [{ name: 'Shako', reason: 'missing', message: 'The item is no longer in the saves.' }],
+      unverified: [],
+    }
+    stubFetch(view, 201)
+    await expect(api.addToBuffer('/Eikar#4')).resolves.toEqual(view)
   })
 
   it("ne met dans la recherche d'objets que les paramètres renseignés, encodés", async () => {
