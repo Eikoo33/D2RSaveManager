@@ -12,15 +12,19 @@ use crate::time::timestamp::Timestamp;
 /// Files (their content) and folders (no content), by path.
 type Entries = BTreeMap<PathBuf, Option<Vec<u8>>>;
 
+/// What runs once, just before the first move.
+type MoveHook = Box<dyn FnOnce() + Send>;
+
 /// Disk whose entries change with the writes. Folders may be unlistable, entries refuse to
-/// be written, and the moves may all fail after a number of them. Its clones share its
-/// entries.
+/// be written, the moves may all fail after a number of them, and the first move may run a
+/// hook (one that blocks, for instance). Its clones share its entries.
 #[derive(Clone, Default)]
 pub struct FakeDisk {
     entries: Arc<Mutex<Entries>>,
     unlistable: Vec<PathBuf>,
     refused: Vec<PathBuf>,
     moves_left: Arc<Mutex<Option<usize>>>,
+    before_first_move: Arc<Mutex<Option<MoveHook>>>,
 }
 
 impl FakeDisk {
@@ -52,6 +56,12 @@ impl FakeDisk {
     /// Accepts `moves` moves, then refuses all the next ones (a full disk).
     pub fn with_moves_left(self, moves: usize) -> Self {
         *self.moves_left.lock().expect("moves") = Some(moves);
+        self
+    }
+
+    /// Runs `hook` once, just before the first move, outside of the locks of the disk.
+    pub fn with_before_first_move(self, hook: impl FnOnce() + Send + 'static) -> Self {
+        *self.before_first_move.lock().expect("hook") = Some(Box::new(hook));
         self
     }
 
@@ -128,6 +138,10 @@ impl SaveWriter for FakeDisk {
     /// Moves the entry and, for a folder, everything under it. Like a Windows disk, a name
     /// that differs only by case is the entry itself, and already exists.
     fn move_entry(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        let hook = self.before_first_move.lock().expect("hook").take();
+        if let Some(hook) = hook {
+            hook();
+        }
         let mut moves_left = self.moves_left.lock().expect("moves");
         if *moves_left == Some(0) {
             return Err(Self::refuse(from, "disk full"));

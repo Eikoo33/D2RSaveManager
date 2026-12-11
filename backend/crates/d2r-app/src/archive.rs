@@ -4,7 +4,7 @@
 //! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
 
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
 
@@ -108,12 +108,13 @@ impl<S: SaveStore, C: Clock> Invalidate for SaveLibrary<S, C> {
 }
 
 /// Archiving through the store `store`, refused while the game seen by `game` runs, and
-/// invalidating `library` once the disk changed. Its operations take `&mut self`: one at a
-/// time.
+/// invalidating `library` once the disk changed. Its operations run one at a time.
 pub struct ArchiveService<S, G, L> {
     store: S,
     game: G,
     library: L,
+    /// Held during an operation: two operations never overlap.
+    exclusive: Mutex<()>,
 }
 
 impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
@@ -123,6 +124,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
             store,
             game,
             library,
+            exclusive: Mutex::new(()),
         }
     }
 
@@ -130,13 +132,14 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
     /// characters) of the saves folder `saves_dir`, creating it if `create_target`. Refused
     /// while the game runs unless `force`. Every character is checked before the first move.
     pub fn move_characters(
-        &mut self,
+        &self,
         saves_dir: &Path,
         characters: &[CharacterRef],
         target: &str,
         create_target: bool,
         force: bool,
     ) -> Result<Vec<MoveResult>, ArchiveError> {
+        let _exclusive = self.exclusive();
         self.ensure_game_stopped(force)?;
         let root = self.root(saves_dir)?;
         let target_dir = resolve_folder(root, Some(target)).map_err(ArchiveError::FolderName)?;
@@ -165,11 +168,8 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
     }
 
     /// Creates the archive folder `name` in the saves folder `saves_dir`.
-    pub fn create_folder(
-        &mut self,
-        saves_dir: &Path,
-        name: Option<&str>,
-    ) -> Result<(), ArchiveError> {
+    pub fn create_folder(&self, saves_dir: &Path, name: Option<&str>) -> Result<(), ArchiveError> {
+        let _exclusive = self.exclusive();
         let dir = self.archive_folder(saves_dir, name)?;
         if exists(&self.store, &dir) {
             return Err(ArchiveError::FolderExists {
@@ -185,12 +185,13 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
     /// `force`. A change of case only is allowed: it goes through a temporary hidden name,
     /// as a Windows disk sees the new name as the folder itself.
     pub fn rename_folder(
-        &mut self,
+        &self,
         saves_dir: &Path,
         name: &str,
         new_name: Option<&str>,
         force: bool,
     ) -> Result<(), ArchiveError> {
+        let _exclusive = self.exclusive();
         self.ensure_game_stopped(force)?;
         let root = self.root(saves_dir)?;
         let old = validate_folder_name(Some(name)).map_err(ArchiveError::FolderName)?;
@@ -220,7 +221,8 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
     }
 
     /// Deletes the archive folder `name`, which must be empty.
-    pub fn delete_folder(&mut self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
+    pub fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
+        let _exclusive = self.exclusive();
         let dir = self.archive_folder(saves_dir, Some(name))?;
         if !self.store.is_directory(&dir) {
             return Err(ArchiveError::FolderNotFound {
@@ -240,6 +242,14 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         let deleted = self.store.delete_folder(&dir).map_err(ArchiveError::Store);
         self.library.invalidate();
         deleted
+    }
+
+    /// The lock held during an operation; a poisoned lock is taken all the same, as it
+    /// guards no data.
+    fn exclusive(&self) -> MutexGuard<'_, ()> {
+        self.exclusive
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The archive folder `name` of the saves folder `saves_dir`, its name validated.
@@ -386,6 +396,9 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::mpsc;
+    use std::thread;
+    use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
@@ -1046,6 +1059,75 @@ mod tests {
         // the snapshot is invalidated even after a failure
         assert_eq!(fixture.invalidations(), 3);
         assert_eq!(fixture.disk.names(SAVES), ["Empty", "Unlistable"]);
+    }
+
+    #[test]
+    fn no_operation_runs_during_a_move() {
+        // the first move blocks until the test releases it; meanwhile, another move, a
+        // creation, a rename and a deletion are asked from other threads
+        let (started, started_rx) = mpsc::channel();
+        let (release, release_rx) = mpsc::channel::<()>();
+        let disk = character(character(saves(), SAVES, "Azula"), SAVES, "Ella")
+            .with_folder("saves/A")
+            .with_folder("saves/Empty")
+            .with_before_first_move(move || {
+                started.send(()).expect("test waiting");
+                let _ = release_rx.recv_timeout(Duration::from_secs(10));
+            });
+        let fixture = Fixture::new(disk);
+        let service = &fixture.archives();
+        let saves_dir = Path::new(SAVES);
+        let active = |name: &str| {
+            [CharacterRef {
+                folder: None,
+                name: name.to_owned(),
+            }]
+        };
+        thread::scope(|scope| {
+            let first = scope.spawn(|| {
+                service.move_characters(saves_dir, &active("Azula"), "Mules", true, false)
+            });
+            started_rx
+                .recv_timeout(Duration::from_secs(10))
+                .expect("first move started");
+            let operations: [Box<dyn FnOnce() -> bool + Send + '_>; 4] = [
+                Box::new(|| {
+                    service
+                        .move_characters(saves_dir, &active("Ella"), "Mules", true, false)
+                        .is_ok()
+                }),
+                Box::new(|| service.create_folder(saves_dir, Some("Runes")).is_ok()),
+                Box::new(|| {
+                    service
+                        .rename_folder(saves_dir, "A", Some("B"), false)
+                        .is_ok()
+                }),
+                Box::new(|| service.delete_folder(saves_dir, "Empty").is_ok()),
+            ];
+            let (done, done_rx) = mpsc::channel();
+            let others: Vec<_> = operations
+                .into_iter()
+                .map(|operation| {
+                    let done = done.clone();
+                    scope.spawn(move || {
+                        let succeeded = operation();
+                        let _ = done.send(());
+                        succeeded
+                    })
+                })
+                .collect();
+            // an operation that does not wait for the move ends now, during it; one that
+            // waits only starts once the move is over
+            let ended = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+            release.send(()).expect("first move waiting");
+            assert!(first.join().expect("first move").is_ok());
+            for other in others {
+                assert!(other.join().expect("other operation"));
+            }
+            assert!(!ended, "an operation ran during the move");
+        });
+        assert_eq!(fixture.disk.names("saves/Mules").len(), 12);
+        assert_eq!(fixture.disk.names(SAVES), ["B", "Mules", "Runes"]);
     }
 
     #[test]
