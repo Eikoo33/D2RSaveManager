@@ -4,6 +4,19 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.1
+
+- **Inventory export.** In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters, as CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`) ([EF-EXP-01](../functional/functional-specification.md#413-inventory-export)):
+  - the items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials;
+  - each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item, socketed gems and jewels included;
+  - potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out;
+  - the headers and the sheet names follow the interface language, the items their own language.
+- **API**: new route `GET /api/items/export?format=csv|json|xlsx` (see [api.md](../technical/api.md)).
+- **Refactoring of the Rust backend** (backlog, batches A, B, D to I; no visible change): inbound ports and an application facade in `d2r-app`, scans and backups recorded in their history by a use case instead of a channel, raw item model typed (`Quality`, `QualityData`, `Mode`, `ItemFlags`, `TabKind`, optional fields instead of `-1`), `OwnerKind` and `Location` typed in the DTOs, one tree of item types, errors as standard errors (`thiserror`) and logged with the chain of their sources, `tempfile` in the tests, lints `unreachable_pub` and `clippy::cast_possible_truncation` on the whole workspace. See [refactoring-backlog.md](../technical/refactoring-backlog.md).
+- **Release**: the note of the GitHub release is now a file written per version (`doc/versions/release-notes/<tag>.md`); `release.yml` refuses a tag without it.
+- **Working rules**: one branch per feature, merged into `main` when finished; one working file per feature in progress in `doc/functional/roadmap/`, archived once delivered; the CI is no longer awaited after a push.
+- **Tests**: backend 1,390 Rust tests, front end 543 tests.
+
 ## 1.0.1
 
 - **Fix: blank page after an update.** A browser that had kept the page of the previous version asked for its scripts, which no longer exist, and showed a blank page until a forced refresh (Ctrl+F5). The front end is now served with `Cache-Control`:
