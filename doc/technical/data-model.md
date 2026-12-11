@@ -141,6 +141,7 @@ BufferView      { entries: BufferedItem[], removed: RemovedBufferItem[], unverif
 BufferedItem    { reference,                      // key of the reference (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>)
                   name,                           // in the item language when it was added
                   itemId, ownerId, folder, location, locationLabel, x, y,  // where the item lies now, as in ItemRecord
+                  invWidth, invHeight,            // inventory size of the item (as DescribedItem), for the footprint of a dragged entry
                   contentHash }                   // to give to POST /api/items/move
 RemovedBufferItem { name, reason, message }       // reason: missing | modified; message in the interface language, without the name
 UnverifiedBufferItem { reference, name, file }    // file: <folder>/<file> that cannot be read; the reference is kept
