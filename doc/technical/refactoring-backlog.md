@@ -11,7 +11,7 @@
   - ~~`descendants` is identical in both files;~~ done (D1, D2, 2026-12-11): `d2r_save::codec_tables::ItemTypes`, used by both;
   - ~~the `*ID` / `ID` resolution and `STAT_COUNT`~~: done (D3, 2026-12-11), `stat_id` and `STAT_COUNT` of `d2r-save`;
   - left duplicated, out of batch D: the loop of `parse_items` (`weapons`, `armor`, `misc`, first code wins) and the frame of `parse_stats`, which read different columns into different containers.
-- ~~**Dead fields**~~: done (D4, 2026-12-11). 8 fields removed from the `ItemBase` of `d2r-core` and 11 from its `StatDef`; `charm`, `missile` and `scroll_or_book` stay (read by the describer and by the inventory export). Candidates noticed and not removed, to decide: `ItemBase.type_code` / `type2_code` (no reader found outside `codec_tables.rs`) and `TxtTable::get_bool` of `d2r-save` (no caller left in production).
+- ~~**Dead fields**~~: done (D4, 2026-12-11). 8 fields removed from the `ItemBase` of `d2r-core` and 11 from its `StatDef`; `charm`, `missile` and `scroll_or_book` stay (read by the describer and by the inventory export). `ItemBase.type_code` / `type2_code` and `TxtTable::get_bool` of `d2r-save`, noticed during D4 with no reader left, were removed afterwards (user decision, 2026-12-11); the column `type` is still read, to compute the category.
 
 **Proposal**: `d2r-save` exposes the tree of item types (`descendants`), and the `ItemBase` of `d2r-core` keeps only what the description needs.
 
