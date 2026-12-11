@@ -10,7 +10,7 @@
 pub mod settings_store;
 
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
@@ -236,14 +236,14 @@ impl<S: SettingsStore> AppSettings<S> {
 
     /// The current settings.
     pub fn current(&self) -> Settings {
-        self.current.lock().expect("settings").clone()
+        self.lock().clone()
     }
 
     /// Changes the settings given by `update` (absent = unchanged; a blank folder or language
     /// too) and writes them. Nothing changes if a value is refused. A write that fails is
     /// logged, and the changes are kept in memory.
     pub fn update(&self, update: &SettingsUpdate) -> Result<(), SettingsError> {
-        let mut settings = self.current.lock().expect("settings");
+        let mut settings = self.lock();
         if let Some(seconds) = update.live_scan_seconds
             && !(0..=MAX_LIVE_SECONDS).contains(&seconds)
         {
@@ -292,6 +292,11 @@ impl<S: SettingsStore> AppSettings<S> {
         Ok(())
     }
 
+    /// The current settings, locked; a lock poisoned by a panic still gives them.
+    fn lock(&self) -> MutexGuard<'_, Settings> {
+        self.current.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// Writes `settings`; a failure is logged.
     fn save(&self, settings: &Settings) {
         if let Err(error) = self.store.save(settings) {
@@ -304,7 +309,7 @@ impl<S: SettingsStore> AppSettings<S> {
     /// Changes the settings of the copy given by `update` (absent = unchanged) and writes
     /// them. Nothing changes if a value is refused; a write that fails is logged.
     pub fn update_backup(&self, update: &BackupUpdate) -> Result<(), SettingsError> {
-        let mut settings = self.current.lock().expect("settings");
+        let mut settings = self.lock();
         let backup = &settings.backup;
         if let Some(minutes) = update.game_interval_minutes
             && !(0..=MAX_SCAN_INTERVAL).contains(&minutes)
@@ -626,6 +631,8 @@ pub fn is_valid_git_message(message: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::io;
+    use std::panic::{self, AssertUnwindSafe};
     use std::path::PathBuf;
 
     use d2r_core::language::Language::{En, Fr};
@@ -636,7 +643,7 @@ mod tests {
         MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
         detect_saves_dir, is_valid_git_message, local_path,
     };
-    use crate::settings::settings_store::StoredSettings;
+    use crate::settings::settings_store::{SettingsStore, StoredSettings};
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, saves};
     use crate::testing::settings_store::FakeSettingsStore;
@@ -1579,5 +1586,31 @@ mod tests {
         assert_eq!(dir("C:\\D2R\\other\\..\\saves\\copies"), inside);
         assert_eq!(dir("C:\\D2R\\saves copies"), Ok(()));
         assert_eq!(dir("C:\\D2R"), Ok(()));
+    }
+
+    /// A settings store without file whose writes panic.
+    struct PanickingStore;
+
+    impl SettingsStore for PanickingStore {
+        fn load(&self) -> Result<Option<StoredSettings>, String> {
+            Ok(None)
+        }
+
+        fn save(&self, _: &Settings) -> io::Result<()> {
+            panic!("the write panics");
+        }
+    }
+
+    #[test]
+    fn the_settings_survive_a_write_that_panics_and_keep_the_changes() {
+        let settings = AppSettings::new(&configured("saves"), PanickingStore, detected);
+        let update = SettingsUpdate {
+            scan_interval_minutes: Some(25),
+            ..SettingsUpdate::default()
+        };
+        let written = panic::catch_unwind(AssertUnwindSafe(|| settings.update(&update)));
+        assert!(written.is_err());
+        // the lock is poisoned: the settings still answer, with the change kept in memory
+        assert_eq!(settings.current().scan_interval_minutes, 25);
     }
 }
