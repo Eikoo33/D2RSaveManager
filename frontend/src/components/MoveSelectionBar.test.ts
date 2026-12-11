@@ -1,11 +1,13 @@
-import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
-import type { ItemRecord, Status } from '../api'
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, type ItemRecord, type Status } from '../api'
 import { store } from '../store'
 import { clearPicks, pickCount, togglePick } from '../selection'
+import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 
-const rec = (id: string, ownerId = '/Azula') => ({ id, location: 'inventory', ownerId }) as ItemRecord
+const rec = (id: string, ownerId = '/Azula') =>
+  ({ id, item: { name: id }, location: 'inventory', ownerId }) as ItemRecord
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
@@ -55,5 +57,56 @@ describe('barre de la sélection à déplacer', () => {
 
     expect(pickCount()).toBe(0)
     expect(w.find('.move-selection').exists()).toBe(false)
+  })
+})
+
+describe('« Move to… » de la barre de sélection', () => {
+  beforeEach(() => {
+    vi.spyOn(api, 'characters').mockResolvedValue([])
+    vi.spyOn(api, 'stashes').mockResolvedValue([])
+  })
+
+  /** bouton « Move to… » de la barre, qui doit exister */
+  function moveTo(w: ReturnType<typeof mount>) {
+    const button = w.findAll('.move-selection button').find((b) => b.text() === 'Move to…')
+    expect(button, 'bouton « Move to… »').toBeDefined()
+    return button!
+  }
+
+  it('est un bouton encadré, en français aussi', async () => {
+    togglePick(rec('/Azula#1'))
+    expect(moveTo(mount(MoveSelectionBar)).classes()).not.toContain('ghost')
+    store.status = { language: 'fr' } as Status
+    const w = mount(MoveSelectionBar)
+    expect(w.findAll('.move-selection button').map((b) => b.text())).toContain('Déplacer vers…')
+  })
+
+  it('ouvre la fenêtre de déplacement des objets choisis, dans leur ordre', async () => {
+    const shako = rec('/Bob#2', '/Bob')
+    const ring = rec('/Azula#1')
+    togglePick(shako)
+    togglePick(ring)
+    const w = mount(MoveSelectionBar)
+    expect(w.findComponent(ItemMoveDialog).exists()).toBe(false)
+
+    await moveTo(w).trigger('click')
+    await flushPromises()
+
+    expect(w.findComponent(ItemMoveDialog).props('items')).toEqual([shako, ring])
+  })
+
+  it('reste ouverte quand la sélection se vide pendant le déplacement, puis se ferme à sa demande', async () => {
+    togglePick(rec('/Azula#1'))
+    const w = mount(MoveSelectionBar)
+    await moveTo(w).trigger('click')
+    await flushPromises()
+
+    clearPicks()
+    await flushPromises()
+    expect(w.findComponent(ItemMoveDialog).exists()).toBe(true)
+
+    w.findComponent(ItemMoveDialog).vm.$emit('close')
+    await flushPromises()
+    expect(w.findComponent(ItemMoveDialog).exists()).toBe(false)
   })
 })

@@ -271,6 +271,8 @@ export interface ItemRecord {
   locationLabel: string
   x: number
   y: number
+  /** empreinte de l'objet (16 chiffres hexadécimaux, sans les bits de position) : garde du déplacement */
+  contentHash: string
 }
 
 export interface Facet {
@@ -342,6 +344,36 @@ export interface MoveResult {
   files: string[]
 }
 
+/** destination d'un déplacement d'objet : propriétaire (id d'un personnage ou d'un coffre), place, emplacement, case */
+export interface MoveDestination {
+  owner: string
+  /** clé d'emplacement : inventory, stash, cube, equipped, mercenary, stash-tab-<n> */
+  place: string
+  /** emplacement d'équipement 1 à 12, pour equipped et mercenary seulement */
+  slot?: number
+  /** case choisie ; absente : première case libre */
+  cell?: { x: number; y: number }
+}
+
+/** avertissement d'un aperçu de déplacement (classe, force, dextérité…) : n'empêche pas le backend de déplacer */
+export interface MoveWarning {
+  kind: string
+  /** dans la langue de l'interface */
+  message: string
+  required: number
+  actual: number
+}
+
+/** aperçu (ou résultat) d'un déplacement d'objet : place d'arrivée et empreinte de l'objet */
+export interface MovePreview {
+  location: string
+  locationLabel: string
+  x: number
+  y: number
+  contentHash: string
+  warnings: MoveWarning[]
+}
+
 /** codes d'erreur du backend : ceux de l'application, puis ceux de la couche HTTP */
 export type ApiErrorCode =
   | 'BAD_REQUEST'
@@ -358,6 +390,16 @@ export type ApiErrorCode =
   | 'UNSUPPORTED_MEDIA_TYPE'
   | 'MISSING_PARAMETER'
   | 'PAYLOAD_TOO_LARGE'
+  | 'SAVE_UNREADABLE'
+  | 'SOURCE_NOT_ALLOWED'
+  | 'VERSION_MISMATCH'
+  | 'UNKNOWN_SIZE'
+  | 'NO_CUBE'
+  | 'NO_ROOM'
+  | 'CELL_REFUSED'
+  | 'EQUIP_REFUSED'
+  | 'ITEM_CHANGED'
+  | 'MOVE_FAILED'
 
 /** corps de toute réponse d'erreur du backend, application comme couche HTTP */
 export interface ApiErrorBody {
@@ -443,6 +485,13 @@ export const api = {
   set: (key: string) => request<SetInfo>('GET', `/api/set?key=${enc(key)}`),
 
   unique: (id: number) => request<UniqueInfo>('GET', `/api/unique?id=${id}`),
+
+  /** aperçu du déplacement d'un objet : place d'arrivée et avertissements, rien n'est écrit */
+  previewItemMove: (itemId: string, destination: MoveDestination) =>
+    request<MovePreview>('POST', '/api/items/move/preview', { itemId, destination }),
+  /** déplace un objet, refusé s'il a changé depuis la lecture (`contentHash`) */
+  moveItem: (itemId: string, contentHash: string, destination: MoveDestination) =>
+    request<MovePreview>('POST', '/api/items/move', { itemId, contentHash, destination }),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)

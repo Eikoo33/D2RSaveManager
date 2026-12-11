@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Status } from '../api'
-import { confirmDialog, dialog, promptDialog } from '../dialogs'
+import { alertDialog, confirmDialog, dialog, promptDialog } from '../dialogs'
 import { store } from '../store'
 import DialogHost from './DialogHost.vue'
 
@@ -92,6 +92,21 @@ describe('boîte de dialogue', () => {
     await flushPromises()
     await host.findAll('button')[1].trigger('keydown', { key: 'Escape' })
     expect(await answer).toBe(false)
+  })
+
+  it("avertit avec un seul bouton, qui a le focus et ferme la boîte", async () => {
+    const answer = alertDialog('Jeu lancé', 'Quittez le jeu.')
+    await flushPromises()
+    expect(host.get('[role="alertdialog"]').attributes('aria-modal')).toBe('true')
+    expect(host.get('h3').text()).toBe('Jeu lancé')
+    expect(host.get('p.muted').text()).toBe('Quittez le jeu.')
+    const buttons = host.findAll('button')
+    expect(buttons.map((b) => [b.text(), b.classes()])).toEqual([['OK', ['primary']]])
+    expect(document.activeElement).toBe(buttons[0].element)
+    await host.get('form').trigger('submit')
+    await expect(answer).resolves.toBeUndefined()
+    await flushPromises()
+    expect(host.find('.backdrop').exists()).toBe(false)
   })
 
   it('annule par un clic sur le fond, mais pas par un clic dans la boîte', async () => {

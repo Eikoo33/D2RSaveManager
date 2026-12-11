@@ -34,7 +34,12 @@ function cancel() {
 <template>
   <Transition name="fade">
     <div v-if="dialog.current" class="backdrop" @mousedown.self="cancel" @keydown.esc="cancel">
-      <form class="dialog" role="dialog" aria-modal="true" @submit.prevent="ok">
+      <form
+        class="dialog"
+        :role="dialog.current.kind === 'alert' ? 'alertdialog' : 'dialog'"
+        aria-modal="true"
+        @submit.prevent="ok"
+      >
         <h3>{{ dialog.current.title }}</h3>
         <p v-if="dialog.current.message" class="muted">{{ dialog.current.message }}</p>
         <input
@@ -46,7 +51,7 @@ function cancel() {
           @keydown.esc="cancel"
         />
         <div class="actions">
-          <button type="button" @click="cancel">{{ t('cancel') }}</button>
+          <button v-if="dialog.current.kind !== 'alert'" type="button" @click="cancel">{{ t('cancel') }}</button>
           <button ref="okButton" type="submit" :class="dialog.current.danger ? 'danger' : 'primary'">
             {{ dialog.current.okLabel }}
           </button>
