@@ -87,7 +87,10 @@ const fn build_table() -> DecodingTable {
 pub fn read_item_code(reader: &mut BitReader<'_>) -> Result<String, ReadError> {
     let mut code = String::with_capacity(4);
     for _ in 0..4 {
-        let available = reader.bits_remaining().min(u64::from(MAX_LENGTH)) as u32;
+        // past `u32::MAX` remaining bits, there are more than enough
+        let available = u32::try_from(reader.bits_remaining())
+            .unwrap_or(MAX_LENGTH)
+            .min(MAX_LENGTH);
         // cannot fail: at most 9 bits, and no more than the remaining bits
         let pattern = reader
             .peek_bits(available)

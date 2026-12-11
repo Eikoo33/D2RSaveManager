@@ -69,14 +69,30 @@ impl<'a> BitReader<'a> {
         self.read_bits(1).map(|bit| bit != 0)
     }
 
+    /// Reads `COUNT` bits (8 at most, checked at compile time) as a `u8`.
+    pub fn read_bits_u8<const COUNT: u32>(&mut self) -> Result<u8, ReadError> {
+        const { assert!(COUNT <= 8) };
+        // at most 8 bits read: the value is whole in its least significant byte
+        let [low, ..] = self.read_bits(COUNT)?.to_le_bytes();
+        Ok(low)
+    }
+
+    /// Reads `COUNT` bits (16 at most, checked at compile time) as a `u16`.
+    pub fn read_bits_u16<const COUNT: u32>(&mut self) -> Result<u16, ReadError> {
+        const { assert!(COUNT <= 16) };
+        // at most 16 bits read: the value is whole in its two least significant bytes
+        let [low, high, ..] = self.read_bits(COUNT)?.to_le_bytes();
+        Ok(u16::from_le_bytes([low, high]))
+    }
+
     /// Reads 8 bits.
     pub fn read_u8(&mut self) -> Result<u8, ReadError> {
-        self.read_bits(8).map(|value| value as u8)
+        self.read_bits_u8::<8>()
     }
 
     /// Reads 16 bits.
     pub fn read_u16(&mut self) -> Result<u16, ReadError> {
-        self.read_bits(16).map(|value| value as u16)
+        self.read_bits_u16::<16>()
     }
 
     /// Reads 32 bits.
@@ -135,11 +151,11 @@ impl<'a> BitReader<'a> {
     pub fn read_7bit_string(&mut self) -> Result<String, ReadError> {
         let mut string = String::new();
         while string.len() < 32 {
-            let character = self.read_bits(7)?;
+            let character = self.read_bits_u8::<7>()?;
             if character == 0 {
                 break;
             }
-            string.push(char::from(character as u8));
+            string.push(char::from(character));
         }
         Ok(string)
     }
@@ -202,6 +218,31 @@ mod tests {
             Err(ReadError::InvalidBitCount { count: 33 })
         );
         assert_eq!(reader.bit_position(), 32);
+    }
+
+    #[test]
+    fn reads_up_to_8_bits_as_a_u8() {
+        let data = [0b1110_1101, 0b0101_1110];
+        let mut reader = BitReader::new(&data);
+        assert_eq!(reader.read_bits_u8::<3>(), Ok(0b101));
+        assert_eq!(reader.read_bits_u8::<8>(), Ok(0b1101_1101));
+        assert_eq!(reader.bit_position(), 11);
+        assert_eq!(
+            reader.read_bits_u8::<6>(),
+            Err(ReadError::EndOfFile { bit: 11 })
+        );
+    }
+
+    #[test]
+    fn reads_up_to_16_bits_as_a_u16() {
+        let data = [0xED, 0x5E, 0xFF];
+        let mut reader = BitReader::new(&data);
+        assert_eq!(reader.read_bits_u16::<12>(), Ok(0xEED));
+        assert_eq!(reader.read_bits_u16::<12>(), Ok(0xFF5));
+        assert_eq!(
+            reader.read_bits_u16::<1>(),
+            Err(ReadError::EndOfFile { bit: 24 })
+        );
     }
 
     #[test]

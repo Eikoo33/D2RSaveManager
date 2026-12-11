@@ -3,6 +3,8 @@
 //! `.d2i` (materials tab included), and the codec tables needed for reading. Writing is
 //! designed but not implemented.
 
+#![warn(clippy::cast_possible_truncation)]
+
 pub mod bit_reader;
 #[cfg(test)]
 mod bit_writer;

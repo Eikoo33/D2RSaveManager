@@ -400,8 +400,7 @@ pub fn read_item(
     for _ in 0..socketed {
         item.socketed.push(read_item(reader, version, tables)?);
     }
-    // 3 bits: the count fits a byte
-    item.filled_sockets = socketed as u8;
+    item.filled_sockets = socketed;
     Ok(item)
 }
 
@@ -440,20 +439,20 @@ fn read_complete(
     bought: bool,
     version: u32,
     tables: &CodecTables,
-) -> Result<u32, ReadError> {
+) -> Result<u8, ReadError> {
     read_format_and_position(reader, item)?;
     item.code = read_code(reader)?;
     if bought {
         item.quality = Quality::Inferior;
         return Ok(0);
     }
-    let socketed = reader.read_bits(3)?;
+    let socketed = reader.read_bits_u8::<3>()?;
     // seed
     reader.read_u32()?;
     item.level = (reader.read_bits(7)? as i32).max(1);
-    item.quality = Quality::from(reader.read_bits(4)? as u8);
+    item.quality = Quality::from(reader.read_bits_u8::<4>()?);
     if reader.read_bool()? {
-        item.graphic = Some(reader.read_bits(3)? as u8);
+        item.graphic = Some(reader.read_bits_u8::<3>()?);
     }
     if reader.read_bool()? {
         // automatic affix
@@ -556,14 +555,14 @@ fn read_quality_data(
 ) -> Result<(), ReadError> {
     match item.quality {
         Quality::Inferior | Quality::Superior => {
-            item.file_index = Some(reader.read_bits(3)? as u16);
+            item.file_index = Some(reader.read_bits_u16::<3>()?);
         }
         Quality::Magic => {
             item.magic_prefix = reader.read_bits(11)? as i32;
             item.magic_suffix = reader.read_bits(11)? as i32;
         }
         Quality::Set | Quality::Unique => {
-            item.file_index = Some(reader.read_bits(12)? as u16);
+            item.file_index = Some(reader.read_bits_u16::<12>()?);
         }
         Quality::Rare | Quality::Crafted => {
             read_rare_name(reader, item)?;
@@ -640,7 +639,7 @@ fn read_quantity(
         base.stackable
     };
     if present {
-        item.quantity = Some(reader.read_bits(9)? as u16);
+        item.quantity = Some(reader.read_bits_u16::<9>()?);
     }
     Ok(())
 }
@@ -692,16 +691,16 @@ fn paired_stats(id: u32) -> &'static [u32] {
 
 /// Mode, then coordinates on the ground or body location, column, row and page.
 fn read_position(reader: &mut BitReader<'_>, item: &mut Item) -> Result<(), ReadError> {
-    item.mode = Mode::from(reader.read_bits(3)? as u8);
+    item.mode = Mode::from(reader.read_bits_u8::<3>()?);
     if item.mode == Mode::Ground {
         item.x = reader.read_u16()?;
         item.y = reader.read_u16()?;
     } else {
-        item.body_location = reader.read_bits(4)? as u8;
-        item.x = reader.read_bits(4)? as u16;
-        item.y = reader.read_bits(4)? as u16;
+        item.body_location = reader.read_bits_u8::<4>()?;
+        item.x = reader.read_bits_u16::<4>()?;
+        item.y = reader.read_bits_u16::<4>()?;
         // the file saves the page + 1, 0 for none
-        item.page = (reader.read_bits(3)? as u8).checked_sub(1);
+        item.page = reader.read_bits_u8::<3>()?.checked_sub(1);
     }
     Ok(())
 }
@@ -1418,21 +1417,21 @@ pub(crate) mod tests {
     fn skips_the_bits_specific_to_body_parts_scrolls_and_books() {
         // heart (hrt): 10 bits; scroll (tsc) and tome (tbk): 5 bits; amulet: nothing;
         // then realm (no) and quantity (yes)
-        for (code, bits, quantity) in [("hrt", 10, 1), ("tsc", 5, 2), ("tbk", 5, 3), ("amu", 0, 4)]
-        {
+        for (code, bits, quantity) in [
+            ("hrt", 10, 1_u16),
+            ("tsc", 5, 2),
+            ("tbk", 5, 3),
+            ("amu", 0, 4),
+        ] {
             let item = complete_item(IDENTIFIED, code, 2)
                 .write((1 << bits) - 1, bits)
                 .write(0, 1)
                 .write(1, 1)
-                .write(quantity, 9)
+                .write(u64::from(quantity), 9)
                 .write(STAT_TERMINATOR, 9)
                 .write(0, 1)
                 .bytes;
-            assert_eq!(
-                read(105, &item).unwrap().quantity,
-                Some(quantity as u16),
-                "{code}"
-            );
+            assert_eq!(read(105, &item).unwrap().quantity, Some(quantity), "{code}");
         }
         // body part that is also a player's: no specific bits
         let part = complete_item(IDENTIFIED, "qbp", 2)

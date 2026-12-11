@@ -87,7 +87,8 @@ pub const STAT_COUNT: usize = 512;
 /// Identifier of the stat of row `row` of `itemstatcost.txt`: `*ID`, else `ID`, else the row
 /// number (a cell that is empty or not numeric counts as absent).
 pub fn stat_id(itemstatcost: &TxtTable, row: usize) -> i32 {
-    let number = itemstatcost.get_int_or(row, "ID", row as i32);
+    // a table has far fewer than `i32::MAX` rows: the fallback is never taken
+    let number = itemstatcost.get_int_or(row, "ID", i32::try_from(row).unwrap_or(i32::MAX));
     itemstatcost.get_int_or(row, "*ID", number)
 }
 
