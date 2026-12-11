@@ -1,7 +1,7 @@
 //! The routes that change the settings or scan again: `PUT /api/settings` and
 //! `POST /api/rescan`.
 
-use d2r_app::settings::SettingsUpdate;
+use d2r_app::settings::{SettingsUpdate, language_update};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
@@ -32,8 +32,8 @@ pub(super) fn update_settings(
     let body: SettingsBody = json_body(body)?;
     let update = SettingsUpdate {
         saves_dir: body.saves_dir,
-        language: body.language,
-        item_language: body.item_language,
+        language: body.language.as_deref().and_then(language_update),
+        item_language: body.item_language.as_deref().and_then(language_update),
         scan_interval_minutes: body.scan_interval_minutes,
         mule_regex: body.mule_regex,
         live_scan_seconds: body.live_scan_seconds,
@@ -141,11 +141,26 @@ mod tests {
             *app.settings_commands.received.lock().unwrap(),
             [SettingsCommand::Update(SettingsUpdate {
                 saves_dir: Some("D:/saves".to_owned()),
-                language: Some("fr".to_owned()),
+                language: Some(Language::Fr),
                 item_language: None,
                 scan_interval_minutes: Some(15),
                 mule_regex: Some("12".to_owned()),
                 live_scan_seconds: None,
+            })]
+        );
+    }
+
+    #[tokio::test]
+    async fn the_languages_of_the_body_are_parsed_and_a_blank_one_is_unchanged() {
+        let app = Arc::new(FakeApp::new());
+        let answer = put_settings(&app, r#"{"language":" ","itemLanguage":"FR-ca"}"#).await;
+        assert_eq!(answer.status, 200);
+        assert_eq!(
+            *app.settings_commands.received.lock().unwrap(),
+            [SettingsCommand::Update(SettingsUpdate {
+                language: None,
+                item_language: Some(Language::Fr),
+                ..SettingsUpdate::default()
             })]
         );
     }

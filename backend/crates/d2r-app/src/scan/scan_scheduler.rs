@@ -46,6 +46,7 @@ impl<S: SaveStore, C: Clock, T: SettingsStore> Scans for LibraryScans<S, C, T> {
     fn refresh_if_changed(&self, trigger: ScanTrigger) -> bool {
         self.library
             .refresh_if_changed(&self.scan_settings(), trigger)
+            .is_some()
     }
 }
 
@@ -651,7 +652,7 @@ mod tests {
         assert!(!scans.refresh_if_changed(ScanTrigger::Live));
         let mules = SettingsUpdate {
             saves_dir: Some(saves("Mules").to_string_lossy().into_owned()),
-            item_language: Some("fr".to_owned()),
+            item_language: Some(Language::Fr),
             ..SettingsUpdate::default()
         };
         settings.update(&mules).expect("settings");
