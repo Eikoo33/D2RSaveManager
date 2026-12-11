@@ -11,7 +11,7 @@ use d2r_core::string_table::StringTable;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
-use crate::models::items::ItemRecord;
+use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
@@ -105,7 +105,7 @@ fn readable(
 ) -> CharacterDetail {
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
     let owner = Owner {
-        kind: "character",
+        kind: OwnerKind::Character,
         id: &source.id,
         name: &source.name,
         class_name: Some(&class_name),
@@ -130,10 +130,14 @@ fn readable(
     let hidden_cells = items
         .iter()
         .filter(|record| {
-            is_hidden(record) && matches!(record.location.as_str(), "inventory" | "stash" | "cube")
+            is_hidden(record)
+                && matches!(
+                    record.location,
+                    Location::Inventory | Location::Stash | Location::Cube
+                )
         })
         .map(|record| OccupiedCells {
-            location: record.location.clone(),
+            location: record.location,
             x: record.x,
             y: record.y,
             width: record.item.inv_width,
@@ -200,13 +204,14 @@ fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
 
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item::{Item, ItemStat, Mode};
 
     use super::{Source, readable, scan_character};
-    use crate::models::items::ItemRecord;
+    use crate::models::items::{ItemRecord, OwnerKind};
     use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
@@ -369,13 +374,13 @@ mod tests {
     }
 
     /// Number, location, label, column, row and name of each record.
-    fn places(items: &[ItemRecord]) -> Vec<(&str, &str, &str, u16, u16, &str)> {
+    fn places(items: &[ItemRecord]) -> Vec<(&str, Location, &str, u16, u16, &str)> {
         items
             .iter()
             .map(|r| {
                 (
                     r.id.as_str(),
-                    r.location.as_str(),
+                    r.location,
                     r.location_label.as_str(),
                     r.x,
                     r.y,
@@ -391,10 +396,17 @@ mod tests {
         assert_eq!(
             places(&eikar("", ENGLISH).items),
             [
-                ("/Eikar#0", "inventory", "Inventory", 3, 1, "Flame Rift"),
+                (
+                    "/Eikar#0",
+                    Location::Inventory,
+                    "Inventory",
+                    3,
+                    1,
+                    "Flame Rift"
+                ),
                 (
                     "/Eikar#1",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     6,
                     3,
@@ -402,7 +414,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#2",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     3,
                     0,
@@ -410,7 +422,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#3",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     4,
                     0,
@@ -418,7 +430,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#4",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     2,
                     0,
@@ -426,7 +438,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#5",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     5,
                     0,
@@ -434,7 +446,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#6",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     6,
                     1,
@@ -442,7 +454,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#7",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     4,
                     1,
@@ -450,7 +462,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#8",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     5,
                     1,
@@ -458,7 +470,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#9",
-                    "equipped",
+                    Location::Equipped(10),
                     "Equipped — Gloves",
                     10,
                     0,
@@ -466,7 +478,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#10",
-                    "stash",
+                    Location::Stash,
                     "Personal stash",
                     8,
                     0,
@@ -474,7 +486,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#12",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     0,
                     0,
@@ -482,7 +494,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#13",
-                    "equipped",
+                    Location::Equipped(1),
                     "Equipped — Head",
                     1,
                     0,
@@ -490,26 +502,47 @@ mod tests {
                 ),
                 (
                     "/Eikar#14",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     1,
                     0,
                     "Tome of Identify"
                 ),
-                ("/Eikar#15", "stash", "Personal stash", 8, 8, "War Traveler"),
+                (
+                    "/Eikar#15",
+                    Location::Stash,
+                    "Personal stash",
+                    8,
+                    8,
+                    "War Traveler"
+                ),
                 (
                     "/Eikar#16",
-                    "stash",
+                    Location::Stash,
                     "Personal stash",
                     4,
                     0,
                     "Torrid Amulet of Fortune"
                 ),
-                ("/Eikar#17", "inventory", "Inventory", 0, 2, "Horadric Cube"),
-                ("/Eikar#18", "stash", "Personal stash", 5, 3, "Raven Noose"),
+                (
+                    "/Eikar#17",
+                    Location::Inventory,
+                    "Inventory",
+                    0,
+                    2,
+                    "Horadric Cube"
+                ),
+                (
+                    "/Eikar#18",
+                    Location::Stash,
+                    "Personal stash",
+                    5,
+                    3,
+                    "Raven Noose"
+                ),
                 (
                     "/Eikar#19",
-                    "equipped",
+                    Location::Equipped(2),
                     "Equipped — Neck",
                     2,
                     0,
@@ -517,7 +550,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#20",
-                    "equipped",
+                    Location::Equipped(6),
                     "Equipped — Right ring",
                     6,
                     0,
@@ -525,7 +558,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#21",
-                    "equipped",
+                    Location::Equipped(7),
                     "Equipped — Left ring",
                     7,
                     0,
@@ -533,7 +566,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#22",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     6,
                     0,
@@ -541,7 +574,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#23",
-                    "inventory",
+                    Location::Inventory,
                     "Inventory",
                     6,
                     2,
@@ -549,7 +582,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#24",
-                    "equipped",
+                    Location::Equipped(9),
                     "Equipped — Feet",
                     9,
                     0,
@@ -557,7 +590,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#27",
-                    "equipped",
+                    Location::Equipped(8),
                     "Equipped — Belt",
                     8,
                     0,
@@ -565,7 +598,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#32",
-                    "stash",
+                    Location::Stash,
                     "Personal stash",
                     7,
                     3,
@@ -573,7 +606,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#33",
-                    "stash",
+                    Location::Stash,
                     "Personal stash",
                     7,
                     4,
@@ -581,7 +614,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#34",
-                    "stash",
+                    Location::Stash,
                     "Personal stash",
                     7,
                     5,
@@ -589,7 +622,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#35",
-                    "stash",
+                    Location::Stash,
                     "Personal stash",
                     7,
                     6,
@@ -597,7 +630,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#36",
-                    "equipped",
+                    Location::Equipped(4),
                     "Equipped — Right hand",
                     4,
                     0,
@@ -605,7 +638,7 @@ mod tests {
                 ),
                 (
                     "/Eikar#37",
-                    "equipped",
+                    Location::Equipped(5),
                     "Equipped — Left hand",
                     5,
                     0,
@@ -620,14 +653,21 @@ mod tests {
         let item = &eikar("", ENGLISH).items[0];
         assert_eq!(
             (
-                item.owner_type.as_str(),
+                item.owner_type,
                 item.owner_id.as_str(),
                 item.owner_name.as_str(),
                 item.owner_class.as_deref(),
                 item.folder.as_str(),
                 item.archived,
             ),
-            ("character", "/Eikar", "Eikar", Some("Warlock"), "", false)
+            (
+                OwnerKind::Character,
+                "/Eikar",
+                "Eikar",
+                Some("Warlock"),
+                "",
+                false
+            )
         );
     }
 
@@ -654,7 +694,7 @@ mod tests {
             places(&detail.items[9..10]),
             [(
                 "Archive/Eikar#9",
-                "equipped",
+                Location::Equipped(10),
                 "Équipé — Mains",
                 10,
                 0,
@@ -723,12 +763,40 @@ mod tests {
         assert_eq!(
             places(&azula(character, ENGLISH).items),
             [
-                ("/Azula#0", "inventory", "Inventory", 2, 3, "Ral Rune"),
-                ("/Azula#1", "equipped", "Equipped — Torso", 3, 0, "Ort Rune"),
-                ("/Azula#2", "mercenary", "Mercenary", 4, 0, "Thul Rune"),
-                ("/Azula#3", "corpse", "Corpse", 1, 1, "Amn Rune"),
-                ("/Azula#4", "corpse", "Corpse", 1, 0, "Sol Rune"),
-                ("/Azula#5", "golem", "Iron golem", 0, 0, "Shael Rune"),
+                (
+                    "/Azula#0",
+                    Location::Inventory,
+                    "Inventory",
+                    2,
+                    3,
+                    "Ral Rune"
+                ),
+                (
+                    "/Azula#1",
+                    Location::Equipped(3),
+                    "Equipped — Torso",
+                    3,
+                    0,
+                    "Ort Rune"
+                ),
+                (
+                    "/Azula#2",
+                    Location::Mercenary,
+                    "Mercenary",
+                    4,
+                    0,
+                    "Thul Rune"
+                ),
+                ("/Azula#3", Location::Corpse, "Corpse", 1, 1, "Amn Rune"),
+                ("/Azula#4", Location::Corpse, "Corpse", 1, 0, "Sol Rune"),
+                (
+                    "/Azula#5",
+                    Location::Golem,
+                    "Iron golem",
+                    0,
+                    0,
+                    "Shael Rune"
+                ),
             ]
         );
     }
@@ -751,28 +819,35 @@ mod tests {
         let detail = azula(character, ENGLISH);
         assert_eq!(
             places(&detail.items),
-            [("/Azula#2", "cube", "Horadric Cube", 4, 0, "Ral Rune")]
+            [(
+                "/Azula#2",
+                Location::Cube,
+                "Horadric Cube",
+                4,
+                0,
+                "Ral Rune"
+            )]
         );
         assert_eq!(detail.character.item_count, 1);
         assert_eq!(
             detail.hidden_cells,
             [
                 OccupiedCells {
-                    location: "inventory".to_owned(),
+                    location: Location::Inventory,
                     x: 1,
                     y: 2,
                     width: 1,
                     height: 1,
                 },
                 OccupiedCells {
-                    location: "cube".to_owned(),
+                    location: Location::Cube,
                     x: 2,
                     y: 1,
                     width: 1,
                     height: 1,
                 },
                 OccupiedCells {
-                    location: "stash".to_owned(),
+                    location: Location::Stash,
                     x: 9,
                     y: 8,
                     width: 1,

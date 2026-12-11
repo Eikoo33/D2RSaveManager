@@ -286,10 +286,11 @@ mod tests {
     use d2r_core::codec_tables::Category;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
 
     use super::search_items;
-    use crate::models::items::{Facet, ItemPage, ItemRecord};
+    use crate::models::items::{Facet, ItemPage, ItemRecord, OwnerKind};
     use crate::scan::search_index::{IndexedItem, ItemQuery, Sort};
 
     /// The item number `n` of the active character Azula, named `name`, changed by `change`.
@@ -304,13 +305,13 @@ mod tests {
                 1,
                 Language::En,
             ),
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: "/Azula".to_owned(),
             owner_name: "Azula".to_owned(),
             owner_class: Some("Warlock".to_owned()),
             folder: String::new(),
             archived: false,
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: "Inventory".to_owned(),
             x: 0,
             y: 0,

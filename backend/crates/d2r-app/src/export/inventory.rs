@@ -115,6 +115,7 @@ mod tests {
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{self, En, Fr};
+    use d2r_core::scan_labels::Location;
     use d2r_save::item::{Item, Quality};
 
     use super::{ExportContent, ExportFile, InventoryExport, file_name, tables};
@@ -123,7 +124,7 @@ mod tests {
     use crate::export::table::ExportTable;
     use crate::export::table::ExportWriteError;
     use crate::models::export::ExportSheet;
-    use crate::models::items::ItemRecord;
+    use crate::models::items::{ItemRecord, OwnerKind};
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
@@ -146,13 +147,13 @@ mod tests {
                 50,
                 En,
             ),
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: format!("{folder}/Lydia"),
             owner_name: "Lydia".to_owned(),
             owner_class: Some("Amazon".to_owned()),
             folder: folder.to_owned(),
             archived: !folder.is_empty(),
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: "Inventaire".to_owned(),
             x: 0,
             y: 0,

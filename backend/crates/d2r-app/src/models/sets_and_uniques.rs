@@ -1,7 +1,10 @@
 //! Sets and unique items, with the copies owned of each one.
 
 use d2r_core::codec_tables::Category;
+use d2r_core::scan_labels::Location;
 use serde::Serialize;
+
+use crate::models::items::OwnerKind;
 
 /// A set, its items and, for each one, the copies owned.
 #[derive(Debug, PartialEq, Serialize)]
@@ -55,7 +58,7 @@ pub struct SetOwner {
     /// Identifier of the item.
     pub item_id: String,
     /// `character` or `stash`.
-    pub owner_type: String,
+    pub owner_type: OwnerKind,
     /// Identifier of the owner.
     pub owner_id: String,
     /// Name of the owner.
@@ -66,8 +69,8 @@ pub struct SetOwner {
     pub folder: String,
     /// The owner lies in an archive folder.
     pub archived: bool,
-    /// Key of the location.
-    pub location: String,
+    /// Where the copy lies, written as its key.
+    pub location: Location,
     /// Label of the location, in the interface language.
     pub location_label: String,
 }
@@ -75,19 +78,21 @@ pub struct SetOwner {
 #[cfg(test)]
 mod tests {
     use d2r_core::codec_tables::Category;
+    use d2r_core::scan_labels::Location;
 
     use super::{SetInfo, SetMember, SetOwner, UniqueInfo};
+    use crate::models::items::OwnerKind;
 
     fn stash_owner() -> SetOwner {
         SetOwner {
             item_id: "/ModernSharedStashSoftCoreV2.d2i#1".to_owned(),
-            owner_type: "stash".to_owned(),
+            owner_type: OwnerKind::Stash,
             owner_id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
             owner_name: "Shared stash SC".to_owned(),
             owner_class: None,
             folder: String::new(),
             archived: false,
-            location: "stash-tab-1".to_owned(),
+            location: Location::StashTab(1),
             location_label: "Tab 1".to_owned(),
         }
     }
@@ -103,13 +108,13 @@ mod tests {
         );
         let archived = SetOwner {
             item_id: "Archive/Lydia#23".to_owned(),
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: "Archive/Lydia".to_owned(),
             owner_name: "Lydia".to_owned(),
             owner_class: Some("Amazon".to_owned()),
             folder: "Archive".to_owned(),
             archived: true,
-            location: "equipped".to_owned(),
+            location: Location::Equipped(7),
             location_label: "Equipped \u{2014} Left ring".to_owned(),
         };
         assert_eq!(
