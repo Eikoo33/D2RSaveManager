@@ -1,0 +1,232 @@
+//! The copies of the saves and their history: each copy that ran is in the history when the
+//! call that started it returns.
+
+use std::sync::mpsc;
+use std::sync::{Mutex, PoisonError};
+
+use crate::backup::backup_scheduler::Backups;
+use crate::backup::{BackupError, BackupRun, BackupTrigger};
+use crate::history::backup_history::{BackupHistory, BackupRecord};
+use crate::history::history_store::{HistoryStore, RunPage};
+
+/// The copies of `backups`, each one recorded in the history kept through a [`HistoryStore`].
+pub struct RecordedBackups<B, H> {
+    backups: B,
+    history: BackupHistory<H>,
+    /// Held from the start of a copy to the end of its record: the copies are recorded in
+    /// their order.
+    recording: Mutex<()>,
+}
+
+impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
+    /// The copies of `backups`, recorded in the history read from `store`.
+    pub fn new(backups: B, store: H) -> Self {
+        RecordedBackups {
+            backups,
+            // the copies are recorded by their caller, not received
+            history: BackupHistory::new(store, mpsc::channel().1),
+            recording: Mutex::new(()),
+        }
+    }
+
+    /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
+    pub fn page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
+        self.history.page(page, size)
+    }
+}
+
+impl<B: Backups, H: HistoryStore> Backups for RecordedBackups<B, H> {
+    /// Copies the saves (`trigger`), then records the copy in the history; a refused copy is
+    /// not recorded.
+    fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
+        let _recording = self
+            .recording
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let run = self.backups.run(trigger)?;
+        self.history.record(&run);
+        Ok(run)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, Mutex, MutexGuard};
+    use std::thread::{self, JoinHandle};
+    use std::time::Duration;
+
+    use tracing::Level;
+
+    use super::RecordedBackups;
+    use crate::backup::backup_scheduler::Backups;
+    use crate::backup::{BackupError, BackupRun, BackupTrigger};
+    use crate::history::backup_history::{BackupHistoryData, BackupRecord};
+    use crate::testing::history_store::FakeHistoryStore;
+    use crate::testing::log_capture::captured;
+    use crate::time::timestamp::Timestamp;
+
+    /// A copy numbered `n` (its start), started by `trigger`, that copied nothing.
+    fn run(n: i64, trigger: BackupTrigger) -> BackupRun {
+        BackupRun {
+            started_at: Timestamp::from_millis(n),
+            duration: Duration::from_millis(250),
+            trigger,
+            source_dir: "C:\\D2R\\saves".to_owned(),
+            target_dir: "C:\\copies\\20261210".to_owned(),
+            created_folder: false,
+            copied_files: 0,
+            unchanged_files: 3,
+            copied_bytes: 0,
+            failed_files: 0,
+            copied_names: None,
+            error: None,
+            git: None,
+        }
+    }
+
+    /// What the fake copies did and do.
+    #[derive(Default)]
+    struct State {
+        /// Copies that ran.
+        runs: i64,
+        /// Every copy is refused.
+        refused: bool,
+        /// Done during the next copy, once it is numbered.
+        during_run: Option<Box<dyn FnOnce() + Send>>,
+    }
+
+    /// Copies numbered from 1 in the order they start; its clones share them.
+    #[derive(Clone, Default)]
+    struct FakeBackups(Arc<Mutex<State>>);
+
+    impl FakeBackups {
+        fn refusing() -> Self {
+            let backups = FakeBackups::default();
+            backups.state().refused = true;
+            backups
+        }
+
+        fn state(&self) -> MutexGuard<'_, State> {
+            self.0.lock().expect("backups")
+        }
+    }
+
+    impl Backups for FakeBackups {
+        fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
+            let (n, action) = {
+                let mut state = self.state();
+                if state.refused {
+                    return Err(BackupError::NoBackupFolder);
+                }
+                state.runs += 1;
+                (state.runs, state.during_run.take())
+            };
+            if let Some(action) = action {
+                action();
+            }
+            Ok(run(n, trigger))
+        }
+    }
+
+    type Recorded = RecordedBackups<FakeBackups, FakeHistoryStore>;
+
+    /// Numbers and starts of the copies written to `store`.
+    fn written(store: &FakeHistoryStore) -> Vec<(u64, i64)> {
+        store
+            .backups()
+            .expect("written")
+            .runs
+            .iter()
+            .map(|r| (r.id, r.run.started_at.as_millis()))
+            .collect()
+    }
+
+    #[test]
+    fn a_copy_is_in_the_history_and_written_when_its_call_returns() {
+        let store = FakeHistoryStore::default();
+        let recorded = RecordedBackups::new(FakeBackups::default(), store.clone());
+        assert_eq!(
+            recorded.run(BackupTrigger::Manual),
+            Ok(run(1, BackupTrigger::Manual))
+        );
+        let expected = BackupRecord {
+            id: 1,
+            run: run(1, BackupTrigger::Manual),
+        };
+        assert_eq!(recorded.page(0, 20).items, std::slice::from_ref(&expected));
+        assert_eq!(
+            store.backups(),
+            Some(BackupHistoryData {
+                runs: vec![expected]
+            })
+        );
+    }
+
+    #[test]
+    fn the_copies_follow_those_of_the_history_read() {
+        let older = BackupHistoryData {
+            runs: vec![BackupRecord {
+                id: 7,
+                run: run(70, BackupTrigger::Daily),
+            }],
+        };
+        let store = FakeHistoryStore::default().with_backups(older);
+        let recorded = RecordedBackups::new(FakeBackups::default(), store.clone());
+        recorded.run(BackupTrigger::Game).expect("copied");
+        assert_eq!(written(&store), [(7, 70), (8, 1)]);
+        assert_eq!(recorded.page(0, 20).total, 2);
+    }
+
+    #[test]
+    fn a_history_that_cannot_be_written_does_not_fail_the_copy() {
+        let recorded = RecordedBackups::new(
+            FakeBackups::default(),
+            FakeHistoryStore::default().unwritable(),
+        );
+        let (result, logs) = captured(|| recorded.run(BackupTrigger::Daily));
+        assert_eq!(result, Ok(run(1, BackupTrigger::Daily)));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "Cannot write the history of the copies: disk full".to_owned()
+            )]
+        );
+        assert_eq!(recorded.page(0, 20).total, 1);
+    }
+
+    #[test]
+    fn a_refused_copy_is_refused_and_not_recorded() {
+        let store = FakeHistoryStore::default();
+        let recorded = RecordedBackups::new(FakeBackups::refusing(), store.clone());
+        assert_eq!(
+            recorded.run(BackupTrigger::Manual),
+            Err(BackupError::NoBackupFolder)
+        );
+        assert_eq!(recorded.page(0, 20).total, 0);
+        assert_eq!(store.backups(), None);
+    }
+
+    #[test]
+    fn the_copies_are_recorded_in_their_order() {
+        let store = FakeHistoryStore::default();
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> =
+            Arc::new(RecordedBackups::new(backups.clone(), store.clone()));
+        // during the first copy, a second one is asked from another thread; it must wait for
+        // the first one to be recorded
+        let second: Arc<Mutex<Option<JoinHandle<()>>>> = Arc::default();
+        let (other, handle) = (recorded.clone(), second.clone());
+        backups.state().during_run = Some(Box::new(move || {
+            let thread = thread::spawn(move || {
+                other.run(BackupTrigger::Manual).expect("copied");
+            });
+            *handle.lock().expect("handle") = Some(thread);
+            thread::sleep(Duration::from_millis(200));
+        }));
+        recorded.run(BackupTrigger::Daily).expect("copied");
+        let thread = second.lock().expect("handle").take().expect("started");
+        thread.join().expect("second copy");
+        assert_eq!(written(&store), [(1, 1), (2, 2)]);
+    }
+}
