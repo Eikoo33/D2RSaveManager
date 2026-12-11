@@ -188,9 +188,9 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let receiver = if destination_file == source_file {
             // inside its file, the item leaves its own cells and slot
             let mut receiver = source;
-            receiver
-                .items
-                .retain(|item| item.byte_range != moved.byte_range);
+            let other = |item: &Item| item.byte_range != moved.byte_range;
+            receiver.items.retain(other);
+            receiver.merc_items.retain(other);
             receiver
         } else {
             self.read(&destination_file)?
@@ -826,15 +826,29 @@ mod tests {
     }
 
     #[test]
-    fn equipping_the_mercenary_is_refused() {
-        let refused = preview(
+    fn the_mercenary_is_equipped_by_its_own_rule() {
+        // Eikar's helm on the free head of Lydia's mercenary, a desert mercenary
+        let helm = preview(
             store(&[]),
             &item("Eikar", 13),
             &equip("Lydia", Wearer::Mercenary, Slot::Head),
         );
         assert_eq!(
-            refused,
-            Err(ItemMoveError::Equip(EquipRefusal::MercenaryNotSupported))
+            helm,
+            Ok(MovePreview {
+                placement: Placement::Equipped { slot: 1 },
+                warnings: Vec::new(),
+            })
+        );
+        // a mercenary wears no amulet
+        let amulet = preview(
+            store(&[]),
+            &item("Eikar", 16),
+            &equip("Lydia", Wearer::Mercenary, Slot::Neck),
+        );
+        assert_eq!(
+            amulet,
+            Err(ItemMoveError::Equip(EquipRefusal::NotAMercenarySlot))
         );
     }
 
@@ -849,6 +863,25 @@ mod tests {
             &grid("Eikar", StoragePage::Stash, None),
         );
         assert_eq!(moved, Ok(stored(hash(EIKAR, 13), StoragePage::Stash, 0, 0)));
+    }
+
+    #[test]
+    fn inside_its_file_an_item_of_the_mercenary_leaves_its_own_slot() {
+        // Eikar's mercenary wears a copy of Eikar's helm on its head: item 38
+        let helm = item_range(EIKAR, 13);
+        let with_helm = insert_item(EIKAR, ListKind::Mercenary, &EIKAR[helm], 105).unwrap();
+        let same_slot = preview(
+            store(&[("Eikar.d2s", Ok(with_helm))]),
+            &item("Eikar", 38),
+            &equip("Eikar", Wearer::Mercenary, Slot::Head),
+        );
+        assert_eq!(
+            same_slot,
+            Ok(MovePreview {
+                placement: Placement::Equipped { slot: 1 },
+                warnings: Vec::new(),
+            })
+        );
     }
 
     #[test]
