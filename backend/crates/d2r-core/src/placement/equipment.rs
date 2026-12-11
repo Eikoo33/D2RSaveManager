@@ -1,7 +1,8 @@
 //! Body slots: whether an item can be equipped on a slot of a character. The slot must accept
 //! the type of the item (`BodyLoc1`, `BodyLoc2` of `itemtypes.txt`) and be free, and the two
 //! hands of a weapon set must follow the rules of the game (two-handed weapons, two weapons,
-//! quivers). A class restriction does not block: it is a warning for the preview.
+//! quivers). A class restriction and a base strength or dexterity below the requirement of
+//! the base of the item do not block: they are warnings for the preview.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -142,6 +143,20 @@ pub enum EquipWarning {
         /// Class identifier of the item (`Character.class_id`).
         required_class_id: u8,
     },
+    /// The base strength of the character is below the strength the base of the item needs.
+    Strength {
+        /// Strength the base of the item needs (`reqstr`).
+        required: u32,
+        /// Base strength of the character (`Character.strength`).
+        actual: u32,
+    },
+    /// The base dexterity of the character is below the dexterity the base of the item needs.
+    Dexterity {
+        /// Dexterity the base of the item needs (`reqdex`).
+        required: u32,
+        /// Base dexterity of the character (`Character.dexterity`).
+        actual: u32,
+    },
 }
 
 /// Whether `item` can be equipped by `wearer` of `character` on `slot`, given the items the
@@ -177,12 +192,21 @@ pub fn check_equip(
     if let Some(other) = other_hand {
         check_hands(class_code(character.class_id), base, other)?;
     }
-    Ok(TYPES
+    let class = TYPES
         .class_id(&base.type_code)
         .filter(|&class_id| class_id != character.class_id)
-        .map(|required_class_id| EquipWarning::Class { required_class_id })
-        .into_iter()
-        .collect())
+        .map(|required_class_id| EquipWarning::Class { required_class_id });
+    let strength =
+        (character.strength < base.required_strength).then_some(EquipWarning::Strength {
+            required: base.required_strength,
+            actual: character.strength,
+        });
+    let dexterity =
+        (character.dexterity < base.required_dexterity).then_some(EquipWarning::Dexterity {
+            required: base.required_dexterity,
+            actual: character.dexterity,
+        });
+    Ok([class, strength, dexterity].into_iter().flatten().collect())
 }
 
 /// Whether a class (code of `charstats.txt`, `None` if unknown) can hold `item` in one hand
@@ -340,6 +364,8 @@ mod tests {
     const ASSASSIN: u8 = 6;
     /// Every class identifier of the game.
     const CLASSES: [u8; 8] = [0, 1, 2, 3, 4, 5, 6, 7];
+    /// Base strength and dexterity above every requirement of the game.
+    const STRONG: u32 = 500;
 
     /// Item of base `code`, not yet placed.
     fn item(code: &str) -> Item {
@@ -358,13 +384,25 @@ mod tests {
         }
     }
 
-    /// Expansion character of class `class_id` wearing `items`, each on its slot.
+    /// Expansion character of class `class_id` wearing `items`, each on its slot, strong and
+    /// dexterous enough for every item.
     fn character(class_id: u8, items: &[(&str, Slot)]) -> Character {
         Character {
             class_id,
             expansion: true,
+            strength: STRONG,
+            dexterity: STRONG,
             items: items.iter().map(|&(code, slot)| worn(code, slot)).collect(),
             ..Character::default()
+        }
+    }
+
+    /// Naked expansion character of class `class_id` with these base strength and dexterity.
+    fn with_stats(class_id: u8, strength: u32, dexterity: u32) -> Character {
+        Character {
+            strength,
+            dexterity,
+            ..character(class_id, &[])
         }
     }
 
@@ -705,5 +743,89 @@ mod tests {
     fn an_unknown_item_in_the_other_hand_does_not_block() {
         let unknown = character(AMAZON, &[("zzz", Slot::RightHand)]);
         assert_eq!(check(&unknown, "lax", Slot::LeftHand), Ok(vec![]));
+    }
+
+    #[test]
+    fn a_strength_below_the_requirement_is_a_warning() {
+        // lax (Large Axe): reqstr 35
+        assert_eq!(
+            check(&with_stats(BARBARIAN, 34, 0), "lax", Slot::RightHand),
+            Ok(vec![EquipWarning::Strength {
+                required: 35,
+                actual: 34
+            }])
+        );
+        assert_eq!(
+            check(&with_stats(BARBARIAN, 35, 0), "lax", Slot::RightHand),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn a_dexterity_below_the_requirement_is_a_warning() {
+        // sbw (Short Bow): no reqstr, reqdex 15
+        assert_eq!(
+            check(&with_stats(AMAZON, 0, 14), "sbw", Slot::RightHand),
+            Ok(vec![EquipWarning::Dexterity {
+                required: 15,
+                actual: 14
+            }])
+        );
+        assert_eq!(
+            check(&with_stats(AMAZON, 0, 15), "sbw", Slot::RightHand),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn an_armor_requirement_is_checked_too() {
+        // uap (Shako): reqstr 50
+        assert_eq!(
+            check(&with_stats(AMAZON, 49, 0), "uap", Slot::Head),
+            Ok(vec![EquipWarning::Strength {
+                required: 50,
+                actual: 49
+            }])
+        );
+    }
+
+    #[test]
+    fn class_strength_and_dexterity_warnings_come_together_in_this_order() {
+        // am1 (Stag Bow, amazon only): reqstr 30, reqdex 45
+        assert_eq!(
+            check(&with_stats(SORCERESS, 29, 44), "am1", Slot::RightHand),
+            Ok(vec![
+                EquipWarning::Class {
+                    required_class_id: AMAZON
+                },
+                EquipWarning::Strength {
+                    required: 30,
+                    actual: 29
+                },
+                EquipWarning::Dexterity {
+                    required: 45,
+                    actual: 44
+                },
+            ])
+        );
+    }
+
+    #[test]
+    fn an_item_without_requirement_warns_nothing() {
+        let weakling = with_stats(AMAZON, 0, 0);
+        assert_eq!(check(&weakling, "cap", Slot::Head), Ok(vec![]));
+        assert_eq!(check(&weakling, "rin", Slot::RightRing), Ok(vec![]));
+    }
+
+    #[test]
+    fn a_lack_of_strength_does_not_hide_a_refusal() {
+        let capped = Character {
+            items: vec![worn("cap", Slot::Head)],
+            ..with_stats(AMAZON, 0, 0)
+        };
+        assert_eq!(
+            check(&capped, "uap", Slot::Head),
+            Err(EquipRefusal::SlotTaken)
+        );
     }
 }
