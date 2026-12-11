@@ -26,7 +26,7 @@ An invalid value (a port or an interval that is not an integer, a boolean other 
 | `d2r.backup.dir` | `D2R_BACKUP_DIR` | empty (backup folder) |
 | `d2r.backup.on-startup` | `D2R_BACKUP_ON_STARTUP` | `true` |
 | `d2r.backup.game-interval-minutes` | `D2R_BACKUP_GAME_INTERVAL` | `30` (minutes, during the game; 0 = no game-related backup) |
-| `d2r.backup.daily-time` | `D2R_BACKUP_DAILY_TIME` | `22:00` (local time of the machine; empty = none) |
+| `d2r.backup.daily-time` | `D2R_BACKUP_DAILY_TIME` | `22:00` (local time of the machine, `H:mm` or `HH:mm`, served and written back as `HH:mm`: `7:05` becomes `07:05`; empty = none; invalid = `22:00`) |
 | `d2r.backup.git` | `D2R_BACKUP_GIT` | `false` (commit and push of the saves folder after each backup, if it is in a git repository; only if automatic backup is enabled) |
 | `d2r.backup.git-message` | `D2R_BACKUP_GIT_MESSAGE` | empty = the default message of the interface language, `D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French (template of the commit message); a value equal to the default of another language is read as the default of the interface language |
 | `d2r.git` | `D2R_GIT` | empty = `git` from the `PATH` (git executable for the commit / push) |
@@ -46,7 +46,7 @@ Other variables read:
 Stored in `settings.json` of the data folder:
 - ⚙ Settings: `savesDir`, `language`, `itemLanguage`, `muleRegex`;
 - **Scans** tab: `scanIntervalMinutes`, `liveScanSeconds`;
-- **Backups** tab: `backupEnabled`, `backupDir`, `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime`, `backupGit`, `backupGitMessage`, `backupGitSshKey` (SSH private key for the push, path used as typed; empty = the machine's ssh; no property).
+- **Backups** tab: `backupEnabled`, `backupDir`, `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime` (a valid time of the file is normalized to `HH:mm`, an invalid one is ignored), `backupGit`, `backupGitMessage`, `backupGitSshKey` (SSH private key for the push, path used as typed; empty = the machine's ssh; no property).
 
 The properties only give the default values: a key present in `settings.json` wins (except `d2r.saves-dir`, which wins over the saved folder). The file (`d2r-infra` `JsonSettingsStore`) is written one key per line, non-ASCII characters escaped (`é`), with `\r\n` line endings, through a temporary file (`settings.json.tmp`) then renamed. The Windows installer re-reads it line by line to keep the keys it does not set (see [windows-installer.md](../installation/windows-installer.md)): do not change this format. Unknown keys are not kept; a value of the wrong type is ignored. A mule pattern is validated by the `regex` crate: a pattern with lookaround or a back-reference is refused. An entered path is used as typed, trimmed of the Unicode whitespace (`str::trim`: no-break spaces included, control characters kept).
 

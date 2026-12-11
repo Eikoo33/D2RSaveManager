@@ -27,6 +27,68 @@ pub const FLAG_RUNEWORD: u32 = 0x0400_0000;
 pub const FLAG_CHRONICLE: u32 = 0x1000_0000;
 /// Compact chronicle (a single entry).
 pub const FLAG_COMPACT_CHRONICLE: u32 = 0x2000_0000;
+
+/// Flags of an item, as saved on 32 bits (`FLAG_*` constants).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ItemFlags(u32);
+
+impl ItemFlags {
+    /// Flags of these saved `bits`.
+    pub const fn new(bits: u32) -> ItemFlags {
+        ItemFlags(bits)
+    }
+
+    /// Saved bits.
+    pub fn bits(self) -> u32 {
+        self.0
+    }
+
+    /// Identified item.
+    pub fn is_identified(self) -> bool {
+        self.0 & FLAG_IDENTIFIED != 0
+    }
+
+    /// Ethereal item.
+    pub fn is_ethereal(self) -> bool {
+        self.0 & FLAG_ETHEREAL != 0
+    }
+
+    /// Compact item.
+    pub fn is_compact(self) -> bool {
+        self.0 & FLAG_COMPACT != 0
+    }
+
+    /// Ear of a character.
+    pub fn is_ear(self) -> bool {
+        self.0 & FLAG_EAR != 0
+    }
+
+    /// Socketed item.
+    pub fn is_socketed(self) -> bool {
+        self.0 & FLAG_SOCKETED != 0
+    }
+
+    /// Item with a personalized name.
+    pub fn is_personalized(self) -> bool {
+        self.0 & FLAG_PERSONALIZED != 0
+    }
+
+    /// Item carrying a runeword.
+    pub fn is_runeword(self) -> bool {
+        self.0 & FLAG_RUNEWORD != 0
+    }
+
+    /// Item carrying a chronicle.
+    pub fn has_chronicle(self) -> bool {
+        self.0 & FLAG_CHRONICLE != 0
+    }
+
+    /// Chronicle with a single entry.
+    pub fn has_compact_chronicle(self) -> bool {
+        self.0 & FLAG_COMPACT_CHRONICLE != 0
+    }
+}
+
 /// Quality of an item, saved on 4 bits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Quality {
@@ -174,7 +236,7 @@ pub struct ItemStat {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
     /// Flags, without low quality nor 0x80000.
-    pub flags: u32,
+    pub flags: ItemFlags,
     /// Item code, without spaces.
     pub code: String,
     /// Mode: where the item lies.
@@ -245,6 +307,7 @@ impl Item {
     /// Empty item carrying these flags: level 1, normal quality, no page, file index,
     /// runeword, quest difficulty nor graphic, zero or empty elsewhere.
     pub fn new(flags: u32) -> Item {
+        let flags = ItemFlags::new(flags);
         Item {
             flags,
             code: String::new(),
@@ -284,7 +347,7 @@ impl Item {
 
     /// Compact item: its flags announce it.
     pub fn is_compact(&self) -> bool {
-        self.flags & FLAG_COMPACT != 0
+        self.flags.is_compact()
     }
 }
 
@@ -351,7 +414,7 @@ fn read_compact(
     tables: &CodecTables,
 ) -> Result<(), ReadError> {
     read_format_and_position(reader, item)?;
-    if item.flags & FLAG_EAR != 0 {
+    if item.flags.is_ear() {
         item.code = "ear".to_owned();
         read_ear(reader, item, version)?;
     } else {
@@ -398,12 +461,12 @@ fn read_complete(
     }
     let base = tables.item(&item.code)?;
     read_quality_data(reader, item, base)?;
-    if item.flags & FLAG_RUNEWORD != 0 {
+    if item.flags.is_runeword() {
         item.runeword_id = Some(reader.read_u16()?);
     }
-    if item.flags & FLAG_EAR != 0 {
+    if item.flags.is_ear() {
         read_ear(reader, item, version)?;
-    } else if item.flags & FLAG_PERSONALIZED != 0 {
+    } else if item.flags.is_personalized() {
         item.personalized_name = Some(read_name(reader, version)?);
     }
     read_realm_data(reader)?;
@@ -416,7 +479,7 @@ fn read_complete(
         read_gold(reader)?;
     }
     read_quantity(reader, item, base, version)?;
-    if item.flags & FLAG_SOCKETED != 0 {
+    if item.flags.is_socketed() {
         let stat = tables.stat(STAT_SOCKETS)?;
         item.total_sockets = reader.read_bits(stat.save_bits)?;
     }
@@ -434,7 +497,7 @@ fn read_complete(
             item.set_bonus_stats.push(bonus);
         }
     }
-    if item.flags & FLAG_RUNEWORD != 0 {
+    if item.flags.is_runeword() {
         read_stats(reader, tables, &mut item.runeword_stats)?;
     }
     read_chronicle(reader, item, version)?;
@@ -446,11 +509,11 @@ fn read_complete(
 /// not compact, then its 64-bit entries, skipped unchecked (a single one if it is
 /// compact, otherwise a 4-bit count, 8 at most).
 fn read_chronicle(reader: &mut BitReader<'_>, item: &Item, version: u32) -> Result<(), ReadError> {
-    if version <= 99 || item.flags & FLAG_CHRONICLE == 0 {
+    if version <= 99 || !item.flags.has_chronicle() {
         return Ok(());
     }
     reader.read_u16()?;
-    let entries = if item.flags & FLAG_COMPACT_CHRONICLE != 0 {
+    let entries = if item.flags.has_compact_chronicle() {
         1
     } else {
         reader.read_u32()?;
@@ -691,8 +754,8 @@ fn read_stack_size(
 pub(crate) mod tests {
     use super::{
         FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
-        FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item, ItemStat, Mode,
-        Quality, read_item, read_item_list,
+        FLAG_ETHEREAL, FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item,
+        ItemFlags, ItemStat, Mode, Quality, read_item, read_item_list,
     };
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
@@ -738,7 +801,7 @@ pub(crate) mod tests {
     /// The expected rune: every field, those it does not read at their default value.
     pub(crate) fn expected_rune(x: u16) -> Item {
         Item {
-            flags: COMPACT,
+            flags: ItemFlags::new(COMPACT),
             code: "r08".to_owned(),
             mode: Mode::Stored,
             body_location: 0,
@@ -810,7 +873,7 @@ pub(crate) mod tests {
             .write(0, 2)
             .bytes;
         let item = read(105, &bytes).unwrap();
-        assert_eq!(item.flags, COMPACT | 0x8000_0000);
+        assert_eq!(item.flags, ItemFlags::new(COMPACT | 0x8000_0000));
         assert!(item.is_compact());
     }
 
@@ -858,7 +921,7 @@ pub(crate) mod tests {
         assert_eq!(
             read(105, &bytes),
             Ok(Item {
-                flags: COMPACT | FLAG_EAR,
+                flags: ItemFlags::new(COMPACT | FLAG_EAR),
                 code: "ear".to_owned(),
                 y: 1,
                 ear_name: Some("Zoé".to_owned()),
@@ -1084,7 +1147,7 @@ pub(crate) mod tests {
         assert_eq!(
             items[0],
             Item {
-                flags: IDENTIFIED,
+                flags: ItemFlags::new(IDENTIFIED),
                 code: "hax".to_owned(),
                 x: 0,
                 page: Some(4),
@@ -1123,7 +1186,7 @@ pub(crate) mod tests {
         assert_eq!(
             items[0],
             Item {
-                flags: IDENTIFIED,
+                flags: ItemFlags::new(IDENTIFIED),
                 code: "rin".to_owned(),
                 mode: Mode::Equipped,
                 body_location: 6,
@@ -1853,6 +1916,62 @@ pub(crate) mod tests {
                 ..expected_rune(4)
             }
         );
+    }
+
+    /// Checks that `is_set` answers for the bit `flag` alone, whatever the other bits.
+    fn assert_flag(flag: u32, is_set: fn(ItemFlags) -> bool) {
+        assert!(is_set(ItemFlags::new(flag)), "{flag:#x}");
+        assert!(!is_set(ItemFlags::new(!flag)), "{flag:#x}");
+    }
+
+    #[test]
+    fn the_flags_keep_their_saved_bits() {
+        assert_eq!(ItemFlags::new(0x8421_0010).bits(), 0x8421_0010);
+    }
+
+    #[test]
+    fn the_identified_flag() {
+        assert_flag(IDENTIFIED, ItemFlags::is_identified);
+    }
+
+    #[test]
+    fn the_ethereal_flag() {
+        assert_flag(FLAG_ETHEREAL, ItemFlags::is_ethereal);
+    }
+
+    #[test]
+    fn the_compact_flag() {
+        assert_flag(FLAG_COMPACT, ItemFlags::is_compact);
+    }
+
+    #[test]
+    fn the_ear_flag() {
+        assert_flag(FLAG_EAR, ItemFlags::is_ear);
+    }
+
+    #[test]
+    fn the_socketed_flag() {
+        assert_flag(FLAG_SOCKETED, ItemFlags::is_socketed);
+    }
+
+    #[test]
+    fn the_personalized_flag() {
+        assert_flag(FLAG_PERSONALIZED, ItemFlags::is_personalized);
+    }
+
+    #[test]
+    fn the_runeword_flag() {
+        assert_flag(FLAG_RUNEWORD, ItemFlags::is_runeword);
+    }
+
+    #[test]
+    fn the_chronicle_flag() {
+        assert_flag(FLAG_CHRONICLE, ItemFlags::has_chronicle);
+    }
+
+    #[test]
+    fn the_compact_chronicle_flag() {
+        assert_flag(FLAG_COMPACT_CHRONICLE, ItemFlags::has_compact_chronicle);
     }
 
     #[test]

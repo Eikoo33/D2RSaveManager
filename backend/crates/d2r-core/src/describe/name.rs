@@ -1,6 +1,6 @@
 //! Name of an item: base, magic, rare, set, unique and runeword names, and the ear name.
 
-use d2r_save::item::{FLAG_RUNEWORD, Item, Quality};
+use d2r_save::item::{Item, Quality};
 
 use super::item_describer::ItemDescriber;
 use super::text_format::{format_name, plain};
@@ -32,7 +32,7 @@ impl<'a> ItemDescriber<'a> {
         language: Language,
     ) -> Option<String> {
         let named = |key: &str| plain(self.text(key, language));
-        if item.flags & FLAG_RUNEWORD != 0 {
+        if item.flags.is_runeword() {
             return self
                 .runewords
                 .runeword(item.runeword_id?)
@@ -107,7 +107,7 @@ impl<'a> ItemDescriber<'a> {
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{FLAG_EAR, FLAG_RUNEWORD, Item, Quality};
+    use d2r_save::item::{FLAG_EAR, FLAG_RUNEWORD, Item, ItemFlags, Quality};
 
     use crate::describe::item_describer::ItemDescriber;
     use crate::language::Language::{En, Fr};
@@ -154,7 +154,7 @@ mod tests {
     #[test]
     fn a_runeword_is_named_by_its_runeword_whatever_its_quality() {
         let spirit = Item {
-            flags: FLAG_RUNEWORD,
+            flags: ItemFlags::new(FLAG_RUNEWORD),
             runeword_id: Some(20635),
             ..item("lsd", Quality::Superior)
         };
@@ -164,7 +164,7 @@ mod tests {
     #[test]
     fn an_unknown_runeword_is_named_by_its_base_whatever_its_quality() {
         let unknown = Item {
-            flags: FLAG_RUNEWORD,
+            flags: ItemFlags::new(FLAG_RUNEWORD),
             runeword_id: Some(181),
             ..item("lsd", Quality::Superior)
         };
@@ -336,7 +336,7 @@ mod tests {
             );
         }
         let runeword = Item {
-            flags: FLAG_RUNEWORD,
+            flags: ItemFlags::new(FLAG_RUNEWORD),
             ..item("lsd", Quality::Superior)
         };
         assert_eq!(names(&runeword), pair("Long Sword", "Rapière"));
@@ -383,7 +383,7 @@ mod tests {
     #[test]
     fn an_ear_is_named_by_its_character_base_and_level() {
         let ear = Item {
-            flags: FLAG_EAR,
+            flags: ItemFlags::new(FLAG_EAR),
             ear_name: Some("Lydia".to_owned()),
             ear_level: 42,
             ..item("ear", Quality::Normal)
