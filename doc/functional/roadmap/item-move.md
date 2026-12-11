@@ -43,7 +43,8 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 2 | Graft into a `.d2s` and removal from it: insertion or cut, position, count, size, checksum; reading the result gives the original model plus, or minus, the item | `d2r-save` | to do |
 | 3 | The same for a tab of a `.d2i` | `d2r-save` | to do |
 | 4a | Free space in a grid: chosen cell (outside the grid, occupied), first free cell column by column, several items all or nothing (`d2r_core::placement`) | `d2r-core` | **done** (2026-12-11) |
-| 4b | Occupied cells of a real grid (potions included) turned into rectangles, grid chosen by location, item of size 0 from a damaged save; equipment slots of the character and of the mercenary (free slot, type accepted) | `d2r-core`, `d2r-app` | to do |
+| 4b | Cells taken in a real grid (`d2r_core::placement::occupancy`): grid chosen by location, potions and items on the ground included, an occupant of unknown or zero size on one cell, an item to move of unknown size refused | `d2r-core` | **done** (2026-12-11) |
+| 4c | Equipment slots of the character and of the mercenary: free slot, type accepted by the slot; requirements (level, strength, dexterity, class) as a warning | `d2r-core`, `d2r-app` | to do |
 | 5a | Rewrite of one or more saves, all or nothing: port `SaveRewriter`, use case `rewrite_saves` (`<file>.bak`, `<file>.tmp`, put back from the `.bak` if a rename fails) | `d2r-app` | **done** (2026-12-11) |
 | 5b | Adapter of `SaveRewriter` on the disk (`FsSaveStore`: replace in one step, copy and write overwrite then `sync_all`; a read-only save is refused) | `d2r-infra` | **done** (2026-12-11) |
 | 5c | `*.bak` and `*.tmp` left out of the scheduled backup and of the git commit of the saves | `d2r-app`, `d2r-infra` | to do |
@@ -73,6 +74,7 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | **Safety copy next to the file**: before a `.d2s` / `.d2i` is rewritten, it is copied as `<file name>.bak` in the same folder (`Name.d2s.bak`). **Only the last copy is kept**: each move overwrites the previous `.bak` of the file |
 | 2026-12-11 | **Equipping** (character and mercenary): the backend refuses a taken slot and a type the slot does not accept (a helm in a hand, a type the mercenary does not take). The level, the strength, the dexterity and the class restriction do not block: they are shown as a **warning in the preview** |
 | 2026-12-11 | The safety copies (`*.bak`) and the temporary files (`*.tmp`) of the saves folder are **left out of the scheduled backup and of the git repository of the saves**: neither copied nor committed. To do in its own increment (5c) |
+| 2026-12-11 | Choices of the orchestrator for the free space: an item already in the grid whose size is unknown or zero takes one cell at its position; an item to move whose size is unknown or zero is refused; an item that the application shows in a grid (on the ground, modes 5 to 7) takes its cells there |
 | 2026-12-11 | Up to **five agents in parallel** for the session that starts the development, each in its own worktree |
 
 ## Decisions to take

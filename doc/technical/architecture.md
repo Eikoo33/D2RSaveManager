@@ -88,7 +88,7 @@ backend/
                   described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),
                   scan_labels (locations, serialized by their API key, and labels), save_files (name rules, Windows folder names),
                   text (lengths counted in UTF-16, like Windows and the `maxlength` of the front end),
-                  placement (free space of the item move: `Grid` and its sizes, inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4; `check_cell` refuses an item outside the grid before an occupied cell; `first_free_cell` searches column by column, top to bottom; `place_all` places several items, all or nothing),
+                  placement (free space of the item move: `Grid` and its sizes, inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4; `check_cell` refuses an item outside the grid before an occupied cell; `first_free_cell` searches column by column, top to bottom; `place_all` places several items, all or nothing; occupancy: the grid and the taken rectangles of a location of a character (inventory, personal stash, cube: the items that `scan_labels::character_location` puts there, potions and items on the ground included, socketed items excluded) or of a normal tab of a shared stash (numbered among the normal tabs), `item_size` from `inv_width` / `inv_height` of the tables),
                   translations (texts the backend writes for the user, looked up by key: text, text_with);
                   donnees/excel/ and donnees/strings/ (embedded tables); translations/en.json and fr.json
                   (one embedded file per language, see below)
