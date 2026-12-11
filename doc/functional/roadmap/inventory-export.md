@@ -12,7 +12,7 @@ The user can export the whole inventory to CSV, JSON or Excel. The decisions bel
 - **Generation**: the backend builds the file, with the route `GET /api/items/export?format=csv|json|xlsx`, and sends it as a download (`Content-Disposition`). The file name is dated, for example `d2r-inventaire-2026-12-11.xlsx`.
 - **Content**: every indexed item, whatever the search and the filters shown in the Items tab.
   - Items of archived characters are included, and an **Archived** column identifies them.
-  - Potions, scrolls (Town Portal, Identify) and tomes (Town Portal, Identify) are not exported.
+  - Potions, scrolls (Town Portal, Identify, Knowledge), tomes (Town Portal, Identify), arrows, bolts and the Horadric Cube are not exported (arrows, bolts and the cube: user decision of 2026-12-11).
 
 ## Sheets
 

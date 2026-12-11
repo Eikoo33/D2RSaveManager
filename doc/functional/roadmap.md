@@ -29,6 +29,10 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - **buffer**: it survives a restart (in a file of the data folder, next to `settings.json`);
   - **first binary writer**: this is the first feature that would modify the content of the saves, whereas archiving only moves files. A writer tested both ways (read, write, identical re-read) is needed, and mutation tests on this code. This writer will go into the `d2r-save` library, whose writing is already designed.
 - [ ] **Inventory export** (CSV / JSON / Excel), in progress on `feature/item-export`: decisions and increments in [roadmap/inventory-export.md](roadmap/inventory-export.md).
+- [ ] **Hide consumables in the item lists** (user's idea, 2026-12-11): by default, the Items tab (search) and the item lists of the characters and stashes do not show potions, tomes, scrolls, arrows and bolts; an option lets the user show them again when needed. Today potions are never listed (their cells are returned apart, `CharacterDetail.hiddenCells`), while tomes, scrolls, arrows and bolts are. To decide with the user:
+  - the form of the option: a filter of the Items tab, a setting of the settings dialog (kept in `settings.json`), or both;
+  - whether potions become visible too when the option is on;
+  - whether the grids of the character layout keep drawing these items (they take room in the inventory) even when they are hidden from the lists.
 - [ ] **Languages taken from the game**: as an option, follow D2R's language settings instead of choosing them in the application. The game's text language gives the item language (`itemLanguage`), and the dialogue (voice) language gives the interface language (`language`) ([EF-LANG-01](functional-specification.md#411-languages)). A game language that the application does not offer (today en / fr) gives English (user's decision, 2026-12-08). It remains to find where the game stores these settings.
 
 ## Interface
