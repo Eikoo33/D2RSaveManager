@@ -241,18 +241,18 @@ fn answer(
 fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
-    let archived = snapshot.characters.iter().filter(|c| c.archived).count();
+    let snapshot_status = read_queries::snapshot_status(&snapshot);
     Ok(Status {
         saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
         saves_dir_exists: snapshot.root_exists,
         language: settings.language,
         item_language: settings.item_language,
         game_running: state.app.is_game_running(),
-        character_count: snapshot.characters.len() - archived,
-        archived_count: archived,
-        item_count: snapshot.items.len(),
+        character_count: snapshot_status.character_count,
+        archived_count: snapshot_status.archived_count,
+        item_count: snapshot_status.item_count,
         scanned_at: snapshot.scanned_at.as_millis(),
-        revision: format!("{:x}", snapshot.fingerprint),
+        revision: snapshot_status.revision,
         last_scan_trigger: state.app.last_scan_trigger(),
         scan_interval_minutes: settings.scan_interval_minutes,
         // 0: no scan scheduled

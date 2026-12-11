@@ -1,6 +1,6 @@
 //! Read queries on a snapshot: the
 //! characters, the detail of one, the items of an owner, the copies of a unique or of a set,
-//! the number of characters of each folder.
+//! the number of characters of each folder, the counts and the revision of the status.
 
 use std::collections::HashMap;
 
@@ -175,6 +175,34 @@ pub fn character_counts(snapshot: &Snapshot) -> HashMap<String, usize> {
     counts
 }
 
+/// What the status tells of a snapshot: its counts and its revision.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SnapshotStatus {
+    /// Active characters.
+    pub character_count: usize,
+    /// Archived characters.
+    pub archived_count: usize,
+    /// Listed items.
+    pub item_count: usize,
+    /// Fingerprint of the saves: its 64 bits in lower case hexadecimal, without leading zeros.
+    pub revision: String,
+}
+
+/// The counts and the revision of `snapshot`.
+pub fn snapshot_status(snapshot: &Snapshot) -> SnapshotStatus {
+    let archived_count = snapshot
+        .characters
+        .iter()
+        .filter(|character| character.archived)
+        .count();
+    SnapshotStatus {
+        character_count: snapshot.characters.len() - archived_count,
+        archived_count,
+        item_count: snapshot.items.len(),
+        revision: format!("{:x}", snapshot.fingerprint),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
@@ -185,7 +213,8 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{
-        NotFound, character, character_counts, characters, owner_items, set_info, unique_info,
+        NotFound, SnapshotStatus, character, character_counts, characters, owner_items, set_info,
+        snapshot_status, unique_info,
     };
     use crate::models::items::ItemRecord;
     use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
@@ -334,6 +363,43 @@ mod tests {
                 ("Old".to_owned(), 1)
             ])
         );
+    }
+
+    #[test]
+    fn the_status_counts_the_active_and_archived_characters_and_the_items() {
+        let mut library = library();
+        library.fingerprint = 0xabc;
+        assert_eq!(
+            snapshot_status(&library),
+            SnapshotStatus {
+                character_count: 2,
+                archived_count: 3,
+                item_count: 4,
+                revision: "abc".to_owned(),
+            }
+        );
+    }
+
+    #[test]
+    fn the_status_of_an_empty_snapshot_counts_nothing() {
+        assert_eq!(
+            snapshot_status(&snapshot(Vec::new(), Vec::new())),
+            SnapshotStatus {
+                character_count: 0,
+                archived_count: 0,
+                item_count: 0,
+                revision: "0".to_owned(),
+            }
+        );
+    }
+
+    #[test]
+    fn the_revision_is_the_fingerprint_on_64_bits_in_lower_case_hexadecimal() {
+        let mut library = snapshot(Vec::new(), Vec::new());
+        library.fingerprint = -2;
+        assert_eq!(snapshot_status(&library).revision, "fffffffffffffffe");
+        library.fingerprint = 0x0F00_BA5E;
+        assert_eq!(snapshot_status(&library).revision, "f00ba5e");
     }
 
     #[test]
