@@ -157,12 +157,13 @@ pub enum EquipWarning {
         /// Class identifier of the item (`Character.class_id`).
         required_class_id: u8,
     },
-    /// The level of the character is below the complete required level of the item
+    /// The level of the wearer is below the complete required level of the item
     /// (`DescribedItem.level_req`).
     Level {
         /// Level the item requires.
         required: u32,
-        /// Level of the character (`Character.level`).
+        /// Level of the wearer: `Character.level` for the character, the level of its
+        /// experience for the mercenary (`Mercenaries::level`).
         actual: u32,
     },
     /// The base strength of the character is below the strength the base of the item needs.
@@ -193,7 +194,7 @@ pub fn check_equip(
     slot: Slot,
 ) -> Result<Vec<EquipWarning>, EquipRefusal> {
     if wearer == Wearer::Mercenary {
-        return check_mercenary_equip(tables, character, item, slot);
+        return check_mercenary_equip(tables, character, item, required_level, slot);
     }
     let base = equippable_base(tables, item)?;
     let accepted = TYPES.slots(&base.type_code);
@@ -213,13 +214,7 @@ pub fn check_equip(
         .class_id(&base.type_code)
         .filter(|&class_id| class_id != character.class_id)
         .map(|required_class_id| EquipWarning::Class { required_class_id });
-    let actual_level = u32::from(character.level);
-    let level = required_level
-        .filter(|&required| actual_level < required)
-        .map(|required| EquipWarning::Level {
-            required,
-            actual: actual_level,
-        });
+    let level = level_warning(required_level, u32::from(character.level));
     let strength =
         (character.strength < base.required_strength).then_some(EquipWarning::Strength {
             required: base.required_strength,
@@ -236,14 +231,24 @@ pub fn check_equip(
         .collect())
 }
 
-/// Whether `item` can be equipped by the mercenary of `character` on `slot`. The mercenary
-/// takes on each of its slots the item types of its kind, and no item restricted to another
-/// class than its equivalent class; its level, strength and dexterity are not read, so it
-/// gets no warning.
+/// The warning of a wearer of level `actual` for an item that requires the level
+/// `required_level` (none without requirement), if it is below.
+fn level_warning(required_level: Option<u32>, actual: u32) -> Option<EquipWarning> {
+    required_level
+        .filter(|&required| actual < required)
+        .map(|required| EquipWarning::Level { required, actual })
+}
+
+/// Whether `item`, which requires the level `required_level`, can be equipped by the
+/// mercenary of `character` on `slot`. The mercenary takes on each of its slots the item
+/// types of its kind, and no item restricted to another class than its equivalent class; it
+/// is warned when its level, computed from its experience, is below `required_level` (no
+/// warning when its experience is unknown), and its strength and dexterity are not read.
 fn check_mercenary_equip(
     tables: &CodecTables,
     character: &Character,
     item: &Item,
+    required_level: Option<u32>,
     slot: Slot,
 ) -> Result<Vec<EquipWarning>, EquipRefusal> {
     let mercenary_type = character.mercenary_type.ok_or(EquipRefusal::NoMercenary)?;
@@ -280,7 +285,11 @@ fn check_mercenary_equip(
     {
         return Err(EquipRefusal::NeedsBothHands);
     }
-    Ok(vec![])
+    let level = character
+        .mercenary_experience
+        .and_then(|experience| Mercenaries::game().level(mercenary_type, experience))
+        .and_then(|actual| level_warning(required_level, u32::from(actual)));
+    Ok(level.into_iter().collect())
 }
 
 /// A slot of a mercenary and the item types it takes there.
@@ -1414,19 +1423,112 @@ mod tests {
         );
     }
 
+    /// Type of Lydia's mercenary, a desert mercenary of the expansion.
+    const LYDIAS_MERCENARY: u16 = 11;
+    /// Experience of Lydia's mercenary: level 94.
+    const LEVEL_94: u32 = 100_734_770;
+
+    /// Sorceress of level `level` whose mercenary of type `LYDIAS_MERCENARY` has `experience`
+    /// (none if unknown) and wears nothing.
+    fn experienced_mercenary(experience: Option<u32>, level: u8) -> Character {
+        Character {
+            level,
+            mercenary_experience: experience,
+            ..mercenary(LYDIAS_MERCENARY, &[])
+        }
+    }
+
+    /// Checks the equipping of `code`, which requires the level `required_level`, by the
+    /// mercenary of `character` on `slot`.
+    fn check_mercenary_leveled(
+        character: &Character,
+        code: &str,
+        required_level: Option<u32>,
+        slot: Slot,
+    ) -> Result<Vec<EquipWarning>, EquipRefusal> {
+        check_equip(
+            CodecTables::game(),
+            character,
+            &item(code),
+            required_level,
+            Wearer::Mercenary,
+            slot,
+        )
+    }
+
     #[test]
-    fn the_mercenary_gets_no_level_warning() {
-        // its level is not read
+    fn a_mercenary_below_the_required_level_is_a_warning_against_its_own_level() {
+        // the level of the sorceress (99) is not the one of her mercenary (94)
         assert_eq!(
-            check_equip(
-                CodecTables::game(),
-                &mercenary(IRON_WOLF, &[]),
-                &item("cap"),
-                Some(99),
-                Wearer::Mercenary,
-                Slot::Head,
+            check_mercenary_leveled(
+                &experienced_mercenary(Some(LEVEL_94), 99),
+                "cap",
+                Some(95),
+                Slot::Head
             ),
+            Ok(vec![EquipWarning::Level {
+                required: 95,
+                actual: 94
+            }])
+        );
+        // a mercenary without experience is of level 1
+        assert_eq!(
+            check_mercenary_leveled(
+                &experienced_mercenary(Some(0), 99),
+                "cap",
+                Some(2),
+                Slot::Head
+            ),
+            Ok(vec![EquipWarning::Level {
+                required: 2,
+                actual: 1
+            }])
+        );
+    }
+
+    #[test]
+    fn a_mercenary_at_or_above_the_required_level_gets_no_warning() {
+        // the level of the sorceress (1) is not the one of her mercenary (94)
+        let veteran = experienced_mercenary(Some(LEVEL_94), 1);
+        for required in [None, Some(93), Some(94)] {
+            assert_eq!(
+                check_mercenary_leveled(&veteran, "cap", required, Slot::Head),
+                Ok(vec![]),
+                "required level {required:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_mercenary_of_unknown_experience_gets_no_level_warning() {
+        assert_eq!(
+            check_mercenary_leveled(&experienced_mercenary(None, 1), "cap", Some(99), Slot::Head),
             Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn a_lack_of_level_does_not_hide_a_refusal_of_the_mercenary() {
+        // a class item of another class is a refusal for the mercenary, not a warning; an
+        // unknown mercenary type is refused whatever its experience
+        assert_eq!(
+            check_mercenary_leveled(
+                &experienced_mercenary(Some(0), 1),
+                "ba1",
+                Some(3),
+                Slot::Head
+            ),
+            Err(EquipRefusal::ClassRestricted {
+                required_class_id: BARBARIAN
+            })
+        );
+        let unknown = Character {
+            mercenary_type: Some(39),
+            ..experienced_mercenary(Some(0), 1)
+        };
+        assert_eq!(
+            check_mercenary_leveled(&unknown, "cap", Some(3), Slot::Head),
+            Err(EquipRefusal::UnknownMercenary)
         );
     }
 
