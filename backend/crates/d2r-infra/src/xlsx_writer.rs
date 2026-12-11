@@ -1,6 +1,8 @@
 //! Writer of the `.xlsx` export: one tab per sheet, built in memory by `rust_xlsxwriter`.
 
 use d2r_app::export::table::{ExportTable, ExportWriteError, TableWriter};
+use d2r_app::time::clock::Clock;
+use d2r_app::time::timestamp::Timestamp;
 use rust_xlsxwriter::{DocProperties, ExcelDateTime, Format, Workbook, XlsxError};
 
 /// Writes the sheets of the export as an `.xlsx` workbook, in memory: one tab per sheet named
@@ -8,24 +10,33 @@ use rust_xlsxwriter::{DocProperties, ExcelDateTime, Format, Workbook, XlsxError}
 /// written as a number, any other as text; an empty cell is left out (by the crate). Without any
 /// sheet, the workbook holds the crate's default empty tab (`Sheet1`), Excel refusing a
 /// workbook without a tab.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct XlsxWriter;
+#[derive(Clone, Debug)]
+pub struct XlsxWriter<C> {
+    clock: C,
+}
 
-impl TableWriter for XlsxWriter {
+impl<C: Clock> XlsxWriter<C> {
+    /// The writer dating each workbook by `clock`.
+    pub fn new(clock: C) -> Self {
+        XlsxWriter { clock }
+    }
+}
+
+impl<C: Clock> TableWriter for XlsxWriter<C> {
     fn write(&self, tables: &[ExportTable]) -> Result<Vec<u8>, ExportWriteError> {
-        workbook(tables).map_err(|error| ExportWriteError {
+        workbook(tables, self.clock.now()).map_err(|error| ExportWriteError {
             reason: error.to_string(),
         })
     }
 }
 
-/// Bytes of the workbook holding `tables`, one tab per table.
-fn workbook(tables: &[ExportTable]) -> Result<Vec<u8>, XlsxError> {
+/// Bytes of the workbook holding `tables`, one tab per table, created at `now`.
+fn workbook(tables: &[ExportTable], now: Timestamp) -> Result<Vec<u8>, XlsxError> {
     let bold = Format::new().set_bold();
     let mut workbook = Workbook::new();
-    // the crate dates the workbook with the current time otherwise; 1980-01-01, the date of
-    // its zip entries, makes the bytes depend on the sheets only
-    let created = ExcelDateTime::from_ymd(1980, 1, 1)?;
+    // the crate would read the time of the system itself; to the second, rounded down, the
+    // precision of the properties of the workbook
+    let created = ExcelDateTime::from_timestamp(now.as_millis().div_euclid(1000))?;
     workbook.set_properties(&DocProperties::new().set_creation_datetime(&created));
     for table in tables {
         let worksheet = workbook.add_worksheet().set_name(&table.name)?;
@@ -57,6 +68,7 @@ fn unsigned_integer(cell: &str) -> Option<u32> {
 mod tests {
     use super::*;
     use d2r_app::export::sheet::Sheet;
+    use d2r_app::testing::clock::FakeClock;
     use d2r_core::language::Language;
     use std::io::{Cursor, Read};
 
@@ -92,7 +104,7 @@ mod tests {
             table("Runes, gems and materials", &["Name"], &[]),
         ];
 
-        let bytes = XlsxWriter.write(&tables).expect("a workbook");
+        let bytes = writer().write(&tables).expect("a workbook");
 
         assert_eq!(
             tab_names(&part(&bytes, "xl/workbook.xml")),
@@ -108,7 +120,7 @@ mod tests {
             &[&["Shako", "Sorc"], &["Arreat's Face", "Mule1"]],
         )];
 
-        let bytes = XlsxWriter.write(&tables).expect("a workbook");
+        let bytes = writer().write(&tables).expect("a workbook");
 
         assert_eq!(
             sheet_data(&part(&bytes, "xl/worksheets/sheet1.xml")),
@@ -153,7 +165,7 @@ mod tests {
             ],
         )];
 
-        let bytes = XlsxWriter.write(&tables).expect("a workbook");
+        let bytes = writer().write(&tables).expect("a workbook");
 
         let data = sheet_data(&part(&bytes, "xl/worksheets/sheet1.xml")).to_string();
         let cells: Vec<&str> = data
@@ -190,7 +202,7 @@ mod tests {
             &[&["", "", "Sorc"]],
         )];
 
-        let bytes = XlsxWriter.write(&tables).expect("a workbook");
+        let bytes = writer().write(&tables).expect("a workbook");
 
         let data = sheet_data(&part(&bytes, "xl/worksheets/sheet1.xml")).to_string();
         assert_eq!(
@@ -200,24 +212,47 @@ mod tests {
     }
 
     #[test]
-    fn dates_the_workbook_with_a_constant_so_that_its_bytes_depend_on_the_sheets_only() {
-        let bytes = XlsxWriter
-            .write(&[table("Sets", &["Name"], &[])])
-            .expect("a workbook");
+    fn dates_the_workbook_with_the_instant_of_the_clock_in_utc_to_the_second() {
+        // 2026-12-11T14:30:45.999Z, then one millisecond before 1970
+        let clock = FakeClock::new(1_796_999_445_999, 0);
+        let writer = XlsxWriter::new(clock.clone());
+        let tables = [table("Sets", &["Name"], &[])];
 
-        let core = part(&bytes, "docProps/core.xml");
-        assert!(
-            core.contains(
-                "<dcterms:created xsi:type=\"dcterms:W3CDTF\">1980-01-01T00:00:00Z</dcterms:created>\
-                 <dcterms:modified xsi:type=\"dcterms:W3CDTF\">1980-01-01T00:00:00Z</dcterms:modified>"
-            ),
-            "{core}"
+        let first = writer.write(&tables).expect("a workbook");
+        let again = writer.write(&tables).expect("a workbook");
+        clock.set(-1);
+        let before_1970 = writer.write(&tables).expect("a workbook");
+
+        assert_eq!(first, again, "the same instant gives the same bytes");
+        assert_eq!(dates(&first), "2026-12-11T14:30:45Z");
+        assert_eq!(dates(&before_1970), "1969-12-31T23:59:59Z");
+    }
+
+    #[test]
+    fn refuses_an_instant_out_of_the_years_of_excel_with_the_reason_given_by_the_crate() {
+        // one millisecond before 1899-12-31, and 10000-01-01
+        let reasons = [-2_209_075_200_001, 253_402_300_800_000].map(|millis| {
+            XlsxWriter::new(FakeClock::new(millis, 0))
+                .write(&[table("Sets", &["Name"], &[])])
+                .err()
+                .map(|error| error.reason)
+        });
+
+        assert_eq!(
+            reasons,
+            [
+                "Date range error: 'Unix timestamp: '-2209075201' outside converted Excel year \
+                 range of 1900-9999'",
+                "Date range error: 'Unix timestamp: '253402300800' outside converted Excel year \
+                 range of 1900-9999'",
+            ]
+            .map(|reason| Some(reason.to_string()))
         );
     }
 
     #[test]
     fn refuses_a_tab_name_that_excel_forbids_with_the_reason_given_by_the_crate() {
-        let error = XlsxWriter
+        let error = writer()
             .write(&[table("Runes/gems", &["Name"], &[])])
             .expect_err("a forbidden name");
 
@@ -230,7 +265,7 @@ mod tests {
 
     #[test]
     fn refuses_two_tabs_of_the_same_name_whatever_their_case() {
-        let error = XlsxWriter
+        let error = writer()
             .write(&[table("Sets", &["Name"], &[]), table("SETS", &["Name"], &[])])
             .expect_err("a name used twice");
 
@@ -242,7 +277,7 @@ mod tests {
 
     #[test]
     fn writes_without_any_sheet_a_workbook_holding_the_default_empty_tab_of_the_crate() {
-        let bytes = XlsxWriter.write(&[]).expect("a workbook");
+        let bytes = writer().write(&[]).expect("a workbook");
 
         assert_eq!(tab_names(&part(&bytes, "xl/workbook.xml")), ["Sheet1"]);
         assert!(part(&bytes, "xl/worksheets/sheet1.xml").contains("<sheetData/>"));
@@ -256,7 +291,7 @@ mod tests {
                 .map(|sheet| table(sheet.label(language), &["Name"], &[]))
                 .collect();
 
-            let bytes = XlsxWriter.write(&tables).expect("a workbook");
+            let bytes = writer().write(&tables).expect("a workbook");
 
             let labels: Vec<&str> = Sheet::ALL
                 .iter()
@@ -264,6 +299,26 @@ mod tests {
                 .collect();
             assert_eq!(tab_names(&part(&bytes, "xl/workbook.xml")), labels);
         }
+    }
+
+    /// A writer whose clock is stopped at 2026-01-01T00:00:00Z.
+    fn writer() -> XlsxWriter<FakeClock> {
+        XlsxWriter::new(FakeClock::new(1_767_225_600_000, 0))
+    }
+
+    /// The creation date of the workbook `bytes`, checked to be also its modification date.
+    fn dates(bytes: &[u8]) -> String {
+        let core = part(bytes, "docProps/core.xml");
+        let created = element(&core, "dcterms:created");
+        assert_eq!(element(&core, "dcterms:modified"), created, "{core}");
+        created
+    }
+
+    /// Text of the element `name` of `xml`, declared as a W3C date.
+    fn element(xml: &str, name: &str) -> String {
+        let start = format!("<{name} xsi:type=\"dcterms:W3CDTF\">");
+        let rest = &xml[xml.find(&start).expect("the element") + start.len()..];
+        rest[..rest.find(&format!("</{name}>")).expect("its end")].to_string()
     }
 
     /// The `<sheetData>` element of a worksheet.
