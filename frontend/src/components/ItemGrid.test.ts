@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { DescribedItem, ItemRecord, Status } from '../api'
+import type { BufferedItem, DescribedItem, ItemRecord, Status } from '../api'
+import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks, togglePick } from '../selection'
 import ItemGrid from './ItemGrid.vue'
@@ -164,5 +165,21 @@ describe('glisser-déposer (onglet Transfert)', () => {
     const drop = dispatch(cell.element, 'drop')
     expect(drop.defaultPrevented).toBe(true)
     expect(w.emitted('drop')).toEqual([[{ x: 2, y: 1 }]])
+  })
+})
+
+describe('objets du tampon, sur la grille', () => {
+  afterEach(() => (moveBuffer.entries = []))
+
+  it("marque d'une petite icône la tuile d'un objet du tampon, et elle seule", async () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RUNEWORD], cols: 10, rows: 4 } })
+    expect(w.findAll('.tile .buffer-mark')).toHaveLength(0)
+
+    moveBuffer.entries = [{ reference: 'ref-a', name: 'Objet a', itemId: 'a' } as BufferedItem]
+    await w.vm.$nextTick()
+
+    const marked = w.findAll('button.tile').filter((t) => t.find('.buffer-mark').exists())
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet a'])
+    expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
   })
 })

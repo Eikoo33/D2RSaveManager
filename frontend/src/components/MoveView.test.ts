@@ -191,7 +191,6 @@ describe('onglet Transfert : sélection', () => {
     expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual([
       'Unselect all',
       'Move to…',
-      'Put in the buffer',
     ])
   })
 })
@@ -361,6 +360,15 @@ describe('onglet Transfert : tampon', () => {
     expect(dialog.current).toBeNull()
   })
 
+  it("garde cochée l'objet glissé dans le tampon : le tampon et la sélection sont indépendants", async () => {
+    bufferAdd.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#1' }] }))
+    togglePick(SHAKO)
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    expect(bufferAdd).toHaveBeenCalledWith('/Azula#1')
+    expect(isPicked('/Azula#1')).toBe(true)
+  })
+
   it("dit pourquoi l'objet glissé n'entre pas dans le tampon, en le nommant, comme un dépôt refusé", async () => {
     bufferAdd.mockRejectedValue(new ApiError(409, 'ALREADY_IN_BUFFER', 'The item is already in the buffer.'))
     const w = await open()
@@ -380,23 +388,14 @@ describe('onglet Transfert : tampon', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
-  it('montre dans le panneau les objets mis dans le tampon par la barre de sélection', async () => {
-    togglePick(SHAKO)
-    bufferAdd.mockResolvedValue(
-      bufferView({
-        entries: [CHARM],
-        removed: [{ name: 'Ring', reason: 'missing', message: 'The item is no longer in the saves.' }],
-      }),
-    )
+  it("marque d'une petite icône la tuile d'un objet du tampon, dès qu'il y entre", async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }] }))
+    bufferAdd.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }, { ...CHARM, itemId: '/Azula#1' }] }))
     const w = await open()
-    const button = w.get('.move-selection').findAll('button').find((b) => b.text() === 'Put in the buffer')!
-    await button.trigger('click')
-    await flushPromises()
-    expect(buffered(w)).toEqual(['Ruby Small Charm'])
-    expect(bufferPanel(w).findAll('.notice .text').map((n) => n.text())).toEqual([
-      'Removed from the buffer: Ring. The item is no longer in the saves.',
-    ])
-    expect(store.toasts.map((t) => t.text)).toEqual(['Shako put in the buffer'])
+    expect(tile(w, 'Ring').find('.buffer-mark').exists()).toBe(true)
+    expect(tile(w, 'Shako').find('.buffer-mark').exists()).toBe(false)
+    await dragTo(tile(w, 'Shako'), bufferPanel(w))
+    expect(tile(w, 'Shako').get('.buffer-mark').attributes('title')).toBe('In the buffer')
   })
 
   it("ignore un objet du tampon redéposé sur le tampon, et un dépôt qui ne vient pas d'un objet saisi", async () => {

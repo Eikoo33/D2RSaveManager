@@ -6,6 +6,7 @@ import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
 import { startItemDrag } from '../itemDrag'
+import BufferMark from './BufferMark.vue'
 
 /**
  * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
@@ -82,6 +83,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       <svg v-else viewBox="0 0 24 24" aria-hidden="true">
         <path v-for="(d, i) in (icon(r) as { paths: string[] }).paths" :key="i" :d="d" />
       </svg>
+      <BufferMark class="corner" :item-id="r.id" />
     </button>
   </div>
 </template>
@@ -105,6 +107,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
 }
 .tile {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -141,6 +144,15 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
 /* objet choisi pour un déplacement : bord intérieur doré, distinct de l'objet affiché (sel) */
 .tile.picked {
   box-shadow: inset 0 0 0 2px var(--gold);
+}
+/* objet du tampon : sa marque dans le coin haut droit de l'image */
+.tile .corner {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 1px;
+  border-radius: 3px;
+  background: rgba(8, 7, 6, 0.8);
 }
 .tile.eth {
   opacity: 0.7;

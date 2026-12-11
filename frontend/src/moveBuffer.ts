@@ -1,7 +1,10 @@
-import { reactive } from 'vue'
-import { api, type BufferedItem, type BufferReference, type BufferView, type UnverifiedBufferItem } from './api'
+import { onMounted, onUnmounted, reactive, watch } from 'vue'
+import { api, type BufferedItem, type BufferReference, type BufferView, type ItemRecord, type UnverifiedBufferItem } from './api'
 import { t } from './i18n'
-import { unpick } from './selection'
+import { store, toast } from './store'
+
+/** pictogramme du tampon (un bac où entre une flèche), pour son bouton et sa marque : chemins d'un viewBox 24 × 24 */
+export const BUFFER_ICON = ['M4 13v6h16v-6', 'M4 13h4.5l1.5 2.5h4l1.5-2.5H20', 'M12 3v9', 'M8.5 8.5 12 12l3.5-3.5']
 
 /** message du panneau du tampon, gardé jusqu'à ce que l'utilisateur le ferme */
 export interface BufferNotice {
@@ -17,7 +20,8 @@ export interface BufferNotice {
 }
 
 /**
- * Tampon de déplacement, partagé par le panneau de l'onglet Transfert et la barre de sélection (de toute fiche).
+ * Tampon de déplacement, partagé par le panneau de l'onglet Transfert, les tuiles des objets et les lignes des fiches
+ * et de l'onglet Objets (bouton et marque du tampon). Le tampon est indépendant de la sélection de « Déplacer vers… ».
  * Chaque route du tampon renvoie la vue entière relue par le backend : elle remplace les objets et les références non
  * vérifiées, et ajoute ses messages à ceux encore ouverts, sans doublon. Les messages restent jusqu'à leur fermeture.
  */
@@ -60,23 +64,14 @@ export async function readBuffer(): Promise<void> {
   }
 }
 
-/**
- * Met les objets dans le tampon un par un, sans s'arrêter à un refus ; ceux qui y entrent quittent la sélection.
- * Renvoie les noms des objets ajoutés et chaque refus, qui nomme l'objet.
- */
-export async function putInBuffer(items: { id: string; name: string }[]) {
-  const added: string[] = []
-  const refused: string[] = []
-  for (const item of items) {
-    try {
-      show(await api.addToBuffer(item.id))
-      unpick(item.id)
-      added.push(item.name)
-    } catch (e) {
-      refused.push(t('itemMove.refused', { name: item.name, message: (e as Error).message }))
-    }
+/** met l'objet dans le tampon (dépôt sur le panneau du tampon) ; renvoie le refus, qui nomme l'objet, ou null */
+export async function putInBuffer(item: { id: string; name: string }): Promise<string | null> {
+  try {
+    show(await api.addToBuffer(item.id))
+    return null
+  } catch (e) {
+    return t('itemMove.refused', { name: item.name, message: (e as Error).message })
   }
-  return { added, refused }
 }
 
 /** ferme un message */
@@ -94,4 +89,46 @@ export async function takeOutOfBuffer(reference: BufferReference): Promise<void>
 export async function emptyBuffer(): Promise<void> {
   show(await api.clearBuffer())
   moveBuffer.notices = moveBuffer.notices.filter((n) => n.kind !== 'unverified')
+}
+
+/** objet du tampon qui a cet id (l'id de l'objet là où il est maintenant) */
+export function bufferEntryOf(itemId: string): BufferedItem | undefined {
+  return moveBuffer.entries.find((e) => e.itemId === itemId)
+}
+
+/**
+ * Bouton du tampon d'une ligne : met l'objet dans le tampon (un toast le confirme), ou l'en retire s'il y est (sans
+ * toast : sa marque disparaît). Un refus est un toast d'erreur qui nomme l'objet. La sélection n'est pas touchée.
+ */
+export async function toggleBuffer(item: ItemRecord): Promise<void> {
+  const name = item.item.name
+  const entry = bufferEntryOf(item.id)
+  try {
+    if (entry) await takeOutOfBuffer(entry.reference)
+    else {
+      show(await api.addToBuffer(item.id))
+      toast(t('buffer.putOne', { name }))
+    }
+  } catch (e) {
+    toast(t('itemMove.refused', { name, message: (e as Error).message }), 'error', 7000)
+  }
+}
+
+/** nombre de vues ouvertes qui montrent le tampon */
+let followers = 0
+// une seule relecture par changement des sauvegardes, quel que soit le nombre de vues ouvertes
+watch(
+  () => store.revision,
+  () => {
+    if (followers > 0) void readBuffer()
+  },
+)
+
+/** vue qui montre le tampon (panneau, bouton, marques) : elle le lit à son ouverture et le suit ensuite */
+export function followBuffer(): void {
+  onMounted(() => {
+    followers++
+    void readBuffer()
+  })
+  onUnmounted(() => followers--)
 }

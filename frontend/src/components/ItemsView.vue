@@ -10,6 +10,9 @@ import OwnerLink from './OwnerLink.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
+import BufferMark from './BufferMark.vue'
+import BufferToggle from './BufferToggle.vue'
+import { followBuffer } from '../moveBuffer'
 
 const PAGE_SIZE = 150
 
@@ -147,6 +150,9 @@ function onKey(e: KeyboardEvent) {
   else if (e.key === 'ArrowUp') selectByKey(list[Math.max(0, i - 1)], e)
 }
 
+// bouton et marque du tampon sur chaque résultat
+followBuffer()
+
 const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
 
@@ -271,6 +277,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <div class="col-name">
               <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword)" class="item-name">
                 <span class="chevron">▾</span>{{ g.items[0].item.name }}
+                <BufferMark :item-id="g.items.map((r) => r.id)" />
               </div>
               <div class="faint small">
                 {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
@@ -288,32 +295,30 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             </div>
             </div>
           </button>
-          <button
-            v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
-            :key="r.id"
-            class="row"
-            :class="{ sel: selected?.id === r.id, child: isGroup(g) }"
-            @click="selected = r"
-          >
-            <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
-            <div class="col-name">
-              <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
-                {{ r.item.name }}
-                <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+          <div v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items" :key="r.id" class="result">
+            <button class="row" :class="{ sel: selected?.id === r.id, child: isGroup(g) }" @click="selected = r">
+              <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
+              <div class="col-name">
+                <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
+                  {{ r.item.name }}
+                  <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+                  <BufferMark :item-id="r.id" />
+                </div>
+                <div class="faint small">
+                  {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
+                </div>
               </div>
-              <div class="faint small">
-                {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
+              <div class="col-props"><ItemBadges :item="r.item" /></div>
+              <div class="col-owner">
+                <div>
+                  <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
+                  <template v-if="r.archived">{{ ' ' }}<span class="badge archived">{{ r.folder }}</span></template>
+                </div>
+                <div class="faint small">{{ r.locationLabel }}</div>
               </div>
-            </div>
-            <div class="col-props"><ItemBadges :item="r.item" /></div>
-            <div class="col-owner">
-              <div>
-                <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
-                <template v-if="r.archived">{{ ' ' }}<span class="badge archived">{{ r.folder }}</span></template>
-              </div>
-              <div class="faint small">{{ r.locationLabel }}</div>
-            </div>
-          </button>
+            </button>
+            <BufferToggle class="result-toggle" :item="r" />
+          </div>
         </template>
         <div v-if="result && entries.length < result.entryTotal" class="more">
           <button :disabled="loading" @click="search(false)">
@@ -486,6 +491,20 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   border-radius: 0;
   background: transparent;
   padding: 8px 16px;
+}
+/* résultat : la ligne, puis le bouton du tampon à droite */
+.result {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(58, 47, 35, 0.6);
+}
+.result > .row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.result-toggle {
+  margin-right: 8px;
 }
 .row:hover {
   background: var(--panel-2);

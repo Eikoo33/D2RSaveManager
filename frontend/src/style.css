@@ -14,6 +14,8 @@
   /* texte des messages d'erreur : contraste ≥ 5,7:1 sur les panneaux et le fond rouge des bannières */
   --error: #ff6b5e;
   --green: #5cb85c;
+  /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du rouge (affiché) */
+  --buffer: #4fc3d9;
   --blue: #6a8fd8;
 
   --q-unique: #c8b07a;

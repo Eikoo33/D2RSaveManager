@@ -96,7 +96,7 @@ async function drop(dest: MoveDestination) {
 async function putDragged() {
   const r = take()
   if (!r || r.reference) return
-  refusal.value = (await putInBuffer([r])).refused[0] ?? null
+  refusal.value = await putInBuffer(r)
 }
 </script>
 
