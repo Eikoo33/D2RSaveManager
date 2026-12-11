@@ -13,6 +13,7 @@ pub mod export;
 pub mod facade;
 pub mod history;
 pub mod inbound;
+pub mod item_move;
 pub mod models;
 pub mod save_store;
 pub mod scan;

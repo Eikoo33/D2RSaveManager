@@ -89,6 +89,22 @@ pub trait SaveWriter: SaveStore {
     fn delete_folder(&self, folder: &Path) -> Result<(), SaveStoreError>;
 }
 
+/// Rewrite of the content of the save files, which, unlike [`SaveWriter`], replaces files:
+/// the safety copies, the temporary files and the saves themselves.
+pub trait SaveRewriter {
+    /// Copies the file `from` to `to`, replacing `to` if it exists.
+    fn copy_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError>;
+
+    /// Writes `content` to the file `file`, replacing it if it exists.
+    fn write_file(&self, file: &Path, content: &[u8]) -> Result<(), SaveStoreError>;
+
+    /// Renames the file `from` to `to` in one step, replacing `to` if it exists.
+    fn replace_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError>;
+
+    /// Deletes the file `file`.
+    fn delete_file(&self, file: &Path) -> Result<(), SaveStoreError>;
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
