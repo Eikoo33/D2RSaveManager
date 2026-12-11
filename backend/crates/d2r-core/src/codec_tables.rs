@@ -1,11 +1,12 @@
 //! Codec tables of the current game version (105), on the description side: stats with
 //! their description fields and description groups, base items with their name, types,
-//! category, tier, required level and inventory size. The game files are those of `d2r-save`, read with its `TxtTable`.
+//! category, tier, required level and inventory size. The game files are those of `d2r-save`,
+//! read with its `TxtTable` and its tree of item types (`ItemTypes`).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use d2r_save::codec_tables::{CodecSources, SOURCES_105};
+use d2r_save::codec_tables::{CodecSources, ItemTypes, SOURCES_105};
 use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
@@ -326,17 +327,7 @@ fn parse_stats(itemstatcost: &str) -> Stats {
 /// Items of `weapons`, `armor` then `misc`: the first code wins, rows without a code are
 /// ignored. The families come from the descendants of the root types.
 fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
-    let types = TxtTable::parse(sources.itemtypes);
-    let links: Vec<_> = (0..types.size())
-        .map(|row| {
-            (
-                types.get(row, "Code"),
-                types.get(row, "Equiv1"),
-                types.get(row, "Equiv2"),
-            )
-        })
-        .filter(|(code, _, _)| !code.is_empty())
-        .collect();
+    let types = ItemTypes::parse(sources.itemtypes);
     let [
         armors,
         weapons,
@@ -350,9 +341,9 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
     ] = [
         "armo", "weap", "gold", "char", "body", "play", "scro", "book", "misl",
     ]
-    .map(|root| descendants(root, &links));
+    .map(|root| types.descendants(root));
     let categories =
-        Category::PRIORITY.map(|category| (category, descendants(category.code(), &links)));
+        Category::PRIORITY.map(|category| (category, types.descendants(category.code())));
     let mut items = HashMap::new();
     for source in [sources.weapons, sources.armor, sources.misc] {
         let table = TxtTable::parse(source);
@@ -407,22 +398,6 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
     } else {
         Some(Tier::Normal)
     }
-}
-
-/// The root and all its descendants through `Equiv1` / `Equiv2`, computed in passes, as in
-/// `d2r-save`: each one adds the types one of whose parents is already in the set. An
-/// incomplete pass adds at least one type, so as many passes as links are enough, cycles
-/// included (an early exit would make the mutant of its condition loop forever).
-fn descendants<'a>(root: &'a str, links: &[(&'a str, &'a str, &'a str)]) -> HashSet<&'a str> {
-    let mut set = HashSet::from([root]);
-    for _ in 0..links.len() {
-        for &(code, parent1, parent2) in links {
-            if set.contains(parent1) || set.contains(parent2) {
-                set.insert(code);
-            }
-        }
-    }
-    set
 }
 
 #[cfg(test)]
@@ -661,31 +636,23 @@ mod tests {
     }
 
     #[test]
-    fn follows_types_through_equiv1_and_equiv2_over_several_levels() {
-        // children are listed before their parents, with a cycle and a row without a code
+    fn the_families_come_from_the_descendants_of_their_root_types() {
         let types = "Code\tEquiv1\tEquiv2\n\
-                     axe\tmelee\t\n\
-                     melee\tweap\t\n\
-                     hybrid\tmisc\taxe\n\
-                     cycle1\tcycle2\t\n\
-                     cycle2\tcycle1\tarmo\n\
-                     \tweap\t\n\
+                     axe\tweap\t\n\
+                     mail\tarmo\t\n\
                      scha\tchar\t\n\
                      tome\tbook\t\n\
-                     bowq\tmisl\tseco\n\
-                     weap\t\t\n";
+                     bowq\tmisl\tseco\n";
         let tables = items(
             types,
-            "code\ttype\na\taxe\nb\thybrid\nc\tmisc\n",
-            "code\ttype\nd\tcycle1\n",
+            "code\ttype\na\taxe\nc\tmisc\n",
+            "code\ttype\nd\tmail\n",
             "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\ni\tbody\nj\tplay\nk\tgold\nl\tbowq\nm\tmisl\n",
         );
         let none: [&str; 0] = [];
         assert_eq!(families(&tables, "a"), ["weapon"]);
-        assert_eq!(families(&tables, "b"), ["weapon"]);
         assert_eq!(families(&tables, "c"), none);
         assert_eq!(families(&tables, "d"), ["armor"]);
-        // an empty type does not inherit from the row without a code
         assert_eq!(families(&tables, "e"), none);
         assert_eq!(families(&tables, "f"), ["charm"]);
         assert_eq!(families(&tables, "g"), ["scroll_or_book"]);
