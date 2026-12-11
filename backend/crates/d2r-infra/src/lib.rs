@@ -1,6 +1,7 @@
 //! Outbound adapters, implementing the ports of `d2r-app`: file system (atomic move,
 //! temporary file then rename), history files, `git` process, `D2R.exe` detection, system
-//! clock and time zone, `settings.json`, and the log file rolled by size.
+//! clock and time zone, `settings.json`, the log file rolled by size, and the `.xlsx` writer
+//! of the export.
 
 pub mod csv_zip_writer;
 pub mod fs_backup_target;
@@ -13,3 +14,4 @@ pub mod rolling_file;
 pub mod system_clock;
 #[cfg(test)]
 mod temp_dir;
+pub mod xlsx_writer;
