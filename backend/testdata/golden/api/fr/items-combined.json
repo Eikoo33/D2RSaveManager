@@ -20,169 +20,6 @@
       "size": 100,
       "entries": [
         {
-          "key": "item:/Lydia#49",
-          "items": [
-            {
-              "id": "/Lydia#49",
-              "item": {
-                "name": "Maître de la bête",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "4% de mana volé à chaque coup",
-                  "+3 à l’Énergie",
-                  "+5 au Mana",
-                  "Résistance au Feu : +10%",
-                  "Dégâts magiques réduits de 2"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 9,
-              "y": 1,
-              "contentHash": "9f9989cc616776e4"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#49",
-          "items": [
-            {
-              "id": "Archive/Lydia#49",
-              "item": {
-                "name": "Maître de la bête",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "4% de mana volé à chaque coup",
-                  "+3 à l’Énergie",
-                  "+5 au Mana",
-                  "Résistance au Feu : +10%",
-                  "Dégâts magiques réduits de 2"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 9,
-              "y": 1,
-              "contentHash": "9f9989cc616776e4"
-            }
-          ]
-        },
-        {
-          "key": "item:/Eikar#20",
-          "items": [
-            {
-              "id": "/Eikar#20",
-              "item": {
-                "name": "Poigne de pierre",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Vitesse de sort très rapide : +10%",
-                  "+28 au score d’attaque",
-                  "7% de vie volée à chaque coup",
-                  "Résistance au Feu : +10%",
-                  "Effet du poison réduit de 25%",
-                  "+1 de mana après chaque victime"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Anneau droit",
-              "x": 6,
-              "y": 0,
-              "contentHash": "dd10691bc5a6b2ca"
-            }
-          ]
-        },
-        {
           "key": "item:/Lydia#22",
           "items": [
             {
@@ -200,7 +37,7 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 98,
-                "levelReq": null,
+                "levelReq": 74,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -254,7 +91,7 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 98,
-                "levelReq": null,
+                "levelReq": 74,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -291,12 +128,12 @@
           ]
         },
         {
-          "key": "item:/Eikar#21",
+          "key": "item:/Eikar#20",
           "items": [
             {
-              "id": "/Eikar#21",
+              "id": "/Eikar#20",
               "item": {
-                "name": "Tour inéluctable",
+                "name": "Poigne de pierre",
                 "baseName": "Anneau",
                 "code": "rin",
                 "category": "ring",
@@ -307,8 +144,8 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 21,
-                "levelReq": null,
+                "itemLevel": 99,
+                "levelReq": 65,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -316,9 +153,64 @@
                 "sockets": 0,
                 "properties": [
                   "Vitesse de sort très rapide : +10%",
-                  "+1 aux dégâts max.",
-                  "+76 au score d’attaque",
-                  "Résistance au Froid : +25%",
+                  "+28 au score d’attaque",
+                  "7% de vie volée à chaque coup",
+                  "Résistance au Feu : +10%",
+                  "Effet du poison réduit de 25%",
+                  "+1 de mana après chaque victime"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "dd10691bc5a6b2ca"
+            }
+          ]
+        },
+        {
+          "key": "item:/Lydia#49",
+          "items": [
+            {
+              "id": "/Lydia#49",
+              "item": {
+                "name": "Maître de la bête",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 46,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "4% de mana volé à chaque coup",
+                  "+3 à l’Énergie",
+                  "+5 au Mana",
+                  "Résistance au Feu : +10%",
                   "Dégâts magiques réduits de 2"
                 ],
                 "setBonuses": [],
@@ -328,19 +220,73 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
-                "graphic": 1
+                "graphic": 0
               },
               "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
               "folder": "",
               "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Anneau gauche",
-              "x": 7,
-              "y": 0,
-              "contentHash": "7bd593c89040b7d3"
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 9,
+              "y": 1,
+              "contentHash": "9f9989cc616776e4"
+            }
+          ]
+        },
+        {
+          "key": "item:Archive/Lydia#49",
+          "items": [
+            {
+              "id": "Archive/Lydia#49",
+              "item": {
+                "name": "Maître de la bête",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 46,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "4% de mana volé à chaque coup",
+                  "+3 à l’Énergie",
+                  "+5 au Mana",
+                  "Résistance au Feu : +10%",
+                  "Dégâts magiques réduits de 2"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "Archive",
+              "archived": true,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 9,
+              "y": 1,
+              "contentHash": "9f9989cc616776e4"
             }
           ]
         },
@@ -362,7 +308,7 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 80,
-                "levelReq": null,
+                "levelReq": 46,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -396,6 +342,60 @@
               "x": 4,
               "y": 5,
               "contentHash": "831c538cf41e7971"
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#21",
+          "items": [
+            {
+              "id": "/Eikar#21",
+              "item": {
+                "name": "Tour inéluctable",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 21,
+                "levelReq": 13,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Vitesse de sort très rapide : +10%",
+                  "+1 aux dégâts max.",
+                  "+76 au score d’attaque",
+                  "Résistance au Froid : +25%",
+                  "Dégâts magiques réduits de 2"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "7bd593c89040b7d3"
             }
           ]
         }

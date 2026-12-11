@@ -3,6 +3,7 @@
 pub mod described_item;
 pub mod item_describer;
 mod name;
+mod required_level;
 mod stat;
 mod stats;
 pub mod text_format;

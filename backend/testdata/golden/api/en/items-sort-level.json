@@ -18,6 +18,176 @@
       "size": 10,
       "entries": [
         {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#13",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#13",
+              "item": {
+                "name": "Grim Noose",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 89,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Warlock Skills",
+                  "+7% Faster Cast Rate",
+                  "+1 to Maximum Damage",
+                  "3% Life stolen per hit",
+                  "+19 to Mana",
+                  "Regenerate Mana 6%",
+                  "Fire Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 2,
+              "y": 6,
+              "contentHash": "0aab9c5b72ccdb51"
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#18",
+          "items": [
+            {
+              "id": "/Eikar#18",
+              "item": {
+                "name": "Raven Noose",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 89,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Warlock Skills",
+                  "+9% Faster Cast Rate",
+                  "+14 to Attack Rating",
+                  "Replenish Life +6",
+                  "+16 to Mana",
+                  "Regenerate Mana 6%",
+                  "Fire Resist +19%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 5,
+              "y": 3,
+              "contentHash": "a838ee02e8590c98"
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#11",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#11",
+              "item": {
+                "name": "Skull Mark",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 97,
+                "levelReq": 89,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "10% Chance to cast level 3 Hydra when struck",
+                  "+2 to Sorceress Skill Levels",
+                  "+9% Faster Cast Rate",
+                  "+20 to Mana",
+                  "Regenerate Mana 8%",
+                  "Cold Resist +12%",
+                  "Lightning Resist +12%",
+                  "Fire Resist +12%",
+                  "Poison Resist +28%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 1,
+              "y": 6,
+              "contentHash": "74ff46dc6ebb160d"
+            }
+          ]
+        },
+        {
           "key": "unique:301",
           "items": [
             {
@@ -638,169 +808,6 @@
               "x": 7,
               "y": 0,
               "contentHash": "8114d2b4ef1138d2"
-            }
-          ]
-        },
-        {
-          "key": "unique:430",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#42",
-              "item": {
-                "name": "Latent Rotting Fissure",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Monster Poison Immunity is Sundered",
-                  "Poison Resist -74%"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 430,
-                "invWidth": 1,
-                "invHeight": 3,
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 9,
-              "y": 2,
-              "contentHash": "2ce55d99d8a7b2dd"
-            }
-          ]
-        },
-        {
-          "key": "unique:433",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#47",
-              "item": {
-                "name": "Renewed Flame Rift",
-                "baseName": "Grand Charm",
-                "code": "cs2",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 75,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Monster Fire Immunity is Sundered",
-                  "+9% Faster Run/Walk",
-                  "-7% to Enemy Fire Resistance",
-                  "+57 to Mana",
-                  "Fire Resist -70%",
-                  "Magic Damage Reduced by 8",
-                  "18% Better Chance of Getting Magic Items"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 433,
-                "invWidth": 1,
-                "invHeight": 3,
-                "graphic": 2
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 8,
-              "y": 2,
-              "contentHash": "32eb50b77e703a08"
-            }
-          ]
-        },
-        {
-          "key": "unique:324",
-          "items": [
-            {
-              "id": "/MuleItemV#6",
-              "item": {
-                "name": "Ethereal Edge",
-                "baseName": "Silver-edged Axe",
-                "code": "7ba",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": true,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 74,
-                "defense": null,
-                "durability": 28,
-                "maxDurability": 35,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Indestructible",
-                  "+25% Increased Attack Speed",
-                  "+158% Enhanced Damage",
-                  "+287 to Attack Rating",
-                  "+160% Damage to Demons",
-                  "+11 Fire Absorb",
-                  "+10 Life after each Demon Kill"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 324,
-                "invWidth": 2,
-                "invHeight": 3,
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemV",
-              "ownerName": "MuleItemV",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 4,
-              "y": 0,
-              "contentHash": "a610ff062fef0e39"
             }
           ]
         }

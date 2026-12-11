@@ -1,0 +1,106 @@
+//! Level required to use an item, computed as the game does (`ITEMS_GetRequiredLevel` of
+//! `D2Common`): the affixes of its quality or its unique / set row, its base, its socketed
+//! items, the skills it carries, then the required level stat.
+
+use d2r_save::item::{Item, QualityData, RareAffixes};
+
+use super::item_describer::ItemDescriber;
+
+/// Highest character level (`experience.txt`): a crafted item requires one level less at most.
+const HIGHEST_CHARACTER_LEVEL: i32 = 99;
+
+/// Level added to a crafted item, before 3 per affix.
+const CRAFTED_BONUS: i32 = 10;
+
+/// Level added to a crafted item for each of its affixes.
+const CRAFTED_BONUS_PER_AFFIX: i32 = 3;
+
+/// Level added to a skill of any class (`item_nonclassskill`): the game counts it so for a
+/// character of another class than the skill's, the description knows no character.
+const OTHER_CLASS_SKILL_BONUS: i32 = 6;
+
+// itemstatcost.txt
+const ITEM_LEVELREQ: i32 = 92;
+const ITEM_NONCLASSSKILL: i32 = 97;
+const ITEM_SINGLESKILL: i32 = 107;
+
+impl ItemDescriber<'_> {
+    /// Level required to use `item`, `None` without requirement: `base_level` (its base),
+    /// `row_level` (its known unique or set row, 0 otherwise) and `socketed_levels` (those of
+    /// its socketed items) already known.
+    pub(super) fn required_level(
+        &self,
+        item: &Item,
+        base_level: i32,
+        row_level: i32,
+        socketed_levels: impl IntoIterator<Item = i32>,
+    ) -> Option<i32> {
+        let quality_level = match &item.quality {
+            QualityData::Magic { prefix, suffix } => [
+                self.affixes.magic_prefix_level(*prefix),
+                self.affixes.magic_suffix_level(*suffix),
+                self.automatic_affix_level(item),
+            ]
+            .into_iter()
+            .flatten()
+            .max()
+            .unwrap_or(0),
+            QualityData::Rare(affixes) => self
+                .rare_affix_levels(affixes)
+                .chain(self.automatic_affix_level(item))
+                .max()
+                .unwrap_or(0),
+            QualityData::Crafted(affixes) => {
+                let (highest, bonus) = self
+                    .rare_affix_levels(affixes)
+                    .fold((0, CRAFTED_BONUS), |(highest, bonus), level| {
+                        (highest.max(level), bonus + CRAFTED_BONUS_PER_AFFIX)
+                    });
+                (highest + bonus).min(HIGHEST_CHARACTER_LEVEL - 1)
+            }
+            QualityData::Unique { .. } | QualityData::Set { .. } => row_level,
+            _ => 0,
+        };
+        let stats = || item.stats.iter().chain(&item.runeword_stats);
+        let skill_levels = stats().filter_map(|stat| {
+            let bonus = match stat.id {
+                ITEM_SINGLESKILL => 0,
+                ITEM_NONCLASSSKILL => OTHER_CLASS_SKILL_BONUS,
+                _ => return None,
+            };
+            let skill = self.skills_and_classes.skill(stat.layer)?;
+            Some(skill.level_req + bonus)
+        });
+        let level = [quality_level, base_level]
+            .into_iter()
+            .chain(socketed_levels)
+            .chain(skill_levels)
+            .max()
+            .unwrap_or(0);
+        let added: i32 = stats()
+            .filter(|stat| stat.id == ITEM_LEVELREQ)
+            .map(|stat| stat.value)
+            .sum();
+        Some(level + added).filter(|&level| level > 0)
+    }
+
+    /// Required levels of the known prefixes and suffixes of a rare or crafted item.
+    fn rare_affix_levels<'a>(&'a self, affixes: &'a RareAffixes) -> impl Iterator<Item = i32> + 'a {
+        let prefixes = affixes
+            .prefixes
+            .iter()
+            .flatten()
+            .filter_map(|&id| self.affixes.magic_prefix_level(id));
+        let suffixes = affixes
+            .suffixes
+            .iter()
+            .flatten()
+            .filter_map(|&id| self.affixes.magic_suffix_level(id));
+        prefixes.chain(suffixes)
+    }
+
+    /// Required level of the known automatic affix of `item`.
+    fn automatic_affix_level(&self, item: &Item) -> Option<i32> {
+        self.affixes.automatic_affix_level(item.auto_affix?)
+    }
+}
