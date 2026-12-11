@@ -2,7 +2,7 @@
 //! and, when it scanned, records the scan in the history of the scans before it returns. The
 //! library does not know the history; this use case sequences the two.
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::history::history_store::{HistoryStore, RunPage};
 use crate::history::scan_history::{ScanHistory, ScanRecord};
@@ -24,11 +24,9 @@ pub struct RecordedScans<S, C, H> {
 impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
     /// The scans of `library`, recorded in the history read from `store`.
     pub fn new(library: Arc<SaveLibrary<S, C>>, store: H) -> Self {
-        // a history that receives nothing from the channel of the library: each scan reaches
-        // it once, through this use case
         RecordedScans {
             library,
-            history: ScanHistory::new(store, mpsc::channel().1),
+            history: ScanHistory::new(store),
             recording: Mutex::default(),
         }
     }
@@ -119,7 +117,6 @@ mod tests {
             FakeStore::new(&["Azula.d2s"], &[]),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-            mpsc::channel().0,
         ))
     }
 
@@ -242,7 +239,6 @@ mod tests {
             store.clone(),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-            mpsc::channel().0,
         ));
         let scans = RecordedScans::new(library, FakeHistoryStore::default());
         let first = scans.snapshot(&settings());
@@ -271,7 +267,6 @@ mod tests {
             store.clone(),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-            mpsc::channel().0,
         ));
         let scans = RecordedScans::new(Arc::clone(&library), FakeHistoryStore::default());
         let (reached, release) = store.arm();

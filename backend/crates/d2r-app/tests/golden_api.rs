@@ -424,7 +424,6 @@ fn check(language: Language, folder: &str) {
         MemoryStore::reference_saves(),
         StoppedClock,
         ItemDescriber::game(),
-        std::sync::mpsc::channel().0,
     );
     let snapshot = library.current(&ScanSettings {
         saves_dir: PathBuf::from("saves"),

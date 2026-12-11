@@ -5,7 +5,7 @@
 //! its inbound adapters (routes, timers, icon).
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, mpsc};
+use std::sync::Arc;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
@@ -159,12 +159,10 @@ impl<P: Ports> AppFacade<P> {
         let settings = Arc::new(AppSettings::new(setup.configured, settings, || {
             detect_saves_dir(&saves, setup.user_profile, setup.user_home)
         }));
-        // the histories are recorded by the facade: the channels are received by nobody
         let library = Arc::new(SaveLibrary::new(
             saves.clone(),
             clock.clone(),
             ItemDescriber::game(),
-            mpsc::channel().0,
         ));
         let scans = Arc::new(RecordedScans::new(library.clone(), histories.clone()));
         let game = Arc::new(GameProcess::new(game, clock.clone()));
@@ -185,13 +183,7 @@ impl<P: Ports> AppFacade<P> {
             setup.git_ssh_command,
         ));
         let copies = Arc::new(RecordedBackups::new(
-            BackupService::new(
-                settings.clone(),
-                backup_target,
-                git.clone(),
-                clock.clone(),
-                mpsc::channel().0,
-            ),
+            BackupService::new(settings.clone(), backup_target, git.clone(), clock.clone()),
             histories,
         ));
         let copy_schedule = BackupScheduler::new(

@@ -22,11 +22,7 @@ Done (batch A, 2026-12-11): the four ports are implemented for `Arc<T>` in `d2r-
 
 ## 3. Histories fed by a channel drained by hand
 
-`SaveLibrary` sends each scan into an `mpsc` channel. `Services` must call `record_received()` after each operation: there are seven calls for the scans and the backups in `services.rs`. Forgetting one makes the history late, without any error.
-
-**First proposal (2026-12-10), set aside**: a `ScanObserver` port, or a closure, called directly by the library at the end of the scan. The same for the backups.
-
-**Review of 2026-12-11**: `ScanObserver` would not be a port, since `ScanHistory`, which would implement it, is in `d2r-app` and not an adapter; and it would write the history file under the lock of the scan, so the scan would depend on the history. The real gap is that the sequence "scan, then record" is application logic held by the assembly crate: see [§ 9](#9-application-logic-and-inbound-ports-outside-d2r-app) and batch I, which replaces batch C.
+Done (batch I, 2026-12-11): the channels and `record_received()` are removed. `RecordedScans` and `RecordedBackups` record each run before the call that made it returns, and the facade of `d2r-app` goes through them. The first proposal (a `ScanObserver` called by the library) was set aside: the scan would have depended on the history.
 
 ## 4. Raw item model: sentinel values and bare integers
 
@@ -71,11 +67,7 @@ Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned loc
 
 Found on 2026-12-11, when the backlog was reviewed against the [hexagonal architecture](architecture.md#hexagonal-architecture). These are the two clearest gaps, and § 1 to 8 did not list them.
 
-- **`Services` holds application logic.** `d2r-server/src/services.rs` (969 lines) is the assembly, yet it sequences the use cases: "scan, then record the history" (the seven `record_received()` calls of § 3), and its tests check behaviours (`each_scan_is_written_to_the_history_file_before_its_call_returns`). The rule "no logic in the inbound adapters" should hold for the assembly too: any other assembly (the Tauri client of the [roadmap](../functional/roadmap.md#long-term-not-decided)) would have to copy this sequence.
-- **The inbound ports are defined by the adapters.** `Application` (`d2r-http/src/ports.rs`), `TrayFacade` (the icon) and `Jobs` (the timers) are three facades, each defined by its inbound adapter and all implemented by `Services`. In a hexagonal architecture the inbound ports belong to the application.
-- ~~**A little logic in the routes**: `status` counts the active and archived characters and formats the revision.~~ Done (I5, 2026-12-11): `read_queries::snapshot_status`.
-
-**Proposal**: an application facade in `d2r-app`, which composes the use cases (scan and its history, backup and its history) and is tested with the fakes of the ports. `Services` only builds it and hands it to the inbound adapters.
+Done (batch I, 2026-12-11). `Services` held application logic (it sequenced "scan, then record the history" and its tests checked behaviours), the inbound ports were defined by their adapters, and the `status` route counted the characters itself. The application now has a facade in `d2r-app` (`AppFacade`), which implements the inbound ports of `d2r_app::inbound`, composes the use cases and is tested with the fakes of the ports; the assembly only builds it.
 
 ## Implementation plan
 
@@ -90,21 +82,6 @@ Done (2026-12-11): A1 and A2 (the ports implemented for `Arc<T>` in `d2r-app`), 
 ### Batch B: uniform concurrency
 
 Done (2026-12-11): B1 (`AppSettings` survives a poisoned lock; the in-memory settings keep the modified value if the write panics, as when it fails without panicking), B2 (`ArchiveService` takes `&self` and locks itself), B3 (`Services` holds the `ArchiveService` without a `Mutex`).
-
-### Batch C: histories without a channel (replaced by batch I)
-
-Kept for the record. The observer called under the lock of the scan is set aside (see § 3); batch I removes the channel and the seven calls in another way.
-
-| # | Increment | Red test | Files |
-|---|---|---|---|
-| C1 | `ScanObserver` port, implemented by `ScanHistory` (`record` public) | a scan recorded directly appears in `page()` | `history/scan_history.rs` |
-| C2 | `SaveLibrary` calls the observer instead of sending into the `Sender` | a fake observer receives the scans in order | `scan/library.rs` |
-| C3 | the same for `BackupService` and `BackupHistory` | the same | `backup.rs`, `history/backup_history.rs` |
-| C4 | `Services`: no more `mpsc`; the 7 `record_received()` calls and the `Receiver`s disappear | none | `services.rs`, the two histories |
-
-The observer is called under the `scanning` lock, which keeps the order of the scans:
-- writing the history file therefore makes this lock a little longer, but not the reads of a snapshot already published;
-- the history never calls the library, so there is no deadlock.
 
 ### Batch D: game tables in a single copy
 
@@ -175,23 +152,16 @@ H4 comes last because batch E already removes part of the 40 casts of `d2r-save`
 
 ### Batch I: application facade in `d2r-app`
 
-Added on 2026-12-11 (§ 9). It replaces batch C. The increments are to be detailed when the batch is taken up.
+Done (2026-12-11). Added after the review against the hexagonal architecture (§ 9), it replaced batch C (histories without a channel).
 
-| # | Increment | Red test | Files |
-|---|---|---|---|
-| I4 | `Services` only builds the adapters and the facade: no `mpsc`, no `record_received()`, no `Receiver` | none: the tests left in `services.rs` check the wiring only | `services.rs`, the two histories |
-
-I1 is done (2026-12-11): `RecordedScans` (`d2r-app/src/scan/recorded_scans.rs`) composes `SaveLibrary` and `ScanHistory` under its own `recording` lock, taken before the `scanning` lock of the library; the library returns each `ScanRun` and still sends it through its channel, which `Services` keeps using until I4 (the `Sender`, `record_received()` and the dead `Receiver` built by `RecordedScans::new` go away then).
-
-I2 is done (2026-12-11): `RecordedBackups` (`d2r-app/src/backup/recorded_backups.rs`) does the same for a `Backups` and `BackupHistory`; it implements `Backups` itself, so the scheduler can run through it. `Services` keeps the channel of `BackupService` until I4. Settled in I3b: a backup stays running (`RecordedBackups::is_running`) until it is recorded, so a read never sees "not running" with the previous `lastRun`.
-
-I3a is done (2026-12-11): the inbound ports are defined in `d2r_app::inbound` and stay separate traits, one per inbound adapter (`Application` with its command traits, `Jobs`, `TrayFacade`), so that each adapter only sees what it calls (choice of the orchestrator; the point was left open). `d2r-http/src/ports.rs` only keeps `ApiState`.
-
-I3b is done (2026-12-11): `d2r_app::facade::AppFacade` implements every inbound port and composes the use cases; `d2r-server/src/services.rs` only chooses the real adapters (`ServerPorts`) and builds it. The channels are no longer used in production; I4 removes them, with `BackupService::is_running`.
+- I1, I2: `RecordedScans` (`scan/recorded_scans.rs`) and `RecordedBackups` (`backup/recorded_backups.rs`) compose a use case and its history under their own `recording` lock: a run is in the history when the call that made it returns. A backup stays running until it is recorded, so a read never sees "not running" with the previous `lastRun`.
+- I3a: the inbound ports are defined in `d2r_app::inbound` and stay separate traits, one per inbound adapter (`Application` with its command traits, `Jobs`, `TrayFacade`), so that each adapter only sees what it calls (choice of the orchestrator; the point was left open). `d2r-http/src/ports.rs` only keeps `ApiState`.
+- I3b: `d2r_app::facade::AppFacade` implements every inbound port and composes the use cases; `d2r-server/src/services.rs` only chooses the real adapters (`ServerPorts`) and builds it.
+- I4: the `mpsc` channels between the use cases and the histories, `record_received()` and `BackupService::is_running` are removed.
+- I5: the counts and the revision of the status are built by `read_queries::snapshot_status`.
 
 ### Order and dependencies
 
-- **A, B, I in series**: they all touch `services.rs`. A and B are done; I comes last.
 - **D**: independent, it can be slotted in anywhere.
 - **E before F1 and F2**: they use the same scan files.
 - **G after E and F**: so as not to rewrite the same signatures twice.
@@ -217,5 +187,6 @@ Documents to update along the way:
 |---|---|
 | A | done (2026-12-11) |
 | B | done (2026-12-11) |
-| I | I1, I2, I3a, I3b, I5 done (2026-12-11); I4 in progress |
+| I | done (2026-12-11) |
+| D, E, G, H, rest of F | to do, out of the first scope |
 | F4, F5 | done (2026-12-11) |

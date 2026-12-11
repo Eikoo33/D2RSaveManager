@@ -54,7 +54,7 @@ pub trait Application: ArchiveCommands + SettingsCommands + BackupCommands + Sen
     /// (`ScanHistory`).
     fn scan_page(&self, page: i32, size: i32) -> RunPage<ScanRecord>;
 
-    /// Whether a copy of the saves is running (`BackupService`).
+    /// Whether a copy of the saves is running or being recorded (`RecordedBackups`).
     fn is_backup_running(&self) -> bool;
 
     /// The page `page` of `size` copies (bounded by the history), the most recent first

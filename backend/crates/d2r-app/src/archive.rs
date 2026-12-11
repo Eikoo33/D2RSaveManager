@@ -1137,7 +1137,6 @@ mod tests {
             disk.clone(),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-            std::sync::mpsc::channel().0,
         );
         let settings = ScanSettings {
             saves_dir: PathBuf::from(SAVES),

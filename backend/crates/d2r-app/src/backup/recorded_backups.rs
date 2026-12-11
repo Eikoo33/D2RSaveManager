@@ -2,7 +2,6 @@
 //! call that started it returns, and is seen running until it is recorded.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc;
 use std::sync::{Mutex, PoisonError};
 
 use crate::backup::backup_scheduler::Backups;
@@ -27,8 +26,7 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
     pub fn new(backups: B, store: H) -> Self {
         RecordedBackups {
             backups,
-            // the copies are recorded by their caller, not received
-            history: BackupHistory::new(store, mpsc::channel().1),
+            history: BackupHistory::new(store),
             recording: Mutex::new(()),
             running: AtomicBool::new(false),
         }

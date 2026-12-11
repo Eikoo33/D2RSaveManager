@@ -626,7 +626,6 @@ mod tests {
             FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-            std::sync::mpsc::channel().0,
         ));
         let settings = Arc::new(app_settings());
         let recorded = Arc::new(RecordedScans::new(

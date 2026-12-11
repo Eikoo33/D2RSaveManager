@@ -61,12 +61,7 @@ fn measure_a_cold_then_a_warm_scan() {
             "Tables of the game loaded in {} ms",
             start.elapsed().as_millis()
         );
-        let library = SaveLibrary::new(
-            FsSaveStore,
-            SystemClock::local(),
-            describer,
-            std::sync::mpsc::channel().0,
-        );
+        let library = SaveLibrary::new(FsSaveStore, SystemClock::local(), describer);
         let settings = ScanSettings {
             saves_dir,
             languages: Languages {

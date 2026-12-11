@@ -4,7 +4,6 @@
 //! last scan that changed something.
 
 use std::collections::BTreeMap;
-use std::sync::mpsc::Receiver;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
@@ -135,51 +134,29 @@ pub struct ScanHistoryData {
     pub runs: Vec<ScanRecord>,
 }
 
-/// The history of the scans, kept through `store`, of the scans received from `runs` or given
-/// to [`ScanHistory::record`].
+/// The history of the scans given to [`ScanHistory::record`], kept through `store`.
 pub struct ScanHistory<H> {
     store: H,
-    state: Mutex<State>,
-}
-
-/// The history and the scans not yet recorded.
-struct State {
-    data: ScanHistoryData,
-    runs: Receiver<ScanRun>,
+    data: Mutex<ScanHistoryData>,
 }
 
 impl<H: HistoryStore> ScanHistory<H> {
-    /// The history read from `store`, of the scans received from `runs` (those of the
-    /// library); an unreadable history is logged and starts empty.
-    pub fn new(store: H, runs: Receiver<ScanRun>) -> Self {
+    /// The history read from `store`; an unreadable history is logged and starts empty.
+    pub fn new(store: H) -> Self {
         let data = store.load_scans().unwrap_or_else(|reason| {
             tracing::warn!("The history of the scans cannot be read, it starts empty: {reason}");
             None
         });
         ScanHistory {
             store,
-            state: Mutex::new(State {
-                data: data.unwrap_or_default(),
-                runs,
-            }),
+            data: Mutex::new(data.unwrap_or_default()),
         }
     }
 
-    /// Records the scans received and not yet recorded, in the order of the scans, writing
-    /// the history after each one; a failed write is logged. Each reading of the history
-    /// records them first.
-    pub fn record_received(&self) {
-        drop(self.state());
-    }
-
-    /// Records the scan `run`, after the scans received, and writes the history; a failed
-    /// write is logged.
+    /// Records the scan `run` and writes the history; a failed write is logged and the scan
+    /// stays in memory.
     pub fn record(&self, run: &ScanRun) {
-        self.record_in(&mut self.state().data, run);
-    }
-
-    /// Records the scan `run` in `data` and writes the history; a failed write is logged.
-    fn record_in(&self, data: &mut ScanHistoryData, run: &ScanRun) {
+        let mut data = self.data();
         let snapshot = &run.snapshot;
         let base = ScanBase {
             saves_dir: snapshot.root.display().to_string(),
@@ -250,25 +227,20 @@ impl<H: HistoryStore> ScanHistory<H> {
         // without change, only the scans of ids above `id - HISTORY` (RG-BD-02), without going
         // below 0
         data.runs.retain(|run| run.changed || run.id + HISTORY > id);
-        if let Err(error) = self.store.save_scans(data) {
+        if let Err(error) = self.store.save_scans(&data) {
             tracing::warn!("Cannot write the history of the scans: {error}");
         }
     }
 
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
     pub fn page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
-        page_of(&self.state().data.runs, page, size)
+        page_of(&self.data().runs, page, size)
     }
 
-    /// The state, locked, once the scans received are recorded; a thread that panicked while
-    /// holding it left it whole, as a record is only added once complete.
-    fn state(&self) -> MutexGuard<'_, State> {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        let State { data, runs } = &mut *state;
-        for run in runs.try_iter() {
-            self.record_in(data, &run);
-        }
-        state
+    /// The history, locked; a thread that panicked while holding it left it whole, as a
+    /// record is only added once complete.
+    fn data(&self) -> MutexGuard<'_, ScanHistoryData> {
+        self.data.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
@@ -283,10 +255,8 @@ fn detail(owner_id: &str, change: FileChange) -> ScanDetail {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
-    use std::ops::Deref;
     use std::path::Path;
     use std::sync::Arc;
-    use std::sync::mpsc::{self, Sender};
     use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
@@ -298,7 +268,7 @@ mod tests {
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
     use crate::save_store::SaveStoreError;
-    use crate::scan::library::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
+    use crate::scan::library::{ScanRun, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::{Languages, SaveError};
@@ -331,27 +301,9 @@ mod tests {
         ))
     }
 
-    /// A history and the sending end of its scans.
-    struct Recorded {
-        history: ScanHistory<FakeHistoryStore>,
-        runs: Sender<ScanRun>,
-    }
-
-    impl Deref for Recorded {
-        type Target = ScanHistory<FakeHistoryStore>;
-
-        fn deref(&self) -> &Self::Target {
-            &self.history
-        }
-    }
-
-    /// The history read from `store`, with the sending end of its scans.
-    fn history_of(store: FakeHistoryStore) -> Recorded {
-        let (runs, received) = mpsc::channel();
-        Recorded {
-            history: ScanHistory::new(store, received),
-            runs,
-        }
+    /// The history read from `store`.
+    fn history_of(store: FakeHistoryStore) -> ScanHistory<FakeHistoryStore> {
+        ScanHistory::new(store)
     }
 
     /// The scan `snapshot` started at 900 with the trigger `trigger`, 2 saves read again and 1
@@ -376,12 +328,9 @@ mod tests {
             .with_file("Shared.d2i", Ok(MODERN.to_vec()), 7)
     }
 
-    /// Sends the scheduled scan `snapshot` ([`run_of`]) to `history`; its record.
-    fn record(history: &Recorded, snapshot: &Arc<Snapshot>) -> ScanRecord {
-        history
-            .runs
-            .send(run_of(ScanTrigger::Scheduled, snapshot))
-            .expect("history alive");
+    /// Records the scheduled scan `snapshot` ([`run_of`]) in `history`; its record.
+    fn record(history: &ScanHistory<FakeHistoryStore>, snapshot: &Arc<Snapshot>) -> ScanRecord {
+        history.record(&run_of(ScanTrigger::Scheduled, snapshot));
         history.page(0, 1).items.remove(0)
     }
 
@@ -733,88 +682,27 @@ mod tests {
     }
 
     #[test]
-    fn the_scans_of_the_library_are_recorded_through_its_channel() {
-        let store = FakeHistoryStore::default();
-        let (runs, received) = mpsc::channel();
-        let history = ScanHistory::new(store.clone(), received);
-        let library = SaveLibrary::new(
-            FakeStore::new(&[], &[]).with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 5),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-            runs,
-        );
-        let settings = ScanSettings {
-            saves_dir: Path::new(SAVES).to_path_buf(),
-            languages: ENGLISH,
-        };
-        library.current(&settings);
-        library.refresh(&settings, ScanTrigger::Manual);
-        let page = history.page(0, 20);
-        let runs: Vec<_> = page
-            .items
-            .iter()
-            .map(|r| {
-                (
-                    r.trigger,
-                    r.started_at.as_millis(),
-                    r.reparsed_files,
-                    r.cached_files,
-                )
-            })
-            .collect();
-        assert_eq!(
-            runs,
-            [
-                (ScanTrigger::Manual, 1125, 0, 1),
-                (ScanTrigger::Startup, 1000, 1, 0)
-            ]
-        );
-        assert_eq!(store.scans().expect("written").runs.len(), 2);
-    }
-
-    #[test]
-    fn a_scan_recorded_directly_is_written_after_the_scans_received() {
+    fn the_scans_are_recorded_in_their_order_and_written_at_once() {
         let store = FakeHistoryStore::default();
         let history = history_of(store.clone());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
-        history
-            .runs
-            .send(run_of(ScanTrigger::Live, &snapshot))
-            .expect("history alive");
-        history.record(&run_of(ScanTrigger::Manual, &snapshot));
-        let written: Vec<_> = store
-            .scans()
-            .expect("written")
-            .runs
-            .iter()
-            .map(|r| (r.id, r.trigger))
-            .collect();
-        assert_eq!(written, [(1, ScanTrigger::Live), (2, ScanTrigger::Manual)]);
-        assert_eq!(history.page(0, 1).items[0].trigger, ScanTrigger::Manual);
-    }
-
-    #[test]
-    fn the_scans_received_are_recorded_in_their_order_and_written_without_a_reading() {
-        let store = FakeHistoryStore::default();
-        let history = history_of(store.clone());
-        history.record_received();
-        assert_eq!(store.scans(), None);
-        let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
-        for trigger in [ScanTrigger::Live, ScanTrigger::Change] {
-            history
+        let written = |store: &FakeHistoryStore| -> Vec<_> {
+            store
+                .scans()
+                .expect("written")
                 .runs
-                .send(run_of(trigger, &snapshot))
-                .expect("history alive");
-        }
-        history.record_received();
-        let written: Vec<_> = store
-            .scans()
-            .expect("written")
-            .runs
-            .iter()
-            .map(|r| (r.id, r.trigger))
-            .collect();
-        assert_eq!(written, [(1, ScanTrigger::Live), (2, ScanTrigger::Change)]);
+                .iter()
+                .map(|r| (r.id, r.trigger))
+                .collect()
+        };
+        history.record(&run_of(ScanTrigger::Live, &snapshot));
+        assert_eq!(written(&store), [(1, ScanTrigger::Live)]);
+        history.record(&run_of(ScanTrigger::Manual, &snapshot));
+        assert_eq!(
+            written(&store),
+            [(1, ScanTrigger::Live), (2, ScanTrigger::Manual)]
+        );
+        assert_eq!(history.page(0, 1).items[0].trigger, ScanTrigger::Manual);
     }
 
     #[test]

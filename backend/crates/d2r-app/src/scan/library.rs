@@ -2,7 +2,6 @@
 //! scan, shared between threads, rebuilt on demand or when it no longer matches the settings.
 
 use std::path::PathBuf;
-use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -68,7 +67,7 @@ impl ScanSettings {
     }
 }
 
-/// A finished scan, sent by the library to the history of the scans.
+/// A finished scan, returned by the library to its caller.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScanRun {
     /// What started it.
@@ -81,7 +80,7 @@ pub struct ScanRun {
     pub stats: CacheStats,
 }
 
-/// The library of the saves, read through `store`; each scan is sent to `runs`.
+/// The library of the saves, read through `store`; each scan is returned to its caller.
 ///
 /// Two locks: `scanning`, held during a scan, makes the scans one at a time; `published`,
 /// held only to read or replace the snapshot, lets a read of a fresh snapshot go without
@@ -93,7 +92,6 @@ pub struct SaveLibrary<S, C> {
     describer: ItemDescriber<'static>,
     published: RwLock<Published>,
     scanning: Mutex<SaveCache>,
-    runs: Sender<ScanRun>,
 }
 
 /// The last snapshot and the trigger of the last scan, published together once per scan.
@@ -104,21 +102,14 @@ struct Published {
 }
 
 impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
-    /// Library without snapshot: the first access scans. Each scan is sent to `runs`, in the
-    /// order of the scans; the scans go on if nobody receives them any more.
-    pub fn new(
-        store: S,
-        clock: C,
-        describer: ItemDescriber<'static>,
-        runs: Sender<ScanRun>,
-    ) -> Self {
+    /// Library without snapshot: the first access scans.
+    pub fn new(store: S, clock: C, describer: ItemDescriber<'static>) -> Self {
         SaveLibrary {
             store,
             clock,
             describer,
             published: RwLock::default(),
             scanning: Mutex::default(),
-            runs,
         }
     }
 
@@ -213,8 +204,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Scans with `scanning` held, logs the result, sends the run, then publishes the
-    /// snapshot; the run.
+    /// Scans with `scanning` held, logs the result, then publishes the snapshot; the run.
     fn refresh_locked(
         &self,
         cache: &mut SaveCache,
@@ -240,16 +230,12 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             stats.reread,
             stats.from_cache
         );
-        // sent with `scanning` held, so that the runs arrive in the order of the scans, and
-        // before the snapshot is published, so that a reader who sees it finds its run in
-        // the channel; a history that no longer receives them does not stop the scans
         let run = ScanRun {
             trigger,
             started_at: start,
             snapshot: Arc::clone(&snapshot),
             stats,
         };
-        let _ = self.runs.send(run.clone());
         *self.published_mut() = Published {
             snapshot: Some(snapshot),
             last_trigger: Some(trigger),
@@ -298,15 +284,9 @@ mod tests {
         }
     }
 
-    /// Library of `store`, the clock starting at 1000 and advancing by 25 ms, whose scans
-    /// nobody receives.
+    /// Library of `store`, the clock starting at 1000 and advancing by 25 ms.
     fn library(store: FakeStore) -> SaveLibrary<FakeStore, FakeClock> {
-        SaveLibrary::new(
-            store,
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-            mpsc::channel().0,
-        )
+        SaveLibrary::new(store, FakeClock::new(1000, 25), ItemDescriber::game())
     }
 
     #[test]
@@ -409,45 +389,6 @@ mod tests {
                     next.items.len()
                 )
             ))
-        );
-    }
-
-    #[test]
-    fn each_scan_is_sent_with_its_snapshot_in_the_order_of_the_scans() {
-        let (runs, received) = mpsc::channel();
-        let library = SaveLibrary::new(
-            FakeStore::new(&["Azula.d2s"], &[]),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-            runs,
-        );
-        let first = library.current(&settings());
-        library.refresh(&settings(), ScanTrigger::Manual);
-        let second = library.current(&settings());
-        let sent: Vec<ScanRun> = received.try_iter().collect();
-        let stats = |reread, from_cache| CacheStats { reread, from_cache };
-        assert_eq!(
-            sent,
-            [
-                ScanRun {
-                    trigger: ScanTrigger::Startup,
-                    started_at: Timestamp::from_millis(1000),
-                    snapshot: Arc::clone(&first),
-                    stats: stats(1, 0),
-                },
-                ScanRun {
-                    trigger: ScanTrigger::Manual,
-                    started_at: Timestamp::from_millis(1125),
-                    snapshot: Arc::clone(&second),
-                    stats: stats(0, 1),
-                },
-            ]
-        );
-        assert!(Arc::ptr_eq(&sent[0].snapshot, &first));
-        assert!(Arc::ptr_eq(&sent[1].snapshot, &second));
-        assert_eq!(
-            [first.scanned_at, second.scanned_at].map(Timestamp::as_millis),
-            [1100, 1175]
         );
     }
 
@@ -560,7 +501,6 @@ mod tests {
             store.clone(),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-            mpsc::channel().0,
         );
         assert!(
             library
@@ -651,19 +591,13 @@ mod tests {
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Startup));
     }
 
-    /// Library of a gated store, whose scans are sent to `runs`.
-    fn gated_sending(runs: mpsc::Sender<ScanRun>) -> Arc<SaveLibrary<GatedStore, FakeClock>> {
+    /// Library of a gated store.
+    fn gated_library() -> Arc<SaveLibrary<GatedStore, FakeClock>> {
         Arc::new(SaveLibrary::new(
             GatedStore::new(FakeStore::new(&["Azula.d2s"], &[])),
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
-            runs,
         ))
-    }
-
-    /// Library of a gated store, whose scans nobody receives.
-    fn gated_library() -> Arc<SaveLibrary<GatedStore, FakeClock>> {
-        gated_sending(mpsc::channel().0)
     }
 
     #[test]
@@ -723,8 +657,7 @@ mod tests {
 
     #[test]
     fn a_read_without_snapshot_shares_the_scan_in_progress() {
-        let (runs, received) = mpsc::channel();
-        let library = gated_sending(runs);
+        let library = gated_library();
         let (reached, release) = library.store.arm();
         let scan = {
             let library = Arc::clone(&library);
@@ -735,7 +668,7 @@ mod tests {
         let reader = {
             let library = Arc::clone(&library);
             thread::spawn(move || {
-                let _ = read.send(library.current(&settings()));
+                let _ = read.send(library.current_run(&settings()));
             })
         };
         // without snapshot, the read waits for the scan in progress
@@ -743,9 +676,10 @@ mod tests {
         release.send(()).expect("scan waiting");
         scan.join().expect("scan thread");
         reader.join().expect("reader thread");
-        let shared = read_rx.recv_timeout(WAIT).expect("read");
+        let (shared, scanned) = read_rx.recv_timeout(WAIT).expect("read");
         assert!(Arc::ptr_eq(&shared, &library.current(&settings())));
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
-        assert_eq!(received.try_iter().count(), 1);
+        // the read did not scan again: a single scan, the one in progress
+        assert_eq!(scanned, None);
     }
 }
