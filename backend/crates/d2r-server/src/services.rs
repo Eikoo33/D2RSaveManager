@@ -11,6 +11,7 @@ use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::git_process::ProcessGit;
 use d2r_infra::json_history_store::JsonHistoryStore;
+use d2r_infra::json_move_buffer_store::JsonMoveBufferStore;
 use d2r_infra::json_settings_store::JsonSettingsStore;
 use d2r_infra::system_clock::SystemClock;
 use d2r_infra::xlsx_writer::XlsxWriter;
@@ -33,6 +34,7 @@ impl Ports for ServerPorts {
     type Git = ProcessGit;
     type Csv = CsvZipWriter;
     type Xlsx = XlsxWriter<SystemClock>;
+    type MoveBuffer = JsonMoveBufferStore;
 }
 
 /// The services of the application, over the adapters of the server.
@@ -55,6 +57,7 @@ pub fn services(config: &Config, probe: Probe) -> Services {
             git: ProcessGit::new(&config.git),
             csv: CsvZipWriter,
             xlsx: XlsxWriter::new(clock),
+            move_buffer: JsonMoveBufferStore::new(&data_dir),
         },
         &Setup {
             configured: &config.configured,
@@ -77,17 +80,23 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
-    use d2r_app::inbound::{Application, ArchiveCommands, BackupCommands, TrayFacade};
+    use d2r_app::inbound::{
+        Application, ArchiveCommands, BackupCommands, BufferCommands, TrayFacade,
+    };
+    use d2r_app::item_move::buffer::ItemAddress;
     use d2r_app::scan::Languages;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
+    use d2r_core::move_buffer::{ItemList, SaveFile};
     use d2r_infra::system_clock::SystemClock;
 
     use super::{Services, services};
     use crate::config::Config;
     use tempfile::TempDir;
+
+    const LYDIA: &[u8] = include_bytes!("../../../testdata/saves/Lydia.d2s");
 
     /// The game, running or not as the test says.
     #[derive(Default)]
@@ -314,5 +323,27 @@ mod tests {
             services.last_copy().map(|copy| copy.at),
             Some(SystemClock::local().local_date_time(started))
         );
+    }
+
+    #[test]
+    fn the_move_buffer_is_kept_in_the_data_folder() {
+        let fixture = Fixture::new();
+        fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
+        let venom_grip = ItemAddress {
+            file: SaveFile {
+                folder: String::new(),
+                name: "Lydia.d2s".to_owned(),
+            },
+            list: ItemList::Character,
+            index: 0,
+        };
+
+        let added = fixture.services().add_to_buffer(&venom_grip).unwrap();
+
+        assert!(fixture.path("data/move-buffer.json").is_file());
+        // read back by the next services
+        let listing = fixture.services().list_buffer();
+        assert_eq!(listing.entries.len(), 1);
+        assert_eq!(listing.entries[0].reference, added);
     }
 }

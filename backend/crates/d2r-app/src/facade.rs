@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use d2r_core::move_buffer::ItemReference;
 
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
@@ -23,8 +24,11 @@ use crate::history::backup_history::BackupRecord;
 use crate::history::history_store::{HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands, TrayFacade,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
+    SettingsCommands, TrayFacade,
 };
+use crate::item_move::buffer::{BufferError, BufferListing, BufferService, ItemAddress};
+use crate::item_move::buffer_store::MoveBufferStore;
 use crate::models::archive::MoveResult;
 use crate::save_store::SaveWriter;
 use crate::saves_write_lock::SavesWriteLock;
@@ -63,6 +67,8 @@ pub trait Ports: 'static {
     type Csv: TableWriter + Send + Sync + 'static;
     /// The writer of the `.xlsx` export.
     type Xlsx: TableWriter + Send + Sync + 'static;
+    /// The file of the move buffer.
+    type MoveBuffer: MoveBufferStore + Send + Sync + 'static;
 }
 
 /// The adapters of the outbound ports `P`.
@@ -85,6 +91,8 @@ pub struct Adapters<P: Ports> {
     pub csv: P::Csv,
     /// The writer of the `.xlsx` export.
     pub xlsx: P::Xlsx,
+    /// The file of the move buffer.
+    pub move_buffer: P::MoveBuffer,
 }
 
 /// What the facade is configured with, besides its adapters.
@@ -139,6 +147,8 @@ pub struct AppFacade<P: Ports> {
     archive: ArchiveService<P::Saves, Game<P>, Arc<Library<P>>>,
     export: InventoryExport<P::Csv, P::Xlsx, P::Clock>,
     clock: P::Clock,
+    saves: P::Saves,
+    move_buffer: P::MoveBuffer,
 }
 
 impl<P: Ports> AppFacade<P> {
@@ -156,6 +166,7 @@ impl<P: Ports> AppFacade<P> {
             git,
             csv,
             xlsx,
+            move_buffer,
         } = adapters;
         let settings = Arc::new(AppSettings::new(setup.configured, settings, || {
             detect_saves_dir(&saves, setup.user_profile, setup.user_home)
@@ -195,7 +206,7 @@ impl<P: Ports> AppFacade<P> {
         );
         // one lock for every service that writes the saves: two writes never cross
         let writes = SavesWriteLock::default();
-        let archive = ArchiveService::new(saves, game.clone(), library.clone(), writes);
+        let archive = ArchiveService::new(saves.clone(), game.clone(), library.clone(), writes);
         let export = InventoryExport::new(csv, xlsx, clock.clone());
         AppFacade {
             settings,
@@ -209,6 +220,8 @@ impl<P: Ports> AppFacade<P> {
             archive,
             export,
             clock,
+            saves,
+            move_buffer,
         }
     }
 
@@ -222,6 +235,15 @@ impl<P: Ports> AppFacade<P> {
     /// Schedules the copies following the settings, then copies at once if asked at startup.
     pub fn start_backups(&self) {
         self.copy_schedule.start();
+    }
+
+    /// The buffer over the saves folder `saves_dir`.
+    fn buffer<'a>(&'a self, saves_dir: &'a Path) -> BufferService<'a> {
+        BufferService {
+            saves: &self.saves,
+            buffer: &self.move_buffer,
+            saves_dir,
+        }
     }
 }
 
@@ -302,6 +324,27 @@ impl<P: Ports> ArchiveCommands for AppFacade<P> {
 
     fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
         self.archive.delete_folder(saves_dir, name)
+    }
+}
+
+impl<P: Ports> BufferCommands for AppFacade<P> {
+    fn add_to_buffer(&self, address: &ItemAddress) -> Result<ItemReference, BufferError> {
+        let settings = self.settings.current();
+        self.buffer(&settings.saves_dir)
+            .add(address, settings.item_language)
+    }
+
+    fn list_buffer(&self) -> BufferListing {
+        self.buffer(&self.settings.current().saves_dir).list()
+    }
+
+    fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
+        self.buffer(&self.settings.current().saves_dir)
+            .remove(reference)
+    }
+
+    fn clear_buffer(&self) -> Result<(), BufferError> {
+        self.buffer(&self.settings.current().saves_dir).clear()
     }
 }
 

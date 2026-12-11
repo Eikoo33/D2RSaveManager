@@ -1,7 +1,8 @@
 //! The inbound ports of the application: what its inbound adapters read and command, one trait
 //! per adapter (interface segregation): [`Application`] and its commands ([`ArchiveCommands`],
-//! [`SettingsCommands`], [`BackupCommands`]) for the routes of `d2r-http`, [`Jobs`] for the
-//! timers and [`TrayFacade`] for the icon of the notification area. The adapters depend on
+//! [`SettingsCommands`], [`BackupCommands`]) for the routes of `d2r-http`, [`BufferCommands`]
+//! for the move buffer (no route yet), [`Jobs`] for the timers and [`TrayFacade`] for the icon
+//! of the notification area. The adapters depend on
 //! these traits only, so that they are tested with hand-written fakes. They are implemented by
 //! the application facade ([`crate::facade::AppFacade`]).
 
@@ -22,11 +23,13 @@ use crate::time::timestamp::Timestamp;
 
 mod archive_commands;
 mod backup_commands;
+mod buffer_commands;
 mod jobs;
 mod settings_commands;
 mod tray;
 pub use archive_commands::ArchiveCommands;
 pub use backup_commands::BackupCommands;
+pub use buffer_commands::BufferCommands;
 pub use jobs::{Job, Jobs};
 pub use settings_commands::SettingsCommands;
 pub use tray::{LastCopy, TrayFacade};

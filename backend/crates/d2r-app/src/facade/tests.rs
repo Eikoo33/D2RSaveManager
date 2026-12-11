@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use d2r_core::language::Language;
+use d2r_core::move_buffer::{ItemList, SaveFile};
 
 use super::{Adapters, AppFacade, Ports, Setup};
 use crate::archive::{ArchiveError, CharacterRef};
@@ -13,14 +14,17 @@ use crate::backup::{BackupError, BackupTarget, BackupTrigger, CopyReport};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands, TrayFacade,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
+    SettingsCommands, TrayFacade,
 };
+use crate::item_move::buffer::{BufferEntry, BufferError, ItemAddress};
 use crate::scan::Languages;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
 use crate::testing::clock::FakeClock;
 use crate::testing::disk::FakeDisk;
 use crate::testing::history_store::FakeHistoryStore;
+use crate::testing::move_buffer_store::FakeMoveBufferStore;
 use crate::testing::settings_store::FakeSettingsStore;
 use crate::testing::table_writer::FakeTableWriter;
 use crate::time::clock::Clock;
@@ -32,6 +36,7 @@ const SECOND: i64 = 1000;
 const MINUTE: i64 = 60 * SECOND;
 const SAVES: &str = "C:\\D2R\\saves";
 const COPIES: &str = "C:\\D2R\\copies";
+const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
 
 /// The game, running or not as the test says; its clones share it.
 #[derive(Clone, Default)]
@@ -116,6 +121,7 @@ impl Ports for FakePorts {
     type Git = NoGit;
     type Csv = FakeTableWriter;
     type Xlsx = FakeTableWriter;
+    type MoveBuffer = FakeMoveBufferStore;
 }
 
 type Facade = AppFacade<FakePorts>;
@@ -130,6 +136,7 @@ struct Fixture {
     histories: FakeHistoryStore,
     game: FakeGame,
     target: FakeTarget,
+    buffer: FakeMoveBufferStore,
 }
 
 impl Fixture {
@@ -147,6 +154,7 @@ impl Fixture {
             histories: FakeHistoryStore::default(),
             game: FakeGame::default(),
             target: FakeTarget::default().with_folder(SAVES),
+            buffer: FakeMoveBufferStore::default(),
         }
     }
 
@@ -170,6 +178,7 @@ impl Fixture {
                 git: NoGit,
                 csv: FakeTableWriter::returning(b"csv"),
                 xlsx: FakeTableWriter::returning(b"xlsx"),
+                move_buffer: self.buffer.clone(),
             },
             &Setup {
                 configured: &self.configured,
@@ -699,4 +708,87 @@ fn the_menu_of_the_tray_rescans_with_the_settings() {
         }
     );
     assert_eq!(fixture.written_scans(), [ScanTrigger::Manual]);
+}
+
+/// The first item of Lydia (Venom Grip), at the root of the saves folder.
+fn venom_grip() -> ItemAddress {
+    ItemAddress {
+        file: SaveFile {
+            folder: String::new(),
+            name: "Lydia.d2s".to_owned(),
+        },
+        list: ItemList::Character,
+        index: 0,
+    }
+}
+
+/// A fixture whose saves folder holds Lydia, the items named in `item_language`.
+fn with_lydia(item_language: &str) -> Fixture {
+    let mut fixture = Fixture::new();
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Lydia.d2s", LYDIA);
+    fixture.configured.language = "en".to_owned();
+    fixture.configured.item_language = item_language.to_owned();
+    fixture
+}
+
+#[test]
+fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs() {
+    let fixture = with_lydia("fr");
+    fixture.game.set_running(true);
+    let facade = fixture.facade();
+
+    let added = facade.add_to_buffer(&venom_grip()).unwrap();
+
+    // named in the language of the items, not in the one of the interface
+    assert_eq!(added.name, "Étreinte venimeuse");
+    assert_eq!(added.file, venom_grip().file);
+    assert_eq!(fixture.buffer.references(), Some(vec![added]));
+    assert_eq!(
+        facade.add_to_buffer(&venom_grip()),
+        Err(BufferError::AlreadyInBuffer)
+    );
+}
+
+#[test]
+fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    assert_eq!(facade.list_buffer().entries, []);
+    let added = facade.add_to_buffer(&venom_grip()).unwrap();
+
+    let listing = facade.list_buffer();
+
+    assert_eq!(
+        listing.entries,
+        [BufferEntry {
+            reference: added.clone(),
+            file: added.file.clone(),
+            place: added.place.clone(),
+        }]
+    );
+    assert_eq!(listing.entries[0].reference.name, "Venom Grip");
+}
+
+#[test]
+fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    let added = facade.add_to_buffer(&venom_grip()).unwrap();
+
+    facade.remove_from_buffer(&added).unwrap();
+
+    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    assert_eq!(
+        facade.remove_from_buffer(&added),
+        Err(BufferError::NotInBuffer)
+    );
+    facade.add_to_buffer(&venom_grip()).unwrap();
+
+    facade.clear_buffer().unwrap();
+
+    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    assert_eq!(facade.list_buffer().entries, []);
 }
