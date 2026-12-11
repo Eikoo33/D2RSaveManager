@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { DescribedItem, ItemRecord, Status } from '../api'
+import type { BufferedItem, DescribedItem, ItemRecord, Status } from '../api'
+import { moveBuffer } from '../moveBuffer'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { store } from '../store'
 import { clearPicks, togglePick } from '../selection'
@@ -166,5 +167,21 @@ describe('glisser-déposer sur la poupée (onglet Transfert)', () => {
     dispatch(w.findAll('.slot')[1].element, 'drop')
     dispatch(w.findAll('.slot')[2].element, 'drop')
     expect(w.emitted('drop')).toEqual([[11], [2]])
+  })
+})
+
+describe('objets du tampon, sur la poupée', () => {
+  afterEach(() => (moveBuffer.entries = []))
+
+  it("marque d'une petite icône l'objet équipé qui est dans le tampon, et lui seul", async () => {
+    const w = doll([equipped('h', 1), equipped('a', 4)])
+    expect(w.findAll('.tile .buffer-mark')).toHaveLength(0)
+
+    moveBuffer.entries = [{ reference: 'ref-h', name: 'Objet h', itemId: 'h' } as BufferedItem]
+    await w.vm.$nextTick()
+
+    const marked = w.findAll('button.tile').filter((t) => t.find('.buffer-mark').exists())
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet h'])
+    expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
   })
 })

@@ -16,6 +16,9 @@ import UniquePanel from './UniquePanel.vue'
 import MoveMenu from './MoveMenu.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
+import { followBuffer } from '../moveBuffer'
+import BufferMark from './BufferMark.vue'
+import BufferToggle from './BufferToggle.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 
 const props = defineProps<{
@@ -36,6 +39,9 @@ const selected = ref<ItemRecord | null>(null)
 /** emplacements libres survolés dans le bandeau de place libre, montrés en vert dans le layout */
 const highlight = ref<Spot[]>([])
 const filter = ref('')
+
+// bouton et marque du tampon sur chaque ligne
+followBuffer()
 
 async function load() {
   loading.value = true
@@ -270,7 +276,9 @@ async function restore() {
             <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
               <ItemTypeIcon :item="r.item" small />
               <span class="item-text">
-                <span :class="qualityClass(r.item.quality, r.item.runeword)">{{ r.item.name }}</span>
+                <span :class="qualityClass(r.item.quality, r.item.runeword)"
+                  >{{ r.item.name }}{{ ' ' }}<BufferMark :item-id="r.id"
+                /></span>
                 <span class="faint small">
                   {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
                   <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
@@ -278,6 +286,7 @@ async function restore() {
               </span>
               <ItemBadges class="item-badges" :item="r.item" />
             </button>
+            <BufferToggle :item="r" />
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type CharacterInfo, type ItemRecord, type Status } from '../api'
+import { api, ApiError, type BufferedItem, type BufferView, type CharacterInfo, type ItemRecord, type Status } from '../api'
+import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks } from '../selection'
 import { CLASS_IMAGE } from '../classIcons'
@@ -30,9 +31,17 @@ const CHARACTER = {
   hasMercenary: false,
 } as CharacterInfo
 
+/** vue du tampon renvoyée par l'API */
+const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
+/** objet du tampon qui a cet id */
+const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
+
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
+  store.toasts.splice(0)
+  moveBuffer.entries = []
   vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [] } as never)
+  vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
 })
 
 async function detail() {
@@ -656,11 +665,11 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
   const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
   const bar = (w: W) => w.find('.move-selection')
 
-  it('propose de mettre la sélection dans le tampon, depuis la fiche aussi', async () => {
+  it('ne propose plus le tampon dans la barre de sélection', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
     await box(w, 'Épée')!.trigger('click')
-    expect(bar(w).findAll('button').map((b) => b.text())).toContain('Put in the buffer')
+    expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
   })
 
   it("offre une case pour chaque objet qu'on peut déplacer, pas pour la ceinture", async () => {
@@ -758,5 +767,61 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
 
     expect(bar(w).exists()).toBe(false)
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
+  })
+
+  describe('tampon, depuis la ligne de chaque objet', () => {
+    const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
+    const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')
+
+    it("offre un bouton pour chaque objet que le tampon accepte, pas pour la ceinture", async () => {
+      const w = await sheet()
+      for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
+        expect(toggle(w, name)?.exists(), name).toBe(true)
+        expect(toggle(w, name)!.attributes('title'), name).toBe('Put in the buffer')
+      }
+      expect(row(w, 'potion')?.exists()).toBe(true)
+      expect(toggle(w, 'potion')!.exists()).toBe(false)
+    })
+
+    it("met l'objet dans le tampon, le confirme et le marque à côté de son nom, sans changer l'objet affiché", async () => {
+      const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
+      const w = await sheet()
+      expect(mark(w, 'Épée')?.exists()).toBe(false)
+
+      await toggle(w, 'Épée')!.trigger('click')
+      await flushPromises()
+
+      expect(add).toHaveBeenCalledWith('/Azula#4')
+      expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Épée put in the buffer']])
+      expect(mark(w, 'Épée')!.attributes('title')).toBe('In the buffer')
+      expect(toggle(w, 'Épée')!.attributes('title')).toBe('Remove from the buffer')
+      expect(mark(w, 'Jah')!.exists()).toBe(false)
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("retire du tampon, par sa référence, l'objet qui y est", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
+      const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
+      const w = await sheet()
+      await toggle(w, 'Jah')!.trigger('click')
+      await flushPromises()
+      expect(remove).toHaveBeenCalledWith('ref|/Azula#6')
+      expect(mark(w, 'Jah')!.exists()).toBe(false)
+    })
+
+    it("lit le tampon à l'ouverture de la fiche, et le relit quand les sauvegardes changent", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
+      const w = await sheet()
+      expect(api.buffer).toHaveBeenCalledOnce()
+      expect(mark(w, 'Jah')!.exists()).toBe(true)
+      expect(mark(w, 'Épée')!.exists()).toBe(false)
+
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
+      store.revision++
+      await flushPromises()
+      expect(mark(w, 'Jah')!.exists()).toBe(false)
+      expect(mark(w, 'Épée')!.exists()).toBe(true)
+      w.unmount()
+    })
   })
 })

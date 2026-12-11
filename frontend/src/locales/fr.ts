@@ -208,7 +208,7 @@ const messages: Record<Key, string> = {
   'buffer.empty': 'Glissez un objet ici pour le mettre dans le tampon.',
   'buffer.put': 'Mettre dans le tampon',
   'buffer.putOne': 'Objet mis dans le tampon : {name}',
-  'buffer.putMany': '{n} objets mis dans le tampon',
+  'buffer.in': 'Dans le tampon',
   'buffer.remove': 'Retirer du tampon',
   'buffer.clear': 'Vider le tampon',
   'buffer.clearTitle': 'Vider le tampon ?',

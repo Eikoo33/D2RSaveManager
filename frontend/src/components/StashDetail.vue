@@ -13,6 +13,9 @@ import UniquePanel from './UniquePanel.vue'
 import ItemGrid from './ItemGrid.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { isPicked, prunePicks, togglePick } from '../selection'
+import { followBuffer } from '../moveBuffer'
+import BufferMark from './BufferMark.vue'
+import BufferToggle from './BufferToggle.vue'
 
 const props = defineProps<{
   stash: StashInfo
@@ -27,6 +30,9 @@ const selected = ref<ItemRecord | null>(null)
 const filter = ref('')
 /** '' = tous les onglets, sinon la clé d'emplacement ("stash-tab-1"…) */
 const tab = ref('')
+
+// bouton et marque du tampon sur chaque ligne
+followBuffer()
 
 /** change d'onglet (clic de l'utilisateur) : l'objet sélectionné est désélectionné */
 function selectTab(key: string) {
@@ -311,6 +317,7 @@ const groups = computed(() => {
                 <span :class="qualityClass(r.item.quality, r.item.runeword)">
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+                  <BufferMark :item-id="r.id" />
                 </span>
                 <span class="faint small">
                   {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
@@ -318,6 +325,7 @@ const groups = computed(() => {
               </span>
               <ItemBadges class="item-badges" :item="r.item" />
             </button>
+            <BufferToggle :item="r" />
           </div>
         </div>
       </div>

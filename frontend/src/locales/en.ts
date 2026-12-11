@@ -212,7 +212,7 @@ const messages = {
   'buffer.empty': 'Drag an item here to put it in the buffer.',
   'buffer.put': 'Put in the buffer',
   'buffer.putOne': '{name} put in the buffer',
-  'buffer.putMany': '{n} items put in the buffer',
+  'buffer.in': 'In the buffer',
   'buffer.remove': 'Remove from the buffer',
   'buffer.clear': 'Empty the buffer',
   'buffer.clearTitle': 'Empty the buffer?',

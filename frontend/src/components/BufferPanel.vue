@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { ref } from 'vue'
 import type { BufferedItem, BufferReference, CharacterInfo, StashInfo } from '../api'
 import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
 import { startItemDrag } from '../itemDrag'
-import { closeNotice, emptyBuffer, moveBuffer, readBuffer, takeOutOfBuffer } from '../moveBuffer'
-import { store } from '../store'
+import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../moveBuffer'
 
 /**
  * Panneau du tampon de l'onglet Transfert : les objets mis de côté (ils restent dans leur sauvegarde), chacun avec
@@ -24,8 +23,7 @@ const emit = defineEmits<{
 /** échec de la dernière action du panneau (retirer, vider) */
 const refusal = ref<string | null>(null)
 
-onMounted(readBuffer)
-watch(() => store.revision, readBuffer)
+followBuffer()
 
 /** nom du propriétaire, comme dans les listes de propriétaires ; son id tant qu'il n'est pas lu */
 function ownerLabel(entry: BufferedItem) {
