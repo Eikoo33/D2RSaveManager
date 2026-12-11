@@ -178,6 +178,10 @@ pub struct ItemBase {
     pub tier: Option<Tier>,
     /// Required level (`levelreq`).
     pub level_req: i32,
+    /// Required strength of the base (`reqstr`), 0 if empty, negative or invalid.
+    pub required_strength: u32,
+    /// Required dexterity of the base (`reqdex`), 0 if empty, negative or invalid.
+    pub required_dexterity: u32,
     /// Weapon held in both hands (`2handed`).
     pub two_handed: bool,
     /// Two-handed weapon a barbarian holds in one hand (`1or2handed`).
@@ -303,6 +307,8 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 type_code: item_type.to_owned(),
                 tier: tier(&table, row, code),
                 level_req: int("levelreq"),
+                required_strength: table.get_number(row, "reqstr"),
+                required_dexterity: table.get_number(row, "reqdex"),
                 two_handed: int("2handed") != 0,
                 one_or_two_handed: int("1or2handed") != 0,
                 charm: charms.contains(item_type),
@@ -414,6 +420,8 @@ mod tests {
             tier: None,
             type_code: String::new(),
             level_req: 0,
+            required_strength: 0,
+            required_dexterity: 0,
             two_handed: false,
             one_or_two_handed: false,
             charm: false,
@@ -477,8 +485,8 @@ mod tests {
             TYPES,
             NO_ITEMS,
             NO_ITEMS,
-            "code\tnamestr\ttype\tlevelreq\t2handed\t1or2handed\tinvwidth\tinvheight\n\
-             abc\tName\tswor\t12\t1\t1\t2\t3\n",
+            "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -486,6 +494,8 @@ mod tests {
                 name_key: "Name".to_owned(),
                 type_code: "swor".to_owned(),
                 level_req: 12,
+                required_strength: 35,
+                required_dexterity: 27,
                 two_handed: true,
                 one_or_two_handed: true,
                 inv_width: 2,
@@ -709,6 +719,7 @@ mod tests {
                 type_code: "helm".to_owned(),
                 tier: Some(Tier::Elite),
                 level_req: 43,
+                required_strength: 50,
                 inv_width: 2,
                 inv_height: 2,
                 ..item("uap")
@@ -758,6 +769,38 @@ mod tests {
         assert_eq!(summary("jew"), (Category::Jewel, None, 0, 1, 1));
         assert_eq!(summary("box"), (Category::Misc, None, 0, 2, 2));
         assert_eq!(game.item("zzzz"), None);
+    }
+
+    #[test]
+    fn reads_the_required_strength_and_dexterity_of_the_game_tables() {
+        let game = CodecTables::game();
+        let required = |code| {
+            let item = game.item(code).unwrap();
+            (item.required_strength, item.required_dexterity)
+        };
+        // weapons.txt, armor.txt, misc.txt
+        assert_eq!(required("am1"), (30, 45));
+        assert_eq!(required("lax"), (35, 0));
+        assert_eq!(required("uap"), (50, 0));
+        assert_eq!(required("rin"), (0, 0));
+    }
+
+    #[test]
+    fn an_empty_negative_or_invalid_requirement_is_zero() {
+        let tables = items(
+            TYPES,
+            "code\treqstr\treqdex\nabc\t\t-1\n",
+            "code\treqstr\treqdex\ndef\t2.5\tx\n",
+            NO_ITEMS,
+        );
+        for code in ["abc", "def"] {
+            let item = tables.item(code).unwrap();
+            assert_eq!(
+                (item.required_strength, item.required_dexterity),
+                (0, 0),
+                "{code}"
+            );
+        }
     }
 
     #[test]
