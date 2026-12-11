@@ -110,7 +110,7 @@ backend/
                           backup_scheduler, git_sync (GitSync; port GitClient), game_process (GameProcess;
                           port GameProbe);
                     history.rs + history/: history_store (port), scan_history, backup_history;
-                    item_move.rs + item_move/ (item move, in progress): save_rewrite (`rewrite_saves`: one or more saves rewritten all or nothing; the original copied to `<file>.bak`, the new content written to `<file>.tmp` then renamed over the file, the files already replaced put back from their `.bak` if a rename fails; `RewriteError`);
+                    item_move.rs + item_move/ (item move, in progress): save_rewrite (`rewrite_saves`: one or more saves rewritten all or nothing; the original copied to `<file>.bak`, the new content written to `<file>.tmp` then renamed over the file, the files already replaced put back from their `.bak` if a rename fails; `RewriteError`), item_id (`ItemId`, `OwnerId`: the API identifier `<folder>/<name>#<n>`), move_service (`MoveService::preview`: the checks of a move between characters, files read again, cell or equipment, warnings; `ItemMoveError`);
                     export.rs + export/: sheet (`Sheet`: the sheets of the inventory export, in their order,
                           with a stable key and a label in the interface language; `Sheet::of` sorts a
                           `DescribedItem` into its sheet, `None` for potions, scrolls, tomes, arrows, bolts, the
