@@ -20,6 +20,8 @@
           "locationLabel": "Personal stash",
           "x": 0,
           "y": 4,
+          "invWidth": 2,
+          "invHeight": 2,
           "contentHash": "84aa7b8472e06373"
         }
       ],

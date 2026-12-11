@@ -866,6 +866,9 @@ fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
                 location: Location::Stash,
                 x: 0,
                 y: 4,
+                // gloves: 2 × 2 cells
+                inv_width: 2,
+                inv_height: 2,
             },
         }]
     );

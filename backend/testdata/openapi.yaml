@@ -1567,7 +1567,7 @@ components:
     BufferedItem:
       type: object
       additionalProperties: false
-      required: [reference, name, itemId, ownerId, folder, location, locationLabel, x, y, contentHash]
+      required: [reference, name, itemId, ownerId, folder, location, locationLabel, x, y, invWidth, invHeight, contentHash]
       properties:
         reference: { $ref: '#/components/schemas/BufferReference' }
         name: { type: string, description: 'name of the item, in the language of the items when it was added' }
@@ -1578,6 +1578,8 @@ components:
         locationLabel: { type: string, description: in the interface language }
         x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
+        invWidth: { type: integer, format: int32, minimum: 1, description: 'width of the item in the inventory, in cells (as `DescribedItem.invWidth`)' }
+        invHeight: { type: integer, format: int32, minimum: 1, description: 'height of the item in the inventory, in cells (as `DescribedItem.invHeight`)' }
         contentHash:
           type: string
           pattern: '^[0-9a-f]{16}$'
