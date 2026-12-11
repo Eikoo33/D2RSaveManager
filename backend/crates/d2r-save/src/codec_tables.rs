@@ -147,17 +147,7 @@ fn parse_stats(itemstatcost: &str) -> [Option<StatDefinition>; STAT_COUNT] {
 /// Items of `weapons`, `armor` then `misc`: the first code wins, rows without a code are
 /// ignored. The families come from the descendants of the root types.
 fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
-    let types = TxtTable::parse(sources.itemtypes);
-    let links: Vec<_> = (0..types.size())
-        .map(|row| {
-            (
-                types.get(row, "Code"),
-                types.get(row, "Equiv1"),
-                types.get(row, "Equiv2"),
-            )
-        })
-        .filter(|(code, _, _)| !code.is_empty())
-        .collect();
+    let types = ItemTypes::parse(sources.itemtypes);
     let [
         armors,
         weapons,
@@ -170,7 +160,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
     ] = [
         "armo", "weap", "gold", "char", "body", "play", "scro", "book",
     ]
-    .map(|root| descendants(root, &links));
+    .map(|root| types.descendants(root));
     let mut items = HashMap::new();
     for source in [sources.weapons, sources.armor, sources.misc] {
         let table = TxtTable::parse(source);
@@ -197,25 +187,46 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
     items
 }
 
-/// The root and all its descendants through `Equiv1` / `Equiv2`, computed in passes: each
-/// one adds the types one of whose parents is already in the set. An incomplete pass adds at
-/// least one type, so as many passes as links are enough, cycles included (an early exit
-/// would make the mutant of its condition loop forever).
-fn descendants<'a>(root: &'a str, links: &[(&'a str, &'a str, &'a str)]) -> HashSet<&'a str> {
-    let mut set = HashSet::from([root]);
-    for _ in 0..links.len() {
-        for &(code, parent1, parent2) in links {
-            if set.contains(parent1) || set.contains(parent2) {
-                set.insert(code);
+/// Tree of the item types of `itemtypes.txt`: each type that has a code, with its parents
+/// (`Equiv1`, `Equiv2`).
+pub struct ItemTypes {
+    links: Vec<(String, String, String)>,
+}
+
+impl ItemTypes {
+    /// Reads `itemtypes.txt`; rows without a code are ignored.
+    pub fn parse(itemtypes: &str) -> ItemTypes {
+        let table = TxtTable::parse(itemtypes);
+        let links = (0..table.size())
+            .map(|row| {
+                let column = |name| table.get(row, name).to_owned();
+                (column("Code"), column("Equiv1"), column("Equiv2"))
+            })
+            .filter(|(code, _, _)| !code.is_empty())
+            .collect();
+        ItemTypes { links }
+    }
+
+    /// The type `root` and all its descendants through `Equiv1` / `Equiv2`, computed in
+    /// passes: each one adds the types one of whose parents is already in the set. An
+    /// incomplete pass adds at least one type, so as many passes as links are enough, cycles
+    /// included (an early exit would make the mutant of its condition loop forever).
+    pub fn descendants<'a>(&'a self, root: &'a str) -> HashSet<&'a str> {
+        let mut set = HashSet::from([root]);
+        for _ in 0..self.links.len() {
+            for (code, parent1, parent2) in &self.links {
+                if set.contains(parent1.as_str()) || set.contains(parent2.as_str()) {
+                    set.insert(code.as_str());
+                }
             }
         }
+        set
     }
-    set
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{CodecSources, CodecTables, ItemBase, StatDefinition};
+    use super::{CodecSources, CodecTables, ItemBase, ItemTypes, StatDefinition};
     use crate::error::ReadError;
     use std::ptr;
 
@@ -490,91 +501,100 @@ mod tests {
     }
 
     #[test]
-    fn follows_types_through_equiv1_and_equiv2_over_several_levels() {
+    fn descendants_follow_equiv1_and_equiv2_over_several_levels() {
         // children are listed before their parents, with a cycle and a row without a code
+        let types = ItemTypes::parse(
+            "Code\tEquiv1\tEquiv2\n\
+             axe\tmelee\t\n\
+             melee\tweap\t\n\
+             hybrid\tmisc\taxe\n\
+             cycle1\tcycle2\t\n\
+             cycle2\tcycle1\tarmo\n\
+             \tweap\t\n\
+             weap\t\t\n",
+        );
+        let descendants = |root| {
+            let mut codes: Vec<_> = types.descendants(root).into_iter().collect();
+            codes.sort_unstable();
+            codes
+        };
+        // the row without a code is not a descendant
+        assert_eq!(descendants("weap"), ["axe", "hybrid", "melee", "weap"]);
+        assert_eq!(descendants("misc"), ["hybrid", "misc"]);
+        assert_eq!(descendants("armo"), ["armo", "cycle1", "cycle2"]);
+        assert_eq!(descendants("axe"), ["axe", "hybrid"]);
+        // a root absent from the table is its own only descendant
+        assert_eq!(descendants("zzz"), ["zzz"]);
+    }
+
+    #[test]
+    fn the_families_come_from_the_descendants_of_their_root_types() {
         let types = "Code\tEquiv1\tEquiv2\n\
-                     axe\tmelee\t\n\
-                     melee\tweap\t\n\
-                     hybrid\tmisc\taxe\n\
-                     cycle1\tcycle2\t\n\
-                     cycle2\tcycle1\tarmo\n\
-                     \tweap\t\n\
+                     axe\tweap\t\n\
+                     mail\tarmo\t\n\
                      scha\tchar\t\n\
-                     tome\tbook\t\n\
-                     weap\t\t\n";
+                     tome\tbook\t\n";
         let t = tables(
             "ID\n",
             types,
-            "code\ttype\na\taxe\nb\thybrid\nc\tmisc\n",
-            "code\ttype\nd\tcycle1\n",
+            "code\ttype\na\taxe\nc\tmisc\n",
+            "code\ttype\nd\tmail\n",
             "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\ni\tbody\nj\tplay\nk\tgold\n",
         );
         let default = ItemBase::default;
-        assert_eq!(
-            t.item("a"),
-            Ok(&ItemBase {
+        let family = |code, expected| assert_eq!(t.item(code), Ok(&expected), "{code}");
+        family(
+            "a",
+            ItemBase {
                 weapon: true,
                 ..default()
-            })
+            },
         );
-        assert_eq!(
-            t.item("b"),
-            Ok(&ItemBase {
-                weapon: true,
-                ..default()
-            })
-        );
-        assert_eq!(t.item("c"), Ok(&default()));
-        assert_eq!(
-            t.item("d"),
-            Ok(&ItemBase {
+        family("c", default());
+        family(
+            "d",
+            ItemBase {
                 armor: true,
                 ..default()
-            })
+            },
         );
-        // an empty type does not inherit from the row without a code
-        assert_eq!(t.item("e"), Ok(&default()));
-        assert_eq!(
-            t.item("f"),
-            Ok(&ItemBase {
+        family("e", default());
+        family(
+            "f",
+            ItemBase {
                 charm: true,
                 ..default()
-            })
+            },
         );
-        assert_eq!(
-            t.item("g"),
-            Ok(&ItemBase {
-                scroll_or_book: true,
-                ..default()
-            })
-        );
-        assert_eq!(
-            t.item("h"),
-            Ok(&ItemBase {
-                scroll_or_book: true,
-                ..default()
-            })
-        );
-        assert_eq!(
-            t.item("i"),
-            Ok(&ItemBase {
+        for code in ["g", "h"] {
+            family(
+                code,
+                ItemBase {
+                    scroll_or_book: true,
+                    ..default()
+                },
+            );
+        }
+        family(
+            "i",
+            ItemBase {
                 body_part: true,
                 ..default()
-            })
+            },
         );
-        assert_eq!(
-            t.item("j"),
-            Ok(&ItemBase {
+        family(
+            "j",
+            ItemBase {
                 player_part: true,
                 ..default()
-            })
+            },
         );
-        assert_eq!(
-            t.item("k"),
-            Ok(&ItemBase {
+        family(
+            "k",
+            ItemBase {
                 gold: true,
                 ..default()
-            })
+            },
         );
     }
 
