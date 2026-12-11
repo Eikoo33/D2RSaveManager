@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
+use crate::save_store::{FileMetadata, SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
 use crate::scan::save_files::eq_ignore_case;
 use crate::time::timestamp::Timestamp;
 
@@ -14,6 +14,9 @@ type Entries = BTreeMap<PathBuf, Option<Vec<u8>>>;
 
 /// What runs once, just before the first move.
 type MoveHook = Box<dyn FnOnce() + Send>;
+
+/// What runs at each copy or write of a file of the rewriter.
+type RewriteHook = Arc<dyn Fn() + Send + Sync>;
 
 /// Disk whose entries change with the writes. Folders may be unlistable, entries refuse to
 /// be written, the moves may all fail after a number of them, and the first move may run a
@@ -25,6 +28,7 @@ pub struct FakeDisk {
     refused: Vec<PathBuf>,
     moves_left: Arc<Mutex<Option<usize>>>,
     before_first_move: Arc<Mutex<Option<MoveHook>>>,
+    on_rewrite: Option<RewriteHook>,
 }
 
 impl FakeDisk {
@@ -65,6 +69,13 @@ impl FakeDisk {
         self
     }
 
+    /// Runs `hook` at each copy or write of a file through the rewriter, outside of the locks
+    /// of the disk.
+    pub fn with_on_rewrite(mut self, hook: impl Fn() + Send + Sync + 'static) -> Self {
+        self.on_rewrite = Some(Arc::new(hook));
+        self
+    }
+
     /// Names of the entries directly in `folder`, sorted.
     pub fn names(&self, folder: &str) -> Vec<String> {
         self.entries()
@@ -86,6 +97,13 @@ impl FakeDisk {
 
     fn entries(&self) -> MutexGuard<'_, Entries> {
         self.entries.lock().expect("entries")
+    }
+
+    /// Runs the hook of the rewrites, if any.
+    fn rewriting(&self) {
+        if let Some(hook) = &self.on_rewrite {
+            hook();
+        }
     }
 
     fn refuse(path: &Path, reason: &str) -> SaveStoreError {
@@ -186,12 +204,64 @@ impl SaveWriter for FakeDisk {
     }
 }
 
+/// The files of the disk, rewritten in memory; never refused.
+impl SaveRewriter for FakeDisk {
+    fn copy_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        self.rewriting();
+        let mut entries = self.entries();
+        let content = entries[from].clone();
+        entries.insert(to.to_path_buf(), content);
+        Ok(())
+    }
+
+    fn write_file(&self, file: &Path, content: &[u8]) -> Result<(), SaveStoreError> {
+        self.rewriting();
+        self.entries()
+            .insert(file.to_path_buf(), Some(content.to_vec()));
+        Ok(())
+    }
+
+    fn replace_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        let mut entries = self.entries();
+        let content = entries.remove(from).expect("file to rename");
+        entries.insert(to.to_path_buf(), content);
+        Ok(())
+    }
+
+    fn delete_file(&self, file: &Path) -> Result<(), SaveStoreError> {
+        self.entries().remove(file);
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
 
     use super::FakeDisk;
-    use crate::save_store::{SaveStoreError, SaveWriter};
+    use crate::save_store::{SaveRewriter, SaveStoreError, SaveWriter};
+
+    #[test]
+    fn a_rewritten_file_is_copied_written_replaced_and_deleted_in_memory() {
+        let disk = FakeDisk::default()
+            .with_folder("Saves")
+            .with_file("Saves/Hero.d2s", "old");
+        let (file, copy, temporary) = (
+            Path::new("Saves/Hero.d2s"),
+            Path::new("Saves/Hero.d2s.bak"),
+            Path::new("Saves/Hero.d2s.tmp"),
+        );
+        disk.copy_file(file, copy).unwrap();
+        disk.write_file(temporary, b"new").unwrap();
+        assert_eq!(
+            disk.names("Saves"),
+            ["Hero.d2s", "Hero.d2s.bak", "Hero.d2s.tmp"]
+        );
+        disk.replace_file(temporary, file).unwrap();
+        assert_eq!(disk.content("Saves/Hero.d2s"), "new");
+        disk.delete_file(copy).unwrap();
+        assert_eq!(disk.names("Saves"), ["Hero.d2s"]);
+    }
 
     #[test]
     fn like_windows_a_name_in_another_case_is_the_entry_itself() {

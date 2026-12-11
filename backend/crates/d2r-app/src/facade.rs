@@ -25,12 +25,14 @@ use crate::history::history_store::{HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
-    SettingsCommands, TrayFacade,
+    MoveCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferError, BufferListing, BufferService, ItemAddress};
 use crate::item_move::buffer_store::MoveBufferStore;
+use crate::item_move::item_id::ItemId;
+use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, MoveService};
 use crate::models::archive::MoveResult;
-use crate::save_store::SaveWriter;
+use crate::save_store::{SaveRewriter, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
@@ -49,8 +51,9 @@ mod tests;
 
 /// The outbound ports of the application, as one set of adapter types.
 pub trait Ports: 'static {
-    /// The save files, read and written (shared by the scan, the archiving and git).
-    type Saves: SaveWriter + Clone + Send + Sync + 'static;
+    /// The save files, read and written (shared by the scan, the archiving, the item move and
+    /// git).
+    type Saves: SaveWriter + SaveRewriter + Clone + Send + Sync + 'static;
     /// The clock (shared by every use case).
     type Clock: Clock + Clone + Send + Sync + 'static;
     /// The files of the histories (shared by the scans and the copies).
@@ -145,10 +148,13 @@ pub struct AppFacade<P: Ports> {
     git: Git<P>,
     game: Game<P>,
     archive: ArchiveService<P::Saves, Game<P>, Arc<Library<P>>>,
+    moves: MoveService<P::Saves, Game<P>, P::Saves, Arc<Library<P>>>,
     export: InventoryExport<P::Csv, P::Xlsx, P::Clock>,
     clock: P::Clock,
     saves: P::Saves,
     move_buffer: P::MoveBuffer,
+    /// The lock of the writes of the saves, shared by every service that writes them.
+    writes: SavesWriteLock,
 }
 
 impl<P: Ports> AppFacade<P> {
@@ -214,7 +220,9 @@ impl<P: Ports> AppFacade<P> {
             game.clone(),
             clock.clone(),
         );
-        let archive = ArchiveService::new(saves.clone(), game.clone(), library.clone(), writes);
+        let archive =
+            ArchiveService::new(saves.clone(), game.clone(), library.clone(), writes.clone());
+        let moves = MoveService::new(saves.clone(), game.clone(), saves.clone(), library.clone());
         let export = InventoryExport::new(csv, xlsx, clock.clone());
         AppFacade {
             settings,
@@ -226,10 +234,12 @@ impl<P: Ports> AppFacade<P> {
             git,
             game,
             archive,
+            moves,
             export,
             clock,
             saves,
             move_buffer,
+            writes,
         }
     }
 
@@ -353,6 +363,30 @@ impl<P: Ports> BufferCommands for AppFacade<P> {
 
     fn clear_buffer(&self) -> Result<(), BufferError> {
         self.buffer(&self.settings.current().saves_dir).clear()
+    }
+}
+
+impl<P: Ports> MoveCommands for AppFacade<P> {
+    fn preview_move(
+        &self,
+        item: &ItemId,
+        destination: &Destination,
+    ) -> Result<MovePreview, ItemMoveError> {
+        self.moves
+            .preview(&self.settings.current().saves_dir, item, destination)
+    }
+
+    /// Holds the lock of the writes during the whole move, from its checks to its rewrite, so
+    /// that no archiving, copy or git commit runs in the meantime.
+    fn execute_move(
+        &self,
+        item: &ItemId,
+        item_hash: u64,
+        destination: &Destination,
+    ) -> Result<MovePreview, ItemMoveError> {
+        let saves_dir = self.settings.current().saves_dir;
+        let _writes = self.writes.hold();
+        self.moves.execute(&saves_dir, item, item_hash, destination)
     }
 }
 
