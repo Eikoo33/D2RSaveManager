@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Refactorings of the Rust code (`backend/`), identified after step 9 of the migration. They are code-quality work with no user-visible change, so they are kept here rather than in the [roadmap](../functional/roadmap.md) (user decision, 2026-12-10). **None is started.** The findings (§ 1 to 9) are turned into an [implementation plan](#implementation-plan) of 9 batches and 34 increments (batch I, added on 2026-12-11 after a review against the hexagonal architecture, replaces batch C), whose scope and open decisions are still to be settled by the user. Each one follows the usual rules when it is taken up: strict TDD, one increment at a time, `cargo xtask verify`, documents of its category updated, then the item is removed from this list.
+> Refactorings of the Rust code (`backend/`), identified after step 9 of the migration. They are code-quality work with no user-visible change, so they are kept here rather than in the [roadmap](../functional/roadmap.md) (user decision, 2026-12-10). **Started on 2026-12-11 with the architecture batches (A, B, I, F4, F5), see [Decisions](#decisions-user-2026-12-11) and [Progress](#progress).** The findings (§ 1 to 9) are turned into an [implementation plan](#implementation-plan) of 9 batches and 34 increments (batch I, added on 2026-12-11 after a review against the hexagonal architecture, replaces batch C), whose scope and decisions were settled by the user on 2026-12-11. Each one follows the usual rules when it is taken up: strict TDD, one increment at a time, `cargo xtask verify`, documents of its category updated, then the item is removed from this list.
 
 ## 1. Game tables duplicated between `d2r-save` and `d2r-core`
 
@@ -83,7 +83,7 @@ Found on 2026-12-11, when the backlog was reviewed against the [hexagonal archit
 
 ## Implementation plan
 
-Proposed on 2026-12-10: 8 batches, 34 increments, plus 2 optional increments advised against for now (E9, F6). **Not started; scope and open decisions still to be settled by the user** (see the end of this section).
+Proposed on 2026-12-10: 8 batches, 34 increments, plus 2 optional increments advised against for now (E9, F6). **Started on 2026-12-11** with batches A, B, I, F4 and F5 (decisions and progress at the end of this section).
 
 Each increment follows the usual cycle: red, green, refactor, runner report, commit. None changes the API: `git diff testdata/golden` stays empty unless stated otherwise.
 
@@ -182,7 +182,7 @@ Constraints on batch G:
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| H1 | `\|` instead of `+` on bits (4 places); mutants `\|` → `^` excluded by `exclude_re` | none | `item.rs`, `bit_reader.rs`, `huffman.rs`, `.cargo/mutants.toml` |
+| ~~H1~~ (dropped, user decision of 2026-12-11) | `\|` instead of `+` on bits (4 places); mutants `\|` → `^` excluded by `exclude_re` | none | `item.rs`, `bit_reader.rs`, `huffman.rs`, `.cargo/mutants.toml` |
 | H2 | a single `TempDir`: `tempfile` used directly, or the one of `d2r-infra` exposed to the tests of `d2r-server`; never in `d2r-app`, which does no input / output | none | `d2r-infra/src/temp_dir.rs`, `d2r-server/src/temp_dir.rs` |
 | H3 | lint `unreachable_pub` on the whole workspace | none: the clippy gate | `Cargo.toml`, fixes crate by crate |
 | H4 | lint `cast_possible_truncation`, crate by crate starting with `d2r-save` | typed readers (`read_bits` returning a checked `u8` or `u16`) | `bit_reader.rs`, `item.rs`, `character.rs` |
@@ -217,10 +217,19 @@ Documents to update along the way:
 - `testing.md`: every batch;
 - `development.md`: H1, H3 and H4.
 
-### Open decisions (user)
+### Decisions (user, 2026-12-11)
 
-- **Batch G**: the `thiserror` dependency, or `Display` written by hand? Recommended: `thiserror`, less code to cover. It is already allowed by the licence rules (procedural macro, MIT / Apache-2.0).
-- **H1**: may mutants be excluded by pattern in `mutants.toml`? If not, H1 is dropped and the `+` stays.
-- **E9 and F6**: proposed out of scope.
-- **Batch I**: the two open points listed under its table.
-- **Scope**: the whole plan, or only some batches?
+- **Scope**: the architecture first, on `main`: batches A, B and I, then F4 and F5, in this order, one increment at a time. Batches D, E, G, H and the rest of F stay in this backlog.
+- **Batch I**: the facade of `d2r-app` sequences "scan, then record the history" under its own lock, which keeps the order of the scans; `SaveLibrary` does not know the history. Whether the three inbound ports stay three traits or become one is settled when I3 is taken up.
+- **Batch G**: `thiserror`.
+- **H1**: dropped. No mutant is excluded by pattern in `mutants.toml`; the `+` on bits stays (§ 8).
+- **E9 and F6**: out of scope.
+
+### Progress
+
+| Batch | State |
+|---|---|
+| A | in progress |
+| B | to do |
+| I | to do |
+| F4, F5 | to do |
