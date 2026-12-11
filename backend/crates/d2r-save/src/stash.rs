@@ -9,20 +9,48 @@ use crate::item::{Item, read_item_list};
 /// Size of a tab header, in bytes.
 const HEADER_SIZE: usize = 64;
 
-/// Tab type: normal tab.
-pub const TAB_NORMAL: u8 = 0;
-/// Tab type: materials tab of Reign of the Warlock (stacked runes, gems and materials).
-pub const TAB_MATERIALS: u8 = 1;
-/// Tab type: chronicle tab.
-pub const TAB_CHRONICLE: u8 = 2;
+/// Type of a stash tab, read from the byte at offset 20 of its header.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TabKind {
+    /// Normal tab.
+    Normal,
+    /// Materials tab of Reign of the Warlock (stacked runes, gems and materials).
+    Materials,
+    /// Chronicle tab: no item list.
+    Chronicle,
+    /// Type the reader does not know, with its raw byte.
+    Unknown(u8),
+}
+
+impl TabKind {
+    /// Type of the raw header byte `byte`.
+    pub fn from_byte(byte: u8) -> Self {
+        match byte {
+            0 => Self::Normal,
+            1 => Self::Materials,
+            2 => Self::Chronicle,
+            _ => Self::Unknown(byte),
+        }
+    }
+
+    /// Raw header byte of the type.
+    pub fn byte(self) -> u8 {
+        match self {
+            Self::Normal => 0,
+            Self::Materials => 1,
+            Self::Chronicle => 2,
+            Self::Unknown(byte) => byte,
+        }
+    }
+}
 
 /// Tab of a shared stash.
 #[derive(Debug, PartialEq)]
 pub struct StashTab {
     /// Position of the tab in the file, from 0.
     pub index: usize,
-    /// Tab type: [`TAB_NORMAL`], [`TAB_MATERIALS`] or [`TAB_CHRONICLE`].
-    pub kind: u8,
+    /// Tab type.
+    pub kind: TabKind,
     /// Gold of the tab.
     pub gold: u32,
     /// Items of the tab (none if its item list could not be read).
@@ -52,11 +80,11 @@ pub fn read_d2i(bytes: &[u8]) -> Vec<StashTab> {
         let version = u32_at(8);
         let gold = u32_at(12);
         let size = usize::from(u16::from_le_bytes([rest[16], rest[17]]));
-        let kind = rest[20];
+        let kind = TabKind::from_byte(rest[20]);
         if size == 0 {
             break;
         }
-        let (items, error) = if kind == TAB_CHRONICLE {
+        let (items, error) = if kind == TabKind::Chronicle {
             // no `JM` item list in a chronicle tab
             (Vec::new(), None)
         } else {
@@ -82,7 +110,7 @@ pub fn read_d2i(bytes: &[u8]) -> Vec<StashTab> {
 
 #[cfg(test)]
 mod tests {
-    use super::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
+    use super::{StashTab, TabKind, read_d2i};
     use crate::bit_writer::BitWriter;
     use crate::error::ReadError;
     use crate::item::tests::{expected_rune, list, rune};
@@ -91,7 +119,13 @@ mod tests {
 
     /// Tab: 64-byte header (signature, format, version, gold, size, season, type), then the
     /// content; `size` is the declared size of the whole tab.
-    fn tab_of_size(signature: u32, gold: u32, kind: u8, content: &[u8], size: usize) -> Vec<u8> {
+    fn tab_of_size(
+        signature: u32,
+        gold: u32,
+        kind: TabKind,
+        content: &[u8],
+        size: usize,
+    ) -> Vec<u8> {
         let header = BitWriter::default()
             .write(u64::from(signature), 32)
             .write(2, 32)
@@ -99,25 +133,41 @@ mod tests {
             .write(u64::from(gold), 32)
             .write(size as u64, 16)
             .write(0, 16)
-            .write(u64::from(kind), 8)
+            .write(u64::from(kind.byte()), 8)
             .write_bytes(&[0; 64 - 21])
             .bytes;
         [header, content.to_vec()].concat()
     }
 
     /// Tab whose declared size is that of its header and content.
-    fn tab(kind: u8, gold: u32, content: &[u8]) -> Vec<u8> {
+    fn tab(kind: TabKind, gold: u32, content: &[u8]) -> Vec<u8> {
         tab_of_size(SIGNATURE, gold, kind, content, 64 + content.len())
     }
 
     #[test]
+    fn the_type_of_a_tab_comes_from_its_header_byte() {
+        assert_eq!(TabKind::from_byte(0), TabKind::Normal);
+        assert_eq!(TabKind::from_byte(1), TabKind::Materials);
+        assert_eq!(TabKind::from_byte(2), TabKind::Chronicle);
+        assert_eq!(TabKind::from_byte(3), TabKind::Unknown(3));
+        assert_eq!(TabKind::from_byte(255), TabKind::Unknown(255));
+    }
+
+    #[test]
+    fn a_tab_type_gives_back_its_header_byte() {
+        for byte in [0, 1, 2, 3, 255] {
+            assert_eq!(TabKind::from_byte(byte).byte(), byte);
+        }
+    }
+
+    #[test]
     fn reads_the_items_of_a_normal_tab() {
-        let stash = tab(TAB_NORMAL, 1234, &list(&[rune(105, 3)]));
+        let stash = tab(TabKind::Normal, 1234, &list(&[rune(105, 3)]));
         assert_eq!(
             read_d2i(&stash),
             vec![StashTab {
                 index: 0,
-                kind: TAB_NORMAL,
+                kind: TabKind::Normal,
                 gold: 1234,
                 items: vec![expected_rune(3)],
                 error: None,
@@ -128,12 +178,12 @@ mod tests {
     #[test]
     fn does_not_read_the_content_of_a_chronicle_tab() {
         // a chronicle tab has no `JM` item list: its content is not decoded
-        let stash = tab(TAB_CHRONICLE, 0, b"nope");
+        let stash = tab(TabKind::Chronicle, 0, b"nope");
         assert_eq!(
             read_d2i(&stash),
             vec![StashTab {
                 index: 0,
-                kind: TAB_CHRONICLE,
+                kind: TabKind::Chronicle,
                 gold: 0,
                 items: Vec::new(),
                 error: None,
@@ -146,8 +196,8 @@ mod tests {
         // the first tab declares 10 more bytes than its item list: they are skipped
         let first = [list(&[rune(105, 2)]), vec![0xEE; 10]].concat();
         let stash = [
-            tab(TAB_NORMAL, 5, &first),
-            tab(TAB_MATERIALS, 6, &list(&[rune(105, 0), rune(105, 1)])),
+            tab(TabKind::Normal, 5, &first),
+            tab(TabKind::Materials, 6, &list(&[rune(105, 0), rune(105, 1)])),
         ]
         .concat();
         assert_eq!(
@@ -155,14 +205,14 @@ mod tests {
             vec![
                 StashTab {
                     index: 0,
-                    kind: TAB_NORMAL,
+                    kind: TabKind::Normal,
                     gold: 5,
                     items: vec![expected_rune(2)],
                     error: None,
                 },
                 StashTab {
                     index: 1,
-                    kind: TAB_MATERIALS,
+                    kind: TabKind::Materials,
                     gold: 6,
                     items: vec![expected_rune(0), expected_rune(1)],
                     error: None,
@@ -181,8 +231,8 @@ mod tests {
             .bytes;
         let unreadable = list(&[rune(105, 0), unknown]);
         let stash = [
-            tab(TAB_NORMAL, 0, &unreadable),
-            tab(TAB_NORMAL, 9, &list(&[rune(105, 4)])),
+            tab(TabKind::Normal, 0, &unreadable),
+            tab(TabKind::Normal, 9, &list(&[rune(105, 4)])),
         ]
         .concat();
         assert_eq!(
@@ -190,7 +240,7 @@ mod tests {
             vec![
                 StashTab {
                     index: 0,
-                    kind: TAB_NORMAL,
+                    kind: TabKind::Normal,
                     gold: 0,
                     items: Vec::new(),
                     error: Some(ReadError::UnreadableItem {
@@ -205,7 +255,7 @@ mod tests {
                 },
                 StashTab {
                     index: 1,
-                    kind: TAB_NORMAL,
+                    kind: TabKind::Normal,
                     gold: 9,
                     items: vec![expected_rune(4)],
                     error: None,
@@ -216,14 +266,14 @@ mod tests {
 
     /// Normal tab without items, with its gold.
     fn empty_tab(gold: u32) -> Vec<u8> {
-        tab(TAB_NORMAL, gold, &list(&[]))
+        tab(TabKind::Normal, gold, &list(&[]))
     }
 
     /// The only tab read: a normal tab without items, with its gold.
     fn only(gold: u32) -> Vec<StashTab> {
         vec![StashTab {
             index: 0,
-            kind: TAB_NORMAL,
+            kind: TabKind::Normal,
             gold,
             items: Vec::new(),
             error: None,
@@ -235,7 +285,13 @@ mod tests {
         let content = list(&[]);
         let stash = [
             empty_tab(1),
-            tab_of_size(0x1234_5678, 2, TAB_NORMAL, &content, 64 + content.len()),
+            tab_of_size(
+                0x1234_5678,
+                2,
+                TabKind::Normal,
+                &content,
+                64 + content.len(),
+            ),
         ]
         .concat();
         assert_eq!(read_d2i(&stash), only(1));
@@ -246,7 +302,7 @@ mod tests {
         let content = list(&[]);
         let stash = [
             empty_tab(1),
-            tab_of_size(SIGNATURE, 2, TAB_NORMAL, &content, 0),
+            tab_of_size(SIGNATURE, 2, TabKind::Normal, &content, 0),
             empty_tab(3),
         ]
         .concat();
@@ -257,18 +313,18 @@ mod tests {
     fn a_tab_needs_more_than_its_header() {
         assert_eq!(read_d2i(&[]), Vec::new());
         // only 64 bytes left: a header alone is not a tab
-        let stash = [empty_tab(1), tab(TAB_NORMAL, 2, &[])].concat();
+        let stash = [empty_tab(1), tab(TabKind::Normal, 2, &[])].concat();
         assert_eq!(read_d2i(&stash), only(1));
         // 65 bytes: the tab is read; the `JM` marker of its list (16 bits) runs past the end,
         // at a position in the whole file (68 bytes of the first tab, 64 of the header)
-        let stash = [empty_tab(1), tab(TAB_NORMAL, 4, b"J")].concat();
+        let stash = [empty_tab(1), tab(TabKind::Normal, 4, b"J")].concat();
         let tabs = read_d2i(&stash);
         assert_eq!(tabs.len(), 2);
         assert_eq!(
             tabs[1],
             StashTab {
                 index: 1,
-                kind: TAB_NORMAL,
+                kind: TabKind::Normal,
                 gold: 4,
                 items: Vec::new(),
                 error: Some(ReadError::EndOfFile { bit: (68 + 64) * 8 }),
@@ -278,7 +334,7 @@ mod tests {
 
     #[test]
     fn a_tab_larger_than_the_file_is_the_last_one() {
-        let stash = tab_of_size(SIGNATURE, 1, TAB_NORMAL, &list(&[]), 1000);
+        let stash = tab_of_size(SIGNATURE, 1, TabKind::Normal, &list(&[]), 1000);
         assert_eq!(read_d2i(&stash), only(1));
     }
 }
