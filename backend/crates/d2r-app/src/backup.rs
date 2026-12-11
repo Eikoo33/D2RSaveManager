@@ -1,5 +1,6 @@
 //! Copy of the saves: the folder of the saves, archive
-//! folders included and hidden folders (`.git`…) excluded, is copied into
+//! folders included, hidden folders (`.git`…) and the files left out by [`is_left_out`]
+//! (`*.bak`, `*.tmp`) excluded, is copied into
 //! `<folder of the copies>/YYYYMMDD`, at the local date of the day. Only the new or modified
 //! files are copied, nothing is ever deleted, and each file is written whole or not at all
 //! (temporary file, then rename). The walk of the folders and the writes are those of the
@@ -36,6 +37,10 @@ const MTIME_TOLERANCE: Duration = Duration::from_secs(1);
 
 /// Suffix of the temporary file a file is copied to before it replaces its copy.
 pub const TEMPORARY_SUFFIX: &str = ".d2rtmp";
+
+/// Extensions of the files of the saves folder left out of the copies and of the git commit
+/// ([`is_left_out`]): the safety copies and the temporary files of an item move.
+pub(crate) const LEFT_OUT_EXTENSIONS: [&str; 2] = ["bak", "tmp"];
 
 /// What started a copy, written in JSON as its name.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -88,8 +93,9 @@ pub trait BackupTarget {
     fn is_directory(&self, path: &Path) -> bool;
 
     /// Copies the files of `source` that are missing from `target`, or whose copy is not up
-    /// to date ([`is_unchanged`]), creating `target` and its folders; hidden folders and
-    /// symbolic links are skipped, nothing is deleted.
+    /// to date ([`is_unchanged`]), creating `target` and its folders; hidden folders,
+    /// symbolic links and the files left out ([`is_left_out`]: `*.bak`, `*.tmp`) are skipped,
+    /// nothing is deleted.
     fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport;
 }
 
@@ -363,6 +369,17 @@ impl CopyReport {
     }
 }
 
+/// Whether the file `file` of the saves folder is left out of the copies and of the git
+/// commit: a safety copy (`*.bak`) or a temporary file (`*.tmp`) left by an item move, whatever
+/// the case of its extension.
+pub fn is_left_out(file: &Path) -> bool {
+    file.extension().is_some_and(|extension| {
+        LEFT_OUT_EXTENSIONS
+            .iter()
+            .any(|left_out| extension.eq_ignore_ascii_case(left_out))
+    })
+}
+
 /// Whether the copy of a file, of date and size `copy`, is up to date with the file of the
 /// saves, of date and size `saved` (`RG-COP-01`): same size, dates less than a second apart.
 pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
@@ -386,7 +403,7 @@ mod tests {
 
     use super::{
         BackupError, BackupRun, BackupService, BackupTarget, BackupTrigger, CommitSaves,
-        CopyFailure, CopyReport, NAMES_MAX, is_unchanged,
+        CopyFailure, CopyReport, NAMES_MAX, is_left_out, is_unchanged,
     };
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
@@ -1005,6 +1022,29 @@ mod tests {
         assert!(!is_unchanged(saved, file(11_000, 6)));
         assert!(!is_unchanged(saved, file(9_000, 6)));
         assert!(!is_unchanged(saved, file(10_000, 7)));
+    }
+
+    #[test]
+    fn the_safety_copies_and_the_temporary_files_are_left_out_whatever_their_case() {
+        for file in [
+            "Azula.d2s.bak",
+            "SharedStashSoftCoreV2.d2i.BAK",
+            "Archive\\MuleA.d2s.tmp",
+            "Azula.d2s.Tmp",
+        ] {
+            assert!(is_left_out(Path::new(file)), "{file}");
+        }
+        // only the last extension counts; the other files of the game are kept
+        for file in [
+            "Azula.d2s",
+            "SharedStashSoftCoreV2.d2i",
+            "Azula.bak.d2s",
+            "Azula.d2s.d2rtmp",
+            "Archive\\bak",
+            "Settings.json",
+        ] {
+            assert!(!is_left_out(Path::new(file)), "{file}");
+        }
     }
 
     /// Commits through the port `git`.
