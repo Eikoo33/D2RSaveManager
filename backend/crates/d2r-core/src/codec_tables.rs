@@ -217,6 +217,8 @@ pub struct ItemBase {
     pub player_part: bool,
     /// Type descending from `scro` or from `book`.
     pub scroll_or_book: bool,
+    /// Type descending from `misl`: arrows and bolts.
+    pub missile: bool,
     /// Non-zero `quest` column.
     pub quest: bool,
     /// Non-zero `questdiffcheck` column.
@@ -344,8 +346,9 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
         players,
         scrolls,
         books,
+        missiles,
     ] = [
-        "armo", "weap", "gold", "char", "body", "play", "scro", "book",
+        "armo", "weap", "gold", "char", "body", "play", "scro", "book", "misl",
     ]
     .map(|root| descendants(root, &links));
     let categories =
@@ -381,6 +384,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 body_part: bodies.contains(item_type),
                 player_part: players.contains(item_type),
                 scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
+                missile: missiles.contains(item_type),
                 quest: int("quest") != 0,
                 quest_difficulty: int("questdiffcheck") != 0,
                 inv_width: table.get_number(row, "invwidth"),
@@ -526,6 +530,7 @@ mod tests {
             body_part: false,
             player_part: false,
             scroll_or_book: false,
+            missile: false,
             quest: false,
             quest_difficulty: false,
             inv_width: 0,
@@ -648,6 +653,7 @@ mod tests {
             ("body", item.body_part),
             ("player", item.player_part),
             ("scroll_or_book", item.scroll_or_book),
+            ("missile", item.missile),
         ]
         .into_iter()
         .filter_map(|(name, set)| set.then_some(name))
@@ -666,12 +672,13 @@ mod tests {
                      \tweap\t\n\
                      scha\tchar\t\n\
                      tome\tbook\t\n\
+                     bowq\tmisl\tseco\n\
                      weap\t\t\n";
         let tables = items(
             types,
             "code\ttype\na\taxe\nb\thybrid\nc\tmisc\n",
             "code\ttype\nd\tcycle1\n",
-            "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\ni\tbody\nj\tplay\nk\tgold\n",
+            "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\ni\tbody\nj\tplay\nk\tgold\nl\tbowq\nm\tmisl\n",
         );
         let none: [&str; 0] = [];
         assert_eq!(families(&tables, "a"), ["weapon"]);
@@ -686,6 +693,8 @@ mod tests {
         assert_eq!(families(&tables, "i"), ["body"]);
         assert_eq!(families(&tables, "j"), ["player"]);
         assert_eq!(families(&tables, "k"), ["gold"]);
+        assert_eq!(families(&tables, "l"), ["missile"]);
+        assert_eq!(families(&tables, "m"), ["missile"]);
     }
 
     #[test]

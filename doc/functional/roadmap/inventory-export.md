@@ -1,6 +1,6 @@
 # Inventory export (feature in progress)
 
-- **Status**: in progress, increment 1 of 5.
+- **Status**: in progress, increment 1 of 5 done (2026-12-11).
 - **Branch**: `feature/item-export`, created from `main` on 2026-12-11.
 - **Roadmap item**: [roadmap.md](../roadmap.md#features).
 
@@ -52,7 +52,7 @@ The JSON file holds the complete items, grouped by type.
 
 | # | Increment | State |
 |---|---|---|
-| 1 | Backend: classification of an indexed item into a sheet, or its exclusion (potions, scrolls, tomes); labels of the sheets | in progress |
+| 1 | Backend: classification of an indexed item into a sheet, or its exclusion (potions, scrolls, tomes, arrows, bolts, Horadric Cube); labels of the sheets (`d2r-app` `export::sheet`) | done |
 | 2 | Backend: rows and columns of each sheet, from the snapshot of the scan (all items, archived included) | to do |
 | 3 | Backend: writing the formats (CSV in a zip, JSON, `.xlsx`) | to do |
 | 4 | Backend: route `GET /api/items/export`, errors (unknown format), golden files, `api.md` / `openapi.yaml` | to do |
