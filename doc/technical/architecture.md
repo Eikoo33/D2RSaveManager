@@ -121,7 +121,7 @@ backend/
                           the writer or sheets of the JSON; `tables`, `file_name`);
                     settings.rs + settings/: settings (AppSettings, detect_saves_dir, `language_update`: a typed language, a blank one changes nothing), settings_store (port);
                     time.rs + time/: clock (port `Clock`: `now`, `utc_offset_seconds`, `local_date_time`), timestamp (`Timestamp`: an instant in milliseconds since 1970, serialised as such), millis (a `Duration` as milliseconds, serde; a negative value read as 0), local_time; instants and durations are `Timestamp` / `Duration` inside, milliseconds only at the edges (`d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`)
-    d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,
+    d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders; `SaveRewriter` of the item move: copy and write overwrite then `sync_all`, so that a file is on the disk before the rename that follows, replace by a single rename, which Windows refuses onto a read-only file), fs_backup_target,
                   json_settings_store, json_history_store, git_process (ProcessGit), game_probe (ProcessProbe,
                   sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size),
                   csv_zip_writer (CsvZipWriter) and xlsx_writer (XlsxWriter<C: Clock>, which dates the workbook with

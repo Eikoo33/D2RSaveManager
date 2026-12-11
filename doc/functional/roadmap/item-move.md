@@ -45,7 +45,7 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 4a | Free space in a grid: chosen cell (outside the grid, occupied), first free cell column by column, several items all or nothing (`d2r_core::placement`) | `d2r-core` | **done** (2026-12-11) |
 | 4b | Occupied cells of a real grid (potions included) turned into rectangles, grid chosen by location, item of size 0 from a damaged save; equipment slots of the character and of the mercenary (free slot, type accepted) | `d2r-core`, `d2r-app` | to do |
 | 5a | Rewrite of one or more saves, all or nothing: port `SaveRewriter`, use case `rewrite_saves` (`<file>.bak`, `<file>.tmp`, put back from the `.bak` if a rename fails) | `d2r-app` | **done** (2026-12-11) |
-| 5b | Adapter of `SaveRewriter` on the disk (replace in one step, copy and write overwrite) | `d2r-infra` | to do |
+| 5b | Adapter of `SaveRewriter` on the disk (`FsSaveStore`: replace in one step, copy and write overwrite then `sync_all`; a read-only save is refused) | `d2r-infra` | **done** (2026-12-11) |
 | 5c | `*.bak` and `*.tmp` left out of the scheduled backup and of the git commit of the saves | `d2r-app`, `d2r-infra` | to do |
 | 6 | Use case "move": refused while the game runs, preview, rescan after the write | `d2r-app` | to do |
 | 7 | Routes, contract, golden files | `d2r-http` | to do |
