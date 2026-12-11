@@ -29,6 +29,13 @@ pub trait Backups {
     fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError>;
 }
 
+/// Copies shared between several services copy like the copies.
+impl<T: Backups + ?Sized> Backups for Arc<T> {
+    fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
+        (**self).run(trigger)
+    }
+}
+
 /// What is scheduled.
 #[derive(Default)]
 struct State {
@@ -743,5 +750,20 @@ mod tests {
             f.scheduler.next_game_check().map(Timestamp::as_millis),
             Some(T0 + 35_000)
         );
+    }
+
+    /// Copies through the port `backups`.
+    fn copy<B: Backups>(backups: &B, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
+        backups.run(trigger)
+    }
+
+    #[test]
+    fn shared_copies_copy_like_the_copies() {
+        let backups = FakeBackups::default();
+        let shared = Arc::new(backups.clone());
+        assert_eq!(copy(&shared, Daily).map(|run| run.trigger), Ok(Daily));
+        backups.state().refused = true;
+        assert_eq!(copy(&shared, Startup), Err(BackupError::NoBackupFolder));
+        assert_eq!(backups.triggers(), [Daily, Startup]);
     }
 }

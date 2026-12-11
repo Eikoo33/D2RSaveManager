@@ -99,6 +99,13 @@ pub trait CommitSaves {
     fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult;
 }
 
+/// A git shared between several services commits like the git.
+impl<T: CommitSaves + ?Sized> CommitSaves for Arc<T> {
+    fn commit_and_push(&self, dir: &Path, trigger: BackupTrigger, template: &str) -> GitResult {
+        (**self).commit_and_push(dir, trigger, template)
+    }
+}
+
 /// A copy that could not start.
 #[derive(Clone, Debug, PartialEq)]
 pub enum BackupError {
@@ -1072,5 +1079,29 @@ mod tests {
         assert!(!is_unchanged(saved, file(11_000, 6)));
         assert!(!is_unchanged(saved, file(9_000, 6)));
         assert!(!is_unchanged(saved, file(10_000, 7)));
+    }
+
+    /// Commits through the port `git`.
+    fn commit<G: CommitSaves>(git: &G, dir: &Path, trigger: BackupTrigger) -> GitResult {
+        git.commit_and_push(dir, trigger, "{date}")
+    }
+
+    #[test]
+    fn a_shared_git_commits_like_the_git() {
+        let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None);
+        let result = commit(
+            &Arc::new(git.clone()),
+            Path::new(SAVES),
+            BackupTrigger::Daily,
+        );
+        assert_eq!(result.commit.as_deref(), Some("abc1234"));
+        assert_eq!(
+            git.calls(),
+            [(
+                PathBuf::from(SAVES),
+                BackupTrigger::Daily,
+                "{date}".to_owned()
+            )]
+        );
     }
 }

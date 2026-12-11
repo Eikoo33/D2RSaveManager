@@ -3,7 +3,7 @@
 //! while it runs. The `GameProbe` port looks for the process; its adapter lives in
 //! `d2r-infra`.
 
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use crate::time::clock::Clock;
@@ -16,6 +16,13 @@ const CACHE: Duration = Duration::from_secs(3);
 pub trait GameProbe {
     /// Whether the game is running.
     fn is_running(&self) -> bool;
+}
+
+/// A probe shared between several services answers like the probe.
+impl<T: GameProbe + ?Sized> GameProbe for Arc<T> {
+    fn is_running(&self) -> bool {
+        (**self).is_running()
+    }
 }
 
 /// The game probe `probe`, whose answer is reused for 3 seconds, by the clock `clock`.
@@ -56,6 +63,7 @@ impl<P: GameProbe, C: Clock> GameProbe for GameProcess<P, C> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
     use super::{GameProbe, GameProcess};
@@ -106,5 +114,23 @@ mod tests {
         // 13.5 s: 3 s after the end of the first probe
         assert!(game.is_running());
         assert_eq!(probe.asked.load(Ordering::SeqCst), 2);
+    }
+
+    /// Probe with a fixed answer.
+    struct Answer(bool);
+
+    impl GameProbe for Answer {
+        fn is_running(&self) -> bool {
+            self.0
+        }
+    }
+
+    #[test]
+    fn a_shared_probe_answers_like_the_probe() {
+        for running in [true, false] {
+            let probe: Arc<dyn GameProbe + Send + Sync> = Arc::new(Answer(running));
+            let game = GameProcess::new(probe, FakeClock::new(10_000, 0));
+            assert_eq!(game.is_running(), running);
+        }
     }
 }

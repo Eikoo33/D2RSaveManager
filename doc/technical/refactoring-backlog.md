@@ -89,10 +89,10 @@ Each increment follows the usual cycle: red, green, refactor, runner report, com
 
 ### Batch A: remove `Shared<T>`
 
+A1 and A2 are done (2026-12-11): `GameProbe`, `CommitSaves`, `Backups` and `Invalidate` are implemented for `Arc<T>` in `d2r-app`, next to each trait.
+
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| A1 | `impl<T: GameProbe + ?Sized> GameProbe for Arc<T>` | a fake behind an `Arc` is accepted as a port | `d2r-app/src/backup/game_process.rs` |
-| A2 | the same for `CommitSaves`, `Backups`, `Invalidate` | the same, one test per trait | `backup.rs`, `backup_scheduler.rs`, `archive.rs` |
 | A3 | `Services` passes the `Arc`s directly, `shared.rs` removed | none: the tests of `services.rs` are the safety net | `d2r-server/src/services.rs`, `lib.rs` |
 
 ### Batch B: uniform concurrency
@@ -229,7 +229,7 @@ Documents to update along the way:
 
 | Batch | State |
 |---|---|
-| A | in progress |
+| A | A1, A2 done (2026-12-11); A3 to do |
 | B | to do |
 | I | to do |
 | F4, F5 | to do |

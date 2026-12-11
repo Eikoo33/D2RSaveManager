@@ -4,6 +4,7 @@
 //! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
 
@@ -88,6 +89,13 @@ pub trait Invalidate {
 }
 
 impl<T: Invalidate + ?Sized> Invalidate for &T {
+    fn invalidate(&self) {
+        (**self).invalidate();
+    }
+}
+
+/// A library shared between several services is invalidated through the share.
+impl<T: Invalidate + ?Sized> Invalidate for Arc<T> {
     fn invalidate(&self) {
         (**self).invalidate();
     }
@@ -376,6 +384,7 @@ fn label(folder: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
+    use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
     use d2r_core::describe::item_describer::ItemDescriber;
@@ -1078,5 +1087,17 @@ mod tests {
         assert!(moved.is_ok());
         assert_eq!(folders(&library), ["Mules/Azula"]);
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Change));
+    }
+
+    #[test]
+    fn a_shared_library_is_invalidated_through_the_share() {
+        let game = FakeGame::default();
+        let library = Arc::new(FakeLibrary::default());
+        let mut archives = ArchiveService::new(saves(), &game, Arc::clone(&library));
+        assert_eq!(
+            archives.create_folder(Path::new(SAVES), Some("Mules")),
+            Ok(())
+        );
+        assert_eq!(library.0.load(Ordering::SeqCst), 1);
     }
 }
