@@ -9,6 +9,7 @@
 
 pub mod settings_store;
 
+use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -30,7 +31,10 @@ pub const DEFAULT_MULE_REGEX: &str = "^(Mule|Toto)";
 /// Longest commit message, in UTF-16 units, like the `maxlength` of the interface.
 pub const MAX_GIT_MESSAGE: usize = 200;
 /// Time of the daily copy when the configured one is invalid.
-const DEFAULT_DAILY_TIME: &str = "22:00";
+const DEFAULT_DAILY_TIME: TimeOfDay = TimeOfDay {
+    hour: 22,
+    minute: 0,
+};
 
 /// Values of the settings.
 #[derive(Clone, Debug, PartialEq)]
@@ -62,8 +66,8 @@ pub struct Backup {
     pub on_startup: bool,
     /// While the game runs: a copy when it starts, every N minutes and when it stops; 0 = none.
     pub game_interval_minutes: i32,
-    /// Time of the daily copy (`HH:mm`, local time), empty = none.
-    pub daily_time: String,
+    /// Time of the daily copy (local time), none = no daily copy.
+    pub daily_time: Option<TimeOfDay>,
     /// After each copy: commit of the saves folder, then push (see the business rules).
     pub git: bool,
     /// Template of the commit message: `{date}`, `{time}`, `{trigger}` are replaced.
@@ -82,15 +86,6 @@ impl Backup {
     pub fn git_active(&self) -> bool {
         self.enabled && self.git
     }
-
-    /// Time of the daily copy, none if it is disabled.
-    pub fn daily(&self) -> Option<TimeOfDay> {
-        let time = DAILY_TIME.captures(self.daily_time.trim())?;
-        Some(TimeOfDay {
-            hour: time[1].parse().ok()?,
-            minute: time[2].parse().ok()?,
-        })
-    }
 }
 
 /// A time of the day, local time.
@@ -100,6 +95,25 @@ pub struct TimeOfDay {
     pub hour: u32,
     /// Minute, 0 to 59.
     pub minute: u32,
+}
+
+impl TimeOfDay {
+    /// The time typed as `text`, `H:mm` or `HH:mm` (ASCII digits) once trimmed; none if it is
+    /// not one.
+    pub fn parse(text: &str) -> Option<TimeOfDay> {
+        let time = DAILY_TIME.captures(text.trim())?;
+        Some(TimeOfDay {
+            hour: time[1].parse().ok()?,
+            minute: time[2].parse().ok()?,
+        })
+    }
+}
+
+impl fmt::Display for TimeOfDay {
+    /// The time as `HH:mm` (`07:05`).
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:02}:{:02}", self.hour, self.minute)
+    }
 }
 
 /// Values configured by the environment (`D2R_…` variables), the defaults of the settings.
@@ -147,7 +161,7 @@ impl Default for ConfiguredSettings {
             backup_dir: String::new(),
             backup_on_startup: true,
             backup_game_interval_minutes: 30,
-            backup_daily_time: DEFAULT_DAILY_TIME.to_owned(),
+            backup_daily_time: DEFAULT_DAILY_TIME.to_string(),
             backup_git: false,
             backup_git_message: String::new(),
         }
@@ -191,11 +205,8 @@ impl<S: SettingsStore> AppSettings<S> {
                 dir: configured.backup_dir.trim().to_owned(),
                 on_startup: configured.backup_on_startup,
                 game_interval_minutes: clamp_interval(configured.backup_game_interval_minutes),
-                daily_time: if is_valid_daily_time(&configured.backup_daily_time) {
-                    configured.backup_daily_time.trim().to_owned()
-                } else {
-                    DEFAULT_DAILY_TIME.to_owned()
-                },
+                daily_time: daily_time(&configured.backup_daily_time)
+                    .unwrap_or(Some(DEFAULT_DAILY_TIME)),
                 git: configured.backup_git,
                 // without a valid message, the default one of the final language (below)
                 git_message: if is_valid_git_message(&configured.backup_git_message) {
@@ -313,13 +324,15 @@ impl<S: SettingsStore> AppSettings<S> {
                 max: MAX_SCAN_INTERVAL,
             });
         }
-        if let Some(time) = update.daily_time.as_deref()
-            && !is_valid_daily_time(time)
-        {
-            return Err(SettingsError::InvalidDailyTime {
-                time: time.to_owned(),
-            });
-        }
+        let daily = update
+            .daily_time
+            .as_deref()
+            .map(|time| {
+                daily_time(time).ok_or_else(|| SettingsError::InvalidDailyTime {
+                    time: time.to_owned(),
+                })
+            })
+            .transpose()?;
         if let Some(message) = update.git_message.as_deref()
             && !message.trim().is_empty()
             && !is_valid_git_message(message)
@@ -355,8 +368,8 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(minutes) = update.game_interval_minutes {
             backup.game_interval_minutes = minutes;
         }
-        if let Some(time) = &update.daily_time {
-            backup.daily_time = normalize_time(time);
+        if let Some(time) = daily {
+            backup.daily_time = time;
         }
         if let Some(git) = update.git {
             backup.git = git;
@@ -520,8 +533,8 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     if let Some(minutes) = stored.backup_game_interval_minutes {
         backup.game_interval_minutes = clamp_interval(minutes);
     }
-    if let Some(time) = stored.backup_daily_time.filter(|t| is_valid_daily_time(t)) {
-        backup.daily_time = time.trim().to_owned();
+    if let Some(time) = stored.backup_daily_time.as_deref().and_then(daily_time) {
+        backup.daily_time = time;
     }
     if let Some(git) = stored.backup_git {
         backup.git = git;
@@ -578,17 +591,20 @@ fn mule_regex(regex: &str) -> Result<Regex, regex::Error> {
         .build()
 }
 
-/// A time `H:mm` or `HH:mm` (ASCII digits), or a blank text (daily copy
-/// disabled).
-fn is_valid_daily_time(time: &str) -> bool {
-    time.trim().is_empty() || DAILY_TIME.is_match(time.trim())
+/// The time of the daily copy typed as `text`: `Some(None)` if it is blank (daily copy
+/// disabled), `Some(time)` for a time (see [`TimeOfDay::parse`]), none if it is neither.
+fn daily_time(text: &str) -> Option<Option<TimeOfDay>> {
+    if text.trim().is_empty() {
+        Some(None)
+    } else {
+        TimeOfDay::parse(text).map(Some)
+    }
 }
 
-/// A valid time of the daily copy as `HH:mm` (`7:05` gives `07:05`); blank gives empty.
-fn normalize_time(time: &str) -> String {
-    DAILY_TIME
-        .captures(time.trim())
-        .map_or_else(String::new, |time| format!("{:0>2}:{}", &time[1], &time[2]))
+/// The text of the time of the daily copy, `HH:mm` (`07:05`), as served and saved; empty if
+/// there is no daily copy.
+pub fn daily_time_text(time: Option<TimeOfDay>) -> String {
+    time.map(|time| time.to_string()).unwrap_or_default()
 }
 
 /// Whether `path` is `folder` or inside it, both made absolute, regardless of case like a
@@ -642,7 +658,7 @@ mod tests {
     use super::{
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE,
         MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
-        detect_saves_dir, is_valid_git_message, language_update, local_path,
+        daily_time_text, detect_saves_dir, is_valid_git_message, language_update, local_path,
     };
     use crate::settings::settings_store::{SettingsStore, StoredSettings};
     use crate::testing::log_capture::captured;
@@ -658,6 +674,11 @@ mod tests {
 
     fn detected() -> PathBuf {
         PathBuf::from("detected")
+    }
+
+    /// The time `hour:minute`.
+    fn at(hour: u32, minute: u32) -> Option<TimeOfDay> {
+        Some(TimeOfDay { hour, minute })
     }
 
     /// The default configured values, with a folder.
@@ -689,7 +710,7 @@ mod tests {
             dir: String::new(),
             on_startup: true,
             game_interval_minutes: 30,
-            daily_time: "22:00".to_owned(),
+            daily_time: at(22, 0),
             git: false,
             git_message: FRENCH_MESSAGE.to_owned(),
             git_ssh_key: String::new(),
@@ -739,13 +760,13 @@ mod tests {
         assert_eq!(settings.live_scan_seconds, 0);
         assert_eq!(settings.mule_regex, DEFAULT_MULE_REGEX);
         assert_eq!(settings.backup.game_interval_minutes, 0);
-        assert_eq!(settings.backup.daily_time, "22:00");
+        assert_eq!(settings.backup.daily_time, at(22, 0));
         // the default message of the language, English here
         assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
     }
 
     #[test]
-    fn valid_configured_values_are_kept_trimmed() {
+    fn valid_configured_values_are_kept_trimmed_and_the_daily_time_normalized() {
         let configured = ConfiguredSettings {
             saves_dir: "dir/saves/".to_owned(),
             language: "en".to_owned(),
@@ -775,7 +796,7 @@ mod tests {
                     dir: "/copies".to_owned(),
                     on_startup: false,
                     game_interval_minutes: 45,
-                    daily_time: "7:05".to_owned(),
+                    daily_time: at(7, 5),
                     git: true,
                     git_message: "Copie {date}".to_owned(),
                     git_ssh_key: String::new(),
@@ -806,7 +827,7 @@ mod tests {
         assert_eq!(settings.scan_interval_minutes, 0);
         assert_eq!(settings.live_scan_seconds, 0);
         assert_eq!(settings.backup.game_interval_minutes, MAX_SCAN_INTERVAL);
-        assert_eq!(settings.backup.daily_time, "");
+        assert_eq!(settings.backup.daily_time, None);
     }
 
     #[test]
@@ -819,7 +840,7 @@ mod tests {
     }
 
     #[test]
-    fn the_values_of_the_file_win_over_the_configured_ones() {
+    fn the_values_of_the_file_win_over_the_configured_ones_and_the_daily_time_is_normalized() {
         let store = FakeSettingsStore::holding(StoredSettings {
             saves_dir: Some("saved".to_owned()),
             language: Some("en".to_owned()),
@@ -831,7 +852,7 @@ mod tests {
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
             backup_game_interval_minutes: Some(45),
-            backup_daily_time: Some(" 07:05 ".to_owned()),
+            backup_daily_time: Some(" 7:05 ".to_owned()),
             backup_git: Some(true),
             backup_git_message: Some(" Copie du {date} ".to_owned()),
             backup_git_ssh_key: Some(" C:\\Users\\Me\\.ssh\\id_ed25519 ".to_owned()),
@@ -850,7 +871,7 @@ mod tests {
                     dir: "/copies".to_owned(),
                     on_startup: false,
                     game_interval_minutes: 45,
-                    daily_time: "07:05".to_owned(),
+                    daily_time: at(7, 5),
                     git: true,
                     git_message: "Copie du {date}".to_owned(),
                     git_ssh_key: "C:\\Users\\Me\\.ssh\\id_ed25519".to_owned(),
@@ -981,7 +1002,7 @@ mod tests {
         assert_eq!(settings.live_scan_seconds, 0);
         assert_eq!(settings.mule_regex, "^Stock");
         assert_eq!(settings.backup.game_interval_minutes, 0);
-        assert_eq!(settings.backup.daily_time, "08:00");
+        assert_eq!(settings.backup.daily_time, at(8, 0));
         assert_eq!(settings.backup.git_message, "Copie");
         assert_eq!(
             logged,
@@ -1279,11 +1300,7 @@ mod tests {
         let current = settings.current().backup;
         assert_eq!(
             (current.daily_time, current.git_message, current.git_ssh_key),
-            (
-                "07:05".to_owned(),
-                "Copie {date}".to_owned(),
-                "C:/key".to_owned()
-            )
+            (at(7, 5), "Copie {date}".to_owned(), "C:/key".to_owned())
         );
         // only non-breaking spaces: blank, the default message
         let blank = BackupUpdate {
@@ -1419,24 +1436,14 @@ mod tests {
     }
 
     #[test]
-    fn the_daily_time_is_read_from_its_text() {
-        let daily = |time: &str| {
-            Backup {
-                daily_time: time.to_owned(),
-                ..default_backup()
-            }
-            .daily()
-        };
-        assert_eq!(daily(" 7:05 "), Some(TimeOfDay { hour: 7, minute: 5 }));
-        assert_eq!(
-            daily("23:59"),
-            Some(TimeOfDay {
-                hour: 23,
-                minute: 59
-            })
-        );
-        assert_eq!(daily(" "), None);
-        assert_eq!(daily("24:00"), None);
+    fn a_time_of_day_is_read_from_its_text_and_written_as_hh_mm() {
+        assert_eq!(TimeOfDay::parse(" 7:05 "), at(7, 5));
+        assert_eq!(TimeOfDay::parse("23:59"), at(23, 59));
+        assert_eq!(TimeOfDay::parse(" "), None);
+        assert_eq!(TimeOfDay::parse("24:00"), None);
+        assert_eq!(daily_time_text(at(7, 5)), "07:05");
+        assert_eq!(daily_time_text(at(23, 59)), "23:59");
+        assert_eq!(daily_time_text(None), "");
     }
 
     /// Settings whose folder of the saves is `C:\\D2R\\saves`, and their store.
@@ -1467,7 +1474,7 @@ mod tests {
             dir: "C:\\D2R\\copies".to_owned(),
             on_startup: false,
             game_interval_minutes: MAX_SCAN_INTERVAL,
-            daily_time: "07:05".to_owned(),
+            daily_time: at(7, 5),
             git: true,
             git_message: "Copie du {date}".to_owned(),
             git_ssh_key: "C:\\keys\\id".to_owned(),
@@ -1493,11 +1500,10 @@ mod tests {
         };
         assert_eq!(settings.update_backup(&reset), Ok(()));
         let backup = settings.current().backup;
-        assert_eq!((backup.dir.as_str(), backup.daily_time.as_str()), ("", ""));
+        assert_eq!((backup.dir.as_str(), backup.daily_time), ("", None));
         assert_eq!(backup.game_interval_minutes, 0);
         // a blank message: back to the default one of the language
         assert_eq!(backup.git_message, FRENCH_MESSAGE);
-        assert_eq!(backup.daily(), None);
         assert!(!backup.active());
     }
 
