@@ -46,6 +46,7 @@ fn described_value(item: &DescribedItem) -> Value {
         "code": item.code,
         "defense": item.defense,
         "durability": item.durability,
+        "equipSlots": item.equip_slots,
         "ethereal": item.ethereal,
         "graphic": item.graphic,
         "identified": item.identified,

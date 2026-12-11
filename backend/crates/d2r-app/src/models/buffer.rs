@@ -50,6 +50,8 @@ pub struct BufferedItem {
     pub inv_width: u32,
     /// Height of the item in the inventory, in cells (`DescribedItem.inv_height`).
     pub inv_height: u32,
+    /// Equipment slots that accept the item (`DescribedItem.equip_slots`).
+    pub equip_slots: Vec<u8>,
     /// Hash of the item, to give to the move.
     pub content_hash: ContentHash,
 }
@@ -131,6 +133,7 @@ impl BufferedItem {
             y: item.y,
             inv_width: item.inv_width,
             inv_height: item.inv_height,
+            equip_slots: item.equip_slots.clone(),
             content_hash: ContentHash(entry.reference.hash),
         }
     }
@@ -206,6 +209,7 @@ mod tests {
             // a width and a height that differ, so that they cannot be swapped
             inv_width: 2,
             inv_height: 3,
+            equip_slots: vec![1],
         }
     }
 
@@ -236,7 +240,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&BufferView::of(&listing, En)).expect("serializable"),
-            r#"{"entries":[{"reference":"/Lydia.d2s|character|10-20|7|00000000000000ab","name":"Shako","itemId":"Archive/Lydia#4","ownerId":"Archive/Lydia","folder":"Archive","location":"inventory","locationLabel":"Inventory","x":2,"y":1,"invWidth":2,"invHeight":3,"contentHash":"00000000000000ab"}],"removed":[],"unverified":[]}"#
+            r#"{"entries":[{"reference":"/Lydia.d2s|character|10-20|7|00000000000000ab","name":"Shako","itemId":"Archive/Lydia#4","ownerId":"Archive/Lydia","folder":"Archive","location":"inventory","locationLabel":"Inventory","x":2,"y":1,"invWidth":2,"invHeight":3,"equipSlots":[1],"contentHash":"00000000000000ab"}],"removed":[],"unverified":[]}"#
         );
     }
 

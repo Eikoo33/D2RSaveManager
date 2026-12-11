@@ -13,6 +13,7 @@ use d2r_core::move_buffer::{
     AlreadyInBuffer, Candidate, ItemPlace, ItemReference, MoveBuffer, Resolution, SaveFile,
     SaveItems, resolve,
 };
+use d2r_core::placement::equipment::accepted_slot_numbers;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::Location;
 use d2r_save::character::{Character, read_d2s};
@@ -76,6 +77,8 @@ pub struct ListedItem {
     pub inv_width: u32,
     /// Its height in the inventory, that of its base (as `DescribedItem.inv_height`).
     pub inv_height: u32,
+    /// The equipment slots that accept it (as `DescribedItem.equip_slots`).
+    pub equip_slots: Vec<u8>,
 }
 
 /// A reference of the buffer whose item was found again, and where it lies now.
@@ -400,6 +403,7 @@ impl ReadSave {
             y,
             inv_width: base.inv_width,
             inv_height: base.inv_height,
+            equip_slots: accepted_slot_numbers(&base.type_code),
         }
     }
 
@@ -528,12 +532,13 @@ mod tests {
     }
 
     /// The item `id`, listed at `location` on the cell or slot `(x, y)`, its inventory size
-    /// being `(inv_width, inv_height)`.
+    /// being `(inv_width, inv_height)` and `equip_slots` the slots that accept it.
     fn listed(
         id: &str,
         location: Location,
         (x, y): (u16, u16),
         (inv_width, inv_height): (u32, u32),
+        equip_slots: &[u8],
     ) -> ListedItem {
         ListedItem {
             id: item_id(id),
@@ -542,6 +547,7 @@ mod tests {
             y,
             inv_width,
             inv_height,
+            equip_slots: equip_slots.to_vec(),
         }
     }
 
@@ -556,24 +562,27 @@ mod tests {
     }
 
     /// Venom Grip, the first item of Lydia, listed in her personal stash, in `folder`: gloves
-    /// of 2 × 2 cells.
+    /// of 2 × 2 cells, worn on the slot 10.
     fn venom_grip_listed(folder: &str) -> ListedItem {
         listed(
             &format!("{folder}/Lydia#0"),
             Location::Stash,
             (0, 4),
             (2, 2),
+            &[10],
         )
     }
 
     /// Bul-Kathos' Sacred Charge, the first item of the third tab, listed in the shared stash
-    /// `name` of `folder`: a sword of 2 columns by 4 rows.
+    /// `name` of `folder`: a sword of 2 columns by 4 rows, held in the hands of either weapon
+    /// set.
     fn sacred_charge_listed(folder: &str, name: &str) -> ListedItem {
         listed(
             &format!("{folder}/{name}#62"),
             Location::StashTab(3),
             (0, 6),
             (2, 4),
+            &[4, 5, 11, 12],
         )
     }
 
@@ -1034,7 +1043,7 @@ mod tests {
         let buffer = FakeMoveBufferStore::default().with_references(vec![potion.clone()]);
         let listing = service(&saves, &buffer).list();
         // a potion of the belt is listed by its place in the belt
-        let in_the_belt = listed("/Lydia#28", Location::Belt, (11, 0), (1, 1));
+        let in_the_belt = listed("/Lydia#28", Location::Belt, (11, 0), (1, 1), &[]);
         assert_eq!(
             listing.entries,
             [entry_in(&potion, file("", "Lydia.d2s"), in_the_belt)]

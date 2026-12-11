@@ -9,6 +9,7 @@ use super::item_describer::ItemDescriber;
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
+use crate::placement::equipment::accepted_slot_numbers;
 use crate::translations;
 
 /// Item described, ready to be shown or searched.
@@ -67,6 +68,9 @@ pub struct DescribedItem {
     pub inv_width: u32,
     /// Height in the inventory, that of the base.
     pub inv_height: u32,
+    /// Numbers of the equipment slots of a character (1 to 12) that accept the type of its
+    /// base, ascending (`accepted_slot_numbers`); empty for an item that cannot be equipped.
+    pub equip_slots: Vec<u8>,
     /// Picture variant (charms, rings, amulets, jewels).
     pub graphic: Option<u8>,
 }
@@ -169,6 +173,7 @@ impl ItemDescriber<'_> {
             unique_id: unique.map(|unique| unique.id),
             inv_width: base.inv_width,
             inv_height: base.inv_height,
+            equip_slots: accepted_slot_numbers(&base.type_code),
             graphic: item.graphic,
         }
     }
@@ -312,7 +317,7 @@ mod tests {
         let topaz = english(&item("gpy", NORMAL));
         assert_eq!(
             serde_json::to_string(&topaz).expect("serializable"),
-            r#"{"name":"Perfect Topaz","baseName":"Perfect Topaz","code":"gpy","category":"gem","categoryLabel":"Gems","quality":"normal","qualityLabel":"Normal","tier":null,"runeword":false,"ethereal":false,"identified":true,"itemLevel":1,"levelReq":18,"defense":null,"durability":null,"maxDurability":null,"quantity":null,"sockets":0,"properties":[],"setBonuses":[],"socketed":[],"setKey":null,"setItemId":null,"uniqueId":null,"invWidth":1,"invHeight":1,"graphic":null}"#
+            r#"{"name":"Perfect Topaz","baseName":"Perfect Topaz","code":"gpy","category":"gem","categoryLabel":"Gems","quality":"normal","qualityLabel":"Normal","tier":null,"runeword":false,"ethereal":false,"identified":true,"itemLevel":1,"levelReq":18,"defense":null,"durability":null,"maxDurability":null,"quantity":null,"sockets":0,"properties":[],"setBonuses":[],"socketed":[],"setKey":null,"setItemId":null,"uniqueId":null,"invWidth":1,"invHeight":1,"equipSlots":[],"graphic":null}"#
         );
     }
 
@@ -353,6 +358,7 @@ mod tests {
             unique_id: None,
             inv_width: 2,
             inv_height: 2,
+            equip_slots: vec![10],
             graphic: None,
         };
         let french = DescribedItem {
@@ -769,6 +775,26 @@ mod tests {
                 expected,
                 "{stack_size:?} {quantity:?}"
             );
+        }
+    }
+
+    #[test]
+    fn the_equipment_slots_are_those_that_accept_the_type_of_the_base() {
+        let hands = vec![4, 5, 11, 12];
+        let cases = [
+            // Harlequin Crest
+            (unique("uap", HARLEQUIN_CREST), vec![1]),
+            (item("amu", MAGIC), vec![2]),
+            (item("rin", MAGIC), vec![6, 7]),
+            (item("crs", NORMAL), hands.clone()),
+            (item("amb", NORMAL), hands.clone()),
+            (item("buc", NORMAL), hands),
+            (item("cm3", MAGIC), vec![]),
+            (item("r30", NORMAL), vec![]),
+            (item("gpy", NORMAL), vec![]),
+        ];
+        for (item, equip_slots) in cases {
+            assert_eq!(english(&item).equip_slots, equip_slots, "{}", item.code);
         }
     }
 

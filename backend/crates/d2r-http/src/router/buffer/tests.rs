@@ -107,6 +107,7 @@ fn listing() -> BufferListing {
                 y: 1,
                 inv_width: 2,
                 inv_height: 3,
+                equip_slots: vec![1],
             },
         }],
         removed: vec![RemovedReference {
@@ -126,7 +127,7 @@ fn listing_view() -> Value {
         "entries": [{"reference": SHAKO_KEY, "name": "Shako", "itemId": "/Lydia#4",
             "ownerId": "/Lydia", "folder": "", "location": "inventory",
             "locationLabel": "Inventory", "x": 2, "y": 1, "invWidth": 2, "invHeight": 3,
-            "contentHash": "00000000000000ab"}],
+            "equipSlots": [1], "contentHash": "00000000000000ab"}],
         "removed": [{"name": "Stone of Jordan", "reason": "missing",
             "message": "The item is no longer in the saves."}],
         "unverified": [{"reference": SHAKO_KEY, "name": "Harlequin Crest",
