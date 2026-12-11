@@ -11,6 +11,8 @@ import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import ItemGrid from './ItemGrid.vue'
+import MoveSelectionBar from './MoveSelectionBar.vue'
+import { isPicked, prunePicks, togglePick } from '../selection'
 
 const props = defineProps<{
   stash: StashInfo
@@ -37,6 +39,7 @@ async function load() {
   loading.value = true
   try {
     items.value = await api.stash(props.stash.id)
+    prunePicks(props.stash.id, items.value)
     if (selected.value && !items.value.some((r) => r.id === selected.value!.id)) selected.value = null
   } catch (e) {
     toastError(e)
@@ -239,6 +242,8 @@ const groups = computed(() => {
       <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
     </div>
 
+    <MoveSelectionBar />
+
     <p v-if="stash.error" class="partial error-text">{{ t('detail.partial', { error: stash.error }) }}</p>
 
     <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
@@ -290,25 +295,30 @@ const groups = computed(() => {
               </div>
             </div>
           </template>
-          <button
-            v-for="r in g.special ? [] : g.items"
-            :key="r.id"
-            class="item"
-            :class="{ sel: selected?.id === r.id }"
-            @click="selected = r"
-          >
-            <ItemTypeIcon :item="r.item" small />
-            <span class="item-text">
-              <span :class="qualityClass(r.item.quality, r.item.runeword)">
-                {{ r.item.name }}
-                <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+          <div v-for="r in g.special ? [] : g.items" :key="r.id" class="row" :class="{ picked: isPicked(r.id) }">
+            <!-- tous les objets des onglets normaux peuvent être déplacés -->
+            <input
+              type="checkbox"
+              class="pick"
+              :checked="isPicked(r.id)"
+              :aria-label="t('pick.toggle')"
+              :title="t('pick.toggle')"
+              @click="togglePick(r)"
+            />
+            <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
+              <ItemTypeIcon :item="r.item" small />
+              <span class="item-text">
+                <span :class="qualityClass(r.item.quality, r.item.runeword)">
+                  {{ r.item.name }}
+                  <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+                </span>
+                <span class="faint small">
+                  {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+                </span>
               </span>
-              <span class="faint small">
-                {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-              </span>
-            </span>
-            <ItemBadges class="item-badges" :item="r.item" />
-          </button>
+              <ItemBadges class="item-badges" :item="r.item" />
+            </button>
+          </div>
         </div>
       </div>
       <div v-if="!specialOnly" class="preview">
@@ -509,6 +519,23 @@ h2 {
 .item-badges {
   flex: none;
   max-width: 45%;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.row .item {
+  min-width: 0;
+}
+/* case de sélection, ou sa place vide pour garder les lignes alignées */
+.pick {
+  flex: none;
+  width: 16px;
+  margin: 0;
+}
+.row.picked .item {
+  border-color: var(--gold);
 }
 .item:hover {
   background: var(--panel-3);

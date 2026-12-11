@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type CharacterInfo, type ItemRecord, type Status } from '../api'
 import { store } from '../store'
+import { clearPicks } from '../selection'
 import { CLASS_IMAGE } from '../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
 
@@ -609,5 +610,141 @@ describe('fiche du personnage', () => {
       await flushPromises()
       expect(listed(w)).not.toContain('potion')
     })
+  })
+})
+
+describe('choix des objets à déplacer, sur la fiche du personnage', () => {
+  /** objet de l'API, de son propriétaire */
+  const owned = (id: string, name: string, location: string, ownerId = '/Azula') =>
+    ({ ...full(name, location), id, ownerId }) as ItemRecord
+  const AZULA_ITEMS = [
+    owned('/Azula#1', 'Shako', 'equipped'),
+    owned('/Azula#2', 'Insight', 'mercenary'),
+    owned('/Azula#3', 'potion', 'belt'),
+    owned('/Azula#4', 'Épée', 'inventory'),
+    owned('/Azula#5', 'Anneau', 'stash'),
+    owned('/Azula#6', 'Jah', 'cube'),
+  ]
+  const OTHER = { ...CHARACTER, id: '/Bob', name: 'Bob' }
+  const BOB_ITEMS = [owned('/Bob#1', 'Lance', 'inventory', '/Bob')]
+
+  beforeEach(() => {
+    // tous les groupes dépliés, ceinture comprise
+    localStorage.setItem('d2r.collapsedGroups', '[]')
+    vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
+      ({ items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS, hiddenCells: [] }) as never,
+    )
+  })
+  afterEach(() => {
+    clearPicks()
+    localStorage.clear()
+  })
+
+  async function sheet(character: CharacterInfo = CHARACTER) {
+    const w = mount(CharacterDetail, { props: { character, folders: [] }, global: { stubs: STUBS } })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof sheet>>
+  /** ligne de la liste qui montre l'objet de ce nom */
+  const row = (w: W, name: string) => w.findAll('.list .row').find((r) => r.find('.item-text').text().startsWith(name))
+  const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
+  const bar = (w: W) => w.find('.move-selection')
+
+  it("offre une case pour chaque objet qu'on peut déplacer, pas pour la ceinture", async () => {
+    const w = await sheet()
+    for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
+      expect(box(w, name)?.exists(), name).toBe(true)
+      expect(box(w, name)!.attributes('aria-label')).toBe('Select for moving')
+    }
+    expect(row(w, 'potion')?.exists()).toBe(true)
+    expect(box(w, 'potion')!.exists()).toBe(false)
+  })
+
+  it("cocher une case choisit l'objet et le marque, sans changer l'objet affiché", async () => {
+    const w = await sheet()
+    expect(bar(w).exists()).toBe(false)
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+
+    await box(w, 'Épée')!.trigger('click')
+
+    expect(bar(w).exists()).toBe(true)
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect(row(w, 'Épée')!.classes()).toContain('picked')
+    expect(row(w, 'Jah')!.classes()).not.toContain('picked')
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+    expect(w.find('.item.sel').exists()).toBe(false)
+  })
+
+  it('décocher la case retire l\'objet de la sélection', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    await box(w, 'Jah')!.trigger('click')
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+
+    await box(w, 'Épée')!.trigger('click')
+
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+  })
+
+  it("« Unselect all » décoche toutes les cases", async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    await box(w, 'Shako')!.trigger('click')
+
+    await bar(w).get('button').trigger('click')
+
+    expect(bar(w).exists()).toBe(false)
+    expect(w.findAll('.list .row.picked')).toHaveLength(0)
+    expect(w.findAll('.list input[type="checkbox"]').some((b) => (b.element as HTMLInputElement).checked)).toBe(false)
+  })
+
+  it("garde la sélection en passant à un autre personnage, et l'y complète", async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+
+    await w.setProps({ character: OTHER })
+    await flushPromises()
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    await box(w, 'Lance')!.trigger('click')
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+
+    await w.setProps({ character: { ...CHARACTER } })
+    await flushPromises()
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+  })
+
+  it('garde la sélection après un rechargement où les objets choisis sont toujours là', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+
+    await w.setProps({ character: { ...CHARACTER } })
+    await flushPromises()
+
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    await box(w, 'Jah')!.trigger('click')
+
+    vi.mocked(api.character).mockResolvedValue({
+      items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
+      hiddenCells: [],
+    } as never)
+    await w.setProps({ character: { ...CHARACTER } })
+    await flushPromises()
+
+    expect(bar(w).exists()).toBe(false)
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
   })
 })

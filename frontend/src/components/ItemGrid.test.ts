@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { DescribedItem, ItemRecord, Status } from '../api'
 import { store } from '../store'
+import { clearPicks, togglePick } from '../selection'
 import ItemGrid from './ItemGrid.vue'
 
 function record(id: string, x: number, y: number, over: Partial<DescribedItem> = {}): ItemRecord {
@@ -90,5 +91,28 @@ describe("grille d'objets", () => {
       'grid-column: 1 / span 1; grid-row: 1 / span 2;',
       'grid-column: 5 / span 2; grid-row: 2 / span 2;',
     ])
+  })
+})
+
+describe('objets choisis pour un déplacement', () => {
+  afterEach(clearPicks)
+
+  it('marque la tuile des objets choisis, et elle seule', () => {
+    togglePick({ ...AXE, location: 'inventory', ownerId: '/Azula' })
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4 } })
+    const tiles = w.findAll('.tile')
+    expect(tiles[0].classes()).toContain('picked')
+    expect(tiles[1].classes()).not.toContain('picked')
+  })
+
+  it("suit la sélection quand elle change, sans changer l'objet affiché", async () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, selectedId: 'a' } })
+    expect(w.findAll('.tile.picked')).toHaveLength(0)
+
+    togglePick({ ...RING, location: 'inventory', ownerId: '/Azula' })
+    await w.vm.$nextTick()
+
+    expect(w.findAll('.tile.picked').map((t) => t.attributes('title'))).toEqual(['Objet r'])
+    expect(w.findAll('.tile.sel').map((t) => t.attributes('title'))).toEqual(['Objet a'])
   })
 })

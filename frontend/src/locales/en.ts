@@ -181,6 +181,10 @@ const messages = {
   'chars.selectAll': 'Select all',
   'chars.unselectAll': 'Unselect all',
   'chars.selected': '{n} selected',
+  // objets choisis pour un déplacement
+  'pick.count': '{n} items selected',
+  'pick.countOne': '1 item selected',
+  'pick.toggle': 'Select for moving',
   'loading': 'Loading…',
   'chars.noMatch': 'No character matches.',
   'chars.spaceAny': 'Free space: any',

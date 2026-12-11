@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { DescribedItem, ItemRecord, Status } from '../api'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { store } from '../store'
+import { clearPicks, togglePick } from '../selection'
 import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
 
 /** objet équipé à l'emplacement `x` du jeu */
@@ -102,5 +103,21 @@ describe("poupée d'équipement", () => {
     expect(titles(0)).toEqual(['Objet h', 'Objet a'])
     expect(titles(1)).toEqual(['Objet h', 'Objet b'])
     expect(doll(items, { weaponSet: 1 }).findAll('button.tile')[1].classes()).toContain('q-runeword')
+  })
+})
+
+describe("objets choisis pour un déplacement, sur la poupée", () => {
+  afterEach(clearPicks)
+
+  it("marque l'objet équipé choisi, et lui seul", async () => {
+    const head = equipped('h', 1)
+    const weapon = equipped('a', 4)
+    const w = doll([head, weapon])
+    expect(w.findAll('.tile.picked')).toHaveLength(0)
+
+    togglePick({ ...head, ownerId: '/Azula' })
+    await w.vm.$nextTick()
+
+    expect(w.findAll('.tile.picked').map((t) => t.attributes('title'))).toEqual(['Objet h'])
   })
 })

@@ -3,6 +3,7 @@ import type { ItemRecord } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
+import { isPicked } from '../selection'
 
 /** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
 export interface DollSlot {
@@ -62,7 +63,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         v-if="slotItem(slot)"
         type="button"
         class="tile"
-        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, eth: slotItem(slot)!.item.ethereal }]"
+        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
         @click="emit('select', slotItem(slot)!)"
@@ -115,6 +116,10 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   outline: 2px solid var(--red);
   outline-offset: -1px;
   background: rgba(90, 30, 26, 0.9);
+}
+/* objet choisi pour un déplacement : bord intérieur doré, distinct de l'objet affiché (sel) */
+.tile.picked {
+  box-shadow: inset 0 0 0 2px var(--gold);
 }
 .tile.eth {
   opacity: 0.7;
