@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 use std::fs;
+use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 
 use tempfile::TempDir;
@@ -155,4 +156,30 @@ pub(crate) fn mutation_report(mutants: &[(&str, &str, &str)]) -> String {
         }));
     }
     serde_json::json!({ "outcomes": issues }).to_string()
+}
+
+/// A local port where nothing listens, kept so while the value lives: it is the local port
+/// of an open connection, so the system neither hands it out to another listener (a released
+/// port could be given to a test running in parallel, which would then answer) nor accepts a
+/// connection on it.
+pub(crate) struct ClosedPort {
+    pub port: u16,
+    _connection: (TcpStream, TcpStream),
+}
+
+impl ClosedPort {
+    pub(crate) fn new() -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (server, _) = listener.accept().unwrap();
+        Self {
+            port: client.local_addr().unwrap().port(),
+            _connection: (client, server),
+        }
+    }
+
+    /// `127.0.0.1:port`.
+    pub(crate) fn authority(&self) -> String {
+        format!("127.0.0.1:{}", self.port)
+    }
 }

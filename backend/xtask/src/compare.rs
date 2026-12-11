@@ -465,7 +465,6 @@ fn environment(key: Option<&str>, value: Value, backup_dir: Option<&str>) -> Val
 
 #[cfg(test)]
 mod tests {
-    use std::net::TcpListener;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -476,6 +475,7 @@ mod tests {
     use crate::compare::fake_server::{
         FakeServer, echo, json_response, multilingual, of, sent, server,
     };
+    use crate::fakes::ClosedPort;
 
     /// [`compare`]: number of requests compared and gaps.
     fn compared(
@@ -803,11 +803,10 @@ mod tests {
 
     #[test]
     fn without_the_saves_folder_of_a_server_nothing_is_compared() {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let closed = ClosedPort::new();
         let stopped = Server {
-            authority: listener.local_addr().unwrap().to_string(),
+            authority: closed.authority(),
         };
-        drop(listener);
         let without_folder = FakeServer::start(|_| json_response(200, &json!({ "savesDir": 1 })));
         let dir = goldens(&[("a", "GET", "/api/a", json!({}))]);
         let (count, gaps) = compared(
