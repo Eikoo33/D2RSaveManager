@@ -1,22 +1,28 @@
 //! Rules on the names of the save files and folders, without input-output: base name and extension, extensions of a character's files, names
 //! that cannot be an archive folder, validation of an archive folder name (Windows rules).
 
+use thiserror::Error;
+
 use crate::text::utf16_len;
 
 /// Error of an archive folder name. Each variant carries what the adapters need to write
-/// the message in their own language.
-#[derive(Debug, PartialEq)]
+/// the message in their own language. Its `Display` is an English text for the logs.
+#[derive(Debug, PartialEq, Error)]
 pub enum FolderNameError {
     /// No name at all.
+    #[error("no folder name")]
     Missing,
     /// Name empty once trimmed.
+    #[error("empty folder name")]
     Empty,
     /// Name too long, with a forbidden character, or starting or ending with a dot.
+    #[error("invalid folder name '{name}'")]
     Invalid {
         /// Name as it was given, not trimmed.
         name: String,
     },
     /// Name reserved by Windows (`CON`, `NUL`, `COM1`…).
+    #[error("folder name '{name}' reserved by Windows")]
     Reserved {
         /// Name as it was given, not trimmed.
         name: String,
@@ -117,6 +123,30 @@ mod tests {
         FolderNameError, base_name, extension, is_character_extension, may_be_archive_folder,
         validate_folder_name,
     };
+
+    #[test]
+    fn every_folder_name_error_has_an_english_text_for_the_logs() {
+        let texts = [
+            (FolderNameError::Missing, "no folder name"),
+            (FolderNameError::Empty, "empty folder name"),
+            (
+                FolderNameError::Invalid {
+                    name: " a/b ".to_owned(),
+                },
+                "invalid folder name ' a/b '",
+            ),
+            (
+                FolderNameError::Reserved {
+                    name: "NUL".to_owned(),
+                },
+                "folder name 'NUL' reserved by Windows",
+            ),
+        ];
+        for (error, text) in texts {
+            assert_eq!(error.to_string(), text);
+            assert!(std::error::Error::source(&error).is_none());
+        }
+    }
 
     fn invalid(name: &str) -> Result<String, FolderNameError> {
         Err(FolderNameError::Invalid {

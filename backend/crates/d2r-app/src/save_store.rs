@@ -5,13 +5,15 @@
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 
 use crate::time::timestamp::Timestamp;
 
-/// Error of the save files port.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// Error of the save files port. Its `Display` is an English text for the logs.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Error)]
 pub enum SaveStoreError {
     /// A folder could not be listed (absent, not a folder, access denied…).
+    #[error("cannot list the folder {}: {reason}", folder.display())]
     Unlistable {
         /// Folder that was to be listed.
         folder: PathBuf,
@@ -19,6 +21,7 @@ pub enum SaveStoreError {
         reason: String,
     },
     /// A file could not be read (absent, access denied…).
+    #[error("cannot read the file {}: {reason}", file.display())]
     Unreadable {
         /// File that was to be read.
         file: PathBuf,
@@ -27,6 +30,7 @@ pub enum SaveStoreError {
     },
     /// An entry could not be moved, or a folder created or deleted (target already there,
     /// folder not empty, access denied…).
+    #[error("cannot write {}: {reason}", path.display())]
     Unwritable {
         /// Entry that was to be moved, created or deleted.
         path: PathBuf,
@@ -92,6 +96,37 @@ mod tests {
     use super::SaveStoreError;
 
     #[test]
+    fn every_error_has_an_english_text_for_the_logs() {
+        let texts = [
+            (
+                SaveStoreError::Unlistable {
+                    folder: PathBuf::from("saves"),
+                    reason: "absent".to_owned(),
+                },
+                "cannot list the folder saves: absent",
+            ),
+            (
+                SaveStoreError::Unreadable {
+                    file: PathBuf::from("saves\\Azula.d2s"),
+                    reason: "locked".to_owned(),
+                },
+                "cannot read the file saves\\Azula.d2s: locked",
+            ),
+            (
+                SaveStoreError::Unwritable {
+                    path: PathBuf::from("saves\\Mules"),
+                    reason: "not empty".to_owned(),
+                },
+                "cannot write saves\\Mules: not empty",
+            ),
+        ];
+        for (error, text) in texts {
+            assert_eq!(error.to_string(), text);
+            assert!(std::error::Error::source(&error).is_none());
+        }
+    }
+
+    #[test]
     fn the_reason_of_an_error_is_that_of_the_system() {
         let unlistable = SaveStoreError::Unlistable {
             folder: PathBuf::from("saves"),
@@ -116,7 +151,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_is_written_in_json_with_its_path_and_reason_and_read_back() {
+    fn every_error_is_written_in_json_with_its_path_and_reason_and_read_back() {
         let errors = [
             SaveStoreError::Unlistable {
                 folder: PathBuf::from("saves"),
@@ -131,20 +166,18 @@ mod tests {
                 reason: "denied".to_owned(),
             },
         ];
-        for error in errors {
+        let expected = [
+            r#"{"Unlistable":{"folder":"saves","reason":"absent"}}"#,
+            r#"{"Unreadable":{"file":"saves\\Azula.d2s","reason":"locked"}}"#,
+            r#"{"Unwritable":{"path":"saves\\Mules","reason":"denied"}}"#,
+        ];
+        for (error, expected) in errors.into_iter().zip(expected) {
             let json = serde_json::to_string(&error).expect("written");
+            assert_eq!(json, expected);
             assert_eq!(
                 serde_json::from_str::<SaveStoreError>(&json).expect("read"),
                 error
             );
         }
-        assert_eq!(
-            serde_json::to_string(&SaveStoreError::Unreadable {
-                file: PathBuf::from("saves\\Azula.d2s"),
-                reason: "locked".to_owned(),
-            })
-            .expect("written"),
-            r#"{"Unreadable":{"file":"saves\\Azula.d2s","reason":"locked"}}"#
-        );
     }
 }
