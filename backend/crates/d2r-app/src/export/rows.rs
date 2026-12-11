@@ -1,0 +1,224 @@
+//! Columns of the export: the headers of a sheet and the row of an item, as text.
+
+use d2r_core::language::Language;
+use d2r_core::translations;
+
+use crate::models::items::ItemRecord;
+
+/// Keys of the headers, in the order of the columns.
+const HEADERS: [&str; 14] = [
+    "export.column.name",
+    "export.column.quality",
+    "export.column.baseType",
+    "export.column.category",
+    "export.column.owner",
+    "export.column.folder",
+    "export.column.archived",
+    "export.column.location",
+    "export.column.itemLevel",
+    "export.column.requiredLevel",
+    "export.column.defense",
+    "export.column.sockets",
+    "export.column.ethereal",
+    "export.column.properties",
+];
+
+/// Headers of the columns, in `language` (the interface language).
+pub fn headers(language: Language) -> Vec<String> {
+    HEADERS
+        .iter()
+        .map(|key| translations::text(language, key).to_owned())
+        .collect()
+}
+
+/// Row of `record`, one cell per header, in the order of [`headers`].
+pub fn row(record: &ItemRecord, language: Language) -> Vec<String> {
+    let item = &record.item;
+    let properties: Vec<&str> = item
+        .properties
+        .iter()
+        .chain(&item.set_bonuses)
+        .map(String::as_str)
+        .collect();
+    vec![
+        item.name.clone(),
+        item.quality_label.to_owned(),
+        item.base_name.clone(),
+        item.category_label.to_owned(),
+        record.owner_name.clone(),
+        record.folder.clone(),
+        yes_no(record.archived, language),
+        record.location_label.clone(),
+        item.item_level.to_string(),
+        cell(item.level_req),
+        cell(item.defense),
+        cell(Some(item.sockets).filter(|&sockets| sockets > 0)),
+        yes_no(item.ethereal, language),
+        properties.join(" | "),
+    ]
+}
+
+/// Digits of `number`, an empty cell without number.
+fn cell(number: Option<impl ToString>) -> String {
+    number.map(|number| number.to_string()).unwrap_or_default()
+}
+
+/// `yes` or `no` in `language`.
+fn yes_no(value: bool, language: Language) -> String {
+    let key = if value { "export.yes" } else { "export.no" };
+    translations::text(language, key).to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::describe::described_item::DescribedItem;
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language::{En, Fr};
+    use d2r_save::item::Item;
+
+    use super::{headers, row};
+    use crate::models::items::ItemRecord;
+
+    /// Record of a Hand Axe held by Azula, whose description is given by `describe`.
+    fn record(describe: impl FnOnce(&mut DescribedItem)) -> ItemRecord {
+        let mut item = ItemDescriber::game().describe_item(
+            &Item {
+                code: "hax".to_owned(),
+                ..Item::new(0)
+            },
+            95,
+            En,
+        );
+        describe(&mut item);
+        ItemRecord {
+            id: "Mules/Azula#4".to_owned(),
+            item,
+            owner_type: "character".to_owned(),
+            owner_id: "Mules/Azula".to_owned(),
+            owner_name: "Azula".to_owned(),
+            owner_class: Some("Warlock".to_owned()),
+            folder: "Mules".to_owned(),
+            archived: true,
+            location: "inventory".to_owned(),
+            location_label: "Inventaire".to_owned(),
+            x: 2,
+            y: 3,
+        }
+    }
+
+    #[test]
+    fn the_headers_are_in_the_language_asked_for() {
+        assert_eq!(
+            headers(En),
+            [
+                "Name",
+                "Quality",
+                "Base type",
+                "Category",
+                "Owner",
+                "Folder",
+                "Archived",
+                "Location",
+                "Item level",
+                "Required level",
+                "Defense",
+                "Sockets",
+                "Ethereal",
+                "Properties",
+            ]
+        );
+        assert_eq!(
+            headers(Fr),
+            [
+                "Nom",
+                "Qualité",
+                "Type de base",
+                "Catégorie",
+                "Propriétaire",
+                "Dossier",
+                "Archivé",
+                "Emplacement",
+                "Niveau de l'objet",
+                "Niveau requis",
+                "Défense",
+                "Châsses",
+                "Éthéré",
+                "Propriétés",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_row_holds_the_item_its_owner_and_its_properties_in_the_order_of_the_headers() {
+        let record = record(|item| {
+            item.name = "Harlequin Crest".to_owned();
+            item.quality_label = "Unique";
+            item.base_name = "Shako".to_owned();
+            item.category_label = "Helms";
+            item.item_level = 87;
+            item.level_req = Some(62);
+            item.defense = Some(141);
+            item.sockets = 1;
+            item.ethereal = true;
+            item.properties = vec!["+2 to All Skills".to_owned(), "+1 to Life".to_owned()];
+            item.set_bonuses = vec!["+10 to Strength".to_owned()];
+        });
+        assert_eq!(
+            row(&record, En),
+            [
+                "Harlequin Crest",
+                "Unique",
+                "Shako",
+                "Helms",
+                "Azula",
+                "Mules",
+                "Yes",
+                "Inventaire",
+                "87",
+                "62",
+                "141",
+                "1",
+                "Yes",
+                "+2 to All Skills | +1 to Life | +10 to Strength",
+            ]
+        );
+    }
+
+    #[test]
+    fn an_absent_value_gives_an_empty_cell_and_a_false_flag_a_no() {
+        let mut record = record(|item| {
+            item.name = "Hachette".to_owned();
+            item.quality_label = "Normal";
+            item.base_name = "Hachette".to_owned();
+            item.category_label = "Haches";
+            item.item_level = 12;
+            item.level_req = None;
+            item.defense = None;
+            item.sockets = 0;
+            item.ethereal = false;
+            item.properties = Vec::new();
+            item.set_bonuses = Vec::new();
+        });
+        record.folder = String::new();
+        record.archived = false;
+        assert_eq!(
+            row(&record, Fr),
+            [
+                "Hachette",
+                "Normal",
+                "Hachette",
+                "Haches",
+                "Azula",
+                "",
+                "Non",
+                "Inventaire",
+                "12",
+                "",
+                "",
+                "",
+                "Non",
+                "",
+            ]
+        );
+    }
+}
