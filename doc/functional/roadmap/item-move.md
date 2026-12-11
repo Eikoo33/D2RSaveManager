@@ -142,16 +142,12 @@ The refactoring batch E ([refactoring backlog](../../technical/refactoring-backl
 | 2026-12-11 | **"Transfer" tab** (user decisions, 9c): the tab is named "Transfer" / "Transfert" (distinct from the "Move to…" button and from the archiving of characters), placed after "Items"; a click on an item tile there picks or unpicks it (the selection of "Move to…"), the name in the tile's tooltip; a help line at the top of the tab, in both languages |
 | 2026-12-11 | **"Transfer" tab, choices of the orchestrator** (proposals of the developer, 9c): a drop with warnings moves nothing and says "{name} not moved:" / "Objet non déplacé : {name}" followed by the warnings; a successful drop gives the toast of "Move to…" (`itemMove.doneOne`); a failure to read the owners or a sheet is a lasting `.error-text` message with the text of the error (also in the "Move to…" window), not a toast; each panel starts empty, its owner not kept between sessions; the cube is shown in the panel of a character (`CharacterLayout` `showCube`, the character sheet unchanged) |
 | 2026-12-11 | **Buffer panel** (9d; user decisions): the "Put in the buffer" / "Mettre dans le tampon" button of the selection bar is available **everywhere** (Transfer tab and sheets; a toast confirms the add where the panel is not visible); the messages about references removed or not checked **accumulate until closed**. Choices of the orchestrator (proposals of the developer): after a successful drop from the buffer the reference is removed explicitly (the stored key stays valid after the move; without it, an item moved inside its file would stay, one moved to another file would be reported as gone); adds from the bar one by one, without stopping at the first refusal (adds are independent); "Empty the buffer" asks a confirmation (not `danger`: the items stay in their saves) and is hidden when there is nothing to empty; an unverified reference cannot be dragged (no `itemId`); an entry shows its name, then "owner · place" |
+| 2026-12-11 | **Buffer button and mark** (user decisions for 9f / 9g, next session): a button to put an item in the buffer **on the row of the item in the lists of the sheets** (character, shared stash) **and on each result of the Items tab**; it **toggles**: on an item already in the buffer it removes it; the **checkbox stays** for "Move to…", but the "Put in the buffer" button **leaves the selection bar**; an item in the buffer carries a **small buffer icon** in a corner of its image and next to its name on its row, with a tooltip "In the buffer" / "Dans le tampon" |
 | 2026-12-11 | Up to **five agents in parallel** for the session that starts the development, each in its own worktree |
 
 ## Decisions to take
 
-For 9f and 9g (next session, to ask the user):
-- which "banner of the item" is meant: the row of the item in the list of a sheet, the header of its card (`ItemTooltip`), or both; and whether the button also exists in the Transfer tab and in the results of the Items tab;
-- whether the checkbox stays for "Move to…" (only the buffer path changes) or goes away;
-- what the button does on an item already in the buffer (remove it, or disabled);
-- the look of the mark (icon, outline colour distinct from the gold of a picked item and the red of the selected one) and its text for screen readers.
-
+None at the moment.
 ## Rules for the tests
 
 - Never the real saves: a copy of the saves, a temporary `settings.json`, a port other than 8080, `--d2r.tray=false`.
