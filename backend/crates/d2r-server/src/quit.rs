@@ -154,7 +154,7 @@ mod tests {
 
     use super::{LockedFolder, RunningBackend, connect, name_of, pipe_name, quit, until_asked};
     use crate::single_instance::lock;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     #[test]
     fn the_name_of_the_pipe_is_a_hash_of_the_canonical_path_of_the_folder() {
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn a_folder_has_one_pipe_whatever_its_spelling_and_two_folders_have_two() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(dir.path().join("one")).unwrap();
         fs::create_dir_all(dir.path().join("two")).unwrap();
         let one = pipe_name(&dir.path().join("one")).unwrap();
@@ -178,7 +178,7 @@ mod tests {
 
     #[test]
     fn a_missing_folder_has_no_pipe() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         assert!(pipe_name(&dir.path().join("missing")).is_err());
     }
 
@@ -350,7 +350,7 @@ mod tests {
 
     #[test]
     fn quit_connecting_to_the_pipe_of_the_folder_completes_the_wait_of_its_backend() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let folder = LockedFolder(dir.path().to_path_buf());
 
         let (answers, logs) = on_runtime(async {
@@ -371,7 +371,7 @@ mod tests {
 
     #[test]
     fn the_wait_never_completes_if_the_pipe_cannot_be_created() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
 
         let (completed, logs) = on_runtime(async {
             let _first = until_asked(dir.path());
@@ -393,7 +393,7 @@ mod tests {
 
     #[test]
     fn the_backend_of_a_folder_runs_while_it_holds_the_lock() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let folder = LockedFolder(dir.path().join("data"));
         assert!(!folder.running().unwrap());
 
@@ -413,7 +413,7 @@ mod tests {
 
     #[test]
     fn a_second_quit_waits_for_the_stop_already_asked_by_the_first() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let folder = LockedFolder(dir.path().to_path_buf());
         let held = lock(dir.path()).unwrap().unwrap();
 
@@ -442,7 +442,7 @@ mod tests {
 
     #[test]
     fn a_missing_folder_cannot_be_asked() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let folder = LockedFolder(dir.path().join("missing"));
         assert!(folder.ask_to_quit().is_err());
     }

@@ -14,4 +14,6 @@ workspace = true
 d2r-save = { path = "../d2r-save" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json ={ version = "1.0.157", default-features = false, features = ["std"] }
+# `Display` and `Error` of the folder name errors (English text for the logs)
+thiserror = "2.0.21"
 unicode-normalization = "0.1"

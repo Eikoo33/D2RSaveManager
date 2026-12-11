@@ -46,9 +46,9 @@ The domain knows neither HTTP, nor the files, nor the system.
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included); writing designed, not implemented | — | `serde` |
-| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names) | `d2r-save` | `serde`, `serde_json`, `unicode-normalization` |
-| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`, `TableWriter`); API DTOs (`models`); typed errors and their en / fr texts; `testing` module (hand-written fakes and `log_capture`, `testing` feature) for the tests | `d2r-core`, `d2r-save` | `regex`, `serde`, `tracing` |
+| `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included); writing designed, not implemented | — | `serde`, `thiserror` |
+| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories) and their ports (`SaveStore`, `SaveWriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`, `TableWriter`); API DTOs (`models`); typed errors and their en / fr texts; `testing` module (hand-written fakes and `log_capture`, `testing` feature) for the tests | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json` and histories in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app` | `jiff`, `serde`, `serde_json`, `sysinfo`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
@@ -80,10 +80,10 @@ backend/
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
     d2r-save/     save format, without I/O (bytes in, model out): bit_reader, huffman, codec_tables (stat widths,
-                  item families per version 97 / 99 / 105), txt_table, item, character (read_d2s, v97 to v105),
+                  item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types, also used by `d2r-core`), txt_table, item, character (read_d2s, v97 to v105),
                   stash (read_d2i, materials tab included), error (ReadError); donnees/codec/ (embedded tables).
                   Writing is designed, not implemented; bit_writer only serves the tests
-    d2r-core/     pure domain: codec_tables (description side), string_table (en / fr strings), affixes, runewords,
+    d2r-core/     pure domain: codec_tables (description side; families and categories from the `ItemTypes` of `d2r-save`), string_table (en / fr strings), affixes, runewords,
                   uniques_and_sets, skills_and_classes, language, describe/ (text_format, name, stat, stats,
                   described_item: DescribedItem, item_describer), search (normalisation, query syntax, matching),
                   scan_labels (locations and labels), save_files (name rules, Windows folder names),
@@ -124,8 +124,7 @@ backend/
                   sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size),
                   csv_zip_writer (CsvZipWriter) and xlsx_writer (XlsxWriter<C: Clock>, which dates the workbook with
                   the instant of the clock): the two adapters of the port
-                  `TableWriter` of the inventory export, bytes built in memory;
-                  temp_dir (folder of a test, deleted when dropped; tests only)
+                  `TableWriter` of the inventory export, bytes built in memory
     d2r-http/     inbound HTTP adapter (axum Router): router (route table, 404 / 405 answers `ROUTE_NOT_FOUND` /
                   `METHOD_NOT_ALLOWED`, refused bodies `MALFORMED_BODY` / `UNSUPPORTED_MEDIA_TYPE` / `PAYLOAD_TOO_LARGE`), router/body.rs (strict JSON bodies:
                   missing, malformed with the text of serde_json, not JSON, or larger than axum's 2 MiB limit), router/settings_update.rs, router/archive.rs, router/export.rs (`GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON),
@@ -137,7 +136,7 @@ backend/
                   startup (launch, --open), single_instance, stop_signal, quit (--quit through a named pipe of
                   the data folder), logging, browser, tray (menu) / tray_loop (winit event loop: TrayLoop,
                   ApplicationHandler run by run_app) / notification_area (the real icon, tray-icon);
-                  http_client and temp_dir (tests only); src/main.rs (d2r-server.exe) and
+                  http_client (tests only); src/main.rs (d2r-server.exe) and
                   src/bin/d2r-save-manager.rs (no console); build.rs + resources.rc (icon embedded in both
                   executables, embed-resource); icons/ (d2r-save-manager.ico, tray-32.rgba)
     d2r-replay/   test bench of the API golden files (replay against a Router, normalisations; index: the

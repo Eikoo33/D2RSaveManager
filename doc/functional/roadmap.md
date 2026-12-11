@@ -11,7 +11,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 - [ ] **Bonuses of socketed gems and runes** added to the properties of the parent item (current limit, see [business-rules.md](business-rules.md)).
 - [ ] **Required level** taking magic and rare affixes into account (current limit).
 - [ ] **Collection tracking** ("Holy Grail"): uniques and sets owned / missing, percentage.
-- [ ] **Copying items between characters** (and shared stashes). One or more items are copied from one character to another, in two ways:
+- [ ] **Copying items between characters** (and shared stashes); plan under discussion in its working file, [roadmap/item-copy.md](roadmap/item-copy.md). One or more items are copied from one character to another, in two ways:
   - **directly**, when the source and the destination are both displayed;
   - **through an internal buffer** of the application, optional: it keeps the items while switching character (or copying several in a row), then they are dropped.
 

@@ -17,7 +17,7 @@ use d2r_app::testing::log_capture::captured;
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
-use d2r_save::item::{Item, QUALITY_NORMAL, QUALITY_UNIQUE};
+use d2r_save::item::{Item, Quality};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use tracing::Level;
@@ -73,7 +73,7 @@ async fn call(app: &Arc<FakeApp>, method: &str, uri: &str) -> Answer {
 }
 
 /// The item `n` of Aaron, of base `code` and of `quality`, described in English.
-fn item(n: usize, code: &str, quality: i32) -> IndexedItem {
+fn item(n: usize, code: &str, quality: Quality) -> IndexedItem {
     IndexedItem::new(ItemRecord {
         id: format!("/Aaron#{n}"),
         item: ItemDescriber::game().describe_item(
@@ -107,9 +107,9 @@ fn inventory(language: Language) -> Snapshot {
         items: Language::En,
     };
     snapshot.items = vec![
-        item(0, "r09", QUALITY_NORMAL),
-        item(1, "rin", QUALITY_UNIQUE),
-        item(2, "hp5", QUALITY_NORMAL),
+        item(0, "r09", Quality::Normal),
+        item(1, "rin", Quality::Unique),
+        item(2, "hp5", Quality::Normal),
     ];
     snapshot
 }

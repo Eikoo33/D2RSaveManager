@@ -111,7 +111,7 @@ mod tests {
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
     use super::{LogClock, LogFile, dispatch};
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     /// A clock stopped at `millis`, `offset` seconds ahead of UTC.
     struct StoppedClock {
@@ -164,7 +164,7 @@ mod tests {
 
     #[test]
     fn the_events_from_info_up_are_written_to_the_console_and_the_log_file_of_the_data_folder() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
         let logs = dispatch(log_file(dir.path()), writer, clock(0));
         tracing::dispatcher::with_default(&logs, || {
@@ -187,7 +187,7 @@ mod tests {
 
     #[test]
     fn without_a_data_folder_the_events_are_written_to_the_console_only() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
         let logs = dispatch(None, writer, clock(0));
         tracing::dispatcher::with_default(&logs, || tracing::error!("Invalid value"));
@@ -202,7 +202,7 @@ mod tests {
 
     #[test]
     fn a_log_file_that_cannot_be_opened_is_reported_on_the_console() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let folder = dir.path().join("logs");
         fs::write(&folder, "a file").unwrap();
         let (console, writer) = console(dir.path());
@@ -222,7 +222,7 @@ mod tests {
 
     #[test]
     fn the_log_file_rolls_beyond_its_size() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let (_, writer) = console(dir.path());
         let file = LogFile {
             data_dir: dir.path(),
@@ -253,7 +253,7 @@ mod tests {
             (0, "2026-12-09T21:01:35.823+00:00"),
             (-9000, "2026-12-09T18:31:35.823-02:30"),
         ] {
-            let dir = TempDir::new();
+            let dir = TempDir::new().expect("temporary folder");
             let (console, writer) = console(dir.path());
             let logs = dispatch(None, writer, clock(offset));
             tracing::dispatcher::with_default(&logs, || tracing::info!("Listening"));

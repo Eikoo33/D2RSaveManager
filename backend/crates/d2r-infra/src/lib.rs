@@ -12,6 +12,4 @@ pub mod json_history_store;
 pub mod json_settings_store;
 pub mod rolling_file;
 pub mod system_clock;
-#[cfg(test)]
-mod temp_dir;
 pub mod xlsx_writer;

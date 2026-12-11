@@ -177,7 +177,7 @@ mod tests {
     use d2r_core::language::Language::{En, Fr};
 
     use super::JsonSettingsStore;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     /// The store of `settings.json` in `dir`.
     fn store(dir: &TempDir) -> JsonSettingsStore {
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn the_settings_are_written_one_key_per_line_in_a_fixed_order_with_escaped_non_ascii() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         assert!(store(&dir).save(&settings()).is_ok());
         let written = fs::read_to_string(dir.path().join("settings.json")).expect("read");
         assert_eq!(
@@ -246,7 +246,7 @@ mod tests {
 
     #[test]
     fn the_strings_are_escaped_to_ascii_and_a_missing_daily_time_is_empty() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let mut settings = settings();
         settings.mule_regex = "\"\\/\n\t\r\u{8}\u{c}\u{1}\u{1f}\u{7f}😀<>&'~ ".to_owned();
         settings.scan_interval_minutes = -7;
@@ -271,7 +271,7 @@ mod tests {
 
     #[test]
     fn written_settings_are_read_back() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let store = store(&dir);
         assert!(store.save(&settings()).is_ok());
         assert_eq!(
@@ -299,7 +299,7 @@ mod tests {
 
     #[test]
     fn a_write_creates_the_folder_and_replaces_the_file_without_leaving_a_temporary_one() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let file = dir.path().join("data").join("settings.json");
         let store = JsonSettingsStore::new(file.clone());
         assert!(store.save(&settings()).is_ok());
@@ -327,7 +327,7 @@ mod tests {
 
     #[test]
     fn a_folder_that_cannot_be_created_fails_the_write_and_changes_nothing() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let blocking = dir.path().join("file");
         fs::write(&blocking, "not a folder").expect("written");
         let store = JsonSettingsStore::new(blocking.join("settings.json"));
@@ -338,7 +338,7 @@ mod tests {
 
     #[test]
     fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         fs::create_dir(dir.path().join("settings.json")).expect("folder");
         assert!(store(&dir).save(&settings()).is_err());
         assert_eq!(entries(dir.path()), ["settings.json"]);
@@ -347,7 +347,7 @@ mod tests {
 
     #[test]
     fn without_file_or_with_a_folder_in_its_place_there_are_no_settings() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         assert_eq!(store(&dir).load(), Ok(None));
         fs::create_dir(dir.path().join("settings.json")).expect("folder");
         assert_eq!(store(&dir).load(), Ok(None));
@@ -355,7 +355,7 @@ mod tests {
 
     #[test]
     fn a_file_that_is_not_a_json_object_is_unreadable() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         for content in ["{ not json", "", "null", "[1]", "\"text\""] {
             let error = holding(&dir, content).load().unwrap_err();
             assert!(
@@ -369,7 +369,7 @@ mod tests {
 
     #[test]
     fn a_leading_byte_order_mark_is_skipped() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let store = holding(&dir, "\u{feff}{ \"language\" : \"en\" }");
         assert_eq!(
             store.load(),
@@ -382,7 +382,7 @@ mod tests {
 
     #[test]
     fn values_of_the_wrong_type_and_unknown_keys_are_ignored() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let store = holding(
             &dir,
             r#"{
@@ -408,7 +408,7 @@ mod tests {
 
     #[test]
     fn numbers_are_truncated_to_32_bits_and_the_last_key_wins() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let read = |value: &str| {
             holding(
                 &dir,
@@ -432,7 +432,7 @@ mod tests {
 
     #[test]
     fn the_data_folder_is_that_of_the_file_or_the_current_one_for_a_root() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         assert_eq!(store(&dir).data_dir(), dir.path());
         assert_eq!(
             JsonSettingsStore::new(PathBuf::from("/")).data_dir(),

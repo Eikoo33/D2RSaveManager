@@ -163,7 +163,7 @@ mod tests {
     use crate::fs_save_store::FsSaveStore;
     use crate::json_settings_store::JsonSettingsStore;
     use crate::system_clock::SystemClock;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     /// Environment that isolates git from the configuration of the machine: no system nor
     /// global configuration, no repository looked for above the temporary folder.
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn each_call_accepts_any_owner_never_converts_the_line_endings_and_runs_in_its_folder() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let git = git(&dir);
         let config = |key| git.run(&call(dir.path(), &["config", "--get", key]));
         assert_eq!(config("safe.directory").expect("run").output.trim(), "*");
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn the_output_mixes_the_errors_and_the_exit_code_is_kept() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let output = git(&dir)
             .run(&call(dir.path(), &["rev-parse", "--show-toplevel"]))
             .expect("run");
@@ -242,7 +242,7 @@ mod tests {
 
     #[test]
     fn git_runs_without_terminal_in_english_with_the_ssh_command_if_any() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let script = "echo \"$GIT_TERMINAL_PROMPT $LC_ALL ${GIT_SSH_COMMAND-none}\"";
         let git = git(&dir);
         let without = git.run(&shell(dir.path(), script)).expect("run");
@@ -265,7 +265,7 @@ mod tests {
 
     #[test]
     fn git_reads_nothing_from_the_console() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let read = GitCall {
             timeout: Duration::from_secs(5),
             ..shell(dir.path(), "cat")
@@ -284,7 +284,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn git_and_its_children_have_their_own_console() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         fs::write(dir.path().join("console.ps1"), CONSOLE_PROCESSES).expect("script");
         let listed = GitCall {
             timeout: Duration::from_secs(60),
@@ -308,7 +308,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn only_the_first_8000_bytes_of_the_output_are_kept() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let output = git(&dir)
             .run(&shell(dir.path(), "printf '%09000d' 0; exit 3"))
             .expect("run");
@@ -317,7 +317,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn a_missing_git_or_folder_is_not_started() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let missing = ProcessGit::new(&dir.path().join("absent.exe").display().to_string());
         let not_started = |result| matches!(result, Err(GitCallError::NotStarted { .. }));
         assert!(not_started(missing.run(&call(dir.path(), &["--version"]))));
@@ -327,7 +327,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn a_git_without_answer_is_stopped_with_its_children() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let late = GitCall {
             timeout: Duration::from_secs(1),
             ..shell(dir.path(), "sleep 3; echo late > late.txt")
@@ -340,7 +340,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn an_output_kept_open_by_a_child_is_abandoned() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let git = git(&dir).with_output_wait(Duration::from_millis(500));
         let output = git
             .run(&shell(dir.path(), "echo lost; (sleep 3 &); exit 1"))
@@ -404,7 +404,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn only_the_folder_of_the_saves_is_committed_then_pushed_to_the_upstream() {
-        let temp = TempDir::new();
+        let temp = TempDir::new().expect("temporary folder");
         let (repo, saves) = repository(&temp, true);
         fs::write(repo.join("notes.txt"), "outside the saves").expect("notes");
         setup(&temp, &repo, &["add", "notes.txt"]);
@@ -468,7 +468,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn without_key_the_push_runs_ssh_without_question() {
-        let temp = TempDir::new();
+        let temp = TempDir::new().expect("temporary folder");
         let (repo, saves) = repository(&temp, true);
         setup(
             &temp,
@@ -508,7 +508,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn the_files_are_committed_as_they_are_even_with_autocrlf() {
-        let temp = TempDir::new();
+        let temp = TempDir::new().expect("temporary folder");
         let (repo, saves) = repository(&temp, true);
         // MinGit enables autocrlf in its system configuration: the saves must not change
         setup(&temp, &repo, &["config", "core.autocrlf", "true"]);
@@ -530,7 +530,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn without_identity_the_commit_takes_the_fallback_one() {
-        let temp = TempDir::new();
+        let temp = TempDir::new().expect("temporary folder");
         let (_, saves) = repository(&temp, false);
         assert_eq!(
             sync(&temp)
@@ -550,7 +550,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn the_identity_of_the_repository_is_kept() {
-        let temp = TempDir::new();
+        let temp = TempDir::new().expect("temporary folder");
         let (_, saves) = repository(&temp, true);
         assert_eq!(
             sync(&temp)
@@ -570,7 +570,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 
     #[test]
     fn a_folder_outside_a_repository_is_reported() {
-        let temp = TempDir::new();
+        let temp = TempDir::new().expect("temporary folder");
         let plain = temp.path().join("plain");
         fs::create_dir(&plain).expect("plain");
         let sync = sync(&temp);

@@ -266,8 +266,8 @@ mod tests {
     use crate::browser::Browser;
     use crate::config::Config;
     use crate::http_client::{Response, request};
-    use crate::temp_dir::TempDir;
     use crate::tray::{ShowTray, TrayAction};
+    use tempfile::TempDir;
 
     struct NoGame;
 
@@ -418,7 +418,7 @@ mod tests {
 
     #[test]
     fn the_backend_serves_the_api_and_starts_the_scans_until_its_shutdown() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let answer = Arc::new(Mutex::new(None));
         let kept = Arc::clone(&answer);
 
@@ -441,7 +441,7 @@ mod tests {
 
     #[test]
     fn an_invalid_configuration_refuses_to_start() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         // a backend started by mistake stops at once
         let code = run_with(variables(&dir, "eighty"), None, future::ready);
         assert_eq!(code, ExitCode::FAILURE);
@@ -450,7 +450,7 @@ mod tests {
 
     #[test]
     fn a_port_already_used_refuses_to_start() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let used = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = used.local_addr().unwrap().port();
         let code = run_with(
@@ -474,7 +474,7 @@ mod tests {
 
     #[test]
     fn a_second_backend_on_the_same_data_opens_the_interface_of_the_first_and_ends() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         // a port free when chosen, that the second backend would listen on
         let port = std::net::TcpListener::bind("127.0.0.1:0")
             .unwrap()
@@ -518,7 +518,7 @@ mod tests {
 
     #[test]
     fn a_data_folder_that_cannot_be_locked_refuses_to_start() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         // a folder where the lock file would be
         fs::create_dir_all(dir.path().join("data/d2r-save-manager.lock")).unwrap();
         let listened = Arc::new(AtomicBool::new(false));
@@ -531,7 +531,7 @@ mod tests {
 
     #[test]
     fn the_icon_is_shown_while_the_backend_serves() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let mut variables = variables(&dir, "0");
         variables.remove("D2R_TRAY");
         let opened = Opened::default();
@@ -562,7 +562,7 @@ mod tests {
 
     #[test]
     fn quit_from_the_icon_stops_the_backend_like_ctrl_c() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let mut variables = variables(&dir, "0");
         variables.remove("D2R_TRAY");
         let gone = Arc::new(AtomicBool::new(false));
@@ -600,7 +600,7 @@ mod tests {
 
     #[test]
     fn quit_without_a_backend_running_succeeds_and_starts_nothing() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let code = quit_with(variables(&dir, "0"));
         assert_eq!(code, ExitCode::SUCCESS);
         // no lock, no log file, no settings: the data folder is not even created
@@ -609,7 +609,7 @@ mod tests {
 
     #[test]
     fn quit_stops_the_backend_running_on_the_same_data_folder() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let quitting = variables(&dir, "0");
         let (sent, received) = mpsc::channel();
         let start = Instant::now();
@@ -627,7 +627,7 @@ mod tests {
     }
     #[test]
     fn open_shows_the_interface_once_the_backend_listens() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         let opened = Opened::default();
         let seen = Arc::clone(&opened);
         let while_serving = Arc::new(Mutex::new(None));
@@ -655,7 +655,7 @@ mod tests {
 
     #[test]
     fn open_on_a_second_launch_only_opens_the_interface_of_the_first_once() {
-        let dir = TempDir::new();
+        let dir = TempDir::new().expect("temporary folder");
         // a port free when chosen, that the second backend would listen on
         let port = std::net::TcpListener::bind("127.0.0.1:0")
             .unwrap()

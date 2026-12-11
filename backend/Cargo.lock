@@ -354,6 +354,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
  "tracing",
 ]
 
@@ -364,6 +365,7 @@ dependencies = [
  "d2r-save",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
  "unicode-normalization",
 ]
 
@@ -397,6 +399,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sysinfo",
+ "tempfile",
  "tracing",
  "zip",
 ]

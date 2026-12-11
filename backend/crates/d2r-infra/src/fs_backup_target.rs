@@ -132,7 +132,7 @@ mod tests {
     use d2r_app::backup::{BackupTarget, CopyReport};
 
     use super::FsBackupTarget;
-    use crate::temp_dir::TempDir;
+    use tempfile::TempDir;
 
     /// A folder of saves and the folder of its copy, in a temporary folder.
     struct Copy {
@@ -143,7 +143,7 @@ mod tests {
 
     impl Copy {
         fn new() -> Self {
-            let dir = TempDir::new();
+            let dir = TempDir::new().expect("temporary folder");
             let saves = dir.path().join("saves");
             fs::create_dir(&saves).expect("saves");
             let day = dir.path().join("backups").join("20261210");
