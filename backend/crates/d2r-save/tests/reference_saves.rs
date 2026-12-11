@@ -228,6 +228,24 @@ fn every_item_of_the_reference_characters_occupies_whole_bytes() {
 }
 
 #[test]
+fn the_complete_items_of_the_reference_saves_have_an_identifier_and_the_compact_ones_none() {
+    let mut identifiers = 0;
+    for file in CHARACTERS {
+        let character = read(file);
+        for item in character.items.iter().chain(&character.merc_items) {
+            assert_eq!(
+                item.identifier.is_some(),
+                !item.is_compact(),
+                "{file}: {}",
+                item.code
+            );
+            identifiers += usize::from(item.identifier.is_some());
+        }
+    }
+    assert!(identifiers > 0);
+}
+
+#[test]
 fn every_item_of_the_reference_shared_stash_occupies_whole_bytes() {
     let file = "ModernSharedStashSoftCoreV2.d2i";
     let bytes = bytes(file);

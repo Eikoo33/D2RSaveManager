@@ -6,6 +6,7 @@ pub mod affixes;
 pub mod codec_tables;
 pub mod describe;
 pub mod language;
+pub mod move_buffer;
 pub mod placement;
 pub mod runewords;
 pub mod save_files;
