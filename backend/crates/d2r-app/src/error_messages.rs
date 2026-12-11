@@ -538,6 +538,11 @@ mod tests {
                 "Invalid value of ethereal: 'maybe' (true or false expected)",
                 "Valeur invalide pour ethereal : « maybe » (true ou false attendu)",
             ),
+            (
+                invalid("format", "pdf", ParameterType::ExportFormat),
+                "Invalid value of format: 'pdf' (csv, json or xlsx expected)",
+                "Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)",
+            ),
         ];
         for (error, english, french) in cases {
             for (language, message) in [(En, english), (Fr, french)] {
@@ -557,6 +562,10 @@ mod tests {
         assert_golden(
             &invalid("ethereal", "maybe", ParameterType::Boolean),
             golden!("error-items-ethereal-invalid"),
+        );
+        assert_golden(
+            &invalid("format", "pdf", ParameterType::ExportFormat),
+            golden!("error-items-export-unknown-format"),
         );
     }
 

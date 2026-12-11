@@ -113,7 +113,8 @@ backend/
                           `row`: the cells of an `ItemRecord`, in the same order, socketed gems and jewels included), grouping (`group`: the indexed
                           items sorted into the sheets, in their order, exclusions dropped, empty sheets absent;
                           `json_sheets`: the sheets of the JSON export), format (`ExportFormat`: key, extension,
-                          media type, `parse`), inventory (`InventoryExport<Z, X, C>`: the two writers and the
+                          media type, `parse`, whose refusal `UnknownExportFormat` only carries the value; the
+                          route names the `format` parameter), inventory (`InventoryExport<Z, X, C>`: the two writers and the
                           clock; `export` gives the `ExportFile` of a format: dated name, media type, bytes of
                           the writer or sheets of the JSON; `tables`, `file_name`);
                     settings.rs + settings/: settings (AppSettings, detect_saves_dir), settings_store (port);

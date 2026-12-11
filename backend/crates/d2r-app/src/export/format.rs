@@ -1,7 +1,4 @@
-//! Formats of the export: the value of the `format` parameter, the extension and the media type
-//! of the file.
-
-use crate::error_messages::{InvalidParameter, ParameterType};
+//! Formats of the export: their key, the extension and the media type of the file.
 
 /// A format of the export.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -18,7 +15,7 @@ impl ExportFormat {
     /// The formats.
     pub const ALL: [ExportFormat; 3] = [ExportFormat::Csv, ExportFormat::Json, ExportFormat::Xlsx];
 
-    /// Key of the format, the value of the `format` parameter.
+    /// Key of the format.
     pub fn key(self) -> &'static str {
         match self {
             ExportFormat::Csv => "csv",
@@ -27,16 +24,13 @@ impl ExportFormat {
         }
     }
 
-    /// The format whose key is `value`, compared exactly; an unknown value is an invalid
-    /// `format` parameter.
-    pub fn parse(value: &str) -> Result<ExportFormat, InvalidParameter> {
+    /// The format whose key is `value`, compared exactly.
+    pub fn parse(value: &str) -> Result<ExportFormat, UnknownExportFormat> {
         ExportFormat::ALL
             .into_iter()
             .find(|format| format.key() == value)
-            .ok_or_else(|| InvalidParameter {
-                name: "format",
+            .ok_or_else(|| UnknownExportFormat {
                 value: value.to_owned(),
-                expected: ParameterType::ExportFormat,
             })
     }
 
@@ -61,14 +55,16 @@ impl ExportFormat {
     }
 }
 
+/// A value that is the key of no format.
+#[derive(Debug, PartialEq, Eq)]
+pub struct UnknownExportFormat {
+    /// The value refused.
+    pub value: String,
+}
+
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{En, Fr};
-
-    use super::ExportFormat;
-    use crate::error_messages::{
-        ErrorCode, ErrorReport, InvalidParameter, ParameterType, ToErrorReport,
-    };
+    use super::{ExportFormat, UnknownExportFormat};
 
     #[test]
     fn each_format_has_its_key_its_extension_and_its_media_type() {
@@ -94,29 +90,15 @@ mod tests {
     }
 
     #[test]
-    fn an_unknown_format_is_an_invalid_parameter_naming_the_formats() {
+    fn an_unknown_format_is_refused_with_its_value() {
         for value in ["pdf", "CSV", " csv", ""] {
             assert_eq!(
                 ExportFormat::parse(value),
-                Err(InvalidParameter {
-                    name: "format",
+                Err(UnknownExportFormat {
                     value: value.to_owned(),
-                    expected: ParameterType::ExportFormat,
                 }),
                 "{value}"
             );
         }
-        let error = ExportFormat::parse("pdf").expect_err("unknown format");
-        assert_eq!(
-            [En, Fr].map(|language| error.to_error_report(language)),
-            [
-                "Invalid value of format: 'pdf' (csv, json or xlsx expected)",
-                "Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)",
-            ]
-            .map(|message| ErrorReport {
-                code: ErrorCode::BadRequest,
-                message: message.to_owned(),
-            })
-        );
     }
 }

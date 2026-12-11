@@ -3,7 +3,8 @@
 
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
-use d2r_app::export::format::ExportFormat;
+use d2r_app::error_messages::{InvalidParameter, ParameterType};
+use d2r_app::export::format::{ExportFormat, UnknownExportFormat};
 use d2r_app::export::inventory::ExportContent;
 use serde::Deserialize;
 
@@ -26,7 +27,8 @@ pub(super) fn export_inventory(
     Query(ExportParams { format }): Query<ExportParams>,
 ) -> Result<Response, Failure> {
     let settings = state.app.settings();
-    let format = ExportFormat::parse(&format).map_err(|error| app_error(&error, &settings))?;
+    let format = ExportFormat::parse(&format)
+        .map_err(|error| app_error(&invalid_format(error), &settings))?;
     let snapshot = snapshot(state, &settings);
     let file = state
         .app
@@ -44,6 +46,15 @@ pub(super) fn export_inventory(
         ),
     ];
     Ok((headers, body).into_response())
+}
+
+/// The refusal of an unknown `format` parameter.
+fn invalid_format(UnknownExportFormat { value }: UnknownExportFormat) -> InvalidParameter {
+    InvalidParameter {
+        name: "format",
+        value,
+        expected: ParameterType::ExportFormat,
+    }
 }
 
 #[cfg(test)]
