@@ -106,8 +106,8 @@ backend/
                     history.rs + history/: history_store (port), scan_history, backup_history;
                     export.rs + export/: sheet (`Sheet`: the sheets of the inventory export, in their order,
                           with a stable key and a label in the interface language; `Sheet::of` sorts a
-                          `DescribedItem` into its sheet, `None` for potions, scrolls, tomes, arrows, bolts and
-                          the Horadric Cube), table (`ExportTable`: a sheet as text, name, headers and rows; port
+                          `DescribedItem` into its sheet, `None` for potions, scrolls, tomes, arrows, bolts, the
+                          Horadric Cube and the Key), table (`ExportTable`: a sheet as text, name, headers and rows; port
                           `TableWriter`: the sheets become the bytes of a file, in memory, one adapter per format;
                           `ExportWriteError`), rows (`headers`: the 14 column headers in the interface language;
                           `row`: the cells of an `ItemRecord`, in the same order, socketed gems and jewels included), grouping (`group`: the indexed

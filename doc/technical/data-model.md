@@ -84,7 +84,7 @@ ItemGroup       { key, items: ItemRecord[] }        // key : unique:<id> | set:<
 Facet           { key, label, count }
 ExportSheet     { sheet, label, items: ItemRecord[] }   // a sheet of the JSON export (GET /items/export?format=json), the answer
                   // being ExportSheet[] in the order of the sheets, a sheet with no items absent;
-                  // sheet: uniques | sets | runewords | rares | tempered | crafted | magic | superior | normal | materials;
+                  // sheet: uniques | sets | runewords | rares | tempered | crafted | magic | normal | charms | materials;
                   // label: label of the sheet in the interface language; items: as the item search returns them (at least one)
 SetInfo         { key, name, members: SetMember[] }
 SetMember       { id, name, baseName, code, category, categoryLabel, owners: SetOwner[] }

@@ -22,10 +22,10 @@ pub enum Sheet {
     Crafted,
     /// Magic items.
     Magic,
-    /// Superior items.
-    Superior,
-    /// Normal and inferior items, and those of an unknown quality.
-    NormalAndInferior,
+    /// Superior, normal and inferior items, and those of an unknown quality.
+    Normal,
+    /// Charms, whatever their quality.
+    Charms,
     /// Runes, gems and the other materials (keys, essences, tokens, organs…).
     RunesGemsMaterials,
 }
@@ -40,8 +40,8 @@ impl Sheet {
         Sheet::Tempered,
         Sheet::Crafted,
         Sheet::Magic,
-        Sheet::Superior,
-        Sheet::NormalAndInferior,
+        Sheet::Normal,
+        Sheet::Charms,
         Sheet::RunesGemsMaterials,
     ];
 
@@ -55,8 +55,8 @@ impl Sheet {
             Sheet::Tempered => "tempered",
             Sheet::Crafted => "crafted",
             Sheet::Magic => "magic",
-            Sheet::Superior => "superior",
-            Sheet::NormalAndInferior => "normal",
+            Sheet::Normal => "normal",
+            Sheet::Charms => "charms",
             Sheet::RunesGemsMaterials => "materials",
         }
     }
@@ -71,8 +71,8 @@ impl Sheet {
             Sheet::Tempered => "export.sheet.tempered",
             Sheet::Crafted => "export.sheet.crafted",
             Sheet::Magic => "export.sheet.magic",
-            Sheet::Superior => "export.sheet.superior",
-            Sheet::NormalAndInferior => "export.sheet.normal",
+            Sheet::Normal => "export.sheet.normal",
+            Sheet::Charms => "export.sheet.charms",
             Sheet::RunesGemsMaterials => "export.sheet.materials",
         };
         translations::text(language, key)
@@ -80,11 +80,12 @@ impl Sheet {
 
     /// Sheet of `item`, `None` for an item that is not exported: potions, scrolls and tomes
     /// (item types descending from `scro` or `book` in the tables of the game), arrows and
-    /// bolts whatever their quality (types descending from `misl`), and the Horadric Cube
-    /// (`box`). A runeword
-    /// is in the runewords whatever the quality of its base; runes, gems and the normal misc
-    /// items (keys, essences, tokens, organs, worldstone shards…) are materials; any other
-    /// item is in the sheet of its quality, an unknown quality with the normal ones.
+    /// bolts whatever their quality (types descending from `misl`), the Horadric Cube (`box`)
+    /// and the Key that opens the chests (`key`). A runeword is in the runewords whatever the
+    /// quality of its base, and a charm in the charms whatever its quality; runes, gems and
+    /// the normal misc items (keys of the Pandemonium, essences, tokens, organs, worldstone
+    /// shards…) are materials; any other item is in the sheet of its quality, the superior,
+    /// inferior and unknown qualities with the normal one.
     ///
     /// # Panics
     ///
@@ -93,12 +94,14 @@ impl Sheet {
         let base = CodecTables::game()
             .item(&item.code)
             .expect("base of a described item");
-        // the Horadric Cube has no type of its own: `ques`, like the essences, tokens and keys
-        // that are exported
+        // excluded by code: the Horadric Cube has no type of its own (`ques`, like the
+        // essences, tokens and keys of the Pandemonium that are exported), and the type `key`
+        // of the Key also holds The Black Tower Key (`luv`)
         if item.category == Category::Potion
             || base.scroll_or_book
             || base.missile
             || item.code == "box"
+            || item.code == "key"
         {
             return None;
         }
@@ -106,6 +109,7 @@ impl Sheet {
             return Some(Sheet::Runewords);
         }
         let sheet = match (item.category, item.quality) {
+            (Category::Charm, _) => Sheet::Charms,
             (Category::Rune | Category::Gem, _) | (Category::Misc, "normal") => {
                 Sheet::RunesGemsMaterials
             }
@@ -115,8 +119,7 @@ impl Sheet {
             (_, "tempered") => Sheet::Tempered,
             (_, "crafted") => Sheet::Crafted,
             (_, "magic") => Sheet::Magic,
-            (_, "superior") => Sheet::Superior,
-            _ => Sheet::NormalAndInferior,
+            _ => Sheet::Normal,
         };
         Some(sheet)
     }
@@ -136,11 +139,11 @@ mod tests {
 
     use super::Sheet;
 
-    /// Reference save of a level 95 warlock: crafted, superior, cube, tome, belt potions.
+    /// Reference save of a level 95 warlock: crafted, superior, charms, cube, tome, belt potions.
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
     /// Reference save of an amazon: runeword, arrows, cube, tome, key, sets, rares, belt potions.
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
-    /// Reference shared stash: gems, jewels, charms.
+    /// Reference shared stash: gems, jewels, charms, keys of the Pandemonium.
     const STASH: &[u8] =
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
@@ -198,8 +201,8 @@ mod tests {
                 "tempered",
                 "crafted",
                 "magic",
-                "superior",
                 "normal",
+                "charms",
                 "materials",
             ]
         );
@@ -217,8 +220,8 @@ mod tests {
                 "Tempered",
                 "Crafted",
                 "Magic",
-                "Superior",
-                "Normal and inferior",
+                "Normal",
+                "Charms",
                 "Runes, gems and materials",
             ]
         );
@@ -232,8 +235,8 @@ mod tests {
                 "Trempés",
                 "Artisanaux",
                 "Magiques",
-                "Supérieurs",
-                "Normaux et inférieurs",
+                "Normaux",
+                "Charmes",
                 "Runes, gemmes et matériaux",
             ]
         );
@@ -249,9 +252,9 @@ mod tests {
     }
 
     #[test]
-    fn arrows_bolts_and_the_horadric_cube_are_not_exported_whatever_their_quality() {
-        // Arrows, Bolts, Horadric Cube
-        for code in ["aqv", "cqv", "box"] {
+    fn arrows_bolts_the_horadric_cube_and_the_key_are_not_exported_whatever_their_quality() {
+        // Arrows, Bolts, Horadric Cube, Key (opens the chests)
+        for code in ["aqv", "cqv", "box", "key"] {
             for quality in [QUALITY_NORMAL, QUALITY_MAGIC, QUALITY_RARE] {
                 assert_eq!(sheet(code, quality), None, "{code} {quality}");
             }
@@ -271,11 +274,21 @@ mod tests {
 
     #[test]
     fn runes_gems_and_normal_misc_items_are_materials() {
-        // El rune, Perfect Topaz, Key, Twisted Essence of Suffering, Token of Absolution,
-        // Diablo's Horn, Key of Terror, Western Worldstone Shard, Horn (body part)
-        for code in [
-            "r01", "gpy", "key", "tes", "toa", "dhn", "pk1", "xa1", "hrn",
-        ] {
+        // El rune, Perfect Topaz, Twisted Essence of Suffering, Token of Absolution,
+        // Diablo's Horn, Western Worldstone Shard, Horn (body part)
+        for code in ["r01", "gpy", "tes", "toa", "dhn", "xa1", "hrn"] {
+            assert_eq!(
+                sheet(code, QUALITY_NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_keys_of_the_pandemonium_are_materials() {
+        // Key of Terror, Key of Hate, Key of Destruction
+        for code in ["pk1", "pk2", "pk3"] {
             assert_eq!(
                 sheet(code, QUALITY_NORMAL),
                 Some(Sheet::RunesGemsMaterials),
@@ -286,9 +299,23 @@ mod tests {
 
     #[test]
     fn a_misc_item_of_another_quality_is_in_the_sheet_of_its_quality() {
-        // built: the game makes no magic nor rare key
-        assert_eq!(sheet("key", QUALITY_MAGIC), Some(Sheet::Magic));
-        assert_eq!(sheet("key", QUALITY_RARE), Some(Sheet::Rares));
+        // built: the game makes no magic nor rare essence
+        assert_eq!(sheet("tes", QUALITY_MAGIC), Some(Sheet::Magic));
+        assert_eq!(sheet("tes", QUALITY_RARE), Some(Sheet::Rares));
+    }
+
+    #[test]
+    fn a_charm_is_in_the_charms_whatever_its_quality() {
+        // Small, Large and Grand Charms
+        for code in ["cm1", "cm2", "cm3"] {
+            for quality in [QUALITY_NORMAL, QUALITY_MAGIC, QUALITY_UNIQUE] {
+                assert_eq!(
+                    sheet(code, quality),
+                    Some(Sheet::Charms),
+                    "{code} {quality}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -301,12 +328,12 @@ mod tests {
             (QUALITY_TEMPERED, Sheet::Tempered),
             (QUALITY_CRAFTED, Sheet::Crafted),
             (QUALITY_MAGIC, Sheet::Magic),
-            (QUALITY_SUPERIOR, Sheet::Superior),
-            (QUALITY_NORMAL, Sheet::NormalAndInferior),
-            (QUALITY_INFERIOR, Sheet::NormalAndInferior),
+            (QUALITY_SUPERIOR, Sheet::Normal),
+            (QUALITY_NORMAL, Sheet::Normal),
+            (QUALITY_INFERIOR, Sheet::Normal),
             // unknown qualities
-            (0, Sheet::NormalAndInferior),
-            (42, Sheet::NormalAndInferior),
+            (0, Sheet::Normal),
+            (42, Sheet::Normal),
         ];
         for (quality, expected) in cases {
             assert_eq!(sheet("hax", quality), Some(expected), "{quality}");
@@ -333,10 +360,15 @@ mod tests {
                 "Archer's War Gauntlets of Alacrity",
                 Some(Sheet::Magic),
             ),
-            (&eikar, "Superior Dark Tome", Some(Sheet::Superior)),
-            (&stash, "Bone Visage", Some(Sheet::NormalAndInferior)),
+            (&eikar, "Superior Dark Tome", Some(Sheet::Normal)),
+            (&stash, "Bone Visage", Some(Sheet::Normal)),
             (&stash, "Perfect Topaz", Some(Sheet::RunesGemsMaterials)),
-            (&lydia, "Key", Some(Sheet::RunesGemsMaterials)),
+            (&eikar, "Flame Rift", Some(Sheet::Charms)),
+            (&eikar, "Gheed's Fortune", Some(Sheet::Charms)),
+            (&stash, "Hellfire Torch", Some(Sheet::Charms)),
+            (&eikar, "Small Charm of Good Luck", Some(Sheet::Charms)),
+            (&stash, "Key of Terror", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Key", None),
             (&lydia, "Arrows", None),
             (&lydia, "Horadric Cube", None),
             (&eikar, "Horadric Cube", None),

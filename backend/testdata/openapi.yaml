@@ -1122,7 +1122,7 @@ components:
       properties:
         sheet:
           type: string
-          enum: [uniques, sets, runewords, rares, tempered, crafted, magic, superior, normal, materials]
+          enum: [uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, materials]
           description: key of the sheet, the sheets in this order
         label: { type: string, description: 'label of the sheet, in the interface language' }
         items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemRecord' }, description: 'the items of the sheet, as the item search returns them' }

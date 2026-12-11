@@ -153,8 +153,8 @@ async fn the_csv_and_excel_exports_hold_the_sheets_of_the_json_export() {
             "Rares",
             "Crafted",
             "Magic",
-            "Superior",
-            "Normal and inferior",
+            "Normal",
+            "Charms",
             "Runes, gems and materials",
         ]
     );

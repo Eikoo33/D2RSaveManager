@@ -49,7 +49,9 @@ pub fn json_sheets<'a>(
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{En, Fr};
-    use d2r_save::item::{Item, QUALITY_MAGIC, QUALITY_NORMAL, QUALITY_UNIQUE};
+    use d2r_save::item::{
+        Item, QUALITY_INFERIOR, QUALITY_MAGIC, QUALITY_NORMAL, QUALITY_SUPERIOR, QUALITY_UNIQUE,
+    };
 
     use super::{group, json_sheets};
     use crate::export::sheet::Sheet;
@@ -92,12 +94,12 @@ mod tests {
 
     #[test]
     fn the_items_are_grouped_by_sheet_in_the_order_of_the_sheets_then_of_the_items() {
-        // El rune, Hand Axes, Key
+        // El rune, Hand Axes, Key of Terror
         let items = [
             record("rune", "r01", QUALITY_NORMAL),
             record("magic axe", "hax", QUALITY_MAGIC),
             record("unique axe", "hax", QUALITY_UNIQUE),
-            record("key", "key", QUALITY_NORMAL),
+            record("key", "pk1", QUALITY_NORMAL),
             record("other magic axe", "hax", QUALITY_MAGIC),
         ];
         assert_eq!(
@@ -111,9 +113,32 @@ mod tests {
     }
 
     #[test]
+    fn superior_normal_and_inferior_items_share_a_sheet_in_the_order_of_the_items() {
+        // Hand Axes
+        let items = [
+            record("normal axe", "hax", QUALITY_NORMAL),
+            record("superior axe", "hax", QUALITY_SUPERIOR),
+            record("inferior axe", "hax", QUALITY_INFERIOR),
+            record("other normal axe", "hax", QUALITY_NORMAL),
+        ];
+        assert_eq!(
+            ids(&group(&items)),
+            [(
+                Sheet::Normal,
+                vec![
+                    "normal axe",
+                    "superior axe",
+                    "inferior axe",
+                    "other normal axe"
+                ]
+            )]
+        );
+    }
+
+    #[test]
     fn the_items_that_are_not_exported_are_dropped() {
         // Super Healing Potion, Scroll of Town Portal, Tome of Identify, Arrows, Bolts,
-        // Horadric Cube, Hand Axe
+        // Horadric Cube, Key, Hand Axe
         let items = [
             record("potion", "hp5", QUALITY_NORMAL),
             record("scroll", "tsc", QUALITY_NORMAL),
@@ -121,12 +146,10 @@ mod tests {
             record("arrows", "aqv", QUALITY_MAGIC),
             record("bolts", "cqv", QUALITY_NORMAL),
             record("cube", "box", QUALITY_NORMAL),
+            record("key", "key", QUALITY_NORMAL),
             record("axe", "hax", QUALITY_NORMAL),
         ];
-        assert_eq!(
-            ids(&group(&items)),
-            [(Sheet::NormalAndInferior, vec!["axe"])]
-        );
+        assert_eq!(ids(&group(&items)), [(Sheet::Normal, vec!["axe"])]);
     }
 
     #[test]
@@ -155,7 +178,7 @@ mod tests {
     fn the_sheets_of_the_json_export_are_keyed_and_labelled_in_the_interface_language() {
         let unique = record("unique axe", "hax", QUALITY_UNIQUE);
         let rune = record("rune", "r01", QUALITY_NORMAL);
-        let key = record("key", "key", QUALITY_NORMAL);
+        let key = record("key", "pk1", QUALITY_NORMAL);
         let groups = vec![
             (Sheet::Runewords, vec![&unique]),
             (Sheet::RunesGemsMaterials, vec![&rune, &key]),

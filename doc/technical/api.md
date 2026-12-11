@@ -27,7 +27,7 @@ Routes served under `/api` by the axum router of `d2r-http` (`router.rs` and `ro
 
 ### Inventory export
 
-`GET /api/items/export?format=csv|json|xlsx` sends every indexed item of the current snapshot, archived characters included and whatever the search, sorted into sheets (one per type, a sheet with no items left out; potions, scrolls, tomes, arrows, bolts and the Horadric Cube are not exported). The sheets and the column headers are labelled in the interface language, the item texts in the item language. The answer (200) is a download:
+`GET /api/items/export?format=csv|json|xlsx` sends every indexed item of the current snapshot, archived characters included and whatever the search, sorted into sheets (one per type, a sheet with no items left out; potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key that opens the chests are not exported). The sheets and the column headers are labelled in the interface language, the item texts in the item language. The answer (200) is a download:
 
 | `format` | `Content-Type` | Body |
 |---|---|---|
