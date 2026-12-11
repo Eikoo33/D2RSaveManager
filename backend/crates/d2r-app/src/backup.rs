@@ -18,6 +18,7 @@ use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
 use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::git_sync::{GitResult, GitStatus};
@@ -105,10 +106,11 @@ impl<T: CommitSaves + ?Sized> CommitSaves for Arc<T> {
     }
 }
 
-/// A copy that could not start.
-#[derive(Clone, Debug, PartialEq)]
+/// A copy that could not start. Its `Display` is an English text for the logs.
+#[derive(Clone, Debug, PartialEq, Error)]
 pub enum BackupError {
     /// No folder of the copies is configured.
+    #[error("no backup folder configured")]
     NoBackupFolder,
 }
 
@@ -1027,5 +1029,12 @@ mod tests {
                 "{date}".to_owned()
             )]
         );
+    }
+
+    #[test]
+    fn a_backup_that_cannot_start_has_an_english_text_for_the_logs() {
+        let error = BackupError::NoBackupFolder;
+        assert_eq!(error.to_string(), "no backup folder configured");
+        assert!(std::error::Error::source(&error).is_none());
     }
 }

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
+use thiserror::Error;
 
 use crate::backup::game_process::GameProbe;
 use crate::models::archive::MoveResult;
@@ -25,36 +26,45 @@ pub struct CharacterRef {
 }
 
 /// Why an archiving operation was refused or failed. Each variant carries what the inbound
-/// adapters need to write the message in their own language.
-#[derive(Debug, PartialEq)]
+/// adapters need to write the message in their own language; its `Display` is an English text
+/// for the logs, which does not repeat the wrapped error given by `source()`.
+#[derive(Debug, PartialEq, Error)]
 pub enum ArchiveError {
     /// The game is running, and the operation was not forced.
+    #[error("the game is running")]
     GameRunning,
     /// The folder of the saves is not a folder.
+    #[error("saves folder not found: {}", dir.display())]
     SavesDirNotFound {
         /// Folder of the saves.
         dir: PathBuf,
     },
     /// A folder name is invalid.
-    FolderName(FolderNameError),
+    #[error("refused folder name")]
+    FolderName(#[from] FolderNameError),
     /// The archive folder does not exist.
+    #[error("archive folder '{name}' not found")]
     FolderNotFound {
         /// Name of the folder, as given.
         name: String,
     },
     /// The target folder of a move could not be created.
-    CannotCreateFolder(SaveStoreError),
+    #[error("cannot create the target folder")]
+    CannotCreateFolder(#[source] SaveStoreError),
     /// The character is already in the target folder.
+    #[error("{name} is already in the target folder")]
     SameFolder {
         /// Name of the character.
         name: String,
     },
     /// The folder holds no save (`.d2s`) of the character.
+    #[error("no save of {name} in the folder")]
     CharacterNotFound {
         /// Name of the character.
         name: String,
     },
     /// The target folder already holds a file of the character.
+    #[error("the target folder already holds {file}, a file of {name}")]
     FileExists {
         /// Name of the file.
         file: String,
@@ -62,24 +72,29 @@ pub enum ArchiveError {
         name: String,
     },
     /// An active character has the same name.
+    #[error("an active character is already named {name}")]
     ActiveHomonym {
         /// Name of the character.
         name: String,
     },
     /// A move failed: the files already moved were put back.
-    MoveInterrupted(SaveStoreError),
+    #[error("move interrupted, the files already moved were put back")]
+    MoveInterrupted(#[source] SaveStoreError),
     /// The new archive folder already exists.
+    #[error("archive folder '{name}' already exists")]
     FolderExists {
         /// Name of the folder, as given.
         name: String,
     },
     /// Only an empty folder can be deleted.
+    #[error("archive folder '{name}' is not empty")]
     FolderNotEmpty {
         /// Name of the folder, as given.
         name: String,
     },
     /// The store could not list, create, move or delete an entry.
-    Store(SaveStoreError),
+    #[error("the saves folder could not be read or changed")]
+    Store(#[from] SaveStoreError),
 }
 
 /// What must forget its snapshot once the saves changed on the disk.
@@ -142,7 +157,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         let _exclusive = self.exclusive();
         self.ensure_game_stopped(force)?;
         let root = self.root(saves_dir)?;
-        let target_dir = resolve_folder(root, Some(target)).map_err(ArchiveError::FolderName)?;
+        let target_dir = resolve_folder(root, Some(target))?;
         if !self.store.is_directory(&target_dir) {
             if !create_target {
                 return Err(ArchiveError::FolderNotFound {
@@ -194,8 +209,8 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         let _exclusive = self.exclusive();
         self.ensure_game_stopped(force)?;
         let root = self.root(saves_dir)?;
-        let old = validate_folder_name(Some(name)).map_err(ArchiveError::FolderName)?;
-        let new = validate_folder_name(new_name).map_err(ArchiveError::FolderName)?;
+        let old = validate_folder_name(Some(name))?;
+        let new = validate_folder_name(new_name)?;
         let (dir, target) = (root.join(&old), root.join(&new));
         if !self.store.is_directory(&dir) {
             return Err(ArchiveError::FolderNotFound {
@@ -229,12 +244,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
                 name: name.to_owned(),
             });
         }
-        if !self
-            .store
-            .list(&dir)
-            .map_err(ArchiveError::Store)?
-            .is_empty()
-        {
+        if !self.store.list(&dir)?.is_empty() {
             return Err(ArchiveError::FolderNotEmpty {
                 name: name.to_owned(),
             });
@@ -259,7 +269,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         name: Option<&str>,
     ) -> Result<PathBuf, ArchiveError> {
         let root = self.root(saves_dir)?;
-        let name = validate_folder_name(name).map_err(ArchiveError::FolderName)?;
+        let name = validate_folder_name(name)?;
         Ok(root.join(name))
     }
 
@@ -290,13 +300,12 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         target_dir: &Path,
     ) -> Result<Vec<PathBuf>, ArchiveError> {
         let name = &character.name;
-        let source_dir =
-            resolve_folder(root, character.folder.as_deref()).map_err(ArchiveError::FolderName)?;
+        let source_dir = resolve_folder(root, character.folder.as_deref())?;
         // folder names ignore case on Windows
         if eq_ignore_case(&source_dir.to_string_lossy(), &target_dir.to_string_lossy()) {
             return Err(ArchiveError::SameFolder { name: name.clone() });
         }
-        let files = character_files(&self.store, &source_dir, name).map_err(ArchiveError::Store)?;
+        let files = character_files(&self.store, &source_dir, name)?;
         if !files.iter().any(|file| is_save(&file_name(file))) {
             return Err(ArchiveError::CharacterNotFound { name: name.clone() });
         }
@@ -318,15 +327,10 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
 
     /// Refused if a save of the active characters is named `name`, regardless of case.
     fn check_no_active_homonym(&self, root: &Path, name: &str) -> Result<(), ArchiveError> {
-        let homonym = self
-            .store
-            .list(root)
-            .map_err(ArchiveError::Store)?
-            .iter()
-            .any(|path| {
-                let file = file_name(path);
-                eq_ignore_case(base_name(&file), name) && is_save(&file)
-            });
+        let homonym = self.store.list(root)?.iter().any(|path| {
+            let file = file_name(path);
+            eq_ignore_case(base_name(&file), name) && is_save(&file)
+        });
         if homonym {
             return Err(ArchiveError::ActiveHomonym {
                 name: name.to_owned(),
@@ -1180,5 +1184,126 @@ mod tests {
             Ok(())
         );
         assert_eq!(library.0.load(Ordering::SeqCst), 1);
+    }
+
+    /// A failure of the store, for the texts and the sources.
+    fn unwritable() -> SaveStoreError {
+        SaveStoreError::Unwritable {
+            path: PathBuf::from("saves\\Mules"),
+            reason: "access denied".to_owned(),
+        }
+    }
+
+    #[test]
+    fn every_error_has_an_english_text_for_the_logs() {
+        let name = || "Azula".to_owned();
+        let texts = [
+            (ArchiveError::GameRunning, "the game is running"),
+            (
+                ArchiveError::SavesDirNotFound {
+                    dir: PathBuf::from("C:\\saves"),
+                },
+                "saves folder not found: C:\\saves",
+            ),
+            (
+                ArchiveError::FolderName(FolderNameError::Empty),
+                "refused folder name",
+            ),
+            (
+                ArchiveError::FolderNotFound {
+                    name: "Mules".to_owned(),
+                },
+                "archive folder 'Mules' not found",
+            ),
+            (
+                ArchiveError::CannotCreateFolder(unwritable()),
+                "cannot create the target folder",
+            ),
+            (
+                ArchiveError::SameFolder { name: name() },
+                "Azula is already in the target folder",
+            ),
+            (
+                ArchiveError::CharacterNotFound { name: name() },
+                "no save of Azula in the folder",
+            ),
+            (
+                ArchiveError::FileExists {
+                    file: "Azula.key".to_owned(),
+                    name: name(),
+                },
+                "the target folder already holds Azula.key, a file of Azula",
+            ),
+            (
+                ArchiveError::ActiveHomonym { name: name() },
+                "an active character is already named Azula",
+            ),
+            (
+                ArchiveError::MoveInterrupted(unwritable()),
+                "move interrupted, the files already moved were put back",
+            ),
+            (
+                ArchiveError::FolderExists {
+                    name: "Mules".to_owned(),
+                },
+                "archive folder 'Mules' already exists",
+            ),
+            (
+                ArchiveError::FolderNotEmpty {
+                    name: "Mules".to_owned(),
+                },
+                "archive folder 'Mules' is not empty",
+            ),
+            (
+                ArchiveError::Store(unwritable()),
+                "the saves folder could not be read or changed",
+            ),
+        ];
+        for (error, text) in texts {
+            assert_eq!(error.to_string(), text);
+        }
+    }
+
+    #[test]
+    fn an_error_that_wraps_another_gives_it_as_its_source() {
+        let source =
+            |error: &ArchiveError| std::error::Error::source(error).map(ToString::to_string);
+        let store = Some("cannot write saves\\Mules: access denied".to_owned());
+        assert_eq!(
+            source(&ArchiveError::FolderName(FolderNameError::Empty)),
+            Some("empty folder name".to_owned())
+        );
+        assert_eq!(
+            source(&ArchiveError::CannotCreateFolder(unwritable())),
+            store
+        );
+        assert_eq!(source(&ArchiveError::MoveInterrupted(unwritable())), store);
+        assert_eq!(source(&ArchiveError::Store(unwritable())), store);
+        assert_eq!(source(&ArchiveError::GameRunning), None);
+    }
+
+    /// `result`, its error converted by `?`.
+    fn converted<E>(result: Result<(), E>) -> Result<(), ArchiveError>
+    where
+        ArchiveError: From<E>,
+    {
+        result?;
+        Ok(())
+    }
+
+    #[test]
+    fn a_question_mark_turns_a_folder_name_error_into_an_archive_error() {
+        assert_eq!(
+            converted(Err(FolderNameError::Missing)),
+            Err(ArchiveError::FolderName(FolderNameError::Missing))
+        );
+    }
+
+    #[test]
+    fn a_question_mark_turns_a_store_error_into_a_store_failure() {
+        assert_eq!(
+            converted(Err(unwritable())),
+            Err(ArchiveError::Store(unwritable()))
+        );
     }
 }
