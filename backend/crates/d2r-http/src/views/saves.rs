@@ -193,6 +193,7 @@ mod tests {
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
 
     use super::{CharacterDetailView, CharacterView, StashView};
@@ -248,7 +249,7 @@ mod tests {
             character: character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 }))),
             items: Vec::new(),
             hidden_cells: vec![OccupiedCells {
-                location: "inventory".to_owned(),
+                location: Location::Inventory,
                 x: 1,
                 y: 2,
                 width: 1,

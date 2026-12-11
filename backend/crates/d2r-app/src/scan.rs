@@ -22,7 +22,7 @@ use d2r_save::error::ReadError;
 use d2r_save::item::Item;
 use serde::{Serialize, Serializer};
 
-use crate::models::items::ItemRecord;
+use crate::models::items::{ItemRecord, OwnerKind};
 use crate::save_store::SaveStoreError;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.
@@ -64,7 +64,7 @@ pub(crate) fn is_hidden(record: &ItemRecord) -> bool {
 /// Owner of items, as written in their records.
 pub(crate) struct Owner<'a> {
     /// `character` or `stash`.
-    pub(crate) kind: &'static str,
+    pub(crate) kind: OwnerKind,
     /// Identifier of the owner.
     pub(crate) id: &'a str,
     /// Name of the owner.
@@ -89,13 +89,13 @@ impl Owner<'_> {
         ItemRecord {
             id: format!("{}#{number}", self.id),
             item,
-            owner_type: self.kind.to_owned(),
+            owner_type: self.kind,
             owner_id: self.id.to_owned(),
             owner_name: self.name.to_owned(),
             owner_class: self.class_name.map(str::to_owned),
             folder: self.folder.to_owned(),
             archived: !self.folder.is_empty(),
-            location: location.key(),
+            location,
             location_label: location.label(ui),
             x,
             y,

@@ -10,7 +10,7 @@ use d2r_core::scan_labels::{Location, materials_location, stash_name};
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
-use crate::models::items::ItemRecord;
+use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::StashInfo;
 use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::save_files::file_name;
@@ -60,7 +60,7 @@ fn readable(
     languages: Languages,
 ) -> ScannedStash {
     let owner = Owner {
-        kind: "stash",
+        kind: OwnerKind::Stash,
         id: &source.id,
         name: &source.name,
         class_name: None,
@@ -118,8 +118,8 @@ fn readable(
             .filter(|record| filter(record))
             .map(|record| {
                 if matches!(
-                    record.location.as_str(),
-                    "stash-runes" | "stash-gems" | "stash-materials"
+                    record.location,
+                    Location::StashRunes | Location::StashGems | Location::StashMaterials
                 ) {
                     u64::from(record.item.quantity.unwrap_or(0))
                 } else {
@@ -130,7 +130,7 @@ fn readable(
     };
     let runes = count(|r| r.item.category == Category::Rune);
     let gems = count(|r| r.item.category == Category::Gem);
-    let materials = count(|r| r.location == "stash-materials");
+    let materials = count(|r| r.location == Location::StashMaterials);
     let uniques = count(|r| r.item.quality == "unique");
     let sets = count(|r| r.item.quality == "set");
     let runewords = count(|r| r.item.runeword);
@@ -236,13 +236,14 @@ fn unreadable(source: Source, error: SaveError) -> ScannedStash {
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
 
     use d2r_save::error::ReadError;
     use d2r_save::item::{FLAG_RUNEWORD, Item, Quality};
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
-    use crate::models::items::ItemRecord;
+    use crate::models::items::{ItemRecord, OwnerKind};
     use crate::models::saves::StashInfo;
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
@@ -341,7 +342,7 @@ mod tests {
     }
 
     /// Number, location, label, column, row, name and quantity of a record.
-    type Place<'a> = (&'a str, &'a str, &'a str, u16, u16, &'a str, Option<u16>);
+    type Place<'a> = (&'a str, Location, &'a str, u16, u16, &'a str, Option<u16>);
 
     /// Places of records.
     fn places<'a>(items: impl IntoIterator<Item = &'a ItemRecord>) -> Vec<Place<'a>> {
@@ -350,7 +351,7 @@ mod tests {
             .map(|r| {
                 (
                     r.id.as_str(),
-                    r.location.as_str(),
+                    r.location,
                     r.location_label.as_str(),
                     r.x,
                     r.y,
@@ -381,7 +382,7 @@ mod tests {
             [
                 (
                     "/SharedStashSoftCoreV2.d2i#0",
-                    "stash-tab-1",
+                    Location::StashTab(1),
                     "Tab 1",
                     2,
                     3,
@@ -390,7 +391,7 @@ mod tests {
                 ),
                 (
                     "/SharedStashSoftCoreV2.d2i#1",
-                    "stash-tab-1",
+                    Location::StashTab(1),
                     "Tab 1",
                     4,
                     5,
@@ -399,7 +400,7 @@ mod tests {
                 ),
                 (
                     "/SharedStashSoftCoreV2.d2i#2",
-                    "stash-tab-3",
+                    Location::StashTab(3),
                     "Tab 3",
                     6,
                     7,
@@ -455,7 +456,7 @@ mod tests {
             [
                 (
                     "/SharedStashSoftCoreV2.d2i#0",
-                    "stash-tab-1",
+                    Location::StashTab(1),
                     "Tab 1",
                     2,
                     3,
@@ -464,7 +465,7 @@ mod tests {
                 ),
                 (
                     "/SharedStashSoftCoreV2.d2i#1",
-                    "stash-gems",
+                    Location::StashGems,
                     "Gems",
                     0,
                     0,
@@ -473,7 +474,7 @@ mod tests {
                 ),
                 (
                     "/SharedStashSoftCoreV2.d2i#3",
-                    "stash-materials",
+                    Location::StashMaterials,
                     "Materials",
                     0,
                     0,
@@ -482,7 +483,7 @@ mod tests {
                 ),
                 (
                     "/SharedStashSoftCoreV2.d2i#5",
-                    "stash-gems",
+                    Location::StashGems,
                     "Gems",
                     0,
                     0,
@@ -491,7 +492,7 @@ mod tests {
                 ),
                 (
                     "/SharedStashSoftCoreV2.d2i#6",
-                    "stash-tab-2",
+                    Location::StashTab(2),
                     "Tab 2",
                     4,
                     5,
@@ -505,7 +506,7 @@ mod tests {
             [
                 (
                     "/SharedStashSoftCoreV2.d2i#2",
-                    "stash-runes",
+                    Location::StashRunes,
                     "Runes",
                     0,
                     0,
@@ -514,7 +515,7 @@ mod tests {
                 ),
                 (
                     "/SharedStashSoftCoreV2.d2i#4",
-                    "stash-runes",
+                    Location::StashRunes,
                     "Runes",
                     0,
                     0,
@@ -684,7 +685,7 @@ mod tests {
             [
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#0",
-                    "stash-tab-1",
+                    Location::StashTab(1),
                     "Tab 1",
                     1,
                     7,
@@ -693,7 +694,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#67",
-                    "stash-tab-3",
+                    Location::StashTab(3),
                     "Tab 3",
                     6,
                     7,
@@ -702,7 +703,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#68",
-                    "stash-tab-5",
+                    Location::StashTab(5),
                     "Tab 5",
                     9,
                     7,
@@ -711,7 +712,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#106",
-                    "stash-gems",
+                    Location::StashGems,
                     "Gems",
                     0,
                     0,
@@ -720,7 +721,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#109",
-                    "stash-runes",
+                    Location::StashRunes,
                     "Runes",
                     0,
                     0,
@@ -729,7 +730,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#120",
-                    "stash-materials",
+                    Location::StashMaterials,
                     "Materials",
                     0,
                     0,
@@ -738,7 +739,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#192",
-                    "stash-materials",
+                    Location::StashMaterials,
                     "Materials",
                     0,
                     0,
@@ -751,7 +752,7 @@ mod tests {
         let item = &scanned.items[0];
         assert_eq!(
             (
-                item.owner_type.as_str(),
+                item.owner_type,
                 item.owner_id.as_str(),
                 item.owner_name.as_str(),
                 item.owner_class.as_deref(),
@@ -759,7 +760,7 @@ mod tests {
                 item.archived,
             ),
             (
-                "stash",
+                OwnerKind::Stash,
                 "/ModernSharedStashSoftCoreV2.d2i",
                 "Shared stash SC",
                 None,
@@ -782,7 +783,7 @@ mod tests {
             [
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#0",
-                    "stash-tab-1",
+                    Location::StashTab(1),
                     "Onglet 1",
                     1,
                     7,
@@ -791,7 +792,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#106",
-                    "stash-gems",
+                    Location::StashGems,
                     "Gemmes",
                     0,
                     0,
@@ -800,7 +801,7 @@ mod tests {
                 ),
                 (
                     "/ModernSharedStashSoftCoreV2.d2i#120",
-                    "stash-materials",
+                    Location::StashMaterials,
                     "Matériaux",
                     0,
                     0,

@@ -87,10 +87,11 @@ mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{En, Fr};
+    use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
 
     use super::{headers, row};
-    use crate::models::items::ItemRecord;
+    use crate::models::items::{ItemRecord, OwnerKind};
 
     /// Record of a Hand Axe held by Azula, whose description is given by `describe`.
     fn record(describe: impl FnOnce(&mut DescribedItem)) -> ItemRecord {
@@ -106,13 +107,13 @@ mod tests {
         ItemRecord {
             id: "Mules/Azula#4".to_owned(),
             item,
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: "Mules/Azula".to_owned(),
             owner_name: "Azula".to_owned(),
             owner_class: Some("Warlock".to_owned()),
             folder: "Mules".to_owned(),
             archived: true,
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: "Inventaire".to_owned(),
             x: 2,
             y: 3,

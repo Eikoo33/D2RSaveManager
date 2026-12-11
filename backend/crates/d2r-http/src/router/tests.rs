@@ -15,7 +15,7 @@ use axum::http::header::{ALLOW, CONTENT_TYPE};
 use d2r_app::backup::{BackupRun, BackupTrigger};
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
-use d2r_app::models::items::ItemRecord;
+use d2r_app::models::items::{ItemRecord, OwnerKind};
 use d2r_app::models::saves::{CharacterInfo, FolderInfo, StashInfo};
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::item_search::search_items;
@@ -28,6 +28,7 @@ use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
 use serde_json::{Value, json};
@@ -133,13 +134,13 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
             1,
             Language::En,
         ),
-        owner_type: "character".to_owned(),
+        owner_type: OwnerKind::Character,
         owner_id: owner_id.to_owned(),
         owner_name: owner_name.to_owned(),
         owner_class: Some("Warlock".to_owned()),
         folder: folder.to_owned(),
         archived: !folder.is_empty(),
-        location: "inventory".to_owned(),
+        location: Location::Inventory,
         location_label: "Inventory".to_owned(),
         x: n as u16,
         y: 0,

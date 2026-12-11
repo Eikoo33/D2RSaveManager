@@ -49,12 +49,13 @@ pub fn json_sheets<'a>(
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{En, Fr};
+    use d2r_core::scan_labels::Location;
     use d2r_save::item::{Item, Quality};
 
     use super::{group, json_sheets};
     use crate::export::sheet::Sheet;
     use crate::models::export::ExportSheet;
-    use crate::models::items::ItemRecord;
+    use crate::models::items::{ItemRecord, OwnerKind};
 
     /// The item `id` of `code` and `quality`, in the inventory of an active character.
     fn record(id: &str, code: &str, quality: Quality) -> ItemRecord {
@@ -69,13 +70,13 @@ mod tests {
                 50,
                 En,
             ),
-            owner_type: "character".to_owned(),
+            owner_type: OwnerKind::Character,
             owner_id: "/Lydia".to_owned(),
             owner_name: "Lydia".to_owned(),
             owner_class: Some("Amazon".to_owned()),
             folder: String::new(),
             archived: false,
-            location: "inventory".to_owned(),
+            location: Location::Inventory,
             location_label: "Inventory".to_owned(),
             x: 0,
             y: 0,

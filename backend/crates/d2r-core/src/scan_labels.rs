@@ -4,6 +4,7 @@
 //! files ([`crate::translations`]).
 
 use d2r_save::item::Item;
+use serde::{Serialize, Serializer};
 
 use crate::codec_tables::Category;
 use crate::language::Language;
@@ -108,6 +109,13 @@ impl Location {
             Location::StashMaterials => "location.stashMaterials",
         };
         text(language, key).to_string()
+    }
+}
+
+/// A location is written as its key in the API.
+impl Serialize for Location {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.key())
     }
 }
 
@@ -244,6 +252,19 @@ mod tests {
                 "stash-gems",
                 "stash-materials"
             ]
+        );
+    }
+
+    #[test]
+    fn a_location_is_written_as_its_key() {
+        assert_eq!(
+            serde_json::to_string(&[
+                Location::Equipped(4),
+                Location::Inventory,
+                Location::StashTab(12)
+            ])
+            .expect("serializable"),
+            r#"["equipped","inventory","stash-tab-12"]"#
         );
     }
 
