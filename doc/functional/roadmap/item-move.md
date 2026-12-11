@@ -62,7 +62,8 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 6d | The scheduled backup and the git commit of the saves take the same lock while they read the saves, so that a backup never holds an item twice (or not at all) between the two replacements of a move | `d2r-app` | to do |
 | 7 | Routes, contract, golden files | `d2r-http` | to do |
 | 8a | Buffer, references: `d2r_save::Item.identifier` (32-bit identifier of a complete item); `d2r_core::move_buffer`: `ItemReference` (file, list, range, identifier, hash, name), `resolve` over candidate files (found, modified, missing), `content_hash` (FNV-1a without the position bits), `MoveBuffer::add` refuses the same item twice | `d2r-save`, `d2r-core` | **done** (2026-12-11) |
-| 8b | Buffer kept in the data folder (`move-buffer.json`): port, adapter, use cases add / list / remove, candidate files (same file, then the file of the same name in the other archive folders) | `d2r-app`, `d2r-infra` | to do |
+| 8b | Buffer kept in the data folder (`move-buffer.json`, see [storage.md](../../technical/storage.md)): port `MoveBufferStore`, adapter `JsonMoveBufferStore`, `BufferService` add / list / remove / clear; candidate files: the folder of the reference, then the root, then the archive folders by name; missing or modified references removed with the name of the item, references whose file cannot be read kept as unverified | `d2r-app`, `d2r-infra` | **done** (2026-12-11) |
+| 8c | Buffer wired into the facade and the server | `d2r-app`, `d2r-server` | to do |
 | 9 | Interface: selection, "Move to…", preview and warning popup; then the dual view and drag and drop | `frontend` | to do |
 
 Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer (8) and the dual view can come in a second delivery.

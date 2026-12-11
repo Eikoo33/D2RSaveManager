@@ -13,6 +13,7 @@ The data folder is the folder of `settings.json` (`JsonSettingsStore::data_dir`)
   settings.json              settings (one key per line, non-ASCII escaped; see configuration.md)
   d2r-save-manager.lock      lock of the running instance (single instance; harmless when left on disk)
   known_hosts                fingerprint of the git servers, only with an SSH key (backupGitSshKey)
+  move-buffer.json           buffer of the items to move (item move, references only)
   history/
     scans.json               history of the scans
     backups.json             history of the backups
@@ -38,6 +39,15 @@ Numbers start at 1 and follow the last one present in the file: after a purge or
 The detail of a scan compares it with the `signatures` of the previous one: a save that is new, modified (another signature) or gone is detailed. Every save counts as `REWRITTEN` (`fullRewrite`) when the saves folder, one of the two languages or the build (`scan_history::BUILD`, `1-<version of the workspace>`) differs from `lastWritten`, or when `scans.json` is missing or unreadable (`RG-LANG-01`). The ERROR lines keep the typed error; their text is written when the history is read, in the interface language of that moment.
 
 The API serves these histories through `GET /api/scans` and `GET /api/backup/runs` (pages, newest first) and the last backup in `GET /api/backup` (`lastRun`), in the flat shape described in [data-model.md](data-model.md) (ISO dates, `details` as text cut at about 3,900 characters).
+
+## Move buffer
+
+`move-buffer.json` (`d2r-infra` `JsonMoveBufferStore`, port `MoveBufferStore` of `d2r-app`; feature in development on `feature/item-move`, not yet wired into the server) keeps the **references** of the items put aside to be moved, never their content: an item stays in its save until it is dropped (decisions in [roadmap/item-move.md](../functional/roadmap/item-move.md)).
+
+- a JSON object `{"version":1,"references":[…]}`, written compact through a temporary file then renamed (like the histories); the data folder is created if missing;
+- each reference: `folder` (`""` for the root), `file`, `list` (`character`, `mercenary` or `stashTab` with `tab`), `start` and `end` (byte range of the item in its file), `identifier` (32-bit identifier of the item, `null` without), `hash` (FNV-1a fingerprint of the bytes of the item without its position, as 16 lower-case hexadecimal digits) and `name` (name of the item in the item language, for the messages);
+- a missing file is an empty buffer; an unreadable one (not JSON, another version, unknown list, bad hash) is logged as a warning and the buffer starts empty; a duplicate in the file is ignored;
+- when the buffer is listed, each reference is looked for in its file, then in the file of the same name at the root and in the archive folders: a reference whose item is nowhere, or was modified, is removed (and the file rewritten), one whose file cannot be read is kept as unverified.
 
 ## Logs
 
