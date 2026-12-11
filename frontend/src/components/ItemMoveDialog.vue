@@ -56,9 +56,15 @@ const refusals = ref(new Map<string, string>())
 const running = ref(false)
 /** message de la série arrêtée par un refus */
 const stopped = ref<string | null>(null)
+/** les propriétaires n'ont pas pu être lus : aucune destination n'est proposée */
+const loadError = ref<string | null>(null)
 
 onMounted(async () => {
-  ;[characters.value, stashes.value] = await Promise.all([api.characters(), api.stashes()])
+  try {
+    ;[characters.value, stashes.value] = await Promise.all([api.characters(), api.stashes()])
+  } catch (e) {
+    loadError.value = (e as Error).message
+  }
 })
 
 const title = computed(() =>
@@ -200,6 +206,7 @@ async function move() {
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
     <div class="dialog" role="dialog" aria-modal="true">
       <h3>{{ title }}</h3>
+      <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
       <div class="destination">
         <select v-model="owner" class="owner">
           <option value="">{{ t('itemMove.chooseOwner') }}</option>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { ItemRecord, OccupiedCells } from '../api'
+import type { ItemRecord, MoveDestination, OccupiedCells } from '../api'
 import { t } from '../i18n'
 import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
@@ -20,8 +20,18 @@ const props = defineProps<{
   hasMercenary?: boolean
   /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
   highlight?: Spot[]
+  /** glisser-déposer (onglet Transfert) : objets déplaçables, cases et emplacements où déposer */
+  movable?: boolean
+  /** affiche aussi le cube horadrique (3 × 4) */
+  showCube?: boolean
 }>()
-const emit = defineEmits<{ select: [item: ItemRecord] }>()
+const emit = defineEmits<{
+  select: [item: ItemRecord]
+  /** objet saisi */
+  drag: [item: ItemRecord]
+  /** place où l'objet est déposé : emplacement d'équipement ou case d'une grille */
+  drop: [target: Omit<MoveDestination, 'owner'>]
+}>()
 
 // poupée d'équipement sur une grille de 8 × 7 cases (la main droite est à gauche de l'écran, comme dans le jeu)
 const DOLL_COLS = 8
@@ -61,10 +71,15 @@ const MERC_SLOTS: DollSlot[] = [
 /** jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) */
 const weaponSet = ref(0)
 
-const equipped = computed(() => props.items.filter((r) => r.location === 'equipped'))
-const merc = computed(() => props.items.filter((r) => r.location === 'mercenary'))
-const inventory = computed(() => props.items.filter((r) => r.location === 'inventory'))
-const stash = computed(() => props.items.filter((r) => r.location === 'stash'))
+const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
+const equipped = computed(() => inLocation('equipped'))
+const merc = computed(() => inLocation('mercenary'))
+/** grilles : inventaire, coffre personnel, et le cube à la demande */
+const grids = computed(() => [
+  { key: 'inventory', title: t('layout.inventory'), cols: 10, rows: 4, list: inLocation('inventory') },
+  { key: 'stash', title: t('layout.stash'), cols: 10, rows: 10, list: inLocation('stash') },
+  ...(props.showCube ? [{ key: 'cube', title: t('group.cube'), cols: 3, rows: 4, list: inLocation('cube') }] : []),
+])
 const hiddenIn = (loc: string) => (props.hidden ?? []).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
 const hasSwap = computed(() => equipped.value.some((r) => r.x === 11 || r.x === 12))
@@ -105,7 +120,10 @@ const mercDoll = computed(() =>
         :rows="DOLL_ROWS"
         :weapon-set="weaponSet"
         :selected-id="selectedId"
+        :movable="movable"
         @select="emit('select', $event)"
+        @drag="emit('drag', $event)"
+        @drop="emit('drop', { place: 'equipped', slot: $event })"
       />
     </section>
 
@@ -117,14 +135,14 @@ const mercDoll = computed(() =>
         :cols="mercDoll.cols"
         :rows="mercDoll.rows"
         :selected-id="selectedId"
+        :movable="movable"
         @select="emit('select', $event)"
+        @drag="emit('drag', $event)"
+        @drop="emit('drop', { place: 'mercenary', slot: $event })"
       />
     </section>
 
-    <section v-for="g in [
-      { key: 'inventory', title: t('layout.inventory'), cols: 10, rows: 4, list: inventory },
-      { key: 'stash', title: t('layout.stash'), cols: 10, rows: 10, list: stash },
-    ]" :key="g.key" class="panel" :style="panelStyle(g.cols)">
+    <section v-for="g in grids" :key="g.key" class="panel" :style="panelStyle(g.cols)">
       <div class="panel-title">{{ g.title }} <span class="faint">({{ g.list.length }})</span></div>
       <ItemGrid
         :items="g.list"
@@ -133,7 +151,10 @@ const mercDoll = computed(() =>
         :hidden="hiddenIn(g.key)"
         :highlight="highlightIn(g.key)"
         :selected-id="selectedId"
+        :movable="movable"
         @select="emit('select', $event)"
+        @drag="emit('drag', $event)"
+        @drop="emit('drop', { place: g.key, cell: $event })"
       />
     </section>
   </div>

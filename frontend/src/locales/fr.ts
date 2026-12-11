@@ -5,6 +5,7 @@ import type { Key } from './en'
 const messages: Record<Key, string> = {
   'tab.characters': 'Personnages',
   'tab.items': 'Objets',
+  'tab.transfer': 'Transfert',
   'stats': '{active} actifs · {archived} archivés · {items} objets',
   'game.running': '● Jeu lancé',
   'game.runningHint': 'Fermez le jeu avant de déplacer des personnages',
@@ -200,6 +201,9 @@ const messages: Record<Key, string> = {
   'itemMove.done': '{n} objets déplacés vers {owner}',
   'itemMove.doneOne': 'Objet déplacé vers {owner} : {name}',
   'itemMove.stopped': 'Déplacement arrêté. {refusal}',
+  'moveView.help':
+    'Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
+  'moveView.notMoved': 'Objet non déplacé : {name}',
   'loading': 'Chargement…',
   'chars.noMatch': 'Aucun personnage ne correspond.',
   'chars.spaceAny': 'Place libre : toutes',

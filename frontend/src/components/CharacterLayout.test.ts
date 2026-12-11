@@ -27,6 +27,8 @@ type Props = {
   hideEquipment?: boolean
   hasMercenary?: boolean
   highlight?: Spot[]
+  movable?: boolean
+  showCube?: boolean
 }
 const layout = (props: Props) => mount(CharacterLayout, { props })
 
@@ -176,5 +178,61 @@ describe('disposition des objets du personnage', () => {
     ])
     for (const b of tiles) await b.trigger('click')
     expect(w.emitted('select')).toEqual([[items[0]], [items[1]], [items[2]], [items[3]]])
+  })
+})
+
+describe('cube et glisser-déposer (onglet Transfert)', () => {
+  const dispatch = (el: Element, type: string) => el.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))
+
+  it('montre le cube horadrique, 3 × 4 cases, avec ses objets et ses potions, à la demande seulement', () => {
+    const items = [rec('c', 'cube', 2, 3), rec('i', 'inventory', 0)]
+    const hidden = [{ location: 'cube', x: 0, y: 1, width: 1, height: 1 }]
+    expect(titles(layout({ items }))).toEqual(['Equipment', 'Inventory (1)', 'Personal stash (0)'])
+    const w = layout({ items, hidden, showCube: true })
+    expect(titles(w)).toEqual(['Equipment', 'Inventory (1)', 'Personal stash (0)', 'Horadric Cube (1)'])
+    const cube = w.findAll('section.panel')[3]
+    expect(cube.attributes('style')).toBe('flex-grow: 3; min-width: 54px; max-width: 102px;')
+    expect(cube.get('.grid.cells').attributes('style')).toBe('--cols: 3; --rows: 4;')
+    expect(cube.findAll('.tile').map((b) => [b.attributes('title'), b.attributes('style')])).toEqual([
+      ['Objet c', 'grid-column: 3 / span 1; grid-row: 4 / span 1;'],
+    ])
+    expect(cube.findAll('.hidden-cell')).toHaveLength(1)
+  })
+
+  it("sans glisser-déposer, aucune tuile n'est déplaçable", () => {
+    const w = layout({ items: [rec('e', 'equipped', 1), rec('i', 'inventory', 0)], showCube: true })
+    expect(w.findAll('.tile').map((b) => b.attributes('draggable'))).toEqual(['false', 'false'])
+    expect(w.find('.drop-cell').exists()).toBe(false)
+  })
+
+  it("envoie l'objet saisi dans n'importe quel panneau", async () => {
+    const items = [rec('e', 'equipped', 1), rec('m', 'mercenary', 1), rec('i', 'inventory', 0), rec('s', 'stash', 0)]
+    const w = layout({ items: [...items, rec('c', 'cube', 0)], movable: true, showCube: true })
+    for (const b of w.findAll('.tile')) await b.trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(w.emitted('drag')).toEqual([...items, rec('c', 'cube', 0)].map((r) => [r]))
+  })
+
+  it('envoie la place du dépôt : emplacement du personnage ou du mercenaire, case de chaque grille', () => {
+    const w = layout({ items: [], movable: true, hasMercenary: true, showCube: true })
+    const [doll, merc, inv, stash, cube] = w.findAll('section.panel')
+    dispatch(doll.findAll('.slot')[0].element, 'drop')
+    dispatch(merc.findAll('.slot')[1].element, 'drop')
+    dispatch(inv.findAll('.drop-cell')[13].element, 'drop')
+    dispatch(stash.findAll('.drop-cell')[99].element, 'drop')
+    dispatch(cube.findAll('.drop-cell')[4].element, 'drop')
+    expect(w.emitted('drop')).toEqual([
+      [{ place: 'equipped', slot: 4 }],
+      [{ place: 'mercenary', slot: 1 }],
+      [{ place: 'inventory', cell: { x: 3, y: 1 } }],
+      [{ place: 'stash', cell: { x: 9, y: 9 } }],
+      [{ place: 'cube', cell: { x: 1, y: 1 } }],
+    ])
+  })
+
+  it("envoie l'emplacement du second jeu d'armes quand il est affiché", async () => {
+    const w = layout({ items: [rec('swap', 'equipped', 11)], movable: true })
+    await w.findAll('.swap button')[1].trigger('click')
+    dispatch(w.findAll('section.panel')[0].findAll('.slot')[0].element, 'drop')
+    expect(w.emitted('drop')).toEqual([[{ place: 'equipped', slot: 11 }]])
   })
 })

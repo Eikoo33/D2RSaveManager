@@ -116,3 +116,53 @@ describe('objets choisis pour un déplacement', () => {
     expect(w.findAll('.tile.sel').map((t) => t.attributes('title'))).toEqual(['Objet a'])
   })
 })
+
+describe('glisser-déposer (onglet Transfert)', () => {
+  /** événement de glisser envoyé à la main, pour lire ensuite s'il a été accepté (preventDefault) */
+  const dispatch = (el: Element, type: string) => {
+    const e = new Event(type, { bubbles: true, cancelable: true })
+    el.dispatchEvent(e)
+    return e
+  }
+
+  it("sans glisser-déposer, ni tuile déplaçable ni case où déposer", () => {
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4 } })
+    expect(w.get('button.tile').attributes('draggable')).toBe('false')
+    expect(w.find('.drop-cell').exists()).toBe(false)
+  })
+
+  it("rend les tuiles déplaçables et envoie l'objet saisi, son id dans les données du glisser", async () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, movable: true } })
+    const tile = w.findAll('button.tile')[1]
+    expect(tile.attributes('draggable')).toBe('true')
+    const dataTransfer = new DataTransfer()
+    await tile.trigger('dragstart', { dataTransfer })
+    expect(w.emitted('drag')).toEqual([[RING]])
+    expect(dataTransfer.getData('text/plain')).toBe('r')
+    expect(dataTransfer.effectAllowed).toBe('move')
+  })
+
+  it('pose une case de dépôt sur chaque case de la grille, sous les objets', () => {
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 3, rows: 2, movable: true } })
+    const cells = w.findAll('.drop-cell')
+    expect(cells.map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 1 / span 1; grid-row: 1 / span 1;',
+      'grid-column: 2 / span 1; grid-row: 1 / span 1;',
+      'grid-column: 3 / span 1; grid-row: 1 / span 1;',
+      'grid-column: 1 / span 1; grid-row: 2 / span 1;',
+      'grid-column: 2 / span 1; grid-row: 2 / span 1;',
+      'grid-column: 3 / span 1; grid-row: 2 / span 1;',
+    ])
+    // les cases d'abord : les tuiles s'affichent par-dessus
+    expect(w.get('.grid').element.lastElementChild!.classList.contains('tile')).toBe(true)
+  })
+
+  it('accepte le survol des cases et envoie la case du dépôt, coin haut gauche de l’objet', async () => {
+    const w = mount(ItemGrid, { props: { items: [], cols: 3, rows: 2, movable: true } })
+    const cell = w.findAll('.drop-cell')[5]
+    expect(dispatch(cell.element, 'dragover').defaultPrevented).toBe(true)
+    const drop = dispatch(cell.element, 'drop')
+    expect(drop.defaultPrevented).toBe(true)
+    expect(w.emitted('drop')).toEqual([[{ x: 2, y: 1 }]])
+  })
+})

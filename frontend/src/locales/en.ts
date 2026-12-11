@@ -5,6 +5,7 @@ const messages = {
   // en-tête
   'tab.characters': 'Characters',
   'tab.items': 'Items',
+  'tab.transfer': 'Transfer',
   'stats': '{active} active · {archived} archived · {items} items',
   'game.running': '● Game running',
   'game.runningHint': 'Close the game before moving characters',
@@ -205,6 +206,8 @@ const messages = {
   'itemMove.done': '{n} items moved to {owner}',
   'itemMove.doneOne': '{name} moved to {owner}',
   'itemMove.stopped': 'Move stopped. {refusal}',
+  'moveView.help': 'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
+  'moveView.notMoved': '{name} not moved:',
   'loading': 'Loading…',
   'chars.noMatch': 'No character matches.',
   'chars.spaceAny': 'Free space: any',

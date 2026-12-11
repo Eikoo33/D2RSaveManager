@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { ItemRecord, OccupiedCells } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
+import { startItemDrag } from '../itemDrag'
 
 /**
  * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
  * taille réelle (invWidth × invHeight) à sa position (x, y). Les cases cachées (potions non listées) sont hachurées.
  */
-defineProps<{
+const props = defineProps<{
   items: ItemRecord[]
   cols: number
   rows: number
@@ -17,13 +19,29 @@ defineProps<{
   selectedId?: string | null
   /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
   highlight?: { x: number; y: number; w: number; h: number }[]
+  /** glisser-déposer (onglet Transfert) : tuiles déplaçables, une case de dépôt sous chaque case */
+  movable?: boolean
 }>()
-const emit = defineEmits<{ select: [item: ItemRecord] }>()
+const emit = defineEmits<{
+  select: [item: ItemRecord]
+  /** objet saisi */
+  drag: [item: ItemRecord]
+  /** case où l'objet est déposé : son coin haut gauche */
+  drop: [cell: { x: number; y: number }]
+}>()
 
 const area = (x: number, y: number, w: number, h: number) => ({
   gridColumn: `${x + 1} / span ${w}`,
   gridRow: `${y + 1} / span ${h}`,
 })
+function dragStart(e: DragEvent, r: ItemRecord) {
+  startItemDrag(e, r.id)
+  emit('drag', r)
+}
+/** cases de la grille, ligne par ligne : chacune reçoit un dépôt */
+const cells = computed(() =>
+  Array.from({ length: props.cols * props.rows }, (_, i) => ({ x: i % props.cols, y: Math.floor(i / props.cols) })),
+)
 const placed = (r: ItemRecord) => area(r.x, r.y, r.item.invWidth ?? 1, r.item.invHeight ?? 1)
 const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.item)
 </script>
@@ -37,6 +55,16 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       :style="area(c.x, c.y, c.width, c.height)"
       :title="t('layout.hidden')"
     />
+    <template v-if="movable">
+      <div
+        v-for="c in cells"
+        :key="`d${c.x}-${c.y}`"
+        class="drop-cell"
+        :style="area(c.x, c.y, 1, 1)"
+        @dragover.prevent
+        @drop.prevent="emit('drop', c)"
+      />
+    </template>
     <div v-for="(s, i) in highlight ?? []" :key="`s${i}`" class="spot" :style="area(s.x, s.y, s.w, s.h)" />
     <button
       v-for="r in items"
@@ -46,7 +74,9 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal }]"
       :style="placed(r)"
       :title="r.item.name"
+      :draggable="movable"
       @click="emit('select', r)"
+      @dragstart="dragStart($event, r)"
     >
       <img v-if="icon(r).kind === 'image'" :src="(icon(r) as { src: string }).src" alt="" />
       <svg v-else viewBox="0 0 24 24" aria-hidden="true">
