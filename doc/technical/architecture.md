@@ -170,9 +170,10 @@ frontend/src/
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost,
-                    MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel (item move)
+                    MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel (item move)
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move)
+  moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages)
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
