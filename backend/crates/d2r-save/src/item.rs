@@ -376,6 +376,9 @@ pub struct Item {
     pub quest_difficulty: Option<i32>,
     /// Graphic variant (charms, rings, amulets, jewels…), from 0 to 7, none otherwise.
     pub graphic: Option<u8>,
+    /// Unique identifier of a complete item (the 32 bits after its number of socketed
+    /// items); none for a compact item and for an item bought from the player.
+    pub identifier: Option<u32>,
     /// Own stats.
     pub stats: Vec<ItemStat>,
     /// Bonus lists of a set item.
@@ -417,6 +420,7 @@ impl Item {
             filled_sockets: 0,
             quest_difficulty: None,
             graphic: None,
+            identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
             runeword_stats: Vec::new(),
@@ -547,8 +551,7 @@ fn read_complete(
         return Ok(0);
     }
     let socketed = reader.read_bits_u8::<3>()?;
-    // seed
-    reader.read_u32()?;
+    item.identifier = Some(reader.read_u32()?);
     item.level = (reader.read_bits(7)? as i32).max(1);
     let quality = Quality::from(reader.read_bits_u8::<4>()?);
     if reader.read_bool()? {
@@ -964,6 +967,7 @@ pub(crate) mod tests {
             filled_sockets: 0,
             quest_difficulty: None,
             graphic: None,
+            identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
             runeword_stats: Vec::new(),
@@ -1258,7 +1262,7 @@ pub(crate) mod tests {
     const STAT_TERMINATOR: u64 = 511;
 
     /// Start of a complete item: flags, format, position (stash, 1, 2), code, no socketed
-    /// item, seed, level 30, quality, without graphic variant nor automatic affix.
+    /// item, identifier 0xCAFE, level 30, quality, without graphic variant nor automatic affix.
     pub(crate) fn complete_item(flags: u32, code: &str, quality: u64) -> BitWriter {
         stored(flags, 0, 1, 2, 4)
             .write_code(&format!("{code:<4}"))
@@ -1318,7 +1322,7 @@ pub(crate) mod tests {
             .write(0, 3)
             .write_code("rin ")
             .write(0, 3)
-            .write(1, 32)
+            .write(0x1234_5678, 32)
             .write(127, 7)
             .write(2, 4)
             .write(1, 1)
@@ -1341,6 +1345,7 @@ pub(crate) mod tests {
                 page: None,
                 level: 127,
                 graphic: Some(5),
+                identifier: Some(0x1234_5678),
                 byte_range: 0..ring.len(),
                 ..expected_rune(0, 0)
             }
@@ -1401,6 +1406,20 @@ pub(crate) mod tests {
                 suffix: 287
             }
         );
+    }
+
+    #[test]
+    fn a_complete_item_keeps_its_identifier_and_a_compact_one_has_none() {
+        // `complete_item` writes the identifier 0xCAFE
+        let amulet = complete_item(IDENTIFIED, "amu", 4)
+            .write(705, 11)
+            .write(287, 11)
+            .write(0, 2)
+            .write(STAT_TERMINATOR, 9)
+            .write(0, 1)
+            .bytes;
+        assert_eq!(read(105, &amulet).unwrap().identifier, Some(0xCAFE));
+        assert_eq!(read(105, &rune(105, 7)).unwrap().identifier, None);
     }
 
     #[test]
