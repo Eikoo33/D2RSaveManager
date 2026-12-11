@@ -2,6 +2,7 @@
 //! temporary file then rename), history files, `git` process, `D2R.exe` detection, system
 //! clock and time zone, `settings.json`, and the log file rolled by size.
 
+pub mod csv_zip_writer;
 pub mod fs_backup_target;
 pub mod fs_save_store;
 pub mod game_probe;
