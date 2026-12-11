@@ -27,3 +27,5 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 d2r-app = { path = "../d2r-app", features = ["testing"] }
 d2r-core = { path = "../d2r-core" }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+# The folder of a test, deleted when dropped.
+tempfile = "3.27.0"
