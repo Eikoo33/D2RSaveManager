@@ -95,7 +95,7 @@ backend/
                   and declares the submodules of its folder):
                     root: save_store (ports SaveStore, SaveWriter), archive (ArchiveService), models.rs + models/ (API DTOs: saves, items, sets_and_uniques, archive, export: `ExportSheet`, a sheet of the JSON export, which borrows its items),
                           error_messages (codes and en / fr texts of the typed errors),
-                          testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, settings_store, history_store (hand-written fakes of the ports), log_capture;
+                          testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, settings_store, history_store, table_writer (hand-written fakes of the ports), log_capture;
                     scan.rs + scan/: scan, character_scan, stash_scan, cached_read, parse_cache (in memory),
                           snapshot (walk, fingerprint, signatures), library (SaveLibrary: shared snapshot, triggers),
                           scan_scheduler, save_files, read_queries, search_index, item_search (facets, groups,
@@ -112,7 +112,10 @@ backend/
                           `ExportWriteError`), rows (`headers`: the 14 column headers in the interface language;
                           `row`: the cells of an `ItemRecord`, in the same order, socketed gems and jewels included), grouping (`group`: the indexed
                           items sorted into the sheets, in their order, exclusions dropped, empty sheets absent;
-                          `json_sheets`: the sheets of the JSON export);
+                          `json_sheets`: the sheets of the JSON export), format (`ExportFormat`: key, extension,
+                          media type, `parse`), inventory (`InventoryExport<Z, X, C>`: the two writers and the
+                          clock; `export` gives the `ExportFile` of a format: dated name, media type, bytes of
+                          the writer or sheets of the JSON; `tables`, `file_name`);
                     settings.rs + settings/: settings (AppSettings, detect_saves_dir), settings_store (port);
                     time.rs + time/: clock (port `Clock`: `now`, `utc_offset_seconds`, `local_date_time`), timestamp (`Timestamp`: an instant in milliseconds since 1970, serialised as such), millis (a `Duration` as milliseconds, serde; a negative value read as 0), local_time; instants and durations are `Timestamp` / `Duration` inside, milliseconds only at the edges (`d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`)
     d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders), fs_backup_target,

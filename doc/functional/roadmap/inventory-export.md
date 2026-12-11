@@ -1,6 +1,6 @@
 # Inventory export (feature in progress)
 
-- **Status**: in progress, increments 1, 2a to 2d, 3a to 3c and 5 of 10 done, increment 4 left (2026-12-11).
+- **Status**: in progress, increments 1, 2a to 2d, 3a to 3c and 5 and 4a of 11 done, increment 4b left (2026-12-11).
 - **Branch**: `feature/item-export`, created from `main` on 2026-12-11.
 - **Roadmap item**: [roadmap.md](../roadmap.md#features).
 
@@ -9,7 +9,8 @@ The user can export the whole inventory to CSV, JSON or Excel. The decisions bel
 ## Behaviour
 
 - **Entry point**: an **Export** button in the Items tab, with the choice of the format: CSV, JSON or Excel (`.xlsx`).
-- **Generation**: the backend builds the file, with the route `GET /api/items/export?format=csv|json|xlsx`, and sends it as a download (`Content-Disposition`). The file name is dated, for example `d2r-inventaire-2026-12-11.xlsx`.
+- **Generation**: the backend builds the file, with the route `GET /api/items/export?format=csv|json|xlsx`, and sends it as a download (`Content-Disposition`). The file name follows the interface language and carries the local day of the export (orchestrator's choice, 2026-12-11): `d2r-inventaire-2026-12-11.xlsx` in French, `d2r-inventory-2026-12-11.xlsx` in English; the CSV export is a `.zip`.
+- **Errors**: an unknown format is refused with the existing code `BAD_REQUEST` (400), naming the formats (`Invalid value of format: 'pdf' (csv, json or xlsx expected)`); the value is compared as is (`CSV` is refused). A file that cannot be written is an `IO_ERROR` (500), logged like the other input / output errors.
 - **Content**: every indexed item, whatever the search and the filters shown in the Items tab.
   - Items of archived characters are included, and an **Archived** column identifies them.
   - Potions, scrolls (Town Portal, Identify, Knowledge), tomes (Town Portal, Identify), arrows, bolts and the Horadric Cube are not exported (arrows, bolts and the cube: user decision of 2026-12-11).
@@ -76,6 +77,7 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 - **New crates**: `rust_xlsxwriter` for the `.xlsx`, and `zip` for the CSV archive, both dependencies of `d2r-infra`. Both are under MIT / Apache-2.0, licences already allowed by `backend/deny.toml`.
 - **Sheet labels**: the backend texts (`translations/en.json` and `fr.json`) hold the label of each sheet, the headers of the columns and the yes / no of the boolean columns.
 - **Format writers behind a port** (user decision, 2026-12-11): `d2r-app` defines the port `TableWriter` (`export::table`), which turns the sheets (`ExportTable`: name, headers, rows of text) into the bytes of a file, in memory. `d2r-infra` holds one adapter per format (zip of CSV files, `.xlsx`), assembled by `d2r-server`. The JSON needs no writer: `d2r-app` builds a DTO and `d2r-http` serialises it like any other response.
+- **Use case** (`d2r-app` `export::inventory`): `InventoryExport<Z, X, C>` owns the two writers and the clock; `export(snapshot, format)` gives an `ExportFile` (name, media type, content). The content is the bytes of the writer for CSV and Excel, and the sheets (`ExportSheet`, which borrow the items of the snapshot) for JSON, serialised by the route. `export::format` holds `ExportFormat` (key, extension, media type, `parse`). The interface language is the one of the snapshot.
 - **Parallel work** (user request, 2026-12-11, for this request only): once the port is committed (increment 2a), increments 2b, 2c, 3a, 3b and 5 are independent and are developed by five agents at once, each in its own worktree; increment 4 follows their merge.
 
 ## Increments
@@ -90,5 +92,6 @@ The JSON file holds the complete items, grouped by type: an array of sheets, in 
 | 3b | Backend: writer of the `.xlsx` (`d2r-infra`) | done |
 | 2d | Backend: socketed gems and jewels in the Properties cell (`export::rows`) | done |
 | 3c | Backend: creation date of the `.xlsx` given by the clock (`d2r-infra` `xlsx_writer`) | done |
-| 4 | Backend: use case that assembles the export, route `GET /api/items/export`, errors (unknown format), golden files, `api.md` / `openapi.yaml` | to do |
+| 4a | Backend: use case that assembles the export (`d2r-app` `export::format`, `export::inventory`), errors (unknown format, write failure), fake of the writer port | done |
+| 4b | Backend: route `GET /api/items/export`, assembly of the writers in `d2r-server`, golden files, `api.md` / `openapi.yaml` | to do |
 | 5 | Front end: Export button and format choice in the Items tab, i18n | done |
