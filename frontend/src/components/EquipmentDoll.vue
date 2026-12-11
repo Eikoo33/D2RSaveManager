@@ -31,6 +31,8 @@ const props = defineProps<{
   selectedId?: string | null
   /** glisser-déposer (onglet Transfert) : objets déplaçables, emplacements où déposer */
   movable?: boolean
+  /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
+  arriving?: string[]
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -87,7 +89,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         v-if="slotItem(slot)"
         type="button"
         class="tile"
-        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal }]"
+        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id) }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
         :draggable="movable"
@@ -157,6 +159,11 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   padding: 1px;
   border-radius: 3px;
   background: rgba(8, 7, 6, 0.8);
+}
+/* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
+.tile.arriving {
+  outline: 2px solid var(--buffer);
+  outline-offset: -1px;
 }
 .tile.eth {
   opacity: 0.7;

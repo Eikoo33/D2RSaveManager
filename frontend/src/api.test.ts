@@ -159,6 +159,27 @@ describe('routes', () => {
       { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'mercenary', slot: 4 } },
     ],
     [
+      'previewItemMoveSeries',
+      () =>
+        api.previewItemMoveSeries({ owner: '/Bob', place: 'inventory' }, [
+          { itemId: '/Azula#3' },
+          { itemId: '/Azula#5', cell: { x: 2, y: 1 } },
+        ]),
+      'POST',
+      '/api/items/move/preview-series',
+      {
+        destination: { owner: '/Bob', place: 'inventory' },
+        items: [{ itemId: '/Azula#3' }, { itemId: '/Azula#5', cell: { x: 2, y: 1 } }],
+      },
+    ],
+    [
+      'previewItemMoveSeries (emplacements)',
+      () => api.previewItemMoveSeries({ owner: '/Bob', place: 'equipped', slot: 4 }, [{ itemId: '/Azula#3', slot: 1 }]),
+      'POST',
+      '/api/items/move/preview-series',
+      { destination: { owner: '/Bob', place: 'equipped', slot: 4 }, items: [{ itemId: '/Azula#3', slot: 1 }] },
+    ],
+    [
       'moveItem',
       () => api.moveItem('/Azula#3', '0123456789abcdef', { owner: '/Shared.d2i', place: 'stash-tab-2' }),
       'POST',

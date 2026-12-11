@@ -29,7 +29,7 @@ const SLOTS: DollSlot[] = [
   { key: 'neck', locations: [2], x: 5, y: 1, w: 1, h: 1 },
 ]
 
-const doll = (items: ItemRecord[], extra: { weaponSet?: number; selectedId?: string } = {}) =>
+const doll = (items: ItemRecord[], extra: { weaponSet?: number; selectedId?: string; arriving?: string[] } = {}) =>
   mount(EquipmentDoll, { props: { items, slots: SLOTS, cols: 8, rows: 7, ...extra } })
 
 beforeEach(() => {
@@ -183,5 +183,19 @@ describe('objets du tampon, sur la poupée', () => {
     const marked = w.findAll('button.tile').filter((t) => t.find('.buffer-mark').exists())
     expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet h'])
     expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
+  })
+})
+
+describe('objets arrivants, sur la poupée (aperçu de « Déplacer vers… »)', () => {
+  it("distingue l'objet arrivant dans son emplacement, et lui seul", () => {
+    const w = doll([equipped('h', 1), equipped('a', 4)], { arriving: ['a'] })
+    expect(w.findAll('button.tile').map((b) => [b.attributes('title'), b.classes('arriving')])).toEqual([
+      ['Objet h', false],
+      ['Objet a', true],
+    ])
+  })
+
+  it("sans objet arrivant, aucune tuile n'est distinguée", () => {
+    expect(doll([equipped('h', 1)]).find('.tile.arriving').exists()).toBe(false)
   })
 })

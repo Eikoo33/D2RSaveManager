@@ -374,6 +374,18 @@ export interface MovePreview {
   warnings: MoveWarning[]
 }
 
+/** objet d'un aperçu de série : case (grille) ou emplacement (poupée) choisi, sinon le backend le place */
+export interface MoveSeriesItem {
+  itemId: string
+  cell?: { x: number; y: number }
+  slot?: number
+}
+
+/** réponse de l'aperçu d'une série, objet par objet dans l'ordre donné : aperçu accepté, ou refus */
+export interface MoveSeriesPreview {
+  items: { itemId: string; preview: MovePreview | null; error: { code: string; message: string } | null }[]
+}
+
 /**
  * clé d'une référence du tampon, donnée par sa vue et renvoyée pour la retirer :
  * `<dossier>/<fichier>|<liste>|<début>-<fin>|<identifiant>|<empreinte>`
@@ -538,6 +550,12 @@ export const api = {
   /** aperçu du déplacement d'un objet : place d'arrivée et avertissements, rien n'est écrit */
   previewItemMove: (itemId: string, destination: MoveDestination) =>
     request<MovePreview>('POST', '/api/items/move/preview', { itemId, destination }),
+  /**
+   * aperçu d'une série vers la même destination, rien n'est écrit : chaque objet accepté est placé après les
+   * précédents, un objet refusé ne prend pas de place
+   */
+  previewItemMoveSeries: (destination: MoveDestination, items: MoveSeriesItem[]) =>
+    request<MoveSeriesPreview>('POST', '/api/items/move/preview-series', { destination, items }),
   /** déplace un objet, refusé s'il a changé depuis la lecture (`contentHash`) */
   moveItem: (itemId: string, contentHash: string, destination: MoveDestination) =>
     request<MovePreview>('POST', '/api/items/move', { itemId, contentHash, destination }),
