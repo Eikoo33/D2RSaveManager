@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> Refactorings of the Rust code (`backend/`), identified after step 9 of the migration. They are code-quality work with no user-visible change, so they are kept here rather than in the [roadmap](../functional/roadmap.md) (user decision, 2026-12-10). **None is started.** The findings (§ 1 to 8) are turned into an [implementation plan](#implementation-plan) of 8 batches and 34 increments, whose scope and open decisions are still to be settled by the user. Each one follows the usual rules when it is taken up: strict TDD, one increment at a time, `cargo xtask verify`, documents of its category updated, then the item is removed from this list.
+> Refactorings of the Rust code (`backend/`), identified after step 9 of the migration. They are code-quality work with no user-visible change, so they are kept here rather than in the [roadmap](../functional/roadmap.md) (user decision, 2026-12-10). **None is started.** The findings (§ 1 to 9) are turned into an [implementation plan](#implementation-plan) of 9 batches and 34 increments (batch I, added on 2026-12-11 after a review against the hexagonal architecture, replaces batch C), whose scope and open decisions are still to be settled by the user. Each one follows the usual rules when it is taken up: strict TDD, one increment at a time, `cargo xtask verify`, documents of its category updated, then the item is removed from this list.
 
 ## 1. Game tables duplicated between `d2r-save` and `d2r-core`
 
@@ -24,7 +24,9 @@
 
 `SaveLibrary` sends each scan into an `mpsc` channel. `Services` must call `record_received()` after each operation: there are seven calls for the scans and the backups in `services.rs`. Forgetting one makes the history late, without any error.
 
-**Proposal**: a `ScanObserver` port, or a closure, called directly by the library at the end of the scan. The same for the backups.
+**First proposal (2026-12-10), set aside**: a `ScanObserver` port, or a closure, called directly by the library at the end of the scan. The same for the backups.
+
+**Review of 2026-12-11**: `ScanObserver` would not be a port, since `ScanHistory`, which would implement it, is in `d2r-app` and not an adapter; and it would write the history file under the lock of the scan, so the scan would depend on the history. The real gap is that the sequence "scan, then record" is application logic held by the assembly crate: see [§ 9](#9-application-logic-and-inbound-ports-outside-d2r-app) and batch I, which replaces batch C.
 
 ## 4. Raw item model: sentinel values and bare integers
 
@@ -40,7 +42,7 @@ Ideally, the data specific to the quality becomes an enum: magic prefixes, rare 
 ## 5. Strings where the type is known
 
 - `Owner.kind: &'static str` becomes `owner_type: String` in `ItemRecord`, and `location` is a `String` too: they are serialized enums.
-- `SettingsUpdate.language` is an `Option<String>` parsed in the use case: it is better parsed at the HTTP boundary.
+- `SettingsUpdate.language` is an `Option<String>` parsed in the use case: the use case should receive a `Language`. The rule "a blank changes nothing" must not move into the route with the parsing (review of 2026-12-11): another inbound adapter would have to copy it. It stays in `d2r-app` or `d2r-core`, and the route only calls it.
 - `Backup.daily_time` is a `String` parsed again by a regex at each call of `daily()`: storing the `TimeOfDay` is enough.
 - The intervals are `i32` values where `0` means disabled, and `page` / `size` are signed `i32` values.
 - ~~`ScanTrigger`, `GitStatus` and `BackupTrigger` have a `name()` method that repeats by hand the `rename_all` of serde.~~ Dropped: a test already compares each `name()` with its serde form, so the duplication is guarded and kept.
@@ -56,7 +58,7 @@ Ideally, the data specific to the quality becomes an enum: magic prefixes, rare 
 
 `ReadError`, `SaveStoreError`, `ArchiveError`, `SettingsError` and `GitCallError` implement neither `Display` nor `Error`. So the logs format `reason: String` values by hand, and there are 48 `map_err` calls. `thiserror`, with an English text for the logs and `#[from]` conversions, would remove a good part of them, without touching the localized messages of `ToErrorReport`.
 
-In the same file, `InvalidParameter`, a request parameter, lives in `d2r-app` although it is a notion of `d2r-http`.
+In the same file, `InvalidParameter`, a request parameter, lives in `d2r-app` although it is a notion of `d2r-http`. Moving the type is not enough (review of 2026-12-11): no error of `d2r-app` or `d2r-core` may name an HTTP parameter. The domain returns a typed error that carries the refused value, and the route names the parameter. The inventory export follows this rule from its first release (`ExportFormat::parse`, feature `inventory export`).
 
 ## 8. Minor
 
@@ -65,9 +67,19 @@ In the same file, `InvalidParameter`, a request parameter, lives in `d2r-app` al
   - `descendants` without an early exit.
 
   The idiom is `|`: exclude these mutants in the configuration of cargo-mutants instead.
-- **`TempDir` twice**: `d2r-infra` and `d2r-server` each have their own, identical but for the prefix, although `tempfile` is already a test dependency.
+- **`TempDir` twice**: `d2r-infra` and `d2r-server` each have their own, identical but for the prefix, although `tempfile` is already a test dependency. The single copy must not go into `d2r-app` (review of 2026-12-11): the application crate does no input / output, its fakes are in memory.
 - **Lints**: only `clippy::all` is enabled. `cast_possible_truncation` would be useful (40 `as` casts in `d2r-save`), and so would `unreachable_pub`.
 - **Memory**: `ItemRecord` copies `owner_name`, `owner_class` and `folder` for each item; an `Arc<str>` would do if memory matters.
+
+## 9. Application logic and inbound ports outside `d2r-app`
+
+Found on 2026-12-11, when the backlog was reviewed against the [hexagonal architecture](architecture.md#hexagonal-architecture). These are the two clearest gaps, and § 1 to 8 did not list them.
+
+- **`Services` holds application logic.** `d2r-server/src/services.rs` (969 lines) is the assembly, yet it sequences the use cases: "scan, then record the history" (the seven `record_received()` calls of § 3), and its tests check behaviours (`each_scan_is_written_to_the_history_file_before_its_call_returns`). The rule "no logic in the inbound adapters" should hold for the assembly too: any other assembly (the Tauri client of the [roadmap](../functional/roadmap.md#long-term-not-decided)) would have to copy this sequence.
+- **The inbound ports are defined by the adapters.** `Application` (`d2r-http/src/ports.rs`), `TrayFacade` (the icon) and `Jobs` (the timers) are three facades, each defined by its inbound adapter and all implemented by `Services`. In a hexagonal architecture the inbound ports belong to the application.
+- **A little logic in the routes**: `status` counts the active and archived characters and formats the revision. Minor.
+
+**Proposal**: an application facade in `d2r-app`, which composes the use cases (scan and its history, backup and its history) and is tested with the fakes of the ports. `Services` only builds it and hands it to the inbound adapters.
 
 ## Implementation plan
 
@@ -93,7 +105,9 @@ Each increment follows the usual cycle: red, green, refactor, runner report, com
 
 In B1, the in-memory settings keep the modified value if the write panics. This is already the case when the write fails without panicking.
 
-### Batch C: histories without a channel
+### Batch C: histories without a channel (replaced by batch I)
+
+Kept for the record. The observer called under the lock of the scan is set aside (see § 3); batch I removes the channel and the seven calls in another way.
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
@@ -142,8 +156,8 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 | F1 | enum `OwnerKind`, serialized `character` / `stash` | the JSON of an `ItemRecord` is unchanged | `scan.rs`, `models/items.rs`, `models/sets_and_uniques.rs`, the two scans |
 | F2 | `ItemRecord.location: Location` (the enum already exists in `scan_labels.rs`) | the same; `character_scan.rs:133` compares the enum | `models/items.rs`, `models/saves.rs`, `character_scan.rs` |
 | F3 | `Backup.daily_time: TimeOfDay`, parsed when loading and when updating | an invalid time refused on update, ignored on load, served again as `HH:MM` | `settings.rs`, `backup_scheduler.rs`, `json_settings_store.rs`, HTTP views |
-| F4 | `SettingsUpdate.language: Option<Language>`, parsed in the route | the route accepts `fr`, ignores a blank | `d2r-http/src/router/settings_update.rs`, `settings.rs` |
-| F5 | `InvalidParameter` and `ParameterType` moved into `d2r-http` | none | `error_messages.rs`, `d2r-http/src/params.rs` |
+| F4 | `SettingsUpdate.language: Option<Language>`; the route calls a parsing function of `d2r-core` / `d2r-app` that holds the rule "a blank changes nothing" | the function accepts `fr`, ignores a blank; the route only passes its result | `d2r-http/src/router/settings_update.rs`, `settings.rs` |
+| F5 | `InvalidParameter` and `ParameterType` moved into `d2r-http`; the parsers of `d2r-app` / `d2r-core` return typed errors that carry the refused value, and the routes name the parameter | each route still answers the same `BAD_REQUEST` text (golden files unchanged) | `error_messages.rs`, `d2r-http/src/params.rs`, the parsers that return `InvalidParameter` today |
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
@@ -169,22 +183,36 @@ Constraints on batch G:
 | # | Increment | Red test | Files |
 |---|---|---|---|
 | H1 | `\|` instead of `+` on bits (4 places); mutants `\|` → `^` excluded by `exclude_re` | none | `item.rs`, `bit_reader.rs`, `huffman.rs`, `.cargo/mutants.toml` |
-| H2 | a single `TempDir`, in `d2r-app::testing` | none | `d2r-infra/src/temp_dir.rs`, `d2r-server/src/temp_dir.rs` |
+| H2 | a single `TempDir`: `tempfile` used directly, or the one of `d2r-infra` exposed to the tests of `d2r-server`; never in `d2r-app`, which does no input / output | none | `d2r-infra/src/temp_dir.rs`, `d2r-server/src/temp_dir.rs` |
 | H3 | lint `unreachable_pub` on the whole workspace | none: the clippy gate | `Cargo.toml`, fixes crate by crate |
 | H4 | lint `cast_possible_truncation`, crate by crate starting with `d2r-save` | typed readers (`read_bits` returning a checked `u8` or `u16`) | `bit_reader.rs`, `item.rs`, `character.rs` |
 
 H4 comes last because batch E already removes part of the 40 casts of `d2r-save`.
 
+### Batch I: application facade in `d2r-app`
+
+Added on 2026-12-11 (§ 9). It replaces batch C. The increments are to be detailed when the batch is taken up.
+
+| # | Increment | Red test | Files |
+|---|---|---|---|
+| I1 | a use case of `d2r-app` takes the snapshot and records the scan in the history before it returns: it composes `SaveLibrary` and `ScanHistory`, without a channel | with the fakes of the ports, a scan is in `page()` when the call returns; a failing history store does not fail the scan | `d2r-app/src/scan/`, `history/scan_history.rs` |
+| I2 | the same for `BackupService` and `BackupHistory` | the same | `backup.rs`, `history/backup_history.rs` |
+| I3 | the inbound ports (`Application`, `Jobs`, `TrayFacade` and the command traits) are defined in `d2r-app` and implemented by one facade there; `d2r-http` and `d2r-server` import them | the facade answers each port with the fakes; the tests of behaviour of `services.rs` move with it | `d2r-app` (new module), `d2r-http/src/ports.rs`, `d2r-server/src/services.rs`, timers, icon |
+| I4 | `Services` only builds the adapters and the facade: no `mpsc`, no `record_received()`, no `Receiver` | none: the tests left in `services.rs` check the wiring only | `services.rs`, the two histories |
+| I5 | the counts and the revision of `status` are built in `d2r-app` | the read model of the status with a fake snapshot | `d2r-app/src/scan/read_queries.rs`, `d2r-http/src/router.rs` |
+
+Open points of batch I: whether the history is written under the lock of the scan (order of the scans kept, lock held a little longer) or after it; whether the three inbound ports stay three traits or become one.
+
 ### Order and dependencies
 
-- **A, B, C in series**: they all touch `services.rs`.
+- **A, B, I in series**: they all touch `services.rs`. I comes last of the three, or first if `Shared<T>` and the `Mutex<ArchiveService>` are to disappear with the move of the facade.
 - **D**: independent, it can be slotted in anywhere.
 - **E before F1 and F2**: they use the same scan files.
 - **G after E and F**: so as not to rewrite the same signatures twice.
 - **H last.**
 
 Documents to update along the way:
-- `architecture.md`: batches A, C and D;
+- `architecture.md`: batches A, D and I;
 - `data-model.md`: batches E and F;
 - `testing.md`: every batch;
 - `development.md`: H1, H3 and H4.
@@ -194,4 +222,5 @@ Documents to update along the way:
 - **Batch G**: the `thiserror` dependency, or `Display` written by hand? Recommended: `thiserror`, less code to cover. It is already allowed by the licence rules (procedural macro, MIT / Apache-2.0).
 - **H1**: may mutants be excluded by pattern in `mutants.toml`? If not, H1 is dropped and the `+` stays.
 - **E9 and F6**: proposed out of scope.
+- **Batch I**: the two open points listed under its table.
 - **Scope**: the whole plan, or only some batches?
