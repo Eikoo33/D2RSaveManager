@@ -82,6 +82,26 @@ fn reads_the_older_formats() {
     }
 }
 
+/// Starting strength and dexterity of a sorceress and of a barbarian (`str` and `dex` of
+/// `charstats.txt`, `d2r-core/donnees/excel/`): a level 1 character has spent no point.
+const SORCERESS_START: (u32, u32) = (10, 25);
+const BARBARIAN_START: (u32, u32) = (30, 20);
+/// Starting strength and dexterity of the warlock (`charstats.txt`).
+const WARLOCK_START: (u32, u32) = (15, 20);
+
+#[test]
+fn reads_the_base_strength_and_dexterity() {
+    let base = |character: &Character| (character.strength, character.dexterity);
+    assert_eq!(base(&read("Mule-OneHand.d2s")), SORCERESS_START);
+    for file in ["MuleItemIII.d2s", "MuleItemVI.d2s", "MuleItemV.d2s"] {
+        assert_eq!(base(&read(file)), BARBARIAN_START, "{file}");
+    }
+    // level 95: points spent, never below the start of the class
+    let (strength, dexterity) = base(&read("Eikar.d2s"));
+    assert!(strength >= WARLOCK_START.0, "strength {strength}");
+    assert!(dexterity >= WARLOCK_START.1, "dexterity {dexterity}");
+}
+
 #[test]
 fn reads_every_tab_of_the_shared_stash() {
     let tabs = read_d2i(&bytes("ModernSharedStashSoftCoreV2.d2i"));
