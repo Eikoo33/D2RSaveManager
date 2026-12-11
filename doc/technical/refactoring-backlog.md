@@ -62,6 +62,7 @@ Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned loc
 - ~~**`TempDir` twice**~~: done (H2, 2026-12-11). The two hand-written copies are removed; the tests of `d2r-infra` and `d2r-server` use `tempfile::TempDir`, already a test dependency of the workspace.
 - ~~**Lints**: only `clippy::all` is enabled.~~ Done (H3 and H4, 2026-12-11): `unreachable_pub` and `clippy::cast_possible_truncation` are workspace lints.
 - **Memory**: `ItemRecord` copies `owner_name`, `owner_class` and `folder` for each item; an `Arc<str>` would do if memory matters.
+- **Git children that escape the stop** (found on 2026-12-11): `git_process::stop_with_children` finds the descendants of git by their parent PID and kills them one `taskkill /F` at a time (sysinfo), from the top down. A process started by fork then exec in the shell of Git for Windows (`sleep 3` in `sleep 3; echo …`) has for parent an intermediate process that no longer exists: it escapes the tree and is never killed. A single command (`sh -c 'ssh …'`, the case of `GIT_SSH_COMMAND`) stays reachable. The clean fix is a Windows Job Object, which needs `unsafe` (forbidden) or a new dependency (`win32job`, `command-group`: licence to check, user's decision); `taskkill /F /T` in one command would stop the tree faster without reaching these orphans.
 
 ## 9. Application logic and inbound ports outside `d2r-app`
 
