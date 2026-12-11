@@ -4,8 +4,10 @@
 use std::sync::Mutex;
 
 use d2r_app::inbound::MoveCommands;
-use d2r_app::item_move::item_id::ItemId;
-use d2r_app::item_move::move_service::{Destination, ItemMoveError, MovePreview};
+use d2r_app::item_move::item_id::{ItemId, OwnerId};
+use d2r_app::item_move::move_service::{
+    Destination, ItemMoveError, MovePreview, SeriesMove, SeriesPreview,
+};
 
 use super::FakeApp;
 
@@ -21,6 +23,10 @@ pub(crate) enum MoveCommand {
         item_hash: u64,
         destination: Destination,
     },
+    PreviewSeries {
+        owner: OwnerId,
+        moves: Vec<SeriesMove>,
+    },
 }
 
 /// The outcome of the next command of the item move, and the commands it received.
@@ -28,6 +34,8 @@ pub(crate) enum MoveCommand {
 pub(crate) struct FakeMoves {
     /// Outcome of the next command, set by the test that sends it.
     pub outcome: Mutex<Option<Result<MovePreview, ItemMoveError>>>,
+    /// Outcome of the next preview of a series, set by the test that sends it.
+    pub series_outcome: Mutex<Option<Result<SeriesPreview, ItemMoveError>>>,
     /// Each command received.
     pub received: Mutex<Vec<MoveCommand>>,
 }
@@ -51,6 +59,23 @@ impl MoveCommands for FakeApp {
             item: item.clone(),
             destination: destination.clone(),
         })
+    }
+
+    fn preview_move_series(
+        &self,
+        owner: &OwnerId,
+        moves: &[SeriesMove],
+    ) -> Result<SeriesPreview, ItemMoveError> {
+        self.moves
+            .received
+            .lock()
+            .unwrap()
+            .push(MoveCommand::PreviewSeries {
+                owner: owner.clone(),
+                moves: moves.to_vec(),
+            });
+        let outcome = self.moves.series_outcome.lock().unwrap().take();
+        outcome.expect("an outcome set by the test")
     }
 
     fn execute_move(

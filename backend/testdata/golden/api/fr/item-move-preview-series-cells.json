@@ -1,0 +1,48 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\",\"cell\":{\"x\":9,\"y\":0}},{\"itemId\":\"/Eikar#7\"},{\"itemId\":\"/Eikar#8\",\"cell\":{\"x\":9,\"y\":1}}]}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "itemId": "/Eikar#0",
+          "preview": {
+            "location": "inventory",
+            "locationLabel": "Inventaire",
+            "x": 9,
+            "y": 0,
+            "contentHash": "c4ba2642a64b0708",
+            "warnings": []
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Eikar#7",
+          "preview": {
+            "location": "inventory",
+            "locationLabel": "Inventaire",
+            "x": 2,
+            "y": 1,
+            "contentHash": "53d03a739d86e3cc",
+            "warnings": []
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Eikar#8",
+          "preview": null,
+          "error": {
+            "code": "CELL_REFUSED",
+            "message": "L'objet recouvrirait une case occupée."
+          }
+        }
+      ]
+    }
+  }
+}

@@ -64,8 +64,9 @@ enum Failure {
     App(ApiError),
     /// The body is missing, malformed or not JSON.
     Body(BodyError),
-    /// A required field of the body is missing, named by its JSON path (`destination.place`).
-    Missing(&'static str),
+    /// A required field of the body is missing, named by its JSON path (`destination.place`,
+    /// `items[1].itemId`).
+    Missing(String),
 }
 
 impl From<BodyError> for Failure {
@@ -136,6 +137,11 @@ pub(crate) fn routes() -> Vec<Route> {
             Method::POST,
             "/api/items/move/preview",
             with_body(item_move::preview_move),
+        ),
+        route(
+            Method::POST,
+            "/api/items/move/preview-series",
+            with_body(item_move::preview_series),
         ),
         route(
             Method::POST,
@@ -600,7 +606,7 @@ fn refusal(state: &ApiState, failure: Failure) -> Response {
         Failure::App(error) => json(error.status, &error.body(state.app.now())),
         Failure::Body(error) => body_refusal(state, error),
         Failure::Missing(field) => {
-            let message = missing_text(state.app.settings().language, field);
+            let message = missing_text(state.app.settings().language, &field);
             http_error(state, HttpErrorCode::MissingParameter, message)
         }
     }

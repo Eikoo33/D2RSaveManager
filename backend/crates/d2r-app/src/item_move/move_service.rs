@@ -85,6 +85,19 @@ pub struct MovePreview {
     pub item_hash: u64,
 }
 
+/// A move of a series to one owner: the item, and where it goes in the save of that owner.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SeriesMove {
+    /// The item to move.
+    pub item: ItemId,
+    /// Where it goes.
+    pub target: Target,
+}
+
+/// The preview of each move of a series, in the order of the series: where the item would go
+/// and its warnings, or why it is refused.
+pub type SeriesPreview = Vec<Result<MovePreview, ItemMoveError>>;
+
 /// A place an item cannot be moved from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RefusedSource {
@@ -215,6 +228,61 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             .map(|plan| plan.preview)
     }
 
+    /// Whether each move of `moves` to the save of `owner`, in the saves folder `saves_dir`,
+    /// is possible, and with which warnings, each accepted move placed after the previous
+    /// ones as the series of moves would place it; nothing is written. Refused as a whole
+    /// while the game runs or when the save of `owner` cannot be read.
+    pub fn preview_series(
+        &self,
+        saves_dir: &Path,
+        owner: &OwnerId,
+        moves: &[SeriesMove],
+    ) -> Result<SeriesPreview, ItemMoveError> {
+        if self.game.is_running() {
+            return Err(ItemMoveError::GameRunning);
+        }
+        let destination_file = self.save_file(saves_dir, owner)?;
+        let (_, mut receiver) = self.read(&destination_file)?;
+        Ok(moves
+            .iter()
+            .map(|series_move| {
+                let (preview, after) =
+                    self.preview_after(saves_dir, series_move, &destination_file, &receiver)?;
+                receiver = after;
+                Ok(preview)
+            })
+            .collect())
+    }
+
+    /// The preview of `series_move` to the save `receiver`, read from `destination_file` and
+    /// changed by the moves of the series before it, and that save once the item is placed.
+    fn preview_after(
+        &self,
+        saves_dir: &Path,
+        series_move: &SeriesMove,
+        destination_file: &Path,
+        receiver: &Save,
+    ) -> Result<(MovePreview, Save), ItemMoveError> {
+        let source_file = self.save_file(saves_dir, &series_move.item.owner)?;
+        let (source_bytes, source) = self.read(&source_file)?;
+        let (_, moved, version) = source.item(&series_move.item)?;
+        let mut after = receiver.clone();
+        if source_file == destination_file {
+            // inside its file, the item leaves its own cells and slot
+            after.remove(&moved.byte_range);
+        }
+        let (placement, warnings, receiving) =
+            check_target(&after, &moved, version, series_move.target)?;
+        let item_hash = content_hash(&source_bytes[moved.byte_range.clone()]);
+        after.place(moved, placement, receiving);
+        let preview = MovePreview {
+            placement,
+            warnings,
+            item_hash,
+        };
+        Ok((preview, after))
+    }
+
     /// The checks of a move of `item` to `destination`, and what its execution needs.
     fn plan(
         &self,
@@ -238,51 +306,8 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             let (bytes, receiver) = self.read(&destination_file)?;
             (Some(bytes), receiver)
         };
-        let tables = CodecTables::game();
-        let same_version = |destination| {
-            if destination == version {
-                Ok(())
-            } else {
-                Err(ItemMoveError::VersionMismatch {
-                    source_version: version,
-                    destination,
-                })
-            }
-        };
-        let (placement, warnings, receiving) = match (&receiver, destination.target) {
-            (Save::Character(receiver), Target::Grid { page, cell }) => {
-                same_version(receiver.version)?;
-                let (x, y) = place_in_grid(tables, receiver, &moved, page, cell)?;
-                (
-                    Placement::Stored { page, x, y },
-                    Vec::new(),
-                    Receiving::List(ListKind::Character),
-                )
-            }
-            (Save::Character(receiver), Target::Equip { wearer, slot }) => {
-                same_version(receiver.version)?;
-                let required_level = required_level(receiver, &moved);
-                (
-                    Placement::Equipped { slot: slot as u8 },
-                    check_equip(tables, receiver, &moved, required_level, wearer, slot)
-                        .map_err(ItemMoveError::Equip)?,
-                    Receiving::List(worn_list(wearer)),
-                )
-            }
-            (Save::Stash(tabs), Target::StashTab { tab, cell }) => {
-                let found = normal_tab(tabs, tab).ok_or(ItemMoveError::NoSuchTab(tab))?;
-                same_version(found.version)?;
-                let index = found.index;
-                let (x, y) = place_in_tab(tables, tabs, &moved, tab, cell)?;
-                let page = StoragePage::Stash;
-                (
-                    Placement::Stored { page, x, y },
-                    Vec::new(),
-                    Receiving::Tab { index, x, y },
-                )
-            }
-            (_, target) => return Err(ItemMoveError::TargetNotInSave(target)),
-        };
+        let (placement, warnings, receiving) =
+            check_target(&receiver, &moved, version, destination.target)?;
         let item_hash = content_hash(&source_bytes[moved.byte_range.clone()]);
         let graft = MoveGraft {
             version,
@@ -642,6 +667,7 @@ fn rewrite_check_failed(file: &Path) -> ItemMoveError {
 }
 
 /// A save read from its file, without reading error.
+#[derive(Clone)]
 enum Save {
     /// A character (`.d2s`).
     Character(Box<Character>),
@@ -683,6 +709,93 @@ impl Save {
             }
             Save::Stash(tabs) => tabs.iter_mut().for_each(|tab| tab.items.retain(other)),
         }
+    }
+
+    /// Adds `item` at `placement`, in the list `receiving` of the save, as the move would put
+    /// it there; its bytes are no longer those of a file, so that no item of the series
+    /// removes it.
+    fn place(&mut self, mut item: Item, placement: Placement, receiving: Receiving) {
+        item.byte_range = 0..0;
+        match placement {
+            Placement::Stored { page, x, y } => {
+                item.mode = Mode::Stored;
+                item.page = Some(match page {
+                    StoragePage::Inventory => 0,
+                    StoragePage::Cube => 3,
+                    StoragePage::Stash => 4,
+                });
+                item.x = u16::from(x);
+                item.y = u16::from(y);
+            }
+            Placement::Equipped { slot } => {
+                item.mode = Mode::Equipped;
+                item.body_location = slot;
+            }
+        }
+        let list = match (self, receiving.list()) {
+            (Save::Character(character), ItemList::Character(ListKind::Mercenary)) => {
+                &mut character.merc_items
+            }
+            (Save::Character(character), _) => &mut character.items,
+            (Save::Stash(tabs), list) => &mut tabs[list.index()].items,
+        };
+        list.push(item);
+    }
+}
+
+/// Where `moved`, an item of a file of `version`, goes at `target` of `receiver`, the warnings
+/// of its equipment and the list that receives it; refused if `receiver` does not take it
+/// there.
+fn check_target(
+    receiver: &Save,
+    moved: &Item,
+    version: u32,
+    target: Target,
+) -> Result<(Placement, Vec<EquipWarning>, Receiving), ItemMoveError> {
+    let tables = CodecTables::game();
+    let same_version = |destination| {
+        if destination == version {
+            Ok(())
+        } else {
+            Err(ItemMoveError::VersionMismatch {
+                source_version: version,
+                destination,
+            })
+        }
+    };
+    match (receiver, target) {
+        (Save::Character(receiver), Target::Grid { page, cell }) => {
+            same_version(receiver.version)?;
+            let (x, y) = place_in_grid(tables, receiver, moved, page, cell)?;
+            Ok((
+                Placement::Stored { page, x, y },
+                Vec::new(),
+                Receiving::List(ListKind::Character),
+            ))
+        }
+        (Save::Character(receiver), Target::Equip { wearer, slot }) => {
+            same_version(receiver.version)?;
+            let required_level = required_level(receiver, moved);
+            Ok((
+                Placement::Equipped { slot: slot as u8 },
+                check_equip(tables, receiver, moved, required_level, wearer, slot)
+                    .map_err(ItemMoveError::Equip)?,
+                Receiving::List(worn_list(wearer)),
+            ))
+        }
+        (Save::Stash(tabs), Target::StashTab { tab, cell }) => {
+            let found = normal_tab(tabs, tab).ok_or(ItemMoveError::NoSuchTab(tab))?;
+            same_version(found.version)?;
+            let index = found.index;
+            let (x, y) = place_in_tab(tables, tabs, moved, tab, cell)?;
+            let page = StoragePage::Stash;
+            Ok((
+                Placement::Stored { page, x, y },
+                Vec::new(),
+                Receiving::Tab { index, x, y },
+            ))
+        }
+        (_, target) => Err(ItemMoveError::TargetNotInSave(target)),
     }
 }
 

@@ -29,8 +29,10 @@ use crate::inbound::{
 };
 use crate::item_move::buffer::{BufferError, BufferListing, BufferService};
 use crate::item_move::buffer_store::MoveBufferStore;
-use crate::item_move::item_id::ItemId;
-use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, MoveService};
+use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::move_service::{
+    Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
+};
 use crate::models::archive::MoveResult;
 use crate::save_store::{SaveRewriter, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
@@ -374,6 +376,15 @@ impl<P: Ports> MoveCommands for AppFacade<P> {
     ) -> Result<MovePreview, ItemMoveError> {
         self.moves
             .preview(&self.settings.current().saves_dir, item, destination)
+    }
+
+    fn preview_move_series(
+        &self,
+        owner: &OwnerId,
+        moves: &[SeriesMove],
+    ) -> Result<SeriesPreview, ItemMoveError> {
+        self.moves
+            .preview_series(&self.settings.current().saves_dir, owner, moves)
     }
 
     /// Holds the lock of the writes during the whole move, from its checks to its rewrite, so

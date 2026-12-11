@@ -27,6 +27,7 @@ use crate::save_store::SaveStoreError;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 
+mod series;
 mod stash;
 
 const EIKAR: &[u8] = include_bytes!("../../../../../testdata/saves/Eikar.d2s");

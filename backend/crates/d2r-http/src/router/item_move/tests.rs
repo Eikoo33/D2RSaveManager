@@ -28,6 +28,8 @@ use super::super::router;
 use super::super::tests::contract;
 use crate::fakes::{FakeApp, MoveCommand, error_now};
 
+mod series;
+
 /// The route of the preview.
 const PREVIEW: &str = "/api/items/move/preview";
 
