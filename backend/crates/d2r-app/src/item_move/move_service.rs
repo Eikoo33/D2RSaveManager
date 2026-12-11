@@ -8,11 +8,11 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
+use d2r_core::move_buffer::ItemList as BufferList;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer, check_equip};
 use d2r_core::placement::occupancy::{Occupancy, character_occupancy, item_size, stash_occupancy};
 use d2r_core::placement::{Cell, Refusal, check_cell, first_free_cell};
-use d2r_core::save_files::extension;
 use d2r_core::scan_labels::{Location, character_location};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
@@ -26,9 +26,12 @@ use thiserror::Error;
 use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::save_items::{
+    OwnerFileError, character_items, is_stash, owner_file, stash_items,
+};
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
-use crate::scan::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
+use crate::scan::save_files::file_name;
 
 /// Where the item goes in its destination character.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -305,25 +308,11 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     /// The save of `owner` in the saves folder `saves_dir`: the `.d2s` of a character, or the
     /// shared stash whose file name `owner` gives (`<name>.d2i`).
     fn save_file(&self, saves_dir: &Path, owner: &OwnerId) -> Result<PathBuf, ItemMoveError> {
-        let is_stash = eq_ignore_case(extension(&owner.name), STASH_EXTENSION);
-        let not_found = || {
-            if is_stash {
-                ItemMoveError::StashNotFound(owner.clone())
-            } else {
-                ItemMoveError::CharacterNotFound(owner.clone())
-            }
-        };
-        let folder = resolve_folder(saves_dir, Some(&owner.folder)).map_err(|_| not_found())?;
-        let found = if is_stash {
-            self.store.list(&folder)?.into_iter().find(|file| {
-                eq_ignore_case(&file_name(file), &owner.name) && self.store.is_regular_file(file)
-            })
-        } else {
-            character_files(&self.store, &folder, &owner.name)?
-                .into_iter()
-                .find(|file| eq_ignore_case(extension(&file_name(file)), "d2s"))
-        };
-        found.ok_or_else(not_found)
+        owner_file(&self.store, saves_dir, owner).map_err(|error| match error {
+            OwnerFileError::CharacterNotFound(owner) => ItemMoveError::CharacterNotFound(owner),
+            OwnerFileError::StashNotFound(owner) => ItemMoveError::StashNotFound(owner),
+            OwnerFileError::Store(error) => ItemMoveError::Store(error),
+        })
     }
 
     /// The content of `file` and the save in it, a shared stash for a `.d2i`, a character
@@ -334,7 +323,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             error,
         };
         let bytes = self.store.read(file)?;
-        let (save, error) = if eq_ignore_case(extension(&file_name(file)), STASH_EXTENSION) {
+        let (save, error) = if is_stash(&file_name(file)) {
             let tabs = read_d2i(&bytes);
             let error = tabs.iter().find_map(|tab| tab.error.clone());
             (Save::Stash(tabs), error)
@@ -649,9 +638,6 @@ fn rewrite_check_failed(file: &Path) -> ItemMoveError {
     }
 }
 
-/// Extension of a shared stash.
-const STASH_EXTENSION: &str = "d2i";
-
 /// A save read from its file, without reading error.
 enum Save {
     /// A character (`.d2s`).
@@ -664,12 +650,24 @@ impl Save {
     /// The item `item` of the save, numbered as the scan numbers them, its list and the
     /// version of its file or tab; refused if it lies where it cannot be moved from.
     fn item(&self, item: &ItemId) -> Result<(ItemList, Item, u32), ItemMoveError> {
-        match self {
-            Save::Character(character) => source_item(character, item)
-                .map(|(list, found)| (ItemList::Character(list), found, character.version)),
-            Save::Stash(tabs) => stash_item(tabs, item)
-                .map(|(tab, found)| (ItemList::Tab(tab.index), found, tab.version)),
-        }
+        let numbered = match self {
+            Save::Character(character) => character_items(character),
+            Save::Stash(tabs) => stash_items(tabs),
+        };
+        let found = numbered
+            .get(item.number)
+            .ok_or_else(|| ItemMoveError::ItemNotFound(item.clone()))?;
+        found.movable().map_err(ItemMoveError::SourceNotAllowed)?;
+        let list = match found.origin.list().expect("a movable item lies in a list") {
+            BufferList::Character => ItemList::Character(ListKind::Character),
+            BufferList::Mercenary => ItemList::Character(ListKind::Mercenary),
+            BufferList::StashTab(index) => ItemList::Tab(index),
+        };
+        let version = match self {
+            Save::Character(character) => character.version,
+            Save::Stash(tabs) => tabs[list.index()].version,
+        };
+        Ok((list, found.item.clone(), version))
     }
 
     /// Removes the item whose bytes are `range` from the save.
@@ -685,30 +683,6 @@ impl Save {
     }
 }
 
-/// The item `item` of the shared stash read as `tabs` and its tab, numbered as the scan
-/// numbers them: the items of the normal tabs and the stacks of the materials tab, in the
-/// order of the file; a stack is refused.
-fn stash_item<'a>(
-    tabs: &'a [StashTab],
-    item: &ItemId,
-) -> Result<(&'a StashTab, Item), ItemMoveError> {
-    let mut number = item.number;
-    let numbered = tabs
-        .iter()
-        .filter(|tab| matches!(tab.kind, TabKind::Normal | TabKind::Materials));
-    for tab in numbered {
-        let Some(found) = tab.items.get(number) else {
-            number -= tab.items.len();
-            continue;
-        };
-        if tab.kind == TabKind::Materials {
-            return Err(ItemMoveError::SourceNotAllowed(RefusedSource::MaterialsTab));
-        }
-        return Ok((tab, found.clone()));
-    }
-    Err(ItemMoveError::ItemNotFound(item.clone()))
-}
-
 /// The normal tab `number` (from 1, among the normal tabs) of the shared stash read as `tabs`.
 fn normal_tab(tabs: &[StashTab], number: u32) -> Option<&StashTab> {
     usize::try_from(number)
@@ -719,41 +693,6 @@ fn normal_tab(tabs: &[StashTab], number: u32) -> Option<&StashTab> {
                 .filter(|tab| tab.kind == TabKind::Normal)
                 .nth(index)
         })
-}
-
-/// The item `item` of `character` and its list, numbered as the scan numbers them, refused if
-/// it lies where it cannot be moved from.
-fn source_item(character: &Character, item: &ItemId) -> Result<(ListKind, Item), ItemMoveError> {
-    let lists = [
-        (Ok(ListKind::Character), &character.items),
-        (Ok(ListKind::Mercenary), &character.merc_items),
-        (Err(RefusedSource::Corpse), &character.corpse_items),
-        (Err(RefusedSource::Golem), &character.golem_items),
-    ];
-    let mut number = item.number;
-    for (list, items) in lists {
-        let Some(found) = items.get(number) else {
-            number -= items.len();
-            continue;
-        };
-        let list = list.map_err(ItemMoveError::SourceNotAllowed)?;
-        if list == ListKind::Character {
-            check_character_source(found).map_err(ItemMoveError::SourceNotAllowed)?;
-        }
-        return Ok((list, found.clone()));
-    }
-    Err(ItemMoveError::ItemNotFound(item.clone()))
-}
-
-/// An item of the character moves only from its equipment, its inventory, its cube and its
-/// personal stash.
-fn check_character_source(item: &Item) -> Result<(), RefusedSource> {
-    match (item.mode, character_location(item)) {
-        (Mode::Equipped, _)
-        | (Mode::Stored, Location::Inventory | Location::Cube | Location::Stash) => Ok(()),
-        (Mode::Stored, _) => Err(RefusedSource::Elsewhere),
-        (mode, _) => Err(RefusedSource::Mode(mode)),
-    }
 }
 
 /// Code of the Horadric Cube.

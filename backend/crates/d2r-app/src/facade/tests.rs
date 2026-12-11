@@ -6,7 +6,7 @@ use std::thread;
 use std::time::Duration;
 
 use d2r_core::language::Language;
-use d2r_core::move_buffer::{ItemList, SaveFile, content_hash};
+use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::Cell;
 use d2r_core::scan_labels::Location;
 use d2r_save::character::read_d2s;
@@ -23,7 +23,7 @@ use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
     MoveCommands, SettingsCommands, TrayFacade,
 };
-use crate::item_move::buffer::{BufferEntry, BufferError, ItemAddress};
+use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, Target};
 use crate::models::items::ContentHash;
@@ -802,14 +802,13 @@ fn the_menu_of_the_tray_rescans_with_the_settings() {
 }
 
 /// The first item of Lydia (Venom Grip), at the root of the saves folder.
-fn venom_grip() -> ItemAddress {
-    ItemAddress {
-        file: SaveFile {
+fn venom_grip() -> ItemId {
+    ItemId {
+        owner: OwnerId {
             folder: String::new(),
-            name: "Lydia.d2s".to_owned(),
+            name: "Lydia".to_owned(),
         },
-        list: ItemList::Character,
-        index: 0,
+        number: 0,
     }
 }
 
@@ -835,7 +834,10 @@ fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs
 
     // named in the language of the items, not in the one of the interface
     assert_eq!(added.name, "Étreinte venimeuse");
-    assert_eq!(added.file, venom_grip().file);
+    assert_eq!(
+        (added.file.folder.as_str(), added.file.name.as_str()),
+        ("", "Lydia.d2s")
+    );
     assert_eq!(fixture.buffer.references(), Some(vec![added]));
     assert_eq!(
         facade.add_to_buffer(&venom_grip()),
@@ -858,6 +860,13 @@ fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
             reference: added.clone(),
             file: added.file.clone(),
             place: added.place.clone(),
+            // in her personal stash
+            item: ListedItem {
+                id: venom_grip(),
+                location: Location::Stash,
+                x: 0,
+                y: 4,
+            },
         }]
     );
     assert_eq!(listing.entries[0].reference.name, "Venom Grip");

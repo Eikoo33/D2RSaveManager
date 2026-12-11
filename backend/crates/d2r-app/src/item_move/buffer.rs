@@ -9,30 +9,23 @@ use std::path::{Path, PathBuf};
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{
-    AlreadyInBuffer, Candidate, ItemList, ItemPlace, ItemReference, MoveBuffer, Resolution,
-    SaveFile, SaveItems, resolve,
+    AlreadyInBuffer, Candidate, ItemPlace, ItemReference, MoveBuffer, Resolution, SaveFile,
+    SaveItems, resolve,
 };
-use d2r_core::save_files::extension;
+use d2r_core::save_files::base_name;
+use d2r_core::scan_labels::Location;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
-use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, read_d2i};
 
 use crate::item_move::buffer_store::MoveBufferStore;
+use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::move_service::RefusedSource;
+use crate::item_move::save_items::{
+    NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
+};
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::save_files::{file_name, is_archive_folder};
-
-/// An item to put in the buffer: its file, its list and its rank among the top-level items of
-/// that list (`Character::items`, `Character::merc_items` or the items of the tab).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ItemAddress {
-    /// The save file.
-    pub file: SaveFile,
-    /// The list of the item.
-    pub list: ItemList,
-    /// Rank of the item in its list, from 0.
-    pub index: usize,
-}
 
 /// Why an action on the buffer failed.
 #[derive(Debug, PartialEq)]
@@ -41,7 +34,7 @@ pub enum BufferError {
     Store(SaveStoreError),
     /// The save file is not a readable save.
     Format(ReadError),
-    /// The list of the file has no such item (or the file has no such list).
+    /// The save has no item of this number.
     NoSuchItem,
     /// The item is already in the buffer.
     AlreadyInBuffer,
@@ -49,6 +42,25 @@ pub enum BufferError {
     NotInBuffer,
     /// The buffer could not be written, for the reason given.
     Unwritable(String),
+    /// No save (`.d2s`) of the character.
+    CharacterNotFound(OwnerId),
+    /// No shared stash (`.d2i`) of this name.
+    StashNotFound(OwnerId),
+    /// The item lies where the move would not take it from.
+    SourceNotAllowed(RefusedSource),
+}
+
+/// Where the item of a reference lies now, as the scan lists it (`ItemRecord`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListedItem {
+    /// Its identifier in the API, numbered as the scan numbers it.
+    pub id: ItemId,
+    /// Its location.
+    pub location: Location,
+    /// Its column, or its slot when it is equipped.
+    pub x: u16,
+    /// Its row, 0 when it is equipped.
+    pub y: u16,
 }
 
 /// A reference of the buffer whose item was found again, and where it lies now.
@@ -60,6 +72,8 @@ pub struct BufferEntry {
     pub file: SaveFile,
     /// Where the item lies now in that file.
     pub place: ItemPlace,
+    /// The item as the scan lists it.
+    pub item: ListedItem,
 }
 
 /// Why a reference was removed from the buffer when it was listed.
@@ -116,25 +130,35 @@ pub struct BufferService<'a> {
 }
 
 impl BufferService<'_> {
-    /// Adds the item at `address`, read from its file, named in `language`; refused if the
-    /// buffer already holds it. An unreadable buffer is logged and starts empty.
-    pub fn add(
+    /// Adds the item named `item` by the API, read from its file, named in `language`;
+    /// refused if the move would not take it from where it lies, or if the buffer already
+    /// holds it. An unreadable buffer is logged and starts empty.
+    pub fn add_item(
         &self,
-        address: &ItemAddress,
+        item: &ItemId,
         language: Language,
     ) -> Result<ItemReference, BufferError> {
-        let bytes = self
-            .saves
-            .read(&self.path(&address.file))
-            .map_err(BufferError::Store)?;
-        let save = ReadSave::read(&address.file.name, &bytes).map_err(BufferError::Format)?;
-        let item = save
-            .items(address.list)
-            .and_then(|items| items.get(address.index))
-            .ok_or(BufferError::NoSuchItem)?;
+        let path =
+            owner_file(self.saves, self.saves_dir, &item.owner).map_err(|error| match error {
+                OwnerFileError::CharacterNotFound(owner) => BufferError::CharacterNotFound(owner),
+                OwnerFileError::StashNotFound(owner) => BufferError::StashNotFound(owner),
+                OwnerFileError::Store(error) => BufferError::Store(error),
+            })?;
+        let file = SaveFile {
+            folder: item.owner.folder.clone(),
+            name: file_name(&path),
+        };
+        let bytes = self.saves.read(&path).map_err(BufferError::Store)?;
+        let save = ReadSave::read(&file.name, &bytes).map_err(BufferError::Format)?;
+        let numbered = save.numbered();
+        let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
+        found.movable().map_err(BufferError::SourceNotAllowed)?;
+        let list = found.origin.list().expect("a movable item lies in a list");
         // the name of an item does not depend on the level of its owner
-        let name = ItemDescriber::game().describe_item(item, 1, language).name;
-        let reference = ItemReference::new(address.file.clone(), address.list, item, &bytes, name);
+        let name = ItemDescriber::game()
+            .describe_item(found.item, 1, language)
+            .name;
+        let reference = ItemReference::new(file, list, found.item, &bytes, name);
         let mut buffer = self.load();
         buffer
             .add(reference.clone())
@@ -154,12 +178,13 @@ impl BufferService<'_> {
         let mut kept = Vec::new();
         for reference in self.load().references() {
             match self.check(reference, &folders) {
-                Check::Found { file, place } => {
+                Check::Found { file, place, item } => {
                     kept.push(reference.clone());
                     listing.entries.push(BufferEntry {
                         reference: reference.clone(),
                         file,
                         place,
+                        item,
                     });
                 }
                 Check::Unverified(file) => {
@@ -266,7 +291,10 @@ impl BufferService<'_> {
                 items: save.items_of_lists(),
             };
             match resolve(reference, &[candidate]) {
-                Resolution::Found { file, place } => return Check::Found { file, place },
+                Resolution::Found { file, place } => {
+                    let item = save.listed(&file, &place);
+                    return Check::Found { file, place, item };
+                }
                 Resolution::Modified { file } => {
                     return Check::Removed(RemovalReason::Modified { file });
                 }
@@ -279,8 +307,12 @@ impl BufferService<'_> {
 
 /// What the listing makes of a reference.
 enum Check {
-    /// Its item lies in `file`, at `place`.
-    Found { file: SaveFile, place: ItemPlace },
+    /// Its item lies in `file`, at `place`, listed as `item`.
+    Found {
+        file: SaveFile,
+        place: ItemPlace,
+        item: ListedItem,
+    },
     /// The file, searched before the item was found, cannot be read whole.
     Unverified(SaveFile),
     /// The reference is removed.
@@ -297,22 +329,48 @@ enum ReadSave {
 impl ReadSave {
     /// The save of the file `name` whose content is `bytes`.
     fn read(name: &str, bytes: &[u8]) -> Result<ReadSave, ReadError> {
-        if extension(name).eq_ignore_ascii_case("d2i") {
+        if is_stash(name) {
             Ok(ReadSave::Stash(read_d2i(bytes)))
         } else {
             read_d2s(bytes).map(|character| ReadSave::Character(Box::new(character)))
         }
     }
 
-    /// The items of `list`, none if the save has no such list.
-    fn items(&self, list: ItemList) -> Option<&[Item]> {
-        match (self, list) {
-            (ReadSave::Character(character), ItemList::Character) => Some(&character.items),
-            (ReadSave::Character(character), ItemList::Mercenary) => Some(&character.merc_items),
-            (ReadSave::Stash(tabs), ItemList::StashTab(tab)) => {
-                tabs.get(tab).map(|tab| tab.items.as_slice())
-            }
-            _ => None,
+    /// Its items, numbered as the scan numbers them.
+    fn numbered(&self) -> Vec<NumberedItem<'_>> {
+        match self {
+            ReadSave::Character(character) => character_items(character),
+            ReadSave::Stash(tabs) => stash_items(tabs),
+        }
+    }
+
+    /// The item of `file`, this save, at `place`, as the scan lists it.
+    fn listed(&self, file: &SaveFile, place: &ItemPlace) -> ListedItem {
+        let numbered = self.numbered();
+        let found = numbered
+            .iter()
+            .find(|numbered| {
+                numbered.origin.list() == Some(place.list)
+                    && numbered.item.byte_range == place.byte_range
+            })
+            .expect("an item found in the save");
+        let name = if is_stash(&file.name) {
+            file.name.as_str()
+        } else {
+            base_name(&file.name)
+        };
+        let (location, (x, y)) = found.listed();
+        ListedItem {
+            id: ItemId {
+                owner: OwnerId {
+                    folder: file.folder.clone(),
+                    name: name.to_owned(),
+                },
+                number: found.number,
+            },
+            location,
+            x,
+            y,
         }
     }
 
@@ -339,15 +397,19 @@ mod tests {
 
     use d2r_core::language::Language;
     use d2r_core::move_buffer::{ItemList, ItemReference, SaveFile};
+    use d2r_core::scan_labels::Location;
     use d2r_save::character::read_d2s;
     use d2r_save::graft::{ListKind, insert_item};
+    use d2r_save::item::Mode;
     use d2r_save::stash::read_d2i;
     use tracing::Level;
 
     use super::{
-        BufferEntry, BufferError, BufferListing, BufferService, ItemAddress, RemovalReason,
+        BufferEntry, BufferError, BufferListing, BufferService, ListedItem, RemovalReason,
         RemovedReference, UnverifiedReference,
     };
+    use crate::item_move::item_id::{ItemId, OwnerId};
+    use crate::item_move::move_service::RefusedSource;
     use crate::save_store::SaveStoreError;
     use crate::testing::log_capture::captured;
     use crate::testing::move_buffer_store::FakeMoveBufferStore;
@@ -362,14 +424,6 @@ mod tests {
         SaveFile {
             folder: folder.to_owned(),
             name: name.to_owned(),
-        }
-    }
-
-    fn address(folder: &str, name: &str, list: ItemList, index: usize) -> ItemAddress {
-        ItemAddress {
-            file: file(folder, name),
-            list,
-            index,
         }
     }
 
@@ -429,34 +483,69 @@ mod tests {
             })
     }
 
-    /// The entry of `reference`, found in `file` at the place it records.
-    fn entry_in(reference: &ItemReference, file: SaveFile) -> BufferEntry {
+    /// The item named `id` by the API (`<folder>/<name>#<number>`).
+    fn item_id(id: &str) -> ItemId {
+        let (owner, number) = id.rsplit_once('#').expect("an item identifier");
+        let (folder, name) = owner.rsplit_once('/').expect("an owner identifier");
+        ItemId {
+            owner: OwnerId {
+                folder: folder.to_owned(),
+                name: name.to_owned(),
+            },
+            number: number.parse().expect("a number"),
+        }
+    }
+
+    /// The item `id`, listed at `location` on the cell or slot `(x, y)`.
+    fn listed(id: &str, location: Location, (x, y): (u16, u16)) -> ListedItem {
+        ListedItem {
+            id: item_id(id),
+            location,
+            x,
+            y,
+        }
+    }
+
+    /// The entry of `reference`, found in `file` at the place it records, listed as `item`.
+    fn entry_in(reference: &ItemReference, file: SaveFile, item: ListedItem) -> BufferEntry {
         BufferEntry {
             reference: reference.clone(),
             file,
             place: reference.place.clone(),
+            item,
         }
+    }
+
+    /// Venom Grip, the first item of Lydia, listed in her personal stash, in `folder`.
+    fn venom_grip_listed(folder: &str) -> ListedItem {
+        listed(&format!("{folder}/Lydia#0"), Location::Stash, (0, 4))
+    }
+
+    /// Bul-Kathos' Sacred Charge, the first item of the third tab, listed in the shared stash
+    /// `name` of `folder`.
+    fn sacred_charge_listed(folder: &str, name: &str) -> ListedItem {
+        listed(
+            &format!("{folder}/{name}#62"),
+            Location::StashTab(3),
+            (0, 6),
+        )
     }
 
     // ------------------------------------------------------------------ add
 
     #[test]
-    fn adding_an_item_keeps_a_reference_to_it_named_in_the_language_of_the_items() {
+    fn an_item_is_added_by_its_identifier_in_the_api_named_in_the_language_of_the_items() {
         let saves = store(
             &["Archive"],
             &[("Lydia.d2s", LYDIA), ("Archive/Stash.d2i", STASH)],
         );
         let buffer = FakeMoveBufferStore::default();
         let service = service(&saves, &buffer);
-        let added = service.add(
-            &address("", "Lydia.d2s", ItemList::Character, 0),
-            Language::En,
+        assert_eq!(
+            service.add_item(&item_id("/Lydia#0"), Language::En),
+            Ok(venom_grip(""))
         );
-        assert_eq!(added, Ok(venom_grip("")));
-        let added = service.add(
-            &address("Archive", "Stash.d2i", ItemList::StashTab(2), 0),
-            Language::Fr,
-        );
+        // the 62nd item of the stash is the first one of its third tab
         let charge = reference(
             file("Archive", "Stash.d2i"),
             STASH,
@@ -464,62 +553,50 @@ mod tests {
             0,
             "Fulgurance sacrée de Bul-Kathos",
         );
-        assert_eq!(added, Ok(charge.clone()));
+        assert_eq!(
+            service.add_item(&item_id("Archive/Stash.d2i#62"), Language::Fr),
+            Ok(charge.clone())
+        );
         assert_eq!(buffer.references(), Some(vec![venom_grip(""), charge]));
         assert_eq!(buffer.writes(), 2);
+    }
+
+    #[test]
+    fn the_owner_is_found_whatever_the_case_of_its_name() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
+        let buffer = FakeMoveBufferStore::default();
+        let service = service(&saves, &buffer);
+        let added = service.add_item(&item_id("/LYDIA#0"), Language::En);
+        assert_eq!(added, Ok(venom_grip("")));
+        let stash = service.add_item(
+            &item_id("/modernsharedstashsoftcorev2.D2I#62"),
+            Language::En,
+        );
+        assert_eq!(stash.map(|added| added.file), Ok(file("", STASH_NAME)));
     }
 
     #[test]
     fn the_same_item_is_not_added_twice() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("Old")]);
-        let added = service(&saves, &buffer).add(
-            &address("", "Lydia.d2s", ItemList::Character, 0),
-            Language::En,
-        );
+        let added = service(&saves, &buffer).add_item(&item_id("/Lydia#0"), Language::En);
         assert_eq!(added, Err(BufferError::AlreadyInBuffer));
         assert_eq!(buffer.references(), Some(vec![venom_grip("Old")]));
         assert_eq!(buffer.writes(), 0);
     }
 
     #[test]
-    fn an_item_that_is_not_in_its_list_is_refused() {
+    fn the_last_item_of_a_save_can_be_added() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
         let buffer = FakeMoveBufferStore::default();
         let service = service(&saves, &buffer);
-        let refused = [
-            address("", "Lydia.d2s", ItemList::Character, 52),
-            address("", "Lydia.d2s", ItemList::Mercenary, 0),
-            address("", "Lydia.d2s", ItemList::StashTab(0), 0),
-            address("", STASH_NAME, ItemList::StashTab(2), 6),
-            address("", STASH_NAME, ItemList::StashTab(7), 0),
-            address("", STASH_NAME, ItemList::Character, 0),
-            address("", STASH_NAME, ItemList::Mercenary, 0),
-        ];
-        for address in refused {
-            assert_eq!(
-                service.add(&address, Language::En),
-                Err(BufferError::NoSuchItem),
-                "{address:?}"
-            );
-        }
-        assert_eq!(buffer.writes(), 0);
-    }
-
-    #[test]
-    fn the_last_item_of_a_list_can_be_added() {
-        let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
-        let buffer = FakeMoveBufferStore::default();
-        let service = service(&saves, &buffer);
-        let lydia = service.add(
-            &address("", "Lydia.d2s", ItemList::Character, 51),
-            Language::En,
+        let lydia = service.add_item(&item_id("/Lydia#51"), Language::En);
+        assert_eq!(
+            lydia.map(|added| (added.place.list, added.name)),
+            Ok((ItemList::Character, "Arrows".to_owned()))
         );
-        assert_eq!(lydia.map(|added| added.place.list), Ok(ItemList::Character));
-        let stash = service.add(
-            &address("", STASH_NAME, ItemList::StashTab(2), 5),
-            Language::En,
-        );
+        // the last item of the third tab
+        let stash = service.add_item(&item_id(&format!("/{STASH_NAME}#67")), Language::En);
         assert_eq!(
             stash.map(|added| added.place.list),
             Ok(ItemList::StashTab(2))
@@ -527,7 +604,7 @@ mod tests {
     }
 
     #[test]
-    fn an_item_of_the_mercenary_is_added_from_its_list() {
+    fn an_item_of_the_mercenary_is_added_by_its_number_after_those_of_the_character() {
         // Lydia's mercenary carries nothing: Venom Grip is copied onto him, in memory
         let lydia = read_d2s(LYDIA).expect("character");
         let grip = &LYDIA[lydia.items[0].byte_range.clone()];
@@ -535,10 +612,8 @@ mod tests {
             insert_item(LYDIA, ListKind::Mercenary, grip, lydia.version).expect("grafted");
         let saves = store(&[], &[("Lydia.d2s", &with_mercenary_item)]);
         let buffer = FakeMoveBufferStore::default();
-        let added = service(&saves, &buffer).add(
-            &address("", "Lydia.d2s", ItemList::Mercenary, 0),
-            Language::En,
-        );
+        // Lydia has 52 items of her own
+        let added = service(&saves, &buffer).add_item(&item_id("/Lydia#52"), Language::En);
         let mercenary = read_d2s(&with_mercenary_item).expect("character");
         let expected = ItemReference::new(
             file("", "Lydia.d2s"),
@@ -551,31 +626,105 @@ mod tests {
     }
 
     #[test]
-    fn an_unreadable_or_invalid_save_is_refused() {
+    fn adding_an_item_of_an_unknown_owner_or_number_is_refused() {
+        let files = store(&["Archive"], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
+        let buffer = FakeMoveBufferStore::default();
+        let service = service(&files, &buffer);
+        let owner = |folder: &str, name: &str| OwnerId {
+            folder: folder.to_owned(),
+            name: name.to_owned(),
+        };
+        let refused = [
+            (
+                "/Nobody#0",
+                BufferError::CharacterNotFound(owner("", "Nobody")),
+            ),
+            // a folder that does not exist cannot be listed, like for the move
+            (
+                "Gone/Lydia#0",
+                BufferError::Store(SaveStoreError::Unlistable {
+                    folder: saves("Gone"),
+                    reason: "absent".to_owned(),
+                }),
+            ),
+            (
+                "Archive/Lydia#0",
+                BufferError::CharacterNotFound(owner("Archive", "Lydia")),
+            ),
+            (
+                "../Lydia#0",
+                BufferError::CharacterNotFound(owner("..", "Lydia")),
+            ),
+            (
+                "/Other.d2i#0",
+                BufferError::StashNotFound(owner("", "Other.d2i")),
+            ),
+            ("/Lydia#52", BufferError::NoSuchItem),
+            // 197 items in its tabs: 38, 24, 6, 0 and 38, then 91 stacks
+            (&format!("/{STASH_NAME}#197"), BufferError::NoSuchItem),
+        ];
+        for (id, error) in refused {
+            assert_eq!(
+                service.add_item(&item_id(id), Language::En),
+                Err(error),
+                "{id}"
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn an_item_the_move_would_not_take_is_refused_from_the_buffer() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
+        let buffer = FakeMoveBufferStore::default();
+        let service = service(&saves, &buffer);
+        // Lydia's item 21 is a potion of her belt; the 106th item of the stash is a stack of
+        // its materials tab
+        let refused = [
+            ("/Lydia#21".to_owned(), RefusedSource::Mode(Mode::Belt)),
+            (format!("/{STASH_NAME}#106"), RefusedSource::MaterialsTab),
+        ];
+        for (id, source) in refused {
+            assert_eq!(
+                service.add_item(&item_id(&id), Language::En),
+                Err(BufferError::SourceNotAllowed(source)),
+                "{id}"
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn an_unreadable_folder_or_save_or_an_invalid_save_is_refused() {
         let files = FakeStore::new(&[], &[])
             .with_file("Locked.d2s", Err("locked"), 0)
             .with_file("Broken.d2s", Ok(b"not a save".to_vec()), 0);
         let buffer = FakeMoveBufferStore::default();
-        let service = service(&files, &buffer);
+        let readable = service(&files, &buffer);
         assert_eq!(
-            service.add(
-                &address("", "Locked.d2s", ItemList::Character, 0),
-                Language::En
-            ),
+            readable.add_item(&item_id("/Locked#0"), Language::En),
             Err(BufferError::Store(SaveStoreError::Unreadable {
                 file: saves("Locked.d2s"),
                 reason: "locked".to_owned(),
             }))
         );
         assert_eq!(
-            service.add(
-                &address("", "Broken.d2s", ItemList::Character, 0),
-                Language::En
-            ),
+            readable.add_item(&item_id("/Broken#0"), Language::En),
             Err(BufferError::Format(
                 read_d2s(b"not a save").expect_err("not a save")
             ))
         );
+        let unlistable = FakeStore::new(&[], &[]).with_unlistable("");
+        let unlistable = service(&unlistable, &buffer);
+        for id in ["/Lydia#0", "/Stash.d2i#0"] {
+            assert!(
+                matches!(
+                    unlistable.add_item(&item_id(id), Language::En),
+                    Err(BufferError::Store(SaveStoreError::Unlistable { .. }))
+                ),
+                "{id}"
+            );
+        }
         assert_eq!(buffer.writes(), 0);
     }
 
@@ -583,12 +732,8 @@ mod tests {
     fn an_unreadable_buffer_is_logged_and_the_addition_starts_it_again() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().unreadable("broken");
-        let (added, logs) = captured(|| {
-            service(&saves, &buffer).add(
-                &address("", "Lydia.d2s", ItemList::Character, 0),
-                Language::En,
-            )
-        });
+        let (added, logs) =
+            captured(|| service(&saves, &buffer).add_item(&item_id("/Lydia#0"), Language::En));
         assert_eq!(added, Ok(venom_grip("")));
         assert_eq!(
             logs,
@@ -603,10 +748,7 @@ mod tests {
     fn an_addition_that_cannot_be_written_is_refused() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().unwritable();
-        let added = service(&saves, &buffer).add(
-            &address("", "Lydia.d2s", ItemList::Character, 0),
-            Language::En,
-        );
+        let added = service(&saves, &buffer).add_item(&item_id("/Lydia#0"), Language::En);
         assert_eq!(added, Err(BufferError::Unwritable("disk full".to_owned())));
         assert_eq!(buffer.references(), None);
     }
@@ -631,8 +773,16 @@ mod tests {
             listing,
             BufferListing {
                 entries: vec![
-                    entry_in(&venom_grip(""), file("", "Lydia.d2s")),
-                    entry_in(&charge, file("Archive", "Stash.d2i")),
+                    entry_in(
+                        &venom_grip(""),
+                        file("", "Lydia.d2s"),
+                        venom_grip_listed(""),
+                    ),
+                    entry_in(
+                        &charge,
+                        file("Archive", "Stash.d2i"),
+                        sacred_charge_listed("Archive", "Stash.d2i"),
+                    ),
                 ],
                 removed: Vec::new(),
                 unverified: Vec::new(),
@@ -661,8 +811,16 @@ mod tests {
         assert_eq!(
             listing.entries,
             [
-                entry_in(&venom_grip(""), file("Archive", "Lydia.d2s")),
-                entry_in(&sacred_charge("Archive"), file("", STASH_NAME)),
+                entry_in(
+                    &venom_grip(""),
+                    file("Archive", "Lydia.d2s"),
+                    venom_grip_listed("Archive"),
+                ),
+                entry_in(
+                    &sacred_charge("Archive"),
+                    file("", STASH_NAME),
+                    sacred_charge_listed("", STASH_NAME),
+                ),
             ]
         );
         assert_eq!(listing.removed, []);
@@ -741,7 +899,11 @@ mod tests {
         assert_eq!(
             listing,
             BufferListing {
-                entries: vec![entry_in(&venom_grip(""), file("", "Lydia.d2s"))],
+                entries: vec![entry_in(
+                    &venom_grip(""),
+                    file("", "Lydia.d2s"),
+                    venom_grip_listed(""),
+                )],
                 removed: vec![
                     RemovedReference {
                         name: "Lost Shako".to_owned(),
@@ -824,7 +986,12 @@ mod tests {
         assert_eq!(potion.identifier, None);
         let buffer = FakeMoveBufferStore::default().with_references(vec![potion.clone()]);
         let listing = service(&saves, &buffer).list();
-        assert_eq!(listing.entries, [entry_in(&potion, file("", "Lydia.d2s"))]);
+        // a potion of the belt is listed by its place in the belt
+        let in_the_belt = listed("/Lydia#28", Location::Belt, (11, 0));
+        assert_eq!(
+            listing.entries,
+            [entry_in(&potion, file("", "Lydia.d2s"), in_the_belt)]
+        );
     }
 
     /// What the listing of a buffer holding Venom Grip (kept in the root) and a lost item
@@ -906,7 +1073,11 @@ mod tests {
         let (listing, _) = listed_with_a_lost_item(&saves);
         assert_eq!(
             listing.entries,
-            [entry_in(&venom_grip(""), file("", "Lydia.d2s"))]
+            [entry_in(
+                &venom_grip(""),
+                file("", "Lydia.d2s"),
+                venom_grip_listed(""),
+            )]
         );
         assert_eq!(listing.unverified, []);
     }
