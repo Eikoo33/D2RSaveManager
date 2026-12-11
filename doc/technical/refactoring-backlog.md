@@ -42,14 +42,13 @@ Ideally, the data specific to the quality becomes an enum: magic prefixes, rare 
 ## 5. Strings where the type is known
 
 - `Owner.kind: &'static str` becomes `owner_type: String` in `ItemRecord`, and `location` is a `String` too: they are serialized enums.
-- `SettingsUpdate.language` is an `Option<String>` parsed in the use case: the use case should receive a `Language`. The rule "a blank changes nothing" must not move into the route with the parsing (review of 2026-12-11): another inbound adapter would have to copy it. It stays in `d2r-app` or `d2r-core`, and the route only calls it.
 - `Backup.daily_time` is a `String` parsed again by a regex at each call of `daily()`: storing the `TimeOfDay` is enough.
 - The intervals are `i32` values where `0` means disabled, and `page` / `size` are signed `i32` values.
 - ~~`ScanTrigger`, `GitStatus` and `BackupTrigger` have a `name()` method that repeats by hand the `rename_all` of serde.~~ Dropped: a test already compares each `name()` with its serde form, so the duplication is guarded and kept.
 
 ## 6. Concurrency inconsistencies
 
-Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned lock, and `ArchiveService` takes `&self` with an internal `exclusive: Mutex<()>`, like `BackupService`. What is left (B3): `Services` still wraps `ArchiveService` in a `Mutex`.
+Done in `d2r-app` (B1 and B2, 2026-12-11): `AppSettings` recovers a poisoned lock, and `ArchiveService` takes `&self` with an internal `exclusive: Mutex<()>`, like `BackupService`. `Services` no longer wraps `ArchiveService` in a `Mutex` (B3).
 
 ## 7. Errors outside the `std::error::Error` ecosystem
 
@@ -90,11 +89,7 @@ Done (2026-12-11): A1 and A2 (the ports implemented for `Arc<T>` in `d2r-app`), 
 
 ### Batch B: uniform concurrency
 
-| # | Increment | Red test | Files |
-|---|---|---|---|
-| B3 | `Services` drops its `Mutex<ArchiveService>` and `archive()` | none | `services.rs` |
-
-B1 and B2 are done (2026-12-11). In B1, the in-memory settings keep the modified value if the write panics, as when the write fails without panicking.
+Done (2026-12-11): B1 (`AppSettings` survives a poisoned lock; the in-memory settings keep the modified value if the write panics, as when it fails without panicking), B2 (`ArchiveService` takes `&self` and locks itself), B3 (`Services` holds the `ArchiveService` without a `Mutex`).
 
 ### Batch C: histories without a channel (replaced by batch I)
 
@@ -147,7 +142,6 @@ E9 is the most elegant but the most expensive: kept for later, once E1 to E8 are
 | F1 | enum `OwnerKind`, serialized `character` / `stash` | the JSON of an `ItemRecord` is unchanged | `scan.rs`, `models/items.rs`, `models/sets_and_uniques.rs`, the two scans |
 | F2 | `ItemRecord.location: Location` (the enum already exists in `scan_labels.rs`) | the same; `character_scan.rs:133` compares the enum | `models/items.rs`, `models/saves.rs`, `character_scan.rs` |
 | F3 | `Backup.daily_time: TimeOfDay`, parsed when loading and when updating | an invalid time refused on update, ignored on load, served again as `HH:MM` | `settings.rs`, `backup_scheduler.rs`, `json_settings_store.rs`, HTTP views |
-| F4 | `SettingsUpdate.language: Option<Language>`; the route calls a parsing function of `d2r-core` / `d2r-app` that holds the rule "a blank changes nothing" | the function accepts `fr`, ignores a blank; the route only passes its result | `d2r-http/src/router/settings_update.rs`, `settings.rs` |
 | F6 (optional) | intervals as a non-zero type instead of `0` = disabled | — | settings, schedulers, views |
 
 Notes on batch F:
@@ -185,17 +179,18 @@ Added on 2026-12-11 (§ 9). It replaces batch C. The increments are to be detail
 
 | # | Increment | Red test | Files |
 |---|---|---|---|
-| I1 | a use case of `d2r-app` takes the snapshot and records the scan in the history before it returns: it composes `SaveLibrary` and `ScanHistory`, without a channel | with the fakes of the ports, a scan is in `page()` when the call returns; a failing history store does not fail the scan | `d2r-app/src/scan/`, `history/scan_history.rs` |
 | I2 | the same for `BackupService` and `BackupHistory` | the same | `backup.rs`, `history/backup_history.rs` |
 | I3 | the inbound ports (`Application`, `Jobs`, `TrayFacade` and the command traits) are defined in `d2r-app` and implemented by one facade there; `d2r-http` and `d2r-server` import them | the facade answers each port with the fakes; the tests of behaviour of `services.rs` move with it | `d2r-app` (new module), `d2r-http/src/ports.rs`, `d2r-server/src/services.rs`, timers, icon |
 | I4 | `Services` only builds the adapters and the facade: no `mpsc`, no `record_received()`, no `Receiver` | none: the tests left in `services.rs` check the wiring only | `services.rs`, the two histories |
 | I5 | the counts and the revision of `status` are built in `d2r-app` | the read model of the status with a fake snapshot | `d2r-app/src/scan/read_queries.rs`, `d2r-http/src/router.rs` |
 
-Open points of batch I: whether the history is written under the lock of the scan (order of the scans kept, lock held a little longer) or after it; whether the three inbound ports stay three traits or become one.
+I1 is done (2026-12-11): `RecordedScans` (`d2r-app/src/scan/recorded_scans.rs`) composes `SaveLibrary` and `ScanHistory` under its own `recording` lock, taken before the `scanning` lock of the library; the library returns each `ScanRun` and still sends it through its channel, which `Services` keeps using until I4 (the `Sender`, `record_received()` and the dead `Receiver` built by `RecordedScans::new` go away then).
+
+Open point of batch I: whether the three inbound ports stay three traits or become one (settled when I3 is taken up).
 
 ### Order and dependencies
 
-- **A, B, I in series**: they all touch `services.rs`. I comes last of the three, or first if `Shared<T>` and the `Mutex<ArchiveService>` are to disappear with the move of the facade.
+- **A, B, I in series**: they all touch `services.rs`. A and B are done; I comes last.
 - **D**: independent, it can be slotted in anywhere.
 - **E before F1 and F2**: they use the same scan files.
 - **G after E and F**: so as not to rewrite the same signatures twice.
@@ -220,6 +215,6 @@ Documents to update along the way:
 | Batch | State |
 |---|---|
 | A | done (2026-12-11) |
-| B | B1, B2 done (2026-12-11); B3 in progress |
-| I | in progress |
-| F4, F5 | F5 done (2026-12-11); F4 in progress |
+| B | done (2026-12-11) |
+| I | I1 done (2026-12-11); I2 in progress |
+| F4, F5 | done (2026-12-11) |
