@@ -16,6 +16,9 @@ use d2r_app::export::table::ExportWriteError;
 use d2r_app::history::backup_history::{BackupHistory, BackupRecord};
 use d2r_app::history::history_store::RunPage;
 use d2r_app::history::scan_history::{ScanHistory, ScanRecord};
+use d2r_app::inbound::{
+    Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands, TrayFacade,
+};
 use d2r_app::models::archive::MoveResult;
 use d2r_app::scan::Languages;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
@@ -28,7 +31,6 @@ use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
-use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
 use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
@@ -39,8 +41,6 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_infra::xlsx_writer::XlsxWriter;
 
 use crate::config::Config;
-use crate::timer::{Job, Jobs};
-use crate::tray::{LastCopy, TrayFacade};
 
 /// The probe of the game, shared by its cache.
 pub type Probe = Arc<dyn GameProbe + Send + Sync>;
@@ -364,20 +364,21 @@ mod tests {
     use d2r_app::backup::BackupError;
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::inbound::{
+        Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands,
+        TrayFacade,
+    };
     use d2r_app::scan::Languages;
     use d2r_app::scan::library::{ScanSettings, ScanTrigger};
     use d2r_app::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
     use d2r_app::time::clock::Clock;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
-    use d2r_http::ports::{Application, ArchiveCommands, BackupCommands, SettingsCommands};
     use d2r_infra::system_clock::SystemClock;
 
     use super::Services;
     use crate::config::Config;
     use crate::temp_dir::TempDir;
-    use crate::timer::{Job, Jobs};
-    use crate::tray::{LastCopy, TrayFacade};
 
     /// The game, running or not as the test says.
     #[derive(Default)]

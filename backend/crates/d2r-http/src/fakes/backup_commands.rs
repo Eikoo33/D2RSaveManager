@@ -4,10 +4,10 @@
 use std::sync::Mutex;
 
 use d2r_app::backup::{BackupError, BackupTrigger};
+use d2r_app::inbound::BackupCommands;
 use d2r_app::settings::{BackupUpdate, SettingsError};
 
 use super::FakeApp;
-use crate::ports::BackupCommands;
 
 /// A command of the copy received by the application.
 #[derive(Debug, PartialEq)]

@@ -7,38 +7,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use d2r_app::backup::BackupTrigger;
+use d2r_app::inbound::{Job, Jobs};
 use d2r_app::scan::library::ScanTrigger;
-use d2r_app::time::timestamp::Timestamp;
-
-/// A job the schedulers run on their own time.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Job {
-    /// The periodic scan.
-    Scan,
-    /// The check of the saves while the game runs.
-    LiveScan,
-    /// The daily copy.
-    DailyBackup,
-    /// The check of the game for its copies.
-    GameBackup,
-}
-
-impl Job {
-    /// All the jobs.
-    pub const ALL: [Job; 4] = [Job::Scan, Job::LiveScan, Job::DailyBackup, Job::GameBackup];
-}
-
-/// The jobs, as the timer runs them.
-pub trait Jobs: Send + Sync + 'static {
-    /// Now.
-    fn now(&self) -> Timestamp;
-
-    /// When `job` is due next; none if it is not scheduled.
-    fn next_at(&self, job: Job) -> Option<Timestamp>;
-
-    /// Runs `job` if it is due, and schedules its next run.
-    fn run_if_due(&self, job: Job);
-}
 
 /// Runs `job` of `jobs` each time it is due, forever (until its task is aborted). It never
 /// sleeps longer than `longest_sleep`, so that a job scheduled again (new interval in the

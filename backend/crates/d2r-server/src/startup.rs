@@ -11,6 +11,7 @@ use std::sync::Arc;
 use std::task::Poll;
 use std::time::Duration;
 
+use d2r_app::inbound::Job;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
@@ -31,7 +32,7 @@ use crate::server::{Server, app};
 use crate::services::{Probe, Services};
 use crate::single_instance::{self, interface_url};
 use crate::stop_signal::until_console_stops;
-use crate::timer::{Job, repeat, run_start, startup_backup_failed, startup_scan_failed};
+use crate::timer::{repeat, run_start, startup_backup_failed, startup_scan_failed};
 use crate::tray::{ShowTray, Tray};
 
 /// Longest sleep of the timers of the schedulers: how late a new interval is seen at most.

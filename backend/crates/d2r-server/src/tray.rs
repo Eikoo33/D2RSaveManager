@@ -6,8 +6,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use d2r_app::backup::BackupError;
-use d2r_app::time::local_time::DateTime;
-use d2r_core::language::Language;
+use d2r_app::inbound::TrayFacade;
 use d2r_core::translations::{text, text_with};
 
 use crate::browser::Browser;
@@ -24,29 +23,6 @@ pub enum TrayAction {
     Rescan,
     /// Stops the backend, like Ctrl+C.
     Quit,
-}
-
-/// What the menu reads and runs in the application.
-pub trait TrayFacade: Send + Sync {
-    /// Whether the game is running.
-    fn game_running(&self) -> bool;
-    /// The last copy, none before the first one.
-    fn last_copy(&self) -> Option<LastCopy>;
-    /// The language of the interface (setting `language`).
-    fn interface_language(&self) -> Language;
-    /// Copies the saves now (`Manual`).
-    fn backup_now(&self) -> Result<(), BackupError>;
-    /// Scans the saves again (`Manual`).
-    fn rescan_now(&self);
-}
-
-/// The last copy, as the menu shows it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LastCopy {
-    /// Start, in local time.
-    pub at: DateTime,
-    /// The copy, or one of its files, failed.
-    pub failed: bool,
 }
 
 /// The texts of the menu, in the language of the interface.
@@ -157,12 +133,13 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::Ordering;
 
+    use d2r_app::inbound::LastCopy;
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::local_time::DateTime;
     use tracing::Level;
 
     use super::fakes::{FakeApp, FakeBrowser, tray};
-    use super::{LastCopy, TrayAction, TrayTexts};
+    use super::{TrayAction, TrayTexts};
 
     #[test]
     fn the_status_shows_the_game_and_the_last_copy_in_local_time() {

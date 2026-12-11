@@ -5,13 +5,14 @@ use std::path::Path;
 
 use d2r_app::archive::{ArchiveError, CharacterRef};
 use d2r_app::error_messages::NoCharacterSelected;
+use d2r_app::inbound::Application;
 use serde::Deserialize;
 
 use axum::extract::Path as PathParam;
 
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error, snapshot};
-use crate::ports::{ApiState, Application};
+use crate::ports::ApiState;
 use crate::views::{Folders, Moved};
 
 /// `DELETE /api/folders/{name}`: the folders once the folder `name` is deleted.

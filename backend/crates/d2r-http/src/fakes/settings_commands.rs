@@ -3,11 +3,11 @@
 
 use std::sync::Mutex;
 
+use d2r_app::inbound::SettingsCommands;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::settings::{Settings, SettingsError, SettingsUpdate};
 
 use super::FakeApp;
-use crate::ports::SettingsCommands;
 
 /// A command of the settings received by the fake.
 #[derive(Debug, PartialEq)]

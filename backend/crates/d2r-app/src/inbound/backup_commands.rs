@@ -1,8 +1,8 @@
 //! The commands of the copy of the saves, given to the application by the routes
 //! `PUT /api/backup` and `POST /api/backup/run`.
 
-use d2r_app::backup::{BackupError, BackupTrigger};
-use d2r_app::settings::{BackupUpdate, SettingsError};
+use crate::backup::{BackupError, BackupTrigger};
+use crate::settings::{BackupUpdate, SettingsError};
 
 /// The commands of the copy of the saves.
 pub trait BackupCommands {

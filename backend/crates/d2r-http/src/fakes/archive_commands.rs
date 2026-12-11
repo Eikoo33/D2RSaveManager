@@ -5,10 +5,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use d2r_app::archive::{ArchiveError, CharacterRef};
+use d2r_app::inbound::ArchiveCommands;
 use d2r_app::models::archive::MoveResult;
 
 use super::FakeApp;
-use crate::ports::ArchiveCommands;
 
 /// An archiving command received by the fake application.
 #[derive(Debug, PartialEq)]
