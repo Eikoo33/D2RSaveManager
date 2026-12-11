@@ -9,7 +9,15 @@ import OwnerPanel from './OwnerPanel.vue'
 const rec = (ownerId: string, n: number, location: string, x = 0, y = 0, code = 'hax') =>
   ({
     id: `${ownerId}#${n}`,
-    item: { name: `Objet ${n}`, code, category: 'weap', quality: 'magic', invWidth: 1, invHeight: 1 },
+    item: {
+      name: `Objet ${n}`,
+      code,
+      category: 'weap',
+      quality: 'magic',
+      invWidth: 1,
+      invHeight: 1,
+      equipSlots: [4, 5, 11, 12],
+    },
     contentHash: `hash-${n}`,
     ownerType: ownerId.endsWith('.d2i') ? 'stash' : 'character',
     ownerId,

@@ -15,6 +15,8 @@ import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import BufferPanel from './BufferPanel.vue'
+import EquipmentDoll from './EquipmentDoll.vue'
+import { DOLL_COLS, DOLL_ROWS, SLOTS } from '../dollSlots'
 import ItemGrid from './ItemGrid.vue'
 
 const CHARM: BufferedItem = {
@@ -29,6 +31,7 @@ const CHARM: BufferedItem = {
   y: 0,
   invWidth: 1,
   invHeight: 1,
+  equipSlots: [],
   contentHash: 'e83120aeac99aa76',
 }
 const GRIP: BufferedItem = {
@@ -43,6 +46,7 @@ const GRIP: BufferedItem = {
   y: 4,
   invWidth: 2,
   invHeight: 2,
+  equipSlots: [10],
   contentHash: '84aa7b8472e06373',
 }
 const RUNE: BufferedItem = {
@@ -57,6 +61,7 @@ const RUNE: BufferedItem = {
   y: 1,
   invWidth: 1,
   invHeight: 1,
+  equipSlots: [],
   contentHash: '0123456789abcdef',
 }
 
@@ -440,5 +445,23 @@ describe("panneau du tampon : empreinte de l'objet glissé", () => {
     expect(footprints(grid)).toEqual([['grid-column: 1 / span 1; grid-row: 1 / span 1;', false]])
     await entries(w)[0].trigger('dragend')
     expect(footprints(grid)).toEqual([])
+  })
+
+  it("entoure en rouge l'emplacement d'une poupée qui n'accepte pas l'objet du tampon", async () => {
+    const w = await open()
+    const doll = mount(EquipmentDoll, {
+      props: { items: [], slots: SLOTS, cols: DOLL_COLS, rows: DOLL_ROWS, movable: true },
+    })
+    const slot = (key: string) => doll.findAll('.slot')[SLOTS.findIndex((s) => s.key === key)]
+    const outlined = () =>
+      doll.findAll('.slot').flatMap((s, i) =>
+        s.classes().includes('footprint') ? [[SLOTS[i].key, s.classes().includes('bad')]] : [],
+      )
+    // les gants de Lydia ne vont qu'aux mains (emplacement 10)
+    await entries(w)[1].trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await slot('gloves').trigger('dragenter')
+    expect(outlined()).toEqual([['gloves', false]])
+    await slot('head').trigger('dragenter')
+    expect(outlined()).toEqual([['head', true]])
   })
 })

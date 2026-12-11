@@ -52,7 +52,7 @@ async function clear() {
 }
 
 function dragStart(e: DragEvent, entry: BufferedItem) {
-  startItemDrag(e, entry.itemId, entry.invWidth, entry.invHeight)
+  startItemDrag(e, entry.itemId, entry.invWidth, entry.invHeight, entry.equipSlots)
   emit('drag', entry)
 }
 </script>

@@ -17,6 +17,7 @@ function record(id: string, x: number, y: number, over: Partial<DescribedItem> =
     ethereal: false,
     invWidth: 1,
     invHeight: 3,
+    equipSlots: [4, 5, 11, 12],
     ...over,
   } as DescribedItem
   return { id, x, y, item } as ItemRecord
@@ -30,6 +31,7 @@ const RING = record('r', 0, 0, {
   ethereal: true,
   invWidth: null,
   invHeight: null,
+  equipSlots: [6, 7],
 })
 const RUNEWORD = record('w', 5, 0, { quality: 'normal', runeword: true, invWidth: 2 })
 

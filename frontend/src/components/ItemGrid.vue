@@ -38,7 +38,7 @@ const area = (x: number, y: number, w: number, h: number) => ({
   gridRow: `${y + 1} / span ${h}`,
 })
 function dragStart(e: DragEvent, r: ItemRecord) {
-  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight)
+  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight, r.item.equipSlots)
   emit('drag', r)
 }
 /** cases de la grille, ligne par ligne : chacune reçoit un dépôt */
