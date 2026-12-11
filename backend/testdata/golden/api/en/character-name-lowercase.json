@@ -81,7 +81,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "73440bab9440c3fa"
         },
         {
           "id": "/TotoI#5",
@@ -128,7 +129,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "24d29d8781fa99ae"
         },
         {
           "id": "/TotoI#6",
@@ -177,7 +179,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "cd52f61440334035"
         },
         {
           "id": "/TotoI#7",
@@ -225,7 +228,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 4
+          "y": 4,
+          "contentHash": "9d56b2e3b03a196d"
         },
         {
           "id": "/TotoI#8",
@@ -278,7 +282,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 9,
-          "y": 7
+          "y": 7,
+          "contentHash": "57d9c36351f32455"
         },
         {
           "id": "/TotoI#9",
@@ -325,7 +330,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 3
+          "y": 3,
+          "contentHash": "e808b2fc99fc502e"
         },
         {
           "id": "/TotoI#10",
@@ -373,7 +379,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 3
+          "y": 3,
+          "contentHash": "0f71256f89574cc6"
         },
         {
           "id": "/TotoI#11",
@@ -421,7 +428,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 3
+          "y": 3,
+          "contentHash": "83aef5b48a5e7eb2"
         },
         {
           "id": "/TotoI#12",
@@ -470,7 +478,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 7
+          "y": 7,
+          "contentHash": "4270122569b48f2e"
         },
         {
           "id": "/TotoI#13",
@@ -517,7 +526,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 5
+          "y": 5,
+          "contentHash": "88a0696c6e073a8d"
         },
         {
           "id": "/TotoI#14",
@@ -567,7 +577,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 5
+          "y": 5,
+          "contentHash": "e534ba77464941d7"
         },
         {
           "id": "/TotoI#15",
@@ -614,7 +625,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 6
+          "y": 6,
+          "contentHash": "b0622d6687021722"
         },
         {
           "id": "/TotoI#16",
@@ -663,7 +675,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 8
+          "y": 8,
+          "contentHash": "e7fc92939663814f"
         },
         {
           "id": "/TotoI#17",
@@ -711,7 +724,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "6292fc928172f64e"
         },
         {
           "id": "/TotoI#18",
@@ -758,7 +772,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "39daea47ecd28281"
         },
         {
           "id": "/TotoI#19",
@@ -807,7 +822,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 6
+          "y": 6,
+          "contentHash": "c0bbd458f9290b2a"
         },
         {
           "id": "/TotoI#20",
@@ -855,7 +871,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "0a4779a4fd300d22"
         },
         {
           "id": "/TotoI#21",
@@ -903,7 +920,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "a473b7fad60ed3f7"
         },
         {
           "id": "/TotoI#22",
@@ -953,7 +971,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "473fe788c8c14003"
         },
         {
           "id": "/TotoI#23",
@@ -1002,7 +1021,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "9e667e2653751b7c"
         },
         {
           "id": "/TotoI#24",
@@ -1051,7 +1071,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "9d86839c102c6da0"
         },
         {
           "id": "/TotoI#25",
@@ -1099,7 +1120,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 8,
-          "y": 3
+          "y": 3,
+          "contentHash": "5222200b10e88287"
         },
         {
           "id": "/TotoI#26",
@@ -1148,7 +1170,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "053eb715c90a0299"
         },
         {
           "id": "/TotoI#27",
@@ -1198,7 +1221,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "bd0b44607c1288b1"
         },
         {
           "id": "/TotoI#28",
@@ -1249,7 +1273,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 2,
-          "y": 3
+          "y": 3,
+          "contentHash": "861c4386e1c52071"
         },
         {
           "id": "/TotoI#29",
@@ -1301,7 +1326,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 8
+          "y": 8,
+          "contentHash": "72519d687989a0d6"
         },
         {
           "id": "/TotoI#30",
@@ -1348,7 +1374,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "701797e716d27629"
         }
       ],
       "hiddenCells": []

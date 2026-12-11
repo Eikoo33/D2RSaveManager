@@ -2,7 +2,7 @@
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::scan_labels::Location;
-use serde::Serialize;
+use serde::{Serialize, Serializer};
 
 /// Kind of the owner of an item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -42,6 +42,20 @@ pub struct ItemRecord {
     pub x: u16,
     /// Row in the grid; 0 for an equipped item.
     pub y: u16,
+    /// Hash of the bytes of the item, without its position.
+    pub content_hash: ContentHash,
+}
+
+/// Content hash of an item: `d2r_core::move_buffer::content_hash` of its bytes, socketed items
+/// included, its mode and position left out. Written as 16 lower-case hexadecimal digits, a
+/// JSON number losing the precision of a `u64` in JavaScript.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ContentHash(pub u64);
+
+impl Serialize for ContentHash {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&format!("{:016x}", self.0))
+    }
 }
 
 /// A page of an item search, with the facets of the items found.
@@ -95,7 +109,7 @@ pub(super) mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
 
-    use super::{Facet, ItemGroup, ItemPage, ItemRecord, OwnerKind};
+    use super::{ContentHash, Facet, ItemGroup, ItemPage, ItemRecord, OwnerKind};
 
     #[test]
     fn an_owner_kind_is_written_with_the_names_of_the_api() {
@@ -126,6 +140,7 @@ pub(super) mod tests {
             location_label: "Inventory".to_owned(),
             x: 2,
             y: 3,
+            content_hash: ContentHash(0x0123_4567_89ab_cdef),
         }
     }
 
@@ -136,8 +151,17 @@ pub(super) mod tests {
         assert_eq!(
             serde_json::to_string(&record).expect("serializable"),
             format!(
-                r#"{{"id":"Mules/Azula#0","item":{item},"ownerType":"character","ownerId":"Mules/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"Mules","archived":true,"location":"inventory","locationLabel":"Inventory","x":2,"y":3}}"#
+                r#"{{"id":"Mules/Azula#0","item":{item},"ownerType":"character","ownerId":"Mules/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"Mules","archived":true,"location":"inventory","locationLabel":"Inventory","x":2,"y":3,"contentHash":"0123456789abcdef"}}"#
             )
+        );
+    }
+
+    #[test]
+    fn a_content_hash_is_written_as_sixteen_lower_case_hexadecimal_digits() {
+        assert_eq!(
+            serde_json::to_string(&[ContentHash(0xab), ContentHash(u64::MAX)])
+                .expect("serializable"),
+            r#"["00000000000000ab","ffffffffffffffff"]"#
         );
     }
 

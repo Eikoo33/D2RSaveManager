@@ -92,7 +92,7 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::Arc;
 
-    use d2r_app::models::items::{ItemRecord, OwnerKind};
+    use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::models::saves::{
         CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
@@ -175,6 +175,7 @@ mod tests {
             location_label: "Inventory".to_owned(),
             x,
             y: 0,
+            content_hash: ContentHash(0),
         }
     }
 

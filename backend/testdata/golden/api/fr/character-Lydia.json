@@ -85,7 +85,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 4
+          "y": 4,
+          "contentHash": "84aa7b8472e06373"
         },
         {
           "id": "/Lydia#1",
@@ -134,7 +135,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 8,
-          "y": 8
+          "y": 8,
+          "contentHash": "cbe66ee2a13a724c"
         },
         {
           "id": "/Lydia#2",
@@ -186,7 +188,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 6
+          "y": 6,
+          "contentHash": "41e56f4d87d40139"
         },
         {
           "id": "/Lydia#3",
@@ -238,7 +241,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "b9bff9bab9428623"
         },
         {
           "id": "/Lydia#4",
@@ -286,7 +290,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "cdf6e7f0b1d51bdc"
         },
         {
           "id": "/Lydia#5",
@@ -367,7 +372,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 6,
-          "y": 1
+          "y": 1,
+          "contentHash": "402aa053a4fcac34"
         },
         {
           "id": "/Lydia#6",
@@ -416,7 +422,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "84446077ed8b8870"
         },
         {
           "id": "/Lydia#7",
@@ -464,7 +471,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 2
+          "y": 2,
+          "contentHash": "0cfd3e2f45e00551"
         },
         {
           "id": "/Lydia#8",
@@ -506,7 +514,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "04954ee20695e3cc"
         },
         {
           "id": "/Lydia#9",
@@ -551,7 +560,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 3,
-          "y": 3
+          "y": 3,
+          "contentHash": "2d319c4708e57928"
         },
         {
           "id": "/Lydia#10",
@@ -596,7 +606,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 4,
-          "y": 3
+          "y": 3,
+          "contentHash": "5b82d7143f7a0d5a"
         },
         {
           "id": "/Lydia#11",
@@ -641,7 +652,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 5,
-          "y": 3
+          "y": 3,
+          "contentHash": "1146ef2f79bc5e1d"
         },
         {
           "id": "/Lydia#12",
@@ -689,7 +701,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 6
+          "y": 6,
+          "contentHash": "c3f10cb10867e8e2"
         },
         {
           "id": "/Lydia#13",
@@ -770,7 +783,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "0c9bb1e617b9e67d"
         },
         {
           "id": "/Lydia#14",
@@ -814,7 +828,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "8d9a67e5fb515a3f"
         },
         {
           "id": "/Lydia#15",
@@ -859,7 +874,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "1765c4c7ef081423"
         },
         {
           "id": "/Lydia#16",
@@ -903,7 +919,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "2bcb2f556901fed6"
         },
         {
           "id": "/Lydia#17",
@@ -948,7 +965,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 8,
-          "y": 3
+          "y": 3,
+          "contentHash": "053f42f755be9203"
         },
         {
           "id": "/Lydia#18",
@@ -994,7 +1012,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "b323bdb15eacb81d"
         },
         {
           "id": "/Lydia#19",
@@ -1038,7 +1057,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "a2605ed2f0915309"
         },
         {
           "id": "/Lydia#20",
@@ -1083,7 +1103,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 7,
-          "y": 3
+          "y": 3,
+          "contentHash": "98b1e2ff8d4d591b"
         },
         {
           "id": "/Lydia#22",
@@ -1131,7 +1152,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Anneau droit",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "ce3af267b0271734"
         },
         {
           "id": "/Lydia#23",
@@ -1180,7 +1202,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Anneau gauche",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "f4239045101d1c02"
         },
         {
           "id": "/Lydia#24",
@@ -1229,7 +1252,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Ceinture",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "45afcb9139434b01"
         },
         {
           "id": "/Lydia#25",
@@ -1278,7 +1302,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Pieds",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "1caf739e133d351a"
         },
         {
           "id": "/Lydia#26",
@@ -1323,7 +1348,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Mains",
           "x": 10,
-          "y": 0
+          "y": 0,
+          "contentHash": "8f96a197e48b2027"
         },
         {
           "id": "/Lydia#30",
@@ -1370,7 +1396,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "a6128db6053aca16"
         },
         {
           "id": "/Lydia#31",
@@ -1415,7 +1442,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 3,
-          "y": 0
+          "y": 0,
+          "contentHash": "65f44f28d117f787"
         },
         {
           "id": "/Lydia#32",
@@ -1457,7 +1485,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 1,
-          "y": 2
+          "y": 2,
+          "contentHash": "8947baa45f91155c"
         },
         {
           "id": "/Lydia#33",
@@ -1499,7 +1528,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 0,
-          "y": 2
+          "y": 2,
+          "contentHash": "d19024316b0e69d6"
         },
         {
           "id": "/Lydia#42",
@@ -1580,7 +1610,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "01c2fb43705cb637"
         },
         {
           "id": "/Lydia#43",
@@ -1622,7 +1653,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "95308cd6df05bda7"
         },
         {
           "id": "/Lydia#44",
@@ -1671,7 +1703,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Cou",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "56dc715e246e4fea"
         },
         {
           "id": "/Lydia#45",
@@ -1715,7 +1748,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 9,
-          "y": 3
+          "y": 3,
+          "contentHash": "6b7dea85e112f2fb"
         },
         {
           "id": "/Lydia#46",
@@ -1760,7 +1794,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "52ada48df3eeaf95"
         },
         {
           "id": "/Lydia#47",
@@ -1810,7 +1845,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Main gauche (arme secondaire)",
           "x": 12,
-          "y": 0
+          "y": 0,
+          "contentHash": "9789a442bf13c87a"
         },
         {
           "id": "/Lydia#48",
@@ -1859,7 +1895,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Main droite (arme secondaire)",
           "x": 11,
-          "y": 0
+          "y": 0,
+          "contentHash": "1f20c31ccc7a593f"
         },
         {
           "id": "/Lydia#49",
@@ -1907,7 +1944,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 9,
-          "y": 1
+          "y": 1,
+          "contentHash": "9f9989cc616776e4"
         },
         {
           "id": "/Lydia#50",
@@ -2075,7 +2113,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Main droite",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "cb954c11efd742a7"
         },
         {
           "id": "/Lydia#51",
@@ -2117,7 +2156,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Main gauche",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "0edbebfb5879a61f"
         }
       ],
       "hiddenCells": []

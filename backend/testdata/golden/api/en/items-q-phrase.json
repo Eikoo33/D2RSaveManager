@@ -71,7 +71,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "f429f29d55033309"
             }
           ]
         },
@@ -124,7 +125,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 6,
-              "y": 5
+              "y": 5,
+              "contentHash": "b5b54d992dba64f3"
             },
             {
               "id": "/TotoI#11",
@@ -172,7 +174,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 4,
-              "y": 3
+              "y": 3,
+              "contentHash": "83aef5b48a5e7eb2"
             }
           ]
         },
@@ -226,7 +229,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "84446077ed8b8870"
             },
             {
               "id": "Archive/Lydia#6",
@@ -275,7 +279,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "84446077ed8b8870"
             }
           ]
         },
@@ -328,7 +333,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 2,
-              "y": 8
+              "y": 8,
+              "contentHash": "319ada2286256b2a"
             }
           ]
         },
@@ -382,7 +388,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Feet",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "1caf739e133d351a"
             }
           ]
         },
@@ -436,7 +443,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Feet",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "1caf739e133d351a"
             }
           ]
         },
@@ -491,7 +499,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Tab 2",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "32eb50b77e703a08"
             }
           ]
         },
@@ -543,7 +552,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "86c948ce713a9baa"
             }
           ]
         },
@@ -595,7 +605,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 8,
-              "y": 8
+              "y": 8,
+              "contentHash": "293fac1661a5370e"
             }
           ]
         },
@@ -652,7 +663,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Feet",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "9cde89f6b330586b"
             }
           ]
         },
@@ -705,7 +717,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 2,
-              "y": 3
+              "y": 3,
+              "contentHash": "0f71256f89574cc6"
             }
           ]
         },
@@ -758,7 +771,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Tab 1",
               "x": 5,
-              "y": 7
+              "y": 7,
+              "contentHash": "4105aa3ab78d4195"
             }
           ]
         },
@@ -810,7 +824,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 0,
-              "y": 3
+              "y": 3,
+              "contentHash": "e808b2fc99fc502e"
             }
           ]
         },
@@ -866,7 +881,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 8,
-              "y": 8
+              "y": 8,
+              "contentHash": "4982d7424858f5a1"
             }
           ]
         },
@@ -922,7 +938,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 4,
-              "y": 8
+              "y": 8,
+              "contentHash": "a78a319220cd63a4"
             }
           ]
         }

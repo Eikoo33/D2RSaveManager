@@ -124,7 +124,7 @@ mod tests {
     use crate::export::table::ExportTable;
     use crate::export::table::ExportWriteError;
     use crate::models::export::ExportSheet;
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
@@ -167,6 +167,7 @@ mod tests {
             location_label: "Inventaire".to_owned(),
             x: 0,
             y: 0,
+            content_hash: ContentHash(0),
         }
     }
 

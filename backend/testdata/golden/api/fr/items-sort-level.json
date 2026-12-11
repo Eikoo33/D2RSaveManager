@@ -69,7 +69,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 2,
-              "y": 7
+              "y": 7,
+              "contentHash": "b9fa60667f9afdf6"
             }
           ]
         },
@@ -122,7 +123,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 3,
-              "y": 7
+              "y": 7,
+              "contentHash": "84d4659df2fb5391"
             }
           ]
         },
@@ -176,7 +178,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Ceinture",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "ab2a7c6af4649677"
             }
           ]
         },
@@ -230,7 +233,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 0,
-              "y": 9
+              "y": 9,
+              "contentHash": "3cbd8d376b31c9a8"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#16",
@@ -279,7 +283,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 2,
-              "y": 9
+              "y": 9,
+              "contentHash": "224e729e25dc21ab"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#34",
@@ -328,7 +333,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 1,
-              "y": 9
+              "y": 9,
+              "contentHash": "05a5e6995bff1424"
             }
           ]
         },
@@ -383,7 +389,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "32eb50b77e703a08"
             }
           ]
         },
@@ -433,7 +440,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 9,
-              "y": 2
+              "y": 2,
+              "contentHash": "2ce55d99d8a7b2dd"
             }
           ]
         },
@@ -483,7 +491,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 1
+              "y": 1,
+              "contentHash": "c4ba2642a64b0708"
             }
           ]
         },
@@ -533,7 +542,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "65f44f28d117f787"
             },
             {
               "id": "Archive/Lydia#31",
@@ -578,7 +588,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "65f44f28d117f787"
             }
           ]
         },
@@ -632,7 +643,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "97c851cad8cb09f1"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#39",
@@ -681,7 +693,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "bc668d061304d13f"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#40",
@@ -730,7 +743,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "8114d2b4ef1138d2"
             }
           ]
         },
@@ -785,7 +799,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "a610ff062fef0e39"
             }
           ]
         }

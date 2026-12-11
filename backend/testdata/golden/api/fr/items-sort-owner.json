@@ -60,7 +60,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "5f54eca13173a950"
             }
           ]
         },
@@ -107,7 +108,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "51226c48578cb83f"
             }
           ]
         },
@@ -154,7 +156,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "074f1a5d2b1c7085"
             }
           ]
         },
@@ -201,7 +204,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "fe658d7ec6db17bc"
             }
           ]
         },
@@ -248,7 +252,8 @@
               "location": "stash-gems",
               "locationLabel": "Gemmes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "29e8ce6312c675be"
             }
           ]
         },
@@ -295,7 +300,8 @@
               "location": "stash-materials",
               "locationLabel": "Matériaux",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "e6c516a72b6606fd"
             }
           ]
         },
@@ -347,7 +353,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 9,
-              "y": 7
+              "y": 7,
+              "contentHash": "4cfff62a3a96c93b"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#22",
@@ -394,7 +401,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 9,
-              "y": 8
+              "y": 8,
+              "contentHash": "24ebabc34db82ece"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#24",
@@ -441,7 +449,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 9,
-              "y": 9
+              "y": 9,
+              "contentHash": "c0a1e99f56212c56"
             }
           ]
         },
@@ -584,7 +593,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "367ea58580c94ff5"
             }
           ]
         },
@@ -633,7 +643,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 9,
-              "y": 6
+              "y": 6,
+              "contentHash": "e008b0d0c2ff6a75"
             }
           ]
         },
@@ -685,7 +696,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 6,
-              "y": 2
+              "y": 2,
+              "contentHash": "c59bdf3896861d75"
             }
           ]
         }

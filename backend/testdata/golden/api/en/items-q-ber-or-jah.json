@@ -64,7 +64,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 0,
-              "y": 3
+              "y": 3,
+              "contentHash": "857f1f98d70f7acb"
             }
           ]
         },
@@ -237,7 +238,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right hand",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             },
             {
               "id": "Archive/Lydia#50",
@@ -405,7 +407,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right hand",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             }
           ]
         },
@@ -452,7 +455,8 @@
               "location": "stash-runes",
               "locationLabel": "Runes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "31b415974de94f18"
             }
           ]
         }

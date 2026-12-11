@@ -14,7 +14,7 @@ use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::StashInfo;
 use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::save_files::file_name;
-use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
+use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
 use crate::time::timestamp::Timestamp;
 
 /// A scanned shared stash.
@@ -29,9 +29,10 @@ pub struct ScannedStash {
 }
 
 /// Scans the shared stash saved in `file`, of the archive `folder` (empty for the active
-/// stashes), as read from its file (`read`); `metadata` are those of the file.
+/// stashes), as read from its file (`read`: the tabs and the bytes of the file); `metadata`
+/// are those of the file.
 pub fn scan_stash(
-    read: Result<&[StashTab], SaveStoreError>,
+    read: Result<(&[StashTab], &[u8]), SaveStoreError>,
     describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
@@ -47,16 +48,17 @@ pub fn scan_stash(
         last_modified: metadata.modified,
     };
     match read {
-        Ok(tabs) => readable(describer, source, tabs, languages),
+        Ok((tabs, bytes)) => readable(describer, source, tabs, bytes, languages),
         Err(error) => unreadable(source, SaveError::Store(error)),
     }
 }
 
-/// A stash read from its file: its information, counters and listed items.
+/// A stash read from its file `bytes`: its information, counters and listed items.
 fn readable(
     describer: &ItemDescriber<'_>,
     source: Source,
     tabs: &[StashTab],
+    bytes: &[u8],
     languages: Languages,
 ) -> ScannedStash {
     let owner = Owner {
@@ -79,7 +81,8 @@ fn readable(
             TabKind::Materials => {
                 materials_tab = true;
                 for item in &tab.items {
-                    let (stack, quantity) = stack(describer, &owner, number, item, languages);
+                    let (stack, quantity) =
+                        stack(describer, &owner, number, item, bytes, languages);
                     if quantity > 0 {
                         items.push(stack);
                     } else {
@@ -99,6 +102,7 @@ fn readable(
                         described,
                         location,
                         position(item),
+                        item_hash(bytes, item),
                         languages.ui,
                     ));
                     number += 1;
@@ -161,7 +165,7 @@ fn readable(
 }
 
 /// Stack of the materials tab (Reign of the Warlock), numbered `number`, and its quantity
-/// read in the file. One stack per type of item, in the Runes, Gems or Materials tab by its
+/// read in the file `bytes`. One stack per type of item, in the Runes, Gems or Materials tab by its
 /// category, without position; its quantity is the size of the stack (0 at least), an empty
 /// stack being no owned item.
 fn stack(
@@ -169,6 +173,7 @@ fn stack(
     owner: &Owner<'_>,
     number: usize,
     item: &Item,
+    bytes: &[u8],
     languages: Languages,
 ) -> (ItemRecord, u16) {
     let quantity = item
@@ -183,7 +188,14 @@ fn stack(
         ..described
     };
     (
-        owner.record(number, described, location, (0, 0), languages.ui),
+        owner.record(
+            number,
+            described,
+            location,
+            (0, 0),
+            item_hash(bytes, item),
+            languages.ui,
+        ),
         quantity,
     )
 }
@@ -238,12 +250,13 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
 
+    use d2r_core::move_buffer::content_hash;
     use d2r_save::error::ReadError;
     use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::StashInfo;
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
@@ -258,9 +271,11 @@ mod tests {
     /// Scans the stash `file` of the fake store, its folder being `folder`.
     fn scan(store: &FakeStore, file: &str, folder: &str, languages: Languages) -> ScannedStash {
         let path = saves(file);
-        let tabs = store.read(&path).map(|bytes| read_d2i(&bytes));
+        let read = store.read(&path).map(|bytes| (read_d2i(&bytes), bytes));
         scan_stash(
-            tabs.as_deref().map_err(Clone::clone),
+            read.as_ref()
+                .map(|(tabs, bytes)| (tabs.as_slice(), bytes.as_slice()))
+                .map_err(Clone::clone),
             &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
@@ -308,6 +323,9 @@ mod tests {
         );
     }
 
+    /// Bytes of the items built by the tests, as if read from their file.
+    const ITEM_BYTES: [u8; 8] = [0; 8];
+
     /// Scans already read tabs of the stash `/SharedStashSoftCoreV2.d2i`, active.
     fn stash(tabs: Vec<StashTab>, languages: Languages) -> ScannedStash {
         let source = Source {
@@ -317,7 +335,13 @@ mod tests {
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
             last_modified: Timestamp::from_millis(0),
         };
-        readable(&ItemDescriber::game(), source, &tabs, languages)
+        readable(
+            &ItemDescriber::game(),
+            source,
+            &tabs,
+            &ITEM_BYTES,
+            languages,
+        )
     }
 
     /// Tab of type `kind` with its gold and items.
@@ -340,6 +364,7 @@ mod tests {
             code: code.to_owned(),
             x,
             y,
+            byte_range: 0..ITEM_BYTES.len(),
             ..Item::new(0)
         }
     }
@@ -656,6 +681,38 @@ mod tests {
                     .expect("listed record")
             })
             .collect()
+    }
+
+    #[test]
+    fn each_record_of_the_stash_carries_the_content_hash_of_its_bytes_in_the_file() {
+        let tabs = read_d2i(MODERN);
+        let items: Vec<&Item> = tabs
+            .iter()
+            .filter(|tab| matches!(tab.kind, TabKind::Normal | TabKind::Materials))
+            .flat_map(|tab| &tab.items)
+            .collect();
+        let scanned = modern(ENGLISH);
+        let records: Vec<ItemRecord> = scanned
+            .items
+            .into_iter()
+            .chain(scanned.empty_stacks)
+            .collect();
+        assert_eq!(records.len(), 195);
+        let (hashes, expected): (Vec<_>, Vec<_>) = records
+            .iter()
+            .map(|record| {
+                let number = record
+                    .id
+                    .rsplit_once('#')
+                    .and_then(|(_, number)| number.parse::<usize>().ok())
+                    .expect("numbered record");
+                (
+                    record.content_hash,
+                    ContentHash(content_hash(&MODERN[items[number].byte_range.clone()])),
+                )
+            })
+            .unzip();
+        assert_eq!(hashes, expected);
     }
 
     #[test]

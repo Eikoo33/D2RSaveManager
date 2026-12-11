@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{ALLOW, CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::export::inventory::tables;
-use d2r_app::models::items::{ItemRecord, OwnerKind};
+use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
 use d2r_app::scan::Languages;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::search_index::IndexedItem;
@@ -102,6 +102,7 @@ fn item(n: usize, code: &str, quality: QualityData) -> IndexedItem {
         location_label: "Inventory".to_owned(),
         x: u16::try_from(n).unwrap(),
         y: 0,
+        content_hash: ContentHash(0),
     })
 }
 

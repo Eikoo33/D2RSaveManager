@@ -62,7 +62,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "a8564732a75fa1c9"
             }
           ]
         },
@@ -111,7 +112,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 6,
-              "y": 1
+              "y": 1,
+              "contentHash": "cf1b9c0452bea020"
             }
           ]
         },
@@ -160,7 +162,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 7,
-              "y": 5
+              "y": 5,
+              "contentHash": "a473d55b20be5258"
             }
           ]
         },
@@ -214,7 +217,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Belt",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "ab2a7c6af4649677"
             }
           ]
         },
@@ -267,7 +271,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Left ring",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "7bd593c89040b7d3"
             }
           ]
         },
@@ -317,7 +322,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 1
+              "y": 1,
+              "contentHash": "c4ba2642a64b0708"
             }
           ]
         },
@@ -368,7 +374,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 1
+              "y": 1,
+              "contentHash": "53d03a739d86e3cc"
             },
             {
               "id": "/Lydia#18",
@@ -414,7 +421,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b323bdb15eacb81d"
             },
             {
               "id": "/MuleItemV#31",
@@ -460,7 +468,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "371ef9dbe29c539d"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#104",
@@ -506,7 +515,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Tab 5",
               "x": 4,
-              "y": 7
+              "y": 7,
+              "contentHash": "262aa48e2970ed9f"
             },
             {
               "id": "Archive/Lydia#18",
@@ -552,7 +562,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b323bdb15eacb81d"
             }
           ]
         },
@@ -636,7 +647,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Head",
               "x": 1,
-              "y": 0
+              "y": 0,
+              "contentHash": "b307c91df54e36aa"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#23",
@@ -715,7 +727,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Tab 1",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b54a13078736f228"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#99",
@@ -764,7 +777,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Tab 5",
               "x": 0,
-              "y": 4
+              "y": 4,
+              "contentHash": "a177cadc3f849992"
             }
           ]
         },
@@ -811,7 +825,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 0,
-              "y": 2
+              "y": 2,
+              "contentHash": "96924f01d7811e91"
             }
           ]
         },
@@ -860,7 +875,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 7,
-              "y": 6
+              "y": 6,
+              "contentHash": "346522c7e2b57d89"
             }
           ]
         }

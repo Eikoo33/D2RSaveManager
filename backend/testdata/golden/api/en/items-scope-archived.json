@@ -62,7 +62,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Gloves",
               "x": 10,
-              "y": 0
+              "y": 0,
+              "contentHash": "8f96a197e48b2027"
             }
           ]
         },
@@ -109,7 +110,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Left hand",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "0edbebfb5879a61f"
             }
           ]
         },
@@ -162,7 +164,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 9,
-              "y": 1
+              "y": 1,
+              "contentHash": "9f9989cc616776e4"
             }
           ]
         },
@@ -215,7 +218,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 0,
-              "y": 6
+              "y": 6,
+              "contentHash": "c3f10cb10867e8e2"
             }
           ]
         },
@@ -265,7 +269,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 7,
-              "y": 3
+              "y": 3,
+              "contentHash": "98b1e2ff8d4d591b"
             }
           ]
         },
@@ -315,7 +320,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "65f44f28d117f787"
             }
           ]
         },
@@ -368,7 +374,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right ring",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "ce3af267b0271734"
             }
           ]
         },
@@ -418,7 +425,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 3
+              "y": 3,
+              "contentHash": "5b82d7143f7a0d5a"
             }
           ]
         },
@@ -467,7 +475,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "8d9a67e5fb515a3f"
             }
           ]
         },
@@ -516,7 +525,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "2bcb2f556901fed6"
             }
           ]
         },
@@ -565,7 +575,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "a2605ed2f0915309"
             }
           ]
         },
@@ -615,7 +626,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "1765c4c7ef081423"
             }
           ]
         },
@@ -666,7 +678,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b323bdb15eacb81d"
             }
           ]
         },
@@ -720,7 +733,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 8,
-              "y": 8
+              "y": 8,
+              "contentHash": "cbe66ee2a13a724c"
             }
           ]
         },
@@ -774,7 +788,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Neck",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "56dc715e246e4fea"
             }
           ]
         },
@@ -821,7 +836,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "95308cd6df05bda7"
             }
           ]
         },
@@ -994,7 +1010,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right hand",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             }
           ]
         },
@@ -1041,7 +1058,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "04954ee20695e3cc"
             }
           ]
         },
@@ -1094,7 +1112,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 0,
-              "y": 2
+              "y": 2,
+              "contentHash": "0cfd3e2f45e00551"
             }
           ]
         },
@@ -1149,7 +1168,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Left hand (swap)",
               "x": 12,
-              "y": 0
+              "y": 0,
+              "contentHash": "9789a442bf13c87a"
             }
           ]
         },
@@ -1206,7 +1226,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 2,
-              "y": 6
+              "y": 6,
+              "contentHash": "41e56f4d87d40139"
             }
           ]
         },
@@ -1292,7 +1313,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "01c2fb43705cb637"
             }
           ]
         },
@@ -1378,7 +1400,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "0c9bb1e617b9e67d"
             }
           ]
         },
@@ -1435,7 +1458,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "b9bff9bab9428623"
             }
           ]
         },
@@ -1489,7 +1513,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "84446077ed8b8870"
             }
           ]
         },
@@ -1575,7 +1600,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 6,
-              "y": 1
+              "y": 1,
+              "contentHash": "402aa053a4fcac34"
             }
           ]
         },
@@ -1629,7 +1655,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Left ring",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "f4239045101d1c02"
             }
           ]
         },
@@ -1683,7 +1710,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Feet",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "1caf739e133d351a"
             }
           ]
         },
@@ -1737,7 +1765,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Belt",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "45afcb9139434b01"
             }
           ]
         },
@@ -1787,7 +1816,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 8,
-              "y": 3
+              "y": 3,
+              "contentHash": "053f42f755be9203"
             }
           ]
         },
@@ -1837,7 +1867,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 5,
-              "y": 3
+              "y": 3,
+              "contentHash": "1146ef2f79bc5e1d"
             }
           ]
         },
@@ -1886,7 +1917,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 9,
-              "y": 3
+              "y": 3,
+              "contentHash": "6b7dea85e112f2fb"
             }
           ]
         },
@@ -1936,7 +1968,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "52ada48df3eeaf95"
             }
           ]
         },
@@ -1986,7 +2019,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 3,
-              "y": 3
+              "y": 3,
+              "contentHash": "2d319c4708e57928"
             }
           ]
         },
@@ -2038,7 +2072,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "a6128db6053aca16"
             }
           ]
         },
@@ -2091,7 +2126,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "cdf6e7f0b1d51bdc"
             }
           ]
         },
@@ -2138,7 +2174,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 1,
-              "y": 2
+              "y": 2,
+              "contentHash": "8947baa45f91155c"
             }
           ]
         },
@@ -2185,7 +2222,8 @@
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 0,
-              "y": 2
+              "y": 2,
+              "contentHash": "d19024316b0e69d6"
             }
           ]
         },
@@ -2240,7 +2278,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 0,
-              "y": 4
+              "y": 4,
+              "contentHash": "84aa7b8472e06373"
             }
           ]
         },
@@ -2294,7 +2333,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right hand (swap)",
               "x": 11,
-              "y": 0
+              "y": 0,
+              "contentHash": "1f20c31ccc7a593f"
             }
           ]
         }

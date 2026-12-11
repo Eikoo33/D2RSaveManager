@@ -62,7 +62,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "e333187002e2542d"
             }
           ]
         },
@@ -111,7 +112,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 1
+              "y": 1,
+              "contentHash": "dd8630ca4ec24008"
             }
           ]
         },
@@ -160,7 +162,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 0
+              "y": 0,
+              "contentHash": "a8564732a75fa1c9"
             }
           ]
         },
@@ -209,7 +212,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 1
+              "y": 1,
+              "contentHash": "cf1b9c0452bea020"
             }
           ]
         },
@@ -258,7 +262,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 5
+              "y": 5,
+              "contentHash": "a473d55b20be5258"
             }
           ]
         },
@@ -307,7 +312,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 3
+              "y": 3,
+              "contentHash": "6e89d6a15aaf8f65"
             }
           ]
         },
@@ -356,7 +362,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 6
+              "y": 6,
+              "contentHash": "346522c7e2b57d89"
             }
           ]
         },
@@ -405,7 +412,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 2
+              "y": 2,
+              "contentHash": "3b5aaf3430a9aef7"
             }
           ]
         },
@@ -454,7 +462,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "e83120aeac99aa76"
             }
           ]
         },
@@ -504,7 +513,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "c84b0164df4dc563"
             }
           ]
         },
@@ -554,7 +564,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "2963b2205c101e29"
             }
           ]
         },
@@ -603,7 +614,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "d25c3d961dea524c"
             }
           ]
         },
@@ -652,7 +664,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 3
+              "y": 3,
+              "contentHash": "5eb03a3c71c876f7"
             }
           ]
         },
@@ -701,7 +714,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 7,
-              "y": 4
+              "y": 4,
+              "contentHash": "511ffb837c623acc"
             }
           ]
         },
@@ -758,7 +772,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Pieds",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "9cde89f6b330586b"
             }
           ]
         },
@@ -842,7 +857,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Tête",
               "x": 1,
-              "y": 0
+              "y": 0,
+              "contentHash": "b307c91df54e36aa"
             }
           ]
         },
@@ -930,7 +946,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main gauche",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "422033ed68ad36f6"
             }
           ]
         },
@@ -977,7 +994,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 0,
-              "y": 2
+              "y": 2,
+              "contentHash": "96924f01d7811e91"
             }
           ]
         },
@@ -1028,7 +1046,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 4,
-              "y": 1
+              "y": 1,
+              "contentHash": "53d03a739d86e3cc"
             }
           ]
         },
@@ -1084,7 +1103,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 8,
-              "y": 8
+              "y": 8,
+              "contentHash": "4982d7424858f5a1"
             }
           ]
         },
@@ -1135,7 +1155,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Cou",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "a1e8f3d94a5336c9"
             }
           ]
         },
@@ -1185,7 +1206,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 3,
-              "y": 1
+              "y": 1,
+              "contentHash": "c4ba2642a64b0708"
             }
           ]
         },
@@ -1239,7 +1261,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Ceinture",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "ab2a7c6af4649677"
             }
           ]
         },
@@ -1294,7 +1317,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 5,
-              "y": 3
+              "y": 3,
+              "contentHash": "a838ee02e8590c98"
             }
           ]
         },
@@ -1348,7 +1372,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "dd10691bc5a6b2ca"
             }
           ]
         },
@@ -1402,7 +1427,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Mains",
               "x": 10,
-              "y": 0
+              "y": 0,
+              "contentHash": "d2d73c30cdbc8813"
             }
           ]
         },
@@ -1456,7 +1482,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "2363471b82c843ca"
             }
           ]
         },
@@ -1503,7 +1530,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 1,
-              "y": 0
+              "y": 0,
+              "contentHash": "a6fb07a5bdcca63a"
             }
           ]
         },
@@ -1550,7 +1578,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "8c6ee40b7f833938"
             }
           ]
         },
@@ -1603,7 +1632,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "fd801e4830f0dfac"
             }
           ]
         },
@@ -1656,7 +1686,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
-              "y": 0
+              "y": 0,
+              "contentHash": "7bd593c89040b7d3"
             }
           ]
         }

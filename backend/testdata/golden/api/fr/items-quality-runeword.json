@@ -155,7 +155,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "367ea58580c94ff5"
             }
           ]
         },
@@ -297,7 +298,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "a5040cfcbcf9159b"
             }
           ]
         },
@@ -440,7 +442,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 7
+              "y": 7,
+              "contentHash": "ccd25c893683eed0"
             }
           ]
         },
@@ -612,7 +615,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "a42ac0340bfeef1e"
             }
           ]
         },
@@ -754,7 +758,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "da0841bb9c27e2f5"
             }
           ]
         },
@@ -927,7 +932,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             },
             {
               "id": "Archive/Lydia#50",
@@ -1095,7 +1101,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             }
           ]
         },
@@ -1238,7 +1245,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "e458c6fab1b96222"
             }
           ]
         },
@@ -1410,7 +1418,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "fddbcb73a71afa7a"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#51",
@@ -1577,7 +1586,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "f5e8c07bb2edb2ea"
             }
           ]
         },
@@ -1717,7 +1727,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "acd7a461fd701ea7"
             }
           ]
         }

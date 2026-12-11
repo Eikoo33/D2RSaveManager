@@ -173,7 +173,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "e458c6fab1b96222"
         },
         {
           "id": "/Mule-OneHand#5",
@@ -311,7 +312,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 7
+          "y": 7,
+          "contentHash": "ccd25c893683eed0"
         },
         {
           "id": "/Mule-OneHand#6",
@@ -362,7 +364,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 7
+          "y": 7,
+          "contentHash": "b9fa60667f9afdf6"
         },
         {
           "id": "/Mule-OneHand#7",
@@ -412,7 +415,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 3
+          "y": 3,
+          "contentHash": "1007c313f4361494"
         },
         {
           "id": "/Mule-OneHand#8",
@@ -460,7 +464,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "00ccea4391111982"
         },
         {
           "id": "/Mule-OneHand#9",
@@ -508,7 +513,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 1,
-          "y": 0
+          "y": 0,
+          "contentHash": "d78d778fb1cb94a5"
         },
         {
           "id": "/Mule-OneHand#10",
@@ -557,7 +563,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 9,
-          "y": 4
+          "y": 4,
+          "contentHash": "f3b0ed39929f4ef1"
         },
         {
           "id": "/Mule-OneHand#11",
@@ -606,7 +613,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 8,
-          "y": 4
+          "y": 4,
+          "contentHash": "262a9ff4db06ff29"
         },
         {
           "id": "/Mule-OneHand#12",
@@ -656,7 +664,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 5,
-          "y": 3
+          "y": 3,
+          "contentHash": "44f80b0ba2c254cc"
         },
         {
           "id": "/Mule-OneHand#13",
@@ -707,7 +716,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "98ebc433992bcf7b"
         },
         {
           "id": "/Mule-OneHand#14",
@@ -756,7 +766,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "52e7f0fdb41a35b9"
         },
         {
           "id": "/Mule-OneHand#15",
@@ -806,7 +817,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 5,
-          "y": 7
+          "y": 7,
+          "contentHash": "7b35f0197960bc31"
         },
         {
           "id": "/Mule-OneHand#16",
@@ -858,7 +870,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 7,
-          "y": 7
+          "y": 7,
+          "contentHash": "ad325ab6c9872452"
         },
         {
           "id": "/Mule-OneHand#17",
@@ -904,7 +917,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 7,
-          "y": 2
+          "y": 2,
+          "contentHash": "eb771bdd5ce081d7"
         },
         {
           "id": "/Mule-OneHand#18",
@@ -952,7 +966,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "228fc9b1a4784775"
         },
         {
           "id": "/Mule-OneHand#19",
@@ -1000,7 +1015,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "b543b6e8ab2fbc98"
         },
         {
           "id": "/Mule-OneHand#20",
@@ -1048,7 +1064,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "57f9efdfcbee3b16"
         },
         {
           "id": "/Mule-OneHand#21",
@@ -1100,7 +1117,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 3,
-          "y": 3
+          "y": 3,
+          "contentHash": "519bd0b9f7e76e4a"
         },
         {
           "id": "/Mule-OneHand#22",
@@ -1148,7 +1166,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 3,
-          "y": 0
+          "y": 0,
+          "contentHash": "57003ea1e9d808d1"
         },
         {
           "id": "/Mule-OneHand#23",
@@ -1230,7 +1249,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 3
+          "y": 3,
+          "contentHash": "4a62145a2882b5fa"
         },
         {
           "id": "/Mule-OneHand#24",
@@ -1280,7 +1300,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "eb786cda85225eef"
         },
         {
           "id": "/Mule-OneHand#25",
@@ -1330,7 +1351,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 1,
-          "y": 0
+          "y": 0,
+          "contentHash": "520deafc54c534e1"
         }
       ],
       "hiddenCells": []
