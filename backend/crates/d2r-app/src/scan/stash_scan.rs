@@ -238,7 +238,7 @@ mod tests {
     use d2r_core::language::Language;
 
     use d2r_save::error::ReadError;
-    use d2r_save::item::{FLAG_RUNEWORD, Item, QUALITY_NORMAL, QUALITY_SET, QUALITY_UNIQUE};
+    use d2r_save::item::{FLAG_RUNEWORD, Item, Quality};
     use d2r_save::stash::{StashTab, TAB_CHRONICLE, TAB_MATERIALS, TAB_NORMAL, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
@@ -532,7 +532,7 @@ mod tests {
     }
 
     /// Item `code` of `quality` with `flags`.
-    fn quality(code: &str, quality: i32, flags: u32) -> Item {
+    fn quality(code: &str, quality: Quality, flags: u32) -> Item {
         Item {
             quality,
             flags,
@@ -551,9 +551,9 @@ mod tests {
                         item("r08", 0, 0),
                         item("gcv", 0, 0),
                         item("toa", 0, 0),
-                        quality("rin", QUALITY_UNIQUE, 0),
-                        quality("amu", QUALITY_SET, 0),
-                        quality("crs", QUALITY_NORMAL, FLAG_RUNEWORD),
+                        quality("rin", Quality::Unique, 0),
+                        quality("amu", Quality::Set, 0),
+                        quality("crs", Quality::Normal, FLAG_RUNEWORD),
                         item("hp1", 0, 0),
                     ],
                 ),

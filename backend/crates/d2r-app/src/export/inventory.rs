@@ -115,7 +115,7 @@ mod tests {
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{self, En, Fr};
-    use d2r_save::item::{Item, QUALITY_MAGIC, QUALITY_NORMAL, QUALITY_UNIQUE};
+    use d2r_save::item::{Item, Quality};
 
     use super::{ExportContent, ExportFile, InventoryExport, file_name, tables};
     use crate::export::format::ExportFormat;
@@ -134,7 +134,7 @@ mod tests {
 
     /// The item `id` of `code` and `quality`, held by Lydia, archived in `folder` unless it is
     /// empty.
-    fn record(id: &str, code: &str, quality: i32, folder: &str) -> ItemRecord {
+    fn record(id: &str, code: &str, quality: Quality, folder: &str) -> ItemRecord {
         ItemRecord {
             id: id.to_owned(),
             item: ItemDescriber::game().describe_item(
@@ -180,11 +180,11 @@ mod tests {
     fn inventory() -> [ItemRecord; 5] {
         // Hand Axe, El rune, Super Healing Potion
         [
-            record("magic axe", "hax", QUALITY_MAGIC, ""),
-            record("rune", "r01", QUALITY_NORMAL, ""),
-            record("potion", "hp5", QUALITY_NORMAL, ""),
-            record("archived unique axe", "hax", QUALITY_UNIQUE, "Mules"),
-            record("unique axe", "hax", QUALITY_UNIQUE, ""),
+            record("magic axe", "hax", Quality::Magic, ""),
+            record("rune", "r01", Quality::Normal, ""),
+            record("potion", "hp5", Quality::Normal, ""),
+            record("archived unique axe", "hax", Quality::Unique, "Mules"),
+            record("unique axe", "hax", Quality::Unique, ""),
         ]
     }
 
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn nothing_to_export_gives_no_table() {
-        let potion = record("potion", "hp5", QUALITY_NORMAL, "");
+        let potion = record("potion", "hp5", Quality::Normal, "");
         assert_eq!(tables(&snapshot(&[potion], En)), []);
     }
 

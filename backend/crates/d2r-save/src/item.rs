@@ -27,24 +27,66 @@ pub const FLAG_RUNEWORD: u32 = 0x0400_0000;
 pub const FLAG_CHRONICLE: u32 = 0x1000_0000;
 /// Compact chronicle (a single entry).
 pub const FLAG_COMPACT_CHRONICLE: u32 = 0x2000_0000;
-/// Inferior quality.
-pub const QUALITY_INFERIOR: i32 = 1;
-/// Normal quality.
-pub const QUALITY_NORMAL: i32 = 2;
-/// Superior quality.
-pub const QUALITY_SUPERIOR: i32 = 3;
-/// Magic quality.
-pub const QUALITY_MAGIC: i32 = 4;
-/// Set item.
-pub const QUALITY_SET: i32 = 5;
-/// Rare quality.
-pub const QUALITY_RARE: i32 = 6;
-/// Unique item.
-pub const QUALITY_UNIQUE: i32 = 7;
-/// Crafted item.
-pub const QUALITY_CRAFTED: i32 = 8;
-/// Tempered item.
-pub const QUALITY_TEMPERED: i32 = 9;
+/// Quality of an item, saved on 4 bits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Quality {
+    /// Inferior quality (1).
+    Inferior,
+    /// Normal quality (2).
+    Normal,
+    /// Superior quality (3).
+    Superior,
+    /// Magic quality (4).
+    Magic,
+    /// Set item (5).
+    Set,
+    /// Rare quality (6).
+    Rare,
+    /// Unique item (7).
+    Unique,
+    /// Crafted item (8).
+    Crafted,
+    /// Tempered item (9).
+    Tempered,
+    /// Value outside those of the game (0, 10 to 15).
+    Unknown(u8),
+}
+
+impl From<u8> for Quality {
+    /// Quality of the saved `value`.
+    fn from(value: u8) -> Quality {
+        match value {
+            1 => Quality::Inferior,
+            2 => Quality::Normal,
+            3 => Quality::Superior,
+            4 => Quality::Magic,
+            5 => Quality::Set,
+            6 => Quality::Rare,
+            7 => Quality::Unique,
+            8 => Quality::Crafted,
+            9 => Quality::Tempered,
+            _ => Quality::Unknown(value),
+        }
+    }
+}
+
+impl From<Quality> for u8 {
+    /// Value saved for `quality`.
+    fn from(quality: Quality) -> u8 {
+        match quality {
+            Quality::Inferior => 1,
+            Quality::Normal => 2,
+            Quality::Superior => 3,
+            Quality::Magic => 4,
+            Quality::Set => 5,
+            Quality::Rare => 6,
+            Quality::Unique => 7,
+            Quality::Crafted => 8,
+            Quality::Tempered => 9,
+            Quality::Unknown(value) => value,
+        }
+    }
+}
 
 /// Flags read but not kept. `+` rather than `|`: the bits do not overlap, and `^` would be
 /// an equivalent mutant.
@@ -102,8 +144,8 @@ pub struct Item {
     pub page: i32,
     /// Compact item.
     pub compact: bool,
-    /// Quality (1 inferior to 9 tempered).
-    pub quality: i32,
+    /// Quality.
+    pub quality: Quality,
     /// Item level.
     pub level: i32,
     /// Row of the quality's table (set, unique, inferior, superior), -1 otherwise.
@@ -169,7 +211,7 @@ impl Item {
             y: 0,
             page: -1,
             compact: flags & FLAG_COMPACT != 0,
-            quality: QUALITY_NORMAL,
+            quality: Quality::Normal,
             level: 1,
             file_index: -1,
             magic_prefix: 0,
@@ -292,14 +334,14 @@ fn read_complete(
     read_format_and_position(reader, item)?;
     item.code = read_code(reader)?;
     if bought {
-        item.quality = QUALITY_INFERIOR;
+        item.quality = Quality::Inferior;
         return Ok(0);
     }
     let socketed = reader.read_bits(3)?;
     // seed
     reader.read_u32()?;
     item.level = (reader.read_bits(7)? as i32).max(1);
-    item.quality = reader.read_bits(4)? as i32;
+    item.quality = Quality::from(reader.read_bits(4)? as u8);
     if reader.read_bool()? {
         item.graphic = reader.read_bits(3)? as i32;
     }
@@ -331,7 +373,7 @@ fn read_complete(
         let stat = tables.stat(STAT_SOCKETS)?;
         item.total_sockets = reader.read_bits(stat.save_bits)?;
     }
-    let set_mask = if item.quality == QUALITY_SET {
+    let set_mask = if item.quality == Quality::Set {
         reader.read_bits(5)?
     } else {
         0
@@ -403,17 +445,17 @@ fn read_quality_data(
     base: &ItemBase,
 ) -> Result<(), ReadError> {
     match item.quality {
-        QUALITY_INFERIOR | QUALITY_SUPERIOR => {
+        Quality::Inferior | Quality::Superior => {
             item.file_index = reader.read_bits(3)? as i32;
         }
-        QUALITY_MAGIC => {
+        Quality::Magic => {
             item.magic_prefix = reader.read_bits(11)? as i32;
             item.magic_suffix = reader.read_bits(11)? as i32;
         }
-        QUALITY_SET | QUALITY_UNIQUE => {
+        Quality::Set | Quality::Unique => {
             item.file_index = reader.read_bits(12)? as i32;
         }
-        QUALITY_RARE | QUALITY_CRAFTED => {
+        Quality::Rare | Quality::Crafted => {
             read_rare_name(reader, item)?;
             for i in 0..3 {
                 if reader.read_bool()? {
@@ -424,9 +466,9 @@ fn read_quality_data(
                 }
             }
         }
-        QUALITY_TEMPERED => read_rare_name(reader, item)?,
-        QUALITY_NORMAL => read_normal_data(reader, item, base)?,
-        _ => {}
+        Quality::Tempered => read_rare_name(reader, item)?,
+        Quality::Normal => read_normal_data(reader, item, base)?,
+        Quality::Unknown(_) => {}
     }
     Ok(())
 }
@@ -601,7 +643,7 @@ fn read_stack_size(
 pub(crate) mod tests {
     use super::{
         FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
-        FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item, ItemStat,
+        FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item, ItemStat, Quality,
         read_item, read_item_list,
     };
     use crate::bit_reader::BitReader;
@@ -656,7 +698,7 @@ pub(crate) mod tests {
             y: 0,
             page: 0,
             compact: true,
-            quality: 2,
+            quality: Quality::Normal,
             level: 1,
             file_index: -1,
             magic_prefix: 0,
@@ -1000,7 +1042,7 @@ pub(crate) mod tests {
                 x: 0,
                 page: 4,
                 compact: false,
-                quality: 1,
+                quality: Quality::Inferior,
                 ..expected_rune(0)
             }
         );
@@ -1064,9 +1106,9 @@ pub(crate) mod tests {
 
     #[test]
     fn reads_the_data_of_inferior_and_superior_qualities() {
-        for quality in [1, 3] {
+        for (bits, quality) in [(1, Quality::Inferior), (3, Quality::Superior)] {
             // 3-bit index; weapon: max durability 10, current 9
-            let axe = complete_item(IDENTIFIED, "hax", quality)
+            let axe = complete_item(IDENTIFIED, "hax", bits)
                 .write(3, 3)
                 .write(0, 1)
                 .write(10, 8)
@@ -1076,7 +1118,7 @@ pub(crate) mod tests {
                 .write(0, 1)
                 .bytes;
             let axe = read(105, &axe).unwrap();
-            assert_eq!(axe.quality, quality as i32);
+            assert_eq!(axe.quality, quality);
             assert_eq!(axe.file_index, 3);
             assert_eq!((axe.max_durability, axe.durability), (Some(10), Some(9)));
         }
@@ -1171,9 +1213,48 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let axe = read(105, &axe).unwrap();
-        assert_eq!((axe.quality, axe.file_index), (0, -1));
+        assert_eq!((axe.quality, axe.file_index), (Quality::Unknown(0), -1));
         assert_eq!((axe.max_durability, axe.durability), (Some(0), None));
         assert_eq!(axe.quantity, Some(4));
+    }
+
+    #[test]
+    fn reads_the_quality_of_an_item() {
+        // ring: no durability, no data for a normal ring; the bits of the data of each quality
+        // at zero (rare and crafted: two name words and six absent affixes), then realm and
+        // quantity, the bonus mask of a set item, the stats and the stack size
+        let cases = [
+            (1, 3, Quality::Inferior),
+            (2, 0, Quality::Normal),
+            (3, 3, Quality::Superior),
+            (4, 22, Quality::Magic),
+            (5, 12, Quality::Set),
+            (6, 22, Quality::Rare),
+            (7, 12, Quality::Unique),
+            (8, 22, Quality::Crafted),
+            (9, 16, Quality::Tempered),
+            (0, 0, Quality::Unknown(0)),
+            (12, 0, Quality::Unknown(12)),
+        ];
+        for (bits, data_bits, quality) in cases {
+            let mut ring = complete_item(IDENTIFIED, "rin", bits)
+                .write(0, data_bits)
+                .write(0, 2);
+            if quality == Quality::Set {
+                ring = ring.write(0, 5);
+            }
+            let ring = ring.write(STAT_TERMINATOR, 9).write(0, 1).bytes;
+            let items = read_all(105, &[ring, rune(105, 1)]);
+            assert_eq!(items[0].quality, quality, "{bits}");
+            assert_eq!(items[1], expected_rune(1), "{bits}");
+        }
+    }
+
+    #[test]
+    fn a_quality_gives_back_its_saved_value() {
+        for value in 0..16 {
+            assert_eq!(u8::from(Quality::from(value)), value);
+        }
     }
 
     #[test]
