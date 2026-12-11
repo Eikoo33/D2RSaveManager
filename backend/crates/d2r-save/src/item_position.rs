@@ -12,7 +12,7 @@ use thiserror::Error;
 use crate::bit_reader::BitReader;
 use crate::codec_tables::CodecTables;
 use crate::error::ReadError;
-use crate::item::{Mode, read_item};
+use crate::item::{Item, Mode, read_item};
 
 /// First bit of the position in an item: after the flags (32 bits) and the format (3).
 const POSITION_START: usize = 35;
@@ -91,13 +91,7 @@ pub enum MoveError {
 /// `version`, with only the bits of their position changed to `placement`.
 pub fn place_item(bytes: &[u8], version: u32, placement: Placement) -> Result<Vec<u8>, MoveError> {
     let fields = position_fields(placement)?;
-    let mut reader = BitReader::new(bytes);
-    let item = read_item(&mut reader, version, CodecTables::for_version(version))
-        .map_err(MoveError::Unreadable)?;
-    let extra = bytes.len() - reader.byte_position();
-    if extra > 0 {
-        return Err(MoveError::ExtraBytes { extra });
-    }
+    let item = read_one_item(bytes, version)?;
     if item.mode == Mode::Ground {
         return Err(MoveError::OnTheGround);
     }
@@ -108,6 +102,18 @@ pub fn place_item(bytes: &[u8], version: u32, placement: Placement) -> Result<Ve
         start += width;
     }
     Ok(moved)
+}
+
+/// The item of `bytes`, read with its socketed items, refused if they hold anything else.
+pub(crate) fn read_one_item(bytes: &[u8], version: u32) -> Result<Item, MoveError> {
+    let mut reader = BitReader::new(bytes);
+    let item = read_item(&mut reader, version, CodecTables::for_version(version))
+        .map_err(MoveError::Unreadable)?;
+    let extra = bytes.len() - reader.byte_position();
+    if extra > 0 {
+        return Err(MoveError::ExtraBytes { extra });
+    }
+    Ok(item)
 }
 
 /// Values and widths of the position fields, in their order: mode, body location, column,
