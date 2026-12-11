@@ -6,7 +6,8 @@ use std::path::Path;
 use d2r_save::bit_reader::BitReader;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::codec_tables::CodecTables;
-use d2r_save::item::{Item, ItemListSpan, QualityData, read_item};
+use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
+use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{TAB_SIZE_OFFSET, TabKind, read_d2i};
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
@@ -195,10 +196,8 @@ fn every_item_of_the_reference_characters_occupies_whole_bytes() {
 fn every_item_of_the_reference_shared_stash_occupies_whole_bytes() {
     let file = "ModernSharedStashSoftCoreV2.d2i";
     let bytes = bytes(file);
-    // the version of a tab is at byte 8 of its header; every tab of this file has the same
-    let version = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
     for tab in read_d2i(&bytes) {
-        check_byte_ranges(file, &bytes, version, &tab.items);
+        check_byte_ranges(file, &bytes, tab.version, &tab.items);
     }
 }
 
@@ -256,5 +255,99 @@ fn the_tabs_and_item_lists_of_the_reference_shared_stash_are_located() {
             Some(span) => check_list_span(file, &bytes, span, &tab.items),
             None => assert_eq!(tab.kind, TabKind::Chronicle, "tab {}", tab.index),
         }
+    }
+}
+
+/// Positions tried on the reference items: each page, the limits of the columns and rows,
+/// the first and last body locations.
+const PLACEMENTS: [Placement; 5] = [
+    Placement::Stored {
+        page: StoragePage::Inventory,
+        x: 0,
+        y: 0,
+    },
+    Placement::Stored {
+        page: StoragePage::Cube,
+        x: 2,
+        y: 3,
+    },
+    Placement::Stored {
+        page: StoragePage::Stash,
+        x: 15,
+        y: 15,
+    },
+    Placement::Equipped { slot: 1 },
+    Placement::Equipped { slot: 12 },
+];
+
+/// Bits 35 to 52 of an item: its mode, body location, column, row and page.
+const POSITION_BITS: std::ops::Range<usize> = 35..53;
+
+/// The item read alone at `placement`, as the game saves it: an equipped item has its body
+/// location as its column, row 0 and no page; a stored one has no body location.
+fn placed(item: &Item, placement: Placement) -> Item {
+    let (mode, body_location, x, y, page) = match placement {
+        Placement::Stored { page, x, y } => {
+            let page = match page {
+                StoragePage::Inventory => 0,
+                StoragePage::Cube => 3,
+                StoragePage::Stash => 4,
+            };
+            (Mode::Stored, 0, x, y, Some(page))
+        }
+        Placement::Equipped { slot } => (Mode::Equipped, slot, slot, 0, None),
+    };
+    Item {
+        mode,
+        body_location,
+        x: u16::from(x),
+        y: u16::from(y),
+        page,
+        ..without_ranges(item)
+    }
+}
+
+/// Moves each item of `items` to each position: only the bits of its position differ, and
+/// reading the result gives the item at its new position, its socketed items untouched.
+fn check_moves(file: &str, bytes: &[u8], version: u32, items: &[Item]) {
+    for item in items {
+        let original = &bytes[item.byte_range.clone()];
+        for placement in PLACEMENTS {
+            let context = format!("{file}: {} {:?} {placement:?}", item.code, item.byte_range);
+            let moved = place_item(original, version, placement).expect(&context);
+            assert_eq!(moved.len(), original.len(), "{context}");
+            for bit in (0..original.len() * 8).filter(|bit| !POSITION_BITS.contains(bit)) {
+                let bit_of = |data: &[u8]| (data[bit / 8] >> (bit % 8)) & 1;
+                assert_eq!(bit_of(&moved), bit_of(original), "{context}, bit {bit}");
+            }
+            let mut reader = BitReader::new(&moved);
+            let read = read_item(&mut reader, version, CodecTables::for_version(version));
+            assert_eq!(
+                read.as_ref().map(without_ranges),
+                Ok(placed(item, placement)),
+                "{context}"
+            );
+        }
+    }
+}
+
+#[test]
+fn every_reference_item_moves_by_its_position_bits_alone() {
+    for file in CHARACTERS {
+        let bytes = bytes(file);
+        let character = read_d2s(&bytes).unwrap();
+        for items in [
+            &character.items,
+            &character.corpse_items,
+            &character.merc_items,
+            &character.golem_items,
+        ] {
+            check_moves(file, &bytes, character.version, items);
+        }
+    }
+    let file = "ModernSharedStashSoftCoreV2.d2i";
+    let bytes = bytes(file);
+    for tab in read_d2i(&bytes) {
+        check_moves(file, &bytes, tab.version, &tab.items);
     }
 }

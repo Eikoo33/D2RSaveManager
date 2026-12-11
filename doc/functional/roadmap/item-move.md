@@ -30,7 +30,7 @@ Nothing has to re-encode an item (Huffman codes, properties). The risk is limite
 Two facts this approach relies on:
 
 - every item starts and ends on a byte boundary: **established** by increment 1a on the reference saves (`.d2s` v97, v98, v99 and v105, `.d2i` v105, materials tab included): the bytes of an item read alone give the same item, and the items of a list are contiguous. No reference save is in v100 to v104 nor has an item on a corpse, a mercenary or a golem: these cases are only covered by synthetic tests;
-- where the bits of the position are, in each version: **not verified yet** (increment 2).
+- where the bits of the position are, in each version: **established** by increment 2a: in every version (v97 to v105) and every item format (compact, complete, ear), the mode and the position are bits 35 to 52 of the item (bytes 4 to 6): mode (3 bits), body location (4), column (4), row (4), page + 1 (3). Only an item on the ground has a longer position (16-bit column and row): it is refused. The game writes an equipped item with its column equal to its slot, row 0 and no page; a stored item with body location 0.
 
 Also established by increment 1b on the reference saves: the count of each list (after `JM`) is its number of top-level items, the mercenary list exists exactly for an expansion character with a mercenary, and the tabs of the `.d2i` are contiguous, each one as long as the size of its header. Choices of the orchestrator for the graft: a tab that declares a size larger than the file has its range cut at the end of the file, and the graft into a `.d2i` (increment 3) refuses a tab whose declared size differs from its range, and checks that the size still fits in its 16 bits; a list read only in part has no range (`None`), and the move refuses any source or destination file with a reading error (increment 6); the corpse and golem lists have no range (neither a source nor a destination).
 
@@ -40,7 +40,8 @@ Also established by increment 1b on the reference saves: the count of each list 
 |---|---|---|---|
 | 1a | The reader exposes the byte range of each item (`Item.byte_range`, absolute, socketed items included) | `d2r-save` | **done** (2026-12-11) |
 | 1b | The reader exposes where each item list lies (`ItemListSpan`: offset of the count, range of the items) for the character and its mercenary, and for each stash tab its range, its version and its list (`TAB_SIZE_OFFSET`: size of the tab, 16 bits) | `d2r-save` | **done** (2026-12-11) |
-| 2 | Graft into a `.d2s` and removal from it: insertion or cut, position, count, size, checksum; reading the result gives the original model plus, or minus, the item | `d2r-save` | to do |
+| 2a | Position of an item rewritten in its bytes (`d2r_save::item_position::place_item`: stored in the inventory, the cube or the stash, or equipped in slot 1 to 12; only bits 35 to 52 change; refused: out of range, unreadable, extra bytes, on the ground) | `d2r-save` | **done** (2026-12-11) |
+| 2b | Graft into a `.d2s` and removal from it: insertion or cut, count, size, checksum; reading the result gives the original model plus, or minus, the item | `d2r-save` | to do |
 | 3 | The same for a tab of a `.d2i` | `d2r-save` | to do |
 | 4a | Free space in a grid: chosen cell (outside the grid, occupied), first free cell column by column, several items all or nothing (`d2r_core::placement`) | `d2r-core` | **done** (2026-12-11) |
 | 4b | Cells taken in a real grid (`d2r_core::placement::occupancy`): grid chosen by location, potions and items on the ground included, an occupant of unknown or zero size on one cell, an item to move of unknown size refused | `d2r-core` | **done** (2026-12-11) |

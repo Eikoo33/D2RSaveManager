@@ -892,7 +892,7 @@ pub(crate) mod tests {
 
     /// Start of a stored item: flags, format version (3 bits), mode, body location, column,
     /// row, page + 1.
-    fn stored(flags: u32, body_location: u64, x: u64, y: u64, page: i64) -> BitWriter {
+    pub(crate) fn stored(flags: u32, body_location: u64, x: u64, y: u64, page: i64) -> BitWriter {
         BitWriter::default()
             .write(u64::from(flags), 32)
             .write(0, 3)
@@ -1259,7 +1259,7 @@ pub(crate) mod tests {
 
     /// Start of a complete item: flags, format, position (stash, 1, 2), code, no socketed
     /// item, seed, level 30, quality, without graphic variant nor automatic affix.
-    fn complete_item(flags: u32, code: &str, quality: u64) -> BitWriter {
+    pub(crate) fn complete_item(flags: u32, code: &str, quality: u64) -> BitWriter {
         stored(flags, 0, 1, 2, 4)
             .write_code(&format!("{code:<4}"))
             .write(0, 3)

@@ -11,5 +11,6 @@ pub mod codec_tables;
 pub mod error;
 pub mod huffman;
 pub mod item;
+pub mod item_position;
 pub mod stash;
 pub mod txt_table;

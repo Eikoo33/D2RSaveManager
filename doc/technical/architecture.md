@@ -81,7 +81,8 @@ backend/
   crates/
     d2r-save/     save format, without I/O (bytes in, model out): bit_reader, huffman, codec_tables (stat widths,
                   item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types, `stat_id` and `STAT_COUNT`, also used by `d2r-core`), txt_table, item, character (read_d2s, v97 to v105),
-                  stash (read_d2i, materials tab included), error (ReadError); donnees/codec/ (embedded tables).
+                  stash (read_d2i, materials tab included), item_position (place_item: the position of an item rewritten in its bytes, bits 35 to 52, for the item move),
+                  error (ReadError); donnees/codec/ (embedded tables).
                   Writing is designed, not implemented; bit_writer only serves the tests
     d2r-core/     pure domain: codec_tables (description side; families and categories from the `ItemTypes` of `d2r-save`), string_table (en / fr strings), affixes, runewords,
                   uniques_and_sets, skills_and_classes, language, describe/ (text_format, name, stat, stats,
