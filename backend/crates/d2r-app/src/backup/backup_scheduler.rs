@@ -14,6 +14,7 @@ use std::time::Duration;
 
 use crate::backup::game_process::GameProbe;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
+use crate::error_chain::ErrorChain;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, TimeOfDay};
 use crate::time::clock::Clock;
@@ -202,7 +203,11 @@ impl<B: Backups, G: GameProbe, C: Clock, S: SettingsStore> BackupScheduler<B, G,
             return;
         }
         if let Err(error) = self.backups.run(trigger) {
-            tracing::error!("Backup of the saves failed ({}): {error:?}", trigger.name());
+            tracing::error!(
+                "Backup of the saves failed ({}): {}",
+                trigger.name(),
+                ErrorChain(&error)
+            );
         }
     }
 
@@ -718,7 +723,7 @@ mod tests {
             logs,
             [(
                 Level::ERROR,
-                "Backup of the saves failed (GAME_START): NoBackupFolder".to_owned()
+                "Backup of the saves failed (GAME_START): no backup folder configured".to_owned()
             )]
         );
         assert_eq!(

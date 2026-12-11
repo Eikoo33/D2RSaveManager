@@ -10,6 +10,7 @@ use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folde
 use thiserror::Error;
 
 use crate::backup::game_process::GameProbe;
+use crate::error_chain::ErrorChain;
 use crate::models::archive::MoveResult;
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
 use crate::scan::library::SaveLibrary;
@@ -354,11 +355,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
             if let Err(error) = self.store.move_entry(file, &destination) {
                 for (file, destination) in done.iter().rev() {
                     if let Err(rollback) = self.store.move_entry(destination, file) {
-                        tracing::error!(
-                            "Cannot put back {}: {}",
-                            destination.display(),
-                            rollback.reason()
-                        );
+                        tracing::error!("Cannot put back a moved file: {}", ErrorChain(&rollback));
                     }
                 }
                 return Err(ArchiveError::MoveInterrupted(error));
@@ -836,7 +833,7 @@ mod tests {
             [(
                 tracing::Level::ERROR,
                 format!(
-                    "Cannot put back {}: disk full",
+                    "Cannot put back a moved file: cannot write {}: disk full",
                     Path::new(SAVES).join("Mules").join("Azula.ctl").display()
                 )
             )]
