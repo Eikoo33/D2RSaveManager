@@ -147,17 +147,19 @@ fn stop_with_children(child: &mut Child) {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::iter;
     use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::sync::Arc;
     use std::thread;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::git_sync::{
         GitCall, GitCallError, GitClient, GitOutput, GitStatus, GitSync,
     };
     use d2r_app::settings::{AppSettings, ConfiguredSettings};
+    use sysinfo::{Pid, ProcessesToUpdate, System};
 
     use super::ProcessGit;
     use crate::fs_save_store::FsSaveStore;
@@ -325,17 +327,38 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert!(not_started(git(&dir).run(&call(&absent, &["--version"]))));
     }
 
+    /// Whether the process `pid` ends within 30 seconds.
+    fn ends(pid: Pid) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(30);
+        iter::repeat_with(Instant::now)
+            .take_while(|&now| now < deadline)
+            .any(|_| {
+                let mut system = System::new().expect("processes");
+                system.refresh_processes(ProcessesToUpdate::Some(&[pid]), true);
+                thread::sleep(Duration::from_millis(10));
+                system.process(pid).is_none()
+            })
+    }
+
     #[test]
     fn a_git_without_answer_is_stopped_with_its_children() {
         let dir = TempDir::new().expect("temporary folder");
-        let late = GitCall {
-            timeout: Duration::from_secs(1),
-            ..shell(dir.path(), "sleep 3; echo late > late.txt")
+        // the shell, a descendant of git (like ssh), gives its Windows identifier, then
+        // waits a minute
+        let waiting = GitCall {
+            timeout: Duration::from_secs(5),
+            ..shell(
+                dir.path(),
+                "cat /proc/$$/winpid > shell.pid; \
+                 i=0; while [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done",
+            )
         };
-        assert_eq!(git(&dir).run(&late), Err(GitCallError::NoAnswer));
-        // the child process of git (ssh, for example) is stopped too
-        thread::sleep(Duration::from_secs(3));
-        assert!(!dir.path().join("late.txt").exists());
+        assert_eq!(git(&dir).run(&waiting), Err(GitCallError::NoAnswer));
+        let shell = fs::read_to_string(dir.path().join("shell.pid")).expect("shell started");
+        let shell = Pid::from_u32(shell.trim().parse().expect("process identifier"));
+        // stopped: it ends long before the end of its wait, without depending on how long
+        // the stop takes on a busy machine (a few seconds)
+        assert!(ends(shell));
     }
 
     #[test]
