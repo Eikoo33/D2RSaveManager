@@ -119,6 +119,9 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  /* le contenu reste dans sa moitié : les panneaux passent à la ligne, et défilent seulement si la moitié est plus
+     étroite qu'un panneau */
+  overflow-x: auto;
 }
 .owner {
   align-self: flex-start;
@@ -132,9 +135,10 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
   flex-wrap: wrap;
   gap: 12px 16px;
 }
+/* largeur fixe, comme les grilles du personnage en glisser-déposer (10 cases de 34 px, CharacterLayout) : tous les
+   onglets ont la même taille de case, passent à la ligne sans rétrécir ni s'étirer */
 .tabs .panel {
-  flex: 1 1 180px;
-  max-width: 340px;
+  flex: 0 0 340px;
 }
 .panel-title {
   font-size: 11.5px;

@@ -39,12 +39,14 @@ const DOLL_ROWS = 7
 /** taille des cases : les panneaux passent à la ligne plutôt que de descendre sous MIN, et ne grossissent pas au-delà de MAX */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
-/** largeur d'un panneau selon son nombre de colonnes : cases de même taille d'un panneau à l'autre */
-const panelStyle = (cols: number) => ({
-  flexGrow: cols,
-  minWidth: `${cols * MIN_CELL_PX}px`,
-  maxWidth: `${cols * MAX_CELL_PX}px`,
-})
+/**
+ * largeur d'un panneau selon son nombre de colonnes : cases de même taille d'un panneau à l'autre. En glisser-déposer
+ * (onglet Transfert), largeur fixe à la plus grande taille de case : les panneaux passent à la ligne sans rétrécir.
+ */
+const panelStyle = (cols: number) =>
+  props.movable
+    ? { flexShrink: 0, flexBasis: `${cols * MAX_CELL_PX}px` }
+    : { flexGrow: cols, minWidth: `${cols * MIN_CELL_PX}px`, maxWidth: `${cols * MAX_CELL_PX}px` }
 const SLOTS: DollSlot[] = [
   { key: 'rhand', locations: [4, 11], x: 0, y: 1, w: 2, h: 4 },
   { key: 'head', locations: [1], x: 3, y: 0, w: 2, h: 2 },
