@@ -218,9 +218,10 @@ All three: a fixed backdrop over the whole window (60 % black), the dialog centr
   2. read error, if any;
   3. **destination**: the owner list (characters and stashes in two groups) then the place list (for a character: inventory, personal stash, cube, Equipment, Mercenary when it has one; for a stash: its tabs; no entry per slot, the slot of each item is chosen automatically and can be changed by dragging in the preview), side by side, each `flex: 1 1 200px`, wrapping to two lines on a narrow dialog;
   4. the **layout preview**, centred, `cols × 34` px wide (8 or 6 columns for a doll, the grid width otherwise), never wider than the dialog: an `EquipmentDoll` or an `ItemGrid` with the items already there and the arriving ones outlined in cyan; or, instead, the error that prevents drawing it;
-  5. the **messages**, one per item: the refusal (error text), or the item name followed by its warnings (yellow list, indented 18 px);
-  6. the error that stopped a move;
-  7. Cancel / Move (`primary`).
+  5. when only part of the series can be moved (some items refused or warned, at least one movable), the **partial-move warning**: yellow text (`#ffcc66`, a warning, not the error red), a 3 px yellow bar on the left, padding-left 10, gap 4; first line the items that will be moved ("To be moved (1 of 3): Ring"), second line the announcement of those that will not ("Not moved (left in place, still selected):"), whose reasons are the messages just below;
+  6. the **messages**, one per item not moved: the refusal (error text), or the item name followed by its warnings (yellow list, indented 18 px);
+  7. the error that stopped a move;
+  8. Cancel / Move (`primary`, available as soon as one item can be moved).
 
 ### 7.7 Backups and Scans tabs (`BackupView`, `ScansView`, `HistoryPager`)
 
@@ -292,7 +293,7 @@ The whole tab scrolls (`.move-view`, `height: 100%`, `overflow: auto`, padding 1
 - **Navigation**: every owner name is a link (`OwnerLink`) that opens the sheet, selects the item and expands its group or tab.
 - **Drag and drop**: characters onto a folder of the left menu (archive). *(item move)* Items between the grids and slots of the Transfer tab, from and to the buffer panel, and inside the "Move to…" preview; the footprint (section 4) shows where the item would land before the drop; the drop is checked by the server preview, and a refused drop or one with warnings moves nothing and says why.
 - *(item move)* **Picking**: a checkbox per movable row, a click on a tile of the Transfer tab picks or unpicks it; the selection bar (count, "Unselect all", "Move to…") appears as soon as one item is picked.
-- *(item move)* **"Move to…" preview**: instead of text, the chosen place is drawn with the items already there and the arriving items outlined in cyan, placed one after the other; an arriving item can be dragged to another cell or slot; text remains only for warnings and refusals, each naming its item.
+- *(item move)* **"Move to…" preview**: instead of text, the chosen place is drawn with the items already there and the arriving items outlined in cyan, placed one after the other; an arriving item can be dragged to another cell or slot; text remains only for warnings and refusals, each naming its item; the items without either are moved even when others cannot be, after a yellow warning that names what will and will not be moved.
 - Periodic refresh: the status and the current page of a history refresh every 5 s while their tab is shown; a form being typed is never overwritten.
 
 ## 11. Accessibility (`ENF-06`)

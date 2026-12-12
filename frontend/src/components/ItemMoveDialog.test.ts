@@ -63,6 +63,10 @@ const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
 const accepted = (itemId: string, over: Partial<MovePreview> = {}) => ({ itemId, preview: preview(over), error: null })
 const refused = (itemId: string, code: string, message: string) => ({ itemId, preview: null, error: { code, message } })
 const series = (...items: MoveSeriesPreview['items']): MoveSeriesPreview => ({ items })
+/** aperçu accepté avec un avertissement, qui empêche de déplacer l'objet */
+const PALADIN: Partial<MovePreview> = {
+  warnings: [{ kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1 }],
+}
 
 let previewMove: ReturnType<typeof vi.spyOn>
 let seriesPreview: ReturnType<typeof vi.spyOn>
@@ -257,6 +261,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     ])
     expect(previewMove).not.toHaveBeenCalled()
     expect(rows(w)).toHaveLength(0)
+    expect(w.find('.partial').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeUndefined()
   })
 
@@ -273,7 +278,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     ])
   })
 
-  it("nomme l'objet et donne ses avertissements ; le déplacement n'est alors pas disponible", async () => {
+  it("nomme l'objet et donne ses avertissements", async () => {
     seriesPreview.mockResolvedValue(
       series(
         accepted('/Azula#1', {
@@ -300,10 +305,9 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
       'Requires 50 strength (has 30)',
       'Requires 40 dexterity (has 20)',
     ])
-    expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it("nomme l'objet refusé avec la raison du backend ; il n'est pas dessiné, déplacement indisponible", async () => {
+  it("nomme l'objet refusé avec la raison du backend ; il n'est pas dessiné", async () => {
     seriesPreview.mockResolvedValue(
       series(accepted('/Azula#1'), refused('/Azula#2', 'NO_ROOM', 'No room for this item')),
     )
@@ -315,6 +319,16 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     expect(refusal.text()).toBe('Ring: No room for this item')
     expect(refusal.classes()).toContain('error-text')
     expect(tiles(w).map(([name]) => name)).toEqual(['Shako'])
+  })
+
+  it("rend le déplacement indisponible quand aucun objet n'est déplaçable, refusé ou averti", async () => {
+    seriesPreview.mockResolvedValue(
+      series(accepted('/Azula#1', PALADIN), refused('/Azula#2', 'NO_ROOM', 'No room for this item')),
+    )
+    const w = await open([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    expect(rows(w)).toHaveLength(2)
+    expect(w.find('.partial').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
@@ -745,6 +759,102 @@ describe('fenêtre de déplacement : déplacement', () => {
       ['ok', 'Objet déplacé vers Azula : Shako'],
       ['ok', '2 objets déplacés vers Azula'],
     ])
+  })
+})
+
+describe('fenêtre de déplacement : déplacement partiel', () => {
+  /** Shako refusé, Ring déplaçable, Amulet averti */
+  const mixed = () =>
+    seriesPreview.mockResolvedValue(
+      series(
+        refused('/Azula#1', 'NO_ROOM', 'No room for this item'),
+        accepted('/Azula#2', { x: 4, y: 1 }),
+        accepted('/Azula#3', PALADIN),
+      ),
+    )
+
+  it('ne déplace que les objets sans refus ni avertissement ; les autres restent cochés, le toast compte', async () => {
+    mixed()
+    const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+    togglePick(SHAKO)
+    togglePick(RING)
+    togglePick(AMULET)
+    const w = await open([SHAKO, RING, AMULET])
+    await choose(w, '/Azula', 'inventory')
+    expect(moveButton(w).attributes('disabled')).toBeUndefined()
+    await moveButton(w).trigger('click')
+    await flushPromises()
+
+    expect(move.mock.calls).toEqual([
+      ['/Azula#2', 'hash-/Azula#2', { owner: '/Azula', place: 'inventory', cell: { x: 4, y: 1 } }],
+    ])
+    expect([isPicked('/Azula#1'), isPicked('/Azula#2'), isPicked('/Azula#3')]).toEqual([true, false, true])
+    expect(store.revision).toBe(1)
+    expect(toasts()).toEqual([['ok', '1 of 3 items moved to Azula']])
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('avertit des objets qui seront déplacés et de ceux qui ne le seront pas, suivis de leurs raisons', async () => {
+    mixed()
+    const w = await open([SHAKO, RING, AMULET])
+    await choose(w, '/Azula', 'inventory')
+    const partial = w.get('.partial')
+    expect(partial.findAll('p').map((p) => p.text())).toEqual([
+      'To be moved (1 of 3): Ring',
+      'Not moved (left in place, still selected):',
+    ])
+    expect(partial.classes()).not.toContain('error-text')
+    // les raisons sont celles de la liste qui suit l'avertissement
+    expect(partial.element.nextElementSibling).toBe(w.get('.previews').element)
+    expect(rows(w).map((r) => r.text())).toEqual(['Shako: No room for this item', 'AmuletReserved to the Paladin'])
+  })
+
+  it("avertit et annonce le déplacement partiel en français", async () => {
+    store.status = { language: 'fr' } as Status
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr' } as Status)
+    vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+    seriesPreview.mockResolvedValue(
+      series(accepted('/Azula#1'), refused('/Azula#2', 'NO_ROOM', 'Pas de place'), accepted('/Azula#3')),
+    )
+    const w = await open([SHAKO, RING, AMULET])
+    await choose(w, '/Shared.d2i', 'stash-tab-1')
+    expect(w.findAll('.partial p').map((p) => p.text())).toEqual([
+      'À déplacer (2 sur 3) : Shako, Amulet',
+      'Non déplacés (laissés en place, toujours sélectionnés) :',
+    ])
+    await moveButton(w).trigger('click')
+    await flushPromises()
+    expect(toasts()).toEqual([['ok', 'Objets déplacés vers Shared stash : 2 sur 3']])
+  })
+
+  it("s'arrête au premier refus parmi les objets déplaçables, sans se fermer ; les autres restent cochés", async () => {
+    seriesPreview.mockResolvedValue(
+      series(
+        accepted('/Azula#1'),
+        accepted('/Azula#2', PALADIN),
+        accepted('/Azula#3', { x: 5 }),
+      ),
+    )
+    const move = vi
+      .spyOn(api, 'moveItem')
+      .mockResolvedValueOnce(preview())
+      .mockRejectedValueOnce(new ApiError(409, 'NO_ROOM', 'No room for this item'))
+    togglePick(SHAKO)
+    togglePick(RING)
+    togglePick(AMULET)
+    const w = await open([SHAKO, RING, AMULET])
+    await choose(w, '/Azula', 'inventory')
+    await moveButton(w).trigger('click')
+    await flushPromises()
+
+    expect(move.mock.calls.map(([id, hash, d]) => [id, hash, d])).toEqual([
+      ['/Azula#1', 'hash-/Azula#1', { owner: '/Azula', place: 'inventory', cell: { x: 0, y: 2 } }],
+      ['/Azula#3', 'hash-/Azula#3', { owner: '/Azula', place: 'inventory', cell: { x: 5, y: 2 } }],
+    ])
+    expect(w.get('.stopped').text()).toBe('Move stopped. Amulet: No room for this item')
+    expect([isPicked('/Azula#1'), isPicked('/Azula#2'), isPicked('/Azula#3')]).toEqual([false, true, true])
+    expect(toasts()).toEqual([])
+    expect(w.emitted('close')).toBeUndefined()
   })
 })
 

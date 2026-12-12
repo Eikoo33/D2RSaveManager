@@ -26,8 +26,10 @@ import ItemGrid from './ItemGrid.vue'
  * précédents, à la première case libre ou au premier emplacement libre qui l'accepte (choisi par le serveur) ; la place
  * choisie est dessinée (grille ou poupée) avec ses objets et les objets arrivants, entourés de la couleur du tampon,
  * qu'on peut glisser vers une autre case ou un autre emplacement. Seuls les avertissements et les refus sont écrits ;
- * ils rendent le déplacement indisponible. Les objets partent un par un, dans l'ordre de la sélection, chacun à la
- * place de son aperçu, et le premier refus arrête la série.
+ * l'objet averti ou refusé n'est pas déplacé. Dès qu'un objet est déplaçable, le déplacement est disponible : un
+ * avertissement nomme alors ceux qui partiront et annonce les autres, dont les raisons suivent. Les objets
+ * déplaçables partent un par un, dans l'ordre de la sélection, chacun à la place de son aperçu, et le premier refus
+ * arrête la série.
  */
 const props = defineProps<{ items: ItemRecord[] }>()
 const emit = defineEmits<{ close: [] }>()
@@ -163,11 +165,17 @@ watch(place, async () => {
   await Promise.all([readOwner(), previewSeries()])
 })
 
-const canMove = computed(
-  () =>
-    !running.value &&
-    stopped.value === null &&
-    props.items.every((r) => previews.value.get(r.id)?.warnings.length === 0),
+/** objets déplaçables : aperçu accepté sans avertissement, dans l'ordre de la série */
+const movable = computed(() => props.items.filter((r) => previews.value.get(r.id)?.warnings.length === 0))
+const canMove = computed(() => !running.value && stopped.value === null && movable.value.length > 0)
+/** une partie seulement de la série sera déplacée : l'avertissement nomme les objets qui partiront */
+const partial = computed(() => movable.value.length > 0 && movable.value.length < props.items.length)
+const partialMoved = computed(() =>
+  t('itemMove.partialMoved', {
+    n: movable.value.length,
+    total: props.items.length,
+    names: movable.value.map((r) => r.item.name).join(', '),
+  }),
 )
 
 const isDoll = computed(() => place.value === 'equipped' || place.value === 'mercenary')
@@ -234,7 +242,8 @@ async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRec
 async function move() {
   running.value = true
   const done: MovePreview[] = []
-  for (const picked of props.items) {
+  const series = movable.value
+  for (const picked of series) {
     try {
       const r = done.length === 0 ? picked : await current(picked, done)
       done.push(await api.moveItem(r.id, r.contentHash, arrivalOf(previews.value.get(picked.id)!)))
@@ -247,12 +256,15 @@ async function move() {
   }
   running.value = false
   if (done.length > 0) changed()
-  if (done.length === props.items.length) {
+  if (done.length === series.length) {
     const to = (character.value ?? stash.value)!.name
+    const total = props.items.length
     toast(
-      done.length === 1
-        ? t('itemMove.doneOne', { name: props.items[0].item.name, owner: to })
-        : t('itemMove.done', { n: done.length, owner: to }),
+      done.length < total
+        ? t('itemMove.donePartial', { n: done.length, total, owner: to })
+        : done.length === 1
+          ? t('itemMove.doneOne', { name: props.items[0].item.name, owner: to })
+          : t('itemMove.done', { n: done.length, owner: to }),
     )
     emit('close')
   }
@@ -310,6 +322,10 @@ async function move() {
           @drag="drag"
           @drop="drop({ cell: $event })"
         />
+      </div>
+      <div v-if="partial" class="partial">
+        <p>{{ partialMoved }}</p>
+        <p>{{ t('itemMove.partialNotMoved') }}</p>
       </div>
       <ul class="previews">
         <template v-for="r in items" :key="r.id">
@@ -381,6 +397,15 @@ p {
 /* pendant le glisser, les tuiles laissent passer le pointeur : le dépôt atteint les cases et les emplacements */
 .preview-layout.dragging :deep(.tile) {
   pointer-events: none;
+}
+/* avertissement du déplacement partiel : jaune des avertissements, filet à gauche ; les raisons suivent (.previews) */
+.partial {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 3px solid #ffcc66;
+  color: #ffcc66;
 }
 .warnings {
   margin: 4px 0 0;
