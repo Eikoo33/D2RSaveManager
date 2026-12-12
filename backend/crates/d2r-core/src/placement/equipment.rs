@@ -349,7 +349,7 @@ fn check_mercenary_equip(
         .mercenary_experience
         .and_then(|experience| Mercenaries::game().level(mercenary_type, experience))
         .and_then(|actual| level_warning(required_level, u32::from(actual)));
-    let attributes = mercenary_attributes(character)
+    let attributes = mercenary_attributes(tables, character)
         .map(|attributes| attribute_warnings(base, &attributes))
         .unwrap_or_default();
     Ok([level].into_iter().chain(attributes).flatten().collect())
