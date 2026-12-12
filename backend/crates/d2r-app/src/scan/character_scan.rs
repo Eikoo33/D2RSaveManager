@@ -65,6 +65,11 @@ struct Source {
     last_modified: Timestamp,
 }
 
+/// Level at which the items of `character` are described: its level, at least 1.
+pub(crate) fn description_level(character: &Character) -> i32 {
+    i32::from(character.level).max(1)
+}
+
 /// Detail of a character whose save could not be read: no class, no item.
 fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
     CharacterDetail {
@@ -112,8 +117,7 @@ fn readable(
         class_name: Some(&class_name),
         folder: &source.folder,
     };
-    // the items of a character are described at its level, at least 1
-    let level = i32::from(character.level).max(1);
+    let level = description_level(character);
     let located = character
         .items
         .iter()

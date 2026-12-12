@@ -1,8 +1,9 @@
 //! The move buffer as the API answers it (`BufferView`): the items found again, each one
-//! where it lies now in the format of `ItemRecord`, the references removed when they were
-//! listed, with their reason in the interface language, and the references kept without
-//! being checked.
+//! where it lies now in the format of `ItemRecord` and described as the scan describes it,
+//! the references removed when they were listed, with their reason in the interface
+//! language, and the references kept without being checked.
 
+use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::SaveFile;
 use d2r_core::scan_labels::Location;
@@ -14,7 +15,7 @@ use crate::item_move::reference_key::reference_key;
 use crate::models::items::ContentHash;
 
 /// The buffer, as the API answers it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct BufferView {
     /// The items found again, in the order they were added.
     pub entries: Vec<BufferedItem>,
@@ -25,7 +26,7 @@ pub struct BufferView {
 }
 
 /// An item of the buffer, found again in the saves.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BufferedItem {
     /// Key of its reference, to remove it (`reference_key`).
@@ -34,6 +35,9 @@ pub struct BufferedItem {
     pub name: String,
     /// Its identifier now (`ItemRecord.id`).
     pub item_id: String,
+    /// The item as read at this listing, described as the scan describes it
+    /// (`ItemRecord.item`), in the language of the items.
+    pub item: DescribedItem,
     /// Identifier of its owner now (`ItemRecord.ownerId`).
     pub owner_id: String,
     /// Archive folder of its owner, empty for the active ones.
@@ -46,11 +50,11 @@ pub struct BufferedItem {
     pub x: u16,
     /// Row in the grid; 0 for an equipped item.
     pub y: u16,
-    /// Width of the item in the inventory, in cells (`DescribedItem.inv_width`).
+    /// Width of the item in the inventory, in cells (`item.inv_width`).
     pub inv_width: u32,
-    /// Height of the item in the inventory, in cells (`DescribedItem.inv_height`).
+    /// Height of the item in the inventory, in cells (`item.inv_height`).
     pub inv_height: u32,
-    /// Equipment slots that accept the item (`DescribedItem.equip_slots`).
+    /// Equipment slots that accept the item (`item.equip_slots`).
     pub equip_slots: Vec<u8>,
     /// Hash of the item, to give to the move.
     pub content_hash: ContentHash,
@@ -125,15 +129,16 @@ impl BufferedItem {
             reference: reference_key(&entry.reference),
             name: entry.reference.name.clone(),
             item_id: format!("{owner_id}#{}", item.id.number),
+            item: item.item.clone(),
             owner_id,
             folder: owner.folder.clone(),
             location: item.location,
             location_label: item.location.label(language),
             x: item.x,
             y: item.y,
-            inv_width: item.inv_width,
-            inv_height: item.inv_height,
-            equip_slots: item.equip_slots.clone(),
+            inv_width: item.item.inv_width,
+            inv_height: item.item.inv_height,
+            equip_slots: item.item.equip_slots.clone(),
             content_hash: ContentHash(entry.reference.hash),
         }
     }
@@ -161,9 +166,13 @@ fn file_id(file: &SaveFile) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::describe::described_item::DescribedItem;
+    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
     use d2r_core::scan_labels::Location;
+    use d2r_save::character::read_d2s;
+    use serde_json::json;
 
     use super::{BufferView, RemovalKind, RemovedItem};
     use crate::item_move::buffer::{
@@ -171,6 +180,20 @@ mod tests {
         UnverifiedReference,
     };
     use crate::item_move::item_id::{ItemId, OwnerId};
+
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+
+    /// Venom Grip, the first item of Lydia, described in English, its size and slots changed:
+    /// a width and a height that differ, so that they cannot be swapped.
+    fn venom_grip() -> DescribedItem {
+        let lydia = read_d2s(LYDIA).expect("character");
+        DescribedItem {
+            inv_width: 2,
+            inv_height: 3,
+            equip_slots: vec![1],
+            ..ItemDescriber::game().describe_item(&lydia.items[0], 1, En)
+        }
+    }
 
     fn file(folder: &str, name: &str) -> SaveFile {
         SaveFile {
@@ -206,10 +229,7 @@ mod tests {
             location,
             x: 2,
             y: 1,
-            // a width and a height that differ, so that they cannot be swapped
-            inv_width: 2,
-            inv_height: 3,
-            equip_slots: vec![1],
+            item: venom_grip(),
         }
     }
 
@@ -238,9 +258,14 @@ mod tests {
             )],
             ..BufferListing::default()
         };
+        // the item described as it was listed, whatever the name it was added under
         assert_eq!(
-            serde_json::to_string(&BufferView::of(&listing, En)).expect("serializable"),
-            r#"{"entries":[{"reference":"/Lydia.d2s|character|10-20|7|00000000000000ab","name":"Shako","itemId":"Archive/Lydia#4","ownerId":"Archive/Lydia","folder":"Archive","location":"inventory","locationLabel":"Inventory","x":2,"y":1,"invWidth":2,"invHeight":3,"equipSlots":[1],"contentHash":"00000000000000ab"}],"removed":[],"unverified":[]}"#
+            serde_json::to_value(BufferView::of(&listing, En)).expect("serializable"),
+            json!({"entries":[{"reference":"/Lydia.d2s|character|10-20|7|00000000000000ab",
+                "name":"Shako","itemId":"Archive/Lydia#4","item":venom_grip(),
+                "ownerId":"Archive/Lydia","folder":"Archive","location":"inventory",
+                "locationLabel":"Inventory","x":2,"y":1,"invWidth":2,"invHeight":3,
+                "equipSlots":[1],"contentHash":"00000000000000ab"}],"removed":[],"unverified":[]})
         );
     }
 

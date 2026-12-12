@@ -847,10 +847,20 @@ fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs
 
 #[test]
 fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
-    let fixture = with_lydia("en");
+    let fixture = with_lydia("fr");
     let facade = fixture.facade();
     assert_eq!(facade.list_buffer().entries, []);
     let added = facade.add_to_buffer(&venom_grip()).unwrap();
+    // described as the scan describes it, in the language of the items
+    let scanned = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find(|indexed| indexed.record.id == "/Lydia#0")
+        .expect("Venom Grip scanned")
+        .record
+        .item
+        .clone();
 
     let listing = facade.list_buffer();
 
@@ -866,14 +876,11 @@ fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
                 location: Location::Stash,
                 x: 0,
                 y: 4,
-                // gloves: 2 × 2 cells, worn on the slot 10
-                inv_width: 2,
-                inv_height: 2,
-                equip_slots: vec![10],
+                item: scanned,
             },
         }]
     );
-    assert_eq!(listing.entries[0].reference.name, "Venom Grip");
+    assert_eq!(listing.entries[0].reference.name, "Étreinte venimeuse");
 }
 
 #[test]

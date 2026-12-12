@@ -355,7 +355,9 @@ impl<P: Ports> BufferCommands for AppFacade<P> {
     }
 
     fn list_buffer(&self) -> BufferListing {
-        self.buffer(&self.settings.current().saves_dir).list()
+        let settings = self.settings.current();
+        self.buffer(&settings.saves_dir)
+            .list(settings.item_language)
     }
 
     fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
