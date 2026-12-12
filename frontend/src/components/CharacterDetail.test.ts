@@ -29,6 +29,7 @@ const CHARACTER = {
   files: [],
   error: null,
   hasMercenary: false,
+  hasCube: false,
 } as CharacterInfo
 
 /** vue du tampon renvoyée par l'API */

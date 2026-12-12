@@ -84,8 +84,9 @@ const character = computed(() => characters.value.find((c) => c.id === owner.val
 const stash = computed(() => stashes.value.find((s) => s.id === owner.value))
 
 /**
- * places du personnage : ses grilles, son équipement et celui de son mercenaire, sans emplacement (le serveur pose
- * chaque objet au premier emplacement libre qui l'accepte) ; ou onglets normaux du coffre partagé
+ * places du personnage : ses grilles (le cube s'il en a un), son équipement et celui de son mercenaire s'il en a un,
+ * sans emplacement (le serveur pose chaque objet au premier emplacement libre qui l'accepte) ; ou onglets normaux du
+ * coffre partagé
  */
 const places = computed<PlaceOption[]>(() => {
   const c = character.value
@@ -93,7 +94,7 @@ const places = computed<PlaceOption[]>(() => {
     return [
       { value: 'inventory', label: t('group.inventory') },
       { value: 'stash', label: t('group.stash') },
-      { value: 'cube', label: t('group.cube') },
+      ...(c.hasCube ? [{ value: 'cube', label: t('group.cube') }] : []),
       { value: 'equipped', label: t('group.equipped') },
       ...(c.hasMercenary ? [{ value: 'mercenary', label: t('group.mercenary') }] : []),
     ]

@@ -42,8 +42,8 @@ const RING = rec('/Azula#2', 'Ring')
 const AMULET = rec('/Azula#3', 'Amulet')
 
 const CHARACTERS = [
-  { id: '/Azula', name: 'Azula', folder: '', archived: false, expansion: true, hasMercenary: true },
-  { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, expansion: false, hasMercenary: false },
+  { id: '/Azula', name: 'Azula', folder: '', archived: false, expansion: true, hasMercenary: true, hasCube: true },
+  { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, expansion: false, hasMercenary: false, hasCube: false },
 ] as CharacterInfo[]
 
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 3 }] as StashInfo[]
@@ -201,10 +201,10 @@ describe('fenêtre de déplacement : destinations', () => {
     ])
   })
 
-  it("ne propose le mercenaire qu'au personnage qui en a un", async () => {
+  it("ne propose ni le cube ni le mercenaire au personnage qui n'en a pas", async () => {
     const w = await open()
     await choose(w, 'Mules/Bob')
-    expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'cube', 'equipped'])
+    expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'equipped'])
   })
 
   it('propose, pour un coffre partagé, ses onglets normaux', async () => {
@@ -363,9 +363,9 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     ])
   })
 
-  it("montre le cube (3 × 4) et le coffre personnel (10 × 10), lus dans le dossier d'un archivé", async () => {
+  it("montre le cube (3 × 4) et le coffre personnel (10 × 10), lu dans le dossier d'un archivé", async () => {
     const w = await open()
-    await choose(w, 'Mules/Bob', 'cube')
+    await choose(w, '/Azula', 'cube')
     expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(12)
     await choose(w, 'Mules/Bob', 'stash')
     expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(100)
