@@ -6,6 +6,7 @@ import {
   type BufferedItem,
   type BufferView,
   type CharacterInfo,
+  type CharacterStats,
   type DescribedItem,
   type ItemRecord,
   type MovePreview,
@@ -133,6 +134,8 @@ beforeEach(() => {
       items: [SHAKO, RING],
       hiddenCells: [],
       inventoryCarryConflicts: [],
+      stats: {} as CharacterStats,
+      mercenaryStats: null,
     })
   stashItems = vi.spyOn(api, 'stash').mockResolvedValue([])
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())

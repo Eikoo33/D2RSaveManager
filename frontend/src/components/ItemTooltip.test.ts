@@ -188,6 +188,15 @@ describe("fiche d'un objet", () => {
     expect(lines(tip(req, false, exact)).map(([, c]) => c)).toEqual([['line'], ['line'], ['line'], ['line']])
   })
 
+  it('ne vérifie jamais la classe d’un porteur sans classe (mercenaire)', () => {
+    const req = item({ levelReq: 30, requiredClass: { id: 2, name: 'Necromancer' } })
+    const merc = { level: 29, strength: 0, dexterity: 0, classId: null }
+    expect(lines(tip(req, false, merc))).toEqual([
+      ['(Necromancer Only)', ['line']],
+      ['Required Level: 30', ['line', 'unmet']],
+    ])
+  })
+
   it('liste les propriétés, puis les bonus de set', () => {
     const w = tip(item({ properties: ['+20% Enhanced Damage', '+10 to Life'], setBonuses: ['+50 to Mana (2 Items)'] }))
     expect(w.findAll('.props > div').map((d) => d.text())).toEqual(['+20% Enhanced Damage', '+10 to Life'])

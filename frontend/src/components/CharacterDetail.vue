@@ -4,14 +4,16 @@ import {
   api,
   type CarryConflict,
   type CharacterInfo,
+  type CharacterStats,
   type FolderInfo,
   type ItemRecord,
+  type MercenaryStats,
   type OccupiedCells,
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
 import { moveCharacters } from '../dialogs'
-import ItemTooltip from './ItemTooltip.vue'
+import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
@@ -43,6 +45,11 @@ const hiddenCells = ref<OccupiedCells[]>([])
 /** groupes « un seul par inventaire » que l'inventaire contient plusieurs fois */
 const carryConflicts = ref<CarryConflict[]>([])
 const loading = ref(false)
+/** statistiques du personnage et de son mercenaire : leurs exigences non remplies en rouge sur la fiche d'un objet */
+const stats = ref<CharacterStats>()
+const mercenaryStats = ref<MercenaryStats | null>(null)
+/** jeu d'armes affiché par le layout (0 = I, 1 = II) : celui dont la force et la dextérité comptent */
+const weaponSet = ref(0)
 /** personnage dont le nom correspond au motif des mules */
 const mule = computed(() => isMule(props.character.name))
 const selected = ref<ItemRecord | null>(null)
@@ -60,6 +67,8 @@ async function load() {
     items.value = res.items
     hiddenCells.value = res.hiddenCells
     carryConflicts.value = res.inventoryCarryConflicts
+    stats.value = res.stats
+    mercenaryStats.value = res.mercenaryStats
     selected.value = null
     prunePicks(props.character.id, res.items)
   } catch (e) {
@@ -168,6 +177,25 @@ function onKey(e: KeyboardEvent) {
   void nextTick(() => listEl.value!.querySelector('.item.sel')!.scrollIntoView({ block: 'nearest' }))
 }
 
+/**
+ * porteur de l'objet sélectionné : le mercenaire pour ses objets (sans classe ; aucun sans ses statistiques), sinon le
+ * personnage avec le jeu d'armes affiché
+ */
+const wearer = computed<Wearer | undefined>(() => {
+  if (selected.value!.location === 'mercenary') {
+    const m = mercenaryStats.value
+    if (!m) return undefined
+    return { level: m.level, strength: m.equipped.strength, dexterity: m.equipped.dexterity, classId: null }
+  }
+  const set = stats.value!.equipped[weaponSet.value]
+  return {
+    level: props.character.level,
+    strength: set.strength,
+    dexterity: set.dexterity,
+    classId: props.character.classId,
+  }
+})
+
 const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 
 async function restore() {
@@ -253,6 +281,7 @@ async function restore() {
           :hidden="hiddenCells"
           :hide-equipment="mule"
           :has-mercenary="character.hasMercenary"
+          v-model:weapon-set="weaponSet"
           :highlight="highlight"
           :selected-id="selected?.id"
           @select="selected = $event"
@@ -303,7 +332,7 @@ async function restore() {
         </div>
       </div>
       <div class="preview">
-        <ItemTooltip v-if="selected" :item="selected.item" />
+        <ItemTooltip v-if="selected" :item="selected.item" :wearer="wearer" />
         <ItemSize v-if="selected" :item="selected.item" />
         <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
         <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />

@@ -30,6 +30,7 @@ type Props = {
   hasMercenary?: boolean
   highlight?: Spot[]
   movable?: boolean
+  weaponSet?: number
 }
 const layout = (props: Props) => mount(CharacterLayout, { props: { name: 'Azula', ...props } })
 
@@ -156,6 +157,13 @@ describe('disposition des objets du personnage', () => {
     expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet swap'])
     await buttons[0].trigger('click')
     expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet main'])
+  })
+
+  it("signale le jeu d'armes choisi et suit celui que la fiche lui donne", async () => {
+    const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)], weaponSet: 1 })
+    expect(w.findAll('.swap button').map((b) => b.classes('on'))).toEqual([false, true])
+    await w.findAll('.swap button')[0].trigger('click')
+    expect(w.emitted('update:weaponSet')).toEqual([[0]])
   })
 
   it("propose aussi les jeux d'armes pour un bouclier secondaire, en français", () => {
