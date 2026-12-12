@@ -47,7 +47,7 @@ interface CharacterStats {
   base: StatValues
   equipped: StatValues[]                               // [weapon set I, weapon set II]
 }
-interface MercenaryStats { base: StatValues; equipped: StatValues }
+interface MercenaryStats { level: number; base: StatValues; equipped: StatValues }  // level: for its item requirements
 ```
 
 ## Increments
@@ -59,4 +59,6 @@ interface MercenaryStats { base: StatValues; equipped: StatValues }
 | S3 | Item requirements: required strength, dexterity and class in `DescribedItem` (core, DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
 | S4 | Card of an item: required strength, dexterity and class shown; in red when a given wearer does not meet them | `frontend` | done (class, dexterity, strength, level in the game's order; prop `wearer` of `ItemTooltip`, unmet in `--red`) |
 | S5 | Derived statistics (life, mana, stamina by class from `charstats.txt`, resistances by difficulty, speeds, find, reduction) for the character and the mercenary, `CharacterDetail.stats` / `mercenaryStats` (DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | to do (after S1, S2, S3) |
-| S6 | Statistics panel of the character sheet (base / with items, weapon set displayed) and of the mercenary; unmet requirements in red on the sheet | `frontend` | to do (after S4, S5) |
+| S6a | Statistics panel of the character sheet (base / with items, weapon set displayed) and of the mercenary, against the contract above (API mocked) | `frontend` | in progress |
+| S6b | Unmet requirements in red on the character sheet: the card of an item gets the character as wearer (level, effective strength and dexterity of the weapon set displayed, class), or the mercenary for its items (its level and statistics, no class check) | `frontend` | in progress |
+| S7 | Requirements of the feature in the functional specification (`EF-` / `RG-`) | `doc` | in progress |
