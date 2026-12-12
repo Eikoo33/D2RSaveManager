@@ -213,12 +213,20 @@ p {
   position: sticky;
   top: 0;
 }
-/* les deux propriétaires côte à côte */
+/* les deux propriétaires côte à côte, séparés par un trait vertical au milieu de l'écart (24 px de chaque côté) qui
+   descend jusqu'au bas du plus haut des deux */
 .panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
   align-items: start;
+}
+.panels > :first-child {
+  padding-right: 24px;
+}
+.panels > :last-child {
+  align-self: stretch;
+  padding-left: 24px;
+  border-left: 1px solid var(--border-strong);
 }
 /* pendant un glisser, les tuiles laissent passer le dépôt jusqu'aux cases et emplacements dessous */
 .move-view.dragging :deep(.tile) {

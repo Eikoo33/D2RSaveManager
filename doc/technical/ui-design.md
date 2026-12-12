@@ -25,7 +25,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 | `--panel-2` | `#1e1914` | badges, `kbd`, secondary blocks |
 | `--panel-3` | `#272019` | buttons, active tab |
 | `--border` | `#3a2f23` | ordinary borders, grid lines |
-| `--border-strong` | `#5a4733` | button borders, active tab, scroll bars |
+| `--border-strong` | `#5a4733` | button borders, active tab, scroll bars, rule between the two owner panels of the Transfer tab |
 | `--text` | `#ece3d3` | text |
 | `--muted` | `#a3967f` | secondary text, panel titles, `ghost` buttons |
 | `--faint` | `#6f6453` | placeholders, faint text |
@@ -246,7 +246,7 @@ The whole tab scrolls (`.move-view`, `height: 100%`, `overflow: auto`, padding 1
 3. `MoveSelectionBar`;
 4. the result of the last drop when it moved nothing: the refusal (error text), or "not moved" and the warnings (yellow list);
 5. the **buffer panel** (`BufferPanel`), across the width of the left column;
-6. the **two owner panels** (`OwnerPanel`): a grid of two equal columns (`minmax(0, 1fr)` each), gap 24, aligned to the top.
+6. the **two owner panels** (`OwnerPanel`): a grid of two equal columns (`minmax(0, 1fr)` each), aligned to the top, separated by a **vertical rule** (9aj, user request, 2026-12-12): 1 px `--border-strong` (a neutral border, no meaning) on the left of the right panel, with 24 px on each side of it (padding right of the left panel, padding left of the right panel); the right panel stretches to the height of the row, so the rule goes down to the bottom of the taller of the two.
 
 **Card column** (`aside.item-card.panel`, framed, a fixed width of 360 px of content plus the frame: `calc(360px + var(--panel-frame))`): the only frame of the tab that shows an item card. It takes the whole height of the tab (the single grid row stretches to the height of the tab at least, and follows the left column when it is taller); its content (`.sticky`, `position: sticky; top: 0`) stays in view while the tab scrolls, without leaving the column. It shows the `ItemTooltip` of the last item hovered, a tile of the buffer or of a layout (a click on a layout tile still picks it; a click on a buffer tile does nothing special; hovering during a drag changes nothing), or a muted invitation to hover one (user decisions, 2026-12-12). A card taller than the visible height is cut at the bottom until the tab is scrolled to its end.
 
