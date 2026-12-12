@@ -1,5 +1,5 @@
 import { flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
@@ -119,7 +119,9 @@ const options = (w: VueWrapper, select: string) =>
   ])
 
 const moveButton = (w: VueWrapper) => w.get('button.primary')
-const rows = (w: VueWrapper) => w.findAll('.previews > li')
+/** raisons écrites sous chaque tuile de la série : le refus, ou les avertissements ; [] pour un objet sans raison */
+const reasons = (w: VueWrapper) =>
+  w.findAll('.series .member').map((m) => m.findAll('p.reason, .reason li').map((e) => e.text()))
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
 /** tuiles de l'aperçu de la place (grille) : nom, case et taille, objet arrivant */
@@ -260,7 +262,8 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
       [{ owner: '/Azula', place: 'inventory' }, [{ itemId: '/Azula#1' }, { itemId: '/Azula#2' }]],
     ])
     expect(previewMove).not.toHaveBeenCalled()
-    expect(rows(w)).toHaveLength(0)
+    expect(reasons(w)).toEqual([[], []])
+    expect(w.findAll('.series .member.blocked')).toHaveLength(0)
     expect(w.find('.partial').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeUndefined()
   })
@@ -278,7 +281,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     ])
   })
 
-  it("nomme l'objet et donne ses avertissements", async () => {
+  it("grise la tuile de l'objet averti et écrit ses avertissements dessous, en jaune", async () => {
     seriesPreview.mockResolvedValue(
       series(
         accepted('/Azula#1', {
@@ -296,28 +299,28 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     )
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'equipped')
-    // seul l'objet averti a une ligne
-    expect(rows(w)).toHaveLength(1)
-    expect(rows(w)[0].get('.name').text()).toBe('Shako')
-    expect(w.findAll('.previews .warnings li').map((li) => li.text())).toEqual([
-      'Reserved to the Paladin',
-      'Requires level 60 (is 42)',
-      'Requires 50 strength (has 30)',
-      'Requires 40 dexterity (has 20)',
+    expect(reasons(w)).toEqual([
+      [
+        'Reserved to the Paladin',
+        'Requires level 60 (is 42)',
+        'Requires 50 strength (has 30)',
+        'Requires 40 dexterity (has 20)',
+      ],
+      [],
     ])
+    expect(w.findAll('.series .member').map((m) => m.classes('blocked'))).toEqual([true, false])
+    expect(w.get('.series .warnings').classes()).not.toContain('error-text')
   })
 
-  it("nomme l'objet refusé avec la raison du backend ; il n'est pas dessiné", async () => {
+  it("écrit sous la tuile de l'objet refusé la raison du backend ; il n'est pas dessiné", async () => {
     seriesPreview.mockResolvedValue(
       series(accepted('/Azula#1'), refused('/Azula#2', 'NO_ROOM', 'No room for this item')),
     )
     characterSheet.mockResolvedValue(sheet())
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
-    expect(rows(w)).toHaveLength(1)
-    const refusal = w.get('.previews .refused')
-    expect(refusal.text()).toBe('Ring: No room for this item')
-    expect(refusal.classes()).toContain('error-text')
+    expect(reasons(w)).toEqual([[], ['No room for this item']])
+    expect(w.get('.series .refused').classes()).toContain('error-text')
     expect(tiles(w).map(([name]) => name)).toEqual(['Shako'])
   })
 
@@ -327,27 +330,16 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     )
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
-    expect(rows(w)).toHaveLength(2)
+    expect(w.findAll('.series .member').map((m) => m.classes('blocked'))).toEqual([true, true])
     expect(w.find('.partial').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
-  it('nomme aussi l’objet refusé en français', async () => {
-    store.status = { language: 'fr' } as Status
-    seriesPreview.mockResolvedValue(series(refused('/Azula#1', 'EQUIP_REFUSED', 'Emplacement occupé')))
-    const w = await open()
-    await choose(w, '/Azula', 'equipped')
-    expect(w.get('.previews .refused').text()).toBe('Shako : Emplacement occupé')
-  })
-
-  it("refuse chaque objet, nommé, quand l'aperçu de la série échoue en entier", async () => {
+  it("refuse chaque objet quand l'aperçu de la série échoue en entier", async () => {
     seriesPreview.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
     const w = await open([SHAKO, RING])
     await choose(w, '/Azula', 'inventory')
-    expect(w.findAll('.previews .refused').map((r) => r.text())).toEqual([
-      'Shako: Backend unreachable',
-      'Ring: Backend unreachable',
-    ])
+    expect(reasons(w)).toEqual([['Backend unreachable'], ['Backend unreachable']])
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
 
@@ -355,11 +347,11 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     seriesPreview.mockResolvedValue(series(refused('/Azula#1', 'NO_ROOM', 'No room for this item')))
     const w = await open()
     await choose(w, '/Azula', 'inventory')
-    expect(rows(w)).toHaveLength(1)
+    expect(reasons(w)).toEqual([['No room for this item']])
     expect(w.find('.preview-layout').exists()).toBe(true)
     await choose(w, '/Shared.d2i')
     expect((w.get('select.place').element as HTMLSelectElement).value).toBe('')
-    expect(rows(w)).toHaveLength(0)
+    expect(reasons(w)).toEqual([[]])
     expect(w.find('.preview-layout').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
@@ -600,7 +592,7 @@ describe('fenêtre de déplacement : jeu en cours', () => {
       title: 'Diablo II: Resurrected is running',
       message: 'Quit the game before moving items: the move cannot be forced while the game is running.',
     })
-    expect(w.find('.previews .refused').exists()).toBe(false)
+    expect(w.find('.series .reason').exists()).toBe(false)
     expect(w.find('.preview-layout .tile.arriving').exists()).toBe(false)
     expect(moveButton(w).attributes('disabled')).toBeDefined()
   })
@@ -794,19 +786,19 @@ describe('fenêtre de déplacement : déplacement partiel', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('avertit des objets qui seront déplacés et de ceux qui ne le seront pas, suivis de leurs raisons', async () => {
+  it('avertit des objets qui seront déplacés et de ceux qui ne le seront pas, renvoyant aux tuiles', async () => {
     mixed()
     const w = await open([SHAKO, RING, AMULET])
     await choose(w, '/Azula', 'inventory')
     const partial = w.get('.partial')
     expect(partial.findAll('p').map((p) => p.text())).toEqual([
       'To be moved (1 of 3): Ring',
-      'Not moved (left in place, still selected):',
+      'Not moved (left in place, still selected): the greyed tiles, reason underneath.',
     ])
     expect(partial.classes()).not.toContain('error-text')
-    // les raisons sont celles de la liste qui suit l'avertissement
-    expect(partial.element.nextElementSibling).toBe(w.get('.previews').element)
-    expect(rows(w).map((r) => r.text())).toEqual(['Shako: No room for this item', 'AmuletReserved to the Paladin'])
+    expect(reasons(w)).toEqual([['No room for this item'], [], ['Reserved to the Paladin']])
+    // une seule fois chaque raison : sous sa tuile
+    expect(w.text().match(/No room for this item/g)).toHaveLength(1)
   })
 
   it("avertit et annonce le déplacement partiel en français", async () => {
@@ -820,7 +812,7 @@ describe('fenêtre de déplacement : déplacement partiel', () => {
     await choose(w, '/Shared.d2i', 'stash-tab-1')
     expect(w.findAll('.partial p').map((p) => p.text())).toEqual([
       'À déplacer (2 sur 3) : Shako, Amulet',
-      'Non déplacés (laissés en place, toujours sélectionnés) :',
+      'Non déplacés (laissés en place, toujours sélectionnés) : les tuiles grisées, raison dessous.',
     ])
     await moveButton(w).trigger('click')
     await flushPromises()
@@ -956,6 +948,179 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     await moveButton(w).trigger('click')
     await flushPromises()
     expect(w.get('.stopped').text()).toBe('Move stopped. Shako: The save cannot be read')
+  })
+})
+
+describe('fenêtre de déplacement : objets de la série', () => {
+  /** fenêtre attachée au document : la case d'une tuile cliquée n'émet `change` que dans le document */
+  let attached: VueWrapper | null = null
+  afterEach(() => {
+    attached?.unmount()
+    attached = null
+  })
+  async function openAttached(items: ItemRecord[]) {
+    attached = mount(ItemMoveDialog, { props: { items }, attachTo: document.body })
+    await flushPromises()
+    return attached
+  }
+  /** clic sur la tuile de rang n */
+  async function click(w: VueWrapper, n: number) {
+    await w.findAll('.series .member label')[n].trigger('click')
+    await flushPromises()
+  }
+  /** tuiles des objets de la série : nom, propriétaire, contenant, inclus */
+  const members = (w: VueWrapper) =>
+    w
+      .findAll('.series .member')
+      .map((m) => [
+        m.get('.name').text(),
+        m.get('.owner').text(),
+        m.get('.place').text(),
+        (m.get('input[type="checkbox"]').element as HTMLInputElement).checked,
+      ])
+
+  it('montre une tuile par objet, avant la destination : image, nom, propriétaire, contenant, incluse', async () => {
+    const BOB_RING = rec('Mules/Bob#7', 'Ring', {
+      ownerName: 'Bob',
+      folder: 'Mules',
+      archived: true,
+      locationLabel: 'Stash',
+      item: { ...RING.item, quality: 'unique', runeword: false },
+    })
+    const w = await open([{ ...SHAKO, locationLabel: 'Inventory' }, BOB_RING])
+    expect(members(w)).toEqual([
+      ['Shako', 'Azula', 'Inventory', true],
+      ['Ring', 'Bob (Mules)', 'Stash', true],
+    ])
+    expect(w.findAll('.series .member .name')[1].classes()).toContain('q-unique')
+    expect(w.findAll('.series .member .type-icon')).toHaveLength(2)
+  })
+
+  it("exclut un objet d'un clic sur sa tuile, l'aperçu redemandé sans lui ; un second clic le réinclut", async () => {
+    const w = await openAttached([SHAKO, RING, AMULET])
+    await choose(w, '/Azula', 'inventory')
+    await click(w, 1)
+    expect(members(w).map(([name, , , included]) => [name, included])).toEqual([
+      ['Shako', true],
+      ['Ring', false],
+      ['Amulet', true],
+    ])
+    expect(w.findAll('.series .member').map((m) => m.classes('excluded'))).toEqual([false, true, false])
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }, { itemId: '/Azula#3' }])
+    expect(tiles(w).filter(([, , arriving]) => arriving).map(([name]) => name)).toEqual(['Shako', 'Amulet'])
+
+    await click(w, 1)
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }, { itemId: '/Azula#2' }, { itemId: '/Azula#3' }])
+    expect(w.findAll('.series .member').map((m) => m.classes('excluded'))).toEqual([false, false, false])
+  })
+
+  it("grise la tuile d'un objet refusé, sa raison dessous ; exclure l'autre la rend active", async () => {
+    const RING_2 = rec('/Azula#4', 'Ring')
+    // une seule place d'anneau libre : le premier anneau de la série la prend, le suivant est refusé
+    seriesPreview.mockImplementation(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
+      series(
+        ...items.map((it, i) =>
+          i === 0 ? accepted(it.itemId, { location: 'equipped', x: 6 }) : refused(it.itemId, 'NO_SLOT', 'No free slot'),
+        ),
+      ),
+    )
+    const w = await openAttached([RING, RING_2])
+    await choose(w, '/Azula', 'equipped')
+    const member = (n: number) => w.findAll('.series .member')[n]
+    expect([member(0).classes('blocked'), member(1).classes('blocked')]).toEqual([false, true])
+    expect(member(0).find('.reason').exists()).toBe(false)
+    const reason = member(1).get('.reason')
+    expect(reason.text()).toBe('No free slot')
+    expect(reason.classes()).toContain('error-text')
+
+    await click(w, 0)
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#4' }])
+    expect([member(0).classes('blocked'), member(1).classes('blocked')]).toEqual([false, false])
+    expect(member(1).find('.reason').exists()).toBe(false)
+    expect(moveButton(w).attributes('disabled')).toBeUndefined()
+  })
+
+  it("ne compte que les objets inclus dans l'avertissement du déplacement partiel", async () => {
+    // Shako refusé, Amulet averti, Ring accepté, quels que soient les objets envoyés
+    seriesPreview.mockImplementation(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
+      series(
+        ...items.map((it) =>
+          it.itemId === '/Azula#1'
+            ? refused(it.itemId, 'NO_ROOM', 'No room for this item')
+            : accepted(it.itemId, it.itemId === '/Azula#3' ? PALADIN : {}),
+        ),
+      ),
+    )
+    const w = await openAttached([SHAKO, RING, AMULET])
+    await choose(w, '/Azula', 'inventory')
+    await click(w, 2)
+    expect(w.get('.partial p').text()).toBe('To be moved (1 of 2): Ring')
+    await click(w, 0)
+    expect(w.find('.partial').exists()).toBe(false)
+  })
+
+  it("ne déplace pas l'objet exclu, qui reste coché ; le toast ne compte que les inclus", async () => {
+    const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+    togglePick(SHAKO)
+    togglePick(RING)
+    togglePick(AMULET)
+    const w = await openAttached([SHAKO, RING, AMULET])
+    await choose(w, '/Azula', 'inventory')
+    await click(w, 1)
+    await moveButton(w).trigger('click')
+    await flushPromises()
+    expect(move.mock.calls.map(([id]) => id)).toEqual(['/Azula#1', '/Azula#3'])
+    expect([isPicked('/Azula#1'), isPicked('/Azula#2'), isPicked('/Azula#3')]).toEqual([false, true, false])
+    expect(toasts()).toEqual([['ok', '2 items moved to Azula']])
+  })
+
+  it("nomme l'objet déplacé quand il est le seul inclus", async () => {
+    vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+    const w = await openAttached([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    await click(w, 0)
+    await moveButton(w).trigger('click')
+    await flushPromises()
+    expect(toasts()).toEqual([['ok', 'Ring moved to Azula']])
+  })
+
+  it("oublie la case choisie d'un objet exclu ; les autres gardent la leur", async () => {
+    characterSheet.mockResolvedValue(sheet())
+    const w = await openAttached([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Shako', cell(w, 4, 1))
+    await dragTo(w, 'Ring', cell(w, 0, 3))
+    await click(w, 1)
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1', cell: { x: 4, y: 1 } }])
+    await click(w, 1)
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1', cell: { x: 4, y: 1 } }, { itemId: '/Azula#2' }])
+  })
+
+  it("sans objet inclus, ne demande pas d'aperçu (le serveur refuse une série vide) : rien n'arrive", async () => {
+    characterSheet.mockResolvedValue(sheet())
+    const w = await openAttached([SHAKO, RING])
+    await click(w, 0)
+    await choose(w, '/Azula', 'inventory')
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#2' }])
+    await click(w, 1)
+    expect(seriesPreview).toHaveBeenCalledOnce()
+    expect(tiles(w)).toEqual([])
+    expect(reasons(w)).toEqual([[], []])
+    expect(moveButton(w).attributes('disabled')).toBeDefined()
+    // la place reste dessinée, vide de flèches d'arrivée
+    expect(w.find('.preview-layout').exists()).toBe(true)
+  })
+
+  it("dessine l'objet exclu déjà à la place choisie là où il est, sans le contour d'arrivée", async () => {
+    characterSheet.mockResolvedValue(sheet(SHAKO, { ...RING, x: 9, y: 3 }, AMULET))
+    const w = await openAttached([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    await click(w, 1)
+    expect(tiles(w)).toEqual([
+      ['Ring', 'grid-column: 10 / span 1; grid-row: 4 / span 1;', false],
+      ['Amulet', 'grid-column: 1 / span 1; grid-row: 1 / span 1;', false],
+      ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
+    ])
   })
 })
 

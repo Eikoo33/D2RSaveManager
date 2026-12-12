@@ -170,7 +170,8 @@ frontend/src/
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost,
-                    MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark (item move)
+                    MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
+                    ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move)
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move)
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages)

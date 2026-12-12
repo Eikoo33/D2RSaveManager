@@ -203,7 +203,7 @@ const messages = {
   'itemMove.doneOne': '{name} moved to {owner}',
   'itemMove.donePartial': '{n} of {total} items moved to {owner}',
   'itemMove.partialMoved': 'To be moved ({n} of {total}): {names}',
-  'itemMove.partialNotMoved': 'Not moved (left in place, still selected):',
+  'itemMove.partialNotMoved': 'Not moved (left in place, still selected): the greyed tiles, reason underneath.',
   'itemMove.stopped': 'Move stopped. {refusal}',
   'moveView.help': 'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
   'moveView.notMoved': '{name} not moved:',
