@@ -305,23 +305,43 @@ export interface CharacterDetail {
 
 /** statistiques d'un porteur, de base ou avec ses objets */
 export interface StatValues {
-  strength: number; dexterity: number
-  vitality: number | null; energy: number | null      // null for the mercenary
-  life: number; mana: number | null; stamina: number | null
-  resistances: {                                       // [normal, nightmare, hell], capped
-    fire: number[]; cold: number[]; lightning: number[]; poison: number[]
-  }
+  strength: number
+  dexterity: number
+  /** null pour le mercenaire */
+  vitality: number | null
+  energy: number | null
+  life: number
+  mana: number | null
+  stamina: number | null
+  /** [normal, cauchemar, enfer], plafonnées */
+  resistances: { fire: number[]; cold: number[]; lightning: number[]; poison: number[] }
   maxResistances: { fire: number; cold: number; lightning: number; poison: number }
-  attackSpeed: number; castRate: number; hitRecovery: number; runWalk: number; blockRate: number
-  magicFind: number; goldFind: number
-  damageReduced: number; damageReducedPercent: number; magicDamageReduced: number
+  attackSpeed: number
+  castRate: number
+  hitRecovery: number
+  runWalk: number
+  blockRate: number
+  magicFind: number
+  goldFind: number
+  damageReduced: number
+  damageReducedPercent: number
+  magicDamageReduced: number
 }
+
 export interface CharacterStats {
-  unusedStatPoints: number; unusedSkillPoints: number
+  unusedStatPoints: number
+  unusedSkillPoints: number
   base: StatValues
-  equipped: StatValues[]                               // [weapon set I, weapon set II]
+  /** [jeu d'armes I, jeu d'armes II] */
+  equipped: StatValues[]
 }
-export interface MercenaryStats { level: number; base: StatValues; equipped: StatValues }  // level: for its item requirements
+
+/** `level` : pour les conditions de ses objets */
+export interface MercenaryStats {
+  level: number
+  base: StatValues
+  equipped: StatValues
+}
 
 export interface Facet {
   key: string

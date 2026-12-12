@@ -64,7 +64,10 @@ const columnStyle = (cols: number) =>
 const panelWidth = (cols: number, first: number) => ({
   width: `calc((100% - ${FRAME}) * ${cols} / ${first} + ${FRAME})`,
 })
-/** jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) ; suivi par la fiche du personnage (`v-model`) */
+/**
+ * jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) ; suivi par la fiche du personnage (`v-model`),
+ * pour le porteur de l'aperçu et les statistiques
+ */
 const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)

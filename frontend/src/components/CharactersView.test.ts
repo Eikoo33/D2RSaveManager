@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import {
   api,
   type CharacterInfo,
-  type CharacterStats,
   type FolderInfo,
   type OccupiedCells,
   type StashInfo,
@@ -16,6 +15,7 @@ import CharacterDetail from './CharacterDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import SizeSelect from './SizeSelect.vue'
 import StashDetail from './StashDetail.vue'
+import { characterStats } from '../statValues.fixture'
 
 // une vue restée montée réagirait aux changements de store (nouveau scan, navigation) des tests suivants
 enableAutoUnmount(afterEach)
@@ -631,7 +631,7 @@ describe('onglet Characters', () => {
         items: [],
         hiddenCells: fullBut(HOLES[name]),
         inventoryCarryConflicts: [],
-        stats: {} as CharacterStats,
+        stats: characterStats(),
         mercenaryStats: null,
       }))
     })

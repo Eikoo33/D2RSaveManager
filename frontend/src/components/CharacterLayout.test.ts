@@ -23,6 +23,7 @@ function rec(id: string, location: string, x: number, y = 0, code = 'hax'): Item
 
 type Props = {
   name?: string
+  weaponSet?: number
   items: ItemRecord[]
   hidden?: OccupiedCells[]
   selectedId?: string | null
@@ -30,7 +31,6 @@ type Props = {
   hasMercenary?: boolean
   highlight?: Spot[]
   movable?: boolean
-  weaponSet?: number
 }
 const layout = (props: Props) => mount(CharacterLayout, { props: { name: 'Azula', ...props } })
 
@@ -159,11 +159,12 @@ describe('disposition des objets du personnage', () => {
     expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet main'])
   })
 
-  it("signale le jeu d'armes choisi et suit celui que la fiche lui donne", async () => {
-    const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)], weaponSet: 1 })
-    expect(w.findAll('.swap button').map((b) => b.classes('on'))).toEqual([false, true])
-    await w.findAll('.swap button')[0].trigger('click')
-    expect(w.emitted('update:weaponSet')).toEqual([[0]])
+  it("annonce le jeu d'armes choisi au parent, qui peut aussi l'imposer", async () => {
+    const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)] })
+    await w.findAll('.swap button')[1].trigger('click')
+    expect(w.emitted('update:weaponSet')).toEqual([[1]])
+    const shown = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)], weaponSet: 1 })
+    expect(shown.findAll('.swap button').map((b) => b.classes('on'))).toEqual([false, true])
   })
 
   it("propose aussi les jeux d'armes pour un bouclier secondaire, en français", () => {

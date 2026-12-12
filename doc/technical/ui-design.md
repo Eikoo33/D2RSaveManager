@@ -29,14 +29,14 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 | `--text` | `#ece3d3` | text |
 | `--muted` | `#a3967f` | secondary text, panel titles, `ghost` buttons |
 | `--faint` | `#6f6453` | placeholders, faint text |
-| `--gold` | `#d4ad62` | title, active tab, focus outline, picked items |
+| `--gold` | `#d4ad62` | title, active tab, focus outline, picked items; *(character statistics)* a resistance at its maximum (`td.capped` of `StatsPanel`, semi-bold, wins over the blue) |
 | `--gold-dim` | `#8f7340` | border of a hovered button |
-| `--red` | `#d9534a` | borders: the item shown (`.sel`), a footprint that does not fit; the game's red ("Unidentified" on a card, a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip`). Never for error text |
+| `--red` | `#d9534a` | borders: the item shown (`.sel`), a footprint that does not fit; the game's red ("Unidentified" on a card, a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip`; a statistic lowered by the items: `td.lowered` of `StatsPanel`). Never for error text |
 | `--error` | `#ff6b5e` | text of an error message only (`.error-text`), contrast ≥ 5.7:1 on the panels (`ENF-06`) |
 | `--green` | `#5cb85c` | success |
 | `--buffer` | `#4fc3d9` | *(item move)* everything related to the move buffer: buffer button when on, buffer mark, arriving items of the "Move to…" preview |
 | `--footprint` | `#f4f1ea` | *(item move)* footprint of a dragged item where it would fit; frame of the buffer panel under a dragged item |
-| `--blue` | `#6a8fd8` | secondary accent |
+| `--blue` | `#6a8fd8` | secondary accent; *(character statistics)* a statistic raised by the items ("With items" column of `StatsPanel`, like the blue of the game's character screen) |
 
 **Item qualities** (classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges): unique `#c8b07a`, set `#4fd04f`, rare `#f2e35a`, magic `#8484ff`, crafted `#ffa53a`, tempered `#e08cff`, runeword `#c8b07a`, normal and superior `#e6e6e6`, inferior `#8d8d8d`.
 
@@ -163,6 +163,8 @@ The sheet is a column of the drawer height (padding 16 × 18, gap 10), top → b
 - Groups by location; each **group title** is a full-width button: 10 px chevron (turned −90° when collapsed), upper-case label (11.5 px, muted), count in parentheses; 12 px between groups. Collapsed state remembered (the belt collapsed by default, and the equipment of a mule).
 - **Row**, left → right (gap 4, padding 0 × 4, 1 px border transparent, radius 6): the pick checkbox (16 px, or an empty 16 px place so that rows stay aligned when the item cannot be picked); the item button (takes the rest; padding 5 × 8, gap 8, no border nor background of its own): 26 px type icon, text column (name in its quality colour followed by the `BufferMark`; under it, 12 px faint, the base name or category, and for an equipped item " · slot"), `ItemBadges` on the right (45 % of the row at most, wrapping); then the `BufferToggle` *(item move)*.
 - The **whole row** carries the states (increment 9w): hover `--panel-3` background; shown item `#2a2118` background and gold-dim border; picked item gold border (it wins over gold-dim). Checkbox and buffer button are inside the highlighted line.
+
+**Statistics** *(character statistics, S6a)*: at the top of the card column, above the card, so that the item list keeps all its height at 900 px: a collapsible "Statistics" block, then a collapsible "Mercenary statistics (level N)" block (folded by default; both folded for a mule), 12 px between blocks, titles styled as the group titles. `StatsPanel` is a full-width table, 12.5 px, tabular figures: labels on the left, "Base" (muted) and "With items" columns right-aligned (headers 11 px, muted); a value raised by the items in `--blue`, lowered in `--red`, a resistance at its maximum in `--gold` semi-bold; the maximum resistance faint after the label. Above the resistances, the Normal / Nightmare / Hell switch: framed `small` buttons (text buttons), gap 4, the active one with a gold-dim border and gold text, like the I / II toggle; 8 px above.
 
 **Card column** (right), top → bottom: `ItemTooltip`, `ItemSize` (a "Size: w × h" line, 13 px, 8 px above), `SetPanel`, `UniquePanel`; before a choice, an invitation (centred, faint).
 

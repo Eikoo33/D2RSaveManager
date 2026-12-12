@@ -4,7 +4,6 @@ import {
   api,
   ApiError,
   type CharacterInfo,
-  type CharacterStats,
   type ItemRecord,
   type MoveDestination,
   type MovePreview,
@@ -18,6 +17,7 @@ import { dialog } from '../dialogs'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
 import ItemMoveDialog from './ItemMoveDialog.vue'
+import { characterStats } from '../statValues.fixture'
 
 /** objet choisi : son id d'API, son nom, son empreinte et son propriétaire (Azula, personnage actif, par défaut) */
 const rec = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
@@ -80,7 +80,7 @@ const sheet = (...items: ItemRecord[]) =>
     items,
     hiddenCells: [] as OccupiedCells[],
     inventoryCarryConflicts: [],
-    stats: {} as CharacterStats,
+    stats: characterStats(),
     mercenaryStats: null,
   }) as Awaited<ReturnType<typeof api.character>>
 
