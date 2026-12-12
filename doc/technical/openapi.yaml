@@ -1570,12 +1570,13 @@ components:
       description: what does not block the move but may make the item unusable, in the order class, level, strength, dexterity
       type: object
       additionalProperties: false
-      required: [kind, message, required, actual]
+      required: [kind, message, required, actual, base]
       properties:
         kind: { type: string, enum: [class, level, strength, dexterity] }
-        message: { type: string, description: in the interface language }
+        message: { type: string, description: 'in the interface language; for strength and dexterity, gives the value with the active items and the base value' }
         required: { type: [integer, 'null'], minimum: 0, description: 'value required by the item; null for the class' }
-        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the character; null for the class' }
+        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the wearer (character or mercenary); for strength and dexterity, with the bonuses of its active items (character: items worn on slots 1 to 10 and charms of the inventory; mercenary: the items it wears), the moved item left out; null for the class' }
+        base: { type: [integer, 'null'], minimum: 0, description: 'strength or dexterity of the wearer without the bonuses of its items; null for the class and the level' }
 
     # ---------------------------------------------------------------- move buffer
     BufferReference:

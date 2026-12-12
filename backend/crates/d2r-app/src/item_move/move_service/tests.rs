@@ -487,7 +487,8 @@ fn inside_its_file_an_item_leaves_its_own_cells_and_slot() {
         same_cells,
         Ok(stored(hash(EIKAR, 0), StoragePage::Inventory, 3, 1))
     );
-    // Lydia's Wizardspike is in slot 11; her base strength is 29
+    // Lydia's Wizardspike is in slot 11; her base strength is 29, 32 with two small charms of
+    // her inventory (+1, +2)
     let same_slot = preview(
         store(&[]),
         &item("Lydia", 48),
@@ -499,9 +500,33 @@ fn inside_its_file_an_item_leaves_its_own_cells_and_slot() {
             placement: Placement::Equipped { slot: 11 },
             warnings: vec![EquipWarning::Strength {
                 required: 38,
-                actual: 29
+                actual: 32,
+                base: 29
             }],
             item_hash: hash(LYDIA, 48),
+        })
+    );
+}
+
+#[test]
+fn an_item_does_not_count_for_its_own_requirement() {
+    // Eikar's boots (+14 strength) need 91; his strength is 47, 68 with his active items, 54
+    // without the boots
+    let same_slot = preview(
+        store(&[]),
+        &item("Eikar", 24),
+        &equip("Eikar", Wearer::Character, Slot::Feet),
+    );
+    assert_eq!(
+        same_slot,
+        Ok(MovePreview {
+            placement: Placement::Equipped { slot: 9 },
+            warnings: vec![EquipWarning::Strength {
+                required: 91,
+                actual: 54,
+                base: 47
+            }],
+            item_hash: hash(EIKAR, 24),
         })
     );
 }
@@ -540,11 +565,13 @@ fn an_item_is_equipped_with_the_warnings_of_the_preview() {
                 },
                 EquipWarning::Strength {
                     required: 73,
-                    actual: 15
+                    actual: 15,
+                    base: 15
                 },
                 EquipWarning::Dexterity {
                     required: 110,
-                    actual: 25
+                    actual: 25,
+                    base: 25
                 },
             ],
             item_hash: hash(LYDIA, 2),
@@ -572,7 +599,8 @@ fn the_level_warning_is_against_the_complete_required_level() {
                 },
                 EquipWarning::Strength {
                     required: 110,
-                    actual: 15
+                    actual: 15,
+                    base: 15
                 },
             ],
             item_hash: hash(LYDIA, 26),

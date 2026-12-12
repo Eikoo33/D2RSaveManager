@@ -84,8 +84,12 @@ pub struct MoveWarning {
     pub message: String,
     /// The value the item requires, none for the class.
     pub required: Option<u32>,
-    /// The value of the character, none for the class.
+    /// The value of the wearer (character or mercenary), none for the class; for strength
+    /// and dexterity, with the bonuses of its active items.
     pub actual: Option<u32>,
+    /// For strength and dexterity, the value of the wearer without the bonuses of its items;
+    /// none for the class and the level.
+    pub base: Option<u32>,
 }
 
 /// What a warning is about, written in lower case.
@@ -145,9 +149,15 @@ impl MoveAnswer {
 }
 
 impl MoveWarning {
-    /// The warning `warning` of a move to `location`, its text in `language`: the level
-    /// warning names the mercenary when the item goes to it.
+    /// The warning `warning` of a move to `location`, its text in `language`: the level,
+    /// strength and dexterity warnings name the mercenary when the item goes to it, and the
+    /// strength and dexterity warnings give the base value next to the one of the active
+    /// items.
     fn of(warning: EquipWarning, location: Location, language: Language) -> Self {
+        let mercenary = location == Location::Mercenary;
+        let wearer_key = |character, mercenary_key| {
+            if mercenary { mercenary_key } else { character }
+        };
         let measured = |kind, key, required: u32, actual: u32| MoveWarning {
             kind,
             message: text_with(
@@ -157,6 +167,22 @@ impl MoveWarning {
             ),
             required: Some(required),
             actual: Some(actual),
+            base: None,
+        };
+        let attribute = |kind, key, required: u32, actual: u32, base: u32| MoveWarning {
+            kind,
+            message: text_with(
+                language,
+                key,
+                &[
+                    ("required", &required),
+                    ("actual", &actual),
+                    ("base", &base),
+                ],
+            ),
+            required: Some(required),
+            actual: Some(actual),
+            base: Some(base),
         };
         match warning {
             EquipWarning::Class { required_class_id } => MoveWarning {
@@ -164,28 +190,41 @@ impl MoveWarning {
                 message: reserved_for_class(required_class_id, language),
                 required: None,
                 actual: None,
+                base: None,
             },
             EquipWarning::Level { required, actual } => measured(
                 WarningKind::Level,
-                if location == Location::Mercenary {
-                    "itemMove.warning.mercenaryLevel"
-                } else {
-                    "itemMove.warning.level"
-                },
+                wearer_key("itemMove.warning.level", "itemMove.warning.mercenaryLevel"),
                 required,
                 actual,
             ),
-            EquipWarning::Strength { required, actual } => measured(
+            EquipWarning::Strength {
+                required,
+                actual,
+                base,
+            } => attribute(
                 WarningKind::Strength,
-                "itemMove.warning.strength",
+                wearer_key(
+                    "itemMove.warning.strength",
+                    "itemMove.warning.mercenaryStrength",
+                ),
                 required,
                 actual,
+                base,
             ),
-            EquipWarning::Dexterity { required, actual } => measured(
-                WarningKind::Dexterity,
-                "itemMove.warning.dexterity",
+            EquipWarning::Dexterity {
                 required,
                 actual,
+                base,
+            } => attribute(
+                WarningKind::Dexterity,
+                wearer_key(
+                    "itemMove.warning.dexterity",
+                    "itemMove.warning.mercenaryDexterity",
+                ),
+                required,
+                actual,
+                base,
             ),
         }
     }
@@ -338,12 +377,14 @@ mod tests {
         message: &str,
         required: Option<u32>,
         actual: Option<u32>,
+        base: Option<u32>,
     ) -> MoveWarning {
         MoveWarning {
             kind,
             message: message.to_owned(),
             required,
             actual,
+            base,
         }
     }
 
@@ -360,11 +401,13 @@ mod tests {
                 },
                 EquipWarning::Strength {
                     required: 100,
-                    actual: 50,
+                    actual: 64,
+                    base: 50,
                 },
                 EquipWarning::Dexterity {
                     required: 80,
                     actual: 20,
+                    base: 20,
                 },
             ]
         };
@@ -375,24 +418,28 @@ mod tests {
                     WarningKind::Class,
                     "Reserved for the Amazon class.",
                     None,
+                    None,
                     None
                 ),
                 warning(
                     WarningKind::Level,
                     "Requires level 42; the character is level 1.",
                     Some(42),
-                    Some(1)
+                    Some(1),
+                    None
                 ),
                 warning(
                     WarningKind::Strength,
-                    "Requires 100 strength; the character has 50.",
+                    "Requires 100 strength; the character has 64 (base 50).",
                     Some(100),
+                    Some(64),
                     Some(50)
                 ),
                 warning(
                     WarningKind::Dexterity,
-                    "Requires 80 dexterity; the character has 20.",
+                    "Requires 80 dexterity; the character has 20 (base 20).",
                     Some(80),
+                    Some(20),
                     Some(20)
                 ),
             ]
@@ -404,24 +451,28 @@ mod tests {
                     WarningKind::Class,
                     "Réservé à la classe Amazone.",
                     None,
+                    None,
                     None
                 ),
                 warning(
                     WarningKind::Level,
                     "Demande le niveau 42 ; le personnage est au niveau 1.",
                     Some(42),
-                    Some(1)
+                    Some(1),
+                    None
                 ),
                 warning(
                     WarningKind::Strength,
-                    "Demande 100 en force ; le personnage en a 50.",
+                    "Demande 100 en force ; le personnage en a 64 (base 50).",
                     Some(100),
+                    Some(64),
                     Some(50)
                 ),
                 warning(
                     WarningKind::Dexterity,
-                    "Demande 80 en dextérité ; le personnage en a 20.",
+                    "Demande 80 en dextérité ; le personnage en a 20 (base 20).",
                     Some(80),
+                    Some(20),
                     Some(20)
                 ),
             ]
@@ -439,7 +490,7 @@ mod tests {
         .expect("serializable");
         assert_eq!(
             written,
-            r#"[{"kind":"class","message":"Reserved for the Assassin class.","required":null,"actual":null}]"#
+            r#"[{"kind":"class","message":"Reserved for the Assassin class.","required":null,"actual":null,"base":null}]"#
         );
     }
 
@@ -455,7 +506,7 @@ mod tests {
         .expect("serializable");
         assert_eq!(
             written,
-            r#"[{"kind":"level","message":"Requires level 45; the character is level 1.","required":45,"actual":1}]"#
+            r#"[{"kind":"level","message":"Requires level 45; the character is level 1.","required":45,"actual":1,"base":null}]"#
         );
     }
 
@@ -478,7 +529,8 @@ mod tests {
                 WarningKind::Level,
                 "Requires level 62; the mercenary is level 1.",
                 Some(62),
-                Some(1)
+                Some(1),
+                None
             )]
         );
         assert_eq!(
@@ -487,8 +539,87 @@ mod tests {
                 WarningKind::Level,
                 "Demande le niveau 62 ; le mercenaire est au niveau 1.",
                 Some(62),
-                Some(1)
+                Some(1),
+                None
             )]
+        );
+    }
+
+    #[test]
+    fn the_strength_and_dexterity_warnings_of_the_mercenary_name_the_mercenary() {
+        let to_the_mercenary = |language| {
+            let target = Target::Equip {
+                wearer: Wearer::Mercenary,
+                slot: Slot::RightHand,
+            };
+            let lacks = vec![
+                EquipWarning::Strength {
+                    required: 52,
+                    actual: 50,
+                    base: 35,
+                },
+                EquipWarning::Dexterity {
+                    required: 188,
+                    actual: 45,
+                    base: 45,
+                },
+            ];
+            answer(target, Placement::Equipped { slot: 4 }, lacks, language).warnings
+        };
+        assert_eq!(
+            to_the_mercenary(En),
+            [
+                warning(
+                    WarningKind::Strength,
+                    "Requires 52 strength; the mercenary has 50 (base 35).",
+                    Some(52),
+                    Some(50),
+                    Some(35)
+                ),
+                warning(
+                    WarningKind::Dexterity,
+                    "Requires 188 dexterity; the mercenary has 45 (base 45).",
+                    Some(188),
+                    Some(45),
+                    Some(45)
+                ),
+            ]
+        );
+        assert_eq!(
+            to_the_mercenary(Fr),
+            [
+                warning(
+                    WarningKind::Strength,
+                    "Demande 52 en force ; le mercenaire en a 50 (base 35).",
+                    Some(52),
+                    Some(50),
+                    Some(35)
+                ),
+                warning(
+                    WarningKind::Dexterity,
+                    "Demande 188 en dextérité ; le mercenaire en a 45 (base 45).",
+                    Some(188),
+                    Some(45),
+                    Some(45)
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_strength_warning_is_written_with_its_base_value() {
+        let written = serde_json::to_string(&warnings(
+            vec![EquipWarning::Strength {
+                required: 91,
+                actual: 54,
+                base: 47,
+            }],
+            En,
+        ))
+        .expect("serializable");
+        assert_eq!(
+            written,
+            r#"[{"kind":"strength","message":"Requires 91 strength; the character has 54 (base 47).","required":91,"actual":54,"base":47}]"#
         );
     }
 

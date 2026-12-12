@@ -23,7 +23,8 @@
                 "kind": "level",
                 "message": "Requires level 65; the character is level 1.",
                 "required": 65,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },
@@ -50,7 +51,8 @@
                 "kind": "level",
                 "message": "Requires level 45; the character is level 1.",
                 "required": 45,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },
