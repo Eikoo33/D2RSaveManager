@@ -1,6 +1,17 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BufferedItem, type BufferView, type CharacterInfo, type ItemRecord, type Status } from '../api'
+import {
+  api,
+  ApiError,
+  type BufferedItem,
+  type BufferView,
+  type CharacterInfo,
+  type CharacterStats,
+  type ItemRecord,
+  type MercenaryStats,
+  type Status,
+} from '../api'
+import { statValues } from '../statValues.fixture'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks } from '../selection'
@@ -524,10 +535,10 @@ describe('fiche du personnage', () => {
       expect(groupButton(w, 'Inventory').classes()).toContain('folded')
       expect(groupButton(w, 'Inventory').attributes('aria-expanded')).toBe('false')
       expect(listed(w)).toEqual(['Shako', 'Jah'])
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'inventory'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'mercenaryStats', 'inventory'])
       await groupButton(w, 'Belt').trigger('click')
       expect(listed(w)).toEqual(['Shako', 'potion', 'Jah'])
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['inventory'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['mercenaryStats', 'inventory'])
     })
 
     it('replie et déplie le layout', async () => {
@@ -561,7 +572,13 @@ describe('fiche du personnage', () => {
       const w = await sheet({ ...CHARACTER, name: 'MuleA' })
       expect(listed(w)).toEqual(['Épée', 'Anneau', 'Jah'])
       await groupButton(w, 'Horadric Cube').trigger('click')
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual(['belt', 'equipped', 'cube'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual([
+        'belt',
+        'equipped',
+        'stats',
+        'mercenaryStats',
+        'cube',
+      ])
       expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
     })
 
@@ -571,6 +588,84 @@ describe('fiche du personnage', () => {
       store.status = { language: 'en', muleRegex: '^Azu' } as Status
       await flushPromises()
       expect(listed(w)).not.toContain('Shako')
+    })
+  })
+
+  describe('statistiques', () => {
+    const SET_I = statValues({ strength: 45 })
+    const SET_II = statValues({ strength: 60 })
+    const STATS: CharacterStats = {
+      unusedStatPoints: 5,
+      unusedSkillPoints: 1,
+      base: statValues(),
+      equipped: [SET_I, SET_II],
+    }
+    const MERC: MercenaryStats = {
+      level: 72,
+      base: statValues({ strength: 100 }),
+      equipped: statValues({ strength: 130 }),
+    }
+    const answer = (mercenaryStats: MercenaryStats | null) =>
+      vi.spyOn(api, 'character').mockResolvedValue({
+        items: ITEMS,
+        hiddenCells: [],
+        inventoryCarryConflicts: [],
+        stats: STATS,
+        mercenaryStats,
+      } as never)
+    const block = (w: W, title: string) => w.findAll('.preview .stats-block').find((b) => b.text().includes(title))!
+    /** force de base et avec objets d'un bloc */
+    const strength = (w: W, title: string) =>
+      block(w, title)
+        .findAll('tbody tr')[0]
+        .findAll('td')
+        .map((c) => c.text())
+
+    it('montre les statistiques du personnage avec le jeu d’armes affiché, et ses points non dépensés', async () => {
+      answer(null)
+      const w = await sheet()
+      expect(text(block(w, 'Statistics').get('.group-title').text())).toBe('Statistics')
+      expect(strength(w, 'Statistics')).toEqual(['30', '45'])
+      expect(block(w, 'Statistics').text()).toContain('Stat points remaining55')
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('update:weaponSet', 1)
+      await flushPromises()
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('weaponSet')).toBe(1)
+      expect(strength(w, 'Statistics')).toEqual(['30', '60'])
+      expect(w.findAll('.preview .stats-block')).toHaveLength(1)
+    })
+
+    it('montre les statistiques du mercenaire avec son niveau, repliées par défaut, sans points', async () => {
+      answer(MERC)
+      const w = await sheet()
+      const merc = () => block(w, 'Mercenary')
+      expect(text(merc().get('.group-title').text())).toBe('Mercenary statistics (level 72)')
+      expect(merc().get('.group-title').attributes('aria-expanded')).toBe('false')
+      expect(merc().find('table').exists()).toBe(false)
+      await merc().get('.group-title').trigger('click')
+      expect(strength(w, 'Mercenary')).toEqual(['100', '130'])
+      expect(merc().text()).not.toContain('points')
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt'])
+    })
+
+    it('replie les statistiques du personnage et retient le choix', async () => {
+      answer(null)
+      const w = await sheet()
+      await block(w, 'Statistics').get('.group-title').trigger('click')
+      expect(block(w, 'Statistics').find('table').exists()).toBe(false)
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'mercenaryStats', 'stats'])
+    })
+
+    it('replie aussi les statistiques d’une mule', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      answer(MERC)
+      const w = await sheet({ ...CHARACTER, name: 'MuleA' })
+      expect(w.findAll('.preview .stats-block table')).toHaveLength(0)
+    })
+
+    it('n’en montre aucune pendant la lecture', async () => {
+      vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
+      const w = await sheet()
+      expect(w.find('.preview .stats-block').exists()).toBe(false)
     })
   })
 
@@ -647,7 +742,7 @@ describe('fiche du personnage', () => {
       await w.setProps({ focus: { itemId: 'Jah', seq: 1 } })
       await groupButton(w, 'Horadric Cube').trigger('click')
       expect(listed(w)).not.toContain('Jah')
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'cube'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'mercenaryStats', 'cube'])
     })
 
     it("oublie les groupes ouverts de force en changeant de personnage", async () => {

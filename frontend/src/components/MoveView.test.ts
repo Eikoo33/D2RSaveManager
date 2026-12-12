@@ -18,6 +18,7 @@ import { moveBuffer } from '../moveBuffer'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
 import MoveView from './MoveView.vue'
+import { characterStats } from '../statValues.fixture'
 
 /** objet d'Azula : son id d'API, son nom, son empreinte, à l'emplacement `location` ; décrit pour sa fiche */
 const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
@@ -133,6 +134,8 @@ beforeEach(() => {
       items: [SHAKO, RING],
       hiddenCells: [],
       inventoryCarryConflicts: [],
+      stats: characterStats(),
+      mercenaryStats: null,
     })
   stashItems = vi.spyOn(api, 'stash').mockResolvedValue([])
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())

@@ -8,6 +8,7 @@ import CharacterDetail from './CharacterDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import SizeSelect from './SizeSelect.vue'
 import StashDetail from './StashDetail.vue'
+import { characterStats } from '../statValues.fixture'
 
 // une vue restée montée réagirait aux changements de store (nouveau scan, navigation) des tests suivants
 enableAutoUnmount(afterEach)
@@ -623,6 +624,8 @@ describe('onglet Characters', () => {
         items: [],
         hiddenCells: fullBut(HOLES[name]),
         inventoryCarryConflicts: [],
+        stats: characterStats(),
+        mercenaryStats: null,
       }))
     })
     const size = async (w: P, value: string) => {

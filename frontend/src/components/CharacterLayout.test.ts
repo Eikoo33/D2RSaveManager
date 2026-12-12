@@ -23,6 +23,7 @@ function rec(id: string, location: string, x: number, y = 0, code = 'hax'): Item
 
 type Props = {
   name?: string
+  weaponSet?: number
   items: ItemRecord[]
   hidden?: OccupiedCells[]
   selectedId?: string | null
@@ -156,6 +157,14 @@ describe('disposition des objets du personnage', () => {
     expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet swap'])
     await buttons[0].trigger('click')
     expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet main'])
+  })
+
+  it("annonce le jeu d'armes choisi au parent, qui peut aussi l'imposer", async () => {
+    const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)] })
+    await w.findAll('.swap button')[1].trigger('click')
+    expect(w.emitted('update:weaponSet')).toEqual([[1]])
+    const shown = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)], weaponSet: 1 })
+    expect(shown.findAll('.swap button').map((b) => b.classes('on'))).toEqual([false, true])
   })
 
   it("propose aussi les jeux d'armes pour un bouclier secondaire, en français", () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { ItemRecord, MoveDestination, OccupiedCells } from '../api'
 import { t } from '../i18n'
 import { isMule } from '../store'
@@ -64,8 +64,8 @@ const columnStyle = (cols: number) =>
 const panelWidth = (cols: number, first: number) => ({
   width: `calc((100% - ${FRAME}) * ${cols} / ${first} + ${FRAME})`,
 })
-/** jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) */
-const weaponSet = ref(0)
+/** jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) ; la fiche du personnage le suit (statistiques) */
+const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))

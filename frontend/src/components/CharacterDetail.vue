@@ -4,8 +4,10 @@ import {
   api,
   type CarryConflict,
   type CharacterInfo,
+  type CharacterStats,
   type FolderInfo,
   type ItemRecord,
+  type MercenaryStats,
   type OccupiedCells,
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
@@ -27,6 +29,7 @@ import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
+import StatsPanel from './StatsPanel.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 
 const props = defineProps<{
@@ -42,6 +45,11 @@ const items = ref<ItemRecord[]>([])
 const hiddenCells = ref<OccupiedCells[]>([])
 /** groupes « un seul par inventaire » que l'inventaire contient plusieurs fois */
 const carryConflicts = ref<CarryConflict[]>([])
+/** statistiques du personnage et de son mercenaire (aucune avant la première lecture) */
+const stats = ref<CharacterStats | null>(null)
+const mercenaryStats = ref<MercenaryStats | null>(null)
+/** jeu d'armes affiché dans le layout : ses statistiques avec objets sont montrées */
+const weaponSet = ref(0)
 const loading = ref(false)
 /** personnage dont le nom correspond au motif des mules */
 const mule = computed(() => isMule(props.character.name))
@@ -60,6 +68,8 @@ async function load() {
     items.value = res.items
     hiddenCells.value = res.hiddenCells
     carryConflicts.value = res.inventoryCarryConflicts
+    stats.value = res.stats
+    mercenaryStats.value = res.mercenaryStats
     selected.value = null
     prunePicks(props.character.id, res.items)
   } catch (e) {
@@ -76,7 +86,7 @@ const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'c
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
 // groupes repliés (titre et nombre d'objets seulement), choix mémorisé dans le navigateur, à part pour les mules :
-// par défaut la ceinture, et aussi l'équipement pour une mule
+// par défaut la ceinture et les statistiques du mercenaire, et aussi l'équipement et les statistiques pour une mule
 const collapsedKey = (isMuleSheet: boolean) => (isMuleSheet ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups')
 function loadCollapsed(isMuleSheet: boolean): string[] {
   try {
@@ -85,7 +95,7 @@ function loadCollapsed(isMuleSheet: boolean): string[] {
   } catch {
     // valeur illisible : défaut
   }
-  return isMuleSheet ? ['belt', 'equipped'] : ['belt']
+  return isMuleSheet ? ['belt', 'equipped', 'stats', 'mercenaryStats'] : ['belt', 'mercenaryStats']
 }
 const collapsed = ref(new Set(loadCollapsed(mule.value)))
 watch(mule, (m) => (collapsed.value = new Set(loadCollapsed(m))))
@@ -252,6 +262,7 @@ async function restore() {
           :items="items"
           :hidden="hiddenCells"
           :hide-equipment="mule"
+          v-model:weapon-set="weaponSet"
           :has-mercenary="character.hasMercenary"
           :highlight="highlight"
           :selected-id="selected?.id"
@@ -303,6 +314,42 @@ async function restore() {
         </div>
       </div>
       <div class="preview">
+        <!-- statistiques repliables au-dessus de la fiche de l'objet : la liste garde toute sa hauteur -->
+        <section v-if="stats" class="stats-block">
+          <button
+            type="button"
+            class="group-title"
+            :class="{ folded: isCollapsed('stats') }"
+            :aria-expanded="!isCollapsed('stats')"
+            @click="toggleGroup('stats')"
+          >
+            <span class="chevron">▾</span>
+            {{ t('stats.title') }}
+          </button>
+          <StatsPanel
+            v-if="!isCollapsed('stats')"
+            :base="stats.base"
+            :equipped="stats.equipped[weaponSet]"
+            :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+          />
+        </section>
+        <section v-if="mercenaryStats" class="stats-block">
+          <button
+            type="button"
+            class="group-title"
+            :class="{ folded: isCollapsed('mercenaryStats') }"
+            :aria-expanded="!isCollapsed('mercenaryStats')"
+            @click="toggleGroup('mercenaryStats')"
+          >
+            <span class="chevron">▾</span>
+            {{ t('stats.mercenary', { n: mercenaryStats.level }) }}
+          </button>
+          <StatsPanel
+            v-if="!isCollapsed('mercenaryStats')"
+            :base="mercenaryStats.base"
+            :equipped="mercenaryStats.equipped"
+          />
+        </section>
         <ItemTooltip v-if="selected" :item="selected.item" />
         <ItemSize v-if="selected" :item="selected.item" />
         <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
@@ -524,6 +571,9 @@ h2 {
   align-self: start;
   max-height: 100%;
   overflow: auto;
+}
+.stats-block {
+  margin-bottom: 12px;
 }
 @media (max-width: 1200px) {
   .body {
