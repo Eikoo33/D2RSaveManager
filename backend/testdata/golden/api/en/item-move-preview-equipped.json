@@ -19,13 +19,15 @@
           "kind": "level",
           "message": "Requires level 8; the character is level 1.",
           "required": 8,
-          "actual": 1
+          "actual": 1,
+          "base": null
         },
         {
           "kind": "strength",
-          "message": "Requires 40 strength; the character has 15.",
+          "message": "Requires 40 strength; the character has 15 (base 15).",
           "required": 40,
-          "actual": 15
+          "actual": 15,
+          "base": 15
         }
       ]
     }

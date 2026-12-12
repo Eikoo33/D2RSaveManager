@@ -44,12 +44,31 @@ pub struct Mercenaries {
 }
 
 /// A row of a mercenary type in `hireling.txt`: from its level on, the experience factor of
-/// the next level.
+/// the next level and the base strength and dexterity.
 struct LevelStep {
     /// First level of the row (`Level`).
     level: u8,
     /// Experience factor (`Exp/Lvl`).
     experience_per_level: u64,
+    /// Strength at the level of the row (`Str`).
+    strength: u32,
+    /// Strength gained per level, in eighths (`Str/Lvl`).
+    strength_per_level: u32,
+    /// Dexterity at the level of the row (`Dex`).
+    dexterity: u32,
+    /// Dexterity gained per level, in eighths (`Dex/Lvl`).
+    dexterity_per_level: u32,
+}
+
+impl LevelStep {
+    /// The row of `steps` that applies at `level`: the last one whose `Level` is at most
+    /// `level`, otherwise the first one.
+    fn at(steps: &[LevelStep], level: u8) -> &LevelStep {
+        steps
+            .iter()
+            .rfind(|step| step.level <= level)
+            .unwrap_or(&steps[0])
+    }
 }
 
 impl Mercenaries {
@@ -81,6 +100,10 @@ impl Mercenaries {
             steps_by_id.entry(id).or_default().push(LevelStep {
                 level: table.get_number(row, "Level"),
                 experience_per_level: table.get_number(row, "Exp/Lvl"),
+                strength: table.get_number(row, "Str"),
+                strength_per_level: table.get_number(row, "Str/Lvl"),
+                dexterity: table.get_number(row, "Dex"),
+                dexterity_per_level: table.get_number(row, "Dex/Lvl"),
             });
         }
         Mercenaries { by_id, steps_by_id }
@@ -104,16 +127,40 @@ impl Mercenaries {
         // the first level whose next level is out of reach: a bounded search, never endless
         let level = (1..MAX_LEVEL)
             .find(|&level| {
-                let step = steps
-                    .iter()
-                    .rfind(|step| step.level <= level)
-                    .unwrap_or(&steps[0]);
+                let step = LevelStep::at(steps, level);
                 let next = u64::from(level) + 1;
                 experience < step.experience_per_level * next * next * (next + 1)
             })
             .unwrap_or(MAX_LEVEL);
         Some(level)
     }
+
+    /// Base strength and dexterity of a mercenary of type `mercenary_type`
+    /// (`Character.mercenary_type`) at `level`, without the bonuses of its items, `None` if the
+    /// type is unknown.
+    ///
+    /// As in the game, the row of `level` (the last row whose `Level` is at most `level`,
+    /// otherwise the first one) gives `Str` and `Dex` at its level, raised by `Str/Lvl` and
+    /// `Dex/Lvl` eighths per level above it, rounded down; below its first row, a mercenary
+    /// has the values of that row.
+    pub fn attributes(&self, mercenary_type: u16, level: u8) -> Option<MercenaryAttributes> {
+        let steps = self.steps_by_id.get(&i32::from(mercenary_type))?;
+        let step = LevelStep::at(steps, level);
+        let levels = u32::from(level.saturating_sub(step.level));
+        Some(MercenaryAttributes {
+            strength: step.strength + step.strength_per_level * levels / 8,
+            dexterity: step.dexterity + step.dexterity_per_level * levels / 8,
+        })
+    }
+}
+
+/// Base strength and dexterity of a mercenary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MercenaryAttributes {
+    /// Base strength.
+    pub strength: u32,
+    /// Base dexterity.
+    pub dexterity: u32,
 }
 
 /// Highest level of a mercenary: the highest level of a character (99) minus one.
@@ -143,7 +190,7 @@ fn class_id(code: &str) -> Option<u8> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Mercenaries, MercenaryDef, MercenaryKind};
+    use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryKind};
 
     const HEADER: &str = "Hireling\tVersion\tId\tClass\tequivalentcharclass\n";
 
@@ -310,6 +357,62 @@ mod tests {
         assert_eq!(mercenaries.level(7, 1200), None);
         assert_eq!(mercenaries.level(8, 1200), None);
         assert_eq!(mercenaries.level(1, 1200), None);
+    }
+
+    /// Header of the attribute tests: the columns that make the strength and dexterity.
+    const ATTRIBUTES_HEADER: &str =
+        "Hireling\tVersion\tId\tClass\tLevel\tStr\tStr/Lvl\tDex\tDex/Lvl\n";
+
+    /// A rogue (`Id` 0) whose strength and dexterity are 35 (+10/8 per level) and 45 (+16/8)
+    /// from level 3, 77 (+10/8) and 111 (+16/8) from level 36, like the first rogue of the
+    /// game.
+    fn rogue_attributes() -> Mercenaries {
+        Mercenaries::parse(&format!(
+            "{ATTRIBUTES_HEADER}\
+             Rogue Scout\t100\t0\t271\t3\t35\t10\t45\t16\n\
+             Rogue Scout\t100\t0\t271\t36\t77\t10\t111\t16\n"
+        ))
+    }
+
+    /// Base attributes of a mercenary.
+    fn attributes(strength: u32, dexterity: u32) -> Option<MercenaryAttributes> {
+        Some(MercenaryAttributes {
+            strength,
+            dexterity,
+        })
+    }
+
+    #[test]
+    fn the_attributes_of_a_mercenary_grow_by_eighths_from_its_row() {
+        let rogue = rogue_attributes();
+        // the level of the row gives its values
+        assert_eq!(rogue.attributes(0, 3), attributes(35, 45));
+        // 35 + 10 × 4 / 8 = 40, 45 + 16 × 4 / 8 = 53
+        assert_eq!(rogue.attributes(0, 7), attributes(40, 53));
+        // the eighths are rounded down: 35 + 10 × 3 / 8 = 38.75
+        assert_eq!(rogue.attributes(0, 6), attributes(38, 51));
+        // the last row at or below the level: 77 + 10 × 10 / 8 = 89.5
+        assert_eq!(rogue.attributes(0, 46), attributes(89, 131));
+    }
+
+    #[test]
+    fn below_its_first_row_a_mercenary_has_the_values_of_that_row() {
+        assert_eq!(rogue_attributes().attributes(0, 1), attributes(35, 45));
+    }
+
+    #[test]
+    fn an_unknown_mercenary_has_no_attributes() {
+        assert_eq!(rogue_attributes().attributes(1, 10), None);
+    }
+
+    /// Base attributes of the act 2 mercenaries of the reference characters, level 94: from
+    /// the row of level 75 of their type, Eikar's (34, Hell: 173 + 14 × 19 / 8,
+    /// 139 + 12 × 19 / 8) and Lydia's (11, Nightmare: same row).
+    #[test]
+    fn attributes_of_the_mercenaries_of_the_game() {
+        let game = Mercenaries::game();
+        assert_eq!(game.attributes(34, 94), attributes(206, 167));
+        assert_eq!(game.attributes(11, 94), attributes(206, 167));
     }
 
     /// Levels of the act 2 mercenaries of the reference characters, from their type and

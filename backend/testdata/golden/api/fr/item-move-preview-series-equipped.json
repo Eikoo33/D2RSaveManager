@@ -23,7 +23,8 @@
                 "kind": "level",
                 "message": "Demande le niveau 65 ; le personnage est au niveau 1.",
                 "required": 65,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },
@@ -50,7 +51,8 @@
                 "kind": "level",
                 "message": "Demande le niveau 45 ; le personnage est au niveau 1.",
                 "required": 45,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },

@@ -23,7 +23,8 @@
                 "kind": "level",
                 "message": "Demande le niveau 65 ; le personnage est au niveau 1.",
                 "required": 65,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },
@@ -42,7 +43,8 @@
                 "kind": "level",
                 "message": "Demande le niveau 74 ; le personnage est au niveau 1.",
                 "required": 74,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },
@@ -69,13 +71,15 @@
                 "kind": "level",
                 "message": "Demande le niveau 41 ; le personnage est au niveau 1.",
                 "required": 41,
-                "actual": 1
+                "actual": 1,
+                "base": null
               },
               {
                 "kind": "strength",
-                "message": "Demande 58 en force ; le personnage en a 15.",
+                "message": "Demande 58 en force ; le personnage en a 15 (base 15).",
                 "required": 58,
-                "actual": 15
+                "actual": 15,
+                "base": 15
               }
             ]
           },
@@ -94,25 +98,29 @@
                 "kind": "class",
                 "message": "Réservé à la classe Amazone.",
                 "required": null,
-                "actual": null
+                "actual": null,
+                "base": null
               },
               {
                 "kind": "level",
                 "message": "Demande le niveau 65 ; le personnage est au niveau 1.",
                 "required": 65,
-                "actual": 1
+                "actual": 1,
+                "base": null
               },
               {
                 "kind": "strength",
-                "message": "Demande 87 en force ; le personnage en a 15.",
+                "message": "Demande 87 en force ; le personnage en a 15 (base 15).",
                 "required": 87,
-                "actual": 15
+                "actual": 15,
+                "base": 15
               },
               {
                 "kind": "dexterity",
-                "message": "Demande 187 en dextérité ; le personnage en a 25.",
+                "message": "Demande 187 en dextérité ; le personnage en a 25 (base 25).",
                 "required": 187,
-                "actual": 25
+                "actual": 25,
+                "base": 25
               }
             ]
           },
