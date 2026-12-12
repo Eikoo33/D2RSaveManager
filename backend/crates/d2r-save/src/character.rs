@@ -37,12 +37,30 @@ const GOLEM_MARKER: u32 = 0x666B;
 
 /// Stat of the base strength (`strength`, `*ID` 0 of `itemstatcost.txt`).
 const STAT_STRENGTH: u32 = 0;
+/// Stat of the base energy (`energy`, `*ID` 1).
+const STAT_ENERGY: u32 = 1;
 /// Stat of the base dexterity (`dexterity`, `*ID` 2 of `itemstatcost.txt`).
 const STAT_DEXTERITY: u32 = 2;
+/// Stat of the base vitality (`vitality`, `*ID` 3).
+const STAT_VITALITY: u32 = 3;
+/// Stat of the unused stat points (`statpts`, `*ID` 4).
+const STAT_UNUSED_STAT_POINTS: u32 = 4;
+/// Stat of the unused skill points (`newskills`, `*ID` 5).
+const STAT_UNUSED_SKILL_POINTS: u32 = 5;
+/// Stat of the maximum life (`maxhp`, `*ID` 7), fixed point.
+const STAT_MAX_LIFE: u32 = 7;
+/// Stat of the maximum mana (`maxmana`, `*ID` 9), fixed point.
+const STAT_MAX_MANA: u32 = 9;
+/// Stat of the maximum stamina (`maxstamina`, `*ID` 11), fixed point.
+const STAT_MAX_STAMINA: u32 = 11;
+/// Stat of the experience (`experience`, `*ID` 13).
+const STAT_EXPERIENCE: u32 = 13;
 /// Stat of the gold carried.
 const STAT_GOLD: u32 = 14;
 /// Stat of the gold in the personal stash.
 const STAT_STASH_GOLD: u32 = 15;
+/// Bits of fraction of the life, mana and stamina stats.
+const FIXED_POINT_FRACTION_BITS: u32 = 8;
 
 /// Character read from a `.d2s` file.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -71,6 +89,23 @@ pub struct Character {
     pub strength: u32,
     /// Base dexterity: the points the character has, without the bonuses of its items.
     pub dexterity: u32,
+    /// Base energy: the points the character has, without the bonuses of its items.
+    pub energy: u32,
+    /// Base vitality: the points the character has, without the bonuses of its items.
+    pub vitality: u32,
+    /// Stat points not spent yet.
+    pub unused_stat_points: u32,
+    /// Skill points not spent yet.
+    pub unused_skill_points: u32,
+    /// Maximum life without the bonuses of the items, whole part (the save keeps 8 bits of
+    /// fraction, the game shows the whole part).
+    pub max_life: u32,
+    /// Maximum mana without the bonuses of the items, whole part.
+    pub max_mana: u32,
+    /// Maximum stamina without the bonuses of the items, whole part.
+    pub max_stamina: u32,
+    /// Experience of the character.
+    pub experience: u32,
     /// Gold carried.
     pub gold: u32,
     /// Gold in the personal stash.
@@ -262,7 +297,8 @@ fn skip_quests_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadErro
 }
 
 /// Stats (`gf`): 9-bit identifier up to 0x1FF, then the value on the stat's `CSvBits`;
-/// keeps the base strength and dexterity, and the gold.
+/// keeps the base attributes, the unused points, the maximum life, mana and stamina (whole
+/// part), the experience and the gold.
 fn read_stats(
     reader: &mut BitReader<'_>,
     character: &mut Character,
@@ -277,7 +313,15 @@ fn read_stats(
         let value = reader.read_bits(tables.stat(id)?.character_bits)?;
         match id {
             STAT_STRENGTH => character.strength = value,
+            STAT_ENERGY => character.energy = value,
             STAT_DEXTERITY => character.dexterity = value,
+            STAT_VITALITY => character.vitality = value,
+            STAT_UNUSED_STAT_POINTS => character.unused_stat_points = value,
+            STAT_UNUSED_SKILL_POINTS => character.unused_skill_points = value,
+            STAT_MAX_LIFE => character.max_life = value >> FIXED_POINT_FRACTION_BITS,
+            STAT_MAX_MANA => character.max_mana = value >> FIXED_POINT_FRACTION_BITS,
+            STAT_MAX_STAMINA => character.max_stamina = value >> FIXED_POINT_FRACTION_BITS,
+            STAT_EXPERIENCE => character.experience = value,
             STAT_GOLD => character.gold = value,
             STAT_STASH_GOLD => character.stash_gold = value,
             _ => {}
@@ -467,6 +511,14 @@ mod tests {
             last_save_time: 1_700_000_000,
             strength: 0,
             dexterity: 0,
+            energy: 0,
+            vitality: 0,
+            unused_stat_points: 0,
+            unused_skill_points: 0,
+            max_life: 0,
+            max_mana: 0,
+            max_stamina: 0,
+            experience: 0,
             gold: 0,
             stash_gold: 0,
             has_mercenary: false,
@@ -523,6 +575,43 @@ mod tests {
             Ok(Character {
                 strength: 156,
                 dexterity: 77,
+                ..expected_for(&d2s)
+            })
+        );
+    }
+
+    #[test]
+    fn reads_the_other_base_statistics_and_keeps_the_whole_part_of_the_maxima() {
+        // each stat on its `CSvBits`; life, mana and stamina hold 8 bits of fraction; the
+        // current life, mana and stamina (6, 8, 10) are not kept
+        let d2s = D2s {
+            stats: vec![
+                (1, 10, 35),
+                (3, 10, 210),
+                (4, 10, 5),
+                (5, 8, 3),
+                (6, 21, 100 << 8),
+                (7, 21, (1_234 << 8) | 0xC0),
+                (8, 21, 50 << 8),
+                (9, 21, (456 << 8) | 0x01),
+                (10, 21, 70 << 8),
+                (11, 21, 789 << 8),
+                (12, 7, 80),
+                (13, 32, 1_500_000_000),
+            ],
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                energy: 35,
+                vitality: 210,
+                unused_stat_points: 5,
+                unused_skill_points: 3,
+                max_life: 1_234,
+                max_mana: 456,
+                max_stamina: 789,
+                experience: 1_500_000_000,
                 ..expected_for(&d2s)
             })
         );
