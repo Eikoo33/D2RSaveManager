@@ -196,6 +196,9 @@ const messages: Record<Key, string> = {
     'Quittez le jeu avant de déplacer des objets : le déplacement ne peut pas être forcé pendant que le jeu tourne.',
   'itemMove.done': '{n} objets déplacés vers {owner}',
   'itemMove.doneOne': 'Objet déplacé vers {owner} : {name}',
+  'itemMove.donePartial': 'Objets déplacés vers {owner} : {n} sur {total}',
+  'itemMove.partialMoved': 'À déplacer ({n} sur {total}) : {names}',
+  'itemMove.partialNotMoved': 'Non déplacés (laissés en place, toujours sélectionnés) :',
   'itemMove.stopped': 'Déplacement arrêté. {refusal}',
   'moveView.help':
     'Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
