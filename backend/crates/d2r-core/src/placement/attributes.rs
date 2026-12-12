@@ -14,7 +14,7 @@
 //! and dexterity, and their "per character level" variants (in eighths of the level of the
 //! wearer, rounded down).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
@@ -43,54 +43,115 @@ pub struct Attributes {
     pub dexterity: Attribute,
 }
 
-/// Strength and dexterity of `character`, with the bonuses of the items active on it.
-pub fn character_attributes(tables: &CodecTables, character: &Character) -> Attributes {
+/// The weapon set a character uses: its hands are the slots 4 and 5 (set I) or the slots 11
+/// and 12 (set II).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WeaponSet {
+    /// Set I: the weapons of the slots 4 and 5.
+    First,
+    /// Set II: the weapons of the slots 11 and 12.
+    Second,
+}
+
+/// The bonuses of the active items of a wearer, summed by stat identifier
+/// (`itemstatcost.txt`), the "per character level" stats already resolved into the stat
+/// they change.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StatTotals(HashMap<i32, i64>);
+
+impl StatTotals {
+    /// Summed value of the stat `id`, 0 when no active item gives it.
+    pub fn get(&self, id: i32) -> i64 {
+        self.0.get(&id).copied().unwrap_or(0)
+    }
+}
+
+/// The bonuses of the items active on `character` when it uses the weapon set `weapon_set`.
+pub fn character_totals(
+    tables: &CodecTables,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> StatTotals {
     let active = character
         .items
         .iter()
-        .filter(|item| worn_in_use(item) || charm_of_the_inventory(tables, item));
-    raise(
-        tables,
-        (character.strength, character.dexterity),
-        active,
-        character.level,
-    )
+        .filter(|item| worn_in_use(item, weapon_set) || charm_of_the_inventory(tables, item));
+    totals(tables, active, character.level)
+}
+
+/// The bonuses of the items the mercenary of `character` wears; `None` without a mercenary,
+/// or when its type or its experience is unknown.
+pub fn mercenary_totals(tables: &CodecTables, character: &Character) -> Option<StatTotals> {
+    let (_, level) = mercenary_level(character)?;
+    Some(mercenary_items_totals(tables, character, level))
+}
+
+/// Strength and dexterity of `character`, with the bonuses of the items active on it (weapon
+/// set I).
+pub fn character_attributes(tables: &CodecTables, character: &Character) -> Attributes {
+    let totals = character_totals(tables, character, WeaponSet::First);
+    raise((character.strength, character.dexterity), &totals)
 }
 
 /// Strength and dexterity of the mercenary of `character`, with the bonuses of the items it
 /// wears; `None` without a mercenary, or when its type or its experience is unknown.
 pub fn mercenary_attributes(tables: &CodecTables, character: &Character) -> Option<Attributes> {
-    let mercenary_type = character.mercenary_type?;
-    let mercenaries = Mercenaries::game();
-    let level = mercenaries.level(mercenary_type, character.mercenary_experience?)?;
-    let base = mercenaries
+    let (mercenary_type, level) = mercenary_level(character)?;
+    let base = Mercenaries::game()
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
-    // the mercenary only has the items it wears
-    let worn = character.merc_items.iter();
-    Some(raise(tables, (base.strength, base.dexterity), worn, level))
+    let totals = mercenary_items_totals(tables, character, level);
+    Some(raise((base.strength, base.dexterity), &totals))
+}
+
+/// Type and level of the mercenary of `character`, `None` without a mercenary, or when its
+/// type or its experience is unknown.
+fn mercenary_level(character: &Character) -> Option<(u16, u8)> {
+    let mercenary_type = character.mercenary_type?;
+    let level = Mercenaries::game().level(mercenary_type, character.mercenary_experience?)?;
+    Some((mercenary_type, level))
+}
+
+/// The bonuses of the items the mercenary of `character`, of `level`, wears: the mercenary
+/// only has these items.
+fn mercenary_items_totals(tables: &CodecTables, character: &Character, level: u8) -> StatTotals {
+    totals(tables, character.merc_items.iter(), level)
 }
 
 /// Identifier of the strength stat (`itemstatcost.txt`).
 const STRENGTH: i32 = 0;
 /// Identifier of the dexterity stat.
 const DEXTERITY: i32 = 2;
-/// Identifier of the strength per character level stat (`item_strength_perlevel`).
-const STRENGTH_PER_LEVEL: i32 = 220;
-/// Identifier of the dexterity per character level stat (`item_dexterity_perlevel`).
-const DEXTERITY_PER_LEVEL: i32 = 221;
-/// The per level stats count in eighths of the level (`op param` 3 of both stats).
-const PER_LEVEL_EIGHTHS: i64 = 8;
+/// `op` of `itemstatcost.txt` of a stat that gives another one per character level: the
+/// value × the level / 2^`op param`, added to the stat named by `op stat1` (`item_hp_perlevel`,
+/// `item_strength_perlevel`, `item_resist_fire_perlevel`, `item_find_magic_perlevel`...).
+const PER_LEVEL_OP: i32 = 2;
 
-/// The base strength and dexterity `(strength, dexterity)` of a wearer of `level`, raised by
-/// the stats of `active` items, the properties of the runes and gems in their sockets and the
-/// bonuses of the whole sets they make, their stats read in `tables`.
-fn raise<'a>(
+/// The base strength and dexterity `(strength, dexterity)` of a wearer raised by the bonuses
+/// `totals` of its active items, never below zero.
+fn raise((strength, dexterity): (u32, u32), totals: &StatTotals) -> Attributes {
+    let attribute = |base: u32, id: i32| {
+        let effective = i64::from(base) + totals.get(id);
+        Attribute {
+            base,
+            effective: u32::try_from(effective.max(0)).unwrap_or(u32::MAX),
+        }
+    };
+    Attributes {
+        strength: attribute(strength, STRENGTH),
+        dexterity: attribute(dexterity, DEXTERITY),
+    }
+}
+
+/// The bonuses of `active` items for a wearer of `level`: their stats, the properties of the
+/// runes and gems in their sockets and the bonuses of the whole sets they make, their stats
+/// read in `tables`. A stat per character level (`op` 2) is summed over the items, then
+/// resolved into its stat, rounded down.
+fn totals<'a>(
     tables: &CodecTables,
-    (strength, dexterity): (u32, u32),
     active: impl Iterator<Item = &'a Item>,
     level: u8,
-) -> Attributes {
+) -> StatTotals {
     let active: Vec<&Item> = active.collect();
     let worn_pieces = set_pieces(&active);
     let mut stats: Vec<ItemStat> = active
@@ -103,25 +164,24 @@ fn raise<'a>(
         .flat_map(|item| socketed_properties(tables, item))
         .chain(whole_set_bonuses(&active, &worn_pieces));
     stats.extend(properties.flat_map(|property| Properties::game().stats(tables, property)));
-    let total = |id: i32| -> i64 {
-        stats
-            .iter()
-            .filter(|stat| stat.id == id)
-            .map(|stat| i64::from(stat.value))
-            .sum()
-    };
-    let attribute = |base: u32, id: i32, per_level_id: i32| {
-        let per_level = (total(per_level_id) * i64::from(level)).div_euclid(PER_LEVEL_EIGHTHS);
-        let effective = i64::from(base) + total(id) + per_level;
-        Attribute {
-            base,
-            effective: u32::try_from(effective.max(0)).unwrap_or(u32::MAX),
-        }
-    };
-    Attributes {
-        strength: attribute(strength, STRENGTH, STRENGTH_PER_LEVEL),
-        dexterity: attribute(dexterity, DEXTERITY, DEXTERITY_PER_LEVEL),
+    let mut sums: HashMap<i32, i64> = HashMap::new();
+    for stat in stats {
+        *sums.entry(stat.id).or_default() += i64::from(stat.value);
     }
+    let mut totals: HashMap<i32, i64> = HashMap::new();
+    for (id, value) in sums {
+        let (id, value) = match tables.stat(id) {
+            Some(definition) if definition.op == PER_LEVEL_OP => (
+                tables
+                    .stat_id(&definition.op_stat1)
+                    .expect("the game names the stat of a per level stat"),
+                (value * i64::from(level)).div_euclid(1 << definition.op_param),
+            ),
+            _ => (id, value),
+        };
+        *totals.entry(id).or_default() += value;
+    }
+    StatTotals(totals)
 }
 
 /// The properties the runes and gems in the sockets of `item` give it (`gems.txt`), by the
@@ -235,9 +295,18 @@ fn stats_of(item: &Item) -> impl Iterator<Item = &ItemStat> {
         .chain(item.socketed.iter().flat_map(|socketed| &socketed.stats))
 }
 
-/// Whether `item` is worn on a slot whose item is in use: 1 to 10, not the other weapon set.
-fn worn_in_use(item: &Item) -> bool {
-    item.mode == Mode::Equipped && (1..=10).contains(&item.body_location)
+/// Whether `item` is worn on a slot whose item is in use with `weapon_set`: 1 to 3 and 6 to
+/// 10, and the hands of the set (4 and 5, or 11 and 12).
+fn worn_in_use(item: &Item, weapon_set: WeaponSet) -> bool {
+    let hands = match weapon_set {
+        WeaponSet::First => [4, 5],
+        WeaponSet::Second => [11, 12],
+    };
+    item.mode == Mode::Equipped
+        && match item.body_location {
+            1..=3 | 6..=10 => true,
+            slot => hands.contains(&slot),
+        }
 }
 
 /// Whether `item` is a charm stored in the inventory (page 0).
@@ -255,7 +324,8 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{
-        Attribute, Attributes, character_attributes, mercenary_attributes, socketed_properties,
+        Attribute, Attributes, WeaponSet, character_attributes, character_totals,
+        mercenary_attributes, mercenary_totals, socketed_properties,
     };
     use crate::codec_tables::CodecTables;
 
@@ -265,6 +335,14 @@ mod tests {
     const VITALITY: i32 = 3;
     const STRENGTH_PER_LEVEL: i32 = 220;
     const DEXTERITY_PER_LEVEL: i32 = 221;
+    const LIFE: i32 = 7;
+    const ATTACK_RATING: i32 = 19;
+    const FIRE_RESISTANCE: i32 = 39;
+    const MAGIC_FIND: i32 = 80;
+    const LIFE_PER_LEVEL: i32 = 216;
+    const ATTACK_RATING_PER_LEVEL: i32 = 224;
+    const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
+    const MAGIC_FIND_PER_LEVEL: i32 = 240;
 
     /// Stat `id` of `value`.
     fn stat(id: i32, value: i32) -> ItemStat {
@@ -739,5 +817,126 @@ mod tests {
         for character in [character(vec![]), unknown_type, unknown_experience] {
             assert_eq!(mercenary_attributes(CodecTables::game(), &character), None);
         }
+    }
+
+    /// Bonus totals of `character` with the weapon set `weapon_set`.
+    fn totals(character: &Character, weapon_set: WeaponSet) -> super::StatTotals {
+        character_totals(CodecTables::game(), character, weapon_set)
+    }
+
+    #[test]
+    fn the_totals_sum_every_stat_of_the_active_items() {
+        let items = vec![
+            worn(
+                "cap",
+                1,
+                &[(VITALITY, 5), (LIFE, 20), (FIRE_RESISTANCE, 15)],
+            ),
+            worn("amu", 2, &[(LIFE, 30), (MAGIC_FIND, 25)]),
+            stored("cm1", 0, &[(FIRE_RESISTANCE, 5), (MAGIC_FIND, 7)]),
+            // not active: the stash
+            stored("cm1", 4, &[(LIFE, 100)]),
+        ];
+        let totals = totals(&character(items), WeaponSet::First);
+        assert_eq!(totals.get(VITALITY), 5);
+        assert_eq!(totals.get(LIFE), 50);
+        assert_eq!(totals.get(FIRE_RESISTANCE), 20);
+        assert_eq!(totals.get(MAGIC_FIND), 32);
+        assert_eq!(totals.get(ENERGY), 0);
+    }
+
+    #[test]
+    fn the_totals_count_the_properties_of_the_runes_and_of_the_whole_sets() {
+        // a perfect ruby in a helm: +38 life; Civerb's Vestments: full set bonuses
+        let items = vec![
+            socketed("cap", 1, &["gpr"]),
+            set_piece("lrg", 0, 5, &[]),
+            set_piece("amu", 1, 2, &[]),
+            set_piece("gsc", 2, 4, &[]),
+        ];
+        let totals = totals(&character(items), WeaponSet::First);
+        assert_eq!(totals.get(LIFE), 38);
+        assert_eq!(totals.get(STRENGTH), 15);
+    }
+
+    #[test]
+    fn the_per_level_stats_of_the_totals_go_to_their_stat_by_the_level() {
+        // at level 50: life 3/8 + 2/8 per level (31.25), attack rating 3/2 per level (75),
+        // fire resistance 1/8 per level (6.25), magic find 4/8 per level (25)
+        let items = vec![
+            worn(
+                "cap",
+                1,
+                &[
+                    (LIFE_PER_LEVEL, 3),
+                    (ATTACK_RATING_PER_LEVEL, 3),
+                    (FIRE_RESISTANCE_PER_LEVEL, 1),
+                ],
+            ),
+            worn("amu", 2, &[(LIFE_PER_LEVEL, 2), (LIFE, 10)]),
+            stored("cm1", 0, &[(MAGIC_FIND_PER_LEVEL, 4)]),
+        ];
+        let totals = totals(&character(items), WeaponSet::First);
+        assert_eq!(totals.get(LIFE), 41);
+        assert_eq!(totals.get(ATTACK_RATING), 75);
+        assert_eq!(totals.get(FIRE_RESISTANCE), 6);
+        assert_eq!(totals.get(MAGIC_FIND), 25);
+        // the per level stats themselves are resolved
+        assert_eq!(totals.get(LIFE_PER_LEVEL), 0);
+        assert_eq!(totals.get(MAGIC_FIND_PER_LEVEL), 0);
+    }
+
+    #[test]
+    fn the_second_weapon_set_uses_the_hands_of_the_slots_11_and_12() {
+        let items = vec![
+            worn("cap", 1, &[(LIFE, 1)]),
+            worn("hax", 4, &[(LIFE, 10)]),
+            worn("buc", 5, &[(LIFE, 100)]),
+            worn("hax", 11, &[(LIFE, 1000)]),
+            worn("buc", 12, &[(LIFE, 10_000)]),
+        ];
+        let hired = character(items);
+        assert_eq!(totals(&hired, WeaponSet::First).get(LIFE), 111);
+        assert_eq!(totals(&hired, WeaponSet::Second).get(LIFE), 11_001);
+    }
+
+    #[test]
+    fn the_pieces_of_a_set_count_by_the_weapon_set_in_use() {
+        // Civerb's Cudgel on the second weapon set: the whole set with the set II only
+        let items = vec![
+            set_piece("lrg", 0, 5, &[]),
+            set_piece("amu", 1, 2, &[]),
+            set_piece("gsc", 2, 11, &[]),
+        ];
+        let hired = character(items);
+        assert_eq!(totals(&hired, WeaponSet::First).get(STRENGTH), 0);
+        // the Ward on slot 5 is not in use with the set II: two pieces, no full set bonus
+        assert_eq!(totals(&hired, WeaponSet::Second).get(STRENGTH), 0);
+        let both_hands = vec![
+            set_piece("lrg", 0, 12, &[]),
+            set_piece("amu", 1, 2, &[]),
+            set_piece("gsc", 2, 11, &[]),
+        ];
+        let hired = character(both_hands);
+        assert_eq!(totals(&hired, WeaponSet::First).get(STRENGTH), 0);
+        assert_eq!(totals(&hired, WeaponSet::Second).get(STRENGTH), 15);
+    }
+
+    #[test]
+    fn the_totals_of_the_mercenary_are_those_of_the_items_it_wears() {
+        let merc_items = vec![
+            worn("cap", 1, &[(LIFE, 20)]),
+            // 4/8 per level of the mercenary (94): 47
+            worn("tbl", 3, &[(MAGIC_FIND_PER_LEVEL, 4)]),
+        ];
+        let items = vec![stored("cm1", 0, &[(LIFE, 4)])];
+        let totals = mercenary_totals(CodecTables::game(), &hiring(merc_items, items))
+            .expect("a known mercenary");
+        assert_eq!(totals.get(LIFE), 20);
+        assert_eq!(totals.get(MAGIC_FIND), 47);
+        assert_eq!(
+            mercenary_totals(CodecTables::game(), &character(vec![])),
+            None
+        );
     }
 }
