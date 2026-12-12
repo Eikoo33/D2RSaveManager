@@ -11,7 +11,7 @@ This file is the index of the technical documentation, to be read first by an LL
 What the application does and what it will do.
 
 - [Functional specification](doc/functional/functional-specification.md): what the application does from the user's point of view, as numbered requirements (`EF-…`, `RG-…`, `ENF-…`): scan, characters, mules, stashes, items, search, archiving, backups and git, settings, languages, scan history, inventory export, limits.
-- [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits.
+- [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits, item move (invariants, refusals and their API codes); game rules about items with their source (game tables and columns, save format, outside sources).
 - [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work, long-term ideas (Tauri desktop client) (roadmap, checkboxes).
 - [Moving items between save files](doc/functional/roadmap/item-move.md): working file of the feature (plan under discussion: graft of the bytes of an item, increments, decisions to take); moved to `doc/functional/roadmap/archive/` when the feature is merged.
 - [Inventory export, archived working file](doc/functional/roadmap/archive/inventory-export.md): `doc/functional/roadmap/archive/` holds the working files of the delivered features, no longer maintained.
