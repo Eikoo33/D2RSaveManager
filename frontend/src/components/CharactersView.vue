@@ -707,6 +707,8 @@ img.avatar {
   margin-top: 6px;
 }
 .drawer {
+  /* ne sert qu'à la fermeture : la mise en page quitte has-drawer tout de suite et la fiche qui sort tombe dans
+     la colonne auto, où sa largeur max-content (panneaux du layout à 100vw) écraserait la liste */
   width: min(720px, 55vw);
   min-width: 0;
   border-left: 1px solid var(--border);
