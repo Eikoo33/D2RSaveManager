@@ -1495,7 +1495,8 @@
           "contentHash": "520deafc54c534e1"
         }
       ],
-      "hiddenCells": []
+      "hiddenCells": [],
+      "inventoryCarryConflicts": []
     }
   }
 }

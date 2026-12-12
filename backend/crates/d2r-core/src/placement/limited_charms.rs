@@ -19,18 +19,43 @@ fn limited_unique(item: &Item) -> Option<(u16, u16)> {
     }
 }
 
+/// The limited uniques of the inventory of `character`: their index in `character.items`,
+/// their unique row and their `carry1` group.
+fn inventory_limited(character: &Character) -> impl Iterator<Item = (usize, (u16, u16))> {
+    character
+        .items
+        .iter()
+        .enumerate()
+        .filter(|(_, held)| character_location(held) == Location::Inventory)
+        .filter_map(|(index, held)| Some((index, limited_unique(held)?)))
+}
+
 /// The unique row (`*ID` of `uniqueitems.txt`) of the item of the inventory of `character`
 /// that shares the `carry1` group of `item`, if `item` is a limited unique and the inventory
 /// already holds one of its group; none otherwise.
 pub fn inventory_already_holds(character: &Character, item: &Item) -> Option<u16> {
     let (_, group) = limited_unique(item)?;
-    character
-        .items
-        .iter()
-        .filter(|held| character_location(held) == Location::Inventory)
-        .filter_map(limited_unique)
-        .find(|&(_, held_group)| held_group == group)
-        .map(|(row, _)| row)
+    inventory_limited(character)
+        .find(|&(_, (_, held_group))| held_group == group)
+        .map(|(_, (row, _))| row)
+}
+
+/// The `carry1` groups held more than once in the inventory of `character` (a state the game
+/// does not produce, but an older tool may have): for each, the indexes in `character.items`
+/// of its items, in increasing order; the groups in the order of their first item.
+pub fn inventory_conflicts(character: &Character) -> Vec<Vec<usize>> {
+    let mut groups: Vec<(u16, Vec<usize>)> = Vec::new();
+    for (index, (_, group)) in inventory_limited(character) {
+        match groups.iter_mut().find(|(known, _)| *known == group) {
+            Some((_, indexes)) => indexes.push(index),
+            None => groups.push((group, vec![index])),
+        }
+    }
+    groups
+        .into_iter()
+        .map(|(_, indexes)| indexes)
+        .filter(|indexes| indexes.len() > 1)
+        .collect()
 }
 
 #[cfg(test)]
@@ -38,7 +63,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, Mode, QualityData};
 
-    use super::inventory_already_holds;
+    use super::{inventory_already_holds, inventory_conflicts};
 
     /// `*ID` of Gheed's Fortune, Annihilus and Hellfire Torch.
     const GHEED: u16 = 359;
@@ -141,5 +166,42 @@ mod tests {
         // a unique row the game does not know
         let unknown = holding(vec![unique(u16::MAX)]);
         assert_eq!(inventory_already_holds(&unknown, &unique(u16::MAX)), None);
+    }
+
+    #[test]
+    fn the_groups_held_more_than_once_in_an_inventory_are_conflicts() {
+        let character = holding(vec![
+            unique(TORCH),
+            unique(427),
+            unique(ANNIHILUS),
+            unique(GHEED),
+            unique(437),
+            unique(TORCH),
+            unique(433),
+        ]);
+        assert_eq!(
+            inventory_conflicts(&character),
+            vec![vec![0, 5], vec![1, 4, 6]]
+        );
+    }
+
+    #[test]
+    fn an_inventory_with_one_item_per_group_has_no_conflict() {
+        let character = holding(vec![
+            unique(GHEED),
+            unique(ANNIHILUS),
+            unique(TORCH),
+            unique(427),
+            // not limited: a latent sunder charm, another unique twice, a set item
+            unique(LATENT_COLD_RUPTURE),
+            unique(LATENT_COLD_RUPTURE),
+            unique(248),
+            unique(248),
+            stored(QualityData::Set { row: GHEED }, 0),
+            // outside the inventory: the cube and the personal stash
+            stored(QualityData::Unique { row: GHEED }, 3),
+            stored(QualityData::Unique { row: 433 }, 4),
+        ]);
+        assert_eq!(inventory_conflicts(&character), Vec::<Vec<usize>>::new());
     }
 }

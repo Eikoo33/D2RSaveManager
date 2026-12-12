@@ -20,7 +20,7 @@ use d2r_app::item_move::buffer::{
 };
 use d2r_app::item_move::item_id::ItemId;
 use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
-use d2r_app::models::saves::{CharacterInfo, FolderInfo, StashInfo};
+use d2r_app::models::saves::{CarryConflict, CharacterInfo, FolderInfo, StashInfo};
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
@@ -1109,6 +1109,12 @@ fn filled_app() -> Arc<FakeApp> {
     snapshot.stashes = vec![stash("Shared.d2i", None)];
     snapshot.items = searched_items();
     snapshot.items[1].record.item.unique_id = Some(275);
+    snapshot.inventory_carry_conflicts.insert(
+        "/Lydia".to_owned(),
+        vec![CarryConflict {
+            item_ids: vec!["/Lydia#0".to_owned(), "/Lydia#1".to_owned()],
+        }],
+    );
     let mut app = FakeApp::new();
     app.snapshot = Arc::new(snapshot);
     app.next_run = Some(Timestamp::from_millis(1_767_225_900_000));
@@ -1128,7 +1134,7 @@ type ContractRequest = (
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = filled_app();
-    let requests: [ContractRequest; 22] = [
+    let requests: [ContractRequest; 23] = [
         ("GET", "/api/status", &[]),
         ("GET", "/api/settings", &[]),
         ("GET", "/api/scans", &[("page", "-1"), ("size", "500")]),
@@ -1138,6 +1144,7 @@ async fn the_answers_respect_the_contract() {
         ("GET", "/api/folders", &[]),
         ("GET", "/api/characters", &[("folder", "")]),
         ("GET", "/api/character", &[("name", "Bad")]),
+        ("GET", "/api/character", &[("name", "Lydia")]),
         (
             "GET",
             "/api/character",

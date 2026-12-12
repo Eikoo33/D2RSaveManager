@@ -1769,7 +1769,8 @@
           "contentHash": "8b1aabf641726d30"
         }
       ],
-      "hiddenCells": []
+      "hiddenCells": [],
+      "inventoryCarryConflicts": []
     }
   }
 }

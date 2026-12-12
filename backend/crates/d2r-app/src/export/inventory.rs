@@ -184,6 +184,7 @@ mod tests {
             stashes: Vec::new(),
             items: items.iter().cloned().map(IndexedItem::new).collect(),
             hidden_cells: HashMap::new(),
+            inventory_carry_conflicts: HashMap::new(),
             signatures: Vec::new(),
         }
     }

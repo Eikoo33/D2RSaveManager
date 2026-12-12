@@ -8,7 +8,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
 
-use crate::models::saves::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
+use crate::models::saves::{CarryConflict, CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::scan_character;
@@ -44,6 +44,9 @@ pub struct Snapshot {
     pub items: Vec<IndexedItem>,
     /// Cells taken by the hidden items (potions) of each character, by its identifier.
     pub hidden_cells: HashMap<String, Vec<OccupiedCells>>,
+    /// Limited uniques held more than once in the inventory of each character, by its
+    /// identifier.
+    pub inventory_carry_conflicts: HashMap<String, Vec<CarryConflict>>,
     /// Signature of each character and shared stash, in the order of the walk.
     pub signatures: Vec<Signature>,
 }
@@ -92,6 +95,7 @@ pub fn scan_saves(
             stashes: Vec::new(),
             items: Vec::new(),
             hidden_cells: HashMap::new(),
+            inventory_carry_conflicts: HashMap::new(),
             signatures: Vec::new(),
         },
     };
@@ -223,6 +227,10 @@ impl Walk<'_> {
         snapshot
             .hidden_cells
             .insert(detail.character.id.clone(), detail.hidden_cells);
+        snapshot.inventory_carry_conflicts.insert(
+            detail.character.id.clone(),
+            detail.inventory_carry_conflicts,
+        );
         snapshot.characters.push(detail.character);
     }
 
@@ -431,6 +439,7 @@ mod tests {
                 stashes: Vec::new(),
                 items: Vec::new(),
                 hidden_cells: HashMap::new(),
+                inventory_carry_conflicts: HashMap::new(),
                 signatures: Vec::new(),
             }
         );
@@ -599,6 +608,10 @@ mod tests {
         assert_eq!(
             snapshot.hidden_cells,
             HashMap::from([("Archive/Eikar".to_owned(), eikar.hidden_cells)])
+        );
+        assert_eq!(
+            snapshot.inventory_carry_conflicts,
+            HashMap::from([("Archive/Eikar".to_owned(), eikar.inventory_carry_conflicts)])
         );
         assert_eq!(
             (snapshot.characters, snapshot.stashes),

@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
@@ -13,7 +14,7 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
-use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
+use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
@@ -100,6 +101,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         },
         items: Vec::new(),
         hidden_cells: Vec::new(),
+        inventory_carry_conflicts: Vec::new(),
     }
 }
 
@@ -159,6 +161,15 @@ fn readable(
         })
         .collect();
     items.retain(|record| !is_hidden(record));
+    let inventory_carry_conflicts = inventory_conflicts(character)
+        .into_iter()
+        .map(|indexes| CarryConflict {
+            item_ids: indexes
+                .into_iter()
+                .map(|index| owner.item_id(index))
+                .collect(),
+        })
+        .collect();
     let info = CharacterInfo {
         archived: !source.folder.is_empty(),
         id: source.id,
@@ -187,6 +198,7 @@ fn readable(
         character: info,
         items,
         hidden_cells,
+        inventory_carry_conflicts,
     }
 }
 
@@ -224,11 +236,11 @@ mod tests {
     use d2r_save::error::ReadError;
 
     use d2r_save::character::{Character, read_d2s};
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{Source, readable, scan_character};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
@@ -236,6 +248,8 @@ mod tests {
 
     /// Defense per character level, in eighths.
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
+    /// `*ID` of the Hellfire Torch in `uniqueitems.txt`.
+    const TORCH: u16 = 400;
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,
@@ -304,6 +318,7 @@ mod tests {
                 },
                 items: Vec::new(),
                 hidden_cells: Vec::new(),
+                inventory_carry_conflicts: Vec::new(),
             }
         );
     }
@@ -920,6 +935,37 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn the_limited_uniques_held_more_than_once_in_the_inventory_are_reported() {
+        let unique = |row, page| Item {
+            quality: QualityData::Unique { row },
+            ..item("cm3", Mode::Stored, 0, 0, 0, Some(page))
+        };
+        // a potion first: the identifiers count it; two Hellfire Torches in the inventory,
+        // a third one in the cube and one in the stash
+        let character = Character {
+            items: vec![
+                item("hp1", Mode::Stored, 0, 1, 2, Some(0)),
+                unique(TORCH, 0),
+                unique(TORCH, 3),
+                unique(TORCH, 0),
+                unique(TORCH, 4),
+            ],
+            ..Character::default()
+        };
+        assert_eq!(
+            azula(character, ENGLISH).inventory_carry_conflicts,
+            [CarryConflict {
+                item_ids: vec!["/Azula#1".to_owned(), "/Azula#3".to_owned()],
+            }]
+        );
+        let alone = Character {
+            items: vec![unique(TORCH, 0), unique(TORCH, 3)],
+            ..Character::default()
+        };
+        assert!(azula(alone, ENGLISH).inventory_carry_conflicts.is_empty());
     }
 
     #[test]

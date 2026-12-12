@@ -182,6 +182,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         stashes: Vec::new(),
         items: Vec::new(),
         hidden_cells: Default::default(),
+        inventory_carry_conflicts: Default::default(),
         signatures: Vec::new(),
     }
 }

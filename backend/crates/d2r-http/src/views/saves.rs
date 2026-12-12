@@ -4,7 +4,9 @@
 
 use d2r_app::error_messages::save_error_message;
 use d2r_app::models::items::ItemRecord;
-use d2r_app::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
+use d2r_app::models::saves::{
+    CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
+};
 use d2r_app::scan::SaveError;
 use d2r_core::language::Language;
 use serde::Serialize;
@@ -100,6 +102,8 @@ pub(super) struct CharacterDetailView<'a> {
     pub items: &'a [ItemRecord],
     /// Cells taken by its hidden items.
     pub hidden_cells: &'a [OccupiedCells],
+    /// Limited uniques held more than once in its inventory.
+    pub inventory_carry_conflicts: &'a [CarryConflict],
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -109,6 +113,7 @@ impl<'a> CharacterDetailView<'a> {
             character: CharacterView::of(&detail.character, language),
             items: &detail.items,
             hidden_cells: &detail.hidden_cells,
+            inventory_carry_conflicts: &detail.inventory_carry_conflicts,
         }
     }
 }
@@ -191,7 +196,9 @@ fn error_text(error: Option<&SaveError>, language: Language) -> Option<String> {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_app::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
+    use d2r_app::models::saves::{
+        CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
+    };
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
@@ -259,13 +266,16 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
+            inventory_carry_conflicts: vec![CarryConflict {
+                item_ids: vec!["Old/Eikar#0".to_owned(), "Old/Eikar#4".to_owned()],
+            }],
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}]}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}],"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}]}}"#,
                 serde_json::to_string(&character).expect("serializable")
             )
         );
