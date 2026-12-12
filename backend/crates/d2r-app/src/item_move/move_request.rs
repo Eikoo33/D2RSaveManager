@@ -50,12 +50,45 @@ pub enum DestinationError {
 }
 
 /// The destination named by the fields `owner`, `place`, `slot` and `cell` of a request,
-/// checked in this order.
+/// checked in this order; an equipment requires its slot.
 pub fn parse_destination(
     owner: &str,
     place: &str,
     slot: Option<u8>,
     cell: Option<Cell>,
+) -> Result<Destination, DestinationError> {
+    parse(owner, place, slot, cell, SlotRequired::Yes)
+}
+
+/// The destination of an item of a series named by the fields `owner`, `place`, `slot` and
+/// `cell` of a request, as [`parse_destination`] reads it, but for an equipment without a
+/// slot, whose slot the preview chooses (`Target::FreeSlot`).
+pub fn parse_series_destination(
+    owner: &str,
+    place: &str,
+    slot: Option<u8>,
+    cell: Option<Cell>,
+) -> Result<Destination, DestinationError> {
+    parse(owner, place, slot, cell, SlotRequired::No)
+}
+
+/// Whether an equipment without a slot is refused.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SlotRequired {
+    /// Refused: a single move names its slot.
+    Yes,
+    /// The first free slot that takes the item.
+    No,
+}
+
+/// The destination named by the fields `owner`, `place`, `slot` and `cell` of a request,
+/// checked in this order.
+fn parse(
+    owner: &str,
+    place: &str,
+    slot: Option<u8>,
+    cell: Option<Cell>,
+    slot_required: SlotRequired,
 ) -> Result<Destination, DestinationError> {
     let invalid = |field| Err(DestinationError::Invalid(field));
     let Some(owner) = OwnerId::parse(owner) else {
@@ -70,15 +103,21 @@ pub fn parse_destination(
         }
         (Place::Grid(page), None) => Target::Grid { page, cell },
         (Place::Tab(tab), None) => Target::StashTab { tab, cell },
-        (Place::Equip(_), None) => return Err(DestinationError::MissingSlot),
-        (Place::Equip(wearer), Some(number)) => {
-            let Some(slot) = Slot::from_number(number) else {
-                return invalid(InvalidMoveRequest::Slot(number));
+        (Place::Equip(_), None) if slot_required == SlotRequired::Yes => {
+            return Err(DestinationError::MissingSlot);
+        }
+        (Place::Equip(wearer), slot) => {
+            let target = match slot {
+                Some(number) => match Slot::from_number(number) {
+                    Some(slot) => Target::Equip { wearer, slot },
+                    None => return invalid(InvalidMoveRequest::Slot(number)),
+                },
+                None => Target::FreeSlot { wearer },
             };
             if cell.is_some() {
                 return Err(DestinationError::CellNotAllowed);
             }
-            Target::Equip { wearer, slot }
+            target
         }
     };
     Ok(Destination { owner, target })
@@ -127,7 +166,10 @@ mod tests {
     use d2r_core::placement::equipment::{Slot, Wearer};
     use d2r_save::item_position::StoragePage;
 
-    use super::{DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination};
+    use super::{
+        DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination,
+        parse_series_destination,
+    };
     use crate::item_move::item_id::OwnerId;
     use crate::item_move::move_service::{Destination, Target};
 
@@ -232,6 +274,38 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn an_equipment_of_a_series_without_a_slot_goes_to_the_first_free_slot() {
+        for (place, wearer) in [
+            ("equipped", Wearer::Character),
+            ("mercenary", Wearer::Mercenary),
+        ] {
+            assert_eq!(
+                parse_series_destination("/Eikar", place, None, None),
+                Ok(destination("", "Eikar", Target::FreeSlot { wearer })),
+                "{place}"
+            );
+            assert_eq!(
+                parse_series_destination("/Eikar", place, None, Some(Cell { x: 0, y: 0 })),
+                Err(DestinationError::CellNotAllowed),
+                "{place}"
+            );
+        }
+        // otherwise, as a single move
+        assert_eq!(
+            parse_series_destination("/Eikar", "mercenary", Some(4), None),
+            parse_destination("/Eikar", "mercenary", Some(4), None)
+        );
+        assert_eq!(
+            parse_series_destination("/Eikar", "cube", Some(4), None),
+            Err(DestinationError::SlotNotAllowed)
+        );
+        assert_eq!(
+            parse_series_destination("/Eikar", "belt", None, None),
+            invalid(InvalidMoveRequest::Place("belt".to_owned()))
+        );
     }
 
     #[test]

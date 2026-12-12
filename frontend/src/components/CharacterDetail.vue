@@ -408,9 +408,10 @@ h2 {
 .layout :deep(.column) {
   width: 100vw;
 }
+/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon */
 .list {
   min-height: 0;
-  padding-right: 4px;
+  padding-right: 12px;
 }
 .group {
   margin-bottom: 12px;
@@ -452,10 +453,7 @@ h2 {
   gap: 8px;
   width: 100%;
   text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
   padding: 5px 8px;
-  border-radius: 6px;
 }
 .item-text {
   display: flex;
@@ -468,13 +466,20 @@ h2 {
   flex: none;
   max-width: 45%;
 }
+/* la ligne entière (case, objet, bouton du tampon) porte le cadre : survol, sélection, objet coché */
 .row {
   display: flex;
   align-items: center;
   gap: 4px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
 }
-.row .item {
+.row .item,
+.row .item:hover:not(:disabled) {
   min-width: 0;
+  border: 0;
+  background: transparent;
 }
 /* case de sélection, ou sa place vide pour garder les lignes alignées */
 .pick {
@@ -482,15 +487,17 @@ h2 {
   width: 16px;
   margin: 0;
 }
-.row.picked .item {
-  border-color: var(--gold);
-}
-.item:hover {
+.row:hover {
   background: var(--panel-3);
 }
-.item.sel {
-  border-color: var(--gold-dim);
+.row:has(> .item.sel) {
   background: #2a2118;
+}
+.row:has(> .item.sel):not(.picked) {
+  border-color: var(--gold-dim);
+}
+.row.picked {
+  border-color: var(--gold);
 }
 .small {
   font-size: 12px;

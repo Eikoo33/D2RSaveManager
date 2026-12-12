@@ -317,7 +317,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
                 <div class="faint small">{{ r.locationLabel }}</div>
               </div>
             </button>
-            <BufferToggle class="result-toggle" :item="r" />
+            <BufferToggle :item="r" />
           </div>
         </template>
         <div v-if="result && entries.length < result.entryTotal" class="more">
@@ -492,36 +492,38 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   background: transparent;
   padding: 8px 16px;
 }
-/* résultat : la ligne, puis le bouton du tampon à droite */
+/* résultat : la ligne, puis le bouton du tampon à droite, à 16 px du bord pour que la barre de défilement
+   ne le recouvre pas ; le fond (survol, copie, sélection) est celui du résultat entier, bouton compris */
 .result {
   display: flex;
   align-items: center;
+  padding-right: 16px;
   border-bottom: 1px solid rgba(58, 47, 35, 0.6);
 }
-.result > .row {
+.result > .row,
+.result > .row:hover:not(:disabled) {
   flex: 1;
   min-width: 0;
   border-bottom: 0;
+  background: transparent;
 }
-.result-toggle {
-  margin-right: 8px;
-}
-.row:hover {
+.group-row:hover,
+.result:hover {
   background: var(--panel-2);
-}
-.row.sel {
-  background: #2a2118;
-  box-shadow: inset 3px 0 0 var(--gold);
 }
 .group-row.open {
   background: var(--panel-2);
 }
 .row.child {
   padding-left: 34px;
+}
+.result:has(> .row.child) {
   background: rgba(8, 7, 6, 0.35);
 }
-.row.child.sel {
+.group-row.sel,
+.result:has(> .row.sel) {
   background: #2a2118;
+  box-shadow: inset 3px 0 0 var(--gold);
 }
 .chevron {
   display: inline-block;

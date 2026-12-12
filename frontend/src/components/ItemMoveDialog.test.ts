@@ -187,7 +187,7 @@ describe('fenêtre de déplacement : destinations', () => {
     expect((await open()).find('.load-error').exists()).toBe(false)
   })
 
-  it("propose, pour un personnage, ses grilles, ses emplacements d'équipement et ceux de son mercenaire", async () => {
+  it('propose, pour un personnage, ses grilles, son équipement et celui de son mercenaire', async () => {
     const w = await open()
     await choose(w, '/Azula')
     expect(w.get('select.place').attributes('disabled')).toBeUndefined()
@@ -196,33 +196,15 @@ describe('fenêtre de déplacement : destinations', () => {
       ['inventory', 'Inventory', ''],
       ['stash', 'Personal stash', ''],
       ['cube', 'Horadric Cube', ''],
-      ['equipped:1', 'Head', 'Equipment'],
-      ['equipped:2', 'Amulet', 'Equipment'],
-      ['equipped:3', 'Body armor', 'Equipment'],
-      ['equipped:4', 'Right hand', 'Equipment'],
-      ['equipped:5', 'Left hand', 'Equipment'],
-      ['equipped:6', 'Right ring', 'Equipment'],
-      ['equipped:7', 'Left ring', 'Equipment'],
-      ['equipped:8', 'Belt', 'Equipment'],
-      ['equipped:9', 'Boots', 'Equipment'],
-      ['equipped:10', 'Gloves', 'Equipment'],
-      ['equipped:11', 'Right hand (weapon set II)', 'Equipment'],
-      ['equipped:12', 'Left hand (weapon set II)', 'Equipment'],
-      ['mercenary:1', 'Head', 'Mercenary'],
-      ['mercenary:3', 'Body armor', 'Mercenary'],
-      ['mercenary:4', 'Right hand', 'Mercenary'],
-      ['mercenary:5', 'Left hand', 'Mercenary'],
+      ['equipped', 'Equipment', ''],
+      ['mercenary', 'Mercenary', ''],
     ])
   })
 
-  it("ne propose le second jeu d'armes qu'en extension, et le mercenaire qu'au personnage qui en a un", async () => {
+  it("ne propose le mercenaire qu'au personnage qui en a un", async () => {
     const w = await open()
     await choose(w, 'Mules/Bob')
-    const values = options(w, 'select.place').map(([v]) => v)
-    expect(values).not.toContain('equipped:11')
-    expect(values).not.toContain('equipped:12')
-    expect(values.some((v) => v.startsWith('mercenary'))).toBe(false)
-    expect(values).toContain('equipped:10')
+    expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'cube', 'equipped'])
   })
 
   it('propose, pour un coffre partagé, ses onglets normaux', async () => {
@@ -247,7 +229,10 @@ describe('fenêtre de déplacement : destinations', () => {
       ['', 'Choisir une place…', ''],
       ['inventory', 'Inventaire', ''],
     ])
-    expect(options(w, 'select.place').find(([v]) => v === 'equipped:11')![1]).toBe('Main droite (arme II)')
+    expect(options(w, 'select.place').slice(4)).toEqual([
+      ['equipped', 'Équipement', ''],
+      ['mercenary', 'Mercenaire', ''],
+    ])
     expect(moveButton(w).text()).toBe('Déplacer')
   })
 })
@@ -265,12 +250,16 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     expect(moveButton(w).attributes('disabled')).toBeUndefined()
   })
 
-  it("envoie le numéro d'emplacement de la place choisie", async () => {
-    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'mercenary', x: 1, y: 0 })))
-    const w = await open()
-    await choose(w, '/Azula', 'mercenary:1')
-    expect(seriesPreview).toHaveBeenCalledWith({ owner: '/Azula', place: 'mercenary', slot: 1 }, [
-      { itemId: '/Azula#1' },
+  it("laisse le serveur choisir les emplacements : ni la destination ni les objets n'en nomment", async () => {
+    const w = await open([SHAKO, RING])
+    await choose(w, '/Azula', 'mercenary')
+    expect(seriesPreview.mock.calls).toEqual([
+      [{ owner: '/Azula', place: 'mercenary' }, [{ itemId: '/Azula#1' }, { itemId: '/Azula#2' }]],
+    ])
+    await choose(w, '/Azula', 'equipped')
+    expect(seriesPreview.mock.lastCall).toEqual([
+      { owner: '/Azula', place: 'equipped' },
+      [{ itemId: '/Azula#1' }, { itemId: '/Azula#2' }],
     ])
   })
 
@@ -291,7 +280,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
       ),
     )
     const w = await open([SHAKO, RING])
-    await choose(w, '/Azula', 'equipped:1')
+    await choose(w, '/Azula', 'equipped')
     // seul l'objet averti a une ligne
     expect(rows(w)).toHaveLength(1)
     expect(rows(w)[0].get('.name').text()).toBe('Shako')
@@ -323,7 +312,7 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
     store.status = { language: 'fr' } as Status
     seriesPreview.mockResolvedValue(series(refused('/Azula#1', 'EQUIP_REFUSED', 'Emplacement occupé')))
     const w = await open()
-    await choose(w, '/Azula', 'equipped:1')
+    await choose(w, '/Azula', 'equipped')
     expect(w.get('.previews .refused').text()).toBe('Shako : Emplacement occupé')
   })
 
@@ -410,7 +399,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     characterSheet.mockResolvedValue(sheet(SHAKO, ring, mercHelm))
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 1, y: 0 })))
     const w = await open()
-    await choose(w, '/Azula', 'equipped:1')
+    await choose(w, '/Azula', 'equipped')
 
     expect(w.get('.preview-layout .grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
     expect(slotted(w)).toEqual([
@@ -419,12 +408,12 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     ])
   })
 
-  it('montre le second jeu d’armes quand la place est une main du jeu II', async () => {
+  it('montre le second jeu d’armes quand un objet arrive dans une main du jeu II', async () => {
     const axe = rec('/Azula#5', 'Axe', { location: 'equipped', x: 4 })
     characterSheet.mockResolvedValue(sheet(SHAKO, axe))
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 11, y: 0 })))
     const w = await open()
-    await choose(w, '/Azula', 'equipped:11')
+    await choose(w, '/Azula', 'equipped')
     expect(slotted(w)).toEqual([['Shako', 'grid-column: 1 / span 2; grid-row: 2 / span 4;', true]])
   })
 
@@ -434,7 +423,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     characterSheet.mockResolvedValue(sheet(SHAKO, ring, mercArmor))
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'mercenary', x: 1, y: 0 })))
     const w = await open()
-    await choose(w, '/Azula', 'mercenary:1')
+    await choose(w, '/Azula', 'mercenary')
 
     expect(w.get('.preview-layout .grid.doll').attributes('style')).toBe('--cols: 6; --rows: 5;')
     expect(slotted(w)).toEqual([
@@ -486,11 +475,11 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
   it("redemande l'aperçu avec l'emplacement choisi sur la poupée", async () => {
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
     const w = await open()
-    await choose(w, '/Azula', 'equipped:4')
+    await choose(w, '/Azula', 'equipped')
     // emplacements de la poupée : main droite, puis tête
     await dragTo(w, 'Shako', slot(w, 1))
     expect(seriesPreview.mock.lastCall).toEqual([
-      { owner: '/Azula', place: 'equipped', slot: 4 },
+      { owner: '/Azula', place: 'equipped' },
       [{ itemId: '/Azula#1', slot: 1 }],
     ])
   })
@@ -516,11 +505,23 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     expect(seriesPreview).toHaveBeenCalledOnce()
 
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
-    await choose(w, '/Azula', 'equipped:4')
+    await choose(w, '/Azula', 'equipped')
     // emplacements de la poupée : main droite (4), puis tête (1)
     await dragTo(w, 'Shako', slot(w, 0))
     expect(seriesPreview).toHaveBeenCalledTimes(2)
     expect(previewMove).not.toHaveBeenCalled()
+  })
+
+  it("ne redemande pas l'aperçu pour un objet déposé sur sa main du second jeu d'armes, mais bien sur l'autre", async () => {
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 11, y: 0 })))
+    const w = await open()
+    await choose(w, '/Azula', 'equipped')
+    // jeu II affiché : main droite (11), tête, cou, torse, main gauche (12)
+    await dragTo(w, 'Shako', slot(w, 0))
+    expect(seriesPreview).toHaveBeenCalledOnce()
+
+    await dragTo(w, 'Shako', slot(w, 4))
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1', slot: 12 }])
   })
 
   it("redemande l'aperçu pour un objet arrivant déposé sur une case voisine de la sienne", async () => {
@@ -638,7 +639,7 @@ describe('fenêtre de déplacement : déplacement', () => {
     const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
     const w = await open()
-    await choose(w, '/Azula', 'equipped:4')
+    await choose(w, '/Azula', 'equipped')
     seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 1, y: 0 })))
     await dragTo(w, 'Shako', slot(w, 1))
     await moveButton(w).trigger('click')

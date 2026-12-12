@@ -231,6 +231,32 @@ pub fn check_equip(
         .collect())
 }
 
+/// The first slot, in the order of their numbers, where `wearer` of `character` can equip
+/// `item` by every rule of [`check_equip`], and its warnings. When none can, the refusal of
+/// the first slot that takes the type of the item (a slot taken, the other hand, a class…),
+/// or the refusal of the item by every slot (an item no slot takes, no mercenary…).
+pub fn first_free_slot(
+    tables: &CodecTables,
+    character: &Character,
+    item: &Item,
+    required_level: Option<u32>,
+    wearer: Wearer,
+) -> Result<(Slot, Vec<EquipWarning>), EquipRefusal> {
+    let mut refusal = None;
+    for slot in Slot::ALL {
+        match check_equip(tables, character, item, required_level, wearer, slot) {
+            Ok(warnings) => return Ok((slot, warnings)),
+            Err(EquipRefusal::WrongSlot { .. } | EquipRefusal::NotAMercenarySlot) => {}
+            Err(other) => {
+                refusal.get_or_insert(other);
+            }
+        }
+    }
+    // a type no slot takes is refused by every slot as not equippable, and a mercenary that
+    // takes it on none of its slots refuses it on its head
+    Err(refusal.expect("a refusal other than a wrong slot"))
+}
+
 /// Numbers of the slots of a character (1 to 12, both weapon sets) that accept an item of
 /// type `type_code` (`ItemBase.type_code`), ascending, as [`check_equip`] accepts them;
 /// empty for a type that goes on no body slot.
@@ -564,7 +590,10 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, Mode};
 
-    use super::{EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip};
+    use super::{
+        EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip,
+        first_free_slot,
+    };
     use crate::codec_tables::CodecTables;
 
     const AMAZON: u8 = 0;
@@ -1600,6 +1629,141 @@ mod tests {
         assert_eq!(
             check(&capped, "uap", Slot::Head),
             Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    /// The first free slot where `wearer` of `character` can equip `code`, which requires the
+    /// level `required_level`.
+    fn first_free(
+        character: &Character,
+        code: &str,
+        required_level: Option<u32>,
+        wearer: Wearer,
+    ) -> Result<(Slot, Vec<EquipWarning>), EquipRefusal> {
+        first_free_slot(
+            CodecTables::game(),
+            character,
+            &item(code),
+            required_level,
+            wearer,
+        )
+    }
+
+    #[test]
+    fn a_ring_goes_to_the_first_free_ring_slot() {
+        let character_with = |items: &[(&str, Slot)]| character(SORCERESS, items);
+        assert_eq!(
+            first_free(&character_with(&[]), "rin", None, Wearer::Character),
+            Ok((Slot::RightRing, vec![]))
+        );
+        assert_eq!(
+            first_free(
+                &character_with(&[("rin", Slot::RightRing)]),
+                "rin",
+                None,
+                Wearer::Character
+            ),
+            Ok((Slot::LeftRing, vec![]))
+        );
+    }
+
+    #[test]
+    fn the_first_free_slot_comes_with_its_warnings() {
+        assert_eq!(
+            first_free(&at_level(AMAZON, 1), "uap", Some(43), Wearer::Character),
+            Ok((
+                Slot::Head,
+                vec![EquipWarning::Level {
+                    required: 43,
+                    actual: 1
+                }]
+            ))
+        );
+    }
+
+    #[test]
+    fn without_a_free_slot_the_refusal_is_the_one_of_the_first_slot_that_takes_the_item() {
+        let ringed = character(
+            SORCERESS,
+            &[("rin", Slot::RightRing), ("rin", Slot::LeftRing)],
+        );
+        assert_eq!(
+            first_free(&ringed, "rin", None, Wearer::Character),
+            Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    #[test]
+    fn a_two_handed_weapon_goes_to_the_first_set_whose_other_hand_is_free() {
+        // the right hand is free, but the shield holds the other one
+        let shielded = character(BARBARIAN, &[("buc", Slot::LeftHand)]);
+        assert_eq!(
+            first_free(&shielded, "lax", None, Wearer::Character),
+            Ok((Slot::RightHandSwap, vec![]))
+        );
+        // a classic character has no other weapon set
+        let classic = Character {
+            expansion: false,
+            ..shielded
+        };
+        assert_eq!(
+            first_free(&classic, "lax", None, Wearer::Character),
+            Err(EquipRefusal::NeedsBothHands)
+        );
+    }
+
+    #[test]
+    fn an_item_no_slot_takes_is_refused_by_every_slot() {
+        let naked = character(SORCERESS, &[]);
+        assert_eq!(
+            first_free(&naked, "r01", None, Wearer::Character),
+            Err(EquipRefusal::NotEquippable)
+        );
+        assert_eq!(
+            first_free(&naked, "rin", None, Wearer::Mercenary),
+            Err(EquipRefusal::NoMercenary)
+        );
+    }
+
+    #[test]
+    fn the_mercenary_gets_the_first_free_slot_its_own_rules_allow() {
+        let naked = mercenary(DESERT, &[]);
+        assert_eq!(
+            first_free(&naked, "cap", None, Wearer::Mercenary),
+            Ok((Slot::Head, vec![]))
+        );
+        assert_eq!(
+            first_free(&naked, "qui", None, Wearer::Mercenary),
+            Ok((Slot::Torso, vec![]))
+        );
+        assert_eq!(
+            first_free(&naked, "spr", None, Wearer::Mercenary),
+            Ok((Slot::RightHand, vec![]))
+        );
+        // the neck, which the mercenary does not use, does not hide the taken torso
+        let armoured = mercenary(DESERT, &[("qui", Slot::Torso)]);
+        assert_eq!(
+            first_free(&armoured, "qui", None, Wearer::Mercenary),
+            Err(EquipRefusal::SlotTaken)
+        );
+    }
+
+    #[test]
+    fn the_mercenary_refuses_what_its_rules_refuse_on_every_slot() {
+        let naked = mercenary(DESERT, &[]);
+        // a ring and a sword go on no slot of a desert mercenary
+        for code in ["rin", "ssd"] {
+            assert_eq!(
+                first_free(&naked, code, None, Wearer::Mercenary),
+                Err(EquipRefusal::MercenaryCannotUse),
+                "{code}"
+            );
+        }
+        assert_eq!(
+            first_free(&naked, "am3", None, Wearer::Mercenary),
+            Err(EquipRefusal::ClassRestricted {
+                required_class_id: AMAZON
+            })
         );
     }
 }

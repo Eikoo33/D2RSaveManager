@@ -58,6 +58,14 @@ fn to_slot(item: ItemId, wearer: Wearer, slot: Slot) -> SeriesMove {
     }
 }
 
+/// The move of `item` to the first free slot of `wearer` that takes it.
+fn to_free_slot(item: ItemId, wearer: Wearer) -> SeriesMove {
+    SeriesMove {
+        item,
+        target: Target::FreeSlot { wearer },
+    }
+}
+
 /// The move of `item` to the normal tab `tab` (from 1) of a shared stash, on its first free
 /// cell.
 fn to_tab(item: ItemId, tab: u32) -> SeriesMove {
@@ -290,6 +298,93 @@ fn an_item_equipped_on_the_mercenary_takes_its_slot_for_the_next_items() {
             }),
             Err(ItemMoveError::Equip(EquipRefusal::SlotTaken)),
         ])
+    );
+}
+
+#[test]
+fn each_item_without_a_slot_goes_to_the_first_free_slot_that_takes_it() {
+    // TotoI wears nothing: Stone Grip (Eikar 20) on the right ring, Death Hold (Lydia 22) on
+    // the left one, then no ring slot is left for Raven Frost (Lydia 23)
+    let on_slot = |item, slot| preview(store(&[]), &item, &equip("TotoI", Wearer::Character, slot));
+    let moves = [
+        to_free_slot(item("Eikar", 20), Wearer::Character),
+        to_free_slot(item("Lydia", 22), Wearer::Character),
+        to_free_slot(item("Lydia", 23), Wearer::Character),
+    ];
+    assert_eq!(
+        series(store(&[]), &character("TotoI"), &moves),
+        Ok(vec![
+            on_slot(item("Eikar", 20), Slot::RightRing),
+            on_slot(item("Lydia", 22), Slot::LeftRing),
+            Err(ItemMoveError::Equip(EquipRefusal::SlotTaken)),
+        ])
+    );
+}
+
+#[test]
+fn a_two_handed_weapon_without_a_slot_skips_the_hands_the_rules_refuse() {
+    // Lydia's shield Lidless Wall (47) takes TotoI's right hand; her bow Ice (50), two-handed,
+    // cannot go next to it and goes to the other weapon set
+    let moves = [
+        to_free_slot(item("Lydia", 47), Wearer::Character),
+        to_free_slot(item("Lydia", 50), Wearer::Character),
+    ];
+    assert_eq!(
+        series(store(&[]), &character("TotoI"), &moves),
+        Ok(vec![
+            preview(
+                store(&[]),
+                &item("Lydia", 47),
+                &equip("TotoI", Wearer::Character, Slot::RightHand)
+            ),
+            preview(
+                store(&[]),
+                &item("Lydia", 50),
+                &equip("TotoI", Wearer::Character, Slot::RightHandSwap)
+            ),
+        ])
+    );
+}
+
+#[test]
+fn the_mercenary_gets_only_the_free_slots_its_rules_allow() {
+    // Eikar's Harlequin Crest on the free head of Lydia's desert mercenary; the one of the
+    // first tab of the shared stash (item 23) finds the head taken; Eikar's amulet goes on
+    // no slot of a mercenary
+    let moves = [
+        to_free_slot(item("Eikar", 13), Wearer::Mercenary),
+        to_free_slot(
+            ItemId {
+                owner: owner("", "Shared.d2i"),
+                number: 23,
+            },
+            Wearer::Mercenary,
+        ),
+        to_free_slot(item("Eikar", 16), Wearer::Mercenary),
+    ];
+    assert_eq!(
+        series(store(&[]), &character("Lydia"), &moves),
+        Ok(vec![
+            Ok(MovePreview {
+                placement: Placement::Equipped { slot: 1 },
+                warnings: Vec::new(),
+                item_hash: hash(EIKAR, 13),
+            }),
+            Err(ItemMoveError::Equip(EquipRefusal::SlotTaken)),
+            Err(ItemMoveError::Equip(EquipRefusal::MercenaryCannotUse)),
+        ])
+    );
+}
+
+#[test]
+fn a_free_slot_is_checked_against_the_version_of_the_destination() {
+    let moves = [to_free_slot(item("MuleItemIII", 16), Wearer::Character)];
+    assert_eq!(
+        series(store(&[]), &character("Lydia"), &moves),
+        Ok(vec![Err(ItemMoveError::VersionMismatch {
+            source_version: 99,
+            destination: 105,
+        })])
     );
 }
 

@@ -12,7 +12,9 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemList as BufferList;
 use d2r_core::move_buffer::content_hash;
-use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer, check_equip};
+use d2r_core::placement::equipment::{
+    EquipRefusal, EquipWarning, Slot, Wearer, check_equip, first_free_slot,
+};
 use d2r_core::placement::occupancy::{Occupancy, character_occupancy, item_size, stash_occupancy};
 use d2r_core::placement::{Cell, Refusal, check_cell, first_free_cell};
 use d2r_core::scan_labels::{Location, character_location};
@@ -52,6 +54,12 @@ pub enum Target {
         wearer: Wearer,
         /// The slot.
         slot: Slot,
+    },
+    /// The first free slot of the character or of its mercenary that takes the item by every
+    /// rule of the equipment, in the order of the slot numbers (`first_free_slot`).
+    FreeSlot {
+        /// Who wears the item.
+        wearer: Wearer,
     },
     /// A normal tab of a shared stash, on a chosen cell or, for none, on the first free cell
     /// in the game's order.
@@ -776,12 +784,16 @@ fn check_target(
         (Save::Character(receiver), Target::Equip { wearer, slot }) => {
             same_version(receiver.version)?;
             let required_level = required_level(receiver, moved);
-            Ok((
-                Placement::Equipped { slot: slot as u8 },
-                check_equip(tables, receiver, moved, required_level, wearer, slot)
-                    .map_err(ItemMoveError::Equip)?,
-                Receiving::List(worn_list(wearer)),
-            ))
+            let warnings = check_equip(tables, receiver, moved, required_level, wearer, slot)
+                .map_err(ItemMoveError::Equip)?;
+            Ok(equipped(wearer, slot, warnings))
+        }
+        (Save::Character(receiver), Target::FreeSlot { wearer }) => {
+            same_version(receiver.version)?;
+            let required_level = required_level(receiver, moved);
+            let (slot, warnings) = first_free_slot(tables, receiver, moved, required_level, wearer)
+                .map_err(ItemMoveError::Equip)?;
+            Ok(equipped(wearer, slot, warnings))
         }
         (Save::Stash(tabs), Target::StashTab { tab, cell }) => {
             let found = normal_tab(tabs, tab).ok_or(ItemMoveError::NoSuchTab(tab))?;
@@ -797,6 +809,19 @@ fn check_target(
         }
         (_, target) => Err(ItemMoveError::TargetNotInSave(target)),
     }
+}
+
+/// An item worn by `wearer` on `slot`, with `warnings`, and the list that receives it.
+fn equipped(
+    wearer: Wearer,
+    slot: Slot,
+    warnings: Vec<EquipWarning>,
+) -> (Placement, Vec<EquipWarning>, Receiving) {
+    (
+        Placement::Equipped { slot: slot as u8 },
+        warnings,
+        Receiving::List(worn_list(wearer)),
+    )
 }
 
 /// The normal tab `number` (from 1, among the normal tabs) of the shared stash read as `tabs`.
