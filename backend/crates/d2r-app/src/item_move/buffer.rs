@@ -3,6 +3,7 @@
 //! is missing or modified is removed), remove a reference, empty the buffer. Adding writes no
 //! save: it is allowed while the game runs.
 
+use std::collections::BTreeSet;
 use std::iter;
 use std::path::{Path, PathBuf};
 
@@ -121,6 +122,17 @@ pub struct BufferListing {
     pub removed: Vec<RemovedReference>,
     /// The references kept without being checked, in the order they were added.
     pub unverified: Vec<UnverifiedReference>,
+}
+
+impl BufferListing {
+    /// The identifiers of the items found again (`ItemRecord.id`), those of the references
+    /// removed or kept unverified left out.
+    pub fn item_ids(&self) -> BTreeSet<String> {
+        self.entries
+            .iter()
+            .map(|entry| entry.item.id.to_string())
+            .collect()
+    }
 }
 
 /// A reference kept without being checked: a candidate file, searched before the item was
@@ -616,6 +628,36 @@ mod tests {
             (0, 6),
             scanned(STASH, STASH_NAME, 62, Language::En),
         )
+    }
+
+    #[test]
+    fn the_identifiers_of_a_listing_are_those_of_the_items_found_again() {
+        let listing = BufferListing {
+            entries: vec![
+                entry_in(
+                    &venom_grip(""),
+                    file("Archive", "Lydia.d2s"),
+                    venom_grip_listed("Archive"),
+                ),
+                entry_in(
+                    &sacred_charge(""),
+                    file("", STASH_NAME),
+                    sacred_charge_listed("", STASH_NAME),
+                ),
+            ],
+            removed: vec![RemovedReference {
+                name: "Shako".to_owned(),
+                reason: RemovalReason::Missing,
+            }],
+            unverified: unverified("", "Lydia.d2s"),
+        };
+        assert_eq!(
+            listing.item_ids(),
+            ["Archive/Lydia#0", "/ModernSharedStashSoftCoreV2.d2i#62"]
+                .map(str::to_owned)
+                .into()
+        );
+        assert_eq!(BufferListing::default().item_ids(), [].into());
     }
 
     // ------------------------------------------------------------------ add

@@ -466,6 +466,14 @@ paths:
           required: false
           description: true = only ethereal items; false or absent = all
           schema: { type: boolean }
+        - name: buffered
+          in: query
+          required: false
+          description: |
+            true = only the items of the move buffer (its entries found again, as `GET /api/buffer` lists them,
+            by `itemId`), the other filters, the sort, the pagination and the facets applying to them; an empty
+            buffer gives no item; false or absent = all
+          schema: { type: boolean, default: false }
         - name: minSockets
           in: query
           required: false

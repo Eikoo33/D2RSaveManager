@@ -128,7 +128,7 @@ impl BufferedItem {
         BufferedItem {
             reference: reference_key(&entry.reference),
             name: entry.reference.name.clone(),
-            item_id: format!("{owner_id}#{}", item.id.number),
+            item_id: item.id.to_string(),
             item: item.item.clone(),
             owner_id,
             folder: owner.folder.clone(),
