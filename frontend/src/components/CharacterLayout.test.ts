@@ -54,7 +54,7 @@ describe('disposition des objets du personnage', () => {
         rec('s', 'stash', 9, 9),
       ],
     })
-    expect(titles(w)).toEqual(['Equipment', 'Inventory (2)', 'Personal stash (1)'])
+    expect(titles(w)).toEqual(['Equipment (1)', 'Inventory (2)', 'Personal stash (1)'])
     expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([
       'flex-grow: 8; min-width: 144px; max-width: 272px;',
       'flex-grow: 10; min-width: 180px; max-width: 340px;',
@@ -91,7 +91,7 @@ describe('disposition des objets du personnage', () => {
   it('nomme les panneaux en français', () => {
     store.status = { language: 'fr' } as Status
     const w = layout({ items: [rec('m', 'mercenary', 1)] })
-    expect(titles(w)).toEqual(['Équipement', 'Mercenaire (1)', 'Inventaire (0)', 'Coffre personnel (0)'])
+    expect(titles(w)).toEqual(['Équipement (0)', 'Mercenaire (1)', 'Inventaire (0)', 'Coffre personnel (0)'])
   })
 
   it("masque les poupées d'une mule, même avec un mercenaire", () => {
@@ -102,7 +102,7 @@ describe('disposition des objets du personnage', () => {
 
   it('montre la poupée vide du mercenaire quand le personnage en a un', () => {
     const w = layout({ items: [], hasMercenary: true })
-    expect(titles(w)).toEqual(['Equipment', 'Mercenary (0)', 'Inventory (0)', 'Personal stash (0)'])
+    expect(titles(w)).toEqual(['Equipment (0)', 'Mercenary (0)', 'Inventory (0)', 'Personal stash (0)'])
     expect(w.findAll('.column')[1].attributes('style')).toBe('flex-grow: 6; min-width: 108px; max-width: 204px;')
     const merc = w.findAll('section.panel')[1]
     expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 6; --rows: 5;')
@@ -121,6 +121,14 @@ describe('disposition des objets du personnage', () => {
     expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
     expect(merc.findAll('.slot')).toHaveLength(10)
     expect(merc.findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet a', 'Objet b'])
+  })
+
+  it("compte dans le titre de l'équipement les objets des deux jeux d'armes, quel que soit le jeu affiché", async () => {
+    const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11), rec('i', 'inventory', 0)] })
+    const count = () => w.findAll('section.panel')[0].get('.panel-title .faint').text()
+    expect(count()).toBe('(2)')
+    await w.findAll('.swap button')[1].trigger('click')
+    expect(count()).toBe('(2)')
   })
 
   it("affiche les jeux d'armes I et II quand une arme secondaire existe, et bascule au clic", async () => {
@@ -193,7 +201,7 @@ describe('cube horadrique, sous l’inventaire', () => {
     const items = [rec('c', 'cube', 2, 3), rec('i', 'inventory', 0), BOX]
     const hidden = [{ location: 'cube', x: 0, y: 1, width: 1, height: 1 }]
     const w = layout({ items, hidden })
-    expect(columns(w)).toEqual([['Equipment'], ['Inventory (2)', 'Horadric Cube (1)'], ['Personal stash (0)']])
+    expect(columns(w)).toEqual([['Equipment (0)'], ['Inventory (2)', 'Horadric Cube (1)'], ['Personal stash (0)']])
     const cube = w.findAll('section.panel')[2]
     // même taille de case que l'inventaire : 3 colonnes sur 10
     expect(cube.attributes('style')).toBe('width: 30%;')
@@ -206,12 +214,12 @@ describe('cube horadrique, sous l’inventaire', () => {
 
   it('montre aussi le cube rangé dans le coffre personnel', () => {
     const w = layout({ items: [rec('box', 'stash', 0, 0, 'box')] })
-    expect(columns(w)).toEqual([['Equipment'], ['Inventory (0)', 'Horadric Cube (0)'], ['Personal stash (1)']])
+    expect(columns(w)).toEqual([['Equipment (0)'], ['Inventory (0)', 'Horadric Cube (0)'], ['Personal stash (1)']])
   })
 
   it("ne montre pas de cube quand le personnage n'en possède pas", () => {
     const w = layout({ items: [rec('c', 'cube', 0), rec('i', 'inventory', 0)], movable: true })
-    expect(titles(w)).toEqual(['Equipment', 'Inventory (1)', 'Personal stash (0)'])
+    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (1)', 'Personal stash (0)'])
   })
 
   it("ne montre jamais de cube pour une mule, en glisser-déposer comme sur sa fiche", () => {
@@ -221,7 +229,7 @@ describe('cube horadrique, sous l’inventaire', () => {
       'Personal stash (0)',
     ])
     expect(titles(layout({ name: 'MuleBox', items: [BOX], movable: true }))).toEqual([
-      'Equipment',
+      'Equipment (0)',
       'Inventory (1)',
       'Personal stash (0)',
     ])
@@ -231,7 +239,7 @@ describe('cube horadrique, sous l’inventaire', () => {
   it('sur la fiche, garde le mercenaire dans sa propre colonne, après l’équipement', () => {
     const w = layout({ items: [BOX], hasMercenary: true })
     expect(columns(w)).toEqual([
-      ['Equipment'],
+      ['Equipment (0)'],
       ['Mercenary (0)'],
       ['Inventory (1)', 'Horadric Cube (0)'],
       ['Personal stash (0)'],
@@ -251,7 +259,7 @@ describe('glisser-déposer (onglet Transfert)', () => {
   it('place le mercenaire sous l’équipement et le cube sous l’inventaire, le coffre personnel à côté', () => {
     const w = layout({ items: [BOX], movable: true, hasMercenary: true })
     expect(columns(w)).toEqual([
-      ['Equipment', 'Mercenary (0)'],
+      ['Equipment (0)', 'Mercenary (0)'],
       ['Inventory (1)', 'Horadric Cube (0)'],
       ['Personal stash (0)'],
     ])
@@ -300,7 +308,7 @@ describe('glisser-déposer (onglet Transfert)', () => {
 
   it('donne au mercenaire en poupée complète la largeur de l’équipement', () => {
     const w = layout({ items: [rec('a', 'mercenary', 2)], movable: true })
-    expect(columns(w)[0]).toEqual(['Equipment', 'Mercenary (1)'])
+    expect(columns(w)[0]).toEqual(['Equipment (0)', 'Mercenary (1)'])
     expect(w.findAll('section.panel')[1].attributes('style')).toBe('width: 100%;')
   })
 

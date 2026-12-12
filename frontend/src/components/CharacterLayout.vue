@@ -108,7 +108,7 @@ const columns = computed(() => {
       <section v-for="p in col" :key="p.key" class="panel" :style="{ width: `${(p.cols * 100) / col[0].cols}%` }">
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
-            {{ t('layout.equipment') }}
+            {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
             <span v-if="hasSwap" class="swap">
               <button
                 v-for="(label, i) in ['I', 'II']"
