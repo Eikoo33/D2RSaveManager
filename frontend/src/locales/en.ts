@@ -194,8 +194,6 @@ const messages = {
   'itemMove.stashes': 'Shared stashes',
   'itemMove.archivedOwner': '{name} ({folder})',
   'itemMove.choosePlace': 'Choose a place…',
-  'itemMove.slot.rhand2': 'Right hand (weapon set II)',
-  'itemMove.slot.lhand2': 'Left hand (weapon set II)',
   'itemMove.refused': '{name}: {message}',
   'itemMove.notFound': 'the item is no longer in {owner}',
   'itemMove.submit': 'Move',

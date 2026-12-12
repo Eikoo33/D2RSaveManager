@@ -13,40 +13,24 @@ import {
 } from '../api'
 import { alertDialog } from '../dialogs'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
-import { t, type Key } from '../i18n'
+import { t } from '../i18n'
 import { unpick } from '../selection'
 import { changed, toast } from '../store'
 import EquipmentDoll from './EquipmentDoll.vue'
 import ItemGrid from './ItemGrid.vue'
 
 /**
- * Fenêtre « Déplacer vers… » des objets choisis : propriétaire (personnage ou coffre partagé), puis place. L'aperçu de
- * la série (un seul appel) place chaque objet après les précédents ; la place choisie est dessinée (grille ou poupée)
- * avec ses objets et les objets arrivants, entourés de la couleur du tampon, qu'on peut glisser vers une autre case ou
- * un autre emplacement. Seuls les avertissements et les refus sont écrits ; ils rendent le déplacement indisponible.
- * Les objets partent un par un, dans l'ordre de la sélection, chacun à la place de son aperçu, et le premier refus
- * arrête la série.
+ * Fenêtre « Déplacer vers… » des objets choisis : propriétaire (personnage ou coffre partagé), puis place (une grille,
+ * l'équipement, celui du mercenaire ou un onglet). L'aperçu de la série (un seul appel) place chaque objet après les
+ * précédents, à la première case libre ou au premier emplacement libre qui l'accepte (choisi par le serveur) ; la place
+ * choisie est dessinée (grille ou poupée) avec ses objets et les objets arrivants, entourés de la couleur du tampon,
+ * qu'on peut glisser vers une autre case ou un autre emplacement. Seuls les avertissements et les refus sont écrits ;
+ * ils rendent le déplacement indisponible. Les objets partent un par un, dans l'ordre de la sélection, chacun à la
+ * place de son aperçu, et le premier refus arrête la série.
  */
 const props = defineProps<{ items: ItemRecord[] }>()
 const emit = defineEmits<{ close: [] }>()
 
-/** emplacements d'équipement du personnage (numéros du jeu) ; 11 et 12, second jeu d'armes, en extension seulement */
-const EQUIPMENT_SLOTS: [number, Key][] = [
-  [1, 'layout.slot.head'],
-  [2, 'layout.slot.neck'],
-  [3, 'layout.slot.torso'],
-  [4, 'layout.slot.rhand'],
-  [5, 'layout.slot.lhand'],
-  [6, 'layout.slot.rring'],
-  [7, 'layout.slot.lring'],
-  [8, 'layout.slot.belt'],
-  [9, 'layout.slot.boots'],
-  [10, 'layout.slot.gloves'],
-  [11, 'itemMove.slot.rhand2'],
-  [12, 'itemMove.slot.lhand2'],
-]
-/** emplacements que le mercenaire peut porter : tête, torse, deux mains */
-const MERCENARY_SLOTS = new Set([1, 3, 4, 5])
 /** taille des grilles du personnage ; un onglet de coffre partagé fait 10 × 10 */
 const GRID_SIZES: Record<string, [number, number]> = { inventory: [10, 4], stash: [10, 10], cube: [3, 4] }
 /** taille d'une case de l'aperçu, en px (celle des grilles de l'onglet Transfert) */
@@ -98,39 +82,27 @@ const ownerLabel = (o: { name: string; folder: string; archived: boolean }) =>
 const character = computed(() => characters.value.find((c) => c.id === owner.value))
 const stash = computed(() => stashes.value.find((s) => s.id === owner.value))
 
-/** grilles du personnage, ou onglets normaux du coffre partagé */
-const grids = computed<PlaceOption[]>(() => {
-  if (character.value)
+/**
+ * places du personnage : ses grilles, son équipement et celui de son mercenaire, sans emplacement (le serveur pose
+ * chaque objet au premier emplacement libre qui l'accepte) ; ou onglets normaux du coffre partagé
+ */
+const places = computed<PlaceOption[]>(() => {
+  const c = character.value
+  if (c)
     return [
       { value: 'inventory', label: t('group.inventory') },
       { value: 'stash', label: t('group.stash') },
       { value: 'cube', label: t('group.cube') },
+      { value: 'equipped', label: t('group.equipped') },
+      ...(c.hasMercenary ? [{ value: 'mercenary', label: t('group.mercenary') }] : []),
     ]
   return Array.from({ length: stash.value?.normalTabs ?? 0 }, (_, i) => ({
     value: `stash-tab-${i + 1}`,
     label: t('stash.tabN', { n: i + 1 }),
   }))
 })
-const equipment = computed<PlaceOption[]>(() =>
-  EQUIPMENT_SLOTS.filter(([slot]) => character.value && (slot <= 10 || character.value.expansion)).map(
-    ([slot, key]) => ({ value: `equipped:${slot}`, label: t(key) }),
-  ),
-)
-const mercenary = computed<PlaceOption[]>(() =>
-  character.value?.hasMercenary
-    ? EQUIPMENT_SLOTS.filter(([slot]) => MERCENARY_SLOTS.has(slot)).map(([slot, key]) => ({
-        value: `mercenary:${slot}`,
-        label: t(key),
-      }))
-    : [],
-)
-
-/** destination choisie : la place `equipped:4` devient la place `equipped` et l'emplacement 4 */
-function destination(): MoveDestination {
-  const [key, slot] = place.value.split(':')
-  const dest = { owner: owner.value, place: key }
-  return slot === undefined ? dest : { ...dest, slot: Number(slot) }
-}
+/** destination choisie, sans case ni emplacement : ceux de chaque objet viennent de son aperçu ou du glisser */
+const destination = (): MoveDestination => ({ owner: owner.value, place: place.value })
 
 const isGameRunning = (e: unknown) => (e as ApiError).code === 'GAME_RUNNING'
 const warnGameRunning = () => alertDialog(t('move.gameTitle'), t('itemMove.gameText'))
@@ -196,17 +168,13 @@ const canMove = computed(
     props.items.every((r) => previews.value.get(r.id)?.warnings.length === 0),
 )
 
-/** place dessinée : la clé de la place choisie, sans l'emplacement */
-const placeKey = computed(() => destination().place)
-const isDoll = computed(() => placeKey.value === 'equipped' || placeKey.value === 'mercenary')
+const isDoll = computed(() => place.value === 'equipped' || place.value === 'mercenary')
 const doll = computed(() =>
-  placeKey.value === 'mercenary'
+  place.value === 'mercenary'
     ? { slots: MERC_SLOTS, cols: MERC_COLS, rows: MERC_ROWS }
     : { slots: SLOTS, cols: DOLL_COLS, rows: DOLL_ROWS },
 )
-/** une main du second jeu d'armes (11, 12) montre le jeu II */
-const weaponSet = computed(() => (destination().slot! > 10 ? 1 : 0))
-const gridSize = computed(() => GRID_SIZES[placeKey.value] ?? [10, 10])
+const gridSize = computed(() => GRID_SIZES[place.value] ?? [10, 10])
 const layoutCols = computed(() => (isDoll.value ? doll.value.cols : gridSize.value[0]))
 /** objets arrivants, chacun à la place de son aperçu */
 const arriving = computed(() =>
@@ -217,11 +185,13 @@ const arriving = computed(() =>
 )
 /** objets déjà à cette place (les objets choisis n'y sont dessinés qu'à leur arrivée), puis les arrivants */
 const layoutItems = computed(() => [
-  ...ownerItems.value.filter((r) => r.location === placeKey.value && !props.items.some((p) => p.id === r.id)),
+  ...ownerItems.value.filter((r) => r.location === place.value && !props.items.some((p) => p.id === r.id)),
   ...arriving.value,
 ])
+/** un objet qui arrive dans une main du second jeu d'armes (11, 12) montre le jeu II */
+const weaponSet = computed(() => (arriving.value.some((r) => r.x > 10) ? 1 : 0))
 const arrivingIds = computed(() => arriving.value.map((r) => r.id))
-const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location === placeKey.value))
+const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location === place.value))
 
 /** seul un objet arrivant se déplace dans l'aperçu */
 function drag(r: ItemRecord) {
@@ -304,13 +274,7 @@ async function move() {
         </select>
         <select v-model="place" class="place" :disabled="owner === ''">
           <option value="">{{ t('itemMove.choosePlace') }}</option>
-          <option v-for="o in grids" :key="o.value" :value="o.value">{{ o.label }}</option>
-          <optgroup v-if="equipment.length > 0" :label="t('group.equipped')">
-            <option v-for="o in equipment" :key="o.value" :value="o.value">{{ o.label }}</option>
-          </optgroup>
-          <optgroup v-if="mercenary.length > 0" :label="t('group.mercenary')">
-            <option v-for="o in mercenary" :key="o.value" :value="o.value">{{ o.label }}</option>
-          </optgroup>
+          <option v-for="o in places" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
       </div>
       <p v-if="layoutError" class="layout-error error-text">{{ layoutError }}</p>
