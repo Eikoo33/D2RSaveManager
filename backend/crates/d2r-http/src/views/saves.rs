@@ -53,6 +53,8 @@ pub(super) struct CharacterView<'a> {
     pub files: &'a [String],
     /// Message of the error that prevented reading the save or its items, if any.
     pub error: Option<String>,
+    /// The character has a Horadric Cube in its inventory or its personal stash.
+    pub has_cube: bool,
     /// The character has a mercenary (hired, alive or dead).
     pub has_mercenary: bool,
 }
@@ -81,6 +83,7 @@ impl<'a> CharacterView<'a> {
             item_count: character.item_count,
             files: &character.files,
             error: error_text(character.error.as_ref(), language),
+            has_cube: character.has_cube,
             has_mercenary: character.has_mercenary,
         }
     }
@@ -221,6 +224,7 @@ mod tests {
             item_count: 6,
             files: vec!["Eikar.d2s".to_owned(), "Eikar.key".to_owned()],
             error,
+            has_cube: true,
             has_mercenary: true,
         }
     }
@@ -230,7 +234,7 @@ mod tests {
         let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
         assert_eq!(
             serde_json::to_string(&CharacterView::of(&info, Language::Fr)).expect("serializable"),
-            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasMercenary":true}"#
+            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true}"#
         );
     }
 

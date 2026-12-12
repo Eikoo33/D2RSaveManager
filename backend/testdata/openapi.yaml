@@ -1146,7 +1146,7 @@ components:
       additionalProperties: false
       required: [id, name, folder, archived, classId, className, level, hardcore, dead, ladder, expansion,
                  gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold, itemCount, files, error,
-                 hasMercenary]
+                 hasCube, hasMercenary]
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
         name: { type: string }
@@ -1168,6 +1168,7 @@ components:
         itemCount: { type: integer, format: int32, minimum: 0 }
         files: { type: array, items: { type: string }, description: "files of the character (.d2s, .key, .ma0…)" }
         error: { type: [string, 'null'], description: "read error" }
+        hasCube: { type: boolean, description: "a Horadric Cube in the inventory or the personal stash" }
         hasMercenary: { type: boolean }
     CharacterDetail:
       type: object

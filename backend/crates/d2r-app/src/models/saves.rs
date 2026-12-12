@@ -51,6 +51,8 @@ pub struct CharacterInfo {
     pub files: Vec<String>,
     /// Why the save, or its items, could not be read.
     pub error: Option<SaveError>,
+    /// The character has a Horadric Cube in its inventory or its personal stash.
+    pub has_cube: bool,
     /// The character has a mercenary (hired, alive or dead).
     pub has_mercenary: bool,
 }
@@ -174,11 +176,12 @@ mod tests {
             item_count: 1,
             files: vec!["Azula.d2s".to_owned()],
             error,
+            has_cube: true,
             has_mercenary: true,
         }
     }
 
-    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasMercenary":true}"#;
+    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true}"#;
 
     #[test]
     fn character_information_is_written_with_the_names_of_the_api() {

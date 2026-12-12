@@ -149,6 +149,7 @@ mod tests {
             item_count: 0,
             files: Vec::new(),
             error: Some(SaveError::Format(ReadError::UnknownStat { id: 9 })),
+            has_cube: false,
             has_mercenary: false,
         }
     }

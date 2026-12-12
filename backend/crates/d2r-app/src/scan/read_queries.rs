@@ -248,6 +248,7 @@ mod tests {
             item_count: 0,
             files: Vec::new(),
             error: None,
+            has_cube: false,
             has_mercenary: false,
         }
     }
