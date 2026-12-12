@@ -121,6 +121,7 @@ const DEFAULTS = {
   scope: 'all',
   owner: '',
   ethereal: false,
+  buffered: false,
   minSockets: '',
   sort: 'name',
   page: 0,
@@ -382,6 +383,23 @@ describe('recherche', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, ethereal: true, minSockets: 4, owner: 'c1', sort: 'level' })
     })
 
+    it('« In the buffer only » ne garde que les objets du tampon, combiné au texte et aux autres filtres', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const w = await view()
+      const option = w.findAll('label.opt').find((l) => text(l.text()) === 'In the buffer only')!
+      const options = w.findAll('label.opt').map((l) => text(l.text()))
+      expect(options.slice(0, 2)).toEqual(['Ethereal only', 'In the buffer only'])
+      await option.get('input[type=checkbox]').setValue(true)
+      await flushPromises()
+      expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true })
+
+      await w.get('input[type=search]').setValue('shako')
+      await chip(w, 'Unique').trigger('click')
+      await vi.advanceTimersByTimeAsync(220)
+      expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true, q: 'shako', quality: 'unique' })
+      vi.useRealTimers()
+    })
+
     it('« Reset filters » remet tous les filtres à zéro, sauf le tri', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
       const w = await view()
@@ -389,9 +407,11 @@ describe('recherche', () => {
       await w.findAll('.seg button')[2].trigger('click')
       await chip(w, 'Unique').trigger('click')
       await w.get('input[type=checkbox]').setValue(true)
+      await w.findAll('input[type=checkbox]')[1].setValue(true)
       await w.get('.toolbar select').setValue('owner')
       await vi.advanceTimersByTimeAsync(220)
       expect(lastQuery()).toMatchObject({ q: 'rune', scope: 'archived', quality: 'unique', ethereal: true })
+      expect(lastQuery()).toMatchObject({ buffered: true })
 
       await w.findAll('.filters > button').at(-1)!.trigger('click')
       await vi.advanceTimersByTimeAsync(220)
@@ -791,6 +811,45 @@ describe('recherche', () => {
       await flushPromises()
       expect(remove).toHaveBeenCalledWith('ref|Shako')
       expect(mark(w, 'Shako')!.exists()).toBe(false)
+    })
+
+    describe('« In the buffer only »', () => {
+      /** coche ou décoche l'option ; renvoie le nombre de recherches faites jusque-là */
+      async function onlyBuffer(w: W, on: boolean) {
+        await w.findAll('input[type=checkbox]')[1].setValue(on)
+        await flushPromises()
+        return items.mock.calls.length
+      }
+
+      it('cochée, relit les résultats quand un objet entre dans le tampon ou en sort', async () => {
+        items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+        vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+        vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
+        const w = await view()
+        const before = await onlyBuffer(w, true)
+
+        await toggle(w, 'Shako')!.trigger('click')
+        await flushPromises()
+        expect(items).toHaveBeenCalledTimes(before + 1)
+        expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true })
+
+        await toggle(w, 'Shako')!.trigger('click')
+        await flushPromises()
+        expect(items).toHaveBeenCalledTimes(before + 2)
+        expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true })
+      })
+
+      it('décochée, un changement du tampon ne relit pas les résultats', async () => {
+        items.mockResolvedValue(page([[rec('Shako')]]))
+        vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+        const w = await view()
+        await onlyBuffer(w, true)
+        const before = await onlyBuffer(w, false)
+
+        await toggle(w, 'Shako')!.trigger('click')
+        await flushPromises()
+        expect(items).toHaveBeenCalledTimes(before)
+      })
     })
 
     it("lit le tampon à l'ouverture de l'onglet, et le relit quand les sauvegardes changent", async () => {
