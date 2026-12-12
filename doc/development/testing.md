@@ -299,6 +299,7 @@ The justifications that start with **`DEBT`** count what is left to do (the inve
 | 2026-12-12 (item move, 9ag: owners of "Move to…" grouped by type) | unchanged | front end: `ItemMoveDialog.test.ts` (owner groups test rewritten: active characters, mules, shared stashes, order kept; +1 an empty group is not shown; French label of the first group); 864 tests, 44 files, 100 % lines and branches |
 | 2026-12-12 (item move, 9ah: pick bar below the layout grids) | unchanged | front end: `CharacterDetail.test.ts` (+1, the bar follows the grids in the layout column, once, and follows the title when the layout is folded); 868 tests, 44 files, 100 % lines and branches (checked with 9ae, 9af and 9ag merged) |
 | 2026-12-12 (item move, 9ai: tooltips on the move buttons) | unchanged | front end: `MoveSelectionBar.test.ts` (+1 block, both tooltips en / fr), `BufferPanel.test.ts` (tooltips of "Empty" and of the unverified reference button, en / fr, in existing tests), `ItemMoveDialog.test.ts` (+5, "Cancel" and the four states of "Move"); 874 tests, 44 files, 100 % lines and branches |
+| 2026-12-12 (item move, 9aj: rule between the owner panels) | unchanged | front end: no test added (CSS only); 874 tests, 44 files, 100 % lines and branches (checked with 9ai merged) |
 
 ### Order of paydown
 
