@@ -2,9 +2,10 @@
 //! the type of the item (`BodyLoc1`, `BodyLoc2` of `itemtypes.txt`) and be free, and the two
 //! hands of a weapon set must follow the rules of the game (two-handed weapons, two weapons,
 //! quivers). A class restriction, a level below the required level of the item and a strength
-//! or dexterity below the requirement of the base of the item do not block: they are warnings
-//! for the preview. The strength and dexterity are those of the wearer with the bonuses of the
-//! items active on it ([`attributes`](super::attributes)).
+//! or dexterity below the complete requirement of the item (that of its description:
+//! requirement percent, ethereal, socketed items) do not block: they are warnings for the
+//! preview. The strength and dexterity are those of the wearer with the bonuses of the items
+//! active on it ([`attributes`](super::attributes)).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -15,6 +16,7 @@ use d2r_save::item::{Item, Mode};
 use d2r_save::txt_table::TxtTable;
 
 use crate::codec_tables::{CodecTables, ItemBase};
+use crate::describe::required_attributes::required_attributes;
 use crate::mercenaries::{Mercenaries, MercenaryKind};
 use crate::placement::attributes::{Attributes, character_attributes, mercenary_attributes};
 use crate::skills_and_classes::CLASS_CODES;
@@ -169,9 +171,10 @@ pub enum EquipWarning {
         actual: u32,
     },
     /// The strength of the wearer, with the bonuses of its active items
-    /// ([`attributes`](super::attributes)), is below the strength the base of the item needs.
+    /// ([`attributes`](super::attributes)), is below the complete required strength of the
+    /// item (`DescribedItem.strength_req`).
     Strength {
-        /// Strength the base of the item needs (`reqstr`).
+        /// Strength the item requires.
         required: u32,
         /// Strength of the wearer with the bonuses of its active items.
         actual: u32,
@@ -180,9 +183,9 @@ pub enum EquipWarning {
         base: u32,
     },
     /// The dexterity of the wearer, with the bonuses of its active items, is below the
-    /// dexterity the base of the item needs.
+    /// complete required dexterity of the item (`DescribedItem.dexterity_req`).
     Dexterity {
-        /// Dexterity the base of the item needs (`reqdex`).
+        /// Dexterity the item requires.
         required: u32,
         /// Dexterity of the wearer with the bonuses of its active items.
         actual: u32,
@@ -193,7 +196,8 @@ pub enum EquipWarning {
 
 /// Whether `item`, which requires the level `required_level` (none without requirement), can
 /// be equipped by `wearer` of `character` on `slot`, given the items the character already
-/// wears; the warnings when it can.
+/// wears; the warnings when it can. The strength and dexterity `item` requires are computed
+/// here from `item` and `tables`, by the rule of its description.
 pub fn check_equip(
     tables: &CodecTables,
     character: &Character,
@@ -223,28 +227,40 @@ pub fn check_equip(
         .filter(|&class_id| class_id != character.class_id)
         .map(|required_class_id| EquipWarning::Class { required_class_id });
     let level = level_warning(required_level, u32::from(character.level));
-    let [strength, dexterity] = attribute_warnings(base, &character_attributes(tables, character));
+    let [strength, dexterity] =
+        attribute_warnings(tables, item, &character_attributes(tables, character));
     Ok([class, level, strength, dexterity]
         .into_iter()
         .flatten()
         .collect())
 }
 
-/// The warnings of a wearer of `attributes` for an item of base `base`: its strength, then its
-/// dexterity, if below the requirement of the base.
-fn attribute_warnings(base: &ItemBase, attributes: &Attributes) -> [Option<EquipWarning>; 2] {
+/// The warnings of a wearer of `attributes` for `item`: its strength, then its dexterity, if
+/// below the complete requirement of the item (`DescribedItem.strength_req` /
+/// `dexterity_req`), its base read in `tables`.
+fn attribute_warnings(
+    tables: &CodecTables,
+    item: &Item,
+    attributes: &Attributes,
+) -> [Option<EquipWarning>; 2] {
     let Attributes {
         strength,
         dexterity,
     } = *attributes;
+    let required = required_attributes(tables, item);
+    let below = |required: Option<i32>, actual: u32| {
+        required
+            .map(i32::unsigned_abs)
+            .filter(|&required| actual < required)
+    };
     [
-        (strength.effective < base.required_strength).then_some(EquipWarning::Strength {
-            required: base.required_strength,
+        below(required.strength, strength.effective).map(|required| EquipWarning::Strength {
+            required,
             actual: strength.effective,
             base: strength.base,
         }),
-        (dexterity.effective < base.required_dexterity).then_some(EquipWarning::Dexterity {
-            required: base.required_dexterity,
+        below(required.dexterity, dexterity.effective).map(|required| EquipWarning::Dexterity {
+            required,
             actual: dexterity.effective,
             base: dexterity.base,
         }),
@@ -308,7 +324,7 @@ fn level_warning(required_level: Option<u32>, actual: u32) -> Option<EquipWarnin
 /// types of its kind, and no item restricted to another class than its equivalent class; it
 /// is warned when its level, computed from its experience, is below `required_level`, or when
 /// its strength or dexterity (those of its type and level, with the bonuses of the items it
-/// wears) is below the requirement of the base of the item; none of these warnings when its
+/// wears) is below the complete requirement of the item; none of these warnings when its
 /// experience is unknown.
 fn check_mercenary_equip(
     tables: &CodecTables,
@@ -355,7 +371,7 @@ fn check_mercenary_equip(
         .and_then(|experience| Mercenaries::game().level(mercenary_type, experience))
         .and_then(|actual| level_warning(required_level, u32::from(actual)));
     let attributes = mercenary_attributes(tables, character)
-        .map(|attributes| attribute_warnings(base, &attributes))
+        .map(|attributes| attribute_warnings(tables, item, &attributes))
         .unwrap_or_default();
     Ok([level].into_iter().chain(attributes).flatten().collect())
 }
@@ -619,7 +635,7 @@ impl EquipmentTypes {
 #[cfg(test)]
 mod tests {
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, Item, ItemFlags, ItemStat, Mode};
 
     use super::{
         EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip,
@@ -638,6 +654,7 @@ mod tests {
 
     const STRENGTH: i32 = 0;
     const DEXTERITY: i32 = 2;
+    const ITEM_REQ_PERCENT: i32 = 91;
 
     /// Stat `id` of `value`.
     fn stat(id: i32, value: i32) -> ItemStat {
@@ -1507,6 +1524,26 @@ mod tests {
     }
 
     #[test]
+    fn the_mercenary_warns_against_the_complete_requirement_of_the_item() {
+        // uap (Shako): reqstr 50, ethereal 40; the rogue of level 1 has 35
+        assert_eq!(
+            check_equip(
+                CodecTables::game(),
+                &rogue_wearing(vec![]),
+                &ethereal("uap"),
+                None,
+                Wearer::Mercenary,
+                Slot::Head
+            ),
+            Ok(vec![EquipWarning::Strength {
+                required: 40,
+                actual: 35,
+                base: 35
+            }])
+        );
+    }
+
+    #[test]
     fn the_active_items_of_the_character_raise_its_strength_and_dexterity() {
         // lax (Large Axe): reqstr 35; sbw (Short Bow): reqdex 15
         let charm = |page, strength, dexterity| Item {
@@ -1648,6 +1685,116 @@ mod tests {
         let weakling = with_stats(AMAZON, 0, 0);
         assert_eq!(check(&weakling, "cap", Slot::Head), Ok(vec![]));
         assert_eq!(check(&weakling, "rin", Slot::RightRing), Ok(vec![]));
+    }
+
+    /// Checks the equipping of `item`, without level requirement, by `character` itself on
+    /// `slot`.
+    fn check_item(
+        character: &Character,
+        item: &Item,
+        slot: Slot,
+    ) -> Result<Vec<EquipWarning>, EquipRefusal> {
+        check_equip(
+            CodecTables::game(),
+            character,
+            item,
+            None,
+            Wearer::Character,
+            slot,
+        )
+    }
+
+    /// Ethereal item of base `code`.
+    fn ethereal(code: &str) -> Item {
+        Item {
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_ETHEREAL),
+            ..item(code)
+        }
+    }
+
+    #[test]
+    fn an_ethereal_item_warns_against_its_requirement_10_points_lower() {
+        // am1 (Stag Bow): reqstr 30, reqdex 45, ethereal 20 and 35
+        let bow = ethereal("am1");
+        assert_eq!(
+            check_item(&with_stats(AMAZON, 19, 34), &bow, Slot::RightHand),
+            Ok(vec![
+                EquipWarning::Strength {
+                    required: 20,
+                    actual: 19,
+                    base: 19
+                },
+                EquipWarning::Dexterity {
+                    required: 35,
+                    actual: 34,
+                    base: 34
+                }
+            ])
+        );
+        assert_eq!(
+            check_item(&with_stats(AMAZON, 20, 35), &bow, Slot::RightHand),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn the_requirement_percent_of_the_item_changes_its_warnings() {
+        // 7s8 (Thresher): reqstr 152, reqdex 118; -25 % (the Reaper's Toll): 114 and 89
+        let reapers_toll = Item {
+            stats: vec![stat(ITEM_REQ_PERCENT, -25)],
+            ..item("7s8")
+        };
+        assert_eq!(
+            check_item(
+                &with_stats(BARBARIAN, 113, 88),
+                &reapers_toll,
+                Slot::RightHand
+            ),
+            Ok(vec![
+                EquipWarning::Strength {
+                    required: 114,
+                    actual: 113,
+                    base: 113
+                },
+                EquipWarning::Dexterity {
+                    required: 89,
+                    actual: 88,
+                    base: 88
+                }
+            ])
+        );
+        assert_eq!(
+            check_item(
+                &with_stats(BARBARIAN, 114, 89),
+                &reapers_toll,
+                Slot::RightHand
+            ),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn a_socketed_jewel_lowers_the_requirement_its_holder_warns_against() {
+        // uap (Shako): reqstr 50; a jewel of -20 %: 40
+        let shako = Item {
+            socketed: vec![Item {
+                stats: vec![stat(ITEM_REQ_PERCENT, -20)],
+                ..item("jew")
+            }],
+            ..item("uap")
+        };
+        assert_eq!(
+            check_item(&with_stats(AMAZON, 39, 0), &shako, Slot::Head),
+            Ok(vec![EquipWarning::Strength {
+                required: 40,
+                actual: 39,
+                base: 39
+            }])
+        );
+        assert_eq!(
+            check_item(&with_stats(AMAZON, 40, 0), &shako, Slot::Head),
+            Ok(vec![])
+        );
     }
 
     #[test]

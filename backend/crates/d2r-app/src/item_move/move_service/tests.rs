@@ -510,8 +510,8 @@ fn inside_its_file_an_item_leaves_its_own_cells_and_slot() {
 
 #[test]
 fn an_item_does_not_count_for_its_own_requirement() {
-    // Eikar's boots (+14 strength) need 91; his strength is 47, 68 with his active items, 54
-    // without the boots
+    // Eikar's boots (+14 strength), ethereal Scarabshell Boots, need 91 - 10; his strength is
+    // 47, 68 with his active items, 54 without the boots
     let same_slot = preview(
         store(&[]),
         &item("Eikar", 24),
@@ -522,7 +522,7 @@ fn an_item_does_not_count_for_its_own_requirement() {
         Ok(MovePreview {
             placement: Placement::Equipped { slot: 9 },
             warnings: vec![EquipWarning::Strength {
-                required: 91,
+                required: 81,
                 actual: 54,
                 base: 47
             }],
