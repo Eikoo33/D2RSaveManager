@@ -210,6 +210,11 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **EF-EXP-02** The CSV files follow RFC 4180 (separator `,`, `\r\n`), in UTF-8 with a BOM so that Excel reads the accents. In the workbook, the headers are in bold, a cell holding only digits is a number, and the creation date is the instant of the export.
 - **EF-EXP-03** The JSON file is an array of sheets `{ sheet, label, items }`, holding the complete items as the search returns them.
 
+### 4.14 Item move (in development on `feature/item-move`)
+
+- **RG-DEP-01** The Horadric Cube stays with its character (user request, 2026-12-12): it moves only between the inventory and the personal stash of its character, or inside one of them. A move to another character (archived or not) or to a shared stash is refused with the message "The Horadric Cube cannot leave its character: only its inventory or its personal stash." ("Le Cube horadrique ne peut pas quitter son personnage : seulement son inventaire ou son coffre personnel."), a move into the cube with "The Horadric Cube cannot be put into itself." ("Le Cube horadrique ne peut pas être placé dans lui-même."); the cube is not worn, so the equipment and the mercenary refuse it too. These refusals apply to every way of moving (drag and drop, "Move to…", from the move buffer) and to each item of a series, whose other items still move.
+- **RG-DEP-02** One per inventory (user request and decision, 2026-12-12): the inventory of a character holds at most one Gheed's Fortune, one Annihilus and one Hellfire Torch, as in the game. Moving one of them to an inventory that already holds one of the same charm is refused with "<charm>: only one per inventory, and this character already has one." ("<charme> : un seul par inventaire, ce personnage en a déjà un."), the charm named in the interface language. Moving it inside its own inventory stays allowed; the personal stash, the cube and the shared stashes take any number. In a series, a charm put into the inventory by an earlier item counts, and one taken out of it by an earlier item no longer does.
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |

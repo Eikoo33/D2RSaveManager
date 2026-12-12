@@ -62,11 +62,16 @@ pub fn character_occupancy(
 /// Code of the Horadric Cube.
 const CUBE: &str = "box";
 
+/// Whether `item` is a Horadric Cube.
+pub fn is_cube(item: &Item) -> bool {
+    item.code == CUBE
+}
+
 /// Whether `character` has a Horadric Cube in its inventory or its personal stash, the only
 /// places where the game opens it: then its cube is a grid.
 pub fn has_cube(character: &Character) -> bool {
     character.items.iter().any(|item| {
-        item.code == CUBE
+        is_cube(item)
             && matches!(
                 character_location(item),
                 Location::Inventory | Location::Stash

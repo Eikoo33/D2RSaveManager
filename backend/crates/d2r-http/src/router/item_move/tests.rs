@@ -395,7 +395,7 @@ type MakeRefusal = fn() -> ItemMoveError;
 
 #[tokio::test]
 async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal() {
-    let cases: [(MakeRefusal, u16, &str); 14] = [
+    let cases: [(MakeRefusal, u16, &str); 17] = [
         (|| ItemMoveError::GameRunning, 409, "GAME_RUNNING"),
         (
             || ItemMoveError::ItemNotFound(item("", "Eikar", 99)),
@@ -435,7 +435,18 @@ async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal(
             "VERSION_MISMATCH",
         ),
         (|| ItemMoveError::UnknownSize, 409, "UNKNOWN_SIZE"),
+        (
+            || ItemMoveError::CubeLeavesCharacter,
+            409,
+            "CUBE_LEAVES_CHARACTER",
+        ),
+        (|| ItemMoveError::CubeIntoItself, 409, "CUBE_INTO_ITSELF"),
         (|| ItemMoveError::NoCube, 409, "NO_CUBE"),
+        (
+            || ItemMoveError::UniqueCharmAlreadyInInventory(359),
+            409,
+            "UNIQUE_CHARM_ALREADY_IN_INVENTORY",
+        ),
         (|| ItemMoveError::NoRoom, 409, "NO_ROOM"),
         (
             || ItemMoveError::Cell(Refusal::Occupied),

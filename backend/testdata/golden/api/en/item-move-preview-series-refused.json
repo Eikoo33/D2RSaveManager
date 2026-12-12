@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview-series",
     "params": {},
-    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\"},{\"itemId\":\"/TotoI#27\"},{\"itemId\":\"/Eikar#7\"}]}"
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\"},{\"itemId\":\"/TotoI#27\"},{\"itemId\":\"/Eikar#8\"},{\"itemId\":\"/Eikar#7\"}]}"
   },
   "response": {
     "status": 200,
@@ -31,16 +31,24 @@
           }
         },
         {
-          "itemId": "/Eikar#7",
+          "itemId": "/Eikar#8",
           "preview": {
             "location": "inventory",
             "locationLabel": "Inventory",
             "x": 9,
             "y": 0,
-            "contentHash": "53d03a739d86e3cc",
+            "contentHash": "dd8630ca4ec24008",
             "warnings": []
           },
           "error": null
+        },
+        {
+          "itemId": "/Eikar#7",
+          "preview": null,
+          "error": {
+            "code": "UNIQUE_CHARM_ALREADY_IN_INVENTORY",
+            "message": "Gheed's Fortune: only one per inventory, and this character already has one."
+          }
         }
       ]
     }

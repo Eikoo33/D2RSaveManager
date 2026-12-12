@@ -1,13 +1,16 @@
 //! Messages of the refusals of the item move: a refused request (`BAD_REQUEST`) and a refused
 //! move, each with its code. They give the reason only, never the name of the item, which the
-//! interface gives; the technical details (paths of the store, errors of the graft) stay in
-//! the logs.
+//! interface gives, except a limited unique charm, named because the charm the inventory
+//! already holds is another item; the technical details (paths of the store, errors of the
+//! graft) stay in the logs.
 
 use d2r_core::language::Language;
 use d2r_core::placement::Refusal;
 use d2r_core::placement::equipment::EquipRefusal;
 use d2r_core::scan_labels::slot_name;
+use d2r_core::string_table::StringTable;
 use d2r_core::translations::text_with;
+use d2r_core::uniques_and_sets::UniquesAndSets;
 
 use super::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, io_error, not_found, owned,
@@ -79,7 +82,23 @@ impl ToErrorReport for ItemMoveError {
                 ErrorCode::UnknownSize,
                 message("error.itemMove.unknownSize"),
             ),
+            ItemMoveError::CubeLeavesCharacter => error(
+                ErrorCode::CubeLeavesCharacter,
+                message("error.itemMove.cube.leavesCharacter"),
+            ),
+            ItemMoveError::CubeIntoItself => error(
+                ErrorCode::CubeIntoItself,
+                message("error.itemMove.cube.intoItself"),
+            ),
             ItemMoveError::NoCube => error(ErrorCode::NoCube, message("error.itemMove.noCube")),
+            ItemMoveError::UniqueCharmAlreadyInInventory(unique) => error(
+                ErrorCode::UniqueCharmAlreadyInInventory,
+                text_with(
+                    language,
+                    "error.itemMove.uniqueCharmAlreadyInInventory",
+                    &[("name", &unique_name(*unique, language))],
+                ),
+            ),
             ItemMoveError::NoRoom => error(ErrorCode::NoRoom, message("error.itemMove.noRoom")),
             ItemMoveError::Cell(refusal) => error(
                 ErrorCode::CellRefused,
@@ -115,6 +134,16 @@ impl ToErrorReport for ItemMoveError {
             }
         }
     }
+}
+
+/// Name of the unique item `row` of `uniqueitems.txt`, one of the tables, in `language`.
+fn unique_name(row: u16, language: Language) -> String {
+    let unique = UniquesAndSets::game()
+        .unique(row)
+        .expect("a unique of the tables");
+    StringTable::game()
+        .get(&unique.name_key, language)
+        .to_owned()
 }
 
 /// Key of the message of a source the move refuses.
@@ -435,10 +464,43 @@ mod tests {
                  grille.",
             ),
             (
+                ItemMoveError::CubeLeavesCharacter,
+                ErrorCode::CubeLeavesCharacter,
+                "The Horadric Cube cannot leave its character: only its inventory or its \
+                 personal stash.",
+                "Le Cube horadrique ne peut pas quitter son personnage : seulement son \
+                 inventaire ou son coffre personnel.",
+            ),
+            (
+                ItemMoveError::CubeIntoItself,
+                ErrorCode::CubeIntoItself,
+                "The Horadric Cube cannot be put into itself.",
+                "Le Cube horadrique ne peut pas être placé dans lui-même.",
+            ),
+            (
                 ItemMoveError::NoCube,
                 ErrorCode::NoCube,
                 "The character has no Horadric Cube.",
                 "Le personnage n'a pas de Cube horadrique.",
+            ),
+            (
+                ItemMoveError::UniqueCharmAlreadyInInventory(359),
+                ErrorCode::UniqueCharmAlreadyInInventory,
+                "Gheed's Fortune: only one per inventory, and this character already has one.",
+                "Fortune de Gheed : un seul par inventaire, ce personnage en a déjà un.",
+            ),
+            (
+                ItemMoveError::UniqueCharmAlreadyInInventory(381),
+                ErrorCode::UniqueCharmAlreadyInInventory,
+                "Annihilus: only one per inventory, and this character already has one.",
+                "Annihilus : un seul par inventaire, ce personnage en a déjà un.",
+            ),
+            (
+                ItemMoveError::UniqueCharmAlreadyInInventory(400),
+                ErrorCode::UniqueCharmAlreadyInInventory,
+                "Hellfire Torch: only one per inventory, and this character already has one.",
+                "Torche des flammes infernales : un seul par inventaire, ce personnage en a déjà \
+                 un.",
             ),
             (
                 ItemMoveError::NoRoom,

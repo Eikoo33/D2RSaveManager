@@ -47,8 +47,14 @@ pub enum ErrorCode {
     VersionMismatch,
     /// The size of the item to move is unknown.
     UnknownSize,
+    /// The Horadric Cube would leave its character.
+    CubeLeavesCharacter,
+    /// The Horadric Cube would go into itself.
+    CubeIntoItself,
     /// The destination is the cube of a character without a cube.
     NoCube,
+    /// The inventory of the destination already holds this unique charm.
+    UniqueCharmAlreadyInInventory,
     /// The destination has no room for the item.
     NoRoom,
     /// The chosen cell does not take the item.
