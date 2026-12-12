@@ -47,7 +47,7 @@
           "preview": null,
           "error": {
             "code": "UNIQUE_CHARM_ALREADY_IN_INVENTORY",
-            "message": "Gheed's Fortune: only one per inventory, and this character already has one."
+            "message": "Only one charm of this kind per inventory: this character already has “Gheed's Fortune”."
           }
         }
       ]

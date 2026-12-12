@@ -26,6 +26,9 @@ pub struct UniqueDef {
     pub code: String,
     /// Required level (`lvl req`).
     pub level_req: i32,
+    /// Group of the uniques an inventory holds at most one of (`carry1`), `None` if the
+    /// unique is not limited.
+    pub carry_group: Option<u16>,
 }
 
 /// An item of a set, in `setitems.txt`.
@@ -64,6 +67,7 @@ impl UniquesAndSets {
             name_key: table.get(row, "index").to_owned(),
             code: table.get(row, "code").to_owned(),
             level_req: table.get_int(row, "lvl req"),
+            carry_group: Some(table.get_number(row, "carry1")).filter(|&group| group != 0),
         });
         let set_items = by_identifier(setitems, |table, row, id| SetItemDef {
             id,
@@ -155,6 +159,7 @@ mod tests {
                 name_key: "Harlequin Crest".to_owned(),
                 code: "uap".to_owned(),
                 level_req: 62,
+                carry_group: None,
             })
         );
         assert_eq!(
@@ -162,6 +167,18 @@ mod tests {
             Some("hax")
         );
         assert_eq!(tables.unique(1), None);
+    }
+
+    #[test]
+    fn reads_the_carry_group_of_a_unique() {
+        let tables = uniques(
+            "index\t*ID\tcode\tcarry1\n\
+             Annihilus\t381\tcm1\t1002\n\
+             Harlequin Crest\t248\tuap\t\n",
+        );
+        let group = |id| tables.unique(id).and_then(|unique| unique.carry_group);
+        assert_eq!(group(381), Some(1002));
+        assert_eq!(group(248), None);
     }
 
     #[test]
@@ -260,6 +277,7 @@ mod tests {
                 name_key: "Harlequin Crest".to_owned(),
                 code: "uap".to_owned(),
                 level_req: 62,
+                carry_group: None,
             })
         );
     }

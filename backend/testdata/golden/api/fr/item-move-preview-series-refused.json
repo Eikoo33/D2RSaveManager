@@ -47,7 +47,7 @@
           "preview": null,
           "error": {
             "code": "UNIQUE_CHARM_ALREADY_IN_INVENTORY",
-            "message": "Fortune de Gheed : un seul par inventaire, ce personnage en a déjà un."
+            "message": "Un seul charme de ce type par inventaire : ce personnage a déjà « Fortune de Gheed »."
           }
         }
       ]

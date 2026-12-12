@@ -53,7 +53,8 @@ pub enum ErrorCode {
     CubeIntoItself,
     /// The destination is the cube of a character without a cube.
     NoCube,
-    /// The inventory of the destination already holds this unique charm.
+    /// The inventory of the destination already holds a unique charm of the same `carry1`
+    /// group.
     UniqueCharmAlreadyInInventory,
     /// The destination has no room for the item.
     NoRoom,

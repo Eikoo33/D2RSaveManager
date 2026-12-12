@@ -486,21 +486,32 @@ mod tests {
             (
                 ItemMoveError::UniqueCharmAlreadyInInventory(359),
                 ErrorCode::UniqueCharmAlreadyInInventory,
-                "Gheed's Fortune: only one per inventory, and this character already has one.",
-                "Fortune de Gheed : un seul par inventaire, ce personnage en a déjà un.",
+                "Only one charm of this kind per inventory: this character already has “Gheed's Fortune”.",
+                "Un seul charme de ce type par inventaire : ce personnage a déjà « Fortune de Gheed ».",
             ),
             (
                 ItemMoveError::UniqueCharmAlreadyInInventory(381),
                 ErrorCode::UniqueCharmAlreadyInInventory,
-                "Annihilus: only one per inventory, and this character already has one.",
-                "Annihilus : un seul par inventaire, ce personnage en a déjà un.",
+                "Only one charm of this kind per inventory: this character already has “Annihilus”.",
+                "Un seul charme de ce type par inventaire : ce personnage a déjà « Annihilus ».",
             ),
             (
                 ItemMoveError::UniqueCharmAlreadyInInventory(400),
                 ErrorCode::UniqueCharmAlreadyInInventory,
-                "Hellfire Torch: only one per inventory, and this character already has one.",
-                "Torche des flammes infernales : un seul par inventaire, ce personnage en a déjà \
-                 un.",
+                "Only one charm of this kind per inventory: this character already has “Hellfire Torch”.",
+                "Un seul charme de ce type par inventaire : ce personnage a déjà « Torche des flammes infernales ».",
+            ),
+            (
+                ItemMoveError::UniqueCharmAlreadyInInventory(427),
+                ErrorCode::UniqueCharmAlreadyInInventory,
+                "Only one charm of this kind per inventory: this character already has “Renewed Cold Rupture”.",
+                "Un seul charme de ce type par inventaire : ce personnage a déjà « Rupture glaciale renouvelée ».",
+            ),
+            (
+                ItemMoveError::UniqueCharmAlreadyInInventory(437),
+                ErrorCode::UniqueCharmAlreadyInInventory,
+                "Only one charm of this kind per inventory: this character already has “Renewed Black Cleft”.",
+                "Un seul charme de ce type par inventaire : ce personnage a déjà « Fente noire renouvelée ».",
             ),
             (
                 ItemMoveError::NoRoom,

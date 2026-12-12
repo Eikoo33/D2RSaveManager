@@ -869,7 +869,7 @@ components:
         - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)
         - CUBE_INTO_ITSELF   # 409: the Horadric Cube would go into the cube
         - NO_CUBE            # 409: the destination is the cube of a character without a cube
-        - UNIQUE_CHARM_ALREADY_IN_INVENTORY # 409: the inventory of the destination already holds this unique charm (Gheed's Fortune, Annihilus, Hellfire Torch)
+        - UNIQUE_CHARM_ALREADY_IN_INVENTORY # 409: the inventory of the destination already holds a unique of the same carry1 group (Gheed's Fortune, Annihilus, Hellfire Torch, the renewed sunder charms)
         - NO_ROOM            # 409: no room for the item
         - CELL_REFUSED       # 409: the chosen cell does not take the item
         - EQUIP_REFUSED      # 409: the slot does not take the item
