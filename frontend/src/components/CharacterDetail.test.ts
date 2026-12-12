@@ -41,7 +41,7 @@ beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
   store.toasts.splice(0)
   moveBuffer.entries = []
-  vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [] } as never)
+  vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [], inventoryCarryConflicts: [] } as never)
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
 })
 
@@ -136,6 +136,7 @@ describe('navigation au clavier dans la liste des objets', () => {
         record('anneau', 'inventory'),
       ],
       hiddenCells: [],
+      inventoryCarryConflicts: [],
     } as never)
   })
 
@@ -209,7 +210,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     const w = await sheet()
     await press(w, 'Enter')
     expect(w.find('.item.sel').exists()).toBe(false)
-    vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [] } as never)
+    vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [], inventoryCarryConflicts: [] } as never)
     const empty = await sheet()
     await press(empty, 'ArrowDown')
     expect(empty.find('.item.sel').exists()).toBe(false)
@@ -255,7 +256,11 @@ describe('fiche du personnage', () => {
     Element.prototype.scrollIntoView = function (this: Element) {
       scrolled.push(this)
     }
-    vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS, hiddenCells: [] } as never)
+    vi.spyOn(api, 'character').mockResolvedValue({
+      items: ITEMS,
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+    } as never)
   })
 
   async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}) {
@@ -339,6 +344,30 @@ describe('fiche du personnage', () => {
       w = await sheet({ ...CHARACTER, error: 'fin de fichier' })
       expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
     })
+
+    describe("objets en double d'un groupe « un seul par inventaire »", () => {
+      const conflicts = (w: W) => w.findAll('p.carry-conflict').map((p) => p.text())
+
+      it("n'affiche rien quand l'inventaire n'en a aucun en double", async () => {
+        expect(conflicts(await sheet())).toEqual([])
+      })
+
+      it('avertit, une ligne par groupe, avec le nom des objets', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({
+          items: ITEMS,
+          hiddenCells: [],
+          inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
+        } as never)
+        expect(conflicts(await sheet())).toEqual([
+          'Inventory: the game allows only one of these, this character holds several: Épée, Anneau.',
+          'Inventory: the game allows only one of these, this character holds several: Jah, Shako.',
+        ])
+        store.status = { language: 'fr', muleRegex: '' } as Status
+        expect(conflicts(await sheet())[0]).toBe(
+          'Inventaire : un seul de ce type est permis par le jeu, ce personnage en a plusieurs : Épée, Anneau.',
+        )
+      })
+    })
   })
 
   describe('archivage et restauration', () => {
@@ -405,7 +434,11 @@ describe('fiche du personnage', () => {
 
     it('transmet au layout les cases cachées', async () => {
       const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
-      vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS, hiddenCells: hidden } as never)
+      vi.spyOn(api, 'character').mockResolvedValue({
+        items: ITEMS,
+        hiddenCells: hidden,
+        inventoryCarryConflicts: [],
+      } as never)
       const w = await sheet()
       expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual(hidden)
     })
@@ -583,7 +616,7 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise((r) => (resolve = r)) as never)
       await w.setProps({ character: { ...CHARACTER, id: '/Autre', name: 'Autre' }, focus: { itemId: 'Jah', seq: 1 } })
       expect(w.find('.item.sel').exists()).toBe(false)
-      resolve({ items: [...ITEMS], hiddenCells: [] })
+      resolve({ items: [...ITEMS], hiddenCells: [], inventoryCarryConflicts: [] })
       await flushPromises()
       expect(w.get('.list .item.sel').text()).toContain('Jah')
     })
@@ -647,7 +680,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     // tous les groupes dépliés, ceinture comprise
     localStorage.setItem('d2r.collapsedGroups', '[]')
     vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
-      ({ items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS, hiddenCells: [] }) as never,
+      ({ items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS, hiddenCells: [], inventoryCarryConflicts: [] }) as never,
     )
   })
   afterEach(() => {
@@ -776,6 +809,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     vi.mocked(api.character).mockResolvedValue({
       items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
       hiddenCells: [],
+      inventoryCarryConflicts: [],
     } as never)
     await w.setProps({ character: { ...CHARACTER } })
     await flushPromises()

@@ -128,7 +128,12 @@ beforeEach(() => {
   stashes = vi.spyOn(api, 'stashes').mockResolvedValue(STASHES)
   characterSheet = vi
     .spyOn(api, 'character')
-    .mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING], hiddenCells: [] })
+    .mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [SHAKO, RING],
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+    })
   stashItems = vi.spyOn(api, 'stash').mockResolvedValue([])
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())
   moveItem = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
@@ -550,7 +555,12 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
   })
 
   it("ne fait rien pour un objet équipé déposé sur son propre emplacement", async () => {
-    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING, HELM], hiddenCells: [] })
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [SHAKO, RING, HELM],
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+    })
     const w = await open()
     // emplacements de la poupée : main droite, puis tête
     await dragTo(tile(w, 'Helm'), panels(w)[0].findAll('.slot')[1])
@@ -592,7 +602,12 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
   })
 
   it("déplace un objet équipé déposé sur un autre emplacement", async () => {
-    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING, HELM], hiddenCells: [] })
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [SHAKO, RING, HELM],
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+    })
     const w = await open()
     await dragTo(tile(w, 'Helm'), panels(w)[0].findAll('.slot')[0])
     expect(previewMove).toHaveBeenCalledWith('/Azula#3', { owner: '/Azula', place: 'equipped', slot: 4 })
@@ -695,12 +710,22 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     store.revision++
     await flushPromises()
     expect(cardName(w).text()).toBe('Ring')
-    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO], hiddenCells: [] })
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [SHAKO],
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+    })
     store.revision++
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
     // revenu plus tard, il ne la rouvre pas
-    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING], hiddenCells: [] })
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [SHAKO, RING],
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+    })
     store.revision++
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)

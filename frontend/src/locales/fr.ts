@@ -185,6 +185,8 @@ const messages: Record<Key, string> = {
   'pick.moveHint': 'Choisir où déplacer les objets sélectionnés',
   // fenêtre de déplacement d'objets
   'itemMove.title': 'Déplacer {n} objets',
+  'itemMove.carryConflict':
+    'Inventaire : un seul de ce type est permis par le jeu, ce personnage en a plusieurs : {names}.',
   'itemMove.titleOne': 'Déplacer {name}',
   'itemMove.chooseOwner': 'Choisir un personnage ou un coffre partagé…',
   'itemMove.chooseActive': 'Personnage actif…',
