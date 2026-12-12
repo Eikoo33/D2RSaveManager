@@ -2,7 +2,7 @@
 
 > Working file of the feature (developed on the branch `feature/item-move`, user decision of 2026-12-12: it reuses the effective attribute engine of the item move, `d2r-core` `placement::attributes`). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
 
-**State (2026-12-12): decisions taken, first increments started.**
+**State (2026-12-13): every increment (S1 to S7) done and merged into `feature/item-move`; full check green (`cargo xtask verify --without-mutants` `GATES OK`, front end 898 tests); visual check of Eikar's sheet on a copy of the reference saves done. Waiting for the user's review; the rules move to their documents and this file to [archive/](archive/) when `feature/item-move` is merged into `main`.**
 
 ## Goal
 
