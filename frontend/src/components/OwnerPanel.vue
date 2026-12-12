@@ -145,6 +145,13 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
   flex-wrap: wrap;
   gap: 12px 16px;
 }
+/* la disposition (personnage ou onglets) est centrée dans sa moitié, lignes repliées comprises ; `safe` la recale à
+   gauche quand elle déborde, pour que le défilement horizontal en atteigne le bord gauche. La fiche personnage
+   (CharacterLayout hors de ce panneau) n'est pas touchée */
+.tabs,
+.owner-panel :deep(.layout-panels) {
+  justify-content: safe center;
+}
 /* largeur fixe, comme les grilles du personnage en glisser-déposer (10 cases de 34 px, plus le cadre du panneau,
    CharacterLayout) : tous les onglets ont la même taille de case, passent à la ligne sans rétrécir ni s'étirer */
 .tabs .panel {
