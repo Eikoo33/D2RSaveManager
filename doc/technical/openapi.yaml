@@ -1186,7 +1186,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, inventoryCarryConflicts]
+      required: [character, items, hiddenCells, inventoryCarryConflicts, stats, mercenaryStats]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1195,6 +1195,87 @@ components:
           description: limited uniques (one per carry1 group of the game) held more than once in the inventory of the character, empty if none (RG-DEP-02)
           type: array
           items: { $ref: '#/components/schemas/CarryConflict' }
+        stats:
+          description: statistics of the character, all 0 (vitality, energy, mana and stamina null) when its save could not be read (EF-PERS-08)
+          $ref: '#/components/schemas/CharacterStats'
+        mercenaryStats:
+          description: statistics of its mercenary, null without a mercenary of known type and experience (EF-PERS-09)
+          oneOf:
+            - $ref: '#/components/schemas/MercenaryStats'
+            - type: 'null'
+    CharacterStats:
+      description: statistics of a character, without and with its active items (RG-PERS-01)
+      type: object
+      additionalProperties: false
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped]
+      properties:
+        unusedStatPoints: { type: integer, format: int32, minimum: 0 }
+        unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
+        base: { $ref: '#/components/schemas/StatValues', description: 'values of the save, without the items' }
+        equipped:
+          description: 'values with the active items: two, with the weapon set I then the weapon set II'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/StatValues' }
+    MercenaryStats:
+      description: statistics of the mercenary of a character, without and with the items it wears
+      type: object
+      additionalProperties: false
+      required: [level, base, equipped]
+      properties:
+        level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
+        base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
+        equipped: { $ref: '#/components/schemas/StatValues', description: 'values with the items it wears' }
+    StatValues:
+      description: statistics of a wearer; vitality, energy, mana and stamina are null for a mercenary (RG-PERS-02, RG-PERS-04)
+      type: object
+      additionalProperties: false
+      required: [strength, dexterity, vitality, energy, life, mana, stamina, resistances, maxResistances,
+                 attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
+                 damageReduced, damageReducedPercent, magicDamageReduced]
+      properties:
+        strength: { type: integer, format: int64 }
+        dexterity: { type: integer, format: int64 }
+        vitality: { type: [integer, 'null'], format: int64 }
+        energy: { type: [integer, 'null'], format: int64 }
+        life: { type: integer, format: int64, description: 'maximum life' }
+        mana: { type: [integer, 'null'], format: int64, description: 'maximum mana' }
+        stamina: { type: [integer, 'null'], format: int64, description: 'maximum stamina' }
+        resistances:
+          description: resistances in Normal, Nightmare and Hell, the penalty of the difficulty applied, between -100 and the maximum resistance
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { $ref: '#/components/schemas/DifficultyResistances' }
+            cold: { $ref: '#/components/schemas/DifficultyResistances' }
+            lightning: { $ref: '#/components/schemas/DifficultyResistances' }
+            poison: { $ref: '#/components/schemas/DifficultyResistances' }
+        maxResistances:
+          description: maximum resistances, 75 raised by the maximum resistance of the items, at most 95
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { type: integer, format: int64 }
+            cold: { type: integer, format: int64 }
+            lightning: { type: integer, format: int64 }
+            poison: { type: integer, format: int64 }
+        attackSpeed: { type: integer, format: int64, description: 'increased attack speed, in percent' }
+        castRate: { type: integer, format: int64, description: 'faster cast rate, in percent' }
+        hitRecovery: { type: integer, format: int64, description: 'faster hit recovery, in percent' }
+        runWalk: { type: integer, format: int64, description: 'faster run/walk, in percent' }
+        blockRate: { type: integer, format: int64, description: 'faster block rate, in percent' }
+        magicFind: { type: integer, format: int64, description: 'magic find, in percent' }
+        goldFind: { type: integer, format: int64, description: 'gold find, in percent' }
+        damageReduced: { type: integer, format: int64, description: 'damage reduced, in points' }
+        damageReducedPercent: { type: integer, format: int64, description: 'damage reduced, in percent' }
+        magicDamageReduced: { type: integer, format: int64, description: 'magic damage reduced, in points' }
+    DifficultyResistances:
+      description: 'a resistance in Normal, Nightmare and Hell: three values'
+      type: array
+      minItems: 3
+      items: { type: integer, format: int32, minimum: -100, maximum: 95 }
     CarryConflict:
       description: items of the inventory of a character that share a carry1 group of the game (Gheed's Fortune, Annihilus, Hellfire Torch, sunder charms)
       type: object

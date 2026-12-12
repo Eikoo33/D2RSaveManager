@@ -106,6 +106,8 @@ pub struct CharacterStatistics {
 /// The statistics of a mercenary.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MercenaryStatistics {
+    /// Its level, from its experience (`hireling.txt`).
+    pub level: u8,
     /// Values of its type at its level (`hireling.txt`), without the items.
     pub base: StatValues,
     /// Values with the items it wears.
@@ -162,6 +164,7 @@ pub fn mercenary_statistics(
         rates: Rates::default(),
     };
     Some(MercenaryStatistics {
+        level,
         base: base.with(tables, &StatTotals::default()),
         equipped: base.with(tables, &mercenary_items_totals(tables, character, level)),
     })
@@ -683,6 +686,7 @@ mod tests {
         let items = vec![worn("amu", 2, &[(STRENGTH, 50)])];
         let statistics = mercenary_statistics(CodecTables::game(), &hiring(merc_items, items))
             .expect("a known mercenary");
+        assert_eq!(statistics.level, 94);
         assert_eq!(statistics.base, naked_mercenary());
         assert_eq!(
             statistics.equipped,

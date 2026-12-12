@@ -4,6 +4,7 @@ use d2r_core::scan_labels::Location;
 use serde::Serialize;
 
 use crate::models::items::ItemRecord;
+use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::scan::SaveError;
 use crate::time::timestamp::Timestamp;
 
@@ -102,6 +103,8 @@ pub struct StashInfo {
 /// Detail of a character. `hidden_cells`: cells of the grids taken by items that are never
 /// listed (potions), so that the free space stays right. `inventory_carry_conflicts`: the
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
+/// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
+/// EF-PERS-09).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterDetail {
@@ -113,6 +116,11 @@ pub struct CharacterDetail {
     pub hidden_cells: Vec<OccupiedCells>,
     /// Groups of limited uniques held more than than once in its inventory, empty if none.
     pub inventory_carry_conflicts: Vec<CarryConflict>,
+    /// Its statistics, all 0 when its save could not be read.
+    pub stats: CharacterStats,
+    /// The statistics of its mercenary, none without a mercenary of known type and
+    /// experience.
+    pub mercenary_stats: Option<MercenaryStats>,
 }
 
 /// Items of the inventory of a character that share a `carry1` group of the game (Gheed's
@@ -164,6 +172,7 @@ mod tests {
         CarryConflict, CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
     use crate::models::items::tests::rune;
+    use crate::models::statistics::CharacterStats;
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
     use crate::time::timestamp::Timestamp;
@@ -226,6 +235,7 @@ mod tests {
     fn a_character_detail_is_written_with_the_names_of_the_api() {
         let record = rune();
         let item = serde_json::to_string(&record).expect("serializable");
+        let stats = serde_json::to_string(&CharacterStats::default()).expect("serializable");
         let detail = CharacterDetail {
             character: info(None),
             items: vec![record],
@@ -233,11 +243,13 @@ mod tests {
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Mules/Azula#2".to_owned(), "Mules/Azula#5".to_owned()],
             }],
+            stats: CharacterStats::default(),
+            mercenary_stats: None,
         };
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}]}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null}}"#
             )
         );
     }

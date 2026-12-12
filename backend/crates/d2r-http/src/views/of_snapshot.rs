@@ -96,6 +96,7 @@ mod tests {
     use d2r_app::models::saves::{
         CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
+    use d2r_app::models::statistics::CharacterStats;
     use d2r_app::scan::search_index::IndexedItem;
     use d2r_app::scan::snapshot::Snapshot;
     use d2r_app::scan::{Languages, SaveError};
@@ -225,6 +226,8 @@ mod tests {
                 height: 3,
             }],
             inventory_carry_conflicts: Vec::new(),
+            stats: CharacterStats::default(),
+            mercenary_stats: None,
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {
