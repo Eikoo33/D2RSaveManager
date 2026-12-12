@@ -207,6 +207,16 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'equipped'])
   })
 
+  it("ne propose pas l'équipement à une mule, mais ses autres places", async () => {
+    store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
+    vi.spyOn(api, 'characters').mockResolvedValue([...CHARACTERS, { ...CHARACTERS[0], id: '/MuleRunes', name: 'MuleRunes' }])
+    const w = await open()
+    await choose(w, '/MuleRunes')
+    expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'cube', 'mercenary'])
+    await choose(w, '/Azula')
+    expect(options(w, 'select.place').map(([v]) => v)).toContain('equipped')
+  })
+
   it('propose, pour un coffre partagé, ses onglets normaux', async () => {
     const w = await open()
     await choose(w, '/Shared.d2i')

@@ -16,7 +16,7 @@ import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '.
 import { t } from '../i18n'
 import { isOwnSpot } from '../itemDrag'
 import { unpick } from '../selection'
-import { changed, toast } from '../store'
+import { changed, isMule, toast } from '../store'
 import EquipmentDoll from './EquipmentDoll.vue'
 import ItemGrid from './ItemGrid.vue'
 
@@ -84,9 +84,9 @@ const character = computed(() => characters.value.find((c) => c.id === owner.val
 const stash = computed(() => stashes.value.find((s) => s.id === owner.value))
 
 /**
- * places du personnage : ses grilles (le cube s'il en a un), son équipement et celui de son mercenaire s'il en a un,
- * sans emplacement (le serveur pose chaque objet au premier emplacement libre qui l'accepte) ; ou onglets normaux du
- * coffre partagé
+ * places du personnage : ses grilles (le cube s'il en a un), son équipement (sauf pour une mule) et celui de son
+ * mercenaire s'il en a un, sans emplacement (le serveur pose chaque objet au premier emplacement libre qui l'accepte) ;
+ * ou onglets normaux du coffre partagé
  */
 const places = computed<PlaceOption[]>(() => {
   const c = character.value
@@ -95,7 +95,7 @@ const places = computed<PlaceOption[]>(() => {
       { value: 'inventory', label: t('group.inventory') },
       { value: 'stash', label: t('group.stash') },
       ...(c.hasCube ? [{ value: 'cube', label: t('group.cube') }] : []),
-      { value: 'equipped', label: t('group.equipped') },
+      ...(isMule(c.name) ? [] : [{ value: 'equipped', label: t('group.equipped') }]),
       ...(c.hasMercenary ? [{ value: 'mercenary', label: t('group.mercenary') }] : []),
     ]
   return Array.from({ length: stash.value?.normalTabs ?? 0 }, (_, i) => ({
