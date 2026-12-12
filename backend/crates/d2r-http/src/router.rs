@@ -508,6 +508,8 @@ struct ItemParams {
     owner: Option<String>,
     #[serde(default, deserialize_with = "boolean")]
     ethereal: Option<bool>,
+    #[serde(default, deserialize_with = "boolean")]
+    buffered: Option<bool>,
     #[serde(default, deserialize_with = "number")]
     min_sockets: Option<i32>,
     sort: Option<String>,
@@ -517,7 +519,8 @@ struct ItemParams {
     size: Option<i32>,
 }
 
-/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=`.
+/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&sort=&page=&size=`;
+/// `buffered=true` keeps only the items of the move buffer, as `GET /api/buffer` lists them.
 fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage, Failure> {
     let query = ItemQuery {
         q: params.q,
@@ -532,6 +535,7 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
         owner: params.owner,
         ethereal: params.ethereal,
         min_sockets: params.min_sockets.map(|min| min.max(0).unsigned_abs()),
+        ids: (params.buffered == Some(true)).then(|| state.app.list_buffer().item_ids()),
         sort: match params.sort.as_deref() {
             Some("owner") => Sort::Owner,
             Some("quality") => Sort::Quality,

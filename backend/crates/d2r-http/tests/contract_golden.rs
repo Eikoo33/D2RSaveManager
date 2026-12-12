@@ -40,7 +40,7 @@ fn golden_exchanges() -> Vec<(String, Value)> {
 fn golden_exchanges_respect_the_contract() {
     let contract = contract();
     let exchanges = golden_exchanges();
-    assert_eq!(exchanges.len(), 268);
+    assert_eq!(exchanges.len(), 272);
     let failures: Vec<String> = exchanges
         .iter()
         .filter_map(|(name, exchange)| {

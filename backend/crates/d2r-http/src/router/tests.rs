@@ -15,6 +15,10 @@ use axum::http::header::{ALLOW, CONTENT_TYPE};
 use d2r_app::backup::{BackupRun, BackupTrigger};
 use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
+use d2r_app::item_move::buffer::{
+    BufferEntry, BufferListing, ListedItem, RemovalReason, RemovedReference, UnverifiedReference,
+};
+use d2r_app::item_move::item_id::ItemId;
 use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
 use d2r_app::models::saves::{CharacterInfo, FolderInfo, StashInfo};
 use d2r_app::save_store::SaveStoreError;
@@ -28,6 +32,7 @@ use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
@@ -36,7 +41,7 @@ use tower::ServiceExt;
 
 use super::{router, routes};
 use crate::contract::Contract;
-use crate::fakes::{FakeApp, NEW_YEAR, empty_snapshot, error_now};
+use crate::fakes::{BufferCommand, FakeApp, NEW_YEAR, empty_snapshot, error_now};
 use crate::views::{BackupRunRow, ScanRun};
 
 /// An answer: HTTP status, Content-Type and body (`null` if empty).
@@ -715,14 +720,133 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
     }
 }
 
+/// A buffer whose items found again are named `ids` (`<folder>/<name>#<number>`), with a
+/// reference removed and one kept unverified, which name no item.
+fn buffer_of(ids: &[&str]) -> BufferListing {
+    let reference = |name: &str| ItemReference {
+        file: SaveFile {
+            folder: String::new(),
+            name: format!("{name}.d2s"),
+        },
+        place: ItemPlace {
+            list: ItemList::Character,
+            byte_range: 0..1,
+        },
+        identifier: None,
+        hash: 0,
+        name: name.to_owned(),
+    };
+    let entry = |id: &str| {
+        let id = ItemId::parse(id).expect("an item identifier");
+        BufferEntry {
+            reference: reference(&id.owner.name),
+            file: SaveFile {
+                folder: id.owner.folder.clone(),
+                name: format!("{}.d2s", id.owner.name),
+            },
+            place: reference(&id.owner.name).place,
+            item: ListedItem {
+                id,
+                location: Location::Inventory,
+                x: 0,
+                y: 0,
+                item: item_of("/Aaron", 0, "r08", |_| {}).record.item,
+            },
+        }
+    };
+    BufferListing {
+        entries: ids.iter().map(|id| entry(id)).collect(),
+        removed: vec![RemovedReference {
+            name: "Stone of Jordan".to_owned(),
+            reason: RemovalReason::Missing,
+        }],
+        unverified: vec![UnverifiedReference {
+            reference: reference("Aaron"),
+            file: reference("Aaron").file,
+        }],
+    }
+}
+
+/// A fake application whose snapshot holds [`searched_items`] and whose buffer is `buffer`.
+fn app_with_buffer(buffer: BufferListing) -> Arc<FakeApp> {
+    let mut snapshot = snapshot_in(Language::En);
+    snapshot.items = searched_items();
+    let mut app = FakeApp::new();
+    app.snapshot = Arc::new(snapshot);
+    app.buffer.listing = buffer;
+    Arc::new(app)
+}
+
+#[tokio::test]
+async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_them() {
+    let app = app_with_buffer(buffer_of(&["/Aaron#1", "Archive/Zoe#0", "/Nobody#3"]));
+    let items = searched_items();
+    let buffered = |q: Option<&str>| ItemQuery {
+        q: q.map(str::to_owned),
+        ids: Some(
+            ["/Aaron#1", "Archive/Zoe#0", "/Nobody#3"]
+                .map(str::to_owned)
+                .into(),
+        ),
+        page: 0,
+        size: 100,
+        ..ItemQuery::default()
+    };
+    let answer = get(&app, "/api/items?buffered=true").await;
+    assert_eq!(answer.status, 200);
+    let expected = serde_json::to_value(search_items(&items, &buffered(None))).unwrap();
+    assert_eq!(answer.body, expected);
+    assert_eq!(answer.body["total"], 2);
+    let answer = get(&app, "/api/items?q=r09&buffered=true").await;
+    let expected = serde_json::to_value(search_items(&items, &buffered(Some("r09")))).unwrap();
+    assert_eq!(answer.body, expected);
+    assert_eq!(answer.body["total"], 1);
+    assert_eq!(
+        *app.buffer.received.lock().unwrap(),
+        [BufferCommand::List, BufferCommand::List]
+    );
+}
+
+#[tokio::test]
+async fn without_buffered_the_buffer_is_neither_read_nor_used() {
+    let app = app_with_buffer(buffer_of(&["/Aaron#1"]));
+    let all = serde_json::to_value(search_items(
+        &searched_items(),
+        &ItemQuery {
+            page: 0,
+            size: 100,
+            ..ItemQuery::default()
+        },
+    ))
+    .unwrap();
+    for query in ["", "?buffered=false", "?buffered="] {
+        let answer = get(&app, &format!("/api/items{query}")).await;
+        assert_eq!(answer.body, all, "{query}");
+    }
+    assert!(app.buffer.received.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn an_empty_buffer_keeps_no_item() {
+    let app = app_with_buffer(BufferListing::default());
+    let answer = get(&app, "/api/items?buffered=true").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.body["total"], 0);
+    assert_eq!(answer.body["entries"], json!([]));
+}
+
 #[tokio::test]
 async fn a_wrongly_typed_search_parameter_is_refused_in_the_order_of_the_fields() {
     // goldens `api/en/error-items-*.json`
     let app = Arc::new(FakeApp::new());
     let refused = [
         (
-            "ethereal=maybe&minSockets=abc",
+            "ethereal=maybe&buffered=x",
             "Invalid value of ethereal: 'maybe' (true or false expected)",
+        ),
+        (
+            "buffered=x&minSockets=abc",
+            "Invalid value of buffered: 'x' (true or false expected)",
         ),
         (
             "minSockets=abc&page=x",

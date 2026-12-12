@@ -1,0 +1,169 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "buffered": "true"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 2,
+      "entryTotal": 2,
+      "page": 0,
+      "size": 100,
+      "entries": [
+        {
+          "key": "item:/Eikar#4",
+          "items": [
+            {
+              "id": "/Eikar#4",
+              "item": {
+                "name": "Ruby Small Charm",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Fire Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 0,
+              "contentHash": "e83120aeac99aa76"
+            }
+          ]
+        },
+        {
+          "key": "unique:232",
+          "items": [
+            {
+              "id": "Archive/Lydia#0",
+              "item": {
+                "name": "Venom Grip",
+                "baseName": "Demonhide Gloves",
+                "code": "xlg",
+                "category": "glov",
+                "categoryLabel": "Gloves",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 40,
+                "levelReq": 29,
+                "defense": 36,
+                "durability": 6,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+60 poison damage over 4 seconds",
+                  "5% Life stolen per hit",
+                  "+5% Chance of Crushing Blow",
+                  "+154% Enhanced Defense",
+                  "+19 Defense",
+                  "+5% to Maximum Poison Resist",
+                  "Poison Resist +30%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 232,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazon",
+              "folder": "Archive",
+              "archived": true,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 4,
+              "contentHash": "84aa7b8472e06373"
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "char",
+          "label": "Charms",
+          "count": 1
+        },
+        {
+          "key": "glov",
+          "label": "Gloves",
+          "count": 1
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 1
+        },
+        {
+          "key": "magic",
+          "label": "Magic",
+          "count": 1
+        }
+      ],
+      "owners": [
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 1
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 1
+        }
+      ],
+      "codes": []
+    }
+  }
+}

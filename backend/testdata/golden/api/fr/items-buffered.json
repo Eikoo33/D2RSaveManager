@@ -1,0 +1,169 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items",
+    "params": {
+      "buffered": "true"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "total": 2,
+      "entryTotal": 2,
+      "page": 0,
+      "size": 100,
+      "entries": [
+        {
+          "key": "item:/Eikar#4",
+          "items": [
+            {
+              "id": "/Eikar#4",
+              "item": {
+                "name": "Charme mineur rubescent",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Résistance au Feu : +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 2,
+              "y": 0,
+              "contentHash": "e83120aeac99aa76"
+            }
+          ]
+        },
+        {
+          "key": "unique:232",
+          "items": [
+            {
+              "id": "Archive/Lydia#0",
+              "item": {
+                "name": "Étreinte venimeuse",
+                "baseName": "Gants en cuir de démon",
+                "code": "xlg",
+                "category": "glov",
+                "categoryLabel": "Gants",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 40,
+                "levelReq": 29,
+                "defense": 36,
+                "durability": 6,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+60 pts de dégâts de Poison en 4 s",
+                  "5% de vie volée à chaque coup",
+                  "+5% de chances de coup écrasant",
+                  "Défense augmentée de +154%",
+                  "+19 à la défense",
+                  "+5% au max. de résistance au Poison",
+                  "Résistance au Poison : +30%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 232,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "Archive",
+              "archived": true,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 4,
+              "contentHash": "84aa7b8472e06373"
+            }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "key": "char",
+          "label": "Charmes",
+          "count": 1
+        },
+        {
+          "key": "glov",
+          "label": "Gants",
+          "count": 1
+        }
+      ],
+      "qualities": [
+        {
+          "key": "unique",
+          "label": "Unique",
+          "count": 1
+        },
+        {
+          "key": "magic",
+          "label": "Magique",
+          "count": 1
+        }
+      ],
+      "owners": [
+        {
+          "key": "/Eikar",
+          "label": "Eikar",
+          "count": 1
+        },
+        {
+          "key": "Archive/Lydia",
+          "label": "Lydia (Archive)",
+          "count": 1
+        }
+      ],
+      "codes": []
+    }
+  }
+}

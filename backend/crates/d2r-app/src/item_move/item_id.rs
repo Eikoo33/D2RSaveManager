@@ -3,6 +3,8 @@
 //! scan numbers them: the items of the character, then those of its mercenary, of its corpses
 //! and of its golem.
 
+use std::fmt;
+
 /// A character, as the API names it: `<folder>/<name>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OwnerId {
@@ -47,6 +49,17 @@ impl ItemId {
     }
 }
 
+/// Written as the API names it: `<folder>/<name>#<number>`.
+impl fmt::Display for ItemId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{}/{}#{}",
+            self.owner.folder, self.owner.name, self.number
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{ItemId, OwnerId};
@@ -68,6 +81,12 @@ mod tests {
             ItemId::parse("Archive/Lydia#51"),
             Some(item("Archive", "Lydia", 51))
         );
+    }
+
+    #[test]
+    fn an_item_is_written_as_the_api_names_it() {
+        assert_eq!(item("", "Eikar", 0).to_string(), "/Eikar#0");
+        assert_eq!(item("Archive", "Lydia", 51).to_string(), "Archive/Lydia#51");
     }
 
     fn owner(folder: &str, name: &str) -> OwnerId {
