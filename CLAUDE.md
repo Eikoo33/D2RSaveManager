@@ -55,7 +55,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `api.md` and `openapi.yaml` for a route, a parameter or an error code (the contract is validated against the golden files: a new route or field requires up-to-date golden files and contract, see `backend/testdata/golden/README.md`);
     - `data-model.md` and `openapi.yaml` for a DTO or a field;
     - `storage.md` for a file of the data folder (settings, histories, logs) or its format;
-    - `business-rules.md` for a business rule;
+    - `business-rules.md` for a business rule. It holds **every rule about item handling** (user rule, 2026-12-12): the rules of the item move and the rules taken from the game data or deduced from the game, each with its source (table and column, or "deduced from the game"); every feature that adds, changes or relies on such a rule updates it in the same task, with `functional-specification.md` for the user-visible ones;
     - `frontend.md` for a view, a component or i18n;
     - `ui-design.md` for a visual or interaction choice of the interface (colour and its meaning, outline, button, layout, pattern);
     - `configuration.md` for a property, a variable or a setting;
