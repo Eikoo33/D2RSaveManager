@@ -74,6 +74,8 @@ pub fn character(
             .get(&info.id)
             .cloned()
             .unwrap_or_default(),
+        stats: snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
+        mercenary_stats: snapshot.mercenary_stats.get(&info.id).cloned(),
     })
 }
 
@@ -225,6 +227,7 @@ mod tests {
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::models::sets_and_uniques::SetOwner;
+    use crate::models::statistics::{CharacterStats, MercenaryStats, StatValues};
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
@@ -298,6 +301,23 @@ mod tests {
         }
     }
 
+    /// Statistics of Azula.
+    fn stats() -> CharacterStats {
+        CharacterStats {
+            unused_stat_points: 5,
+            ..CharacterStats::default()
+        }
+    }
+
+    /// Statistics of the mercenary of Azula.
+    fn mercenary_stats() -> MercenaryStats {
+        MercenaryStats {
+            level: 94,
+            base: StatValues::default(),
+            equipped: StatValues::default(),
+        }
+    }
+
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
             location: Location::Inventory,
@@ -325,6 +345,8 @@ mod tests {
             items,
             hidden_cells: HashMap::from([("/Azula".to_owned(), vec![cells(3)])]),
             inventory_carry_conflicts: HashMap::from([("/Azula".to_owned(), vec![conflict()])]),
+            stats: HashMap::from([("/Azula".to_owned(), stats())]),
+            mercenary_stats: HashMap::from([("/Azula".to_owned(), mercenary_stats())]),
             signatures: Vec::new(),
         }
     }
@@ -432,7 +454,7 @@ mod tests {
     }
 
     #[test]
-    fn a_character_is_found_regardless_of_case_with_its_items_hidden_cells_and_conflicts() {
+    fn a_character_is_found_regardless_of_case_with_its_items_cells_conflicts_and_statistics() {
         let library = library();
         let azula = character(&library, "", "AZULA").expect("found");
         assert_eq!(
@@ -442,6 +464,8 @@ mod tests {
                 items: vec![plain("/Azula", 0).record, plain("/Azula", 1).record],
                 hidden_cells: vec![cells(3)],
                 inventory_carry_conflicts: vec![conflict()],
+                stats: stats(),
+                mercenary_stats: Some(mercenary_stats()),
             }
         );
         let lydia = character(&library, "mULES", "lydia").expect("found");
@@ -449,6 +473,10 @@ mod tests {
         assert_eq!(lydia.items.len(), 1);
         assert!(lydia.hidden_cells.is_empty());
         assert!(lydia.inventory_carry_conflicts.is_empty());
+        assert_eq!(
+            (lydia.stats, lydia.mercenary_stats),
+            (CharacterStats::default(), None)
+        );
         assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
     }
 

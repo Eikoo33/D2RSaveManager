@@ -9,11 +9,13 @@ use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::skills_and_classes::class_name;
+use d2r_core::statistics::{character_statistics, mercenary_statistics};
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
+use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
@@ -101,6 +103,8 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         items: Vec::new(),
         hidden_cells: Vec::new(),
         inventory_carry_conflicts: Vec::new(),
+        stats: CharacterStats::default(),
+        mercenary_stats: None,
     }
 }
 
@@ -198,6 +202,8 @@ fn readable(
         items,
         hidden_cells,
         inventory_carry_conflicts,
+        stats: character_statistics(describer.codec, character).into(),
+        mercenary_stats: mercenary_statistics(describer.codec, character).map(MercenaryStats::from),
     }
 }
 
@@ -208,10 +214,12 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::codec_tables::CodecTables;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
     use d2r_core::scan_labels::Location;
+    use d2r_core::statistics::{character_statistics, mercenary_statistics};
     use d2r_save::error::ReadError;
 
     use d2r_save::character::{Character, read_d2s};
@@ -220,6 +228,7 @@ mod tests {
     use super::{Source, readable, scan_character};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::statistics::{CharacterStats, MercenaryStats};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
@@ -298,6 +307,8 @@ mod tests {
                 items: Vec::new(),
                 hidden_cells: Vec::new(),
                 inventory_carry_conflicts: Vec::new(),
+                stats: CharacterStats::default(),
+                mercenary_stats: None,
             }
         );
     }
@@ -409,6 +420,23 @@ mod tests {
                 has_cube: true,
                 has_mercenary: true,
             }
+        );
+    }
+
+    #[test]
+    fn a_readable_save_gives_the_statistics_of_the_character_and_of_its_mercenary() {
+        let character = read_d2s(EIKAR).expect("reference save");
+        let tables = CodecTables::game();
+        let detail = eikar("", ENGLISH);
+        assert_eq!(
+            detail.stats,
+            CharacterStats::from(character_statistics(tables, &character))
+        );
+        let mercenary = detail.mercenary_stats.expect("a known mercenary");
+        assert_eq!(mercenary.level, 94);
+        assert_eq!(
+            Some(mercenary),
+            mercenary_statistics(tables, &character).map(MercenaryStats::from)
         );
     }
 

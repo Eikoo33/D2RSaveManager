@@ -2428,7 +2428,251 @@
         }
       ],
       "hiddenCells": [],
-      "inventoryCarryConflicts": []
+      "inventoryCarryConflicts": [],
+      "stats": {
+        "unusedStatPoints": 0,
+        "unusedSkillPoints": 0,
+        "base": {
+          "strength": 29,
+          "dexterity": 123,
+          "vitality": 393,
+          "energy": 15,
+          "life": 1415,
+          "mana": 154,
+          "stamina": 550,
+          "resistances": {
+            "fire": [
+              0,
+              -40,
+              -100
+            ],
+            "cold": [
+              0,
+              -40,
+              -100
+            ],
+            "lightning": [
+              0,
+              -40,
+              -100
+            ],
+            "poison": [
+              0,
+              -40,
+              -100
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": [
+          {
+            "strength": 32,
+            "dexterity": 159,
+            "vitality": 393,
+            "energy": 15,
+            "life": 1450,
+            "mana": 194,
+            "stamina": 555,
+            "resistances": {
+              "fire": [
+                21,
+                -19,
+                -79
+              ],
+              "cold": [
+                8,
+                -32,
+                -92
+              ],
+              "lightning": [
+                62,
+                22,
+                -38
+              ],
+              "poison": [
+                38,
+                -2,
+                -62
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 60,
+            "castRate": 0,
+            "hitRecovery": 0,
+            "runWalk": 20,
+            "blockRate": 0,
+            "magicFind": 36,
+            "goldFind": 385,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          },
+          {
+            "strength": 32,
+            "dexterity": 159,
+            "vitality": 393,
+            "energy": 25,
+            "life": 1450,
+            "mana": 435,
+            "stamina": 555,
+            "resistances": {
+              "fire": [
+                75,
+                56,
+                -4
+              ],
+              "cold": [
+                75,
+                43,
+                -17
+              ],
+              "lightning": [
+                75,
+                75,
+                37
+              ],
+              "poison": [
+                75,
+                73,
+                13
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 40,
+            "castRate": 70,
+            "hitRecovery": 0,
+            "runWalk": 20,
+            "blockRate": 0,
+            "magicFind": 36,
+            "goldFind": 92,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          }
+        ]
+      },
+      "mercenaryStats": {
+        "level": 94,
+        "base": {
+          "strength": 206,
+          "dexterity": 167,
+          "vitality": null,
+          "energy": null,
+          "life": 2190,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              61
+            ],
+            "cold": [
+              75,
+              75,
+              61
+            ],
+            "lightning": [
+              75,
+              75,
+              61
+            ],
+            "poison": [
+              75,
+              75,
+              61
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": {
+          "strength": 206,
+          "dexterity": 167,
+          "vitality": null,
+          "energy": null,
+          "life": 2190,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              61
+            ],
+            "cold": [
+              75,
+              75,
+              61
+            ],
+            "lightning": [
+              75,
+              75,
+              61
+            ],
+            "poison": [
+              75,
+              75,
+              61
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        }
+      }
     }
   }
 }

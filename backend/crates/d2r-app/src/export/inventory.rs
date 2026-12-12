@@ -185,6 +185,8 @@ mod tests {
             items: items.iter().cloned().map(IndexedItem::new).collect(),
             hidden_cells: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
+            stats: HashMap::new(),
+            mercenary_stats: HashMap::new(),
             signatures: Vec::new(),
         }
     }

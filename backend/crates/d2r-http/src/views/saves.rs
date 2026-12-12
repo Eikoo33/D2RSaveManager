@@ -7,6 +7,7 @@ use d2r_app::models::items::ItemRecord;
 use d2r_app::models::saves::{
     CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
 };
+use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
 use d2r_app::scan::SaveError;
 use d2r_core::language::Language;
 use serde::Serialize;
@@ -104,6 +105,10 @@ pub(super) struct CharacterDetailView<'a> {
     pub hidden_cells: &'a [OccupiedCells],
     /// Limited uniques held more than once in its inventory.
     pub inventory_carry_conflicts: &'a [CarryConflict],
+    /// Its statistics.
+    pub stats: &'a CharacterStats,
+    /// The statistics of its mercenary, if known.
+    pub mercenary_stats: Option<&'a MercenaryStats>,
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -114,6 +119,8 @@ impl<'a> CharacterDetailView<'a> {
             items: &detail.items,
             hidden_cells: &detail.hidden_cells,
             inventory_carry_conflicts: &detail.inventory_carry_conflicts,
+            stats: &detail.stats,
+            mercenary_stats: detail.mercenary_stats.as_ref(),
         }
     }
 }
@@ -199,6 +206,7 @@ mod tests {
     use d2r_app::models::saves::{
         CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
     };
+    use d2r_app::models::statistics::{CharacterStats, MercenaryStats, StatValues};
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
@@ -269,14 +277,25 @@ mod tests {
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Old/Eikar#0".to_owned(), "Old/Eikar#4".to_owned()],
             }],
+            stats: CharacterStats {
+                unused_stat_points: 5,
+                ..CharacterStats::default()
+            },
+            mercenary_stats: Some(MercenaryStats {
+                level: 94,
+                base: StatValues::default(),
+                equipped: StatValues::default(),
+            }),
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}],"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}]}}"#,
-                serde_json::to_string(&character).expect("serializable")
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}],"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{}}}"#,
+                serde_json::to_string(&character).expect("serializable"),
+                serde_json::to_string(&detail.stats).expect("serializable"),
+                serde_json::to_string(&detail.mercenary_stats).expect("serializable")
             )
         );
         assert!(
