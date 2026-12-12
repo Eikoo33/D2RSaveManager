@@ -123,7 +123,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   | `ber\|jah` | one or the other (OR) |
   | `ring -magic` | excludes "magic" |
   | `"faster run/walk"` | exact phrase |
-- **EF-RECH-03** Faceted filters, with the number of items for each value: quality, type (with the Small / Large / Grand Charm sub-filters), location (all, active, archived), ethereal, minimum number of sockets, owner. A button resets the filters, and search examples are offered.
+- **EF-RECH-03** Faceted filters, with the number of items for each value: quality, type (with the Small / Large / Grand Charm sub-filters), location (all, active, archived), ethereal, in the move buffer only, minimum number of sockets, owner. A button resets the filters, and search examples are offered.
 - **EF-RECH-04** Sorting by name, quality, owner or required level; paginated results.
 - **EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The banner expands to each copy.
 - **EF-RECH-06** Keyboard navigation (↑ / ↓) and preview of the selected item.

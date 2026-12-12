@@ -12,11 +12,12 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
-import { followBuffer } from '../moveBuffer'
+import { followBuffer, moveBuffer } from '../moveBuffer'
 
 const PAGE_SIZE = 150
 
-const query = reactive({
+/** filtres sans valeur : l'état de départ, que « Réinitialiser les filtres » rétablit (le tri reste) */
+const NO_FILTER = {
   q: '',
   category: '',
   /** code de base dans la catégorie (cm1, cm2, cm3 pour les charmes) */
@@ -25,9 +26,12 @@ const query = reactive({
   scope: 'all' as 'all' | 'active' | 'archived',
   owner: '',
   ethereal: false,
+  /** seulement les objets du tampon de déplacement */
+  buffered: false,
   minSockets: '' as '' | number,
-  sort: 'name',
-})
+}
+
+const query = reactive({ ...NO_FILTER, sort: 'name' })
 
 const result = ref<ItemPage | null>(null)
 const entries = ref<ItemGroup[]>([])
@@ -72,10 +76,20 @@ watch(
   },
 )
 watch(
-  () => [query.code, query.quality, query.scope, query.owner, query.ethereal, query.minSockets, query.sort],
+  () => {
+    const { code, quality, scope, owner, ethereal, buffered, minSockets, sort } = query
+    return [code, quality, scope, owner, ethereal, buffered, minSockets, sort]
+  },
   () => search(),
 )
 watch(() => store.revision, () => search())
+// « Dans le tampon uniquement » : un objet qui entre dans le tampon ou en sort change les résultats
+watch(
+  () => moveBuffer.entries.map((e) => e.itemId).join('|'),
+  () => {
+    if (query.buffered) search()
+  },
+)
 
 onMounted(() => {
   search()
@@ -98,7 +112,7 @@ watch(
 )
 
 function reset() {
-  Object.assign(query, { q: '', category: '', code: '', quality: '', scope: 'all', owner: '', ethereal: false, minSockets: '' })
+  Object.assign(query, NO_FILTER)
 }
 
 /** un bandeau regroupe les exemplaires d'un même unique / objet de set ; un clic l'ouvre ou le ferme */
@@ -227,6 +241,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
       <div class="block">
         <div class="block-title">{{ t('items.options') }}</div>
         <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
+        <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
         <label class="opt">
           {{ t('items.minSockets') }}
           <select v-model="query.minSockets">

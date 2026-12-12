@@ -340,6 +340,7 @@ const messages: Record<Key, string> = {
   'items.type': 'Type',
   'items.options': 'Options',
   'items.etherealOnly': 'Éthérés uniquement',
+  'items.bufferedOnly': 'Dans le tampon uniquement',
   'items.minSockets': 'Châsses min.',
   'items.owner': 'Propriétaire',
   'items.reset': 'Réinitialiser les filtres',

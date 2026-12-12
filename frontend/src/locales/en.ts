@@ -346,6 +346,7 @@ const messages = {
   'items.type': 'Type',
   'items.options': 'Options',
   'items.etherealOnly': 'Ethereal only',
+  'items.bufferedOnly': 'In the buffer only',
   'items.minSockets': 'Min. sockets',
   'items.owner': 'Owner',
   'items.reset': 'Reset filters',
