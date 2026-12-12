@@ -93,12 +93,12 @@ What follows describes the disposition of each screen and recurring block as the
 ### 7.1 Application frame (`App`)
 
 - **Whole page**: a column of the window height (`100vh`): header, banner (when needed), content. The content takes the rest of the height (`flex: 1`, `min-height: 0`); each tab scrolls inside itself, the page never scrolls.
-- **Header**, left → right, one line, vertically centred, gap 16, padding 10 × 18, bottom border, brown gradient:
+- **Header**, left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, bottom border, brown gradient:
   - brand: 32 px logo, then the gold title (19 px), gap 10;
   - tabs (12 px from the brand, gap 4): Characters, Items, *(item move)* Transfer, Backups, Scans; each tab is a button padded 6 × 14, muted and unframed; the active one gold, framed (`--border-strong`), `--panel-3` background;
   - a spacer pushes the rest to the right;
   - statistics (12.5 px, muted), then the yellow "game running" badge while the game runs, then ⟳ (rescan, its `title` gives the last and next scans) and ⚙ (settings), both `ghost`.
-  - The header does not wrap: it has no `flex-wrap` and no breakpoint.
+  - On a narrow window the header wraps (`flex-wrap`) instead of overflowing: the tabs, the statistics and the buttons go to the next line, and the tabs themselves wrap if needed.
 - **Banner**, full width under the header, one line (padding 8 × 18, 13 px, gap 10): red (`#3a1714`) when the backend is unreachable; yellow (`#33280f`) when the saves folder is missing, with the path in `code` and a small "Change" button that opens the settings.
 - **Content**: the five tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left. The active tab is remembered (`localStorage`); a click on an owner name anywhere switches to Characters.
 - **Toasts**: fixed at the bottom right (18 px from both edges), stacked in a column (gap 8), 440 px wide at most, `z-index: 200`; each toast padded 10 × 14, radius 8, shadow; they slide up 8 px and fade in 0.2 s.
@@ -116,7 +116,7 @@ What follows describes the disposition of each screen and recurring block as the
 
 There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever the window width.
 
-**Left menu** (`FolderSidebar`), top → bottom, padding 14 × 10, gap 8, right border, translucent panel background; it has no scroll of its own:
+**Left menu** (`FolderSidebar`), top → bottom, padding 14 × 10, gap 8, right border, translucent panel background; it holds within the tab height and scrolls on its own (`overflow-y: auto`) when there are many folders, the page never grows:
 - section title (11 px, upper case, faint);
 - the folders, one row each (gap 2 between rows): row padded 7 × 8, radius 6, gap 8; left → right: 18 px icon (crossed swords for the active saves, a folder for an archive), label (takes the rest, ellipsis on one line), the fold chevron ▾ (active saves only, turned −90° when folded), the character count (12 px, muted) at the right end. On an archive folder, hovering hides the count and shows ✎ and ✕ (`ghost small`) in its place;
 - under the active saves, unless folded: the sub-entries Played and Mules (only when a mule pattern exists) and Shared stash, indented 22 px, the last one with 6 px below it. "Folded" hides these sub-entries; the width of the menu never changes;
@@ -230,7 +230,7 @@ Both tabs share one frame: the whole tab scrolls; a page **1180 px wide at most,
   - Scans: two lines, "Automatic scan every [number, 80 px] minutes" and "Continuous scan while the game is running, every [number, 80 px] seconds", each with its hint.
   - Hints sit at the end of their line (6 px before them) and wrap with it.
   - Actions **aligned right**: "Back up now" / "Scan now" (framed), then "Save" (`primary`).
-- **History**: an upper-case title (14 px, muted, 16 px above), then the runs in one framed list (radius 8, one separator per run); a run with an error has a faint red background. Each run is a row (13 px, padding 7 × 12, gap 12) on a grid **150 · 120 · minmax(120px, 1fr) · minmax(200px, 2fr) · 60**: date (with ▸ / ▾ when the run expands), trigger badge, target folder (Backups; ellipsis, "new folder" badge) or content counts (Scans), result, duration (right-aligned). An expanded run shows its detail indented 36 px: Backups, the copied files in columns (`columns: 3 220px`), the error and the git message; Scans, the re-read / cached line and the files with their status (status label 74 px wide, `columns: 2 320px`). A Backups run with nothing to detail does not expand.
+- **History**: an upper-case title (14 px, muted, 16 px above), then the runs in one framed list (radius 8, one separator per run); a run with an error has a faint red background. Each run is a row (13 px, padding 7 × 12, gap 12) on a grid **150 · 120 · minmax(120px, 1fr) · minmax(200px, 2fr) · 60**: date (with ▸ / ▾ when the run expands), trigger badge, target folder (Backups; ellipsis, "new folder" badge) or content counts (Scans), result, duration (right-aligned). An expanded run shows its detail indented 36 px: Backups, the copied files in columns (`columns: 3 220px`), the error and the git message; Scans, the re-read / cached line and the files with their status (status label 74 px wide, `columns: 2 320px`). A Backups run with nothing to detail does not expand. The row needs about 810 px of window; **under 900 px** of width it stacks on three lines (grid **150 · minmax(0, 1fr) · 60**, 4 px between lines): date, trigger badge and duration, then the target folder (Backups) or content counts (Scans), then the result.
 - **Pager** (`HistoryPager`), under the list, one line (gap 16, 8 px above, 12.5 px): on the left "21–40 of 57" (faint); then, pushed to the right, « ‹ "page X / Y" (90 px, centred) › » (`small`); at the right end the page-size list (20 / 50 / 100) and "per page".
 
 ### 7.8 Transfer tab *(item move)* (`MoveView`, `BufferPanel`, `OwnerPanel`)
