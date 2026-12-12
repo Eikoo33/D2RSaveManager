@@ -169,6 +169,15 @@ describe('glisser-déposer (onglet Transfert)', () => {
     expect(drop.defaultPrevented).toBe(true)
     expect(w.emitted('drop')).toEqual([[{ x: 2, y: 1 }]])
   })
+
+  it("envoie l'objet survolé, sans rien envoyer quand le pointeur le quitte", async () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, movable: true } })
+    const [axe, ring] = w.findAll('button.tile')
+    await axe.trigger('mouseenter')
+    await axe.trigger('mouseleave')
+    await ring.trigger('mouseenter')
+    expect(w.emitted('hover')).toEqual([[AXE], [RING]])
+  })
 })
 
 describe('objets du tampon, sur la grille', () => {

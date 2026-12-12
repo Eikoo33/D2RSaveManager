@@ -172,6 +172,13 @@ describe('glisser-déposer sur la poupée (onglet Transfert)', () => {
     dispatch(w.findAll('.slot')[2].element, 'drop')
     expect(w.emitted('drop')).toEqual([[11], [2]])
   })
+
+  it("envoie l'objet équipé survolé", async () => {
+    const helm = equipped('h', 1)
+    const w = mount(EquipmentDoll, { props: { items: [helm], slots: SLOTS, cols: 8, rows: 7, movable: true } })
+    await w.get('button.tile').trigger('mouseenter')
+    expect(w.emitted('hover')).toEqual([[helm]])
+  })
 })
 
 describe('objets du tampon, sur la poupée', () => {

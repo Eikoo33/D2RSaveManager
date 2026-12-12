@@ -24,6 +24,10 @@ const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>
 const emit = defineEmits<{
   /** objet saisi */
   drag: [item: ItemRecord]
+  /** objet survolé */
+  hover: [item: ItemRecord]
+  /** objets lus, à chaque lecture : aucun sans propriétaire ou si la lecture échoue */
+  items: [items: ItemRecord[]]
   /** destination complète du dépôt */
   drop: [destination: MoveDestination]
 }>()
@@ -50,22 +54,26 @@ const tabs = computed(() =>
   }),
 )
 
-/** lit le propriétaire choisi ; la sélection est vidée si l'un de ses objets choisis a disparu */
+/**
+ * lit le propriétaire choisi ; la sélection est vidée si l'un de ses objets choisis a disparu. Les objets lus sont
+ * envoyés, même aucun (pas de propriétaire, lecture en échec)
+ */
 async function load() {
   items.value = []
   hidden.value = []
   loadError.value = null
-  if (owner.value === '') return
-  try {
-    if (character.value) {
-      const res = await api.character(character.value.folder, character.value.name)
-      items.value = res.items
-      hidden.value = res.hiddenCells
-    } else items.value = await api.stash(owner.value)
-    prunePicks(owner.value, items.value)
-  } catch (e) {
-    loadError.value = (e as Error).message
-  }
+  if (owner.value !== '')
+    try {
+      if (character.value) {
+        const res = await api.character(character.value.folder, character.value.name)
+        items.value = res.items
+        hidden.value = res.hiddenCells
+      } else items.value = await api.stash(owner.value)
+      prunePicks(owner.value, items.value)
+    } catch (e) {
+      loadError.value = (e as Error).message
+    }
+  emit('items', items.value)
 }
 
 watch([owner, () => store.revision], load)
@@ -94,6 +102,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       movable
       @select="togglePick"
       @drag="emit('drag', $event)"
+      @hover="emit('hover', $event)"
       @drop="drop"
     />
     <div v-else class="tabs">
@@ -106,6 +115,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
           movable
           @select="togglePick"
           @drag="emit('drag', $event)"
+          @hover="emit('hover', $event)"
           @drop="drop({ place: g.key, cell: $event })"
         />
       </section>

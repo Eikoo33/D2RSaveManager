@@ -160,6 +160,17 @@ describe("panneau d'un propriétaire : choix", () => {
 })
 
 describe("panneau d'un propriétaire : relecture", () => {
+  it('envoie les objets lus à chaque lecture, aucun sans propriétaire ou si la lecture échoue', async () => {
+    stashItems.mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'Cannot read Shared.d2i'))
+    const w = open()
+    await choose(w, '/Azula')
+    store.revision++
+    await flushPromises()
+    await choose(w, '/Shared.d2i')
+    await choose(w, '')
+    expect(w.emitted('items')).toEqual([[AZULA], [AZULA], [[]], [[]]])
+  })
+
   it('relit le propriétaire choisi quand les sauvegardes changent', async () => {
     const w = open()
     await choose(w, '/Azula')
@@ -225,6 +236,15 @@ describe("panneau d'un propriétaire : sélection et glisser-déposer", () => {
     await choose(w, '/Shared.d2i')
     await w.findAll('.tile')[1].trigger('dragstart', { dataTransfer: new DataTransfer() })
     expect(w.emitted('drag')).toEqual([[AZULA[2]], [SHARED[1]]])
+  })
+
+  it("envoie l'objet survolé, d'un personnage comme d'un coffre", async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    await w.findAll('.tile')[2].trigger('mouseenter')
+    await choose(w, '/Shared.d2i')
+    await w.findAll('.tile')[1].trigger('mouseenter')
+    expect(w.emitted('hover')).toEqual([[AZULA[2]], [SHARED[1]]])
   })
 
   it('envoie la destination du dépôt chez un personnage : propriétaire, place, case ou emplacement', async () => {

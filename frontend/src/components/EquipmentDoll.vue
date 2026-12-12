@@ -39,6 +39,8 @@ const emit = defineEmits<{
   select: [item: ItemRecord]
   /** objet saisi */
   drag: [item: ItemRecord]
+  /** objet survolé */
+  hover: [item: ItemRecord]
   /** numéro du jeu de l'emplacement où l'objet est déposé */
   drop: [slot: number]
 }>()
@@ -119,6 +121,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         :style="tileSize(slot, slotItem(slot)!)"
         :draggable="movable"
         @click="emit('select', slotItem(slot)!)"
+        @mouseenter="emit('hover', slotItem(slot)!)"
         @dragstart="dragStart($event, slotItem(slot)!)"
         @dragend="endItemDrag"
       >

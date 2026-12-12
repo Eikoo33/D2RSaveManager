@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   api,
   type ApiError,
@@ -11,10 +11,12 @@ import {
 } from '../api'
 import { alertDialog } from '../dialogs'
 import { t } from '../i18n'
+import { itemDrag } from '../itemDrag'
 import { putInBuffer, takeOutOfBuffer } from '../moveBuffer'
 import { unpick } from '../selection'
 import { changed, store, toast } from '../store'
 import BufferPanel from './BufferPanel.vue'
+import ItemTooltip from './ItemTooltip.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import OwnerPanel from './OwnerPanel.vue'
 
@@ -23,7 +25,7 @@ import OwnerPanel from './OwnerPanel.vue'
  * l'autre ou dans le même, est d'abord vérifié par l'aperçu ; il n'est déplacé que si l'aperçu l'accepte sans
  * avertissement, sinon la raison est affichée. Le jeu lancé ouvre une alerte, sans moyen de forcer. Le panneau du
  * tampon reçoit les objets glissés dessus ; un objet du tampon déposé sur une case y est déplacé de même, puis retiré
- * du tampon.
+ * du tampon. À droite du tampon, la fiche du dernier objet survolé d'une grille ou d'une poupée.
  */
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
@@ -43,6 +45,20 @@ const fromBuffer = (e: BufferedItem) =>
 /** dernier dépôt non déplacé : avertissements de l'aperçu, ou refus qui nomme l'objet */
 const warned = ref<{ name: string; warnings: string[] } | null>(null)
 const refusal = ref<string | null>(null)
+
+/** objets lus de chaque panneau, gauche puis droite */
+const ownerItems = ref<ItemRecord[][]>([[], []])
+/** id du dernier objet survolé d'un panneau, dont la fiche est montrée */
+const hoveredId = ref<string | null>(null)
+const hovered = computed(() => ownerItems.value.flat().find((r) => r.id === hoveredId.value))
+// l'objet survolé quitte son propriétaire (relecture, autre propriétaire) : sa fiche aussi, même s'il y revient
+watch(hovered, (r) => {
+  if (!r) hoveredId.value = null
+})
+/** survol d'une tuile : sa fiche, sauf pendant un glisser */
+function hover(r: ItemRecord) {
+  if (!itemDrag.item) hoveredId.value = r.id
+}
 
 async function loadOwners() {
   try {
@@ -114,14 +130,22 @@ async function putDragged() {
         </ul>
       </template>
     </div>
-    <BufferPanel :characters="characters" :stashes="stashes" @drag="fromBuffer" @drop="putDragged" />
+    <div class="buffer-row">
+      <BufferPanel :characters="characters" :stashes="stashes" @drag="fromBuffer" @drop="putDragged" />
+      <aside class="layout-card panel">
+        <ItemTooltip v-if="hovered" :item="hovered.item" />
+        <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
+      </aside>
+    </div>
     <div class="panels">
       <OwnerPanel
-        v-for="side in ['left', 'right']"
+        v-for="(side, i) in ['left', 'right']"
         :key="side"
         :characters="characters"
         :stashes="stashes"
         @drag="fromOwner"
+        @hover="hover"
+        @items="ownerItems[i] = $event"
         @drop="drop"
       />
     </div>
@@ -144,6 +168,20 @@ p {
   margin: 4px 0 0;
   padding-left: 18px;
   color: #ffcc66;
+}
+/* le tampon, puis la colonne de la fiche de l'objet survolé, de la largeur de celle du tampon */
+.buffer-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+.buffer-row > .buffer-panel {
+  flex: 1;
+  min-width: 0;
+}
+.layout-card {
+  flex: none;
+  width: 360px;
 }
 /* les deux propriétaires côte à côte */
 .panels {
