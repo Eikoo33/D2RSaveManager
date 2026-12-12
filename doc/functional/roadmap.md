@@ -32,6 +32,8 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
   - the form of the option: a filter of the Items tab, a setting of the settings dialog (kept in `settings.json`), or both;
   - whether potions become visible too when the option is on;
   - the exact list of the miscellaneous items (by game category: `poti`, `book`, `scro`, `key`, `misl`…).
+- [ ] **Character statistics and item requirements** (user's request, 2026-12-12): the sheet of a character and of its mercenary shows their statistics, base and with their items; the card of an item shows its strength, dexterity and class requirements, in red when unmet. In progress on `feature/item-move`, working file [roadmap/character-stats.md](roadmap/character-stats.md).
+- [ ] **Skills and auras in the character statistics** (user's request, 2026-12-12): count the passive skills (Barbarian's Natural Resistance, masteries…) and the auras (Paladin, act 2 mercenary) in the statistics "with items" of the sheet; left out of the first version ([roadmap/character-stats.md](roadmap/character-stats.md)). Needs the skills section of the `.d2s` and `skills.txt`.
 - [ ] **Languages taken from the game**: as an option, follow D2R's language settings instead of choosing them in the application. The game's text language gives the item language (`itemLanguage`), and the dialogue (voice) language gives the interface language (`language`) ([EF-LANG-01](functional-specification.md#411-languages)). A game language that the application does not offer (today en / fr) gives English (user's decision, 2026-12-08). It remains to find where the game stores these settings.
 
 ## Interface

@@ -1,0 +1,62 @@
+# Character statistics and item requirements
+
+> Working file of the feature (developed on the branch `feature/item-move`, user decision of 2026-12-12: it reuses the effective attribute engine of the item move, `d2r-core` `placement::attributes`). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
+
+**State (2026-12-12): decisions taken, first increments started.**
+
+## Goal
+
+The sheet of a character shows its statistics twice: **base** (the values of the save, without items) and **with its items** (the active items counted as the game counts them). The same for its mercenary. The card of an item shows every requirement to equip it, in red on a character's sheet when the character does not meet it.
+
+## Decisions taken
+
+| Date | Decision |
+|---|---|
+| 2026-12-12 | **Branch**: the feature stays on `feature/item-move` (user decision), so the existing `placement::attributes` engine (`RG-DEP-08`) is reused and extended |
+| 2026-12-12 | **Statistics shown** (user decision): attributes (strength, dexterity, vitality, energy, unused stat and skill points); life, mana and stamina (maximum); resistances (fire, cold, lightning, poison); speeds and find (increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced) |
+| 2026-12-12 | **Items counted** (user decision): the rule of `RG-DEP-08` (worn items, inventory charms, own and whole-set bonuses, runes, gems and jewels in sockets, "per level" variants), **with the weapon set that is active**: the active set is the one displayed (I or II, toggle of the sheet). The backend computes both sets; the front end shows the one displayed |
+| 2026-12-12 | **Resistances** (user decision): shown for the three difficulties (penalty 0 in Normal, −40 in Nightmare, −100 in Hell), capped at 75 % plus the maximum resistance of the items (never above 95 %) |
+| 2026-12-12 | **Skills and auras not counted** (user decision): passive skills, auras (Paladin, act 2 mercenary) and their bonuses are left out; a roadmap item records them for later |
+| 2026-12-12 | **Mercenary** (user decision): its statistics too, in this feature: base values of its type and level (`hireling.txt`: life, strength, dexterity, resistances), then with the items it wears (no weapon swap) |
+| 2026-12-12 | **Item requirements** (user decision): the card shows the required strength, the required dexterity and the required class, next to the required level that it already shows; on a character's sheet, a requirement the character does not meet (with its items, weapon set displayed) is in red, as in the game |
+| 2026-12-12 | **Required strength and dexterity** (choice of the orchestrator, the game's rule): `reqstr` / `reqdex` of the base, −10 when ethereal, then the requirement stat (`item_req_percent`, 91) applied, at least 0; the highest with the requirements of the socketed items |
+
+## API contract (proposal of the orchestrator)
+
+`DescribedItem` gains:
+- `strengthReq: number | null`, `dexterityReq: number | null` (none without requirement);
+- `requiredClass: { id: number, name: string } | null` (class identifier as `CharacterInfo.classId`, name in the item language).
+
+`CharacterDetail` gains `stats: CharacterStats` and `mercenaryStats: MercenaryStats | null` (none without a mercenary of known type and experience):
+
+```ts
+interface StatValues {
+  strength: number; dexterity: number
+  vitality: number | null; energy: number | null      // null for the mercenary
+  life: number; mana: number | null; stamina: number | null
+  resistances: {                                       // [normal, nightmare, hell], capped
+    fire: number[]; cold: number[]; lightning: number[]; poison: number[]
+  }
+  maxResistances: { fire: number; cold: number; lightning: number; poison: number }
+  attackSpeed: number; castRate: number; hitRecovery: number; runWalk: number; blockRate: number
+  magicFind: number; goldFind: number
+  damageReduced: number; damageReducedPercent: number; magicDamageReduced: number
+}
+interface CharacterStats {
+  unusedStatPoints: number; unusedSkillPoints: number
+  base: StatValues
+  equipped: StatValues[]                               // [weapon set I, weapon set II]
+}
+interface MercenaryStats { base: StatValues; equipped: StatValues }
+```
+
+## Increments
+
+| # | Content | Where | State |
+|---|---|---|---|
+| S1 | Base statistics of the character read from the save: vitality, energy, unused stat and skill points, maximum life, mana and stamina (fixed point, 8 bits of fraction), experience | `d2r-save` | in progress |
+| S2 | Bonus totals of the active items for every stat (not only strength and dexterity), by weapon set (I: slots 4 / 5, II: slots 11 / 12), "per level" variants resolved; character and mercenary | `d2r-core` `placement::attributes` | in progress |
+| S3 | Item requirements: required strength, dexterity and class in `DescribedItem` (core, DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
+| S4 | Card of an item: required strength, dexterity and class shown; in red when a given wearer does not meet them | `frontend` | in progress |
+| S5 | Derived statistics (life, mana, stamina by class from `charstats.txt`, resistances by difficulty, speeds, find, reduction) for the character and the mercenary, `CharacterDetail.stats` / `mercenaryStats` (DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | to do (after S1, S2, S3) |
+| S6 | Statistics panel of the character sheet (base / with items, weapon set displayed) and of the mercenary; unmet requirements in red on the sheet | `frontend` | to do (after S4, S5) |
