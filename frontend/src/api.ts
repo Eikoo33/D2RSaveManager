@@ -373,7 +373,10 @@ export interface MoveWarning {
   /** dans la langue de l'interface */
   message: string
   required: number
+  /** valeur effective du personnage (force ou dextérité : avec les bonus de son équipement) */
   actual: number
+  /** force ou dextérité de base (sans bonus), montrée dans le message ; `null` pour la classe et le niveau */
+  base: number | null
 }
 
 /** aperçu (ou résultat) d'un déplacement d'objet : place d'arrivée et empreinte de l'objet */
