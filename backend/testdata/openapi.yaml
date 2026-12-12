@@ -1571,11 +1571,12 @@ components:
     BufferedItem:
       type: object
       additionalProperties: false
-      required: [reference, name, itemId, ownerId, folder, location, locationLabel, x, y, invWidth, invHeight, equipSlots, contentHash]
+      required: [reference, name, itemId, item, ownerId, folder, location, locationLabel, x, y, invWidth, invHeight, equipSlots, contentHash]
       properties:
         reference: { $ref: '#/components/schemas/BufferReference' }
         name: { type: string, description: 'name of the item, in the language of the items when it was added' }
         itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item where it lies now' }
+        item: { $ref: '#/components/schemas/DescribedItem' }
         ownerId: { $ref: '#/components/schemas/OwnerId' }
         folder: { type: string, description: '"" = active' }
         location: { $ref: '#/components/schemas/ItemLocation' }

@@ -141,7 +141,10 @@ MoveWarning     { kind, message, required, actual }  // kind: class | level | st
 BufferView      { entries: BufferedItem[], removed: RemovedBufferItem[], unverified: UnverifiedBufferItem[] }  // move buffer
 BufferedItem    { reference,                      // key of the reference (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>)
                   name,                           // in the item language when it was added
-                  itemId, ownerId, folder, location, locationLabel, x, y,  // where the item lies now, as in ItemRecord
+                  itemId,                         // where the item lies now, as in ItemRecord
+                  item: DescribedItem,            // the item as read at this read of the buffer, described as ItemRecord.item (items language,
+                                                  // at the level of its owner: the character's, 99 for a shared stash), for its image and card
+                  ownerId, folder, location, locationLabel, x, y,  // where the item lies now, as in ItemRecord
                   invWidth, invHeight,            // inventory size of the item (as DescribedItem), for the footprint of a dragged entry
                   equipSlots,                     // slots that accept the item (as DescribedItem), for the footprint on a doll
                   contentHash }                   // to give to POST /api/items/move

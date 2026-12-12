@@ -201,7 +201,7 @@ fn stack(
 }
 
 /// Level at which the items of a shared stash are described.
-const STASH_LEVEL: i32 = 99;
+pub(crate) const STASH_LEVEL: i32 = 99;
 
 /// What the scan knows of a stash before reading its file.
 struct Source {

@@ -15,10 +15,13 @@ use d2r_app::item_move::item_id::{ItemId, OwnerId};
 use d2r_app::item_move::move_service::RefusedSource;
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::testing::log_capture::captured;
+use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
+use d2r_save::item::Item;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use tracing::Level;
@@ -89,6 +92,21 @@ fn item(folder: &str, name: &str, number: usize) -> ItemId {
     }
 }
 
+/// An `r08` rune, described in English, given 2 × 3 cells and the slot 1: the item the
+/// listing describes.
+fn rune() -> DescribedItem {
+    let rune = Item {
+        code: "r08".to_owned(),
+        ..Item::new(0)
+    };
+    DescribedItem {
+        inv_width: 2,
+        inv_height: 3,
+        equip_slots: vec![1],
+        ..ItemDescriber::game().describe_item(&rune, 1, Language::En)
+    }
+}
+
 /// A buffer holding the Shako, found in the inventory of `/Lydia`, a reference removed and
 /// one kept unverified.
 fn listing() -> BufferListing {
@@ -105,9 +123,7 @@ fn listing() -> BufferListing {
                 location: Location::Inventory,
                 x: 2,
                 y: 1,
-                inv_width: 2,
-                inv_height: 3,
-                equip_slots: vec![1],
+                item: rune(),
             },
         }],
         removed: vec![RemovedReference {
@@ -125,7 +141,7 @@ fn listing() -> BufferListing {
 fn listing_view() -> Value {
     json!({
         "entries": [{"reference": SHAKO_KEY, "name": "Shako", "itemId": "/Lydia#4",
-            "ownerId": "/Lydia", "folder": "", "location": "inventory",
+            "item": rune(), "ownerId": "/Lydia", "folder": "", "location": "inventory",
             "locationLabel": "Inventory", "x": 2, "y": 1, "invWidth": 2, "invHeight": 3,
             "equipSlots": [1], "contentHash": "00000000000000ab"}],
         "removed": [{"name": "Stone of Jordan", "reason": "missing",
