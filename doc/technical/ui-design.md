@@ -31,7 +31,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 | `--faint` | `#6f6453` | placeholders, faint text |
 | `--gold` | `#d4ad62` | title, active tab, focus outline, picked items |
 | `--gold-dim` | `#8f7340` | border of a hovered button |
-| `--red` | `#d9534a` | borders: the item shown (`.sel`), a footprint that does not fit; the game's red (unmet requirements of a card). Never for error text |
+| `--red` | `#d9534a` | borders: the item shown (`.sel`), a footprint that does not fit; the game's red ("Unidentified" on a card). Never for error text |
 | `--error` | `#ff6b5e` | text of an error message only (`.error-text`), contrast ≥ 5.7:1 on the panels (`ENF-06`) |
 | `--green` | `#5cb85c` | success |
 | `--buffer` | `#4fc3d9` | *(item move)* everything related to the move buffer: buffer button when on, buffer mark, arriving items of the "Move to…" preview |
@@ -50,7 +50,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 - Titles (`h1`–`h3`): serif `Georgia`, weight 600, letter spacing 0.02em; the application title is gold, 19 px, next to the 32 px logo.
 - Panel titles (`.panel-title`): 11.5 px, upper case, letter spacing 0.08em, `--muted`; a count follows in parentheses, "Inventory (12)".
 - Keys: `kbd`, monospace 11.5 px, framed, bottom border 2 px.
-- Radii: 8 px for panels, dialogs and toasts (`--radius`), 6 px for buttons and fields, 4 px for grids, 3 px for tiles, 999 px for badges (pills). Shadow `--shadow` (`0 10px 30px rgba(0,0,0,0.5)`) for what floats (toasts, dialogs, menus).
+- Radii: 8 px for panels and toasts (`--radius`), 10 px for dialogs, 6 px for buttons and fields, 4 px for grids, 3 px for tiles, 999 px for badges (pills). Shadow `--shadow` (`0 10px 30px rgba(0,0,0,0.5)`) for what floats (toasts, dialogs, menus).
 - Scrolling areas: class `.scroll` (thin scroll bar in `--border-strong`).
 - An empty list shows a centred muted text (`.empty`).
 
@@ -88,15 +88,186 @@ Pills `.badge` (11.5 px, `--panel-2` background, `--border` border, muted text),
 
 ## 7. Screen layout
 
-- **Header**: brown gradient, bottom border; logo and gold title, the tabs (muted, the active one gold, framed, `--panel-3` background), then on the right the statistics, ⟳ and ⚙. Under it, a full-width **banner** when needed: red (`#3a1714`) when the backend is unreachable, yellow (`#33280f`) when the saves folder is missing.
-- **Tabs**: Characters, Items, *(item move)* Transfer, Backups, Scans; ⚙ Settings is a dialog. The tabs stay alive (`KeepAlive`): coming back to a tab finds it as it was left.
-- **List and sheet**: when a sheet is open, the list moves to a 300 px column and the sheet takes the rest; the Shared stash view stacks its cards in one column as wide as the widest (230 px at least).
-- **Character sheet**: class portrait 76 px at the top left, then name, level and badges, gold pills on their own line. Two columns: left the layout then the list of items, right the **item card**, level with the layout, which stays visible while scrolling. The card column is 360 px (300 px under 1200 px of width); the left column takes the width of the layout, at least 600 px when there is room.
-- **Layout grids**: cells of **34 px** at most, down to 18 px on a narrow screen, then the panels wrap. Panels are laid out in columns: [equipment] [mercenary] [inventory + cube right below] [personal stash] on the sheet; in the Transfer tab the mercenary goes under the equipment. The cube is shown only for a character who owns a Horadric Cube, and never for a mule (user decision, 2026-12-11).
-- **Item card** (`ItemTooltip`): the item image above the name, 28 px per cell (20 px in `compact` mode), or the pictogram of its category; name in the quality colour, properties, requirements (unmet ones in the game's red), then size, set and unique panels. The card of the Items tab has the same width; it is a framed block that only takes the height of its content.
-- **Collapsible groups**: the list of a sheet is grouped by location; the belt is collapsed by default (and the equipment of a mule); the state is remembered (`localStorage`).
-- **Histories** (Backups, Scans): paginated (20 / 50 / 100 per page, remembered), "21–40 of 57", each run expandable.
-- *(item move)* **Transfer tab**: a help line, the selection bar, the **buffer panel** across the width, then two owner panels side by side, each with its owner list and its grids (34 px cells, fixed widths, wrapping). The buffer shows its items as **tiles** of 220 px side by side, wrapping over the width (image of 32 px, name in its quality colour, owner and place, ✕), at least 3 tiles high and scrolling inside past that; a column of 360 px always kept on its right shows the card of the clicked tile, or an invitation to click one (user decisions, 2026-12-12); the chosen tile takes the mark of the item shown in a list (warm background, gold-dim border). A later column on the right will show the card of an item clicked in a layout. An empty buffer is a single compact line (title and invitation).
+What follows describes the disposition of each screen and recurring block as the templates and their styles draw it (component names in parentheses). Sizes are in px; "left → right" and "top → bottom" give the order of the regions.
+
+### 7.1 Application frame (`App`)
+
+- **Whole page**: a column of the window height (`100vh`): header, banner (when needed), content. The content takes the rest of the height (`flex: 1`, `min-height: 0`); each tab scrolls inside itself, the page never scrolls.
+- **Header**, left → right, one line, vertically centred, gap 16, padding 10 × 18, bottom border, brown gradient:
+  - brand: 32 px logo, then the gold title (19 px), gap 10;
+  - tabs (12 px from the brand, gap 4): Characters, Items, *(item move)* Transfer, Backups, Scans; each tab is a button padded 6 × 14, muted and unframed; the active one gold, framed (`--border-strong`), `--panel-3` background;
+  - a spacer pushes the rest to the right;
+  - statistics (12.5 px, muted), then the yellow "game running" badge while the game runs, then ⟳ (rescan, its `title` gives the last and next scans) and ⚙ (settings), both `ghost`.
+  - The header does not wrap: it has no `flex-wrap` and no breakpoint.
+- **Banner**, full width under the header, one line (padding 8 × 18, 13 px, gap 10): red (`#3a1714`) when the backend is unreachable; yellow (`#33280f`) when the saves folder is missing, with the path in `code` and a small "Change" button that opens the settings.
+- **Content**: the five tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left. The active tab is remembered (`localStorage`); a click on an owner name anywhere switches to Characters.
+- **Toasts**: fixed at the bottom right (18 px from both edges), stacked in a column (gap 8), 440 px wide at most, `z-index: 200`; each toast padded 10 × 14, radius 8, shadow; they slide up 8 px and fade in 0.2 s.
+- **Dialogs**: the Settings dialog and `DialogHost` are mounted at the end of the frame, above everything but the toasts (section 7.6).
+
+### 7.2 Characters tab (`CharactersView`, `FolderSidebar`)
+
+**Columns** (CSS grid, full height):
+
+| State | Columns |
+|---|---|
+| list alone | menu 240 · list `minmax(0, 1fr)` · (no sheet) |
+| a character sheet open | menu 240 · list **300** · sheet `minmax(0, 1fr)` |
+| Shared stash view with a stash sheet open | menu 240 · list `max-content` · sheet `minmax(0, 1fr)` |
+
+There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever the window width.
+
+**Left menu** (`FolderSidebar`), top → bottom, padding 14 × 10, gap 8, right border, translucent panel background; it has no scroll of its own:
+- section title (11 px, upper case, faint);
+- the folders, one row each (gap 2 between rows): row padded 7 × 8, radius 6, gap 8; left → right: 18 px icon (crossed swords for the active saves, a folder for an archive), label (takes the rest, ellipsis on one line), the fold chevron ▾ (active saves only, turned −90° when folded), the character count (12 px, muted) at the right end. On an archive folder, hovering hides the count and shows ✎ and ✕ (`ghost small`) in its place;
+- under the active saves, unless folded: the sub-entries Played and Mules (only when a mule pattern exists) and Shared stash, indented 22 px, the last one with 6 px below it. "Folded" hides these sub-entries; the width of the menu never changes;
+- the "New folder" button (6 px above), then a hint (12 px, faint).
+- The current entry has a warm background (`#2e2419`) and gold text; a drop target a dashed gold border on a faint gold background.
+
+**List column** (`main`), top → bottom:
+1. **Toolbar**, one wrapping line (padding 14 18 8, gap 10, centred): title (h2, 20 px: folder, Played or Mules), the "invisible" badge for an archive folder, a spacer, then the filter field (search), the class list (gold border and text while it filters), `SizeSelect` (only when the shown folder holds mules and the view is not Played), the sort list (disabled while a size is chosen), then **"Select all" / "Unselect all"**, a pair kept together (never split by the wrap; text buttons padded 7 × 10, 14 px icon before the label). With a sheet open, the pair takes a line of its own under the filters, aligned left.
+2. **Selection bar** (characters): slides open (`max-height` 0 → 60 px, 0.18 s) as soon as one character is ticked; margin 0 × 18, padding 8 × 12, radius 8, warm background `#2a2118`, gold-dim border; left → right: "N selected", then `MoveMenu`.
+3. **Cards area**, the only part that scrolls (padding 10 18 24): in the active saves, two sections, Played then Mules, each with an upper-case title and its count (18 px between sections; no title when only one kind is shown).
+   - **Grid**: `repeat(auto-fill, minmax(230px, 1fr))`, gap 10; one column (`minmax(0, 1fr)`) while a sheet is open.
+   - **Character card**, left → right, padding 12, gap 12, radius 8, vertical gradient: class portrait 44 px (radius 8, border in the class colour; class abbreviation in a framed square when there is no image), then the info column: name (Georgia 15.5 px, class colour, one line with ellipsis, 18 px kept on the right for the checkbox), "class · level" (muted), badges (wrapping, gap 4, 6 px above: mule, free-room count with the item shape, HC, dead, ladder, RotW, partial, item count), date (11.5 px, faint). The checkbox sits in the top right corner (8 px from the edges), at 35 % opacity until the card is hovered or ticked. Hover lifts the card by 1 px with a shadow; a ticked card has a gold border and a warmer gradient; the open card a gold-dim inner ring.
+   - **Shared stash view**: the toolbar holds only its title; the cards are in **one column as wide as the widest card, 230 px at least**, never truncating the name (no ellipsis); dashed border; a 30 px chest drawing instead of the portrait; badges: archive folder, partial, then the quality-coloured counts.
+4. **Sheet column** (`aside.drawer`): full height, left border, near-opaque background, `overflow: hidden` (the sheet scrolls inside itself); it slides in from 30 px on the right with a fade (0.18 s). It holds `CharacterDetail` or `StashDetail`.
+
+### 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
+
+The sheet is a column of the drawer height (padding 16 × 18, gap 10), top → bottom:
+
+1. **Header**, left → right, aligned to the top, gap 14: class portrait 76 px (radius 10, 2 px border in the class colour, shadow; abbreviation 26 px when there is no image); the title block (takes the rest): name (h2, 22 px, class colour), "class · level · game version" (muted), a line of state badges (mule, hardcore, dead, ladder, archived in…; gap 6, wrapping, 8 px above), then the two **gold pills** (character, personal stash) on their own line; ✕ (`ghost`) at the top right.
+2. **Actions**, one wrapping line (gap 8): "Restore" (`primary`, archived characters only), `MoveMenu` ("Archive to…" / "Move to…"), the filter field (takes the rest, 160 px at least).
+3. `MoveSelectionBar` *(item move)*, when items are picked.
+4. The partial-read error line (`.error-text`), when the save was read partially.
+5. Files line (12 px, faint): file names and date.
+6. **Free-space strip** (`FreeSpacePanel`, mules only), full width: framed (radius 8, `--panel-2`), padding 8 × 10, 13 px, two wrapping lines: "N free cells of M" in bold then "Inventory a / b · Stash c / d" (muted); then "Fits:" followed by one entry per item size (gap 12, 12 px): the size drawn cell by cell (5 px cells), "w×h" and the count in bold; a size that fits nowhere is at 45 % opacity; hovering or focusing a size draws its free spots in the grids.
+7. **Body**: a two-column grid that takes the remaining height.
+   - Columns: left `minmax(min(600px, 100% − card − gap), max-content)`, right the card column **360 px**; gap 32. **Under 1200 px** of window width: card 300 px, gap 20. The grid is aligned left (`justify-content: start`): the left column takes the width of the layout (its widest state, 34 px cells), at least 600 px when there is room, never more than the room left.
+   - Rows: the layout (natural height) on top of the left column, the item list below it (the rest of the height, the only part that scrolls); the card column spans both rows, so the **card starts level with the layout**. The card column is `sticky` (top 0), as tall as the body at most, and scrolls inside itself when the card is longer.
+   - Without a layout (still loading), the list is alone in the left column.
+
+**Layout block** (left column, row 1): a collapsible title "Layout" (same style as the group titles below), then `CharacterLayout`:
+- **Panels in columns** (flex, wrapping, aligned to the top; gap 12 between rows of columns, 16 between columns; 10 px below). Column order on the sheet: [equipment] [mercenary] [inventory, then the Horadric Cube right below] [personal stash]. In the Transfer tab (`movable`): [equipment, then the mercenary right below] [inventory + cube] [personal stash].
+  - A mule (`hide-equipment`) has no equipment nor mercenary column; the cube panel appears only for a non-mule character who owns a Horadric Cube (code `box`, in the inventory or the personal stash); the mercenary panel appears when the character has a mercenary or mercenary items.
+  - Inside a column the panels stack (gap 12); the first panel gives the column its width and the following ones take their share of it (`cols × 100 / first panel cols` %): the cube (3 columns) is 30 % of the inventory width, so both have the same cell size.
+- **Cell size**: on the sheet each column grows in proportion to its number of cell columns (`flex-grow: cols`), between `cols × 18` px and `cols × 34` px wide: cells are **34 px at most and 18 px at least**; past 18 px the columns wrap to the next line. In the Transfer tab the columns have a fixed width of `cols × 34` px and wrap without shrinking. The sheet forces the ideal width of the columns (`width: 100vw` on `.column`, `flex-basis: 0`) so that the `max-content` of the body column is the 34 px width.
+- **Panel title**: 11.5 px, upper case, muted, 5 px below, followed by the count in parentheses; the equipment title carries the **I / II** weapon-set toggle (`ghost small`, 1 × 8 px, the active one gold) on its right end, only when a secondary weapon exists.
+- **Equipment doll** (`EquipmentDoll`): a grid of **8 × 7** square cells (gap 3 px, the height follows the width through `aspect-ratio`), slots left → right as in the game: right hand 2 × 4 (column 1–2, rows 2–5), head 2 × 2 (top centre), amulet 1 × 1, torso 2 × 3, left hand 2 × 4 (columns 7–8), then on the bottom rows gloves 2 × 2, ring, belt 2 × 1, ring, boots 2 × 2. The **mercenary** doll is **6 × 5** (weapon 2 × 4, head 2 × 2 above torso 2 × 3, shield 2 × 4); it falls back to the full 8 × 7 doll when the mercenary holds an item outside these four slots. Each slot is framed (radius 4); the item tile keeps its inventory size inside the slot (a 1 × 3 weapon in a 2 × 4 hand slot), centred, never larger than the slot.
+- **Grids** (`ItemGrid`): inventory **10 × 4**, cube **3 × 4**, personal stash **10 × 10**; square cells (`aspect-ratio`), gap 1 px, grid lines drawn by the background, framed (radius 4). Each item is a tile placed at its position and spanning its size; the tile picture fits inside (a pictogram is 80 % of the tile, 26 px at most). Hidden potion cells, free spots, the drag footprint and the marks are layered in the same grid (section 4).
+
+**Item list** (left column, row 2, scrolls, 4 px right padding):
+- Groups by location; each **group title** is a full-width button: 10 px chevron (turned −90° when collapsed), upper-case label (11.5 px, muted), count in parentheses; 12 px between groups. Collapsed state remembered (the belt collapsed by default, and the equipment of a mule).
+- **Row**, left → right (gap 4): the pick checkbox (16 px, or an empty 16 px place so that rows stay aligned when the item cannot be picked); the item button (takes the rest; padding 5 × 8, radius 6, gap 8): 26 px type icon, text column (name in its quality colour followed by the `BufferMark`; under it, 12 px faint, the base name or category, and for an equipped item " · slot"), `ItemBadges` on the right (45 % of the row at most, wrapping); then the `BufferToggle` *(item move)*.
+
+**Card column** (right), top → bottom: `ItemTooltip`, `ItemSize` (a "Size: w × h" line, 13 px, 8 px above), `SetPanel`, `UniquePanel`; before a choice, an invitation (centred, faint).
+
+### 7.4 Shared stash sheet (`StashDetail`)
+
+Same frame as the character sheet (padding 16 × 18, gap 10), top → bottom:
+1. **Header**: no portrait; title block (name, h2 22 px gold; "N tabs, M items" muted; badges: archived in…, file name, gold) and ✕ at the top right.
+2. **Actions**, one wrapping line (gap 8): the **tab chips** first (pills, padding 3 × 9, 12.5 px, gap 5, wrapping): "All tabs" then one chip per tab with its count (faint, 11 px); the chosen chip gold, an empty tab at 55 % opacity; then the filter field (takes the rest, 160 px at least).
+3. `MoveSelectionBar` *(item move)*, the partial-read error line, the "modified" line (12 px, faint).
+4. **Body**: a grid of **two equal columns** (`minmax(0, 1fr)` each, gap 14), rows "layout" (natural height) then "rest" (the list scrolls):
+   - **All tabs** (several normal tabs shown): the layout spans **both columns** on top; the list is below on the left, the card below on the right (it starts under the layout).
+   - **One normal tab**: the layout is in the left column above the list; the card column spans both rows, so it starts level with the layout (as on the character sheet).
+   - **Runes, Gems or Materials** tab: no layout and no card column; the list takes the whole width.
+   - The card column is sticky and scrolls inside itself, as on the character sheet; it is half of the body, not 360 px.
+- **Layout**: a collapsible "Layout" title (remembered, `localStorage` `stashLayout`), then the 10 × 10 grids (`ItemGrid`) side by side: `repeat(auto-fill, minmax(190px, 1fr))`, gap 12, 10 px below; a single grid is limited to 340 px (`minmax(0, 340px)`). Above each grid, its tab name and count, as a button that selects that tab.
+- **List**: group titles (not collapsible: plain upper-case text). Rows as on the character sheet, the checkbox always present (every item of a normal tab can be moved), the quantity `×N` after the name. Runes / Gems / Materials are drawn as **stacks**: subgroups with a gold Georgia title (13.5 px, underlined by a border) and its total, then a grid of tiles `repeat(auto-fill, minmax(170px, 1fr))`, gap 4; each tile: 28 px image, name (ellipsis), `×quantity` in bold gold on the right.
+
+### 7.5 Items tab (`ItemsView`)
+
+**Columns** (grid, full height): filters **290** · results `minmax(0, 1fr)` · card **360**. **Under 1200 px**: 250 · results · 300.
+
+**Filters column** (left), scrolls, padding 14, gap 16, right border, translucent panel background, top → bottom:
+1. Search field (full width, 15 px, padding 9 × 12), the syntax help (11.5 px, faint), then the **example buttons** (`small`, wrapping, gap 4).
+2. **Location**: a segmented control of three buttons of equal width (All, Active, Archived), joined, the chosen one gold on brown.
+3. **Quality**: chips (pills, wrapping, gap 5) coloured by quality, each with its count.
+4. **Type**: chips; for a category with sub-types, a second row of chips (with a 26 px icon each), indented 8 px behind a 2 px left border.
+5. **Options**: "ethereal only" checkbox; "minimum sockets" and "owner" lists, each a label followed by its list (the list takes the rest; owner list 180 px at most).
+6. The "Reset" button.
+
+Block titles: 11 px, upper case, faint.
+
+**Results column** (centre), top → bottom:
+- **Toolbar** (padding 12 × 16, bottom border, gap 10): count in bold and "searching…" on the left; a spacer; "Sort by" with its list, then `ExportMenu` at the right end.
+- **List** (the rest of the height, scrolls). **Row**: a grid `34px · minmax(180px, 1.2fr) · minmax(0, 1.6fr) · minmax(150px, 1fr)`, gap 14, padding 8 × 16, a faint bottom border:
+  1. 32 px type icon;
+  2. name (Georgia, weight 600, quality colour, `×N` quantity, `BufferMark`), and under it (12 px, faint) "base · quality";
+  3. `ItemBadges` (clipped when too wide);
+  4. owner (`OwnerLink`, archive-folder badge) and under it the location (12 px, faint).
+  - The row is followed on its right by the `BufferToggle` *(item move)* (8 px from the edge).
+  - **Under 1200 px** the badges column is hidden: `34px · minmax(0, 1.4fr) · minmax(0, 1fr)`.
+- **Group banner** (several copies of one unique, set item, runeword…): the same grid; a 14 px chevron before the name (turned −90° while closed), `BufferMark` with `×N`; the badges column is empty; the owner column shows a gold "N copies" badge and, under it, the owners on one line (ellipsis, "+N" for the rest). No buffer button on the banner. An open banner has a `--panel-2` background; its copies follow, indented (left padding 34) on a darker background.
+- Selected row: warm background `#2a2118` and a 3 px gold bar on the left.
+- "More results" button centred at the bottom (padding 16), when more entries exist.
+
+**Card column** (right): a framed block (radius 8, padding 16, margin 12) that takes the height of its content, at most the column height (`calc(100% − 24px)`), and then scrolls. Top → bottom: `ItemTooltip`, the "where" block (13 px, gap 4, 12 px above: owner link and class, location, size, archive badge), `SetPanel`, `UniquePanel`; before a choice, the invitation.
+
+### 7.6 Dialogs (`SettingsDialog`, `DialogHost`, `ItemMoveDialog`)
+
+All three: a fixed backdrop over the whole window (60 % black), the dialog centred (`place-items: center`), `--panel-2` background, `--border-strong` border, radius 10, padding 20, shadow, content in one column; the buttons on the last line, **aligned right** (gap 8), Cancel (framed) first and the main button (`primary`, or `danger`) last. Escape or a click on the backdrop closes.
+
+- **Settings** (`SettingsDialog`, `z-index: 90`): width `min(620px, 100vw − 32px)`, gap 16. Top → bottom: title; saves folder (label, field, hint with the Windows and WSL paths in `code`); interface language; item language and its hint; the note that the scan settings moved to the Scans tab; the mule pattern (field red-bordered when invalid, then the error or the hint); Cancel / Save.
+- **Confirmation, alert, prompt** (`DialogHost`, `z-index: 100`, backdrop blurred 2 px, fade 0.15 s): width `min(440px, 100vw − 32px)`, gap 12. Title; message (muted); the text field of a prompt; Cancel (not for an alert) / OK (`primary` or `danger`).
+- *(item move)* **"Move to…"** (`ItemMoveDialog`, `z-index: 90`, under `DialogHost` so that the alert of a running game shows above it): width `min(560px, 100vw − 32px)`, height `100vh − 32px` at most, scrolls inside; gap 14. Top → bottom:
+  1. title;
+  2. read error, if any;
+  3. **destination**: the owner list (characters and stashes in two groups) then the place list (grids, then the equipment and mercenary slots in groups), side by side, each `flex: 1 1 200px`, wrapping to two lines on a narrow dialog;
+  4. the **layout preview**, centred, `cols × 34` px wide (8 or 6 columns for a doll, the grid width otherwise), never wider than the dialog: an `EquipmentDoll` or an `ItemGrid` with the items already there and the arriving ones outlined in cyan; or, instead, the error that prevents drawing it;
+  5. the **messages**, one per item: the refusal (error text), or the item name followed by its warnings (yellow list, indented 18 px);
+  6. the error that stopped a move;
+  7. Cancel / Move (`primary`).
+
+### 7.7 Backups and Scans tabs (`BackupView`, `ScansView`, `HistoryPager`)
+
+Both tabs share one frame: the whole tab scrolls; a page **1180 px wide at most, centred**, padding 20 22 40, holds one card (`--panel`, border, radius 10, padding 18 × 20).
+
+- **Card head** (bottom border, 14 px below): on the left the title (h2 18 px gold) and the introduction (13 px, muted, 720 px at most); on the right the **status lines**, right-aligned, one per line (12.5 px, muted, 380 px at most, never shrinking); gap 24.
+- **Form** (a column, gap 14, padding 16 0 18, bottom border):
+  - Backups, top → bottom: the main checkbox "Back up the saves automatically" (bold); the backup folder (label, full-width field, hint with an example); the **"When"** fieldset (border, radius 8, padding 10 14 12, gap 10; at 50 % opacity and disabled while the automatic copy is off): "at start-up" checkbox, a line "While the game is running: at launch, every [number, 80 px] minutes and when it closes" with its hint, a line "Every day at" (checkbox) then [hour] : [minute] (two lists) with its hint; the **Git** fieldset (same frame, disabled while the automatic copy is off): checkbox, the repository line (breaks anywhere), the commit message (field taking the line, then a small "default" button on the same line, then the hint), the SSH key (field and hint), the general hint. Fields of the Git fieldset are at 60 % opacity while Git is off.
+  - Scans: two lines, "Automatic scan every [number, 80 px] minutes" and "Continuous scan while the game is running, every [number, 80 px] seconds", each with its hint.
+  - Hints sit at the end of their line (6 px before them) and wrap with it.
+  - Actions **aligned right**: "Back up now" / "Scan now" (framed), then "Save" (`primary`).
+- **History**: an upper-case title (14 px, muted, 16 px above), then the runs in one framed list (radius 8, one separator per run); a run with an error has a faint red background. Each run is a row (13 px, padding 7 × 12, gap 12) on a grid **150 · 120 · minmax(120px, 1fr) · minmax(200px, 2fr) · 60**: date (with ▸ / ▾ when the run expands), trigger badge, target folder (Backups; ellipsis, "new folder" badge) or content counts (Scans), result, duration (right-aligned). An expanded run shows its detail indented 36 px: Backups, the copied files in columns (`columns: 3 220px`), the error and the git message; Scans, the re-read / cached line and the files with their status (status label 74 px wide, `columns: 2 320px`). A Backups run with nothing to detail does not expand.
+- **Pager** (`HistoryPager`), under the list, one line (gap 16, 8 px above, 12.5 px): on the left "21–40 of 57" (faint); then, pushed to the right, « ‹ "page X / Y" (90 px, centred) › » (`small`); at the right end the page-size list (20 / 50 / 100) and "per page".
+
+### 7.8 Transfer tab *(item move)* (`MoveView`, `BufferPanel`, `OwnerPanel`)
+
+The whole tab scrolls (padding 14 × 18), one column (gap 12), top → bottom:
+1. the **help line** (muted);
+2. the read error, if any;
+3. `MoveSelectionBar`;
+4. the result of the last drop when it moved nothing: the refusal (error text), or "not moved" and the warnings (yellow list);
+5. the **buffer panel** (`BufferPanel`), across the width;
+6. the **two owner panels** (`OwnerPanel`): a grid of two equal columns (`minmax(0, 1fr)` each), gap 24, aligned to the top.
+
+**Buffer panel**: not framed (its `panel` class has no style); each block takes a line of its own (gap 6 × 16):
+- **head**: the title "Buffer (N)" (panel-title style) on the left, the small "Clear" button on the right (shown when entries or unverified references exist);
+- read error and refusal lines;
+- the **notices**, one line each: text (yellow, takes the line), a small "Remove" button for an unverified reference, ✕ (`ghost`);
+- the **content**, left → right (gap 16):
+  - the **tiles**: a grid of columns **220 px** wide (`repeat(auto-fill, 220px)`), rows **64 px**, gap 6, wrapping over the available width; its height is **fixed at three rows** (`3 × 64 + 2 × 6` = 204 px) and it scrolls inside past that. A tile, left → right (padding 4 × 6, radius 6, border, gap 8, drag cursor): 32 px type icon, a text column (name in its quality colour, then "owner · place" muted; both on one line with ellipsis), ✕ (`ghost`). The chosen tile has the mark of the item shown in a list (gold-dim border, warm background);
+  - the **card column**, **360 px**, always kept even when no tile is chosen: the `ItemTooltip` of the chosen tile, or an invitation (muted).
+  - A further column on the right, for the card of an item clicked in a layout of this tab, is planned (increment 9m of the roadmap) and not drawn yet.
+- **Empty buffer**: the head and the "empty" text share one line.
+
+**Owner panel**, top → bottom (gap 10): the owner list (left-aligned, as wide as its content, the panel width at most), then either the read error, or the character's `CharacterLayout` in `movable` mode (equipment with the mercenary below it, inventory with the cube below it, personal stash; fixed column widths of `cols × 34` px, wrapping), or the shared stash tabs: 10 × 10 grids of a fixed **340 px** (`flex: 0 0 340px`), wrapping (gap 12 × 16), each under its title and count. The panel stays inside its half of the tab: the panels wrap first, and the half scrolls horizontally only when it is narrower than one panel.
+
+### 7.9 Recurring blocks
+
+- **`MoveSelectionBar`** *(item move)*: shown only while at least one item is picked; one line (gap 12, padding 6 × 12, gold-dim border, radius 8): "N items selected", then "Unselect all" and "Move to…" (`small`); it opens `ItemMoveDialog`. Used by the character sheet, the stash sheet and the Transfer tab.
+- **`ItemTooltip`** (item card): a framed block (near-black background, `--border-strong`, radius 8, padding 14 × 16, shadow), text **centred**, 13.5 px. Top → bottom: the picture (a real image at its inventory size, 28 px per cell; a pictogram in a 42 px square), the name (Georgia 16 px, quality colour), the runes of a runeword (26 px images in a row), the base name, the meta line (12 px, faint), the lines (defense, durability, quantity, required level; "unidentified" in red), the properties (magic blue, 6 px above), ethereal / socketed, the set bonuses (set green, under a small upper-case title), the socketed items. A `compact` mode exists (20 px per cell, padding 10 × 12, no shadow).
+- **`SetPanel`** / **`UniquePanel`**: under the card (12 px above), framed (radius 8, padding 10 × 12, dark background, 13 px). Title line: name on the left (set green / unique gold, Georgia 14.5 px; the unique with its 26 px icon), count on the right ("n of N owned" / "N copies"). `SetPanel`: one block per member (gap 8), each with a 2 px left border (set green for the shown item): 26 px icon, name, base (faint), then its owners (12.5 px) or "none". `UniquePanel`: "only copy" when alone, then the owners behind a 2 px left border in the unique colour. An owner line is an `OwnerLink` with its location, an archive-folder badge; the shown copy is gold and bold.
+- **`ItemBadges`**: pills (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit.
+- **`ItemTypeIcon`**: a framed square of 32 px (26 px `small`), the image at 82 % at most, a pictogram at 62 %.
+- **`BufferToggle`** *(item move)*: about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row.
+- **`BufferMark`** *(item move)*: a 13 px cyan inbox icon inline after the item name (with `×N` for a group); in the layouts, in the top right corner of the tile (1 px from the edges, on a dark background).
+- **Menus**:
+  - `ExportMenu`: a text button (on one line); its list opens 4 px under it, **aligned on its right edge** (the end of the toolbar), at least as wide as the button, `z-index: 30`, `--panel` background, radius 6, padding 4; entries padded 5 × 8.
+  - `SizeSelect`: a trigger drawn like a field (34 px high at least, padding 6 × 10, gap 10): label, the shape of the size cell by cell (4 px cells), a 12 px chevron; gold while a size is chosen. Its list opens 4 px under it, **aligned on its left edge**, same look as `ExportMenu`; each option shows its label on the left and the shape on the right.
+  - `MoveMenu`: a native list, **220 px at most**, whose first option is its label ("Move to…", "Archive to…").
 
 ## 8. Images and icons
 
@@ -107,7 +278,7 @@ Pills `.badge` (11.5 px, `--panel-2` background, `--border` border, muted text),
 
 ## 9. Dialogs, menus and messages
 
-- **Dialogs** (`DialogHost`: confirmation, alert): over a backdrop, `z-index: 100`; the "Cancel" button is framed. *(item move)* The "Move to…" window sits under them (`z-index: 90`), so that the alert of a running game shows above it; a click on its backdrop closes it.
+- **Dialogs** (`DialogHost`: confirmation, alert): over a backdrop, `z-index: 100`; the "Cancel" button is framed. The Settings dialog sits under them (`z-index: 90`), and so does *(item move)* the "Move to…" window (`z-index: 90`), so that the alert of a running game shows above it; a click on its backdrop closes it.
 - **Toasts**: at the bottom right (`z-index: 200`, 440 px at most), green for a success, red for an error, neutral (`--panel-3`) for an information; they fade in 0.2 s.
 - **Error text**: always the global class `.error-text` (`--error`); never a local red (`ENF-06`). Warnings stay yellow. A read failure of a panel is a lasting error line in that panel.
 - **Messages from the backend** are shown as received: they are already in the interface language.
