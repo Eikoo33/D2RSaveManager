@@ -62,7 +62,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 | State | Mark | Where |
 |---|---|---|
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background; hover lightens the background | `ItemGrid`, `EquipmentDoll` |
-| Item shown (selected, its card displayed) | in a layout: **red** 2 px outline of its tile (`.sel`), dark red background; in a list: warm background `#2a2118` with a gold-dim border (sheets) or a gold bar on the left (Items tab) | sheets, layouts, Items tab |
+| Item shown (selected, its card displayed) | in a layout: **red** 2 px outline of its tile (`.sel`), dark red background; in a list: warm background `#2a2118` over the whole line, buffer button included, with a gold-dim border (sheets) or a gold bar on the left (Items tab) | sheets, layouts, Items tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Cells taken by potions (not listed) | hatched cells, dashed border (`.hidden-cell`) | layouts |
 | Free spots of a size (mule room) | dark green dotted cells (`.spot`), shown while a size is hovered | character sheet of a mule |
@@ -157,9 +157,10 @@ The sheet is a column of the drawer height (padding 16 × 18, gap 10), top → b
 - **Equipment doll** (`EquipmentDoll`): a grid of **8 × 7** square cells (gap 3 px, the height follows the width through `aspect-ratio`), slots left → right as in the game: right hand 2 × 4 (column 1–2, rows 2–5), head 2 × 2 (top centre), amulet 1 × 1, torso 2 × 3, left hand 2 × 4 (columns 7–8), then on the bottom rows gloves 2 × 2, ring, belt 2 × 1, ring, boots 2 × 2. The **mercenary** doll is **6 × 5** (weapon 2 × 4, head 2 × 2 above torso 2 × 3, shield 2 × 4); it falls back to the full 8 × 7 doll when the mercenary holds an item outside these four slots. Each slot is framed (radius 4); the item tile keeps its inventory size inside the slot (a 1 × 3 weapon in a 2 × 4 hand slot), centred, never larger than the slot.
 - **Grids** (`ItemGrid`): inventory **10 × 4**, cube **3 × 4**, personal stash **10 × 10**; square cells (`aspect-ratio`), gap 1 px, grid lines drawn by the background, framed (radius 4). Each item is a tile placed at its position and spanning its size; the tile picture fits inside (a pictogram is 80 % of the tile, 26 px at most). Hidden potion cells, free spots, the drag footprint and the marks are layered in the same grid (section 4).
 
-**Item list** (left column, row 2, scrolls, 4 px right padding):
+**Item list** (left column, row 2, scrolls, 12 px right padding, so that the scroll bar never touches the buffer button):
 - Groups by location; each **group title** is a full-width button: 10 px chevron (turned −90° when collapsed), upper-case label (11.5 px, muted), count in parentheses; 12 px between groups. Collapsed state remembered (the belt collapsed by default, and the equipment of a mule).
-- **Row**, left → right (gap 4): the pick checkbox (16 px, or an empty 16 px place so that rows stay aligned when the item cannot be picked); the item button (takes the rest; padding 5 × 8, radius 6, gap 8): 26 px type icon, text column (name in its quality colour followed by the `BufferMark`; under it, 12 px faint, the base name or category, and for an equipped item " · slot"), `ItemBadges` on the right (45 % of the row at most, wrapping); then the `BufferToggle` *(item move)*.
+- **Row**, left → right (gap 4, padding 0 × 4, 1 px border transparent, radius 6): the pick checkbox (16 px, or an empty 16 px place so that rows stay aligned when the item cannot be picked); the item button (takes the rest; padding 5 × 8, gap 8, no border nor background of its own): 26 px type icon, text column (name in its quality colour followed by the `BufferMark`; under it, 12 px faint, the base name or category, and for an equipped item " · slot"), `ItemBadges` on the right (45 % of the row at most, wrapping); then the `BufferToggle` *(item move)*.
+- The **whole row** carries the states (increment 9w): hover `--panel-3` background; shown item `#2a2118` background and gold-dim border; picked item gold border (it wins over gold-dim). Checkbox and buffer button are inside the highlighted line.
 
 **Card column** (right), top → bottom: `ItemTooltip`, `ItemSize` (a "Size: w × h" line, 13 px, 8 px above), `SetPanel`, `UniquePanel`; before a choice, an invitation (centred, faint).
 
@@ -198,10 +199,10 @@ Block titles: 11 px, upper case, faint.
   2. name (Georgia, weight 600, quality colour, `×N` quantity, `BufferMark`), and under it (12 px, faint) "base · quality";
   3. `ItemBadges` (clipped when too wide);
   4. owner (`OwnerLink`, archive-folder badge) and under it the location (12 px, faint).
-  - The row is followed on its right by the `BufferToggle` *(item move)* (8 px from the edge).
+  - The row is followed on its right by the `BufferToggle` *(item move)*, 16 px from the right edge (as the row's left padding), so that the scroll bar never covers it; row and button are wrapped in a `div.result` that carries the bottom rule and the background (hover `--panel-2`, a copy's darker background, selection), so the highlight covers the whole line, button included (increment 9w).
   - **Under 1200 px** the badges column is hidden: `34px · minmax(0, 1.4fr) · minmax(0, 1fr)`.
 - **Group banner** (several copies of one unique, set item, runeword…): the same grid; a 14 px chevron before the name (turned −90° while closed), `BufferMark` with `×N`; the badges column is empty; the owner column shows a gold "N copies" badge and, under it, the owners on one line (ellipsis, "+N" for the rest). No buffer button on the banner. An open banner has a `--panel-2` background; its copies follow, indented (left padding 34) on a darker background.
-- Selected row: warm background `#2a2118` and a 3 px gold bar on the left.
+- Selected row: warm background `#2a2118` and a 3 px gold bar on the left, over the whole line (buffer button included).
 - "More results" button centred at the bottom (padding 16), when more entries exist.
 
 **Card column** (right): a framed block (radius 8, padding 16, margin 12) that takes the height of its content, at most the column height (`calc(100% − 24px)`), and then scrolls. Top → bottom: `ItemTooltip`, the "where" block (13 px, gap 4, 12 px above: owner link and class, location, size, archive badge), `SetPanel`, `UniquePanel`; before a choice, the invitation.
