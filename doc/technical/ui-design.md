@@ -80,6 +80,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 - **Exception** *(item move, user decision 2026-12-11)*: the buffer button (`BufferToggle`) is icon-only but **framed** (`small buffer-toggle`), with an 18 px inbox icon, about 28 px high; grey when the item is not in the buffer, icon and border cyan (`--buffer`) when it is, kept on hover.
 - `primary`: brown-gold gradient, light text, for the main action of a form or dialog. `danger`: dark red border, pink text, for an action that removes something.
 - A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists ("Select all" / "Unselect all", ticked and empty box).
+- *(item move, user request 2026-12-12)* **Every button of the item move interface has a native `title`** (Transfer tab, buffer panel, selection bar, "Move to…" window): a short sentence saying what happens ("Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…); a button that can be disabled says why in its `title` while it is ("Move" of "Move to…": move in progress, move stopped, or no included item fits the destination). An icon-only button's `title` is its action ("Close", "Remove from the buffer").
 - Disabled: 45 % opacity, default cursor.
 - Focus: 2 px gold outline (`:focus-visible`) on buttons, fields and lists.
 - Fields and native lists: `--panel` background, `--border` border, radius 6 px.

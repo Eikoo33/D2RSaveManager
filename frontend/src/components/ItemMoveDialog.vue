@@ -194,6 +194,16 @@ async function toggle(r: ItemRecord) {
 /** objets déplaçables : aperçu accepté sans avertissement, dans l'ordre de la série */
 const movable = computed(() => props.items.filter((r) => previews.value.get(r.id)?.warnings.length === 0))
 const canMove = computed(() => !running.value && stopped.value === null && movable.value.length > 0)
+/** infobulle de « Move » : ce qu'il fait, ou pourquoi il est grisé */
+const moveHint = computed(() =>
+  running.value
+    ? t('itemMove.submitRunning')
+    : stopped.value !== null
+      ? t('itemMove.submitStopped')
+      : movable.value.length === 0
+        ? t('itemMove.submitNoRoom')
+        : t('itemMove.submitHint'),
+)
 /** une partie seulement de la série sera déplacée : l'avertissement nomme les objets qui partiront */
 const partial = computed(() => movable.value.length > 0 && movable.value.length < included.value.length)
 const partialMoved = computed(() =>
@@ -375,8 +385,10 @@ async function move() {
       </div>
       <p v-if="stopped" class="stopped error-text">{{ stopped }}</p>
       <div class="actions">
-        <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
-        <button type="button" class="primary" :disabled="!canMove" @click="move">{{ t('itemMove.submit') }}</button>
+        <button type="button" :title="t('itemMove.cancelHint')" @click="emit('close')">{{ t('cancel') }}</button>
+        <button type="button" class="primary" :disabled="!canMove" :title="moveHint" @click="move">
+          {{ t('itemMove.submit') }}
+        </button>
       </div>
     </div>
   </div>
