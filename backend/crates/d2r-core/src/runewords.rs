@@ -20,8 +20,6 @@ static GAME_RUNEWORDS: LazyLock<Runewords> = LazyLock::new(|| {
 pub struct RunewordDef {
     /// Key of the name (`Name`).
     pub name_key: String,
-    /// English name (`*Rune Name`).
-    pub english_name: String,
 }
 
 /// Runewords.
@@ -55,7 +53,6 @@ impl Runewords {
             by_string_id.insert(string_id, runewords.len());
             runewords.push(RunewordDef {
                 name_key: name_key.to_owned(),
-                english_name: table.get(row, "*Rune Name").to_owned(),
             });
         }
         Runewords {
@@ -85,9 +82,9 @@ mod tests {
             {"id":20507,"Key":"Runeword1","enUS":"Ancients' Pledge","frFR":""},
             {"id":20508,"Key":"Runeword2","enUS":"Armageddon","frFR":""}]"#]);
         Runewords::parse(
-            "Name\t*Rune Name\n\
-             Runeword1\tAncients' Pledge\n\
-             Runeword2\tArmageddon\n",
+            "Name\n\
+             Runeword1\n\
+             Runeword2\n",
             &strings,
         )
     }
@@ -98,7 +95,6 @@ mod tests {
             runewords().runeword(20508),
             Some(&RunewordDef {
                 name_key: "Runeword2".to_owned(),
-                english_name: "Armageddon".to_owned(),
             })
         );
     }
@@ -106,14 +102,14 @@ mod tests {
     #[test]
     fn else_a_runeword_by_its_row_in_the_table() {
         let runewords = runewords();
-        let english_name = |saved_id| {
+        let name_key = |saved_id| {
             runewords
                 .runeword(saved_id)
-                .map(|runeword| runeword.english_name.as_str())
+                .map(|runeword| runeword.name_key.as_str())
         };
-        assert_eq!(english_name(0), Some("Ancients' Pledge"));
-        assert_eq!(english_name(1), Some("Armageddon"));
-        assert_eq!(english_name(2), None);
+        assert_eq!(name_key(0), Some("Runeword1"));
+        assert_eq!(name_key(1), Some("Runeword2"));
+        assert_eq!(name_key(2), None);
     }
 
     #[test]
@@ -124,18 +120,19 @@ mod tests {
 
     #[test]
     fn runewords_of_the_game() {
-        let english_name = |saved_id| {
+        let name_key = |saved_id| {
             Runewords::game()
                 .runeword(saved_id)
-                .map(|runeword| runeword.english_name.as_str())
+                .map(|runeword| runeword.name_key.as_str())
         };
-        assert_eq!(english_name(20507), Some("Ancients' Pledge"));
-        assert_eq!(english_name(20635), Some("Spirit"));
-        assert_eq!(english_name(20565), Some("Ice"));
-        assert_eq!(english_name(27650), Some("Coven"));
-        // Row of runes.txt, which has 181 rows.
-        assert_eq!(english_name(1), Some("Armageddon"));
-        assert_eq!(english_name(180), Some("Ritual"));
-        assert_eq!(english_name(181), None);
+        // Ancients' Pledge, Spirit, Ice and Coven
+        assert_eq!(name_key(20507), Some("Runeword1"));
+        assert_eq!(name_key(20635), Some("Runeword130"));
+        assert_eq!(name_key(20565), Some("Runeword59"));
+        assert_eq!(name_key(27650), Some("Runeword180"));
+        // Row of runes.txt, which has 181 rows: Armageddon and Ritual.
+        assert_eq!(name_key(1), Some("Runeword2"));
+        assert_eq!(name_key(180), Some("Runeword182"));
+        assert_eq!(name_key(181), None);
     }
 }
