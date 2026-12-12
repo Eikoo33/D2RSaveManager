@@ -20,6 +20,7 @@ The sheet of a character shows its statistics twice: **base** (the values of the
 | 2026-12-12 | **Mercenary** (user decision): its statistics too, in this feature: base values of its type and level (`hireling.txt`: life, strength, dexterity, resistances), then with the items it wears (no weapon swap) |
 | 2026-12-12 | **Item requirements** (user decision): the card shows the required strength, the required dexterity and the required class, next to the required level that it already shows; on a character's sheet, a requirement the character does not meet (with its items, weapon set displayed) is in red, as in the game |
 | 2026-12-12 | **Required strength and dexterity** (choice of the orchestrator, the game's rule): `reqstr` / `reqdex` of the base, −10 when ethereal, then the requirement stat (`item_req_percent`, 91) applied, at least 0; the highest with the requirements of the socketed items |
+| 2026-12-12 | **Order and rounding** (S3, deduced from the game by the developer, to confirm): the percent is applied first, `req + req × pct / 100` truncated toward 0 (Reaper's Toll 114 / 89), then −10 when ethereal (ethereal Reaper's Toll 104 / 79); the percent counts the stat 91 of the item, of its runeword and of the jewels in its sockets ("Requirements -15%" jewels lower their holder) |
 
 ## API contract (proposal of the orchestrator)
 
@@ -56,7 +57,7 @@ interface MercenaryStats { base: StatValues; equipped: StatValues }
 |---|---|---|---|
 | S1 | Base statistics of the character read from the save: vitality, energy, unused stat and skill points, maximum life, mana and stamina (fixed point, 8 bits of fraction), experience | `d2r-save` | in progress |
 | S2 | Bonus totals of the active items for every stat (not only strength and dexterity), by weapon set (I: slots 4 / 5, II: slots 11 / 12), "per level" variants resolved; character and mercenary | `d2r-core` `placement::attributes` | in progress |
-| S3 | Item requirements: required strength, dexterity and class in `DescribedItem` (core, DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
+| S3 | Item requirements: required strength, dexterity and class in `DescribedItem` (core, DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | done (2026-12-12): `strengthReq`, `dexterityReq`, `requiredClass { id, name }`; the move warnings still use `reqstr` / `reqdex` of the base only |
 | S4 | Card of an item: required strength, dexterity and class shown; in red when a given wearer does not meet them | `frontend` | in progress |
 | S5 | Derived statistics (life, mana, stamina by class from `charstats.txt`, resistances by difficulty, speeds, find, reduction) for the character and the mercenary, `CharacterDetail.stats` / `mercenaryStats` (DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | to do (after S1, S2, S3) |
 | S6 | Statistics panel of the character sheet (base / with items, weapon set displayed) and of the mercenary; unmet requirements in red on the sheet | `frontend` | to do (after S4, S5) |

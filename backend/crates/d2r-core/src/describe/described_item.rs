@@ -6,10 +6,12 @@ use d2r_save::item::{Item, ItemStat, Quality, QualityData};
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
+use super::required_attributes::required_attribute;
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
-use crate::placement::equipment::accepted_slot_numbers;
+use crate::placement::equipment::{accepted_slot_numbers, required_class_id};
+use crate::skills_and_classes::class_name;
 use crate::translations;
 
 /// Item described, ready to be shown or searched.
@@ -42,6 +44,12 @@ pub struct DescribedItem {
     pub item_level: i32,
     /// Required level, `None` without requirement.
     pub level_req: Option<i32>,
+    /// Required strength, `None` without requirement.
+    pub strength_req: Option<i32>,
+    /// Required dexterity, `None` without requirement.
+    pub dexterity_req: Option<i32>,
+    /// Class the type of its base is restricted to, `None` for every class.
+    pub required_class: Option<RequiredClass>,
     /// Defense.
     pub defense: Option<i32>,
     /// Current durability.
@@ -73,6 +81,15 @@ pub struct DescribedItem {
     pub equip_slots: Vec<u8>,
     /// Picture variant (charms, rings, amulets, jewels).
     pub graphic: Option<u8>,
+}
+
+/// Class an item is restricted to.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RequiredClass {
+    /// Class identifier, as `Character.class_id`.
+    pub id: u8,
+    /// Name of the class, in the language of the description.
+    pub name: String,
 }
 
 /// Item of a set: identifier (`setitems.txt`), name, base, code and category (for its icon).
@@ -140,6 +157,20 @@ impl ItemDescriber<'_> {
             row_level,
             socketed.iter().filter_map(|child| child.level_req),
         );
+        let strength_req = required_attribute(
+            item,
+            base.required_strength,
+            socketed.iter().filter_map(|child| child.strength_req),
+        );
+        let dexterity_req = required_attribute(
+            item,
+            base.required_dexterity,
+            socketed.iter().filter_map(|child| child.dexterity_req),
+        );
+        let required_class = required_class_id(&base.type_code).map(|id| RequiredClass {
+            id,
+            name: class_name(self.strings, id, language),
+        });
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
 
         DescribedItem {
@@ -156,6 +187,9 @@ impl ItemDescriber<'_> {
             identified: item.flags.is_identified(),
             item_level: item.level,
             level_req,
+            strength_req,
+            dexterity_req,
+            required_class,
             defense: item.defense,
             durability: item.durability,
             max_durability: item.max_durability,
@@ -233,7 +267,7 @@ mod tests {
         RareAffixes, RareName,
     };
 
-    use super::{DescribedItem, SetMemberDef};
+    use super::{DescribedItem, RequiredClass, SetMemberDef};
     use crate::codec_tables::{Category, Tier};
     use crate::describe::item_describer::ItemDescriber;
     use crate::language::Language::{En, Fr};
@@ -243,6 +277,7 @@ mod tests {
     const DEXTERITY: i32 = 2;
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
     const ITEM_LEVELREQ: i32 = 92;
+    const ITEM_REQ_PERCENT: i32 = 91;
     const ITEM_NONCLASSSKILL: i32 = 97;
     const ITEM_SINGLESKILL: i32 = 107;
 
@@ -317,7 +352,7 @@ mod tests {
         let topaz = english(&item("gpy", NORMAL));
         assert_eq!(
             serde_json::to_string(&topaz).expect("serializable"),
-            r#"{"name":"Perfect Topaz","baseName":"Perfect Topaz","code":"gpy","category":"gem","categoryLabel":"Gems","quality":"normal","qualityLabel":"Normal","tier":null,"runeword":false,"ethereal":false,"identified":true,"itemLevel":1,"levelReq":18,"defense":null,"durability":null,"maxDurability":null,"quantity":null,"sockets":0,"properties":[],"setBonuses":[],"socketed":[],"setKey":null,"setItemId":null,"uniqueId":null,"invWidth":1,"invHeight":1,"equipSlots":[],"graphic":null}"#
+            r#"{"name":"Perfect Topaz","baseName":"Perfect Topaz","code":"gpy","category":"gem","categoryLabel":"Gems","quality":"normal","qualityLabel":"Normal","tier":null,"runeword":false,"ethereal":false,"identified":true,"itemLevel":1,"levelReq":18,"strengthReq":null,"dexterityReq":null,"requiredClass":null,"defense":null,"durability":null,"maxDurability":null,"quantity":null,"sockets":0,"properties":[],"setBonuses":[],"socketed":[],"setKey":null,"setItemId":null,"uniqueId":null,"invWidth":1,"invHeight":1,"equipSlots":[],"graphic":null}"#
         );
     }
 
@@ -345,6 +380,9 @@ mod tests {
             identified: true,
             item_level: 87,
             level_req: Some(25),
+            strength_req: Some(88),
+            dexterity_req: None,
+            required_class: None,
             defense: Some(46),
             durability: Some(13),
             max_durability: Some(18),
@@ -707,6 +745,122 @@ mod tests {
             };
             assert_eq!(english(&gauntlets).level_req, level_req, "{value}");
         }
+    }
+
+    /// Required strength and dexterity of `item`, described in English.
+    fn attributes(item: &Item) -> (Option<i32>, Option<i32>) {
+        let described = english(item);
+        (described.strength_req, described.dexterity_req)
+    }
+
+    #[test]
+    fn the_required_strength_and_dexterity_are_those_of_the_base() {
+        // am1 (Stag Bow): reqstr 30, reqdex 45; uap (Shako): reqstr 50; ob1 (Eagle Orb): none
+        assert_eq!(attributes(&item("am1", NORMAL)), (Some(30), Some(45)));
+        assert_eq!(attributes(&item("uap", NORMAL)), (Some(50), None));
+        assert_eq!(attributes(&item("ob1", NORMAL)), (None, None));
+    }
+
+    #[test]
+    fn an_ethereal_item_requires_10_less_strength_and_dexterity_but_never_below_0() {
+        let ethereal = |code| Item {
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_ETHEREAL),
+            ..item(code, NORMAL)
+        };
+        assert_eq!(attributes(&ethereal("am1")), (Some(20), Some(35)));
+        assert_eq!(attributes(&ethereal("uap")), (Some(40), None));
+    }
+
+    /// Thresher (7s8, reqstr 152, reqdex 118) with these requirement percents, in its own
+    /// stats then in its runeword stats.
+    fn thresher(own: i32, runeword: i32, flags: u32) -> Item {
+        Item {
+            flags: ItemFlags::new(flags),
+            stats: vec![stat(ITEM_REQ_PERCENT, own)],
+            runeword_stats: vec![stat(ITEM_REQ_PERCENT, runeword)],
+            ..item("7s8", NORMAL)
+        }
+    }
+
+    #[test]
+    fn the_requirement_percent_lowers_or_raises_the_strength_and_dexterity_truncated() {
+        // the Reaper's Toll: -25 %, 152 - 38 and 118 - 29.5 shown 89 in the game
+        assert_eq!(
+            attributes(&thresher(-20, -5, FLAG_IDENTIFIED)),
+            (Some(114), Some(89))
+        );
+        // 152 + 30.4 and 118 + 23.6
+        assert_eq!(
+            attributes(&thresher(20, 0, FLAG_IDENTIFIED)),
+            (Some(182), Some(141))
+        );
+    }
+
+    #[test]
+    fn an_ethereal_item_loses_its_10_points_after_the_requirement_percent() {
+        // 114 - 10 and 89 - 10
+        assert_eq!(
+            attributes(&thresher(-25, 0, FLAG_IDENTIFIED | FLAG_ETHEREAL)),
+            (Some(104), Some(79))
+        );
+    }
+
+    #[test]
+    fn a_requirement_percent_of_100_or_more_removes_the_requirement() {
+        assert_eq!(
+            attributes(&thresher(-100, 0, FLAG_IDENTIFIED)),
+            (None, None)
+        );
+        assert_eq!(
+            attributes(&thresher(-150, 0, FLAG_IDENTIFIED)),
+            (None, None)
+        );
+    }
+
+    #[test]
+    fn the_required_strength_and_dexterity_are_the_highest_with_the_socketed_items() {
+        // whatever the game puts in a socket has no requirement: bases chosen for the rule
+        let shako_with_thresher = socketed(item("uap", NORMAL), vec![item("7s8", NORMAL)]);
+        assert_eq!(attributes(&shako_with_thresher), (Some(152), Some(118)));
+        let thresher_with_bow = socketed(item("7s8", NORMAL), vec![item("am1", NORMAL)]);
+        assert_eq!(attributes(&thresher_with_bow), (Some(152), Some(118)));
+        let shako_with_bow = socketed(item("uap", NORMAL), vec![item("am1", NORMAL)]);
+        assert_eq!(attributes(&shako_with_bow), (Some(50), Some(45)));
+    }
+
+    #[test]
+    fn the_requirement_percent_of_a_socketed_jewel_lowers_its_holder() {
+        // Shako (uap, reqstr 50) holding two jewels of -15 % and -5 %: 50 - 10
+        let jewel = |percent| Item {
+            stats: vec![stat(ITEM_REQ_PERCENT, percent)],
+            ..item("jew", MAGIC)
+        };
+        let shako = socketed(item("uap", NORMAL), vec![jewel(-15), jewel(-5)]);
+        assert_eq!(attributes(&shako), (Some(40), None));
+    }
+
+    #[test]
+    fn the_required_class_is_that_of_the_type_of_the_base_named_in_the_language() {
+        let class = |code, language| {
+            ItemDescriber::game()
+                .describe_item(&item(code, NORMAL), 50, language)
+                .required_class
+        };
+        let required = |id, name: &str| {
+            Some(RequiredClass {
+                id,
+                name: name.to_owned(),
+            })
+        };
+        // am1 (Stag Bow): abow, Amazon; ob1 (Eagle Orb): orb, Sorceress; uap (Shako): none
+        assert_eq!(class("am1", En), required(0, "Amazon"));
+        assert_eq!(class("am1", Fr), required(0, "Amazone"));
+        assert_eq!(class("ob1", En), required(1, "Sorceress"));
+        assert_eq!(class("uap", En), None);
+        assert_eq!(
+            serde_json::to_value(class("ob1", Fr)).expect("serializable"),
+            serde_json::json!({ "id": 1, "name": "Sorcière" })
+        );
     }
 
     #[test]

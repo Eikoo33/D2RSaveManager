@@ -17,7 +17,10 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   quality, qualityLabel,                            // quality : inferior | normal | superior | magic | set | rare | unique | crafted | tempered | unknown ("runeword" is a facet and filter key, not a quality)
   tier,                                             // normal | exceptional | elite, null for a base without a tier (charms, rings…)
   runeword: boolean, ethereal: boolean, identified: boolean,
-  itemLevel: number, levelReq?: number, defense?: number,
+  itemLevel: number, levelReq?: number,
+  strengthReq?: number, dexterityReq?: number,         // required strength and dexterity (RG-OBJ-03), null without requirement
+  requiredClass?: { id: number, name: string },        // class the type of the base is restricted to: id as CharacterInfo.classId (0 Amazon … 7 Warlock), name in the item language; null for every class
+  defense?: number,
   durability?: number, maxDurability?: number, quantity?: number,
   sockets: number,
   properties: string[],        // lines as displayed in the game

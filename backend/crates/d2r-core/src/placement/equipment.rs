@@ -219,8 +219,7 @@ pub fn check_equip(
     if let Some(other) = in_other_hand(tables, &character.items, slot) {
         check_hands(class_code(character.class_id), base, other)?;
     }
-    let class = TYPES
-        .class_id(&base.type_code)
+    let class = required_class_id(&base.type_code)
         .filter(|&class_id| class_id != character.class_id)
         .map(|required_class_id| EquipWarning::Class { required_class_id });
     let level = level_warning(required_level, u32::from(character.level));
@@ -289,6 +288,13 @@ pub fn accepted_slot_numbers(type_code: &str) -> Vec<u8> {
         .collect()
 }
 
+/// Identifier of the class (`Character.class_id`) that items of type `type_code`
+/// (`ItemBase.type_code`) are restricted to (`Class` of `itemtypes.txt`), `None` for every
+/// class.
+pub fn required_class_id(type_code: &str) -> Option<u8> {
+    TYPES.class_id(type_code)
+}
+
 /// The warning of a wearer of level `actual` for an item that requires the level
 /// `required_level` (none without requirement), if it is below.
 fn level_warning(required_level: Option<u32>, actual: u32) -> Option<EquipWarning> {
@@ -331,9 +337,8 @@ fn check_mercenary_equip(
     if !accepted.contains(&slot) {
         return Err(EquipRefusal::WrongSlot { accepted });
     }
-    if let Some(required_class_id) = TYPES
-        .class_id(&base.type_code)
-        .filter(|&class_id| Some(class_id) != mercenary.class_id)
+    if let Some(required_class_id) =
+        required_class_id(&base.type_code).filter(|&class_id| Some(class_id) != mercenary.class_id)
     {
         return Err(EquipRefusal::ClassRestricted { required_class_id });
     }
