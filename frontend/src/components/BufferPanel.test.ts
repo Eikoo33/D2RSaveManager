@@ -269,7 +269,11 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
       'Non vérifié : Venom Grip (Archive/Lydia.d2s ne peut pas être lu), gardé dans le tampon.',
     ])
     expect(panel(w).get('.notice button.close').attributes('title')).toBe('Fermer')
-    expect(panel(w).get('.notice.unverified button.remove-reference').text()).toBe('Retirer du tampon')
+    const removeReference = panel(w).get('.notice.unverified button.remove-reference')
+    expect(removeReference.text()).toBe('Retirer du tampon')
+    expect(removeReference.attributes('title')).toBe(
+      'Retire du tampon cet objet non vérifié ; il reste dans sa sauvegarde',
+    )
   })
 
   it('garde les messages des lectures précédentes, ajoutés à la suite', async () => {
@@ -329,6 +333,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
     const w = await open()
     const button = panel(w).get('.notice.unverified button.remove-reference')
     expect(button.text()).toBe('Remove from the buffer')
+    expect(button.attributes('title')).toBe('Remove this unchecked item from the buffer; it stays in its save')
     expect(button.classes()).not.toContain('ghost')
     await button.trigger('click')
     await flushPromises()
@@ -412,6 +417,7 @@ describe('panneau du tampon : retirer et vider', () => {
     const w = await open()
     const button = clearButton(w)
     expect(button.text()).toBe('Empty the buffer')
+    expect(button.attributes('title')).toBe('Remove every item from the buffer; the items stay in their saves')
     expect(button.classes()).not.toContain('ghost')
     await button.trigger('click')
     await flushPromises()
@@ -453,6 +459,9 @@ describe('panneau du tampon : retirer et vider', () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
     expect(clearButton(w).text()).toBe('Vider le tampon')
+    expect(clearButton(w).attributes('title')).toBe(
+      'Retire tous les objets du tampon ; ils restent dans leurs sauvegardes',
+    )
     expect(entries(w)[0].get('button.remove').attributes('title')).toBe('Retirer du tampon')
     await clearButton(w).trigger('click')
     await flushPromises()

@@ -96,6 +96,7 @@ function dragEnd() {
         v-if="moveBuffer.entries.length > 0 || moveBuffer.unverified.length > 0"
         type="button"
         class="small clear"
+        :title="t('buffer.clearHint')"
         @click="clear"
       >
         {{ t('buffer.clear') }}
@@ -114,6 +115,7 @@ function dragEnd() {
           v-if="n.kind === 'unverified'"
           type="button"
           class="small remove-reference"
+          :title="t('buffer.removeUnverifiedHint')"
           @click="remove(n.reference!, n.name)"
         >
           {{ t('buffer.remove') }}
