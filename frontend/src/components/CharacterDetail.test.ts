@@ -673,6 +673,20 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
   })
 
+  it('place la barre de sélection sous les grilles du layout, une seule fois, même layout replié', async () => {
+    const w = await sheet()
+    await box(w, 'Épée')!.trigger('click')
+    expect(w.findAll('.move-selection')).toHaveLength(1)
+    const grids = w.findComponent({ name: 'CharacterLayout' })
+    expect(grids.element.parentElement).toBe(w.get('.layout').element)
+    expect(grids.element.nextElementSibling).toBe(bar(w).element)
+
+    await w.get('.layout .group-title').trigger('click')
+
+    expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+    expect(w.get('.layout .group-title').element.nextElementSibling).toBe(bar(w).element)
+  })
+
   it("offre une case pour chaque objet qu'on peut déplacer, pas pour la ceinture", async () => {
     const w = await sheet()
     for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {

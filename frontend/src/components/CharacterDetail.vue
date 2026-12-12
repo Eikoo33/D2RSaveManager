@@ -206,8 +206,6 @@ async function restore() {
       <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
     </div>
 
-    <MoveSelectionBar />
-
     <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
 
     <div class="files faint">
@@ -247,6 +245,8 @@ async function restore() {
           :selected-id="selected?.id"
           @select="selected = $event"
         />
+        <!-- barre de la sélection d'objets à déplacer : sous les grilles, et sous le titre si le layout est replié -->
+        <MoveSelectionBar />
       </div>
       <div ref="listEl" class="list scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
@@ -407,6 +407,10 @@ h2 {
    compte que pour max-content ; sans elle, max-content serait la largeur minimale des colonnes (cases de 18 px) */
 .layout :deep(.column) {
   width: 100vw;
+}
+/* barre de sélection sous les grilles (qui finissent déjà par 10 px de marge) : même écart avant la liste */
+.layout :deep(.move-selection) {
+  margin-bottom: 10px;
 }
 /* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon */
 .list {
