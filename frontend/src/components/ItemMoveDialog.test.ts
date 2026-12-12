@@ -497,6 +497,45 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
   })
 
+  it("ne redemande pas l'aperçu pour un objet arrivant déposé sur sa propre case ou sur son emplacement", async () => {
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    // l'aperçu par défaut le pose en (0, 2)
+    await dragTo(w, 'Shako', cell(w, 0, 2))
+    expect(seriesPreview).toHaveBeenCalledOnce()
+
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 4, y: 0 })))
+    await choose(w, '/Azula', 'equipped')
+    // emplacements de la poupée : main droite (4), puis tête (1)
+    await dragTo(w, 'Shako', slot(w, 0))
+    expect(seriesPreview).toHaveBeenCalledTimes(2)
+    expect(previewMove).not.toHaveBeenCalled()
+  })
+
+  it("ne redemande pas l'aperçu pour un objet déposé sur sa main du second jeu d'armes, mais bien sur l'autre", async () => {
+    seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: 11, y: 0 })))
+    const w = await open()
+    await choose(w, '/Azula', 'equipped')
+    // jeu II affiché : main droite (11), tête, cou, torse, main gauche (12)
+    await dragTo(w, 'Shako', slot(w, 0))
+    expect(seriesPreview).toHaveBeenCalledOnce()
+
+    await dragTo(w, 'Shako', slot(w, 4))
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1', slot: 12 }])
+  })
+
+  it("redemande l'aperçu pour un objet arrivant déposé sur une case voisine de la sienne", async () => {
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Shako', cell(w, 1, 2))
+    await dragTo(w, 'Shako', cell(w, 0, 3))
+    expect(seriesPreview.mock.calls.map((c: [MoveDestination, MoveSeriesItem[]]) => c[1])).toEqual([
+      [{ itemId: '/Azula#1' }],
+      [{ itemId: '/Azula#1', cell: { x: 1, y: 2 } }],
+      [{ itemId: '/Azula#1', cell: { x: 0, y: 3 } }],
+    ])
+  })
+
   it("ne déplace pas dans l'aperçu un objet déjà en place, ni un dépôt sans objet saisi", async () => {
     characterSheet.mockResolvedValue(sheet(sized(rec('/Azula#7', 'Grand Charm', { x: 5, y: 1 }), 1, 3)))
     const w = await open()
