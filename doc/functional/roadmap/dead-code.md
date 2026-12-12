@@ -22,4 +22,6 @@ User decision (2026-12-12): **no dead code is removed before the user has seen t
 | F2 | `.row` selector of `BackupView`, matching no element | remove |
 | F3 | `assets/charms/README.md` cites `CHARM_VARIANTS`, now `VARIANTS` | fix |
 
+**State (2026-12-12): B1-B5 and F1-F3 done**, checked by the runners (backend `GATES OK`, front end 100%).
+
 Kept as they are: the `export`s used only inside their own file (live code). Noticed on the way: the personalized name of an item (`personalized_name`) is read but never shown.
