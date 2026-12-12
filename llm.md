@@ -15,6 +15,7 @@ What the application does and what it will do.
 - [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work, long-term ideas (Tauri desktop client) (roadmap, checkboxes).
 - [Moving items between save files](doc/functional/roadmap/item-move.md): working file of the feature (plan under discussion: graft of the bytes of an item, increments, decisions to take); moved to `doc/functional/roadmap/archive/` when the feature is merged.
 - [Dead code pass, archived working file](doc/functional/roadmap/archive/dead-code.md): candidates, the user's decisions (2026-12-12), rule of approval before any removal; merged into `main`.
+- [Interface fixes, archived working file](doc/functional/roadmap/archive/ui-fixes.md): fixes found by the design guide (sticky card, stash sheet, narrow window, dead code), U5 (short window) left for later; merged into `main`.
 - [Inventory export, archived working file](doc/functional/roadmap/archive/inventory-export.md): `doc/functional/roadmap/archive/` holds the working files of the delivered features, no longer maintained.
 
 ### Technical ([doc/technical/](doc/technical/))

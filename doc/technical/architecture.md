@@ -158,6 +158,7 @@ frontend/src/
   itemBadges.ts     status icons (ethereal, sockets, skill of a grand charm with the icon of its class, resistances, min and max damage, enhanced damage, attack speed, cast speed, mana per kill, life and mana steal, life, mana, run speed, poison damage, hit recovery, gold found and magic find of charms, jewels, rings and amulets): a list of rules; one rule can give several badges
   classIcons.ts     images, tints, abbreviations of the classes; classIndexFromName() recognises a class by its name (en / fr)
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
+  collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search; shared by CharacterDetail and StashDetail
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, BackupView, ScansView, HistoryPager, DialogHost

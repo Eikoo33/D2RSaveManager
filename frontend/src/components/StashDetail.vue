@@ -11,6 +11,7 @@ import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import ItemGrid from './ItemGrid.vue'
+import { useCollapsedGroups } from '../collapsedGroups'
 
 const props = defineProps<{
   stash: StashInfo
@@ -25,6 +26,13 @@ const selected = ref<ItemRecord | null>(null)
 const filter = ref('')
 /** '' = tous les onglets, sinon la clé d'emplacement ("stash-tab-1"…) */
 const tab = ref('')
+
+// groupes repliés de la liste, retenus à part de ceux de la fiche de personnage ; aucun par défaut
+const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
+  () => 'd2r.collapsedGroups.stash',
+  () => [],
+  () => !!filter.value.trim(),
+)
 
 /** change d'onglet (clic de l'utilisateur) : l'objet sélectionné est désélectionné */
 function selectTab(key: string) {
@@ -52,6 +60,7 @@ watch(
   () => {
     tab.value = ''
     selected.value = null
+    clearForced()
   },
 )
 
@@ -65,6 +74,7 @@ function applyFocus() {
   appliedFocus = f.seq
   filter.value = ''
   tab.value = r.location
+  forceOpen(r.location)
   // les piles des onglets Runes / Gems / Materials ne se sélectionnent pas
   if (!isSpecial(r.location)) selected.value = r
   void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
@@ -270,13 +280,20 @@ const groups = computed(() => {
         <div v-if="loading && !items.length" class="empty">{{ t('loading') }}</div>
         <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
         <div v-for="g in groups" :key="g.key" class="group">
-          <div class="group-title">
+          <button
+            type="button"
+            class="group-title"
+            :class="{ folded: isCollapsed(g.key) }"
+            :aria-expanded="!isCollapsed(g.key)"
+            @click="toggleGroup(g.key)"
+          >
+            <span class="chevron">▾</span>
             {{ g.label }}
             <span class="faint">
               ({{ g.special ? t('stash.stackSummary', { types: g.items.length, total: formatNumber(g.total) }) : g.items.length }})
             </span>
-          </div>
-          <template v-if="g.special">
+          </button>
+          <template v-if="g.special && !isCollapsed(g.key)">
             <div v-for="sg in g.subgroups" :key="sg.key" class="subgroup">
               <div v-if="sg.label" class="subgroup-title">
                 {{ sg.label }} <span class="faint">({{ formatNumber(sg.total) }})</span>
@@ -291,7 +308,7 @@ const groups = computed(() => {
             </div>
           </template>
           <button
-            v-for="r in g.special ? [] : g.items"
+            v-for="r in g.special || isCollapsed(g.key) ? [] : g.items"
             :key="r.id"
             class="item"
             :class="{ sel: selected?.id === r.id }"
@@ -464,10 +481,12 @@ h2 {
   color: var(--gold);
 }
 .body {
+  --preview-width: 360px;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* la liste prend la place, la fiche de l'objet a la largeur de celle de la fiche de personnage */
+  grid-template-columns: minmax(0, 1fr) var(--preview-width);
   grid-template-rows: auto minmax(0, 1fr);
   column-gap: 14px;
 }
@@ -482,11 +501,35 @@ h2 {
   margin-bottom: 12px;
 }
 .group-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
   margin: 4px 0 4px;
+}
+.group-title:hover:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  color: var(--text);
+}
+.group-title .chevron {
+  display: inline-block;
+  width: 10px;
+  font-size: 10px;
+  transition: transform 0.15s;
+}
+.group-title.folded .chevron {
+  transform: rotate(-90deg);
 }
 .item {
   display: flex;
@@ -568,10 +611,15 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 .preview {
-  position: sticky;
-  top: 0;
+  /* la fiche ne défile jamais (seule la liste défile) : la colonne reste donc visible ; elle défile
+     en elle-même si l'objet est plus long que le corps */
   align-self: start;
   max-height: 100%;
   overflow: auto;
+}
+@media (max-width: 1200px) {
+  .body {
+    --preview-width: 300px;
+  }
 }
 </style>

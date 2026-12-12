@@ -145,8 +145,10 @@ onUnmounted(() => clearTimeout(poll))
 }
 .top {
   display: flex;
+  /* fenêtre étroite : l'en-tête passe sur plusieurs lignes au lieu de déborder */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 10px 18px;
   border-bottom: 1px solid var(--border);
   background: linear-gradient(180deg, #1c1612, #14110d);
@@ -167,6 +169,7 @@ onUnmounted(() => clearTimeout(poll))
 }
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-left: 12px;
 }

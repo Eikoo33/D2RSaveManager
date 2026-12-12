@@ -40,7 +40,7 @@ function item(over: Partial<DescribedItem> = {}): DescribedItem {
 
 const rune = (code: string, name: string) => item({ code, name, baseName: name, quality: 'normal', category: 'rune' })
 
-const tip = (it: DescribedItem, compact = false) => mount(ItemTooltip, { props: { item: it, compact } })
+const tip = (it: DescribedItem) => mount(ItemTooltip, { props: { item: it } })
 
 /** textes des lignes ordinaires de la fiche */
 const lines = (w: ReturnType<typeof tip>) => w.findAll('.line').map((l) => [l.text(), l.classes()])
@@ -51,7 +51,7 @@ beforeEach(() => {
 })
 
 describe("fiche d'un objet", () => {
-  it("montre l'image réelle à l'échelle de sa taille d'inventaire, 28 px par case, ou 20 px en mode compact", () => {
+  it("montre l'image réelle à l'échelle de sa taille d'inventaire, 28 px par case", () => {
     const w = tip(item())
     const picture = w.get('.picture')
     expect(picture.classes()).toEqual(['picture', 'q-unique'])
@@ -59,10 +59,10 @@ describe("fiche d'un objet", () => {
     expect(picture.attributes('aria-hidden')).toBe('true')
     expect(picture.get('img').attributes('src')).toMatch(/\/bases\/handaxe\.png$/)
     expect(w.get('.tooltip').classes()).toEqual(['tooltip'])
-    const compact = tip(item({ invWidth: 2, invHeight: null }), true)
-    expect(compact.get('.tooltip').classes()).toEqual(['tooltip', 'compact'])
-    expect(compact.get('.picture').attributes('style')).toBe('width: 40px; height: 20px;')
     expect(tip(item({ invWidth: null })).get('.picture').attributes('style')).toBe('width: 28px; height: 84px;')
+    expect(tip(item({ invWidth: 2, invHeight: null })).get('.picture').attributes('style')).toBe(
+      'width: 56px; height: 28px;',
+    )
   })
 
   it("dessine le pictogramme de la catégorie sur une case et demie quand l'objet n'a pas d'image", () => {
@@ -72,7 +72,6 @@ describe("fiche d'un objet", () => {
     expect(w.get('.picture').attributes('style')).toBe('width: 42px; height: 42px;')
     expect(w.find('.picture img').exists()).toBe(false)
     expect(w.findAll('.picture svg path').map((p) => p.attributes('d'))).toEqual(icon.kind === 'svg' ? icon.paths : [])
-    expect(tip(ring, true).get('.picture').attributes('style')).toBe('width: 30px; height: 30px;')
   })
 
   it('affiche le nom dans la couleur de la qualité, la base dans la même couleur, et la qualité et le type', () => {

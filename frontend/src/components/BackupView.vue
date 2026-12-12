@@ -599,6 +599,34 @@ summary {
   padding: 7px 12px;
   font-size: 13px;
 }
+/* fenêtre étroite (la ligne demande environ 810 px de fenêtre) : date, déclencheur et durée sur la première ligne,
+   puis le dossier cible et le résultat chacun sur sa ligne */
+@media (max-width: 900px) {
+  summary,
+  .row {
+    grid-template-columns: 150px minmax(0, 1fr) 60px;
+    grid-template-areas:
+      'when trig dur'
+      'target target target'
+      'result result result';
+    row-gap: 4px;
+  }
+  .when-col {
+    grid-area: when;
+  }
+  .badge.trig {
+    grid-area: trig;
+  }
+  .target {
+    grid-area: target;
+  }
+  .result {
+    grid-area: result;
+  }
+  .dur {
+    grid-area: dur;
+  }
+}
 summary {
   cursor: pointer;
   list-style: none;
