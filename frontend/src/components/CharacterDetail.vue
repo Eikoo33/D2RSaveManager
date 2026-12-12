@@ -402,9 +402,9 @@ h2 {
   grid-column: 2;
   grid-row: 1 / -1;
 }
-/* largeur idéale du layout : chaque colonne de panneaux à sa largeur maximale (cases de 34 px). Les colonnes ont
-   flex-basis: 0, donc cette largeur ne compte que pour max-content ; sans elle, max-content serait
-   la largeur minimale des colonnes (cases de 18 px) */
+/* largeur idéale du layout : chaque colonne de panneaux à sa largeur maximale (cases de 34 px, plus le cadre du
+   panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc cette largeur ne
+   compte que pour max-content ; sans elle, max-content serait la largeur minimale des colonnes (cases de 18 px) */
 .layout :deep(.column) {
   width: 100vw;
 }

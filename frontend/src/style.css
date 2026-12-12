@@ -31,6 +31,8 @@
   --q-inferior: #8d8d8d;
 
   --radius: 8px;
+  /* largeur prise par le cadre d'un panneau (.panel) : 2 × 12 px de marge intérieure + 2 × 1 px de bordure */
+  --panel-frame: 26px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -150,6 +152,15 @@ input::placeholder {
 
 .faint {
   color: var(--faint);
+}
+
+/* panneau encadré : tampon, fiche de l'onglet Transfert, panneaux d'équipement, de grilles et d'onglets du coffre
+   partagé ; une largeur fixée sur son contenu y ajoute --panel-frame */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
 }
 
 .badge {

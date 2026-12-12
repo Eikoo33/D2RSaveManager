@@ -145,10 +145,10 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
   flex-wrap: wrap;
   gap: 12px 16px;
 }
-/* largeur fixe, comme les grilles du personnage en glisser-déposer (10 cases de 34 px, CharacterLayout) : tous les
-   onglets ont la même taille de case, passent à la ligne sans rétrécir ni s'étirer */
+/* largeur fixe, comme les grilles du personnage en glisser-déposer (10 cases de 34 px, plus le cadre du panneau,
+   CharacterLayout) : tous les onglets ont la même taille de case, passent à la ligne sans rétrécir ni s'étirer */
 .tabs .panel {
-  flex: 0 0 340px;
+  flex: 0 0 calc(340px + var(--panel-frame));
 }
 .panel-title {
   font-size: 11.5px;

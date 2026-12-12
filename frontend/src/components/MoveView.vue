@@ -181,7 +181,8 @@ p {
 }
 .layout-card {
   flex: none;
-  width: 360px;
+  /* contenu aussi large que la colonne de la fiche du tampon (--card-width de BufferPanel), plus le cadre */
+  width: calc(360px + var(--panel-frame));
 }
 /* les deux propriétaires côte à côte */
 .panels {
