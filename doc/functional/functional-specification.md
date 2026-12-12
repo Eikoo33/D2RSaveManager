@@ -66,6 +66,18 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   - the files associated with the character.
 - **EF-PERS-06** Keyboard navigation in the sheet: ↑ / ↓ move through the items of the expanded groups; the list scrolls, the preview and the layout follow.
 - **EF-PERS-07** An open sheet reduces the list of cards to a single column; closing it restores the grid.
+- **EF-PERS-08** Statistics of the character (in development on `feature/item-move`, user decisions 2026-12-12): the sheet shows the statistics of the character in two columns, **base** (the values of the save, without items) and **with its items** (the items counted by `RG-PERS-01`):
+  - attributes: strength, dexterity, vitality, energy, unused stat points and unused skill points;
+  - maximum life, mana and stamina (`RG-PERS-04`);
+  - fire, cold, lightning and poison resistances, for the three difficulties (`RG-PERS-02`);
+  - speeds and find: increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced.
+
+  The "with its items" column follows the weapon set displayed (toggle I / II of the equipment doll, `EF-PERS-05`): switching the set switches the values.
+- **EF-PERS-09** Statistics of the mercenary (in development on `feature/item-move`, user decision 2026-12-12): when the character has a mercenary whose type and experience are known, the sheet also shows its statistics, base (the values of its type at its level, `hireling.txt`: life, strength, dexterity, resistances) and with the items it wears (no second weapon set); it has no vitality, energy, mana, stamina nor unused points.
+- **RG-PERS-01** Items counted in the statistics "with its items" (in development on `feature/item-move`, user decisions 2026-12-12): the active items of `RG-DEP-08`, as in the game: for the character, the items it wears and the charms of its inventory, with the weapon set displayed (set I: the hands of slots 4 and 5; set II: those of slots 11 and 12), the own set bonuses and those of the whole set by the pieces active in that set, the runeword bonuses, the runes, gems and jewels in sockets, and the "per character level" bonuses resolved at its level; for the mercenary, the items it wears only. The detail is in [business-rules.md](business-rules.md) ("Active items", "Statistics of a wearer", "Mercenaries").
+- **RG-PERS-02** Resistances (in development on `feature/item-move`, user decision 2026-12-12): each resistance is shown for Normal, Nightmare and Hell, with the penalty of the difficulty (0, −40, −100) applied to the base value plus the items; the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
+- **RG-PERS-03** Skills and auras are not counted (in development on `feature/item-move`, user decision 2026-12-12; limit of the application, see § 7): passive skills (Barbarian's Natural Resistance, masteries…), auras (Paladin, act 2 mercenary) and their bonuses are left out of the statistics; an item of the [roadmap](roadmap.md) records them for later.
+- **RG-PERS-04** Life, mana and stamina (in development on `feature/item-move`): the base maxima are those of the save; with the items, the life, mana and stamina bonuses of the items are added, and the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class (`charstats.txt`), as the game does; for the mercenary, the base life is that of its type and level (`hireling.txt`). The exact formula is in [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
 ### 4.3 Mules and free room
 
@@ -112,6 +124,13 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   Otherwise the item has a pictogram of its type, tinted according to quality.
 - **EF-OBJ-04** Status icons in the lists: ethereal, sockets (hovering shows the number of filled sockets), skills of a grand charm, resistances, damage, speeds, life and mana leech, life, mana, gold found, magic find… for charms, jewels, rings and amulets.
 - **RG-OBJ-01** Potions are never listed, searched or counted, anywhere. Their cells remain occupied (EF-MULE).
+- **EF-OBJ-05** Requirements on the item card (in development on `feature/item-move`, user decision 2026-12-12): the card of an item shows every requirement to equip it, in the game's order: the required class (for a class item), then the required dexterity, the required strength (`RG-OBJ-04`) and the required level (`RG-OBJ-02`); a requirement the item does not have is not shown.
+- **RG-OBJ-03** Unmet requirements in red (in development on `feature/item-move`, user decision 2026-12-12): on a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
+  - for the items of the character, the wearer is the character: its level, its class, and its strength and dexterity with its items for the weapon set displayed (`EF-PERS-08`, `RG-PERS-01`);
+  - for the items of the mercenary, the wearer is the mercenary: its level and its strength and dexterity with its items (`EF-PERS-09`); the class is not checked.
+
+  Elsewhere (search results, shared stashes, Transfer tab), no requirement is red.
+- **RG-OBJ-04** Required strength and dexterity (in development on `feature/item-move`; the game's rule): those of the base (`reqstr`, `reqdex`), less 10 for an ethereal item, then the "requirements −x %" of the item applied, at least 0; the highest of this value and of the requirements of its socketed items. The detail is in [business-rules.md](business-rules.md) ("Requirements"). The equipment warnings of the move keep their own rule for now (`RG-DEP-08`).
 
 ### 4.6 Item search (Items tab)
 
@@ -279,6 +298,7 @@ The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per pag
 ## 7. Known limitations
 
 - The bonuses of socketed gems and runes are not added to the properties shown for the parent item (they do count in the strength and dexterity of the requirement warnings, `RG-DEP-08`).
+- The statistics of a character and of its mercenary (in development on `feature/item-move`) leave out passive skills and auras (`RG-PERS-03`).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items; another one would display as `#<index>`.
 - The backend runs while the user's session is open; when the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 

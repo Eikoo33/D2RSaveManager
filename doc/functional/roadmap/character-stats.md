@@ -22,6 +22,10 @@ The sheet of a character shows its statistics twice: **base** (the values of the
 | 2026-12-12 | **Required strength and dexterity** (choice of the orchestrator, the game's rule): `reqstr` / `reqdex` of the base, −10 when ethereal, then the requirement stat (`item_req_percent`, 91) applied, at least 0; the highest with the requirements of the socketed items |
 | 2026-12-12 | **Order and rounding** (S3, deduced from the game by the developer, to confirm): the percent is applied first, `req + req × pct / 100` truncated toward 0 (Reaper's Toll 114 / 89), then −10 when ethereal (ethereal Reaper's Toll 104 / 79); the percent counts the stat 91 of the item, of its runeword and of the jewels in its sockets ("Requirements -15%" jewels lower their holder) |
 
+### Requirements
+
+Written in [functional-specification.md](../functional-specification.md) (S7): `EF-PERS-08` (statistics of the character), `EF-PERS-09` (statistics of the mercenary), `RG-PERS-01` (items counted), `RG-PERS-02` (resistances), `RG-PERS-03` (skills and auras not counted), `RG-PERS-04` (life, mana and stamina) in § 4.2; `EF-OBJ-05` (requirements on the card), `RG-OBJ-03` (unmet requirements in red), `RG-OBJ-04` (required strength and dexterity) in § 4.5; a line in § 7 (known limitations).
+
 ## API contract (proposal of the orchestrator)
 
 `DescribedItem` gains:
@@ -62,4 +66,4 @@ interface MercenaryStats { level: number; base: StatValues; equipped: StatValues
 | S5 | Derived statistics (life, mana, stamina by class from `charstats.txt`, resistances by difficulty, speeds, find, reduction) for the character and the mercenary, `CharacterDetail.stats` / `mercenaryStats` (DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | to do (after S1, S2, S3) |
 | S6a | Statistics panel of the character sheet (base / with items, weapon set displayed) and of the mercenary, against the contract above (API mocked) | `frontend` | in progress |
 | S6b | Unmet requirements in red on the character sheet: the card of an item gets the character as wearer (level, effective strength and dexterity of the weapon set displayed, class), or the mercenary for its items (its level and statistics, no class check) | `frontend` | in progress |
-| S7 | Requirements of the feature in the functional specification (`EF-` / `RG-`) | `doc` | in progress |
+| S7 | Requirements of the feature in the functional specification (`EF-` / `RG-`) | `doc` | **done** (2026-12-12): `EF-PERS-08`, `EF-PERS-09`, `RG-PERS-01` to `RG-PERS-04`, `EF-OBJ-05`, `RG-OBJ-03`, `RG-OBJ-04` (see "Requirements" above) |
