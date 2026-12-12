@@ -5,20 +5,18 @@ import { tItem } from '../i18n'
 import { itemIcon } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
-const props = defineProps<{ item: DescribedItem; compact?: boolean }>()
+defineProps<{ item: DescribedItem }>()
 
 /** taille d'une case de l'inventaire pour l'image de l'objet, au-dessus du nom */
 const CELL_PX = 28
-const CELL_PX_COMPACT = 20
 
 /** image réelle (à l'échelle de sa taille dans l'inventaire) ou pictogramme de sa catégorie */
 function picture(item: DescribedItem) {
   const icon = itemTypeIcon(item.code, item.category, item)
-  const cell = props.compact ? CELL_PX_COMPACT : CELL_PX
   const style =
     icon.kind === 'image'
-      ? { width: `${(item.invWidth ?? 1) * cell}px`, height: `${(item.invHeight ?? 1) * cell}px` }
-      : { width: `${cell * 1.5}px`, height: `${cell * 1.5}px` }
+      ? { width: `${(item.invWidth ?? 1) * CELL_PX}px`, height: `${(item.invHeight ?? 1) * CELL_PX}px` }
+      : { width: `${CELL_PX * 1.5}px`, height: `${CELL_PX * 1.5}px` }
   return { icon, style }
 }
 
@@ -35,7 +33,7 @@ function meta(item: DescribedItem): string {
 </script>
 
 <template>
-  <div class="tooltip" :class="{ compact }">
+  <div class="tooltip">
     <div class="picture" :class="qualityClass(item.quality, item.runeword)" :style="picture(item).style" aria-hidden="true">
       <img v-if="picture(item).icon.kind === 'image'" :src="(picture(item).icon as { src: string }).src" alt="" />
       <svg v-else viewBox="0 0 24 24">
@@ -94,10 +92,6 @@ function meta(item: DescribedItem): string {
   text-align: center;
   font-size: 13.5px;
   box-shadow: var(--shadow);
-}
-.tooltip.compact {
-  box-shadow: none;
-  padding: 10px 12px;
 }
 .picture {
   display: flex;
