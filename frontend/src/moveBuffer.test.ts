@@ -27,6 +27,7 @@ const ENTRY: BufferedItem = {
   invHeight: 1,
   equipSlots: [],
   contentHash: 'e83120aeac99aa76',
+  item: CHARM.item,
 }
 const view = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])

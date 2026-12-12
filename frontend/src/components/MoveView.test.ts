@@ -6,6 +6,7 @@ import {
   type BufferedItem,
   type BufferView,
   type CharacterInfo,
+  type DescribedItem,
   type ItemRecord,
   type MovePreview,
   type Status,
@@ -84,6 +85,15 @@ const CHARM: BufferedItem = {
   invHeight: 1,
   equipSlots: [],
   contentHash: 'e83120aeac99aa76',
+  item: {
+    name: 'Ruby Small Charm',
+    code: 'cm1',
+    category: 'char',
+    quality: 'magic',
+    invWidth: 1,
+    invHeight: 1,
+    equipSlots: [] as number[],
+  } as DescribedItem,
 }
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({
   entries: [],

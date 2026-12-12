@@ -204,6 +204,7 @@ const messages: Record<Key, string> = {
   'moveView.notMoved': 'Objet non déplacé : {name}',
   'buffer.title': 'Tampon ({n})',
   'buffer.empty': 'Glissez un objet ici pour le mettre dans le tampon.',
+  'buffer.pickHint': 'Cliquez sur un objet pour voir sa fiche',
   'buffer.put': 'Mettre dans le tampon',
   'buffer.putOne': 'Objet mis dans le tampon : {name}',
   'buffer.in': 'Dans le tampon',
