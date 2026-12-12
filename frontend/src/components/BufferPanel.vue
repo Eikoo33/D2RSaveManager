@@ -5,8 +5,7 @@ import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
 import { endItemDrag, startItemDrag } from '../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../moveBuffer'
-import { qualityClass } from '../store'
-import ItemTypeIcon from './ItemTypeIcon.vue'
+import ItemTile from './ItemTile.vue'
 
 /**
  * Panneau du tampon de l'onglet Transfert : les objets mis de côté (ils restent dans leur sauvegarde), en tuiles
@@ -105,12 +104,7 @@ function dragStart(e: DragEvent, entry: BufferedItem) {
         @dragstart="dragStart($event, e)"
         @dragend="endItemDrag"
       >
-        <ItemTypeIcon :item="e.item" />
-        <span class="text">
-          <span class="name" :class="qualityClass(e.item.quality, e.item.runeword)">{{ e.item.name }}</span>
-          <span class="owner muted">{{ ownerLabel(e) }}</span>
-          <span class="place muted">{{ e.locationLabel }}</span>
-        </span>
+        <ItemTile :item="e.item" :owner="ownerLabel(e)" :place="e.locationLabel" />
         <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
           ✕
         </button>
@@ -196,24 +190,5 @@ ul {
 }
 .entry:hover {
   background: var(--panel-3);
-}
-.entry .text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-.entry .name,
-.entry .owner,
-.entry .place {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* le propriétaire, puis la place dessous, plus petits : trois lignes tiennent dans une tuile de 64 px */
-.entry .owner,
-.entry .place {
-  font-size: 12px;
-  line-height: 1.3;
 }
 </style>

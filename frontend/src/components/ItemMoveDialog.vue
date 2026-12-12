@@ -19,15 +19,18 @@ import { unpick } from '../selection'
 import { changed, isMule, toast } from '../store'
 import EquipmentDoll from './EquipmentDoll.vue'
 import ItemGrid from './ItemGrid.vue'
+import ItemTile from './ItemTile.vue'
 
 /**
  * Fenêtre « Déplacer vers… » des objets choisis : propriétaire (personnage ou coffre partagé), puis place (une grille,
  * l'équipement, celui du mercenaire ou un onglet). L'aperçu de la série (un seul appel) place chaque objet après les
  * précédents, à la première case libre ou au premier emplacement libre qui l'accepte (choisi par le serveur) ; la place
  * choisie est dessinée (grille ou poupée) avec ses objets et les objets arrivants, entourés de la couleur du tampon,
- * qu'on peut glisser vers une autre case ou un autre emplacement. Seuls les avertissements et les refus sont écrits ;
- * l'objet averti ou refusé n'est pas déplacé. Dès qu'un objet est déplaçable, le déplacement est disponible : un
- * avertissement nomme alors ceux qui partiront et annonce les autres, dont les raisons suivent. Les objets
+ * qu'on peut glisser vers une autre case ou un autre emplacement. Les objets de la série sont montrés en tuiles, tous
+ * inclus d'abord ; un clic exclut ou réinclut une tuile, et l'aperçu est redemandé pour les seuls objets inclus (un
+ * objet exclu n'est pas déplacé et reste coché). Seuls les avertissements et les refus sont écrits, sous la tuile,
+ * grisée, de leur objet, qui n'est pas déplacé. Dès qu'un objet inclus est déplaçable, le déplacement est disponible :
+ * un avertissement nomme alors ceux qui partiront et renvoie aux tuiles grisées pour les autres. Les objets
  * déplaçables partent un par un, dans l'ordre de la sélection, chacun à la place de son aperçu, et le premier refus
  * arrête la série.
  */
@@ -48,7 +51,7 @@ const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
 const owner = ref('')
 const place = ref('')
-/** aperçus acceptés (place d'arrivée, avertissements) et refusés (message qui nomme l'objet), par id d'objet */
+/** aperçus acceptés (place d'arrivée, avertissements) et refusés (raison, écrite sous la tuile), par id d'objet */
 const previews = ref(new Map<string, MovePreview>())
 const refusals = ref(new Map<string, string>())
 const running = ref(false)
@@ -64,6 +67,10 @@ const layoutError = ref<string | null>(null)
 const chosen = ref(new Map<string, Omit<MoveSeriesItem, 'itemId'>>())
 /** objet arrivant saisi dans l'aperçu */
 const dragged = ref<string | null>(null)
+/** ids des objets exclus de la série : ni dans l'aperçu, ni déplacés */
+const excluded = ref(new Set<string>())
+/** objets inclus, dans l'ordre de la sélection */
+const included = computed(() => props.items.filter((r) => !excluded.value.has(r.id)))
 
 onMounted(async () => {
   try {
@@ -81,6 +88,8 @@ const title = computed(() =>
 
 const ownerLabel = (o: { name: string; folder: string; archived: boolean }) =>
   o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
+/** propriétaire d'un objet choisi, nommé comme dans la liste des propriétaires */
+const itemOwner = (r: ItemRecord) => ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })
 
 const character = computed(() => characters.value.find((c) => c.id === owner.value))
 const stash = computed(() => stashes.value.find((s) => s.id === owner.value))
@@ -131,23 +140,28 @@ async function readOwner() {
   }
 }
 
-/** aperçu de la série, avec les places choisies en glissant ; une erreur de la requête refuse chaque objet */
+/**
+ * aperçu de la série des objets inclus, avec les places choisies en glissant ; une erreur de la requête refuse chaque
+ * objet. Sans objet inclus, rien n'est demandé (le serveur refuse une série vide) : rien n'arrive.
+ */
 async function previewSeries() {
+  const series = included.value
   const accepted = new Map<string, MovePreview>()
   const refused = new Map<string, string>()
-  try {
-    const res = await api.previewItemMoveSeries(
-      destination(),
-      props.items.map((r) => ({ itemId: r.id, ...chosen.value.get(r.id) })),
-    )
-    res.items.forEach((e, i) => {
-      const r = props.items[i]
-      if (e.preview) accepted.set(r.id, e.preview)
-      else refused.set(r.id, refusal(r, e.error))
-    })
-  } catch (e) {
-    if (isGameRunning(e)) void warnGameRunning()
-    else for (const r of props.items) refused.set(r.id, refusal(r, e))
+  if (series.length > 0) {
+    try {
+      const res = await api.previewItemMoveSeries(
+        destination(),
+        series.map((r) => ({ itemId: r.id, ...chosen.value.get(r.id) })),
+      )
+      res.items.forEach((e, i) => {
+        if (e.preview) accepted.set(series[i].id, e.preview)
+        else refused.set(series[i].id, e.error!.message)
+      })
+    } catch (e) {
+      if (isGameRunning(e)) void warnGameRunning()
+      else for (const r of series) refused.set(r.id, (e as Error).message)
+    }
   }
   previews.value = accepted
   refusals.value = refused
@@ -165,15 +179,24 @@ watch(place, async () => {
   await Promise.all([readOwner(), previewSeries()])
 })
 
+/** inclut ou exclut l'objet (qui perd alors sa place choisie), puis redemande l'aperçu de la série */
+async function toggle(r: ItemRecord) {
+  if (!excluded.value.delete(r.id)) {
+    excluded.value.add(r.id)
+    chosen.value.delete(r.id)
+  }
+  if (place.value !== '') await previewSeries()
+}
+
 /** objets déplaçables : aperçu accepté sans avertissement, dans l'ordre de la série */
 const movable = computed(() => props.items.filter((r) => previews.value.get(r.id)?.warnings.length === 0))
 const canMove = computed(() => !running.value && stopped.value === null && movable.value.length > 0)
 /** une partie seulement de la série sera déplacée : l'avertissement nomme les objets qui partiront */
-const partial = computed(() => movable.value.length > 0 && movable.value.length < props.items.length)
+const partial = computed(() => movable.value.length > 0 && movable.value.length < included.value.length)
 const partialMoved = computed(() =>
   t('itemMove.partialMoved', {
     n: movable.value.length,
-    total: props.items.length,
+    total: included.value.length,
     names: movable.value.map((r) => r.item.name).join(', '),
   }),
 )
@@ -193,9 +216,9 @@ const arriving = computed(() =>
     return p ? [{ ...r, location: p.location, x: p.x, y: p.y }] : []
   }),
 )
-/** objets déjà à cette place (les objets choisis n'y sont dessinés qu'à leur arrivée), puis les arrivants */
+/** objets déjà à cette place (les objets inclus n'y sont dessinés qu'à leur arrivée), puis les arrivants */
 const layoutItems = computed(() => [
-  ...ownerItems.value.filter((r) => r.location === place.value && !props.items.some((p) => p.id === r.id)),
+  ...ownerItems.value.filter((r) => r.location === place.value && !included.value.some((p) => p.id === r.id)),
   ...arriving.value,
 ])
 /** un objet qui arrive dans une main du second jeu d'armes (11, 12) montre le jeu II */
@@ -258,12 +281,12 @@ async function move() {
   if (done.length > 0) changed()
   if (done.length === series.length) {
     const to = (character.value ?? stash.value)!.name
-    const total = props.items.length
+    const total = included.value.length
     toast(
       done.length < total
         ? t('itemMove.donePartial', { n: done.length, total, owner: to })
         : done.length === 1
-          ? t('itemMove.doneOne', { name: props.items[0].item.name, owner: to })
+          ? t('itemMove.doneOne', { name: series[0].item.name, owner: to })
           : t('itemMove.done', { n: done.length, owner: to }),
     )
     emit('close')
@@ -275,6 +298,23 @@ async function move() {
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
     <div class="dialog" role="dialog" aria-modal="true">
       <h3>{{ title }}</h3>
+      <ul class="series">
+        <li
+          v-for="r in items"
+          :key="r.id"
+          class="member"
+          :class="{ excluded: excluded.has(r.id), blocked: refusals.has(r.id) || previews.get(r.id)?.warnings.length }"
+        >
+          <label>
+            <input type="checkbox" :checked="!excluded.has(r.id)" @change="toggle(r)" />
+            <ItemTile :item="r.item" :owner="itemOwner(r)" :place="r.locationLabel" />
+          </label>
+          <p v-if="refusals.has(r.id)" class="reason refused error-text">{{ refusals.get(r.id) }}</p>
+          <ul v-else-if="previews.get(r.id)?.warnings.length" class="reason warnings">
+            <li v-for="(w, i) in previews.get(r.id)!.warnings" :key="i">{{ w.message }}</li>
+          </ul>
+        </li>
+      </ul>
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
       <div class="destination">
         <select v-model="owner" class="owner">
@@ -327,17 +367,6 @@ async function move() {
         <p>{{ partialMoved }}</p>
         <p>{{ t('itemMove.partialNotMoved') }}</p>
       </div>
-      <ul class="previews">
-        <template v-for="r in items" :key="r.id">
-          <li v-if="refusals.has(r.id)"><span class="refused error-text">{{ refusals.get(r.id) }}</span></li>
-          <li v-else-if="previews.get(r.id)?.warnings.length">
-            <span class="name">{{ r.item.name }}</span>
-            <ul class="warnings">
-              <li v-for="(w, i) in previews.get(r.id)!.warnings" :key="i">{{ w.message }}</li>
-            </ul>
-          </li>
-        </template>
-      </ul>
       <p v-if="stopped" class="stopped error-text">{{ stopped }}</p>
       <div class="actions">
         <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
@@ -382,13 +411,55 @@ p {
 .destination select {
   flex: 1 1 200px;
 }
-.previews {
+/* tuiles des objets de la série, comme celles du tampon : colonnes de 220 px au moins qui remplissent la largeur */
+.series {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+.member {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
+}
+/* la tuile entière inclut ou exclut l'objet (sa case) ; incluse : bordure or atténué */
+.member label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.member label:hover {
+  background: var(--panel-3);
+}
+.member input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--gold);
+}
+/* exclue : bordure pointillée neutre, tuile atténuée */
+.member.excluded label {
+  border: 1px dashed var(--border);
+  opacity: 0.45;
+}
+/* refusée ou avertie : image et texte grisés ; la raison, dessous, garde sa couleur */
+.member.blocked .item-tile {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.reason {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 12px;
 }
 .preview-layout {
   max-width: 100%;
@@ -398,7 +469,7 @@ p {
 .preview-layout.dragging :deep(.tile) {
   pointer-events: none;
 }
-/* avertissement du déplacement partiel : jaune des avertissements, filet à gauche ; les raisons suivent (.previews) */
+/* avertissement du déplacement partiel : jaune des avertissements, filet à gauche ; les raisons sont sous les tuiles */
 .partial {
   display: flex;
   flex-direction: column;
@@ -408,8 +479,7 @@ p {
   color: #ffcc66;
 }
 .warnings {
-  margin: 4px 0 0;
-  padding-left: 18px;
+  padding-left: 24px;
   color: #ffcc66;
 }
 .actions {

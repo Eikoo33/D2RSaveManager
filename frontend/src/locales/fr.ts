@@ -198,7 +198,8 @@ const messages: Record<Key, string> = {
   'itemMove.doneOne': 'Objet déplacé vers {owner} : {name}',
   'itemMove.donePartial': 'Objets déplacés vers {owner} : {n} sur {total}',
   'itemMove.partialMoved': 'À déplacer ({n} sur {total}) : {names}',
-  'itemMove.partialNotMoved': 'Non déplacés (laissés en place, toujours sélectionnés) :',
+  'itemMove.partialNotMoved':
+    'Non déplacés (laissés en place, toujours sélectionnés) : les tuiles grisées, raison dessous.',
   'itemMove.stopped': 'Déplacement arrêté. {refusal}',
   'moveView.help':
     'Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
