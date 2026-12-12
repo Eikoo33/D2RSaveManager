@@ -177,6 +177,8 @@ export interface CharacterInfo {
   error: string | null
   /** le personnage a un mercenaire */
   hasMercenary: boolean
+  /** le personnage a un Cube Horadrique (dans son inventaire ou son coffre personnel) */
+  hasCube: boolean
 }
 
 export interface DescribedItem {

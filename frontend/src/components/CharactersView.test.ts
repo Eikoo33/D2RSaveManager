@@ -35,6 +35,7 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
     files: [],
     error: null,
     hasMercenary: false,
+    hasCube: false,
     ...over,
   } as CharacterInfo
 }
