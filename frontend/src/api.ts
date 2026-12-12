@@ -195,6 +195,11 @@ export interface DescribedItem {
   identified: boolean
   itemLevel: number
   levelReq: number | null
+  /** force et dextérité requises (éthéré et sertis comptés), null sans exigence */
+  strengthReq: number | null
+  dexterityReq: number | null
+  /** classe qui seule peut porter l'objet (identifiant comme CharacterInfo.classId, nom dans la langue des objets) */
+  requiredClass: { id: number; name: string } | null
   defense: number | null
   durability: number | null
   maxDurability: number | null
