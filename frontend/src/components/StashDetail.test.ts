@@ -390,6 +390,83 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
+  describe('groupes repliés', () => {
+    const groupButton = (w: W, label: string) =>
+      w.findAll('.list button.group-title').find((b) => text(b.text()).startsWith(label + ' '))!
+    const stackNames = (w: W) => w.findAll('.list .stack-name').map((s) => s.text())
+
+    it('ne replie aucun groupe par défaut', async () => {
+      const w = await sheet()
+      const titles = w.findAll('.list button.group-title')
+      expect(titles.map((b) => b.attributes('aria-expanded'))).toEqual(['true', 'true', 'true', 'true'])
+      expect(w.findAll('.list .group-title .chevron')).toHaveLength(4)
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Clé ×5'])
+      expect(stackNames(w)).toHaveLength(11)
+    })
+
+    it('replie et déplie un groupe au clic, et retient le choix à part de la fiche de personnage', async () => {
+      const w = await sheet()
+      await groupButton(w, 'Tab 1').trigger('click')
+      expect(groupButton(w, 'Tab 1').classes()).toContain('folded')
+      expect(groupButton(w, 'Tab 1').attributes('aria-expanded')).toBe('false')
+      expect(groupTitles(w)[0]).toBe('Tab 1 (3)')
+      expect(listed(w)).toEqual([])
+      await groupButton(w, 'Gems').trigger('click')
+      expect(stackNames(w)).toEqual([
+        'El Rune',
+        'Lem Rune',
+        'Key of Terror',
+        'Key of Hate',
+        "Mephisto's Brain",
+        'Alpha',
+        'Zeta',
+      ])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.stash')!)).toEqual(['stash-tab-1', 'stash-gems'])
+      expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
+      await groupButton(w, 'Tab 1').trigger('click')
+      expect(listed(w)).toEqual(['Shako', 'Épée', 'Clé ×5'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.stash')!)).toEqual(['stash-gems'])
+    })
+
+    it('reprend les groupes retenus', async () => {
+      localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
+      const w = await sheet()
+      expect(listed(w)).toEqual([])
+      expect(groupButton(w, 'Runes').attributes('aria-expanded')).toBe('true')
+    })
+
+    it('déplie tous les groupes pendant une recherche', async () => {
+      localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
+      const w = await sheet()
+      await w.get('input.filter').setValue('epee')
+      expect(listed(w)).toEqual(['Épée'])
+      await w.get('input.filter').setValue(' ')
+      expect(listed(w)).toEqual([])
+    })
+
+    it("déplie le groupe de l'objet demandé par un autre écran, sans retenir ce choix", async () => {
+      localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'Clé', seq: 1 } })
+      await flushPromises()
+      expect(w.get('.list .item.sel').text()).toContain('Clé')
+      await groupButton(w, 'Tab 1').trigger('click')
+      expect(listed(w)).toEqual([])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.stash')!)).toEqual(['stash-tab-1'])
+    })
+
+    it('oublie les groupes ouverts de force en changeant de coffre', async () => {
+      localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
+      const w = await sheet()
+      await w.setProps({ focus: { itemId: 'Clé', seq: 1 } })
+      await flushPromises()
+      expect(listed(w)).toContain('Clé ×5')
+      await w.setProps({ stash: { ...MODERN, id: '/Autre.d2i' } })
+      await flushPromises()
+      expect(listed(w)).toEqual([])
+    })
+  })
+
   describe('objet demandé par un autre écran', () => {
     it("ouvre son onglet, le sélectionne, efface le filtre et l'amène à l'écran", async () => {
       const drawer = document.createElement('div')

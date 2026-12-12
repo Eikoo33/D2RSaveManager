@@ -15,6 +15,7 @@ import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import MoveMenu from './MoveMenu.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
+import { useCollapsedGroups } from '../collapsedGroups'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -55,42 +56,13 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-// groupes repliés (titre et nombre d'objets seulement), choix mémorisé dans le navigateur, à part pour les mules :
-// par défaut la ceinture, et aussi l'équipement pour une mule
-const collapsedKey = (isMuleSheet: boolean) => (isMuleSheet ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups')
-function loadCollapsed(isMuleSheet: boolean): string[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(collapsedKey(isMuleSheet)) ?? 'null')
-    if (Array.isArray(saved)) return saved.filter((k): k is string => typeof k === 'string')
-  } catch {
-    // valeur illisible : défaut
-  }
-  return isMuleSheet ? ['belt', 'equipped'] : ['belt']
-}
-const collapsed = ref(new Set(loadCollapsed(mule.value)))
-watch(mule, (m) => (collapsed.value = new Set(loadCollapsed(m))))
-/** groupes dépliés pour montrer l'objet demandé, même s'ils sont repliés par défaut (non mémorisé) */
-const forcedOpen = ref(new Set<string>())
-watch(
-  () => props.character.id,
-  () => (forcedOpen.value = new Set()),
+// groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
+const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
+  () => (mule.value ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups'),
+  () => (mule.value ? ['belt', 'equipped'] : ['belt']),
+  () => !!filter.value.trim(),
 )
-function toggleGroup(key: string) {
-  if (forcedOpen.value.has(key)) {
-    const forced = new Set(forcedOpen.value)
-    forced.delete(key)
-    forcedOpen.value = forced
-    // groupe replié par défaut et ouvert de force : le clic le replie
-    if (collapsed.value.has(key)) return
-  }
-  const next = new Set(collapsed.value)
-  if (!next.delete(key)) next.add(key)
-  collapsed.value = next
-  localStorage.setItem(collapsedKey(mule.value), JSON.stringify([...next]))
-}
-/** pendant une recherche, tous les groupes sont dépliés pour montrer les résultats */
-const isCollapsed = (key: string) =>
-  !filter.value.trim() && collapsed.value.has(key) && !forcedOpen.value.has(key)
+watch(() => props.character.id, clearForced)
 
 /** sélectionne l'objet demandé, déplie son groupe et l'amène à l'écran */
 let appliedFocus = 0
@@ -101,7 +73,7 @@ function applyFocus() {
   if (!r) return
   appliedFocus = f.seq
   filter.value = ''
-  forcedOpen.value = new Set([...forcedOpen.value, r.location])
+  forceOpen(r.location)
   selected.value = r
   void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
 }
