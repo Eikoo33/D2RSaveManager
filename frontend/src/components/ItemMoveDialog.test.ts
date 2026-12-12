@@ -168,12 +168,17 @@ describe('fenêtre de déplacement : destinations', () => {
     expect((await open([SHAKO, RING])).get('h3').text()).toBe('Move 2 items')
   })
 
-  it('propose les personnages puis les coffres partagés, le dossier des archivés entre parenthèses', async () => {
+  it('propose les personnages actifs, les mules puis les coffres partagés, avec le dossier des archivés', async () => {
+    store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
+    const mule = (name: string) => ({ ...CHARACTERS[0], id: `/${name}`, name })
+    vi.spyOn(api, 'characters').mockResolvedValue([mule('MuleZ'), CHARACTERS[0], mule('MuleA'), CHARACTERS[1]])
     const w = await open()
     expect(options(w, 'select.owner')).toEqual([
       ['', 'Choose a character or a shared stash…', ''],
-      ['/Azula', 'Azula', 'Characters'],
-      ['Mules/Bob', 'Bob (Mules)', 'Characters'],
+      ['/Azula', 'Azula', 'Active characters'],
+      ['Mules/Bob', 'Bob (Mules)', 'Active characters'],
+      ['/MuleZ', 'MuleZ', 'Mules'],
+      ['/MuleA', 'MuleA', 'Mules'],
       ['/Shared.d2i', 'Shared stash', 'Shared stashes'],
     ])
     expect(w.get('select.place').attributes('disabled')).toBeDefined()
@@ -187,6 +192,15 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(error.text()).toBe('The backend is not responding')
     expect(error.classes()).toContain('error-text')
     expect(options(w, 'select.owner')).toEqual([['', 'Choose a character or a shared stash…', '']])
+  })
+
+  it("n'affiche pas un groupe de propriétaires vide", async () => {
+    const groups = (w: VueWrapper) => w.findAll('select.owner optgroup').map((g) => g.attributes('label'))
+    expect(groups(await open())).toEqual(['Active characters', 'Shared stashes'])
+    store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
+    vi.spyOn(api, 'characters').mockResolvedValue([{ ...CHARACTERS[0], id: '/MuleRunes', name: 'MuleRunes' }])
+    vi.spyOn(api, 'stashes').mockResolvedValue([])
+    expect(groups(await open())).toEqual(['Mules'])
   })
 
   it("n'affiche aucune erreur quand les propriétaires sont lus", async () => {
@@ -239,7 +253,7 @@ describe('fenêtre de déplacement : destinations', () => {
     const w = await open([SHAKO, RING])
     expect(w.get('h3').text()).toBe('Déplacer 2 objets')
     expect(options(w, 'select.owner')[0][1]).toBe('Choisir un personnage ou un coffre partagé…')
-    expect(options(w, 'select.owner')[1][2]).toBe('Personnages')
+    expect(options(w, 'select.owner')[1][2]).toBe('Personnages actifs')
     await choose(w, '/Azula')
     expect(options(w, 'select.place').slice(0, 2)).toEqual([
       ['', 'Choisir une place…', ''],

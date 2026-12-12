@@ -68,8 +68,15 @@ function open() {
   return mount(OwnerPanel, { props: { characters: CHARACTERS, stashes: STASHES } })
 }
 
+/** listes de propriétaires affichées */
+const lists = (w: VueWrapper) => w.findAll<HTMLSelectElement>('select.owner')
+
+/** choisit `owner` dans la liste qui le propose ; '' remet sur son invite la liste dont un propriétaire est choisi */
 async function choose(w: VueWrapper, owner: string) {
-  await w.get('select.owner').setValue(owner)
+  const list = lists(w).find((l) =>
+    owner === '' ? l.element.value !== '' : [...l.element.options].some((o) => o.value === owner),
+  )!
+  await list.setValue(owner)
   await flushPromises()
 }
 
@@ -77,21 +84,51 @@ const titles = (w: VueWrapper) => w.findAll('.panel-title').map((p) => p.text())
 const dispatch = (el: Element, type: string) => el.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))
 
 describe("panneau d'un propriétaire : choix", () => {
-  it('propose les personnages puis les coffres partagés, le dossier des archivés entre parenthèses', () => {
+  /** chaque liste : sa valeur, puis ses options (valeur, texte) */
+  const shown = (w: VueWrapper) =>
+    lists(w).map((l) => [l.element.value, ...[...l.element.options].map((o) => [o.value, o.textContent!.trim()])])
+
+  it('propose côte à côte les personnages actifs, les mules et les coffres partagés, chacun avec son invite', () => {
+    store.status = { language: 'en', muleRegex: '^Azu' } as Status
     const w = open()
-    const options = [...w.get('select.owner').element.querySelectorAll('option')].map((o) => [
-      o.value,
-      o.textContent!.trim(),
-      o.parentElement instanceof HTMLOptGroupElement ? o.parentElement.label : '',
+    expect(shown(w)).toEqual([
+      ['', ['', 'Active character…'], ['Mules/Bob', 'Bob (Mules)']],
+      ['', ['', 'Mule…'], ['/Azula', 'Azula']],
+      ['', ['', 'Shared stash…'], ['/Shared.d2i', 'Shared stash']],
     ])
-    expect(options).toEqual([
-      ['', 'Choose a character or a shared stash…', ''],
-      ['/Azula', 'Azula', 'Characters'],
-      ['Mules/Bob', 'Bob (Mules)', 'Characters'],
-      ['/Shared.d2i', 'Shared stash', 'Shared stashes'],
-    ])
+    expect(lists(w).map((l) => l.classes('unset'))).toEqual([true, true, true])
     expect(w.find('.panel').exists()).toBe(false)
     expect(characterSheet).not.toHaveBeenCalled()
+  })
+
+  it('garde le choix dans une seule liste : les autres reviennent sur leur invite', async () => {
+    store.status = { language: 'en', muleRegex: '^Azu' } as Status
+    const w = open()
+    await choose(w, '/Azula')
+    expect(lists(w).map((l) => [l.element.value, l.classes('unset')])).toEqual([
+      ['', true],
+      ['/Azula', false],
+      ['', true],
+    ])
+    expect(characterSheet).toHaveBeenLastCalledWith('', 'Azula')
+    await choose(w, '/Shared.d2i')
+    expect(lists(w).map((l) => l.element.value)).toEqual(['', '', '/Shared.d2i'])
+    expect(stashItems).toHaveBeenCalledWith('/Shared.d2i')
+  })
+
+  it("garde l'ordre des personnages dans leur liste, et n'affiche pas une liste vide", () => {
+    const w = open()
+    expect(shown(w).map((l) => l.slice(1).map((o) => o[1]))).toEqual([
+      ['Active character…', 'Azula', 'Bob (Mules)'],
+      ['Shared stash…', 'Shared stash'],
+    ])
+    store.status = { language: 'en', muleRegex: '.' } as Status
+    expect(shown(open()).map((l) => l[1][1])).toEqual(['Mule…', 'Shared stash…'])
+  })
+
+  it('nomme les invites des listes en français', () => {
+    store.status = { language: 'fr', muleRegex: '^Azu' } as Status
+    expect(shown(open()).map((l) => l[1][1])).toEqual(['Personnage actif…', 'Mule…', 'Coffre partagé…'])
   })
 
   it("montre l'équipement, le mercenaire, l'inventaire, le cube et le coffre personnel d'un personnage", async () => {
