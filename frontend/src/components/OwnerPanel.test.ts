@@ -182,6 +182,94 @@ describe("panneau d'un propriétaire : relecture", () => {
     expect(titles(w)).toEqual(['Equipment (0)', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (0)'])
   })
 
+  it("garde les grilles affichées pendant la relecture du même propriétaire, jusqu'à la réponse", async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    let answer!: (s: Awaited<ReturnType<typeof api.character>>) => void
+    characterSheet.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    store.revision++
+    await flushPromises()
+    expect(titles(w)).toEqual([
+      'Equipment (1)',
+      'Mercenary (0)',
+      'Inventory (1)',
+      'Horadric Cube (1)',
+      'Personal stash (1)',
+    ])
+    expect(w.findAll('.hidden-cell')).toHaveLength(1)
+    expect(w.emitted('items')).toEqual([[AZULA]])
+    answer(sheet(CHARACTERS[0], [rec('/Azula', 1, 'inventory', 5, 2)]))
+    await flushPromises()
+    expect(titles(w)).toEqual(['Equipment (0)', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (0)'])
+    expect(w.emitted('items')).toHaveLength(2)
+  })
+
+  it("garde les onglets du coffre pendant sa relecture, jusqu'à la réponse", async () => {
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    let answer!: (items: ItemRecord[]) => void
+    stashItems.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    store.revision++
+    await flushPromises()
+    expect(titles(w)).toEqual(['Tab 1 (1)', 'Tab 2 (0)', 'Tab 3 (1)'])
+    answer([])
+    await flushPromises()
+    expect(titles(w)).toEqual(['Tab 1 (0)', 'Tab 2 (0)', 'Tab 3 (0)'])
+  })
+
+  it('vide aussitôt les grilles quand le propriétaire change, avant sa lecture', async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    let answer!: (s: Awaited<ReturnType<typeof api.character>>) => void
+    characterSheet.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    await choose(w, 'Mules/Bob')
+    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (0)', 'Personal stash (0)'])
+    expect(w.findAll('.tile')).toHaveLength(0)
+    expect(w.findAll('.hidden-cell')).toHaveLength(0)
+    answer(sheet(CHARACTERS[1], [rec('Mules/Bob', 1, 'inventory')]))
+    await flushPromises()
+    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (1)', 'Personal stash (0)'])
+  })
+
+  it("ignore la réponse tardive d'un ancien propriétaire, ou d'une lecture dépassée", async () => {
+    const answers: ((s: Awaited<ReturnType<typeof api.character>>) => void)[] = []
+    const failures: ((e: Error) => void)[] = []
+    const w = open()
+    characterSheet.mockImplementationOnce(() => new Promise((resolve) => answers.push(resolve)))
+    await choose(w, '/Azula')
+    // Azula est encore en lecture quand on choisit le coffre
+    await choose(w, '/Shared.d2i')
+    answers[0](sheet(CHARACTERS[0], AZULA))
+    await flushPromises()
+    expect(titles(w)).toEqual(['Tab 1 (1)', 'Tab 2 (0)', 'Tab 3 (1)'])
+    expect(w.emitted('items')).toEqual([[SHARED]])
+    // deux relectures du coffre : la première, en échec, répond après la seconde
+    stashItems.mockImplementationOnce(() => new Promise((_, reject) => failures.push(reject)))
+    stashItems.mockResolvedValueOnce([SHARED[0]])
+    store.revision++
+    await flushPromises()
+    store.revision++
+    await flushPromises()
+    failures[0](new ApiError(500, 'IO_ERROR', 'Cannot read Shared.d2i'))
+    await flushPromises()
+    expect(w.find('.load-error').exists()).toBe(false)
+    expect(titles(w)).toEqual(['Tab 1 (1)', 'Tab 2 (0)', 'Tab 3 (0)'])
+    expect(w.emitted('items')).toEqual([[SHARED], [[SHARED[0]]]])
+  })
+
+  it("ne retire pas de la sélection les objets d'un propriétaire dont la réponse est ignorée", async () => {
+    let answer!: (s: Awaited<ReturnType<typeof api.character>>) => void
+    characterSheet.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    togglePick(rec('/Azula', 9, 'inventory'))
+    const w = open()
+    await choose(w, '/Azula')
+    await choose(w, '')
+    answer(sheet(CHARACTERS[0], AZULA))
+    await flushPromises()
+    expect(pickCount()).toBe(1)
+    expect(w.emitted('items')).toEqual([[[]]])
+  })
+
   it("ne lit rien quand les sauvegardes changent sans propriétaire choisi", async () => {
     open()
     store.revision++
