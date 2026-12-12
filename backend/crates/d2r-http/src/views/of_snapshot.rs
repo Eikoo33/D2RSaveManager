@@ -224,6 +224,7 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
+            inventory_carry_conflicts: Vec::new(),
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {

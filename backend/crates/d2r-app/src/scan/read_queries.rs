@@ -44,7 +44,7 @@ pub fn characters<'a>(snapshot: &'a Snapshot, folder: Option<&str>) -> Vec<&'a C
 }
 
 /// The character `name` of `folder` (the root if empty), the identifier compared regardless
-/// of case, with its items and the cells of its hidden items.
+/// of case, with its items, the cells of its hidden items and its carry conflicts.
 pub fn character(
     snapshot: &Snapshot,
     folder: &str,
@@ -66,6 +66,11 @@ pub fn character(
             .collect(),
         hidden_cells: snapshot
             .hidden_cells
+            .get(&info.id)
+            .cloned()
+            .unwrap_or_default(),
+        inventory_carry_conflicts: snapshot
+            .inventory_carry_conflicts
             .get(&info.id)
             .cloned()
             .unwrap_or_default(),
@@ -218,7 +223,7 @@ mod tests {
         snapshot_status, unique_info,
     };
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::models::sets_and_uniques::SetOwner;
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
@@ -287,6 +292,12 @@ mod tests {
         record(owner_id, n, |_| {})
     }
 
+    fn conflict() -> CarryConflict {
+        CarryConflict {
+            item_ids: vec!["/Azula#0".to_owned(), "/Azula#1".to_owned()],
+        }
+    }
+
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
             location: Location::Inventory,
@@ -313,6 +324,7 @@ mod tests {
             stashes: Vec::new(),
             items,
             hidden_cells: HashMap::from([("/Azula".to_owned(), vec![cells(3)])]),
+            inventory_carry_conflicts: HashMap::from([("/Azula".to_owned(), vec![conflict()])]),
             signatures: Vec::new(),
         }
     }
@@ -420,7 +432,7 @@ mod tests {
     }
 
     #[test]
-    fn a_character_is_found_regardless_of_case_with_its_items_and_hidden_cells() {
+    fn a_character_is_found_regardless_of_case_with_its_items_hidden_cells_and_conflicts() {
         let library = library();
         let azula = character(&library, "", "AZULA").expect("found");
         assert_eq!(
@@ -429,12 +441,14 @@ mod tests {
                 character: info("", "Azula"),
                 items: vec![plain("/Azula", 0).record, plain("/Azula", 1).record],
                 hidden_cells: vec![cells(3)],
+                inventory_carry_conflicts: vec![conflict()],
             }
         );
         let lydia = character(&library, "mULES", "lydia").expect("found");
         assert_eq!(lydia.character.id, "Mules/Lydia");
         assert_eq!(lydia.items.len(), 1);
         assert!(lydia.hidden_cells.is_empty());
+        assert!(lydia.inventory_carry_conflicts.is_empty());
         assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
     }
 

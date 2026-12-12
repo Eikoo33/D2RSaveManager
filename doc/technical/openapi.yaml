@@ -1186,11 +1186,26 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells]
+      required: [character, items, hiddenCells, inventoryCarryConflicts]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
         hiddenCells: { type: array, items: { $ref: '#/components/schemas/OccupiedCells' } }
+        inventoryCarryConflicts:
+          description: limited uniques (one per carry1 group of the game) held more than once in the inventory of the character, empty if none (RG-DEP-02)
+          type: array
+          items: { $ref: '#/components/schemas/CarryConflict' }
+    CarryConflict:
+      description: items of the inventory of a character that share a carry1 group of the game (Gheed's Fortune, Annihilus, Hellfire Torch, sunder charms)
+      type: object
+      additionalProperties: false
+      required: [itemIds]
+      properties:
+        itemIds:
+          description: identifiers of the items (ItemRecord.id), in their order in the save
+          type: array
+          minItems: 2
+          items: { type: string }
     OccupiedCells:
       description: rectangle of cells taken by an item that is never listed (potion)
       type: object

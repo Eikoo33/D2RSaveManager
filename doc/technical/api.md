@@ -17,7 +17,7 @@ Routes served under `/api` by the axum router of `d2r-http` (`router.rs` and `ro
 | GET / POST | `/folders` | list / creation of the archive folders (`{ name }`, response **201**) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]` |
-| GET | `/character?folder=&name=` | `CharacterDetail` |
+| GET | `/character?folder=&name=` | `CharacterDetail`; `inventoryCarryConflicts` lists the limited uniques its inventory holds more than once (a state the game does not produce, left by an older tool), to warn of them (`RG-DEP-02`), empty if none |
 | POST | `/characters/move` | `{ characters: [{folder, name}], target, createTarget?, force? }`, refused if D2R.exe is running, unless `force` is set; response `{ moved: [{ name, from, to, files }] }` |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]` (`gold`: total gold of the stash tabs; `runes`, `gems`, `materials`: quantities, stacks of the materials tab included; `uniques`, `sets`, `runewords`: numbers of items; see `data-model.md`), `ItemRecord[]` |
 | GET | `/set?key=` | `SetInfo` |

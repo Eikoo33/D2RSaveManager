@@ -77,6 +77,11 @@ pub(crate) struct Owner<'a> {
 }
 
 impl Owner<'_> {
+    /// Identifier of the item numbered `number` in the file of the owner.
+    pub(crate) fn item_id(&self, number: usize) -> String {
+        format!("{}#{number}", self.id)
+    }
+
     /// Record of the item numbered `number` in the file of the owner, described as `item`,
     /// lying at `location` in the cell `(x, y)`, its bytes hashing to `content_hash`.
     pub(crate) fn record(
@@ -89,7 +94,7 @@ impl Owner<'_> {
         ui: Language,
     ) -> ItemRecord {
         ItemRecord {
-            id: format!("{}#{number}", self.id),
+            id: self.item_id(number),
             item,
             owner_type: self.kind,
             owner_id: self.id.to_owned(),

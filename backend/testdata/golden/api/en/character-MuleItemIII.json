@@ -1560,7 +1560,8 @@
           "contentHash": "fc86a71e1f0e6dcd"
         }
       ],
-      "hiddenCells": []
+      "hiddenCells": [],
+      "inventoryCarryConflicts": []
     }
   }
 }

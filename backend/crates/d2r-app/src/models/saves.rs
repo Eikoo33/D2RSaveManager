@@ -100,7 +100,8 @@ pub struct StashInfo {
 }
 
 /// Detail of a character. `hidden_cells`: cells of the grids taken by items that are never
-/// listed (potions), so that the free space stays right.
+/// listed (potions), so that the free space stays right. `inventory_carry_conflicts`: the
+/// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterDetail {
@@ -110,6 +111,17 @@ pub struct CharacterDetail {
     pub items: Vec<ItemRecord>,
     /// Cells taken by its hidden items.
     pub hidden_cells: Vec<OccupiedCells>,
+    /// Groups of limited uniques held more than than once in its inventory, empty if none.
+    pub inventory_carry_conflicts: Vec<CarryConflict>,
+}
+
+/// Items of the inventory of a character that share a `carry1` group of the game (Gheed's
+/// Fortune, Annihilus, Hellfire Torch, sunder charms): the game allows one of each group.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CarryConflict {
+    /// Identifiers of the items ([`ItemRecord::id`]), in their order in the save.
+    pub item_ids: Vec<String>,
 }
 
 /// Rectangle of cells taken in a grid (`location`: inventory, stash, cube).
@@ -148,7 +160,9 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
 
-    use super::{CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
+    use super::{
+        CarryConflict, CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
+    };
     use crate::models::items::tests::rune;
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
@@ -216,10 +230,15 @@ mod tests {
             character: info(None),
             items: vec![record],
             hidden_cells: Vec::new(),
+            inventory_carry_conflicts: vec![CarryConflict {
+                item_ids: vec!["Mules/Azula#2".to_owned(), "Mules/Azula#5".to_owned()],
+            }],
         };
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
-            format!(r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[]}}"#)
+            format!(
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}]}}"#
+            )
         );
     }
 
