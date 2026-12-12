@@ -99,7 +99,7 @@ describe("panneau d'un propriétaire : choix", () => {
     await choose(w, '/Azula')
     expect(characterSheet).toHaveBeenCalledWith('', 'Azula')
     expect(titles(w)).toEqual([
-      'Equipment',
+      'Equipment (1)',
       'Mercenary (0)',
       'Inventory (1)',
       'Horadric Cube (1)',
@@ -120,14 +120,14 @@ describe("panneau d'un propriétaire : choix", () => {
     await choose(w, 'Mules/Bob')
     expect(characterSheet).toHaveBeenCalledWith('Mules', 'Bob')
     // Bob ne possède pas de cube : pas de panneau du cube
-    expect(titles(w)).toEqual(['Equipment', 'Inventory (0)', 'Personal stash (0)'])
+    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (0)', 'Personal stash (0)'])
   })
 
   it("ne montre pas le cube d'une mule, même si elle en possède un", async () => {
     store.status = { language: 'en', muleRegex: '^Azu' } as Status
     const w = open()
     await choose(w, '/Azula')
-    expect(titles(w)).toEqual(['Equipment', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (1)'])
+    expect(titles(w)).toEqual(['Equipment (1)', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (1)'])
   })
 
   it("montre chaque onglet normal d'un coffre partagé, vides compris", async () => {
@@ -153,7 +153,7 @@ describe("panneau d'un propriétaire : choix", () => {
     const w = open()
     await choose(w, '/Shared.d2i')
     await choose(w, '/Azula')
-    expect(titles(w)[0]).toBe('Equipment')
+    expect(titles(w)[0]).toBe('Equipment (1)')
     await choose(w, '')
     expect(w.find('.panel').exists()).toBe(false)
   })
@@ -168,7 +168,7 @@ describe("panneau d'un propriétaire : relecture", () => {
     await flushPromises()
     expect(characterSheet).toHaveBeenCalledTimes(2)
     // le cube a disparu avec les autres objets
-    expect(titles(w)).toEqual(['Equipment', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (0)'])
+    expect(titles(w)).toEqual(['Equipment (0)', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (0)'])
   })
 
   it("ne lit rien quand les sauvegardes changent sans propriétaire choisi", async () => {
