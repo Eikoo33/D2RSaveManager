@@ -136,6 +136,51 @@ fn reads_the_base_strength_and_dexterity() {
     assert!(dexterity >= WARLOCK_START.1, "dexterity {dexterity}");
 }
 
+/// Vitality, energy, unused stat and skill points, maximum life, mana and stamina, and
+/// experience of a character.
+fn other_base_stats(character: &Character) -> (u32, u32, u32, u32, u32, u32, u32, u32) {
+    (
+        character.vitality,
+        character.energy,
+        character.unused_stat_points,
+        character.unused_skill_points,
+        character.max_life,
+        character.max_mana,
+        character.max_stamina,
+        character.experience,
+    )
+}
+
+#[test]
+fn reads_the_other_base_statistics() {
+    // level 1 (`charstats.txt`): vitality `vit`, energy `int`, life `vit` + `hpadd` (30),
+    // mana the energy, stamina `stamina`, no experience
+    assert_eq!(
+        other_base_stats(&read("Mule-OneHand.d2s")),
+        (10, 35, 0, 0, 40, 35, 74, 0)
+    );
+    for file in ["MuleItemIII.d2s", "MuleItemVI.d2s", "MuleItemV.d2s"] {
+        assert_eq!(
+            other_base_stats(&read(file)),
+            (25, 10, 0, 0, 55, 10, 92, 0),
+            "{file}"
+        );
+    }
+    assert_eq!(
+        other_base_stats(&read("TotoI.d2s")),
+        (15, 25, 0, 0, 45, 25, 79, 0)
+    );
+    // level 95 warlock and level 94 amazon: every point spent
+    assert_eq!(
+        other_base_stats(&read("Eikar.d2s")),
+        (478, 20, 0, 0, 1_662, 161, 633, 2_494_362_172)
+    );
+    assert_eq!(
+        other_base_stats(&read("Lydia.d2s")),
+        (393, 15, 0, 0, 1_415, 154, 550, 2_300_584_801)
+    );
+}
+
 #[test]
 fn reads_every_tab_of_the_shared_stash() {
     let tabs = read_d2i(&bytes("ModernSharedStashSoftCoreV2.d2i"));
