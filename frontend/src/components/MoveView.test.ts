@@ -13,12 +13,13 @@ import {
   type StashInfo,
 } from '../api'
 import { dialog } from '../dialogs'
+import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { clearPicks, isPicked, togglePick } from '../selection'
 import { store } from '../store'
 import MoveView from './MoveView.vue'
 
-/** objet d'Azula : son id d'API, son nom, son empreinte, à l'emplacement `location` */
+/** objet d'Azula : son id d'API, son nom, son empreinte, à l'emplacement `location` ; décrit pour sa fiche */
 const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
   ({
     id: `/Azula#${n}`,
@@ -30,7 +31,11 @@ const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
       invWidth: 1,
       invHeight: 1,
       equipSlots: [4, 5, 11, 12],
-    },
+      identified: true,
+      properties: [],
+      setBonuses: [],
+      socketed: [],
+    } as unknown as DescribedItem,
     contentHash: `hash-${n}`,
     ownerType: 'character',
     ownerId: '/Azula',
@@ -494,5 +499,82 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
     const w = await open()
     await bufferEntry(w, 'Ruby Small Charm').trigger('dragstart', { dataTransfer: new DataTransfer() })
     expect(w.get('.move-view').classes()).toContain('dragging')
+  })
+})
+
+/** colonne de la fiche de l'objet survolé d'une grille, à droite du panneau du tampon */
+const layoutCard = (w: VueWrapper) => w.get('.buffer-row > .layout-card')
+const layoutCardName = (w: VueWrapper) => layoutCard(w).find('.tooltip .name')
+
+describe('onglet Transfert : fiche des objets des grilles', () => {
+  beforeEach(endItemDrag)
+
+  it("invite à survoler un objet tant qu'aucun ne l'a été, tampon vide ou non, à droite du tampon", async () => {
+    const w = await open()
+    expect(w.findAll('.buffer-row > *').map((e) => e.classes()[0])).toEqual(['buffer-panel', 'layout-card'])
+    expect(layoutCard(w).get('.hover-hint').text()).toBe('Hover an item of a layout to see its card')
+    expect(layoutCard(w).classes()).toContain('panel')
+    store.status = { language: 'fr' } as Status
+    await flushPromises()
+    expect(layoutCard(w).get('.hover-hint').text()).toBe("Survolez un objet d'une grille pour voir sa fiche")
+    moveBuffer.entries = [CHARM]
+    await flushPromises()
+    expect(w.find('.buffer-panel .card').exists()).toBe(true)
+    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+  })
+
+  it("montre la fiche de l'objet survolé et la garde quand le pointeur le quitte, jusqu'au suivant", async () => {
+    stashItems.mockResolvedValue([{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1' }])
+    const w = await open()
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(layoutCardName(w).text()).toBe('Shako')
+    expect(layoutCard(w).find('.hover-hint').exists()).toBe(false)
+    await tile(w, 'Shako').trigger('mouseleave')
+    expect(layoutCardName(w).text()).toBe('Shako')
+    await panels(w)[1].get('.tile').trigger('mouseenter')
+    expect(layoutCardName(w).text()).toBe('Amulet')
+  })
+
+  it('garde le clic pour choisir la tuile survolée', async () => {
+    const w = await open()
+    await tile(w, 'Ring').trigger('mouseenter')
+    await tile(w, 'Ring').trigger('click')
+    expect(isPicked('/Azula#2')).toBe(true)
+    expect(layoutCardName(w).text()).toBe('Ring')
+  })
+
+  it("ne change rien au survol pendant un glisser, et reprend après", async () => {
+    const w = await open()
+    await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await tile(w, 'Ring').trigger('mouseenter')
+    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+    await tile(w, 'Shako').trigger('dragend')
+    await tile(w, 'Ring').trigger('mouseenter')
+    expect(layoutCardName(w).text()).toBe('Ring')
+  })
+
+  it("garde la fiche à la relecture tant que l'objet reste chez lui, l'efface quand il en sort", async () => {
+    const w = await open()
+    await tile(w, 'Ring').trigger('mouseenter')
+    store.revision++
+    await flushPromises()
+    expect(layoutCardName(w).text()).toBe('Ring')
+    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO], hiddenCells: [] })
+    store.revision++
+    await flushPromises()
+    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+    // revenu plus tard, il ne la rouvre pas
+    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING], hiddenCells: [] })
+    store.revision++
+    await flushPromises()
+    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+  })
+
+  it("efface la fiche quand le panneau de l'objet passe à un autre propriétaire", async () => {
+    const w = await open()
+    await tile(w, 'Shako').trigger('mouseenter')
+    await panels(w)[0].get('select.owner').setValue('/Shared.d2i')
+    await flushPromises()
+    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
   })
 })

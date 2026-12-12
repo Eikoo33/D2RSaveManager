@@ -33,6 +33,8 @@ const emit = defineEmits<{
   select: [item: ItemRecord]
   /** objet saisi */
   drag: [item: ItemRecord]
+  /** objet survolé */
+  hover: [item: ItemRecord]
   /** place où l'objet est déposé : emplacement d'équipement ou case d'une grille */
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
@@ -131,6 +133,7 @@ const columns = computed(() => {
             :movable="movable"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
+            @hover="emit('hover', $event)"
             @drop="emit('drop', { place: 'equipped', slot: $event })"
           />
         </template>
@@ -145,6 +148,7 @@ const columns = computed(() => {
             :movable="movable"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
+            @hover="emit('hover', $event)"
             @drop="emit('drop', { place: 'mercenary', slot: $event })"
           />
         </template>
@@ -160,6 +164,7 @@ const columns = computed(() => {
             :movable="movable"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
+            @hover="emit('hover', $event)"
             @drop="emit('drop', { place: p.key, cell: $event })"
           />
         </template>

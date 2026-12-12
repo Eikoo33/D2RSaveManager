@@ -318,4 +318,12 @@ describe('glisser-déposer (onglet Transfert)', () => {
     dispatch(w.findAll('section.panel')[0].findAll('.slot')[0].element, 'drop')
     expect(w.emitted('drop')).toEqual([[{ place: 'equipped', slot: 11 }]])
   })
+
+  it("envoie l'objet survolé dans n'importe quel panneau", async () => {
+    const items = [rec('e', 'equipped', 1), rec('m', 'mercenary', 1), rec('i', 'inventory', 0), BOX]
+    const all = [...items, rec('c', 'cube', 0), rec('s', 'stash', 0)]
+    const w = layout({ items: all, movable: true })
+    for (const b of w.findAll('.tile')) await b.trigger('mouseenter')
+    expect(w.emitted('hover')).toEqual(all.map((r) => [r]))
+  })
 })

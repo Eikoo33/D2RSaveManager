@@ -202,6 +202,7 @@ const messages: Record<Key, string> = {
   'moveView.help':
     'Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
   'moveView.notMoved': 'Objet non déplacé : {name}',
+  'moveView.hoverHint': "Survolez un objet d'une grille pour voir sa fiche",
   'buffer.title': 'Tampon ({n})',
   'buffer.empty': 'Glissez un objet ici pour le mettre dans le tampon.',
   'buffer.pickHint': 'Cliquez sur un objet pour voir sa fiche',

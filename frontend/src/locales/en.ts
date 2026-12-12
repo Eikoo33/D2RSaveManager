@@ -206,6 +206,7 @@ const messages = {
   'itemMove.stopped': 'Move stopped. {refusal}',
   'moveView.help': 'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
   'moveView.notMoved': '{name} not moved:',
+  'moveView.hoverHint': 'Hover an item of a layout to see its card',
   'buffer.title': 'Buffer ({n})',
   'buffer.empty': 'Drag an item here to put it in the buffer.',
   'buffer.pickHint': 'Click an item to see its card',
