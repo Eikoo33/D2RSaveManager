@@ -74,7 +74,9 @@ let characterSheet: ReturnType<typeof vi.spyOn>
 
 /** fiche d'Azula relue par l'API : ces objets, avec leurs ids du moment, et ces cases cachées */
 const sheet = (...items: ItemRecord[]) =>
-  ({ character: CHARACTERS[0], items, hiddenCells: [] as OccupiedCells[] }) as Awaited<ReturnType<typeof api.character>>
+  ({ character: CHARACTERS[0], items, hiddenCells: [] as OccupiedCells[], inventoryCarryConflicts: [] }) as Awaited<
+    ReturnType<typeof api.character>
+  >
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status

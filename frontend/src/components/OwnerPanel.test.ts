@@ -1,6 +1,14 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type CharacterInfo, type ItemRecord, type Status, type StashInfo } from '../api'
+import {
+  api,
+  ApiError,
+  type CarryConflict,
+  type CharacterInfo,
+  type ItemRecord,
+  type Status,
+  type StashInfo,
+} from '../api'
 import { clearPicks, isPicked, pickCount, togglePick } from '../selection'
 import { store } from '../store'
 import OwnerPanel from './OwnerPanel.vue'
@@ -44,10 +52,13 @@ const AZULA = [
 const SHARED = [rec('/Shared.d2i', 1, 'stash-tab-1', 0, 0), rec('/Shared.d2i', 2, 'stash-tab-3', 9, 9)]
 
 /** fiche d'un personnage telle que l'API la renvoie */
-const sheet = (character: CharacterInfo, items: ItemRecord[]) =>
-  ({ character, items, hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }] }) as Awaited<
-    ReturnType<typeof api.character>
-  >
+const sheet = (character: CharacterInfo, items: ItemRecord[], inventoryCarryConflicts: CarryConflict[] = []) =>
+  ({
+    character,
+    items,
+    hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }],
+    inventoryCarryConflicts,
+  }) as Awaited<ReturnType<typeof api.character>>
 
 let characterSheet: ReturnType<typeof vi.spyOn>
 let stashItems: ReturnType<typeof vi.spyOn>
@@ -193,6 +204,52 @@ describe("panneau d'un propriétaire : choix", () => {
     expect(titles(w)[0]).toBe('Equipment (1)')
     await choose(w, '')
     expect(w.find('.panel').exists()).toBe(false)
+  })
+})
+
+describe("panneau d'un propriétaire : objets en double d'un groupe « un seul par inventaire »", () => {
+  const conflicts = (w: VueWrapper) => w.findAll('p.carry-conflict').map((p) => p.text())
+
+  beforeEach(() => {
+    characterSheet.mockImplementation(async (_folder: string, name: string) =>
+      name === 'Azula'
+        ? sheet(CHARACTERS[0], AZULA, [{ itemIds: ['/Azula#2', '/Azula#3'] }, { itemIds: ['/Azula#1', '/Azula#4'] }])
+        : sheet(CHARACTERS[1], []),
+    )
+  })
+
+  it("avertit au-dessus des grilles d'un personnage, une ligne par groupe, avec le nom des objets", async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    expect(conflicts(w)).toEqual([
+      'Inventory: the game allows only one of these, this character holds several: Objet 2, Objet 3.',
+      'Inventory: the game allows only one of these, this character holds several: Objet 1, Objet 4.',
+    ])
+    const warning = w.get('p.carry-conflict').element
+    const grids = w.get('.layout-panels').element
+    expect(warning.compareDocumentPosition(grids) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('avertit en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = open()
+    await choose(w, '/Azula')
+    expect(conflicts(w)[0]).toBe(
+      'Inventaire : un seul de ce type est permis par le jeu, ce personnage en a plusieurs : Objet 2, Objet 3.',
+    )
+  })
+
+  it("n'affiche rien pour un personnage sans conflit, un coffre partagé ou sans propriétaire", async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    await choose(w, 'Mules/Bob')
+    expect(conflicts(w)).toEqual([])
+    await choose(w, '/Azula')
+    await choose(w, '/Shared.d2i')
+    expect(conflicts(w)).toEqual([])
+    await choose(w, '/Azula')
+    await choose(w, '')
+    expect(conflicts(w)).toEqual([])
   })
 })
 

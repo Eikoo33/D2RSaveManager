@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import {
   api,
+  type CarryConflict,
   type CharacterInfo,
   type ItemRecord,
   type MoveDestination,
@@ -11,6 +12,7 @@ import {
 import { t } from '../i18n'
 import { prunePicks, togglePick } from '../selection'
 import { isMule, store } from '../store'
+import CarryConflicts from './CarryConflicts.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import ItemGrid from './ItemGrid.vue'
 
@@ -38,11 +40,14 @@ const STASH_ROWS = 10
 const owner = ref('')
 const items = ref<ItemRecord[]>([])
 const hidden = ref<OccupiedCells[]>([])
+/** groupes « un seul par inventaire » que l'inventaire du personnage contient plusieurs fois */
+const carryConflicts = ref<CarryConflict[]>([])
 const loadError = ref<string | null>(null)
-/** résultat d'une lecture : objets, cases des potions, ou message d'échec */
+/** résultat d'une lecture : objets, cases des potions, objets en double, ou message d'échec */
 interface Reading {
   items: ItemRecord[]
   hidden: OccupiedCells[]
+  conflicts: CarryConflict[]
   error: string | null
 }
 
@@ -91,23 +96,25 @@ async function load() {
     shownOwner = id
     items.value = []
     hidden.value = []
+    carryConflicts.value = []
     loadError.value = null
   }
   // sans propriétaire : aucun objet
-  let next: Reading = { items: [], hidden: [], error: null }
+  let next: Reading = { items: [], hidden: [], conflicts: [], error: null }
   if (id !== '')
     try {
       if (character.value) {
         const res = await api.character(character.value.folder, character.value.name)
-        next = { items: res.items, hidden: res.hiddenCells, error: null }
-      } else next = { items: await api.stash(id), hidden: [], error: null }
+        next = { items: res.items, hidden: res.hiddenCells, conflicts: res.inventoryCarryConflicts, error: null }
+      } else next = { items: await api.stash(id), hidden: [], conflicts: [], error: null }
     } catch (e) {
-      next = { items: [], hidden: [], error: (e as Error).message }
+      next = { items: [], hidden: [], conflicts: [], error: (e as Error).message }
     }
   if (read !== lastRead) return
   if (next.error === null) prunePicks(id, next.items)
   items.value = next.items
   hidden.value = next.hidden
+  carryConflicts.value = next.conflicts
   loadError.value = next.error
   emit('items', items.value)
 }
@@ -132,6 +139,8 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         <option v-for="o in l.owners" :key="o.id" :value="o.id">{{ ownerLabel(o) }}</option>
       </select>
     </div>
+    <!-- objets en double d'un personnage : jamais avec un message d'échec (lecture réussie seulement) -->
+    <CarryConflicts :conflicts="carryConflicts" :items="items" />
     <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
     <CharacterLayout
       v-else-if="character"

@@ -190,6 +190,7 @@ const messages = {
   'pick.moveHint': 'Choose where to move the selected items',
   // fenêtre de déplacement d'objets
   'itemMove.title': 'Move {n} items',
+  'itemMove.carryConflict': 'Inventory: the game allows only one of these, this character holds several: {names}.',
   'itemMove.titleOne': 'Move {name}',
   'itemMove.chooseOwner': 'Choose a character or a shared stash…',
   'itemMove.chooseActive': 'Active character…',

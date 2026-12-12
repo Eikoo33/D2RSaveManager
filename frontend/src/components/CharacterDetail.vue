@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { api, type CharacterInfo, type FolderInfo, type ItemRecord, type OccupiedCells } from '../api'
+import {
+  api,
+  type CarryConflict,
+  type CharacterInfo,
+  type FolderInfo,
+  type ItemRecord,
+  type OccupiedCells,
+} from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
 import { moveCharacters } from '../dialogs'
@@ -19,6 +26,7 @@ import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import CarryConflicts from './CarryConflicts.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 
 const props = defineProps<{
@@ -32,6 +40,8 @@ const emit = defineEmits<{ close: [] }>()
 const items = ref<ItemRecord[]>([])
 /** cases prises par des objets non listés (potions) */
 const hiddenCells = ref<OccupiedCells[]>([])
+/** groupes « un seul par inventaire » que l'inventaire contient plusieurs fois */
+const carryConflicts = ref<CarryConflict[]>([])
 const loading = ref(false)
 /** personnage dont le nom correspond au motif des mules */
 const mule = computed(() => isMule(props.character.name))
@@ -49,6 +59,7 @@ async function load() {
     const res = await api.character(props.character.folder, props.character.name)
     items.value = res.items
     hiddenCells.value = res.hiddenCells
+    carryConflicts.value = res.inventoryCarryConflicts
     selected.value = null
     prunePicks(props.character.id, res.items)
   } catch (e) {
@@ -207,6 +218,7 @@ async function restore() {
     </div>
 
     <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
+    <CarryConflicts :conflicts="carryConflicts" :items="items" />
 
     <div class="files faint">
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}

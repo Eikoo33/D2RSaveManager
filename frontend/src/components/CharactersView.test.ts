@@ -622,6 +622,7 @@ describe('onglet Characters', () => {
         character: character(name),
         items: [],
         hiddenCells: fullBut(HOLES[name]),
+        inventoryCarryConflicts: [],
       }))
     })
     const size = async (w: P, value: string) => {

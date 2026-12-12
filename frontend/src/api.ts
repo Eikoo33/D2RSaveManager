@@ -262,6 +262,14 @@ export interface OccupiedCells {
   height: number
 }
 
+/**
+ * objets de l'inventaire d'un même groupe « un seul par inventaire » du jeu (carry1 : Annihilus, Torche de l'Enfer,
+ * Fortune de Gheed, charmes « Renewed »…), quand il en a plusieurs : `ItemRecord.id` de la même réponse
+ */
+export interface CarryConflict {
+  itemIds: string[]
+}
+
 export interface ItemRecord {
   id: string
   item: DescribedItem
@@ -544,7 +552,12 @@ export const api = {
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
   character: (folder: string, name: string) =>
-    request<{ character: CharacterInfo; items: ItemRecord[]; hiddenCells: OccupiedCells[] }>(
+    request<{
+      character: CharacterInfo
+      items: ItemRecord[]
+      hiddenCells: OccupiedCells[]
+      inventoryCarryConflicts: CarryConflict[]
+    }>(
       'GET',
       `/api/character?folder=${enc(folder)}&name=${enc(name)}`,
     ),
