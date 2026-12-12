@@ -13,8 +13,6 @@
   --red: #d9534a;
   /* texte des messages d'erreur : contraste ≥ 5,7:1 sur les panneaux et le fond rouge des bannières */
   --error: #ff6b5e;
-  --green: #5cb85c;
-  --blue: #6a8fd8;
 
   --q-unique: #c8b07a;
   --q-set: #4fd04f;

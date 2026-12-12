@@ -591,8 +591,7 @@ code {
 .run.error {
   background: rgba(217, 83, 74, 0.06);
 }
-summary,
-.row {
+summary {
   display: grid;
   grid-template-columns: 150px 120px minmax(120px, 1fr) minmax(200px, 2fr) 60px;
   align-items: center;
@@ -622,8 +621,7 @@ details:not(.plain) > summary .when-col::before {
 details[open]:not(.plain) > summary .when-col::before {
   content: '▾';
 }
-details.plain summary .when-col,
-.row .when-col {
+details.plain summary .when-col {
   padding-left: 12px;
 }
 .when-col {
