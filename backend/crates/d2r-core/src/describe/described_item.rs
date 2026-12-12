@@ -6,7 +6,7 @@ use d2r_save::item::{Item, ItemStat, Quality, QualityData};
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
-use super::required_attributes::required_attribute;
+use super::required_attributes::{RequiredAttributes, required_attributes};
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
@@ -157,16 +157,10 @@ impl ItemDescriber<'_> {
             row_level,
             socketed.iter().filter_map(|child| child.level_req),
         );
-        let strength_req = required_attribute(
-            item,
-            base.required_strength,
-            socketed.iter().filter_map(|child| child.strength_req),
-        );
-        let dexterity_req = required_attribute(
-            item,
-            base.required_dexterity,
-            socketed.iter().filter_map(|child| child.dexterity_req),
-        );
+        let RequiredAttributes {
+            strength: strength_req,
+            dexterity: dexterity_req,
+        } = required_attributes(self.codec, item);
         let required_class = required_class_id(&base.type_code).map(|id| RequiredClass {
             id,
             name: class_name(self.strings, id, language),
