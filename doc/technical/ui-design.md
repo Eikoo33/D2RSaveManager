@@ -33,10 +33,8 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 | `--gold-dim` | `#8f7340` | border of a hovered button |
 | `--red` | `#d9534a` | borders: the item shown (`.sel`), a footprint that does not fit; the game's red ("Unidentified" on a card). Never for error text |
 | `--error` | `#ff6b5e` | text of an error message only (`.error-text`), contrast ≥ 5.7:1 on the panels (`ENF-06`) |
-| `--green` | `#5cb85c` | success |
 | `--buffer` | `#4fc3d9` | *(item move)* everything related to the move buffer: buffer button when on, buffer mark, arriving items of the "Move to…" preview |
 | `--footprint` | `#f4f1ea` | *(item move)* footprint of a dragged item where it would fit |
-| `--blue` | `#6a8fd8` | secondary accent |
 
 **Item qualities** (classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges): unique `#c8b07a`, set `#4fd04f`, rare `#f2e35a`, magic `#8484ff`, crafted `#ffa53a`, tempered `#e08cff`, runeword `#c8b07a`, normal and superior `#e6e6e6`, inferior `#8d8d8d`.
 
