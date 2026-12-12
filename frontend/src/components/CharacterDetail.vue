@@ -458,8 +458,8 @@ h2 {
   font-size: 12px;
 }
 .preview {
-  position: sticky;
-  top: 0;
+  /* la fiche ne défile jamais (seule la liste défile) : la colonne reste donc visible ; elle défile
+     en elle-même si l'objet est plus long que le corps */
   align-self: start;
   max-height: 100%;
   overflow: auto;
