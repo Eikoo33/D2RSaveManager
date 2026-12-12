@@ -41,8 +41,13 @@ pub struct StatDef {
     pub dgrp_str_pos: String,
     /// `dgrpstr2`.
     pub dgrp_str2: String,
+    /// `op`: the operation that makes this stat change another one (2: a value per
+    /// character level).
+    pub op: i32,
     /// `op param`.
     pub op_param: i32,
+    /// `op stat1`: name of the first stat the operation changes.
+    pub op_stat1: String,
 }
 
 /// Category of an item, from its type.
@@ -281,7 +286,9 @@ fn parse_stats(itemstatcost: &str) -> Stats {
             dgrp_func: int("dgrpfunc"),
             dgrp_str_pos: text("dgrpstrpos"),
             dgrp_str2: text("dgrpstr2"),
+            op: int("op"),
             op_param: int("op param"),
+            op_stat1: text("op stat1"),
         });
     }
     (stats, desc_groups)
@@ -387,9 +394,9 @@ mod tests {
     fn reads_every_field_of_a_stat() {
         let tables = stats(
             "Stat\t*ID\tdescpriority\tdescfunc\tdescstrpos\tdescstrneg\tdescstr2\t\
-             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top param\n\
+             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top\top param\top stat1\n\
              strength\t3\t67\t19\tModStr1a\tModStr1b\tModStr1c\t\
-             5\t18\tGrpPos\tGrpTwo\t-3\n",
+             5\t18\tGrpPos\tGrpTwo\t2\t-3\tlevel\n",
         );
         assert_eq!(
             tables.stat(3),
@@ -405,7 +412,9 @@ mod tests {
                 dgrp_func: 18,
                 dgrp_str_pos: "GrpPos".to_owned(),
                 dgrp_str2: "GrpTwo".to_owned(),
+                op: 2,
                 op_param: -3,
+                op_stat1: "level".to_owned(),
             })
         );
     }
@@ -697,14 +706,18 @@ mod tests {
                 dgrp_func: 19,
                 dgrp_str_pos: "Moditem2allattrib".to_owned(),
                 dgrp_str2: String::new(),
+                op: 0,
                 op_param: 0,
+                op_stat1: String::new(),
             }
         );
         // item_hp_perlevel: described by level, through its operation
         let per_level = game.stat(216).unwrap();
         assert_eq!(per_level.name, "item_hp_perlevel");
         assert_eq!(per_level.desc_str2, "increaseswithplaylevelX");
+        assert_eq!(per_level.op, 2);
         assert_eq!(per_level.op_param, 3);
+        assert_eq!(per_level.op_stat1, "maxhp");
         // all attributes, all resistances
         assert_eq!(game.desc_group(1), [0, 1, 2, 3]);
         assert_eq!(game.desc_group(2), [39, 41, 43, 45]);
