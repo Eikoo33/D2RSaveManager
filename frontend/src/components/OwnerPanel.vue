@@ -39,6 +39,12 @@ const owner = ref('')
 const items = ref<ItemRecord[]>([])
 const hidden = ref<OccupiedCells[]>([])
 const loadError = ref<string | null>(null)
+/** résultat d'une lecture : objets, cases des potions, ou message d'échec */
+interface Reading {
+  items: ItemRecord[]
+  hidden: OccupiedCells[]
+  error: string | null
+}
 
 const character = computed(() => props.characters.find((c) => c.id === owner.value))
 const stash = computed(() => props.stashes.find((s) => s.id === owner.value))
@@ -54,25 +60,41 @@ const tabs = computed(() =>
   }),
 )
 
+/** propriétaire dont les grilles sont affichées, et numéro de la dernière lecture lancée */
+let shownOwner = ''
+let lastRead = 0
+
 /**
  * lit le propriétaire choisi ; la sélection est vidée si l'un de ses objets choisis a disparu. Les objets lus sont
- * envoyés, même aucun (pas de propriétaire, lecture en échec)
+ * envoyés, même aucun (pas de propriétaire, lecture en échec). Un autre propriétaire vide aussitôt les grilles ; une
+ * relecture du même les garde jusqu'à la réponse (pas de clignotement après un déplacement). Seule la réponse de la
+ * dernière lecture lancée compte : une réponse tardive (propriétaire changé, relecture plus récente) est ignorée
  */
 async function load() {
-  items.value = []
-  hidden.value = []
-  loadError.value = null
-  if (owner.value !== '')
+  const read = ++lastRead
+  const id = owner.value
+  if (id !== shownOwner) {
+    shownOwner = id
+    items.value = []
+    hidden.value = []
+    loadError.value = null
+  }
+  // sans propriétaire : aucun objet
+  let next: Reading = { items: [], hidden: [], error: null }
+  if (id !== '')
     try {
       if (character.value) {
         const res = await api.character(character.value.folder, character.value.name)
-        items.value = res.items
-        hidden.value = res.hiddenCells
-      } else items.value = await api.stash(owner.value)
-      prunePicks(owner.value, items.value)
+        next = { items: res.items, hidden: res.hiddenCells, error: null }
+      } else next = { items: await api.stash(id), hidden: [], error: null }
     } catch (e) {
-      loadError.value = (e as Error).message
+      next = { items: [], hidden: [], error: (e as Error).message }
     }
+  if (read !== lastRead) return
+  if (next.error === null) prunePicks(id, next.items)
+  items.value = next.items
+  hidden.value = next.hidden
+  loadError.value = next.error
   emit('items', items.value)
 }
 
