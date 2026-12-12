@@ -55,3 +55,10 @@ export function leaveDropZone(zone: symbol): void {
   itemDrag.depth--
   if (itemDrag.depth === 0) itemDrag.zone = null
 }
+
+/**
+ * La cible d'un dépôt (une case, ou un emplacement d'équipement) est la place actuelle `at` de l'objet : sa case
+ * (x, y), ou son emplacement (x est le numéro d'emplacement d'un objet équipé). Le dépôt n'y change alors rien.
+ */
+export const isOwnSpot = (target: { cell?: { x: number; y: number }; slot?: number }, at: { x: number; y: number }) =>
+  target.slot === at.x || (target.cell?.x === at.x && target.cell.y === at.y)

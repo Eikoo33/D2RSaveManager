@@ -11,7 +11,7 @@ import {
 } from '../api'
 import { alertDialog } from '../dialogs'
 import { t } from '../i18n'
-import { itemDrag } from '../itemDrag'
+import { isOwnSpot, itemDrag } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
 import { unpick } from '../selection'
 import { changed, store, toast } from '../store'
@@ -30,18 +30,27 @@ import OwnerPanel from './OwnerPanel.vue'
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
 const loadError = ref<string | null>(null)
-/** objet saisi : id d'API, empreinte, nom, et sa référence s'il vient du tampon */
+/** objet saisi : id d'API, empreinte, nom, sa place actuelle, et sa référence s'il vient du tampon */
 interface Dragged {
   id: string
   contentHash: string
   name: string
+  ownerId: string
+  location: string
+  x: number
+  y: number
   reference?: string
 }
 /** objet saisi, jusqu'au dépôt ou à l'abandon du glisser */
 const dragged = ref<Dragged | null>(null)
-const fromOwner = (r: ItemRecord) => (dragged.value = { id: r.id, contentHash: r.contentHash, name: r.item.name })
+const place = ({ ownerId, location, x, y }: ItemRecord | BufferedItem) => ({ ownerId, location, x, y })
+const fromOwner = (r: ItemRecord) =>
+  (dragged.value = { id: r.id, contentHash: r.contentHash, name: r.item.name, ...place(r) })
 const fromBuffer = (e: BufferedItem) =>
-  (dragged.value = { id: e.itemId, contentHash: e.contentHash, name: e.name, reference: e.reference })
+  (dragged.value = { id: e.itemId, contentHash: e.contentHash, name: e.name, reference: e.reference, ...place(e) })
+/** la destination est la place actuelle de l'objet saisi : même propriétaire, même place, même case ou emplacement */
+const isHere = (r: Dragged, dest: MoveDestination) =>
+  dest.owner === r.ownerId && dest.place === r.location && isOwnSpot(dest, r)
 /** dernier dépôt non déplacé : avertissements de l'aperçu, ou refus qui nomme l'objet */
 const warned = ref<{ name: string; warnings: string[] } | null>(null)
 const refusal = ref<string | null>(null)
@@ -81,19 +90,24 @@ watch(() => store.revision, loadOwners)
 
 const ownerName = (id: string) => [...characters.value, ...stashes.value].find((o) => o.id === id)!.name
 
-/** objet saisi, oublié au dépôt ; le message du dépôt précédent est effacé */
+/** objet saisi, oublié au dépôt */
 function take() {
   const r = dragged.value
   dragged.value = null
+  return r
+}
+/** efface le message du dépôt précédent */
+function clearResult() {
   warned.value = null
   refusal.value = null
-  return r
 }
 
 async function drop(dest: MoveDestination) {
   const r = take()
-  // dépôt qui ne vient pas d'un objet saisi ici (un fichier, un texte)
-  if (!r) return
+  // dépôt qui ne vient pas d'un objet saisi ici (un fichier, un texte), ou sur sa propre place : rien du tout, le
+  // message du dépôt précédent reste
+  if (!r || isHere(r, dest)) return
+  clearResult()
   try {
     const preview = await api.previewItemMove(r.id, dest)
     if (preview.warnings.length > 0) {
@@ -119,6 +133,7 @@ async function drop(dest: MoveDestination) {
 /** dépôt sur le panneau du tampon : l'objet saisi dans un panneau y entre, un objet du tampon y reste */
 async function putDragged() {
   const r = take()
+  clearResult()
   if (!r || r.reference) return
   refusal.value = await putInBuffer(r)
 }

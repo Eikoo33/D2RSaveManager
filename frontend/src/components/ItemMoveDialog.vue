@@ -14,6 +14,7 @@ import {
 import { alertDialog } from '../dialogs'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import { t, type Key } from '../i18n'
+import { isOwnSpot } from '../itemDrag'
 import { unpick } from '../selection'
 import { changed, toast } from '../store'
 import EquipmentDoll from './EquipmentDoll.vue'
@@ -227,11 +228,11 @@ const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location ===
 function drag(r: ItemRecord) {
   dragged.value = arrivingIds.value.includes(r.id) ? r.id : null
 }
-/** dépôt de l'objet saisi : sa place choisie, puis l'aperçu de la série redemandé */
+/** dépôt de l'objet saisi : sa place choisie, puis l'aperçu de la série redemandé ; rien sur sa propre place */
 async function drop(choice: Omit<MoveSeriesItem, 'itemId'>) {
   const id = dragged.value
   dragged.value = null
-  if (id === null) return
+  if (id === null || isOwnSpot(choice, previews.value.get(id)!)) return
   chosen.value.set(id, choice)
   await previewSeries()
 }

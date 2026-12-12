@@ -507,6 +507,99 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
   })
 })
 
+/** case (x, y) de la grille `title` (« Inventory », « Personal stash »…) d'Azula, à gauche */
+const azulaCell = (w: VueWrapper, title: string, x: number, y: number) =>
+  panels(w)[0]
+    .findAll('section.panel')
+    .find((s) => s.find('.panel-title').text().startsWith(title))!
+    .findAll('.drop-cell')[y * 10 + x]
+/** casque d'Azula, à l'emplacement de la tête */
+const HELM = rec(3, 'Helm', 'equipped', 1, 0)
+
+/** rien n'a été demandé au serveur, rien rafraîchi ni annoncé */
+function nothingHappened(w: VueWrapper) {
+  expect(previewMove).not.toHaveBeenCalled()
+  expect(moveItem).not.toHaveBeenCalled()
+  expect(store.revision).toBe(0)
+  expect(store.toasts).toEqual([])
+  expect(w.find('.drop-result').exists()).toBe(false)
+}
+
+describe('onglet Transfert : dépôt sur sa propre place', () => {
+  it("ne fait rien pour un objet déposé sur sa propre case : ni aperçu, ni déplacement, sélection gardée", async () => {
+    togglePick(SHAKO)
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 0, 0))
+    nothingHappened(w)
+    expect(isPicked(SHAKO.id)).toBe(true)
+    expect(w.get('.move-view').classes()).not.toContain('dragging')
+  })
+
+  it('garde le refus ou les avertissements du dépôt précédent', async () => {
+    moveItem.mockRejectedValueOnce(new ApiError(409, 'ITEM_CHANGED', 'The item changed'))
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
+    await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 0, 0))
+    expect(w.get('.drop-result .refused').text()).toBe('Shako: The item changed')
+
+    const warnings = [{ kind: 'level', message: 'Requires level 62', required: 62, actual: 1 }] as const
+    previewMove.mockResolvedValueOnce(preview({ warnings: [...warnings] }))
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 4, 2))
+    await dragTo(tile(w, 'Ring'), azulaCell(w, 'Personal stash', 4, 4))
+    expect(w.get('.drop-result .not-moved').text()).toBe('Ring not moved:')
+    expect(previewMove).toHaveBeenCalledTimes(2)
+  })
+
+  it("ne fait rien pour un objet équipé déposé sur son propre emplacement", async () => {
+    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING, HELM], hiddenCells: [] })
+    const w = await open()
+    // emplacements de la poupée : main droite, puis tête
+    await dragTo(tile(w, 'Helm'), panels(w)[0].findAll('.slot')[1])
+    nothingHappened(w)
+  })
+
+  it("ne fait rien pour un objet du tampon déposé sur sa propre case : il reste dans le tampon", async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await dragTo(bufferEntry(w, 'Ruby Small Charm'), azulaCell(w, 'Inventory', 2, 0))
+    nothingHappened(w)
+    expect(bufferRemove).not.toHaveBeenCalled()
+    expect(buffered(w)).toEqual(['Ruby Small Charm'])
+  })
+
+  it('déplace un objet déposé sur une case voisine, même si elle chevauche sa place', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 1, 0))
+    expect(previewMove).toHaveBeenCalledWith('/Azula#1', { owner: '/Azula', place: 'inventory', cell: { x: 1, y: 0 } })
+    expect(moveItem).toHaveBeenCalledOnce()
+  })
+
+  it('déplace un objet déposé sur une autre ligne de sa colonne', async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 0, 1))
+    expect(previewMove).toHaveBeenCalledWith('/Azula#1', { owner: '/Azula', place: 'inventory', cell: { x: 0, y: 1 } })
+  })
+
+  it("déplace un objet déposé sur la même case d'une autre place, ou chez un autre propriétaire", async () => {
+    const w = await open()
+    await dragTo(tile(w, 'Shako'), azulaCell(w, 'Personal stash', 0, 0))
+    expect(previewMove).toHaveBeenLastCalledWith('/Azula#1', { owner: '/Azula', place: 'stash', cell: { x: 0, y: 0 } })
+    await dragTo(tile(w, 'Ring'), stashCell(w, 1, 4, 4))
+    expect(previewMove).toHaveBeenLastCalledWith('/Azula#2', {
+      owner: '/Shared.d2i',
+      place: 'stash-tab-1',
+      cell: { x: 4, y: 4 },
+    })
+  })
+
+  it("déplace un objet équipé déposé sur un autre emplacement", async () => {
+    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING, HELM], hiddenCells: [] })
+    const w = await open()
+    await dragTo(tile(w, 'Helm'), panels(w)[0].findAll('.slot')[0])
+    expect(previewMove).toHaveBeenCalledWith('/Azula#3', { owner: '/Azula', place: 'equipped', slot: 4 })
+  })
+})
+
 /** colonne de la fiche de l'objet survolé, à droite de tout l'onglet */
 const itemCard = (w: VueWrapper) => w.get('.move-view > aside.item-card')
 const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
