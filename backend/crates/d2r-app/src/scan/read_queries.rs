@@ -1,6 +1,6 @@
 //! Read queries on a snapshot: the
 //! characters, the detail of one, the items of an owner, the copies of a unique or of a set,
-//! the number of characters of each folder, the counts and the revision of the status.
+//! the counts and the revision of the status.
 
 use std::collections::HashMap;
 
@@ -166,15 +166,6 @@ fn set_owner(record: &ItemRecord) -> SetOwner {
     }
 }
 
-/// Number of characters of each folder that has some, the root being the empty folder.
-pub fn character_counts(snapshot: &Snapshot) -> HashMap<String, usize> {
-    let mut counts = HashMap::new();
-    for character in &snapshot.characters {
-        *counts.entry(character.folder.clone()).or_default() += 1;
-    }
-    counts
-}
-
 /// What the status tells of a snapshot: its counts and its revision.
 #[derive(Debug, PartialEq, Eq)]
 pub struct SnapshotStatus {
@@ -214,8 +205,8 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{
-        NotFound, SnapshotStatus, character, character_counts, characters, owner_items, set_info,
-        snapshot_status, unique_info,
+        NotFound, SnapshotStatus, character, characters, owner_items, set_info, snapshot_status,
+        unique_info,
     };
     use crate::models::items::{ItemRecord, OwnerKind};
     use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
@@ -352,18 +343,6 @@ mod tests {
             ["Mules/Lydia", "Mules/Toto"]
         );
         assert!(characters(&library, Some("mules")).is_empty());
-    }
-
-    #[test]
-    fn the_characters_are_counted_by_folder() {
-        assert_eq!(
-            character_counts(&library()),
-            HashMap::from([
-                (String::new(), 2),
-                ("Mules".to_owned(), 2),
-                ("Old".to_owned(), 1)
-            ])
-        );
     }
 
     #[test]

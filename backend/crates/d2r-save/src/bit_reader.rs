@@ -20,11 +20,6 @@ impl<'a> BitReader<'a> {
         self.position
     }
 
-    /// Read position, in whole bytes (the bits of a started byte do not count).
-    pub fn byte_position(&self) -> usize {
-        (self.position / 8) as usize
-    }
-
     /// Moves the read position to the start of the given byte.
     pub fn set_byte_position(&mut self, byte: usize) {
         self.position = byte as u64 * 8;
@@ -193,7 +188,6 @@ mod tests {
         assert_eq!(reader.bits_remaining(), 12);
         assert_eq!(reader.read_bits(8), Ok(0xFF));
         assert_eq!(reader.bit_position(), 12);
-        assert_eq!(reader.byte_position(), 1);
     }
 
     #[test]
@@ -274,7 +268,7 @@ mod tests {
         reader.set_byte_position(3);
         assert_eq!(reader.bit_position(), 24);
         reader.skip_bits(5);
-        assert_eq!(reader.byte_position(), 3);
+        assert_eq!(reader.bit_position(), 29);
         reader.skip_bytes(2);
         assert_eq!(reader.bit_position(), 45);
         assert_eq!(reader.bits_remaining(), 0);
@@ -326,7 +320,7 @@ mod tests {
         let data = *b"Azula\0xx";
         let mut reader = BitReader::new(&data);
         assert_eq!(reader.read_fixed_string(8), Ok("Azula".to_owned()));
-        assert_eq!(reader.byte_position(), 8);
+        assert_eq!(reader.bit_position(), 64);
         let data = "héé".as_bytes();
         assert_eq!(
             BitReader::new(data).read_fixed_string(5),
@@ -371,7 +365,7 @@ mod tests {
         data[64] = b'b';
         let mut reader = BitReader::new(&data);
         assert_eq!(reader.read_8bit_string(), Ok("a".repeat(64)));
-        assert_eq!(reader.byte_position(), 64);
+        assert_eq!(reader.bit_position(), 64 * 8);
         assert_eq!(reader.read_u8(), Ok(b'b'));
     }
 

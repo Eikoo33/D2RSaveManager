@@ -34,11 +34,6 @@ impl TxtTable {
         self.rows.len()
     }
 
-    /// True if the header names this column (case-insensitive).
-    pub fn has_column(&self, column: &str) -> bool {
-        self.columns.contains_key(&column.to_lowercase())
-    }
-
     /// Trimmed cell; `""` if the column is unknown, the row out of bounds or the cell
     /// missing.
     pub fn get(&self, row: usize, column: &str) -> &str {
@@ -95,16 +90,17 @@ mod tests {
         let table = TxtTable::parse(TABLE);
         assert_eq!(table.get(0, "name"), "Ber Rune");
         assert_eq!(table.get(0, "NAME"), "Ber Rune");
-        assert!(table.has_column("level"));
-        assert!(table.has_column("LEVEL"));
-        assert!(!table.has_column("absent"));
-        assert!(!table.has_column(""));
+        assert_eq!(table.get(0, "level"), "63");
+        assert_eq!(table.get(0, "LEVEL"), "63");
+        assert_eq!(table.get(0, "absent"), "");
+        // an unnamed column cannot be read
+        assert_eq!(TxtTable::parse("A\t\tB\n1\tx\t2\n").get(0, ""), "");
     }
 
     #[test]
     fn strips_the_bom_and_carriage_returns() {
         let table = TxtTable::parse(TABLE);
-        assert!(table.has_column("name"));
+        assert_eq!(table.get(0, "name"), "Ber Rune");
         assert_eq!(table.get(0, "code"), "r30");
         // the last cell of a CRLF line does not keep the \r
         assert_eq!(table.get(1, "spawnable"), "true");
@@ -124,8 +120,8 @@ mod tests {
         assert_eq!(table.get(0, "nom"), "\u{A0}A\u{85}");
         assert_eq!(table.get(0, "autre"), "x");
         let table = TxtTable::parse("\u{A0}Nom\nA\n");
-        assert!(!table.has_column("nom"));
-        assert!(table.has_column("\u{A0}nom"));
+        assert_eq!(table.get(0, "nom"), "");
+        assert_eq!(table.get(0, "\u{A0}nom"), "A");
     }
 
     #[test]
