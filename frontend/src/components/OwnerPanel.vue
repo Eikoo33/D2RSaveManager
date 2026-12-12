@@ -10,7 +10,7 @@ import {
 } from '../api'
 import { t } from '../i18n'
 import { prunePicks, togglePick } from '../selection'
-import { store } from '../store'
+import { isMule, store } from '../store'
 import CharacterLayout from './CharacterLayout.vue'
 import ItemGrid from './ItemGrid.vue'
 
@@ -51,6 +51,20 @@ const stash = computed(() => props.stashes.find((s) => s.id === owner.value))
 
 const ownerLabel = (o: { name: string; folder: string; archived: boolean }) =>
   o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
+
+/**
+ * listes de propriétaires, côte à côte : personnages actifs, mules, coffres partagés, chacune avec son invite. Une
+ * liste vide n'est pas affichée ; seule celle du propriétaire choisi le montre, les autres restent sur leur invite
+ */
+const lists = computed(() =>
+  [
+    { key: 'active', prompt: t('itemMove.chooseActive'), owners: props.characters.filter((c) => !isMule(c.name)) },
+    { key: 'mules', prompt: t('itemMove.chooseMule'), owners: props.characters.filter((c) => isMule(c.name)) },
+    { key: 'stashes', prompt: t('itemMove.chooseStash'), owners: props.stashes },
+  ]
+    .filter((l) => l.owners.length > 0)
+    .map((l) => ({ ...l, value: l.owners.some((o) => o.id === owner.value) ? owner.value : '' })),
+)
 
 /** onglets normaux du coffre, vides compris */
 const tabs = computed(() =>
@@ -105,15 +119,19 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
 
 <template>
   <div class="owner-panel">
-    <select v-model="owner" class="owner">
-      <option value="">{{ t('itemMove.chooseOwner') }}</option>
-      <optgroup :label="t('itemMove.characters')">
-        <option v-for="c in characters" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
-      </optgroup>
-      <optgroup :label="t('itemMove.stashes')">
-        <option v-for="s in stashes" :key="s.id" :value="s.id">{{ ownerLabel(s) }}</option>
-      </optgroup>
-    </select>
+    <div class="owners">
+      <select
+        v-for="l in lists"
+        :key="l.key"
+        class="owner"
+        :class="{ unset: l.value === '' }"
+        :value="l.value"
+        @change="owner = ($event.target as HTMLSelectElement).value"
+      >
+        <option value="">{{ l.prompt }}</option>
+        <option v-for="o in l.owners" :key="o.id" :value="o.id">{{ ownerLabel(o) }}</option>
+      </select>
+    </div>
     <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
     <CharacterLayout
       v-else-if="character"
@@ -155,9 +173,21 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
      étroite qu'un panneau */
   overflow-x: auto;
 }
+/* les listes se partagent la largeur de la ligne */
+.owners {
+  display: flex;
+  gap: 8px;
+}
 .owner {
-  align-self: flex-start;
-  max-width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* une liste sur son invite est en gris ; ses options restent dans la couleur du texte */
+.owner.unset {
+  color: var(--muted);
+}
+.owner option {
+  color: var(--text);
 }
 .load-error {
   margin: 0;

@@ -142,8 +142,8 @@ async function open() {
   const w = mount(MoveView)
   await flushPromises()
   const [left, right] = w.findAll('.owner-panel')
-  await left.get('select.owner').setValue('/Azula')
-  await right.get('select.owner').setValue('/Shared.d2i')
+  await left.findAll('select.owner')[0].setValue('/Azula')
+  await right.findAll('select.owner')[1].setValue('/Shared.d2i')
   await flushPromises()
   return w
 }
@@ -163,15 +163,14 @@ async function dragTo(from: DOMWrapper<Element>, to: DOMWrapper<Element>) {
 }
 
 describe('onglet Transfert : propriétaires', () => {
-  it('montre deux panneaux côte à côte, chacun avec la liste des personnages et des coffres', async () => {
+  it('montre deux panneaux côte à côte, chacun avec la liste des personnages actifs et celle des coffres', async () => {
     const w = mount(MoveView)
     await flushPromises()
     expect(panels(w)).toHaveLength(2)
     for (const p of panels(w))
-      expect(p.findAll('select.owner option').map((o) => o.text())).toEqual([
-        'Choose a character or a shared stash…',
-        'Azula',
-        'Shared stash',
+      expect(p.findAll('select.owner').map((l) => l.findAll('option').map((o) => o.text()))).toEqual([
+        ['Active character…', 'Azula'],
+        ['Shared stash…', 'Shared stash'],
       ])
     expect(w.find('.load-error').exists()).toBe(false)
   })
@@ -203,11 +202,11 @@ describe('onglet Transfert : propriétaires', () => {
     const error = w.get('.load-error')
     expect(error.text()).toBe('The backend is not responding')
     expect(error.classes()).toContain('error-text')
-    expect(panels(w)[0].findAll('select.owner option')).toHaveLength(1)
+    expect(panels(w)[0].findAll('select.owner')).toHaveLength(0)
     store.revision++
     await flushPromises()
     expect(w.find('.load-error').exists()).toBe(false)
-    expect(panels(w)[0].findAll('select.owner option')).toHaveLength(3)
+    expect(panels(w)[0].findAll('select.owner')).toHaveLength(2)
     expect(stashes).toHaveBeenCalledTimes(2)
   })
 })
@@ -710,7 +709,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
   it("efface la fiche quand le panneau de l'objet passe à un autre propriétaire", async () => {
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
-    await panels(w)[0].get('select.owner').setValue('/Shared.d2i')
+    await panels(w)[0].findAll('select.owner')[1].setValue('/Shared.d2i')
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
