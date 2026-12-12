@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref } from 'vue'
 import type { BufferedItem, BufferReference, CharacterInfo, StashInfo } from '../api'
 import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
 import { endItemDrag, startItemDrag } from '../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../moveBuffer'
 import { qualityClass } from '../store'
-import ItemTooltip from './ItemTooltip.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
  * Panneau du tampon de l'onglet Transfert : les objets mis de côté (ils restent dans leur sauvegarde), en tuiles
- * (image, nom, propriétaire et place) ; la fiche de la tuile cliquée s'affiche dans la colonne de droite. Un objet
+ * (image, nom, propriétaire, et place dessous) ; le survol d'une tuile est signalé, pour montrer sa fiche. Un objet
  * glissé sur le panneau y entre ; un objet du tampon se glisse sur une case ou un emplacement pour l'y déplacer. Les
  * messages des références retirées ou non vérifiées restent jusqu'à leur fermeture. Le tampon est relu à chaque
  * changement des sauvegardes.
@@ -22,20 +21,14 @@ const emit = defineEmits<{
   drag: [entry: BufferedItem]
   /** dépôt sur le panneau */
   drop: []
+  /** tuile survolée */
+  hover: [entry: BufferedItem]
 }>()
 
 /** échec de la dernière action du panneau (retirer, vider) */
 const refusal = ref<string | null>(null)
 
 followBuffer()
-
-/** référence de l'objet dont la fiche est montrée */
-const chosenReference = ref<BufferReference | null>(null)
-const chosen = computed(() => moveBuffer.entries.find((e) => e.reference === chosenReference.value))
-// l'objet choisi quitte le tampon : sa fiche aussi, même s'il y revient plus tard
-watch(chosen, (entry) => {
-  if (!entry) chosenReference.value = null
-})
 
 /** nom du propriétaire, comme dans les listes de propriétaires ; son id tant qu'il n'est pas lu */
 function ownerLabel(entry: BufferedItem) {
@@ -102,38 +95,27 @@ function dragStart(e: DragEvent, entry: BufferedItem) {
         <button type="button" class="ghost close" :title="t('close')" @click="closeNotice(n.key)">✕</button>
       </li>
     </ul>
-    <div v-if="moveBuffer.entries.length > 0" class="content">
-      <ul class="entries">
-        <li
-          v-for="e in moveBuffer.entries"
-          :key="e.reference"
-          class="entry"
-          :class="{ sel: e.reference === chosenReference }"
-          draggable="true"
-          @click="chosenReference = e.reference"
-          @dragstart="dragStart($event, e)"
-          @dragend="endItemDrag"
-        >
-          <ItemTypeIcon :item="e.item" />
-          <span class="text">
-            <span class="name" :class="qualityClass(e.item.quality, e.item.runeword)">{{ e.item.name }}</span>
-            <span class="where muted">{{ ownerLabel(e) }} · {{ e.locationLabel }}</span>
-          </span>
-          <button
-            type="button"
-            class="ghost remove"
-            :title="t('buffer.remove')"
-            @click.stop="remove(e.reference, e.name)"
-          >
-            ✕
-          </button>
-        </li>
-      </ul>
-      <div class="card">
-        <ItemTooltip v-if="chosen" :item="chosen.item" />
-        <p v-else class="pick-hint muted">{{ t('buffer.pickHint') }}</p>
-      </div>
-    </div>
+    <ul v-if="moveBuffer.entries.length > 0" class="entries">
+      <li
+        v-for="e in moveBuffer.entries"
+        :key="e.reference"
+        class="entry"
+        draggable="true"
+        @mouseenter="emit('hover', e)"
+        @dragstart="dragStart($event, e)"
+        @dragend="endItemDrag"
+      >
+        <ItemTypeIcon :item="e.item" />
+        <span class="text">
+          <span class="name" :class="qualityClass(e.item.quality, e.item.runeword)">{{ e.item.name }}</span>
+          <span class="owner muted">{{ ownerLabel(e) }}</span>
+          <span class="place muted">{{ e.locationLabel }}</span>
+        </span>
+        <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
+          ✕
+        </button>
+      </li>
+    </ul>
     <p v-else class="empty muted">{{ t('buffer.empty') }}</p>
   </section>
 </template>
@@ -189,21 +171,12 @@ ul {
   flex: 1;
   color: #ffcc66;
 }
-/* les tuiles à gauche, la colonne de la fiche toujours réservée à droite */
-.content {
+/* trois rangées de tuiles de haut ; au-delà, la liste défile ; les colonnes s'élargissent pour remplir toute la
+   largeur du panneau (des pistes fixes laissaient une bande vide à droite) */
+.entries {
   --tile-width: 220px;
   --tile-height: 64px;
   --tile-gap: 6px;
-  --card-width: 360px;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-/* au moins trois rangées de tuiles de haut ; au-delà, la liste défile ; les colonnes s'élargissent
-   pour remplir toute la largeur avant la fiche (des pistes fixes laissaient une bande vide à droite) */
-.entries {
-  flex: 1;
-  min-width: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
   grid-auto-rows: var(--tile-height);
@@ -224,11 +197,6 @@ ul {
 .entry:hover {
   background: var(--panel-3);
 }
-/* objet dont la fiche est montrée : même marque que l'objet affiché des listes */
-.entry.sel {
-  border-color: var(--gold-dim);
-  background: #2a2118;
-}
 .entry .text {
   display: flex;
   flex-direction: column;
@@ -236,13 +204,16 @@ ul {
   min-width: 0;
 }
 .entry .name,
-.entry .where {
+.entry .owner,
+.entry .place {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.card {
-  flex: none;
-  width: var(--card-width);
+/* le propriétaire, puis la place dessous, plus petits : trois lignes tiennent dans une tuile de 64 px */
+.entry .owner,
+.entry .place {
+  font-size: 12px;
+  line-height: 1.3;
 }
 </style>
