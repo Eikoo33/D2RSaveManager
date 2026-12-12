@@ -61,7 +61,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 | State | Mark | Where |
 |---|---|---|
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background; hover lightens the background | `ItemGrid`, `EquipmentDoll` |
-| Item shown (selected in the list, its card displayed) | **red** 2 px outline (`.sel`), dark red background; red row in the list | sheets, layouts |
+| Item shown (selected, its card displayed) | in a layout: **red** 2 px outline of its tile (`.sel`), dark red background; in a list: warm background `#2a2118` with a gold-dim border (sheets) or a gold bar on the left (Items tab) | sheets, layouts, Items tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Cells taken by potions (not listed) | hatched cells, dashed border (`.hidden-cell`) | layouts |
 | Free spots of a size (mule room) | dark green dotted cells (`.spot`), shown while a size is hovered | character sheet of a mule |
