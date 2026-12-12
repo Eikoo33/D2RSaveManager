@@ -2,7 +2,7 @@ openapi: 3.1.0
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: D2R Save Manager
-  version: 1.0.1
+  version: 1.1.0
   description: |
     Contract of the backend's REST API (routes of the axum router of `d2r-http`), written by hand and not generated: it describes
     what the front end expects and what the backend serves. Detail of the routes: api.md; of the objects: data-model.md.
