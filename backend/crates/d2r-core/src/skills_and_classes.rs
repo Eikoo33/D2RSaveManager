@@ -63,6 +63,12 @@ pub struct ClassDef {
     pub skill_tabs: [String; 3],
     /// Key of the « (<class> Only) » suffix (`StrClassOnly`).
     pub class_only: String,
+    /// Maximum life given by a point of vitality, in quarters (`LifePerVitality`).
+    pub life_per_vitality: u32,
+    /// Maximum stamina given by a point of vitality, in quarters (`StaminaPerVitality`).
+    pub stamina_per_vitality: u32,
+    /// Maximum mana given by a point of energy, in quarters (`ManaPerMagic`).
+    pub mana_per_energy: u32,
 }
 
 /// Skills and character classes.
@@ -142,6 +148,9 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
             skill_tabs: ["StrSkillTab1", "StrSkillTab2", "StrSkillTab3"]
                 .map(|column| table.get(row, column).to_owned()),
             class_only: table.get(row, "StrClassOnly").to_owned(),
+            life_per_vitality: table.get_number(row, "LifePerVitality"),
+            stamina_per_vitality: table.get_number(row, "StaminaPerVitality"),
+            mana_per_energy: table.get_number(row, "ManaPerMagic"),
         })
         .collect()
 }
@@ -259,8 +268,9 @@ mod tests {
         let tables = SkillsAndClasses::parse(
             "",
             "",
-            "class\tStrAllSkills\tStrSkillTab1\tStrSkillTab2\tStrSkillTab3\tStrClassOnly\n\
-             Amazon\tModStr3a\tStrSklTabItem3\tStrSklTabItem2\tStrSklTabItem1\tAmaOnly\n\
+            "class\tStrAllSkills\tStrSkillTab1\tStrSkillTab2\tStrSkillTab3\tStrClassOnly\t\
+             LifePerVitality\tStaminaPerVitality\tManaPerMagic\n\
+             Amazon\tModStr3a\tStrSklTabItem3\tStrSklTabItem2\tStrSklTabItem1\tAmaOnly\t12\t4\t6\n\
              Expansion\t\t\t\t\t\n\
              Druid\tModStre8a\tStrSklTabItem16\tStrSklTabItem17\tStrSklTabItem18\tDruOnly\n",
         );
@@ -275,6 +285,9 @@ mod tests {
                     "StrSklTabItem1".to_owned(),
                 ],
                 class_only: "AmaOnly".to_owned(),
+                life_per_vitality: 12,
+                stamina_per_vitality: 4,
+                mana_per_energy: 6,
             })
         );
         assert_eq!(
@@ -335,6 +348,9 @@ mod tests {
                     "StrSklTabItem23".to_owned(),
                 ],
                 class_only: "WarOnly".to_owned(),
+                life_per_vitality: 12,
+                stamina_per_vitality: 4,
+                mana_per_energy: 8,
             })
         );
     }
