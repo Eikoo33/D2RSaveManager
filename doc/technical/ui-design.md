@@ -215,7 +215,7 @@ All three: a fixed backdrop over the whole window (60 % black), the dialog centr
 - *(item move)* **"Move to…"** (`ItemMoveDialog`, `z-index: 90`, under `DialogHost` so that the alert of a running game shows above it): width `min(560px, 100vw − 32px)`, height `100vh − 32px` at most, scrolls inside; gap 14. Top → bottom:
   1. title;
   2. read error, if any;
-  3. **destination**: the owner list (characters and stashes in two groups) then the place list (grids, then the equipment and mercenary slots in groups), side by side, each `flex: 1 1 200px`, wrapping to two lines on a narrow dialog;
+  3. **destination**: the owner list (characters and stashes in two groups) then the place list (for a character: inventory, personal stash, cube, Equipment, Mercenary when it has one; for a stash: its tabs; no entry per slot, the slot of each item is chosen automatically and can be changed by dragging in the preview), side by side, each `flex: 1 1 200px`, wrapping to two lines on a narrow dialog;
   4. the **layout preview**, centred, `cols × 34` px wide (8 or 6 columns for a doll, the grid width otherwise), never wider than the dialog: an `EquipmentDoll` or an `ItemGrid` with the items already there and the arriving ones outlined in cyan; or, instead, the error that prevents drawing it;
   5. the **messages**, one per item: the refusal (error text), or the item name followed by its warnings (yellow list, indented 18 px);
   6. the error that stopped a move;
