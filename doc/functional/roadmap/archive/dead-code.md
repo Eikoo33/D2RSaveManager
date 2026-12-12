@@ -1,6 +1,8 @@
 # Dead code pass
 
-> Working file of the task (branch `feature/dead-code`, created from `main` on 2026-12-12). When it is merged into `main`, this file moves to [archive/](archive/).
+> **Archived** on 2026-12-12: merged into `main` by the commit 33c90b3. No longer maintained.
+
+> Working file of the task (branch `feature/dead-code`, created from `main` on 2026-12-12). When it is merged into `main`, this file moves to this archive folder.
 
 ## Rule
 

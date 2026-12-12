@@ -14,7 +14,7 @@ What the application does and what it will do.
 - [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits.
 - [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work, long-term ideas (Tauri desktop client) (roadmap, checkboxes).
 - [Moving items between save files](doc/functional/roadmap/item-move.md): working file of the feature (plan under discussion: graft of the bytes of an item, increments, decisions to take); moved to `doc/functional/roadmap/archive/` when the feature is merged.
-- [Dead code pass](doc/functional/roadmap/dead-code.md): working file of the dead-code pass (candidates, user's decisions, rule: nothing removed without approval); moved to `doc/functional/roadmap/archive/` when merged.
+- [Dead code pass, archived working file](doc/functional/roadmap/archive/dead-code.md): candidates, the user's decisions (2026-12-12), rule of approval before any removal; merged into `main`.
 - [Inventory export, archived working file](doc/functional/roadmap/archive/inventory-export.md): `doc/functional/roadmap/archive/` holds the working files of the delivered features, no longer maintained.
 
 ### Technical ([doc/technical/](doc/technical/))
