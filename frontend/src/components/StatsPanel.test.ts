@@ -10,27 +10,37 @@ const EQUIPPED = statValues({
   strength: 45,
   dexterity: 15,
   life: 1234,
-  resistances: { fire: [75, 75, 15], cold: [30, -10, -70], lightning: [0, -40, -100], poison: [0, -40, -100] },
+  resistances: { fire: [75, 75, 15], cold: [30, -10, -70], lightning: [0, -40, -100], poison: [-10, -50, -110] },
   maxResistances: { fire: 80, cold: 75, lightning: 75, poison: 75 },
   castRate: 20,
   magicFind: 150,
   damageReduced: 7,
 })
 
-/** lignes du tableau : [libellé, base, avec objets] */
+/** lignes des statistiques hors résistances : [libellé, base, avec objets] */
 const rows = (w: ReturnType<typeof mount>) =>
-  w.findAll('tbody tr:not(.difficulty)').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+  w.findAll('table.stats tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
 const row = (w: ReturnType<typeof mount>, label: string) =>
   w.findAll('tbody tr').find((tr) => tr.get('th').text().startsWith(label))!
+/** lignes des résistances : [libellé, maximum, normal, cauchemar, enfer], chaque cellule « avec objets (base) » */
+const resistances = (w: ReturnType<typeof mount>) =>
+  w
+    .findAll('table.resistances tbody tr')
+    .map((tr) => [tr.get('.label').text(), tr.get('.max').text(), ...tr.findAll('td').map((c) => c.text())])
+/** classes de la valeur avec objets d'une résistance, par difficulté */
+const resistanceClasses = (w: ReturnType<typeof mount>, label: string) =>
+  row(w, label)
+    .findAll('td .equipped')
+    .map((v) => ['raised', 'lowered', 'capped'].filter((c) => v.classes(c)))
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
 describe('statistiques d’un porteur', () => {
-  it('montre la base et les valeurs avec objets, dans l’ordre de l’écran du jeu (enfer par défaut)', () => {
+  it('montre la base et les valeurs avec objets, dans l’ordre de l’écran du jeu', () => {
     const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, points: { stat: 5, skill: 2 } } })
-    expect(w.findAll('thead th').map((c) => c.text())).toEqual(['', 'Base', 'With items'])
+    expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'With items'])
     expect(rows(w)).toEqual([
       ['Strength', '30', '45'],
       ['Dexterity', '20', '15'],
@@ -41,14 +51,12 @@ describe('statistiques d’un porteur', () => {
       ['Stamina', '84', '84'],
       ['Life', '55', '1,234'],
       ['Mana', '10', '10'],
-      ['Fire resistance max 80%', '-100%', '15%'],
-      ['Cold resistance max 75%', '-100%', '-70%'],
-      ['Lightning resistance max 75%', '-100%', '-100%'],
-      ['Poison resistance max 75%', '-100%', '-100%'],
       ['Faster cast rate', '0%', '20%'],
       ['Magic find', '0%', '150%'],
       ['Damage reduced', '0', '7'],
     ])
+    // les résistances entre les statistiques principales et les bonus, comme dans le jeu
+    expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats', 'resistances', 'stats'])
   })
 
   it('distingue une valeur montée ou baissée par les objets', () => {
@@ -59,41 +67,45 @@ describe('statistiques d’un porteur', () => {
     expect(row(w, 'Vitality').get('td.equipped').classes()).not.toContain('lowered')
   })
 
-  it('change de difficulté pour les résistances et marque une résistance à son maximum', async () => {
+  it('montre les résistances des trois difficultés, avec objets (base), sans choix de difficulté', () => {
     const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED } })
-    const buttons = w.findAll('tr.difficulty button')
-    expect(buttons.map((b) => [b.text(), b.attributes('aria-pressed')])).toEqual([
-      ['Normal', 'false'],
-      ['Nightmare', 'false'],
-      ['Hell', 'true'],
+    expect(w.find('button').exists()).toBe(false)
+    expect(w.findAll('table.resistances thead th').map((c) => c.text())).toEqual(['', 'Normal', 'Nightmare', 'Hell'])
+    expect(resistances(w)).toEqual([
+      ['Fire resistance', 'max 80%', '75 (0)', '75 (-40)', '15 (-100)'],
+      ['Cold resistance', 'max 75%', '30 (0)', '-10 (-40)', '-70 (-100)'],
+      ['Lightning resistance', 'max 75%', '0 (0)', '-40 (-40)', '-100 (-100)'],
+      ['Poison resistance', 'max 75%', '-10 (0)', '-50 (-40)', '-110 (-100)'],
     ])
-    expect(buttons.every((b) => !b.classes('ghost'))).toBe(true)
-    expect(row(w, 'Fire').get('td.equipped').classes()).not.toContain('capped')
-    await buttons[0].trigger('click')
-    expect(buttons[0].attributes('aria-pressed')).toBe('true')
-    expect(row(w, 'Fire').findAll('td').map((c) => c.text())).toEqual(['0%', '75%'])
-    expect(row(w, 'Fire').get('td.equipped').classes()).not.toContain('capped')
-    await buttons[1].trigger('click')
-    expect(row(w, 'Fire').findAll('td').map((c) => c.text())).toEqual(['-40%', '75%'])
-    await buttons[0].trigger('click')
-    expect(row(w, 'Cold').get('td.equipped').text()).toBe('30%')
+  })
+
+  it('colore la valeur avec objets d’une résistance : montée, baissée, à son maximum', () => {
+    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED } })
+    // feu à 75 sous son maximum de 80 : monté, pas au maximum
+    expect(resistanceClasses(w, 'Fire')).toEqual([['raised'], ['raised'], ['raised']])
+    expect(resistanceClasses(w, 'Lightning')).toEqual([[], [], []])
+    expect(resistanceClasses(w, 'Poison')).toEqual([['lowered'], ['lowered'], ['lowered']])
     const capped = mount(StatsPanel, {
       props: { base: BASE, equipped: statValues({ resistances: { ...EQUIPPED.resistances, cold: [75, 75, 75] } }) },
     })
-    expect(row(capped, 'Cold').get('td.equipped').classes()).toContain('capped')
+    expect(resistanceClasses(capped, 'Cold')).toEqual([
+      ['raised', 'capped'],
+      ['raised', 'capped'],
+      ['raised', 'capped'],
+    ])
+    // la base entre parenthèses garde sa couleur discrète
+    expect(row(capped, 'Cold').findAll('td .base').every((b) => b.classes().length === 1)).toBe(true)
   })
 
   it('cache les lignes sans valeur : mercenaire sans vitalité, énergie, mana ni endurance, ni points', () => {
     const merc = statValues({ vitality: null, energy: null, mana: null, stamina: null })
     const w = mount(StatsPanel, { props: { base: merc, equipped: merc } })
-    expect(rows(w).map((r) => r[0])).toEqual([
-      'Strength',
-      'Dexterity',
-      'Life',
-      'Fire resistance max 75%',
-      'Cold resistance max 75%',
-      'Lightning resistance max 75%',
-      'Poison resistance max 75%',
+    expect(rows(w).map((r) => r[0])).toEqual(['Strength', 'Dexterity', 'Life'])
+    expect(resistances(w).map((r) => r[0])).toEqual([
+      'Fire resistance',
+      'Cold resistance',
+      'Lightning resistance',
+      'Poison resistance',
     ])
   })
 
@@ -112,8 +124,14 @@ describe('statistiques d’un porteur', () => {
       magicDamageReduced: 10,
     })
     const w = mount(StatsPanel, { props: { base: BASE, equipped: all, points: { stat: 0, skill: 0 } } })
-    expect(w.findAll('thead th').map((c) => c.text())).toEqual(['', 'Base', 'Avec objets'])
-    expect(w.findAll('tr.difficulty button').map((b) => b.text())).toEqual(['Normal', 'Cauchemar', 'Enfer'])
+    expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'Avec objets'])
+    expect(w.findAll('table.resistances thead th').map((c) => c.text())).toEqual(['', 'Normal', 'Cauchemar', 'Enfer'])
+    expect(resistances(w)).toEqual([
+      ['Résistance au feu', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
+      ['Résistance au froid', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
+      ['Résistance à la foudre', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
+      ['Résistance au poison', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
+    ])
     expect(rows(w)).toEqual([
       ['Force', '30', '30'],
       ['Dextérité', '20', '20'],
@@ -124,10 +142,6 @@ describe('statistiques d’un porteur', () => {
       ['Endurance', '84', '84'],
       ['Vie', '55', '55'],
       ['Mana', '10', '10'],
-      ['Résistance au feu max. 75 %', '-100 %', '-100 %'],
-      ['Résistance au froid max. 75 %', '-100 %', '-100 %'],
-      ['Résistance à la foudre max. 75 %', '-100 %', '-100 %'],
-      ['Résistance au poison max. 75 %', '-100 %', '-100 %'],
       ["Vitesse d'attaque", '0 %', '1 %'],
       ['Vitesse de sort', '0 %', '2 %'],
       ['Récupération après un coup', '0 %', '3 %'],

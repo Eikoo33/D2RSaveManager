@@ -69,7 +69,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **EF-PERS-08** Statistics of the character (in development on `feature/item-move`, user decisions 2026-12-12): the sheet shows the statistics of the character in two columns, **base** (the values of the save, without items) and **with its items** (the items counted by `RG-PERS-01`):
   - attributes: strength, dexterity, vitality, energy, unused stat points and unused skill points;
   - maximum life, mana and stamina (`RG-PERS-04`);
-  - fire, cold, lightning and poison resistances, for the three difficulties (`RG-PERS-02`);
+  - fire, cold, lightning and poison resistances, for the three difficulties side by side (one column each for Normal, Nightmare and Hell, each value "with its items (base)"), with the maximum resistance by each label (`RG-PERS-02`);
   - speeds and find: increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced.
 
   The "with its items" column follows the weapon set displayed (toggle I / II of the equipment doll, `EF-PERS-05`): switching the set switches the values.

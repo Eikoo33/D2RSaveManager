@@ -360,7 +360,6 @@ const messages = {
   'stats.stamina': 'Stamina',
   'stats.life': 'Life',
   'stats.mana': 'Mana',
-  'stats.difficulty': 'Resistances by difficulty',
   'stats.normal': 'Normal',
   'stats.nightmare': 'Nightmare',
   'stats.hell': 'Hell',

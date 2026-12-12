@@ -355,7 +355,6 @@ const messages: Record<Key, string> = {
   'stats.stamina': 'Endurance',
   'stats.life': 'Vie',
   'stats.mana': 'Mana',
-  'stats.difficulty': 'Résistances selon la difficulté',
   'stats.normal': 'Normal',
   'stats.nightmare': 'Cauchemar',
   'stats.hell': 'Enfer',

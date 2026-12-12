@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { StatValues } from '../api'
 import { formatNumber, t } from '../i18n'
 
 /**
  * Statistiques d'un porteur (personnage ou mercenaire), dans l'ordre de l'écran du jeu : base (sauvegarde, sans
  * objets) et avec ses objets. Une valeur montée par les objets ressort en bleu, baissée en rouge, comme dans le jeu ;
- * une résistance à son maximum en or. Les résistances suivent la difficulté choisie (enfer par défaut).
+ * une résistance à son maximum en or. Les résistances, dans leur propre tableau, montrent les trois difficultés côte à
+ * côte : « avec objets (base) ».
  */
 const props = defineProps<{
   base: StatValues
@@ -15,13 +16,14 @@ const props = defineProps<{
   points?: { stat: number; skill: number }
 }>()
 
+/** colonnes des résistances, dans l'ordre de leurs valeurs : normal, cauchemar, enfer */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
-/** difficulté des résistances : 0 normal, 1 cauchemar, 2 enfer */
-const difficulty = ref(2)
 
-type Row = { key: string; label: string; base: number; equipped: number; percent?: boolean }
-/** résistance : son maximum, montré à côté du libellé */
-type Resistance = Row & { max: number }
+/** valeur sans et avec objets */
+type Values = { base: number; equipped: number }
+type Row = Values & { key: string; label: string; percent?: boolean }
+/** résistance : son maximum, montré sous le libellé, et ses valeurs par difficulté (normal, cauchemar, enfer) */
+type Resistance = { key: string; label: string; max: number; cells: Values[] }
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
 type Bonus =
   | 'attackSpeed'
@@ -53,9 +55,10 @@ const resistance = (key: Element): Resistance => ({
   key,
   label: t(`stats.${key}`),
   max: props.equipped.maxResistances[key],
-  base: props.base.resistances[key][difficulty.value],
-  equipped: props.equipped.resistances[key][difficulty.value],
-  percent: true,
+  cells: DIFFICULTIES.map((_, i) => ({
+    base: props.base.resistances[key][i],
+    equipped: props.equipped.resistances[key][i],
+  })),
 })
 /** vitesses, découvertes et réductions : une ligne nulle avec et sans objets est cachée */
 const bonus = (key: Bonus, percent: boolean): Row[] =>
@@ -88,9 +91,10 @@ const bonuses = computed(() => [
 ])
 
 const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
-const change = (r: Row) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
+const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
 /** résistance à son maximum (les valeurs reçues sont déjà plafonnées) */
 const capped = (r: Resistance, n: number) => ({ capped: n >= r.max })
+const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: formatNumber(r.max) }) })
 </script>
 
 <template>
@@ -108,32 +112,31 @@ const capped = (r: Resistance, n: number) => ({ capped: n >= r.max })
         <td class="base">{{ show(r, r.base) }}</td>
         <td class="equipped" :class="change(r)">{{ show(r, r.equipped) }}</td>
       </tr>
-      <tr class="difficulty">
-        <th colspan="3">
-          <span class="switch" role="group" :aria-label="t('stats.difficulty')">
-            <button
-              v-for="(d, i) in DIFFICULTIES"
-              :key="d"
-              type="button"
-              class="small"
-              :class="{ on: difficulty === i }"
-              :aria-pressed="difficulty === i"
-              @click="difficulty = i"
-            >
-              {{ t(`stats.${d}`) }}
-            </button>
-          </span>
-        </th>
+    </tbody>
+  </table>
+  <!-- résistances : une colonne par difficulté, chaque cellule « avec objets (base) » -->
+  <table class="resistances">
+    <thead>
+      <tr>
+        <th />
+        <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
       </tr>
+    </thead>
+    <tbody>
       <tr v-for="r in resistances" :key="r.key">
         <th>
-          {{ r.label }}{{ ' ' }}<span class="faint">{{ t('stats.max', { n: show(r, r.max) }) }}</span>
+          <span class="label">{{ r.label }}</span>
+          <span class="max faint">{{ maxLabel(r) }}</span>
         </th>
-        <td class="base" :class="capped(r, r.base)">{{ show(r, r.base) }}</td>
-        <td class="equipped" :class="[change(r), capped(r, r.equipped)]">
-          {{ show(r, r.equipped) }}
+        <td v-for="(c, i) in r.cells" :key="i">
+          <span class="equipped" :class="[change(c), capped(r, c.equipped)]">{{ formatNumber(c.equipped) }}</span
+          >{{ ' ' }}<span class="base">({{ formatNumber(c.base) }})</span>
         </td>
       </tr>
+    </tbody>
+  </table>
+  <table class="stats">
+    <tbody>
       <tr v-for="r in bonuses" :key="r.key">
         <th>{{ r.label }}</th>
         <td class="base">{{ show(r, r.base) }}</td>
@@ -144,11 +147,21 @@ const capped = (r: Resistance, n: number) => ({ capped: n >= r.max })
 </template>
 
 <style scoped>
-.stats {
+table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
+}
+/* largeurs fixes : les colonnes « Base » et « Avec objets » s'alignent d'un tableau de statistiques à l'autre */
+.stats {
+  table-layout: fixed;
+}
+.stats tr > :not(:first-child) {
+  width: 24%;
+}
+.resistances {
+  margin: 6px 0;
 }
 th,
 td {
@@ -167,30 +180,33 @@ td {
   text-align: right;
   white-space: nowrap;
 }
-td.base {
+/* colonne étroite (300 à 360 px) : maximum sous le libellé, base entre parenthèses plus petite */
+.resistances tbody th {
+  line-height: 1.2;
+}
+.resistances .max {
+  display: block;
+  font-size: 11px;
+}
+.resistances td {
+  padding: 2px 3px;
+}
+.resistances td .base {
+  font-size: 11px;
+}
+.base {
   color: var(--muted);
 }
 /* valeur montée par les objets : bleu, comme les statistiques augmentées de l'écran du jeu ; baissée : rouge */
-td.raised {
+.raised {
   color: var(--blue);
 }
-td.lowered {
+.lowered {
   color: var(--red);
 }
 /* résistance à son maximum : or, prime sur le bleu */
-td.capped {
+.capped {
   color: var(--gold);
   font-weight: 600;
-}
-.difficulty th {
-  padding-top: 8px;
-}
-.switch {
-  display: inline-flex;
-  gap: 4px;
-}
-.switch button.on {
-  border-color: var(--gold-dim);
-  color: var(--gold);
 }
 </style>
