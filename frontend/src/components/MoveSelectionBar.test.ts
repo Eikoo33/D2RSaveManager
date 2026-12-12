@@ -125,3 +125,13 @@ describe('boutons de la barre de sélection', () => {
     ])
   })
 })
+
+describe('infobulles des boutons de la barre de sélection', () => {
+  it('disent ce que fait chaque bouton, en anglais puis en français', () => {
+    togglePick(rec('/Azula#1'))
+    const titles = () => mount(MoveSelectionBar).findAll('.move-selection button').map((b) => b.attributes('title'))
+    expect(titles()).toEqual(['Untick every selected item', 'Choose where to move the selected items'])
+    store.status = { language: 'fr' } as Status
+    expect(titles()).toEqual(['Décoche tous les objets sélectionnés', 'Choisir où déplacer les objets sélectionnés'])
+  })
+})

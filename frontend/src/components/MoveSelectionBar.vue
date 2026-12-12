@@ -17,8 +17,12 @@ const moving = ref<ItemRecord[] | null>(null)
 <template>
   <div v-if="pickCount() > 0" class="move-selection">
     <span class="count">{{ pickCount() === 1 ? t('pick.countOne') : t('pick.count', { n: pickCount() }) }}</span>
-    <button type="button" class="small" @click="clearPicks">{{ t('chars.unselectAll') }}</button>
-    <button type="button" class="small" @click="moving = pickedItems()">{{ t('move.to') }}</button>
+    <button type="button" class="small" :title="t('pick.clearHint')" @click="clearPicks">
+      {{ t('chars.unselectAll') }}
+    </button>
+    <button type="button" class="small" :title="t('pick.moveHint')" @click="moving = pickedItems()">
+      {{ t('move.to') }}
+    </button>
   </div>
   <ItemMoveDialog v-if="moving" :items="moving" @close="moving = null" />
 </template>

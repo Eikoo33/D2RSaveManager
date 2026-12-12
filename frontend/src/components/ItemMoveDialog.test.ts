@@ -1164,3 +1164,63 @@ describe('fenêtre de déplacement : fermeture', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 })
+
+describe('fenêtre de déplacement : infobulles des boutons', () => {
+  const cancelButton = (w: VueWrapper) => w.get('.actions button:not(.primary)')
+
+  it('« Cancel » dit qu’il ferme sans déplacer, en anglais puis en français', async () => {
+    expect(cancelButton(await open()).attributes('title')).toBe('Close this window without moving the items')
+    store.status = { language: 'fr' } as Status
+    expect(cancelButton(await open()).attributes('title')).toBe('Ferme cette fenêtre sans déplacer les objets')
+  })
+
+  it('« Move » dit pourquoi il est grisé tant qu’aucun objet inclus n’a sa place, puis ce qu’il fait', async () => {
+    seriesPreview.mockResolvedValueOnce(series(refused('/Azula#1', 'NO_ROOM', 'No room')))
+    const w = await open()
+    expect(moveButton(w).attributes('title')).toBe('Choose a destination where at least one included item fits')
+    await choose(w, '/Azula', 'inventory')
+    expect(moveButton(w).attributes('disabled')).toBeDefined()
+    expect(moveButton(w).attributes('title')).toBe('Choose a destination where at least one included item fits')
+    await choose(w, '/Azula', 'stash')
+    expect(moveButton(w).attributes('disabled')).toBeUndefined()
+    expect(moveButton(w).attributes('title')).toBe('Move the included items to the chosen destination')
+  })
+
+  it('« Move » le dit en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    expect(moveButton(w).attributes('title')).toBe('Choisissez une destination où au moins un objet inclus a sa place')
+    await choose(w, '/Azula', 'inventory')
+    expect(moveButton(w).attributes('title')).toBe('Déplace les objets inclus vers la destination choisie')
+  })
+
+  it('« Move » grisé dit que le déplacement est en cours', async () => {
+    let finish!: () => void
+    vi.spyOn(api, 'moveItem').mockImplementationOnce(
+      () => new Promise<MovePreview>((resolve) => (finish = () => resolve(preview()))),
+    )
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    await moveButton(w).trigger('click')
+    await flushPromises()
+    expect(moveButton(w).attributes('title')).toBe('Move in progress…')
+    store.status = { language: 'fr' } as Status
+    await flushPromises()
+    expect(moveButton(w).attributes('title')).toBe('Déplacement en cours…')
+    finish()
+    await flushPromises()
+  })
+
+  it('« Move » grisé dit que le déplacement s’est arrêté, raison au-dessus', async () => {
+    vi.spyOn(api, 'moveItem').mockRejectedValueOnce(new ApiError(409, 'ITEM_CHANGED', 'The item changed'))
+    const w = await open()
+    await choose(w, '/Azula', 'inventory')
+    await moveButton(w).trigger('click')
+    await flushPromises()
+    expect(moveButton(w).attributes('disabled')).toBeDefined()
+    expect(moveButton(w).attributes('title')).toBe('The move stopped: see the reason above')
+    store.status = { language: 'fr' } as Status
+    await flushPromises()
+    expect(moveButton(w).attributes('title')).toBe("Le déplacement s'est arrêté : voir la raison au-dessus")
+  })
+})
