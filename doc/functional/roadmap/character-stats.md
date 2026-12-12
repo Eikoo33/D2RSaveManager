@@ -54,7 +54,7 @@ interface MercenaryStats { base: StatValues; equipped: StatValues }
 
 | # | Content | Where | State |
 |---|---|---|---|
-| S1 | Base statistics of the character read from the save: vitality, energy, unused stat and skill points, maximum life, mana and stamina (fixed point, 8 bits of fraction), experience | `d2r-save` | in progress |
+| S1 | Base statistics of the character read from the save: vitality, energy, unused stat and skill points, maximum life, mana and stamina (fixed point, 8 bits of fraction), experience | `d2r-save` | **done** (2026-12-12): `Character.energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `max_life`, `max_mana`, `max_stamina`, `experience`; current life, mana and stamina (6, 8, 10) ignored; the reference saves confirm that the stored maxima are the base values (level 1: life = `vit` + `hpadd`, mana = `int`, stamina = `stamina` of `charstats.txt`) |
 | S2 | Bonus totals of the active items for every stat (not only strength and dexterity), by weapon set (I: slots 4 / 5, II: slots 11 / 12), "per level" variants resolved; character and mercenary | `d2r-core` `placement::attributes` | in progress |
 | S3 | Item requirements: required strength, dexterity and class in `DescribedItem` (core, DTO, contract, golden files) | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
 | S4 | Card of an item: required strength, dexterity and class shown; in red when a given wearer does not meet them | `frontend` | in progress |
