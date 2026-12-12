@@ -1,0 +1,18 @@
+# Interface fixes
+
+> Working file of the feature (branch `feature/ui-fixes`, created from `main` on 2026-12-12). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
+
+## Goal
+
+Fix the gaps between the interface and its design found while writing the [interface design guide](../../technical/ui-design.md) (2026-12-12). The user asked to have them done by several agents in parallel (2026-12-12).
+
+## Increments
+
+| # | Content | State |
+|---|---|---|
+| U1 | **Card that stays visible**: the card column of the character sheet (`CharacterDetail`) and of the shared stash sheet (`StashDetail`) is `sticky`, but the body around it does not scroll (only the list does), so it has no effect; make the card stay visible while the sheet is scrolled, as the design states | to do |
+| U2 | **Stash sheet like the character sheet**: the card column of `StashDetail` is 360 px (300 px under 1200 px of width) instead of half the body, and its item groups can be collapsed like those of `CharacterDetail` (state remembered in `localStorage`, a key of its own) | to do |
+| U3 | **Narrow window**: the header wraps instead of overflowing, the folder menu of the Characters tab scrolls on its own, the rows of the Backups and Scans histories hold on a narrow window | to do |
+| U4 | **Dead code**: the `.drawer` width rule of `CharactersView` that only applies during the closing transition, and the `compact` mode of `ItemTooltip` that no component uses, are removed | to do |
+
+Choices of the orchestrator (2026-12-12): these fixes are not part of the item move, so they have a branch of their own; the frame of the buffer panel (its class `panel` is styled nowhere) belongs to the item move and is fixed there.

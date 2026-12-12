@@ -14,6 +14,7 @@ What the application does and what it will do.
 - [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits.
 - [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work, long-term ideas (Tauri desktop client) (roadmap, checkboxes).
 - [Moving items between save files](doc/functional/roadmap/item-move.md): working file of the feature (plan under discussion: graft of the bytes of an item, increments, decisions to take); moved to `doc/functional/roadmap/archive/` when the feature is merged.
+- [Interface fixes](doc/functional/roadmap/ui-fixes.md): working file of the interface fixes found by the design guide (sticky card, stash sheet, narrow window, dead code); moved to `doc/functional/roadmap/archive/` when the feature is merged.
 - [Inventory export, archived working file](doc/functional/roadmap/archive/inventory-export.md): `doc/functional/roadmap/archive/` holds the working files of the delivered features, no longer maintained.
 
 ### Technical ([doc/technical/](doc/technical/))
