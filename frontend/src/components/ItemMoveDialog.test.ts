@@ -65,7 +65,7 @@ const refused = (itemId: string, code: string, message: string) => ({ itemId, pr
 const series = (...items: MoveSeriesPreview['items']): MoveSeriesPreview => ({ items })
 /** aperçu accepté avec un avertissement, qui empêche de déplacer l'objet */
 const PALADIN: Partial<MovePreview> = {
-  warnings: [{ kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1 }],
+  warnings: [{ kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1, base: null }],
 }
 
 let previewMove: ReturnType<typeof vi.spyOn>
@@ -229,14 +229,15 @@ describe('fenêtre de déplacement : destinations', () => {
     expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'equipped'])
   })
 
-  it("ne propose pas l'équipement à une mule, mais ses autres places", async () => {
+  it("ne propose ni l'équipement ni le cube à une mule, mais ses autres places", async () => {
     store.status = { language: 'en', muleRegex: '^(Mule|Toto)' } as Status
     vi.spyOn(api, 'characters').mockResolvedValue([...CHARACTERS, { ...CHARACTERS[0], id: '/MuleRunes', name: 'MuleRunes' }])
     const w = await open()
     await choose(w, '/MuleRunes')
-    expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'cube', 'mercenary'])
+    expect(options(w, 'select.place').map(([v]) => v)).toEqual(['', 'inventory', 'stash', 'mercenary'])
     await choose(w, '/Azula')
-    expect(options(w, 'select.place').map(([v]) => v)).toContain('equipped')
+    const all = ['', 'inventory', 'stash', 'cube', 'equipped', 'mercenary']
+    expect(options(w, 'select.place').map(([v]) => v)).toEqual(all)
   })
 
   it('propose, pour un coffre partagé, ses onglets normaux', async () => {
@@ -304,10 +305,10 @@ describe('fenêtre de déplacement : aperçu de la série', () => {
           location: 'equipped',
           x: 1,
           warnings: [
-            { kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1 },
-            { kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42 },
-            { kind: 'strength', message: 'Requires 50 strength (has 30)', required: 50, actual: 30 },
-            { kind: 'dexterity', message: 'Requires 40 dexterity (has 20)', required: 40, actual: 20 },
+            { kind: 'class', message: 'Reserved to the Paladin', required: 3, actual: 1, base: null },
+            { kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42, base: null },
+            { kind: 'strength', message: 'Requires 50 strength (has 30)', required: 50, actual: 30, base: 30 },
+            { kind: 'dexterity', message: 'Requires 40 dexterity (has 20)', required: 40, actual: 20, base: 20 },
           ],
         }),
         accepted('/Azula#2', { location: 'equipped', x: 6 }),

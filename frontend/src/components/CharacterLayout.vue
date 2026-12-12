@@ -15,7 +15,7 @@ import type { Spot } from '../freeSpace'
  * un objet le sélectionne.
  */
 const props = defineProps<{
-  /** nom du personnage : jamais de cube pour une mule */
+  /** nom du personnage : jamais de cube pour une mule, ni d'équipement en glisser-déposer */
   name: string
   items: ItemRecord[]
   hidden?: OccupiedCells[]
@@ -100,12 +100,14 @@ const grid = (key: GridKey, title: string, cols: number, rows: number): Panel =>
 })
 /**
  * panneaux, colonne par colonne : équipement, mercenaire (sous l'équipement en glisser-déposer, sinon à côté),
- * inventaire puis cube, coffre personnel
+ * inventaire puis cube, coffre personnel. En glisser-déposer, une mule n'a ni équipement ni cube où déposer : seul son
+ * mercenaire, s'il en a un, reste
  */
 const columns = computed(() => {
   const equipment: Panel = { key: 'equipped', cols: DOLL_COLS }
   const mercenary: Panel[] = showMerc.value ? [{ key: 'mercenary', cols: mercDoll.value.cols }] : []
-  const dolls = props.hideEquipment ? [] : props.movable ? [[equipment, ...mercenary]] : [[equipment], mercenary]
+  const dropDolls = isMule(props.name) ? mercenary : [equipment, ...mercenary]
+  const dolls = props.hideEquipment ? [] : props.movable ? [dropDolls] : [[equipment], mercenary]
   const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
   return [
     ...dolls,

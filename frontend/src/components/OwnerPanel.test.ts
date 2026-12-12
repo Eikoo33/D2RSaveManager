@@ -171,11 +171,11 @@ describe("panneau d'un propriétaire : choix", () => {
     expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (0)', 'Personal stash (0)'])
   })
 
-  it("ne montre pas le cube d'une mule, même si elle en possède un", async () => {
+  it("ne montre ni le cube ni l'équipement d'une mule, mais son mercenaire", async () => {
     store.status = { language: 'en', muleRegex: '^Azu' } as Status
     const w = open()
     await choose(w, '/Azula')
-    expect(titles(w)).toEqual(['Equipment (1)', 'Mercenary (0)', 'Inventory (1)', 'Personal stash (1)'])
+    expect(titles(w)).toEqual(['Mercenary (0)', 'Inventory (1)', 'Personal stash (1)'])
   })
 
   it("montre chaque onglet normal d'un coffre partagé, vides compris", async () => {

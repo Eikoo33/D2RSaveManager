@@ -270,8 +270,8 @@ describe('onglet Transfert : glisser-déposer', () => {
     previewMove.mockResolvedValue(
       preview({
         warnings: [
-          { kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42 },
-          { kind: 'strength', message: 'Requires 50 strength (has 30)', required: 50, actual: 30 },
+          { kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42, base: null },
+          { kind: 'strength', message: 'Requires 50 strength (has 30)', required: 50, actual: 30, base: 30 },
         ],
       }),
     )
@@ -290,7 +290,7 @@ describe('onglet Transfert : glisser-déposer', () => {
   it("le dit en français", async () => {
     store.status = { language: 'fr' } as Status
     previewMove.mockResolvedValue(
-      preview({ warnings: [{ kind: 'class', message: 'Réservé au Paladin', required: 3, actual: 1 }] }),
+      preview({ warnings: [{ kind: 'class', message: 'Réservé au Paladin', required: 3, actual: 1, base: null }] }),
     )
     const w = await open()
     await dragTo(tile(w, 'Shako'), panels(w)[0].findAll('.slot')[1])
@@ -477,7 +477,9 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
 
   it("ne déplace ni ne retire du tampon un objet dont l'aperçu a des avertissements", async () => {
     previewMove.mockResolvedValue(
-      preview({ warnings: [{ kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42 }] }),
+      preview({
+        warnings: [{ kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42, base: null }],
+      }),
     )
     const w = await open()
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), panels(w)[0].findAll('.slot')[1])
@@ -546,7 +548,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
     await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 0, 0))
     expect(w.get('.drop-result .refused').text()).toBe('Shako: The item changed')
 
-    const warnings = [{ kind: 'level', message: 'Requires level 62', required: 62, actual: 1 }] as const
+    const warnings = [{ kind: 'level', message: 'Requires level 62', required: 62, actual: 1, base: null }] as const
     previewMove.mockResolvedValueOnce(preview({ warnings: [...warnings] }))
     await dragTo(tile(w, 'Ring'), stashCell(w, 1, 4, 2))
     await dragTo(tile(w, 'Ring'), azulaCell(w, 'Personal stash', 4, 4))

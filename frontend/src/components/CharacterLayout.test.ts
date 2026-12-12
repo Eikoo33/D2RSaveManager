@@ -233,14 +233,13 @@ describe('cube horadrique, sous l’inventaire', () => {
     expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (1)', 'Personal stash (0)'])
   })
 
-  it("ne montre jamais de cube pour une mule, en glisser-déposer comme sur sa fiche", () => {
+  it("ne montre jamais de cube pour une mule, en glisser-déposer (ni équipement) comme sur sa fiche", () => {
     store.status = { language: 'en', muleRegex: '^Mule' } as Status
     expect(titles(layout({ name: 'MuleBox', items: [BOX], hideEquipment: true }))).toEqual([
       'Inventory (1)',
       'Personal stash (0)',
     ])
     expect(titles(layout({ name: 'MuleBox', items: [BOX], movable: true }))).toEqual([
-      'Equipment (0)',
       'Inventory (1)',
       'Personal stash (0)',
     ])
@@ -274,6 +273,14 @@ describe('glisser-déposer (onglet Transfert)', () => {
       ['Inventory (1)', 'Horadric Cube (0)'],
       ['Personal stash (0)'],
     ])
+  })
+
+  it("masque l'équipement d'une mule mais garde son mercenaire, où déposer", () => {
+    store.status = { language: 'en', muleRegex: '^Mule' } as Status
+    const w = layout({ name: 'MuleBox', items: [rec('e', 'equipped', 1)], movable: true, hasMercenary: true })
+    expect(columns(w)).toEqual([['Mercenary (0)'], ['Inventory (0)'], ['Personal stash (0)']])
+    dispatch(w.findAll('.slot')[1].element, 'drop')
+    expect(w.emitted('drop')).toEqual([[{ place: 'mercenary', slot: 1 }]])
   })
 
   it("envoie l'objet saisi dans n'importe quel panneau", async () => {
