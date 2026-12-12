@@ -91,6 +91,9 @@ const ownerLabel = (o: { name: string; folder: string; archived: boolean }) =>
 /** propriétaire d'un objet choisi, nommé comme dans la liste des propriétaires */
 const itemOwner = (r: ItemRecord) => ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })
 
+/** personnages de la liste des propriétaires, les actifs puis les mules, chacun dans l'ordre reçu */
+const activeCharacters = computed(() => characters.value.filter((c) => !isMule(c.name)))
+const mules = computed(() => characters.value.filter((c) => isMule(c.name)))
 const character = computed(() => characters.value.find((c) => c.id === owner.value))
 const stash = computed(() => stashes.value.find((s) => s.id === owner.value))
 
@@ -319,10 +322,13 @@ async function move() {
       <div class="destination">
         <select v-model="owner" class="owner">
           <option value="">{{ t('itemMove.chooseOwner') }}</option>
-          <optgroup :label="t('itemMove.characters')">
-            <option v-for="c in characters" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
+          <optgroup v-if="activeCharacters.length" :label="t('activeCharacters')">
+            <option v-for="c in activeCharacters" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
           </optgroup>
-          <optgroup :label="t('itemMove.stashes')">
+          <optgroup v-if="mules.length" :label="t('chars.mules')">
+            <option v-for="c in mules" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
+          </optgroup>
+          <optgroup v-if="stashes.length" :label="t('itemMove.stashes')">
             <option v-for="s in stashes" :key="s.id" :value="s.id">{{ ownerLabel(s) }}</option>
           </optgroup>
         </select>
