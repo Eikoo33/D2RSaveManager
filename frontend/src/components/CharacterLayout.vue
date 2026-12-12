@@ -42,15 +42,28 @@ const emit = defineEmits<{
 /** taille des cases : les panneaux passent à la ligne plutôt que de descendre sous MIN, et ne grossissent pas au-delà de MAX */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
+/** cadre d'un panneau (marge intérieure et bordure, `--panel-frame` de style.css), ajouté à la largeur de ses cases */
+const FRAME = 'var(--panel-frame)'
+const framed = (px: number) => `calc(${px}px + ${FRAME})`
 /**
  * largeur d'une colonne selon le nombre de colonnes de cases de son premier panneau (les suivants en prennent leur
- * part) : cases de même taille d'un panneau à l'autre. En glisser-déposer (onglet Transfert), largeur fixe à la plus
- * grande taille de case : les colonnes passent à la ligne sans rétrécir.
+ * part) : cases de même taille d'un panneau à l'autre. La colonne part de la largeur du cadre et grandit selon ses
+ * cases. En glisser-déposer (onglet Transfert), largeur fixe à la plus grande taille de case : les colonnes passent
+ * à la ligne sans rétrécir.
  */
-const panelStyle = (cols: number) =>
+const columnStyle = (cols: number) =>
   props.movable
-    ? { flexShrink: 0, flexBasis: `${cols * MAX_CELL_PX}px` }
-    : { flexGrow: cols, minWidth: `${cols * MIN_CELL_PX}px`, maxWidth: `${cols * MAX_CELL_PX}px` }
+    ? { flexShrink: 0, flexBasis: framed(cols * MAX_CELL_PX) }
+    : {
+        flexGrow: cols,
+        flexBasis: FRAME,
+        minWidth: framed(cols * MIN_CELL_PX),
+        maxWidth: framed(cols * MAX_CELL_PX),
+      }
+/** part du panneau dans sa colonne, cadre exclu : `cols` colonnes de cases sur les `first` du premier panneau */
+const panelWidth = (cols: number, first: number) => ({
+  width: `calc((100% - ${FRAME}) * ${cols} / ${first} + ${FRAME})`,
+})
 /** jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) */
 const weaponSet = ref(0)
 
@@ -104,8 +117,8 @@ const columns = computed(() => {
 
 <template>
   <div class="layout-panels">
-    <div v-for="col in columns" :key="col[0].key" class="column" :style="panelStyle(col[0].cols)">
-      <section v-for="p in col" :key="p.key" class="panel" :style="{ width: `${(p.cols * 100) / col[0].cols}%` }">
+    <div v-for="col in columns" :key="col[0].key" class="column" :style="columnStyle(col[0].cols)">
+      <section v-for="p in col" :key="p.key" class="panel" :style="panelWidth(p.cols, col[0].cols)">
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
@@ -187,7 +200,6 @@ const columns = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  flex-basis: 0;
   min-width: 0;
 }
 .panel-title {

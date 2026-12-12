@@ -37,6 +37,13 @@ const titles = (w: ReturnType<typeof layout>) => w.findAll('.panel-title').map((
 /** titres des panneaux, colonne par colonne */
 const columns = (w: ReturnType<typeof layout>) =>
   w.findAll('.column').map((c) => c.findAll('.panel-title').map((p) => p.text()))
+/**
+ * style attendu d'une colonne hors glisser-déposer : elle part du cadre du panneau (`--panel-frame`) et grandit de
+ * `grow`, entre `min` et `max` px de cases plus le cadre
+ */
+const growing = (grow: number, min: number, max: number) =>
+  `flex-grow: ${grow}; flex-basis: var(--panel-frame); min-width: calc(${min}px + var(--panel-frame)); ` +
+  `max-width: calc(${max}px + var(--panel-frame));`
 /** cube horadrique possédé, dans l'inventaire */
 const BOX = rec('box', 'inventory', 9, 3, 'box')
 
@@ -56,12 +63,16 @@ describe('disposition des objets du personnage', () => {
     })
     expect(titles(w)).toEqual(['Equipment (1)', 'Inventory (2)', 'Personal stash (1)'])
     expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([
-      'flex-grow: 8; min-width: 144px; max-width: 272px;',
-      'flex-grow: 10; min-width: 180px; max-width: 340px;',
-      'flex-grow: 10; min-width: 180px; max-width: 340px;',
+      growing(8, 144, 272),
+      growing(10, 180, 340),
+      growing(10, 180, 340),
     ])
     const panels = w.findAll('section.panel')
-    expect(panels.map((p) => p.attributes('style'))).toEqual(['width: 100%;', 'width: 100%;', 'width: 100%;'])
+    expect(panels.map((p) => p.attributes('style'))).toEqual([
+      'width: calc((100% - var(--panel-frame)) * 8 / 8 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
+    ])
     expect(panels[0].get('.grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
     expect(panels[0].findAll('.slot').map((s) => s.attributes('style'))).toEqual([
       'grid-column: 1 / span 2; grid-row: 2 / span 4;',
@@ -103,7 +114,7 @@ describe('disposition des objets du personnage', () => {
   it('montre la poupée vide du mercenaire quand le personnage en a un', () => {
     const w = layout({ items: [], hasMercenary: true })
     expect(titles(w)).toEqual(['Equipment (0)', 'Mercenary (0)', 'Inventory (0)', 'Personal stash (0)'])
-    expect(w.findAll('.column')[1].attributes('style')).toBe('flex-grow: 6; min-width: 108px; max-width: 204px;')
+    expect(w.findAll('.column')[1].attributes('style')).toBe(growing(6, 108, 204))
     const merc = w.findAll('section.panel')[1]
     expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 6; --rows: 5;')
     expect(merc.findAll('.slot').map((s) => s.attributes('title'))).toEqual([
@@ -116,7 +127,7 @@ describe('disposition des objets du personnage', () => {
 
   it("passe à la poupée complète quand un objet du mercenaire est hors de ses quatre emplacements", () => {
     const w = layout({ items: [rec('a', 'mercenary', 4), rec('b', 'mercenary', 2)] })
-    expect(w.findAll('.column')[1].attributes('style')).toBe('flex-grow: 8; min-width: 144px; max-width: 272px;')
+    expect(w.findAll('.column')[1].attributes('style')).toBe(growing(8, 144, 272))
     const merc = w.findAll('section.panel')[1]
     expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
     expect(merc.findAll('.slot')).toHaveLength(10)
@@ -203,8 +214,8 @@ describe('cube horadrique, sous l’inventaire', () => {
     const w = layout({ items, hidden })
     expect(columns(w)).toEqual([['Equipment (0)'], ['Inventory (2)', 'Horadric Cube (1)'], ['Personal stash (0)']])
     const cube = w.findAll('section.panel')[2]
-    // même taille de case que l'inventaire : 3 colonnes sur 10
-    expect(cube.attributes('style')).toBe('width: 30%;')
+    // même taille de case que l'inventaire : 3 colonnes sur 10 de son contenu, hors cadre du panneau
+    expect(cube.attributes('style')).toBe('width: calc((100% - var(--panel-frame)) * 3 / 10 + var(--panel-frame));')
     expect(cube.get('.grid.cells').attributes('style')).toBe('--cols: 3; --rows: 4;')
     expect(cube.findAll('.tile').map((b) => [b.attributes('title'), b.attributes('style')])).toEqual([
       ['Objet c', 'grid-column: 3 / span 1; grid-row: 4 / span 1;'],
@@ -292,24 +303,26 @@ describe('glisser-déposer (onglet Transfert)', () => {
   it('fixe la largeur de chaque colonne et de chaque panneau : cases de 34 px, passage à la ligne', () => {
     const w = layout({ items: [BOX], movable: true, hasMercenary: true })
     expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([
-      'flex-shrink: 0; flex-basis: 272px;',
-      'flex-shrink: 0; flex-basis: 340px;',
-      'flex-shrink: 0; flex-basis: 340px;',
+      'flex-shrink: 0; flex-basis: calc(272px + var(--panel-frame));',
+      'flex-shrink: 0; flex-basis: calc(340px + var(--panel-frame));',
+      'flex-shrink: 0; flex-basis: calc(340px + var(--panel-frame));',
     ])
-    // équipement 272 px, mercenaire 204, inventaire 340, cube 102, coffre personnel 340
+    // contenu (hors cadre) : équipement 272 px, mercenaire 204, inventaire 340, cube 102, coffre personnel 340
     expect(w.findAll('section.panel').map((p) => p.attributes('style'))).toEqual([
-      'width: 100%;',
-      'width: 75%;',
-      'width: 100%;',
-      'width: 30%;',
-      'width: 100%;',
+      'width: calc((100% - var(--panel-frame)) * 8 / 8 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 6 / 8 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 3 / 10 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
     ])
   })
 
   it('donne au mercenaire en poupée complète la largeur de l’équipement', () => {
     const w = layout({ items: [rec('a', 'mercenary', 2)], movable: true })
     expect(columns(w)[0]).toEqual(['Equipment (0)', 'Mercenary (1)'])
-    expect(w.findAll('section.panel')[1].attributes('style')).toBe('width: 100%;')
+    expect(w.findAll('section.panel')[1].attributes('style')).toBe(
+      'width: calc((100% - var(--panel-frame)) * 8 / 8 + var(--panel-frame));',
+    )
   })
 
   it("envoie l'emplacement du second jeu d'armes quand il est affiché", async () => {
