@@ -1,10 +1,12 @@
 # Interface fixes
 
-> Working file of the feature (branch `feature/ui-fixes`, created from `main` on 2026-12-12). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
+> **Archived** on 2026-12-12: merged into `main` by the commit 5498d78. No longer maintained; U5 (short window) is left for later.
+
+> Working file of the feature (branch `feature/ui-fixes`, created from `main` on 2026-12-12). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to this archive folder.
 
 ## Goal
 
-Fix the gaps between the interface and its design found while writing the [interface design guide](../../technical/ui-design.md) (2026-12-12). The user asked to have them done by several agents in parallel (2026-12-12).
+Fix the gaps between the interface and its design found while writing the [interface design guide](../../../technical/ui-design.md) (2026-12-12). The user asked to have them done by several agents in parallel (2026-12-12).
 
 ## Increments
 
