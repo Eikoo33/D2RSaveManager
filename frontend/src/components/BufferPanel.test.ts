@@ -565,3 +565,61 @@ describe("panneau du tampon : empreinte de l'objet glissé", () => {
     expect(outlined()).toEqual([['head', true]])
   })
 })
+
+describe("panneau du tampon : contour au survol d'un glisser", () => {
+  afterEach(endItemDrag)
+
+  /** grille d'où glisser un objet 1 × 1 */
+  const source = () =>
+    mount(ItemGrid, {
+      props: {
+        items: [{ id: 'x', x: 0, y: 0, item: { name: 'Objet x', invWidth: 1, invHeight: 1 } } as ItemRecord],
+        cols: 10,
+        rows: 4,
+        movable: true,
+      },
+    })
+  const outlined = (w: VueWrapper) => panel(w).classes().includes('drop-target')
+
+  it("entoure le panneau tant qu'un objet glissé le survole, sans clignoter sur ses tuiles", async () => {
+    const w = await open()
+    const grid = source()
+    await grid.get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(outlined(w)).toBe(false)
+    await panel(w).trigger('dragenter')
+    expect(outlined(w)).toBe(true)
+    // le navigateur entre dans la tuile avant de quitter le panneau
+    await entries(w)[0].trigger('dragenter')
+    await panel(w).trigger('dragleave')
+    expect(outlined(w)).toBe(true)
+    await entries(w)[0].trigger('dragleave')
+    expect(outlined(w)).toBe(false)
+  })
+
+  it('efface le contour au dépôt sur le panneau, et à la fin du glisser', async () => {
+    const w = await open()
+    const grid = source()
+    await grid.get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await panel(w).trigger('dragenter')
+    await panel(w).trigger('drop')
+    expect(outlined(w)).toBe(false)
+    await grid.get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await panel(w).trigger('dragenter')
+    await grid.get('.tile').trigger('dragend')
+    expect(outlined(w)).toBe(false)
+  })
+
+  it("n'entoure pas le panneau pour un objet glissé depuis le tampon, ni sans objet glissé", async () => {
+    const w = await open()
+    await panel(w).trigger('dragenter')
+    expect(outlined(w)).toBe(false)
+    await entries(w)[0].trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await panel(w).trigger('dragenter')
+    expect(outlined(w)).toBe(false)
+    await entries(w)[0].trigger('dragend')
+    // le glisser suivant, depuis une grille, l'entoure de nouveau
+    await source().get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await panel(w).trigger('dragenter')
+    expect(outlined(w)).toBe(true)
+  })
+})
