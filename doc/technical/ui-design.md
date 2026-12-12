@@ -50,7 +50,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 - Titles (`h1`–`h3`): serif `Georgia`, weight 600, letter spacing 0.02em; the application title is gold, 19 px, next to the 32 px logo.
 - Panel titles (`.panel-title`): 11.5 px, upper case, letter spacing 0.08em, `--muted`; a count follows in parentheses, "Inventory (12)".
 - Keys: `kbd`, monospace 11.5 px, framed, bottom border 2 px.
-- **Panels** (`.panel`, global rule of `style.css`; user decision, 2026-12-12): `--panel` background, 1 px `--border` border, radius `--radius` (8 px), padding 10 × 12. Every panel is framed: the equipment, mercenary, inventory, cube and personal stash panels of `CharacterLayout` (character sheet and Transfer tab), the shared stash tabs of `OwnerPanel`, the buffer panel and the layout-card column of the Transfer tab. The frame takes `--panel-frame` (26 px: 2 × 12 padding + 2 × 1 border) of width; a width set from the content (cells of 34 px, card column of 360 px) adds `--panel-frame`, so that the cells keep their size.
+- **Panels** (`.panel`, global rule of `style.css`; user decision, 2026-12-12): `--panel` background, 1 px `--border` border, radius `--radius` (8 px), padding 10 × 12. Every panel is framed: the equipment, mercenary, inventory, cube and personal stash panels of `CharacterLayout` (character sheet and Transfer tab), the shared stash tabs of `OwnerPanel`, the buffer panel and the card column of the Transfer tab. The frame takes `--panel-frame` (26 px: 2 × 12 padding + 2 × 1 border) of width; a width set from the content (cells of 34 px, card column of 360 px) adds `--panel-frame`, so that the cells keep their size.
 - Radii: 8 px for panels and toasts (`--radius`), 10 px for dialogs, 6 px for buttons and fields, 4 px for grids, 3 px for tiles, 999 px for badges (pills). Shadow `--shadow` (`0 10px 30px rgba(0,0,0,0.5)`) for what floats (toasts, dialogs, menus).
 - Scrolling areas: class `.scroll` (thin scroll bar in `--border-strong`).
 - An empty list shows a centred muted text (`.empty`).
@@ -236,22 +236,21 @@ Both tabs share one frame: the whole tab scrolls; a page **1180 px wide at most,
 
 ### 7.8 Transfer tab *(item move)* (`MoveView`, `BufferPanel`, `OwnerPanel`)
 
-The whole tab scrolls (padding 14 × 18), one column (gap 12), top → bottom:
+The whole tab scrolls (`.move-view`, `height: 100%`, `overflow: auto`, padding 14 × 18: it is the scroll container of the tab) and has **two columns** (CSS grid, gap 16; 9r, user request, 2026-12-12): on the left everything below (`minmax(0, 1fr)`), on the right the **card column**. Left column (gap 12), top → bottom:
 1. the **help line** (muted);
 2. the read error, if any;
 3. `MoveSelectionBar`;
 4. the result of the last drop when it moved nothing: the refusal (error text), or "not moved" and the warnings (yellow list);
-5. the **buffer panel** (`BufferPanel`), across the width;
+5. the **buffer panel** (`BufferPanel`), across the width of the left column;
 6. the **two owner panels** (`OwnerPanel`): a grid of two equal columns (`minmax(0, 1fr)` each), gap 24, aligned to the top.
+
+**Card column** (`aside.item-card.panel`, framed, a fixed width of 360 px of content plus the frame: `calc(360px + var(--panel-frame))`): the only frame of the tab that shows an item card. It takes the whole height of the tab (the single grid row stretches to the height of the tab at least, and follows the left column when it is taller); its content (`.sticky`, `position: sticky; top: 0`) stays in view while the tab scrolls, without leaving the column. It shows the `ItemTooltip` of the last item hovered, a tile of the buffer or of a layout (a click on a layout tile still picks it; a click on a buffer tile does nothing special; hovering during a drag changes nothing), or a muted invitation to hover one (user decisions, 2026-12-12). A card taller than the visible height is cut at the bottom until the tab is scrolled to its end.
 
 **Buffer panel**: framed (`.panel`, section 3); each block takes a line of its own (gap 6 × 16):
 - **head**: the title "Buffer (N)" (panel-title style) on the left, the small "Clear" button on the right (shown when entries or unverified references exist);
 - read error and refusal lines;
 - the **notices**, one line each: text (yellow, takes the line), a small "Remove" button for an unverified reference, ✕ (`ghost`);
-- the **content**, left → right (gap 16):
-  - the **tiles**: a grid of columns **220 px** wide at least that stretch to fill the whole width before the card column (`repeat(auto-fill, minmax(220px, 1fr))`: as many tiles per row as fit, no empty band on the right; user request, 2026-12-12), rows **64 px**, gap 6, wrapping over the available width; its height is **fixed at three rows** (`3 × 64 + 2 × 6` = 204 px) and it scrolls inside past that. A tile, left → right (padding 4 × 6, radius 6, border, gap 8, drag cursor): 32 px type icon, a text column (name in its quality colour, then "owner · place" muted; both on one line with ellipsis), ✕ (`ghost`). The chosen tile has the mark of the item shown in a list (gold-dim border, warm background);
-  - the **card column**, **360 px**, always kept even when no tile is chosen: the `ItemTooltip` of the chosen tile, or an invitation (muted).
-  - **Card of a layout item** (`MoveView`, `aside.layout-card.panel`, framed, 360 px of content plus the frame: `calc(360px + var(--panel-frame))`): a sibling of the buffer panel on the same row (`.buffer-row`), on its right, present even when the buffer is empty; it shows the card of the last item hovered in a layout of this tab (a click still picks the tile; hovering during a drag changes nothing), or an invitation to hover one (user decisions, 2026-12-12).
+- the **tiles**: a grid of columns **220 px** wide at least that stretch to fill the whole width of the panel (`repeat(auto-fill, minmax(220px, 1fr))`: as many tiles per row as fit, no empty band on the right; user request, 2026-12-12), rows **64 px**, gap 6, wrapping over the available width; its height is **fixed at three rows** (`3 × 64 + 2 × 6` = 204 px) and it scrolls inside past that. A tile, left → right (padding 4 × 6, radius 6, border, gap 8, drag cursor): 32 px type icon, a text column of three lines, each on one line with ellipsis: the name in its quality colour, the owner, then the place (container) below it (both muted, 12 px, line height 1.3, so that the three lines hold in the 64 px row; 9r), ✕ (`ghost`). Hovering a tile shows its card in the card column of the tab; no tile is outlined.
 - **Empty buffer**: the head and the "empty" text share one line.
 
 **Owner panel**, top → bottom (gap 10): the owner list (left-aligned, as wide as its content, the panel width at most), then either the read error, or the character's `CharacterLayout` in `movable` mode (equipment with the mercenary below it, inventory with the cube below it, personal stash; fixed column widths of `cols × 34` px plus the panel frame, wrapping), or the shared stash tabs: framed panels whose 10 × 10 grid is a fixed **340 px** (`flex: 0 0 calc(340px + var(--panel-frame))`), wrapping (gap 12 × 16), each under its title and count. The panel stays inside its half of the tab: the panels wrap first, and the half scrolls horizontally only when it is narrower than one panel.

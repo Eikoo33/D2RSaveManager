@@ -19,7 +19,6 @@ import BufferPanel from './BufferPanel.vue'
 import EquipmentDoll from './EquipmentDoll.vue'
 import { DOLL_COLS, DOLL_ROWS, SLOTS } from '../dollSlots'
 import ItemGrid from './ItemGrid.vue'
-import ItemTooltip from './ItemTooltip.vue'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /** objet décrit, comme `ItemRecord.item` */
@@ -162,8 +161,9 @@ async function open(props = { characters: CHARACTERS, stashes: STASHES }) {
 
 const panel = (w: VueWrapper) => w.get('.buffer-panel')
 const entries = (w: VueWrapper) => w.findAll('.buffer-panel .entry')
-/** nom et place de chaque objet du tampon */
-const listed = (w: VueWrapper) => entries(w).map((e) => [e.get('.name').text(), e.get('.where').text()])
+/** nom, propriétaire et place de chaque objet du tampon, chacun dans son élément */
+const listed = (w: VueWrapper) =>
+  entries(w).map((e) => [e.get('.name').text(), e.get('.owner').text(), e.get('.place').text()])
 const clearButton = (w: VueWrapper) => w.find('.buffer-panel button.clear')
 
 describe('panneau du tampon : lecture', () => {
@@ -172,8 +172,8 @@ describe('panneau du tampon : lecture', () => {
     expect(read).toHaveBeenCalledOnce()
     expect(panel(w).get('.panel-title').text()).toBe('Buffer (2)')
     expect(listed(w)).toEqual([
-      ['Ruby Small Charm', 'Eikar · Inventory'],
-      ['Venom Grip', 'Lydia (Archive) · Personal stash'],
+      ['Ruby Small Charm', 'Eikar', 'Inventory'],
+      ['Venom Grip', 'Lydia (Archive)', 'Personal stash'],
     ])
   })
 
@@ -181,8 +181,8 @@ describe('panneau du tampon : lecture', () => {
     read.mockResolvedValue(view({ entries: [RUNE, CHARM] }))
     const w = await open({ characters: [], stashes: STASHES })
     expect(listed(w)).toEqual([
-      ['Ber Rune', 'Shared stash · Tab 1'],
-      ['Ruby Small Charm', '/Eikar · Inventory'],
+      ['Ber Rune', 'Shared stash', 'Tab 1'],
+      ['Ruby Small Charm', '/Eikar', 'Inventory'],
     ])
   })
 
@@ -346,16 +346,7 @@ describe('panneau du tampon : messages des références retirées ou non vérifi
   })
 })
 
-/** fiche montrée à droite des tuiles */
-const card = (w: VueWrapper) => w.get('.buffer-panel .card')
-/** objet de la fiche montrée, ou null */
-const shown = (w: VueWrapper) => {
-  const tip = w.findComponent(ItemTooltip)
-  return tip.exists() ? tip.props('item') : null
-}
-const chosen = (w: VueWrapper) => entries(w).flatMap((e) => (e.classes('sel') ? [e.get('.name').text()] : []))
-
-describe('panneau du tampon : tuiles et fiche', () => {
+describe('panneau du tampon : tuiles', () => {
   it('montre chaque objet en tuile : son image, et son nom à la couleur de sa qualité', async () => {
     const w = await open()
     const images = entries(w).map((e) => e.get('.type-icon img').attributes('src'))
@@ -368,69 +359,27 @@ describe('panneau du tampon : tuiles et fiche', () => {
   it("nomme l'objet dans la langue des objets d'aujourd'hui, celle de sa description", async () => {
     read.mockResolvedValue(view({ entries: [{ ...CHARM, item: { ...CHARM.item, name: 'Petit charme de rubis' } }] }))
     const w = await open()
-    expect(listed(w)).toEqual([['Petit charme de rubis', 'Eikar · Inventory']])
+    expect(listed(w)).toEqual([['Petit charme de rubis', 'Eikar', 'Inventory']])
   })
 
-  it('invite à cliquer sur un objet tant que sa fiche n’est pas choisie', async () => {
+  it('signale le survol de chaque tuile, avec son objet', async () => {
     const w = await open()
-    expect(card(w).get('.pick-hint').text()).toBe('Click an item to see its card')
-    expect(card(w).get('.pick-hint').classes()).toContain('muted')
-    expect(shown(w)).toBeNull()
-    expect(chosen(w)).toEqual([])
+    await entries(w)[1].trigger('mouseenter')
+    await entries(w)[0].trigger('mouseenter')
+    expect(w.emitted('hover')).toEqual([[GRIP], [CHARM]])
   })
 
-  it('le dit en français', async () => {
-    store.status = { language: 'fr' } as Status
-    const w = await open()
-    expect(card(w).get('.pick-hint').text()).toBe('Cliquez sur un objet pour voir sa fiche')
-  })
-
-  it("montre la fiche de l'objet cliqué, et entoure sa tuile", async () => {
+  it("n'a pas de colonne de fiche, et un clic sur une tuile ne la choisit pas", async () => {
     const w = await open()
     await entries(w)[1].trigger('click')
-    expect(shown(w)).toEqual(GRIP.item)
-    expect(card(w).find('.pick-hint').exists()).toBe(false)
-    expect(chosen(w)).toEqual(['Venom Grip'])
-    await entries(w)[0].trigger('click')
-    expect(shown(w)).toEqual(CHARM.item)
-    expect(chosen(w)).toEqual(['Ruby Small Charm'])
+    expect(w.find('.buffer-panel .card').exists()).toBe(false)
+    expect(w.find('.buffer-panel .tooltip').exists()).toBe(false)
+    expect(entries(w).filter((e) => e.classes('sel'))).toEqual([])
   })
 
-  it('ne choisit pas un objet par son bouton ✕', async () => {
-    const w = await open()
-    await entries(w)[1].get('button.remove').trigger('click')
-    await flushPromises()
-    expect(listed(w).map(([name]) => name)).toEqual(['Venom Grip'])
-    expect(shown(w)).toBeNull()
-    expect(chosen(w)).toEqual([])
-  })
-
-  it('garde la fiche choisie à la relecture du tampon, décrite à nouveau', async () => {
-    const w = await open()
-    await entries(w)[1].trigger('click')
-    const again = { ...GRIP, item: { ...GRIP.item, properties: ['+10% to Maximum Poison Resist'] } }
-    read.mockResolvedValue(view({ entries: [again] }))
-    await reread()
-    expect(shown(w)).toEqual(again.item)
-    expect(chosen(w)).toEqual(['Venom Grip'])
-  })
-
-  it("revient à l'invitation quand l'objet choisi quitte le tampon, même s'il y revient ensuite", async () => {
-    const w = await open()
-    await entries(w)[0].trigger('click')
-    read.mockResolvedValue(view({ entries: [GRIP] }))
-    await reread()
-    expect(shown(w)).toBeNull()
-    expect(card(w).find('.pick-hint').exists()).toBe(true)
-    read.mockResolvedValue(view({ entries: [CHARM, GRIP] }))
-    await reread()
-    expect(shown(w)).toBeNull()
-  })
-
-  it("n'a ni tuiles ni colonne de fiche quand le tampon est vide", async () => {
+  it("n'a pas de tuiles quand le tampon est vide", async () => {
     read.mockResolvedValue(view({ unverified: [UNREADABLE] }))
     const w = await open()
-    expect(w.find('.buffer-panel .card').exists()).toBe(false)
     expect(w.find('.buffer-panel .entries').exists()).toBe(false)
   })
 })

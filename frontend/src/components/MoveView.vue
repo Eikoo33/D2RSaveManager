@@ -12,7 +12,7 @@ import {
 import { alertDialog } from '../dialogs'
 import { t } from '../i18n'
 import { itemDrag } from '../itemDrag'
-import { putInBuffer, takeOutOfBuffer } from '../moveBuffer'
+import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
 import { unpick } from '../selection'
 import { changed, store, toast } from '../store'
 import BufferPanel from './BufferPanel.vue'
@@ -25,7 +25,7 @@ import OwnerPanel from './OwnerPanel.vue'
  * l'autre ou dans le même, est d'abord vérifié par l'aperçu ; il n'est déplacé que si l'aperçu l'accepte sans
  * avertissement, sinon la raison est affichée. Le jeu lancé ouvre une alerte, sans moyen de forcer. Le panneau du
  * tampon reçoit les objets glissés dessus ; un objet du tampon déposé sur une case y est déplacé de même, puis retiré
- * du tampon. À droite du tampon, la fiche du dernier objet survolé d'une grille ou d'une poupée.
+ * du tampon. Une colonne à droite de l'onglet montre la fiche du dernier objet survolé, du tampon ou d'une grille.
  */
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
@@ -48,16 +48,24 @@ const refusal = ref<string | null>(null)
 
 /** objets lus de chaque panneau, gauche puis droite */
 const ownerItems = ref<ItemRecord[][]>([[], []])
-/** id du dernier objet survolé d'un panneau, dont la fiche est montrée */
-const hoveredId = ref<string | null>(null)
-const hovered = computed(() => ownerItems.value.flat().find((r) => r.id === hoveredId.value))
-// l'objet survolé quitte son propriétaire (relecture, autre propriétaire) : sa fiche aussi, même s'il y revient
-watch(hovered, (r) => {
-  if (!r) hoveredId.value = null
+/** objet survolé : l'id d'un objet d'un panneau, ou la référence d'un objet du tampon */
+type HoverKey = { id: string } | { reference: string }
+/** dernier objet survolé, dont la fiche est montrée */
+const hoveredKey = ref<HoverKey | null>(null)
+const hovered = computed(() => {
+  const k = hoveredKey.value
+  if (!k) return undefined
+  if ('id' in k) return ownerItems.value.flat().find((r) => r.id === k.id)?.item
+  return moveBuffer.entries.find((e) => e.reference === k.reference)?.item
+})
+// l'objet survolé quitte son propriétaire (relecture, autre propriétaire) ou le tampon : sa fiche aussi, même s'il
+// y revient
+watch(hovered, (item) => {
+  if (!item) hoveredKey.value = null
 })
 /** survol d'une tuile : sa fiche, sauf pendant un glisser */
-function hover(r: ItemRecord) {
-  if (!itemDrag.item) hoveredId.value = r.id
+function hover(key: HoverKey) {
+  if (!itemDrag.item) hoveredKey.value = key
 }
 
 async function loadOwners() {
@@ -118,48 +126,64 @@ async function putDragged() {
 
 <template>
   <div class="move-view" :class="{ dragging: dragged !== null }" @dragend="dragged = null">
-    <p class="help muted">{{ t('moveView.help') }}</p>
-    <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
-    <MoveSelectionBar />
-    <div v-if="warned || refusal" class="drop-result">
-      <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-      <template v-else>
-        <p class="not-moved">{{ t('moveView.notMoved', { name: warned!.name }) }}</p>
-        <ul class="warnings">
-          <li v-for="(w, i) in warned!.warnings" :key="i">{{ w }}</li>
-        </ul>
-      </template>
-    </div>
-    <div class="buffer-row">
-      <BufferPanel :characters="characters" :stashes="stashes" @drag="fromBuffer" @drop="putDragged" />
-      <aside class="layout-card panel">
-        <ItemTooltip v-if="hovered" :item="hovered.item" />
-        <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
-      </aside>
-    </div>
-    <div class="panels">
-      <OwnerPanel
-        v-for="(side, i) in ['left', 'right']"
-        :key="side"
+    <div class="main">
+      <p class="help muted">{{ t('moveView.help') }}</p>
+      <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
+      <MoveSelectionBar />
+      <div v-if="warned || refusal" class="drop-result">
+        <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
+        <template v-else>
+          <p class="not-moved">{{ t('moveView.notMoved', { name: warned!.name }) }}</p>
+          <ul class="warnings">
+            <li v-for="(w, i) in warned!.warnings" :key="i">{{ w }}</li>
+          </ul>
+        </template>
+      </div>
+      <BufferPanel
         :characters="characters"
         :stashes="stashes"
-        @drag="fromOwner"
-        @hover="hover"
-        @items="ownerItems[i] = $event"
-        @drop="drop"
+        @drag="fromBuffer"
+        @drop="putDragged"
+        @hover="hover({ reference: $event.reference })"
       />
+      <div class="panels">
+        <OwnerPanel
+          v-for="(side, i) in ['left', 'right']"
+          :key="side"
+          :characters="characters"
+          :stashes="stashes"
+          @drag="fromOwner"
+          @hover="hover({ id: $event.id })"
+          @items="ownerItems[i] = $event"
+          @drop="drop"
+        />
+      </div>
     </div>
+    <aside class="item-card panel">
+      <div class="sticky">
+        <ItemTooltip v-if="hovered" :item="hovered" />
+        <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
+      </div>
+    </aside>
   </div>
 </template>
 
 <style scoped>
+/* l'onglet défile en entier (c'est le conteneur de défilement) : à gauche tout son contenu, à droite la colonne de
+   la fiche, de toute la hauteur (la rangée unique s'étire au moins à la hauteur de l'onglet) */
 .move-view {
   height: 100%;
   overflow: auto;
   padding: 14px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(360px + var(--panel-frame));
+  gap: 16px;
+}
+.main {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 p {
   margin: 0;
@@ -169,20 +193,10 @@ p {
   padding-left: 18px;
   color: #ffcc66;
 }
-/* le tampon, puis la colonne de la fiche de l'objet survolé, de la largeur de celle du tampon */
-.buffer-row {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-}
-.buffer-row > .buffer-panel {
-  flex: 1;
-  min-width: 0;
-}
-.layout-card {
-  flex: none;
-  /* contenu aussi large que la colonne de la fiche du tampon (--card-width de BufferPanel), plus le cadre */
-  width: calc(360px + var(--panel-frame));
+/* la fiche reste en vue pendant que l'onglet défile, sans sortir de sa colonne */
+.item-card .sticky {
+  position: sticky;
+  top: 0;
 }
 /* les deux propriétaires côte à côte */
 .panels {

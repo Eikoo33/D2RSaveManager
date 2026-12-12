@@ -98,7 +98,11 @@ const CHARM: BufferedItem = {
     invWidth: 1,
     invHeight: 1,
     equipSlots: [] as number[],
-  } as DescribedItem,
+    identified: true,
+    properties: [],
+    setBonuses: [],
+    socketed: [],
+  } as unknown as DescribedItem,
 }
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({
   entries: [],
@@ -371,7 +375,8 @@ describe('onglet Transfert : tampon', () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     expect(bufferRead).toHaveBeenCalledOnce()
-    expect(bufferPanel(w).get('.entry .where').text()).toBe('Azula · Inventory')
+    expect(bufferPanel(w).get('.entry .owner').text()).toBe('Azula')
+    expect(bufferPanel(w).get('.entry .place').text()).toBe('Inventory')
   })
 
   it("met dans le tampon l'objet glissé sur le panneau, sans rien déplacer", async () => {
@@ -502,37 +507,76 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
   })
 })
 
-/** colonne de la fiche de l'objet survolé d'une grille, à droite du panneau du tampon */
-const layoutCard = (w: VueWrapper) => w.get('.buffer-row > .layout-card')
-const layoutCardName = (w: VueWrapper) => layoutCard(w).find('.tooltip .name')
+/** colonne de la fiche de l'objet survolé, à droite de tout l'onglet */
+const itemCard = (w: VueWrapper) => w.get('.move-view > aside.item-card')
+const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
 
-describe('onglet Transfert : fiche des objets des grilles', () => {
+describe('onglet Transfert : fiche des objets survolés', () => {
   beforeEach(endItemDrag)
 
-  it("invite à survoler un objet tant qu'aucun ne l'a été, tampon vide ou non, à droite du tampon", async () => {
+  it("invite à survoler un objet tant qu'aucun ne l'a été, dans une seule colonne à droite de l'onglet", async () => {
     const w = await open()
-    expect(w.findAll('.buffer-row > *').map((e) => e.classes()[0])).toEqual(['buffer-panel', 'layout-card'])
-    expect(layoutCard(w).get('.hover-hint').text()).toBe('Hover an item of a layout to see its card')
-    expect(layoutCard(w).classes()).toContain('panel')
+    expect(w.findAll('.move-view > *').map((e) => e.classes()[0])).toEqual(['main', 'item-card'])
+    expect(w.findAll('.main > .buffer-panel, .main > .panels')).toHaveLength(2)
+    expect(itemCard(w).classes()).toContain('panel')
+    expect(itemCard(w).get('.hover-hint').text()).toBe('Hover an item to see its card')
     store.status = { language: 'fr' } as Status
     await flushPromises()
-    expect(layoutCard(w).get('.hover-hint').text()).toBe("Survolez un objet d'une grille pour voir sa fiche")
+    expect(itemCard(w).get('.hover-hint').text()).toBe('Survolez un objet pour voir sa fiche')
     moveBuffer.entries = [CHARM]
     await flushPromises()
-    expect(w.find('.buffer-panel .card').exists()).toBe(true)
-    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(w.findAll('.tooltip')).toHaveLength(0)
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+  })
+
+  it("montre la fiche d'une tuile du tampon survolée, puis celle d'une grille, en gardant la dernière", async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(cardName(w).text()).toBe('Ruby Small Charm')
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseleave')
+    expect(cardName(w).text()).toBe('Ruby Small Charm')
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(cardName(w).text()).toBe('Shako')
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(cardName(w).text()).toBe('Ruby Small Charm')
+    expect(w.findAll('.tooltip')).toHaveLength(1)
+  })
+
+  it("garde la fiche d'un objet du tampon à sa relecture, l'efface quand il quitte le tampon", async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    moveBuffer.entries = [{ ...CHARM, item: { ...CHARM.item, name: 'Petit charme de rubis' } }]
+    await flushPromises()
+    expect(cardName(w).text()).toBe('Petit charme de rubis')
+    moveBuffer.entries = []
+    await flushPromises()
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+    // revenu plus tard, il ne la rouvre pas
+    moveBuffer.entries = [CHARM]
+    await flushPromises()
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+  })
+
+  it("ne change rien au survol d'une tuile du tampon pendant un glisser", async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 
   it("montre la fiche de l'objet survolé et la garde quand le pointeur le quitte, jusqu'au suivant", async () => {
     stashItems.mockResolvedValue([{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1' }])
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
-    expect(layoutCardName(w).text()).toBe('Shako')
-    expect(layoutCard(w).find('.hover-hint').exists()).toBe(false)
+    expect(cardName(w).text()).toBe('Shako')
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(false)
     await tile(w, 'Shako').trigger('mouseleave')
-    expect(layoutCardName(w).text()).toBe('Shako')
+    expect(cardName(w).text()).toBe('Shako')
     await panels(w)[1].get('.tile').trigger('mouseenter')
-    expect(layoutCardName(w).text()).toBe('Amulet')
+    expect(cardName(w).text()).toBe('Amulet')
   })
 
   it('garde le clic pour choisir la tuile survolée', async () => {
@@ -540,17 +584,17 @@ describe('onglet Transfert : fiche des objets des grilles', () => {
     await tile(w, 'Ring').trigger('mouseenter')
     await tile(w, 'Ring').trigger('click')
     expect(isPicked('/Azula#2')).toBe(true)
-    expect(layoutCardName(w).text()).toBe('Ring')
+    expect(cardName(w).text()).toBe('Ring')
   })
 
   it("ne change rien au survol pendant un glisser, et reprend après", async () => {
     const w = await open()
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await tile(w, 'Ring').trigger('mouseenter')
-    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
     await tile(w, 'Shako').trigger('dragend')
     await tile(w, 'Ring').trigger('mouseenter')
-    expect(layoutCardName(w).text()).toBe('Ring')
+    expect(cardName(w).text()).toBe('Ring')
   })
 
   it("garde la fiche à la relecture tant que l'objet reste chez lui, l'efface quand il en sort", async () => {
@@ -558,16 +602,16 @@ describe('onglet Transfert : fiche des objets des grilles', () => {
     await tile(w, 'Ring').trigger('mouseenter')
     store.revision++
     await flushPromises()
-    expect(layoutCardName(w).text()).toBe('Ring')
+    expect(cardName(w).text()).toBe('Ring')
     characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO], hiddenCells: [] })
     store.revision++
     await flushPromises()
-    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
     // revenu plus tard, il ne la rouvre pas
     characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO, RING], hiddenCells: [] })
     store.revision++
     await flushPromises()
-    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 
   it("efface la fiche quand le panneau de l'objet passe à un autre propriétaire", async () => {
@@ -575,6 +619,6 @@ describe('onglet Transfert : fiche des objets des grilles', () => {
     await tile(w, 'Shako').trigger('mouseenter')
     await panels(w)[0].get('select.owner').setValue('/Shared.d2i')
     await flushPromises()
-    expect(layoutCard(w).find('.hover-hint').exists()).toBe(true)
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 })
