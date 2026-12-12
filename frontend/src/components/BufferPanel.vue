@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import type { BufferedItem, BufferReference, CharacterInfo, StashInfo } from '../api'
 import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
-import { endItemDrag, startItemDrag } from '../itemDrag'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../moveBuffer'
 import ItemTile from './ItemTile.vue'
 
@@ -55,14 +55,41 @@ async function clear() {
   }
 }
 
+/**
+ * Le panneau, comme zone de dépôt : entouré de blanc tant qu'un objet glissé le survole (le compteur d'entrées de
+ * `itemDrag` ignore le passage d'une tuile à l'autre), sauf une entrée du tampon, qui y est déjà.
+ */
+const zone = Symbol('tampon')
+/** une entrée du tampon est en cours de glisser */
+const ownDrag = ref(false)
+function enter() {
+  if (!ownDrag.value) enterDropZone(zone)
+}
+function dropHere() {
+  endItemDrag()
+  emit('drop')
+}
+
 function dragStart(e: DragEvent, entry: BufferedItem) {
   startItemDrag(e, entry.itemId, entry.invWidth, entry.invHeight, entry.equipSlots)
+  ownDrag.value = true
   emit('drag', entry)
+}
+function dragEnd() {
+  ownDrag.value = false
+  endItemDrag()
 }
 </script>
 
 <template>
-  <section class="buffer-panel panel" @dragover.prevent @drop.prevent="emit('drop')">
+  <section
+    class="buffer-panel panel"
+    :class="{ 'drop-target': itemDrag.zone === zone }"
+    @dragenter="enter"
+    @dragleave="leaveDropZone(zone)"
+    @dragover.prevent
+    @drop.prevent="dropHere"
+  >
     <div class="head">
       <div class="panel-title">{{ t('buffer.title', { n: moveBuffer.entries.length }) }}</div>
       <button
@@ -102,7 +129,7 @@ function dragStart(e: DragEvent, entry: BufferedItem) {
         draggable="true"
         @mouseenter="emit('hover', e)"
         @dragstart="dragStart($event, e)"
-        @dragend="endItemDrag"
+        @dragend="dragEnd"
       >
         <ItemTile :item="e.item" :owner="ownerLabel(e)" :place="e.locationLabel" />
         <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
@@ -121,6 +148,11 @@ function dragStart(e: DragEvent, entry: BufferedItem) {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px 16px;
+}
+/* objet glissé au-dessus : cadre blanc de 2 px, comme l'empreinte, sans changer la taille du panneau */
+.buffer-panel.drop-target {
+  border-color: var(--footprint);
+  box-shadow: inset 0 0 0 1px var(--footprint);
 }
 .buffer-panel > * {
   flex: 1 1 100%;

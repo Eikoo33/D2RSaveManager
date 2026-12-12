@@ -35,7 +35,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 | `--error` | `#ff6b5e` | text of an error message only (`.error-text`), contrast ≥ 5.7:1 on the panels (`ENF-06`) |
 | `--green` | `#5cb85c` | success |
 | `--buffer` | `#4fc3d9` | *(item move)* everything related to the move buffer: buffer button when on, buffer mark, arriving items of the "Move to…" preview |
-| `--footprint` | `#f4f1ea` | *(item move)* footprint of a dragged item where it would fit |
+| `--footprint` | `#f4f1ea` | *(item move)* footprint of a dragged item where it would fit; frame of the buffer panel under a dragged item |
 | `--blue` | `#6a8fd8` | secondary accent |
 
 **Item qualities** (classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges): unique `#c8b07a`, set `#4fd04f`, rare `#f2e35a`, magic `#8484ff`, crafted `#ffa53a`, tempered `#e08cff`, runeword `#c8b07a`, normal and superior `#e6e6e6`, inferior `#8d8d8d`.
@@ -71,6 +71,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 | *(item move)* Arriving item in the "Move to…" preview | **cyan** 2 px outline (`.arriving`) | preview of the dialog |
 | *(item move)* Item tile of the "Move to…" series: included / excluded / greyed | included: ticked gold checkbox, 1 px **gold-dim** border; excluded: empty checkbox, 1 px **dashed** `--border` border, whole tile at 45 % opacity; greyed (included but refused or warned): image and text in grey (`grayscale`, 60 % opacity), its reason underneath in its own colour (error text, or warning yellow) | tiles of the dialog |
 | *(item move)* Footprint of a dragged item | **white** 2 px frame (`--footprint`) on the cells it would take, the hovered cell being its top left cell; **red** when it would not fit (outside the grid, over another item); on an equipment doll, the hovered slot in white, red when it is taken or when the item does not fit that slot (`equipSlots`) | every drag and drop: Transfer tab, "Move to…" preview |
+| *(item move)* Buffer panel under a dragged item | while an item of a layout is dragged over the buffer panel, its frame is outlined in **white** (`--footprint`, 2 px: border colour plus a 1 px inset shadow, no change of size), to say that dropping it there puts it in the buffer; gone when the item leaves the panel, is dropped or the drag ends; an entry dragged from the buffer itself does not outline it | Transfer tab |
 
 ## 5. Buttons and controls
 
