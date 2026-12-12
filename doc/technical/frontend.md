@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Behaviour of the web application (`frontend/src/`). Components, global state and conventions. What the user must be able to do, without the component detail, is in the [functional specification](../functional/functional-specification.md). The front-end tests (Vitest, `src/**/*.test.ts`, coverage gate) are described in [testing.md](../development/testing.md).
+Behaviour of the web application (`frontend/src/`). Components, global state and conventions. What the user must be able to do, without the component detail, is in the [functional specification](../functional/functional-specification.md). The visual design (palette, outlines, buttons, layout, patterns) is gathered in [ui-design.md](ui-design.md). The front-end tests (Vitest, `src/**/*.test.ts`, coverage gate) are described in [testing.md](../development/testing.md).
 
 - **Characters tab** (`EF-PERS-01` to `EF-PERS-04`, `EF-PERS-07`, `EF-COF-01`, `EF-ARC-02`):
   - the left-hand menu lists Active characters (with the Played characters / Mules views), Shared stash and the archive folders. It collapses, and characters can be dropped onto it by drag and drop;

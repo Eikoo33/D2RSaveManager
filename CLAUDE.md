@@ -57,6 +57,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `storage.md` for a file of the data folder (settings, histories, logs) or its format;
     - `business-rules.md` for a business rule;
     - `frontend.md` for a view, a component or i18n;
+    - `ui-design.md` for a visual or interaction choice of the interface (colour and its meaning, outline, button, layout, pattern);
     - `configuration.md` for a property, a variable or a setting;
     - `architecture.md` for a crate, a module, a file or the scan cycle;
     - `development.md` for building or testing;
