@@ -31,7 +31,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 | `--faint` | `#6f6453` | placeholders, faint text |
 | `--gold` | `#d4ad62` | title, active tab, focus outline, picked items |
 | `--gold-dim` | `#8f7340` | border of a hovered button |
-| `--red` | `#d9534a` | borders: the item shown (`.sel`), a footprint that does not fit; the game's red ("Unidentified" on a card). Never for error text |
+| `--red` | `#d9534a` | borders: the item shown (`.sel`), a footprint that does not fit; the game's red ("Unidentified" on a card, a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip`). Never for error text |
 | `--error` | `#ff6b5e` | text of an error message only (`.error-text`), contrast ≥ 5.7:1 on the panels (`ENF-06`) |
 | `--green` | `#5cb85c` | success |
 | `--buffer` | `#4fc3d9` | *(item move)* everything related to the move buffer: buffer button when on, buffer mark, arriving items of the "Move to…" preview |
