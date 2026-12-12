@@ -132,14 +132,16 @@ async fn a_preview_answers_where_the_item_would_go_in_the_interface_language() {
 async fn a_preview_of_an_equipment_gives_its_warnings_in_the_interface_language() {
     let warnings = vec![EquipWarning::Strength {
         required: 100,
-        actual: 50,
+        actual: 64,
+        base: 50,
     }];
     let outcome = Ok(preview(Placement::Equipped { slot: 4 }, warnings));
     let app = app_answering(outcome, Language::Fr);
     let body =
         r#"{"itemId":"/Eikar#0","destination":{"owner":"/Eikar","place":"equipped","slot":4}}"#;
     let warning = json!({"kind": "strength",
-        "message": "Demande 100 en force ; le personnage en a 50.", "required": 100, "actual": 50});
+        "message": "Demande 100 en force ; le personnage en a 64 (base 50).", "required": 100,
+        "actual": 64, "base": 50});
     assert_eq!(
         post(&app, PREVIEW, body).await,
         (
@@ -548,6 +550,7 @@ async fn the_answers_of_the_move_respect_the_contract() {
         EquipWarning::Dexterity {
             required: 80,
             actual: 20,
+            base: 20,
         },
     ];
     let previewed = Ok(preview(Placement::Equipped { slot: 4 }, warnings));

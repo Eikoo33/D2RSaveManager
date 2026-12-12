@@ -1,9 +1,10 @@
 //! Body slots: whether an item can be equipped on a slot of a character. The slot must accept
 //! the type of the item (`BodyLoc1`, `BodyLoc2` of `itemtypes.txt`) and be free, and the two
 //! hands of a weapon set must follow the rules of the game (two-handed weapons, two weapons,
-//! quivers). A class restriction, a level below the required level of the item and a base
-//! strength or dexterity below the requirement of the base of the item do not block: they are
-//! warnings for the preview.
+//! quivers). A class restriction, a level below the required level of the item and a strength
+//! or dexterity below the requirement of the base of the item do not block: they are warnings
+//! for the preview. The strength and dexterity are those of the wearer with the bonuses of the
+//! items active on it ([`attributes`](super::attributes)).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -15,6 +16,7 @@ use d2r_save::txt_table::TxtTable;
 
 use crate::codec_tables::{CodecTables, ItemBase};
 use crate::mercenaries::{Mercenaries, MercenaryKind};
+use crate::placement::attributes::{Attributes, character_attributes, mercenary_attributes};
 use crate::skills_and_classes::CLASS_CODES;
 
 /// A body slot, numbered as in the saves (`Item.body_location`).
@@ -166,19 +168,26 @@ pub enum EquipWarning {
         /// experience for the mercenary (`Mercenaries::level`).
         actual: u32,
     },
-    /// The base strength of the character is below the strength the base of the item needs.
+    /// The strength of the wearer, with the bonuses of its active items
+    /// ([`attributes`](super::attributes)), is below the strength the base of the item needs.
     Strength {
         /// Strength the base of the item needs (`reqstr`).
         required: u32,
-        /// Base strength of the character (`Character.strength`).
+        /// Strength of the wearer with the bonuses of its active items.
         actual: u32,
+        /// Strength of the wearer without them: `Character.strength` for the character, the
+        /// value of its type and level for the mercenary.
+        base: u32,
     },
-    /// The base dexterity of the character is below the dexterity the base of the item needs.
+    /// The dexterity of the wearer, with the bonuses of its active items, is below the
+    /// dexterity the base of the item needs.
     Dexterity {
         /// Dexterity the base of the item needs (`reqdex`).
         required: u32,
-        /// Base dexterity of the character (`Character.dexterity`).
+        /// Dexterity of the wearer with the bonuses of its active items.
         actual: u32,
+        /// Dexterity of the wearer without them.
+        base: u32,
     },
 }
 
@@ -215,20 +224,32 @@ pub fn check_equip(
         .filter(|&class_id| class_id != character.class_id)
         .map(|required_class_id| EquipWarning::Class { required_class_id });
     let level = level_warning(required_level, u32::from(character.level));
-    let strength =
-        (character.strength < base.required_strength).then_some(EquipWarning::Strength {
-            required: base.required_strength,
-            actual: character.strength,
-        });
-    let dexterity =
-        (character.dexterity < base.required_dexterity).then_some(EquipWarning::Dexterity {
-            required: base.required_dexterity,
-            actual: character.dexterity,
-        });
+    let [strength, dexterity] = attribute_warnings(base, &character_attributes(tables, character));
     Ok([class, level, strength, dexterity]
         .into_iter()
         .flatten()
         .collect())
+}
+
+/// The warnings of a wearer of `attributes` for an item of base `base`: its strength, then its
+/// dexterity, if below the requirement of the base.
+fn attribute_warnings(base: &ItemBase, attributes: &Attributes) -> [Option<EquipWarning>; 2] {
+    let Attributes {
+        strength,
+        dexterity,
+    } = *attributes;
+    [
+        (strength.effective < base.required_strength).then_some(EquipWarning::Strength {
+            required: base.required_strength,
+            actual: strength.effective,
+            base: strength.base,
+        }),
+        (dexterity.effective < base.required_dexterity).then_some(EquipWarning::Dexterity {
+            required: base.required_dexterity,
+            actual: dexterity.effective,
+            base: dexterity.base,
+        }),
+    ]
 }
 
 /// The first slot, in the order of their numbers, where `wearer` of `character` can equip
@@ -279,8 +300,10 @@ fn level_warning(required_level: Option<u32>, actual: u32) -> Option<EquipWarnin
 /// Whether `item`, which requires the level `required_level`, can be equipped by the
 /// mercenary of `character` on `slot`. The mercenary takes on each of its slots the item
 /// types of its kind, and no item restricted to another class than its equivalent class; it
-/// is warned when its level, computed from its experience, is below `required_level` (no
-/// warning when its experience is unknown), and its strength and dexterity are not read.
+/// is warned when its level, computed from its experience, is below `required_level`, or when
+/// its strength or dexterity (those of its type and level, with the bonuses of the items it
+/// wears) is below the requirement of the base of the item; none of these warnings when its
+/// experience is unknown.
 fn check_mercenary_equip(
     tables: &CodecTables,
     character: &Character,
@@ -326,7 +349,10 @@ fn check_mercenary_equip(
         .mercenary_experience
         .and_then(|experience| Mercenaries::game().level(mercenary_type, experience))
         .and_then(|actual| level_warning(required_level, u32::from(actual)));
-    Ok(level.into_iter().collect())
+    let attributes = mercenary_attributes(character)
+        .map(|attributes| attribute_warnings(base, &attributes))
+        .unwrap_or_default();
+    Ok([level].into_iter().chain(attributes).flatten().collect())
 }
 
 /// A slot of a mercenary and the item types it takes there.
@@ -588,7 +614,7 @@ impl EquipmentTypes {
 #[cfg(test)]
 mod tests {
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, Mode};
+    use d2r_save::item::{Item, ItemStat, Mode};
 
     use super::{
         EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip,
@@ -604,6 +630,18 @@ mod tests {
     const CLASSES: [u8; 8] = [0, 1, 2, 3, 4, 5, 6, 7];
     /// Base strength and dexterity above every requirement of the game.
     const STRONG: u32 = 500;
+
+    const STRENGTH: i32 = 0;
+    const DEXTERITY: i32 = 2;
+
+    /// Stat `id` of `value`.
+    fn stat(id: i32, value: i32) -> ItemStat {
+        ItemStat {
+            id,
+            layer: 0,
+            value,
+        }
+    }
 
     /// Item of base `code`, not yet placed.
     fn item(code: &str) -> Item {
@@ -1358,15 +1396,149 @@ mod tests {
     }
 
     #[test]
-    fn the_mercenary_gets_no_strength_nor_dexterity_warning() {
-        // its strength and dexterity are not read; uap (Shako): reqstr 50; am1: reqdex 45
+    fn a_mercenary_of_unknown_experience_gets_no_strength_nor_dexterity_warning() {
+        // its level, and so its strength and dexterity, are unknown; uap (Shako): reqstr 50;
+        // sbw (Short Bow): reqdex 15
         assert_eq!(
             check_mercenary(&mercenary(IRON_WOLF, &[]), "uap", Slot::Head),
             Ok(vec![])
         );
         assert_eq!(
-            check_mercenary(&mercenary(ROGUE, &[]), "am1", Slot::RightHand),
+            check_mercenary(&mercenary(ROGUE, &[]), "sbw", Slot::RightHand),
             Ok(vec![])
+        );
+    }
+
+    /// Rogue mercenary of level 1 (no experience: strength 35, dexterity 45, the values of the
+    /// first row of its type), who wears `items` with their stats.
+    fn rogue_wearing(items: Vec<Item>) -> Character {
+        Character {
+            mercenary_experience: Some(0),
+            merc_items: items,
+            ..mercenary(ROGUE, &[])
+        }
+    }
+
+    #[test]
+    fn the_strength_and_dexterity_of_the_mercenary_are_those_of_its_type_and_level() {
+        // uap (Shako): reqstr 50; lbw (Long Bow): reqstr 22, reqdex 19; 6lb (Shadow Bow):
+        // reqstr 52, reqdex 188
+        let naked = rogue_wearing(vec![]);
+        assert_eq!(
+            check_mercenary(&naked, "uap", Slot::Head),
+            Ok(vec![EquipWarning::Strength {
+                required: 50,
+                actual: 35,
+                base: 35
+            }])
+        );
+        assert_eq!(check_mercenary(&naked, "lbw", Slot::RightHand), Ok(vec![]));
+        assert_eq!(
+            check_mercenary(&naked, "6lb", Slot::RightHand),
+            Ok(vec![
+                EquipWarning::Strength {
+                    required: 52,
+                    actual: 35,
+                    base: 35
+                },
+                EquipWarning::Dexterity {
+                    required: 188,
+                    actual: 45,
+                    base: 45
+                }
+            ])
+        );
+    }
+
+    #[test]
+    fn the_items_the_mercenary_wears_raise_its_strength_and_dexterity() {
+        let torso = Item {
+            stats: vec![stat(STRENGTH, 15), stat(DEXTERITY, 143)],
+            ..worn("qui", Slot::Torso)
+        };
+        let dressed = rogue_wearing(vec![torso.clone()]);
+        assert_eq!(check_mercenary(&dressed, "uap", Slot::Head), Ok(vec![]));
+        assert_eq!(
+            check_mercenary(&dressed, "6lb", Slot::RightHand),
+            Ok(vec![EquipWarning::Strength {
+                required: 52,
+                actual: 50,
+                base: 35
+            }])
+        );
+        let less_dexterous = Item {
+            stats: vec![stat(STRENGTH, 17), stat(DEXTERITY, 142)],
+            ..torso
+        };
+        assert_eq!(
+            check_mercenary(&rogue_wearing(vec![less_dexterous]), "6lb", Slot::RightHand),
+            Ok(vec![EquipWarning::Dexterity {
+                required: 188,
+                actual: 187,
+                base: 45
+            }])
+        );
+    }
+
+    #[test]
+    fn the_charms_of_the_character_do_not_raise_the_mercenary() {
+        let charm = Item {
+            page: Some(0),
+            stats: vec![stat(STRENGTH, 20)],
+            ..item("cm1")
+        };
+        let charmed = Character {
+            items: vec![charm],
+            ..rogue_wearing(vec![])
+        };
+        assert_eq!(
+            check_mercenary(&charmed, "uap", Slot::Head),
+            Ok(vec![EquipWarning::Strength {
+                required: 50,
+                actual: 35,
+                base: 35
+            }])
+        );
+    }
+
+    #[test]
+    fn the_active_items_of_the_character_raise_its_strength_and_dexterity() {
+        // lax (Large Axe): reqstr 35; sbw (Short Bow): reqdex 15
+        let charm = |page, strength, dexterity| Item {
+            page: Some(page),
+            stats: vec![stat(STRENGTH, strength), stat(DEXTERITY, dexterity)],
+            ..item("cm1")
+        };
+        let ring = Item {
+            stats: vec![stat(STRENGTH, 5), stat(DEXTERITY, 5)],
+            ..worn("rin", Slot::RightRing)
+        };
+        let charmed = Character {
+            items: vec![charm(0, 5, 5), ring.clone()],
+            ..with_stats(BARBARIAN, 25, 5)
+        };
+        assert_eq!(check(&charmed, "lax", Slot::RightHand), Ok(vec![]));
+        assert_eq!(check(&charmed, "sbw", Slot::RightHand), Ok(vec![]));
+        // a charm of the stash does not count
+        let stashed = Character {
+            items: vec![charm(4, 5, 5), ring],
+            ..with_stats(BARBARIAN, 25, 5)
+        };
+        assert_eq!(
+            check(&stashed, "lax", Slot::RightHand),
+            Ok(vec![EquipWarning::Strength {
+                required: 35,
+                actual: 30,
+                base: 25
+            }])
+        );
+        assert_eq!(
+            check(&stashed, "sbw", Slot::RightHand),
+            Ok(vec![EquipWarning::Dexterity {
+                required: 15,
+                actual: 10,
+                base: 5
+            }])
         );
     }
 
@@ -1395,7 +1567,8 @@ mod tests {
             check(&with_stats(BARBARIAN, 34, 0), "lax", Slot::RightHand),
             Ok(vec![EquipWarning::Strength {
                 required: 35,
-                actual: 34
+                actual: 34,
+                base: 34
             }])
         );
         assert_eq!(
@@ -1411,7 +1584,8 @@ mod tests {
             check(&with_stats(AMAZON, 0, 14), "sbw", Slot::RightHand),
             Ok(vec![EquipWarning::Dexterity {
                 required: 15,
-                actual: 14
+                actual: 14,
+                base: 14
             }])
         );
         assert_eq!(
@@ -1427,7 +1601,8 @@ mod tests {
             check(&with_stats(AMAZON, 49, 0), "uap", Slot::Head),
             Ok(vec![EquipWarning::Strength {
                 required: 50,
-                actual: 49
+                actual: 49,
+                base: 49
             }])
         );
     }
@@ -1451,11 +1626,13 @@ mod tests {
                 },
                 EquipWarning::Strength {
                     required: 30,
-                    actual: 29
+                    actual: 29,
+                    base: 29
                 },
                 EquipWarning::Dexterity {
                     required: 45,
-                    actual: 44
+                    actual: 44,
+                    base: 44
                 },
             ])
         );

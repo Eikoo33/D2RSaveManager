@@ -1,8 +1,9 @@
 //! Free space in a grid (inventory, personal stash, cube, normal tab of the shared stash):
 //! whether an item fits on a chosen cell, and the first free place in the game's order. The
 //! grids of a save read from its file are given by [`occupancy`]; the body slots are checked
-//! by [`equipment`].
+//! by [`equipment`], with the strength and dexterity of the wearer from [`attributes`].
 
+pub mod attributes;
 pub mod equipment;
 pub mod limited_charms;
 pub mod occupancy;

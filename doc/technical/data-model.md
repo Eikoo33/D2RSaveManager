@@ -146,7 +146,8 @@ MoveSeriesItem  { itemId, cell?, slot? }         // POST /api/items/move/preview
 MoveSeriesPreview { items: [{ itemId,            // answer of the series preview, one entry per item in the order given
                   preview: MovePreview | null,    // where the item would arrive, after the previous accepted items
                   error: { code, message } | null }] }  // why it is refused (code and message of the single preview)
-MoveWarning     { kind, message, required, actual }  // kind: class | level | strength | dexterity; required / actual: null for the class
+MoveWarning     { kind, message, required, actual, base }  // kind: class | level | strength | dexterity; required / actual: null for the class;
+                                                       // strength / dexterity: actual = effective value of the wearer (base + active items, RG-DEP-08), base = without the items; base null for class and level
 BufferView      { entries: BufferedItem[], removed: RemovedBufferItem[], unverified: UnverifiedBufferItem[] }  // move buffer
 BufferedItem    { reference,                      // key of the reference (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>)
                   name,                           // in the item language when it was added

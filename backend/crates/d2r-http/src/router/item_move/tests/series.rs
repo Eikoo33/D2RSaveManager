@@ -135,7 +135,7 @@ async fn the_slot_of_the_destination_is_taken_unless_the_item_names_its_own() {
         json!({"location": "equipped", "locationLabel": "Equipped — Right ring", "x": 6,
             "y": 0, "contentHash": "00000000000000ab", "warnings": [{"kind": "level",
             "message": "Requires level 47; the character is level 1.", "required": 47,
-            "actual": 1}]})
+            "actual": 1, "base": null}]})
     );
     assert_eq!(
         answer["items"][1],

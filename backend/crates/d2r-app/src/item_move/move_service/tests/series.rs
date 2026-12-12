@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use d2r_core::placement::equipment::{EquipRefusal, Slot, Wearer};
+use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
 use d2r_save::graft::{ListKind, insert_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
@@ -509,4 +509,31 @@ fn the_unique_charms_placed_by_a_series_count_and_those_it_takes_out_free_the_in
     ];
     let previews = series(store(&[]), &character("Lydia"), &moves).unwrap();
     assert!(previews.iter().all(Result::is_ok), "{previews:?}");
+}
+
+#[test]
+fn a_charm_that_leaves_the_inventory_no_longer_raises_the_next_items_of_the_series() {
+    // Lydia's small charm of +2 strength goes to her stash, then her Wizardspike (strength 38)
+    // goes back to slot 11: her strength is 29, 30 with the other charm (+1) of her inventory
+    let previews = series(
+        store(&[]),
+        &character("Lydia"),
+        &[
+            to_grid(item("Lydia", 46), StoragePage::Stash, None),
+            to_slot(item("Lydia", 48), Wearer::Character, Slot::RightHandSwap),
+        ],
+    )
+    .expect("a series");
+    assert_eq!(
+        previews[1],
+        Ok(MovePreview {
+            placement: Placement::Equipped { slot: 11 },
+            warnings: vec![EquipWarning::Strength {
+                required: 38,
+                actual: 30,
+                base: 29
+            }],
+            item_hash: hash(LYDIA, 48),
+        })
+    );
 }

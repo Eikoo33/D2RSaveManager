@@ -23,7 +23,8 @@
                 "kind": "level",
                 "message": "Requires level 65; the character is level 1.",
                 "required": 65,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },
@@ -42,7 +43,8 @@
                 "kind": "level",
                 "message": "Requires level 74; the character is level 1.",
                 "required": 74,
-                "actual": 1
+                "actual": 1,
+                "base": null
               }
             ]
           },
@@ -69,13 +71,15 @@
                 "kind": "level",
                 "message": "Requires level 41; the character is level 1.",
                 "required": 41,
-                "actual": 1
+                "actual": 1,
+                "base": null
               },
               {
                 "kind": "strength",
-                "message": "Requires 58 strength; the character has 15.",
+                "message": "Requires 58 strength; the character has 15 (base 15).",
                 "required": 58,
-                "actual": 15
+                "actual": 15,
+                "base": 15
               }
             ]
           },
@@ -94,25 +98,29 @@
                 "kind": "class",
                 "message": "Reserved for the Amazon class.",
                 "required": null,
-                "actual": null
+                "actual": null,
+                "base": null
               },
               {
                 "kind": "level",
                 "message": "Requires level 65; the character is level 1.",
                 "required": 65,
-                "actual": 1
+                "actual": 1,
+                "base": null
               },
               {
                 "kind": "strength",
-                "message": "Requires 87 strength; the character has 15.",
+                "message": "Requires 87 strength; the character has 15 (base 15).",
                 "required": 87,
-                "actual": 15
+                "actual": 15,
+                "base": 15
               },
               {
                 "kind": "dexterity",
-                "message": "Requires 187 dexterity; the character has 25.",
+                "message": "Requires 187 dexterity; the character has 25 (base 25).",
                 "required": 187,
-                "actual": 25
+                "actual": 25,
+                "base": 25
               }
             ]
           },
