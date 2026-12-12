@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { BufferedItem, BufferReference, CharacterInfo, StashInfo } from '../api'
 import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
 import { endItemDrag, startItemDrag } from '../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../moveBuffer'
+import { qualityClass } from '../store'
+import ItemTooltip from './ItemTooltip.vue'
+import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Panneau du tampon de l'onglet Transfert : les objets mis de côté (ils restent dans leur sauvegarde), chacun avec
- * son propriétaire et sa place. Un objet glissé sur le panneau y entre ; un objet du tampon se glisse sur une case ou
- * un emplacement pour l'y déplacer. Les messages des références retirées ou non vérifiées restent jusqu'à leur
- * fermeture. Le tampon est relu à chaque changement des sauvegardes.
+ * Panneau du tampon de l'onglet Transfert : les objets mis de côté (ils restent dans leur sauvegarde), en tuiles
+ * (image, nom, propriétaire et place) ; la fiche de la tuile cliquée s'affiche dans la colonne de droite. Un objet
+ * glissé sur le panneau y entre ; un objet du tampon se glisse sur une case ou un emplacement pour l'y déplacer. Les
+ * messages des références retirées ou non vérifiées restent jusqu'à leur fermeture. Le tampon est relu à chaque
+ * changement des sauvegardes.
  */
 const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
 const emit = defineEmits<{
@@ -24,6 +28,14 @@ const emit = defineEmits<{
 const refusal = ref<string | null>(null)
 
 followBuffer()
+
+/** référence de l'objet dont la fiche est montrée */
+const chosenReference = ref<BufferReference | null>(null)
+const chosen = computed(() => moveBuffer.entries.find((e) => e.reference === chosenReference.value))
+// l'objet choisi quitte le tampon : sa fiche aussi, même s'il y revient plus tard
+watch(chosen, (entry) => {
+  if (!entry) chosenReference.value = null
+})
 
 /** nom du propriétaire, comme dans les listes de propriétaires ; son id tant qu'il n'est pas lu */
 function ownerLabel(entry: BufferedItem) {
@@ -90,22 +102,38 @@ function dragStart(e: DragEvent, entry: BufferedItem) {
         <button type="button" class="ghost close" :title="t('close')" @click="closeNotice(n.key)">✕</button>
       </li>
     </ul>
-    <ul v-if="moveBuffer.entries.length > 0" class="entries">
-      <li
-        v-for="e in moveBuffer.entries"
-        :key="e.reference"
-        class="entry"
-        draggable="true"
-        @dragstart="dragStart($event, e)"
-        @dragend="endItemDrag"
-      >
-        <span class="name">{{ e.name }}</span>
-        <span class="where muted">{{ ownerLabel(e) }} · {{ e.locationLabel }}</span>
-        <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
-          ✕
-        </button>
-      </li>
-    </ul>
+    <div v-if="moveBuffer.entries.length > 0" class="content">
+      <ul class="entries">
+        <li
+          v-for="e in moveBuffer.entries"
+          :key="e.reference"
+          class="entry"
+          :class="{ sel: e.reference === chosenReference }"
+          draggable="true"
+          @click="chosenReference = e.reference"
+          @dragstart="dragStart($event, e)"
+          @dragend="endItemDrag"
+        >
+          <ItemTypeIcon :item="e.item" />
+          <span class="text">
+            <span class="name" :class="qualityClass(e.item.quality, e.item.runeword)">{{ e.item.name }}</span>
+            <span class="where muted">{{ ownerLabel(e) }} · {{ e.locationLabel }}</span>
+          </span>
+          <button
+            type="button"
+            class="ghost remove"
+            :title="t('buffer.remove')"
+            @click.stop="remove(e.reference, e.name)"
+          >
+            ✕
+          </button>
+        </li>
+      </ul>
+      <div class="card">
+        <ItemTooltip v-if="chosen" :item="chosen.item" />
+        <p v-else class="pick-hint muted">{{ t('buffer.pickHint') }}</p>
+      </div>
+    </div>
     <p v-else class="empty muted">{{ t('buffer.empty') }}</p>
   </section>
 </template>
@@ -152,8 +180,7 @@ ul {
   flex-direction: column;
   gap: 4px;
 }
-.notice,
-.entry {
+.notice {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -162,10 +189,59 @@ ul {
   flex: 1;
   color: #ffcc66;
 }
+/* les tuiles à gauche, la colonne de la fiche toujours réservée à droite */
+.content {
+  --tile-width: 220px;
+  --tile-height: 64px;
+  --tile-gap: 6px;
+  --card-width: 360px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+/* au moins trois rangées de tuiles de haut ; au-delà, la liste défile */
+.entries {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--tile-width));
+  grid-auto-rows: var(--tile-height);
+  gap: var(--tile-gap);
+  height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
+  overflow-y: auto;
+  align-content: start;
+}
 .entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
   cursor: grab;
 }
-.entry .where {
+.entry:hover {
+  background: var(--panel-3);
+}
+/* objet dont la fiche est montrée : même marque que l'objet affiché des listes */
+.entry.sel {
+  border-color: var(--gold-dim);
+  background: #2a2118;
+}
+.entry .text {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  min-width: 0;
+}
+.entry .name,
+.entry .where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card {
+  flex: none;
+  width: var(--card-width);
 }
 </style>

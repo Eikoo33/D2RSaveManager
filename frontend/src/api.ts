@@ -416,6 +416,8 @@ export interface BufferedItem {
   equipSlots: number[]
   /** empreinte de l'objet, à donner au déplacement */
   contentHash: string
+  /** l'objet décrit, comme `ItemRecord.item` */
+  item: DescribedItem
 }
 
 /** référence retirée du tampon par cette lecture : objet disparu ou modifié */

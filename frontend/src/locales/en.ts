@@ -208,6 +208,7 @@ const messages = {
   'moveView.notMoved': '{name} not moved:',
   'buffer.title': 'Buffer ({n})',
   'buffer.empty': 'Drag an item here to put it in the buffer.',
+  'buffer.pickHint': 'Click an item to see its card',
   'buffer.put': 'Put in the buffer',
   'buffer.putOne': '{name} put in the buffer',
   'buffer.in': 'In the buffer',
