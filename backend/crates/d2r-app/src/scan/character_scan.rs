@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::string_table::StringTable;
@@ -94,6 +95,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
             item_count: 0,
             files: source.files,
             error: Some(error),
+            has_cube: false,
             has_mercenary: false,
         },
         items: Vec::new(),
@@ -178,6 +180,7 @@ fn readable(
         item_count: items.len(),
         files: source.files,
         error: character.item_error.clone().map(SaveError::Format),
+        has_cube: has_cube(character),
         has_mercenary: character.has_mercenary,
     };
     CharacterDetail {
@@ -296,6 +299,7 @@ mod tests {
                         file: saves("Mules/Azula.d2s"),
                         reason: "access denied".to_owned(),
                     })),
+                    has_cube: false,
                     has_mercenary: false,
                 },
                 items: Vec::new(),
@@ -408,9 +412,20 @@ mod tests {
                 item_count: 31,
                 files: vec!["Eikar.d2s".to_owned()],
                 error: None,
+                has_cube: true,
                 has_mercenary: true,
             }
         );
+    }
+
+    /// Reference save of a mule without a Horadric Cube.
+    const TOTO_I: &[u8] = include_bytes!("../../../../testdata/saves/TotoI.d2s");
+
+    #[test]
+    fn a_character_has_a_cube_only_with_a_horadric_cube_in_its_inventory_or_its_stash() {
+        let store = FakeStore::new(&[], &[]).with_file("TotoI.d2s", Ok(TOTO_I.to_vec()), 0);
+        assert!(eikar("", ENGLISH).character.has_cube);
+        assert!(!scan(&store, "TotoI.d2s", "", ENGLISH).character.has_cube);
     }
 
     /// Number, location, label, column, row and name of each record.

@@ -15,9 +15,11 @@ use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{
     EquipRefusal, EquipWarning, Slot, Wearer, check_equip, first_free_slot,
 };
-use d2r_core::placement::occupancy::{Occupancy, character_occupancy, item_size, stash_occupancy};
+use d2r_core::placement::occupancy::{
+    Occupancy, character_occupancy, has_cube, item_size, stash_occupancy,
+};
 use d2r_core::placement::{Cell, Refusal, check_cell, first_free_cell};
-use d2r_core::scan_labels::{Location, character_location};
+use d2r_core::scan_labels::Location;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item};
@@ -843,20 +845,6 @@ fn required_level(receiver: &Character, item: &Item) -> Option<u32> {
         .describe_item(item, i32::from(receiver.level), Language::En)
         .level_req
         .map(i32::unsigned_abs)
-}
-
-/// Code of the Horadric Cube.
-const CUBE: &str = "box";
-
-/// Whether `character` has a Horadric Cube in its inventory or its personal stash.
-fn has_cube(character: &Character) -> bool {
-    character.items.iter().any(|item| {
-        item.code == CUBE
-            && matches!(
-                character_location(item),
-                Location::Inventory | Location::Stash
-            )
-    })
 }
 
 /// The location of the grid `page` of a character.

@@ -59,6 +59,21 @@ pub fn character_occupancy(
     Ok(occupancy(tables, grid, items))
 }
 
+/// Code of the Horadric Cube.
+const CUBE: &str = "box";
+
+/// Whether `character` has a Horadric Cube in its inventory or its personal stash, the only
+/// places where the game opens it: then its cube is a grid.
+pub fn has_cube(character: &Character) -> bool {
+    character.items.iter().any(|item| {
+        item.code == CUBE
+            && matches!(
+                character_location(item),
+                Location::Inventory | Location::Stash
+            )
+    })
+}
+
 /// Grid of the normal tab `location` of a shared stash read as `tabs`, numbered from 1 among
 /// the normal tabs only, and the cells its items take.
 pub fn stash_occupancy(
@@ -125,7 +140,8 @@ mod tests {
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{
-        GridError, Occupancy, UnknownSize, character_occupancy, item_size, stash_occupancy,
+        GridError, Occupancy, UnknownSize, character_occupancy, has_cube, item_size,
+        stash_occupancy,
     };
     use crate::codec_tables::CodecTables;
     use crate::placement::{Cell, Grid, Rect, Size, check_cell};
@@ -341,6 +357,32 @@ mod tests {
                 Err(GridError::NotAGrid(location))
             );
         }
+    }
+
+    /// A character whose only item is `item`.
+    fn holding(item: Item) -> Character {
+        Character {
+            items: vec![item],
+            ..Character::default()
+        }
+    }
+
+    #[test]
+    fn a_character_has_a_cube_only_with_a_horadric_cube_in_its_inventory_or_its_stash() {
+        assert!(has_cube(&holding(stored("box", 0, 0, 0))));
+        assert!(has_cube(&holding(stored("box", 0, 0, 4))));
+        // another item, and a cube anywhere else
+        assert!(!has_cube(&holding(stored("rin", 0, 0, 0))));
+        assert!(!has_cube(&holding(stored("box", 0, 0, 3))));
+        assert!(!has_cube(&holding(item(
+            "box",
+            Mode::Cursor,
+            0,
+            0,
+            0,
+            None
+        ))));
+        assert!(!has_cube(&Character::default()));
     }
 
     /// A shared stash: a normal tab, the materials tab, the chronicle, a tab of unknown type
