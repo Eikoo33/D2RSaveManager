@@ -94,7 +94,7 @@
   "error.itemMove.storeFailed": "The saves could not be read.",
   "error.itemMove.target.notInCharacter": "A character has no shared stash tab.",
   "error.itemMove.target.notInStash": "A shared stash only has tabs (stash-tab-<n>).",
-  "error.itemMove.uniqueCharmAlreadyInInventory": "{name}: only one per inventory, and this character already has one.",
+  "error.itemMove.uniqueCharmAlreadyInInventory": "Only one charm of this kind per inventory: this character already has “{name}”.",
   "error.itemMove.unknownSize": "The size of this item is unknown: it cannot be placed in a grid.",
   "error.itemMove.unreadable": "The save {file} cannot be read entirely: {reason}",
   "error.itemMove.versionMismatch": "The two saves are of different versions ({source} and {destination}): the item cannot go from one to the other.",

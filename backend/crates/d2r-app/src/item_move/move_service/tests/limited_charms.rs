@@ -1,5 +1,5 @@
-//! Tests of the unique charms an inventory holds one of (Gheed's Fortune, Annihilus, Hellfire
-//! Torch): the inventory of the destination refuses a second one, the other grids do not.
+//! Tests of the unique charms an inventory holds one of per `carry1` group (here Gheed's
+//! Fortune): the inventory of the destination refuses a second one, the other grids do not.
 
 use d2r_save::item_position::StoragePage;
 

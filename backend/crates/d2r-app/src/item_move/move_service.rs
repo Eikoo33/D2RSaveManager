@@ -184,9 +184,10 @@ pub enum ItemMoveError {
     /// its personal stash.
     #[error("the character has no Horadric Cube")]
     NoCube,
-    /// The item is a unique charm of which an inventory holds one (Gheed's Fortune, Annihilus,
-    /// Hellfire Torch), and the inventory of the destination already holds one of that
-    /// unique, its row of `uniqueitems.txt`.
+    /// The item is a unique of which an inventory holds one per `carry1` group of
+    /// `uniqueitems.txt` (Gheed's Fortune, Annihilus, Hellfire Torch, the sunder charms), and
+    /// the inventory of the destination already holds one of its group: the row of that held
+    /// unique in `uniqueitems.txt`.
     #[error("the inventory already holds the unique charm {0}")]
     UniqueCharmAlreadyInInventory(u16),
     /// The grid has no free place for the item.

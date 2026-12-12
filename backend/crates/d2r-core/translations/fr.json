@@ -94,7 +94,7 @@
   "error.itemMove.storeFailed": "Les sauvegardes n'ont pas pu être lues.",
   "error.itemMove.target.notInCharacter": "Un personnage n'a pas d'onglet de coffre partagé.",
   "error.itemMove.target.notInStash": "Un coffre partagé n'a que des onglets (stash-tab-<n>).",
-  "error.itemMove.uniqueCharmAlreadyInInventory": "{name} : un seul par inventaire, ce personnage en a déjà un.",
+  "error.itemMove.uniqueCharmAlreadyInInventory": "Un seul charme de ce type par inventaire : ce personnage a déjà « {name} ».",
   "error.itemMove.unknownSize": "La taille de cet objet est inconnue : il ne peut pas être placé dans une grille.",
   "error.itemMove.unreadable": "La sauvegarde {file} ne peut pas être lue entièrement : {reason}",
   "error.itemMove.versionMismatch": "Les deux sauvegardes sont de versions différentes ({source} et {destination}) : l'objet ne peut pas passer de l'une à l'autre.",
