@@ -24,8 +24,6 @@ pub struct ScannedStash {
     pub stash: StashInfo,
     /// Its listed items.
     pub items: Vec<ItemRecord>,
-    /// Empty stacks of its materials tab: kept for the history, but not owned, so not listed.
-    pub empty_stacks: Vec<ItemRecord>,
 }
 
 /// Scans the shared stash saved in `file`, of the archive `folder` (empty for the active
@@ -67,7 +65,6 @@ fn readable(
         folder: &source.folder,
     };
     let mut items = Vec::new();
-    let mut empty_stacks = Vec::new();
     let mut number = 0;
     let mut normal_tabs = 0;
     let mut materials_tab = false;
@@ -82,8 +79,6 @@ fn readable(
                     let (stack, quantity) = stack(describer, &owner, number, item, languages);
                     if quantity > 0 {
                         items.push(stack);
-                    } else {
-                        empty_stacks.push(stack);
                     }
                     number += 1;
                 }
@@ -156,7 +151,6 @@ fn readable(
             runewords,
         },
         items,
-        empty_stacks,
     }
 }
 
@@ -228,7 +222,6 @@ fn unreadable(source: Source, error: SaveError) -> ScannedStash {
             runewords: 0,
         },
         items: Vec::new(),
-        empty_stacks: Vec::new(),
     }
 }
 
@@ -303,7 +296,6 @@ mod tests {
                     runewords: 0,
                 },
                 items: Vec::new(),
-                empty_stacks: Vec::new(),
             }
         );
     }
@@ -498,29 +490,6 @@ mod tests {
                     5,
                     "Ort Rune",
                     None
-                ),
-            ]
-        );
-        assert_eq!(
-            places(&scanned.empty_stacks),
-            [
-                (
-                    "/SharedStashSoftCoreV2.d2i#2",
-                    Location::StashRunes,
-                    "Runes",
-                    0,
-                    0,
-                    "Zod Rune",
-                    Some(0)
-                ),
-                (
-                    "/SharedStashSoftCoreV2.d2i#4",
-                    Location::StashRunes,
-                    "Runes",
-                    0,
-                    0,
-                    "Cham Rune",
-                    Some(0)
                 ),
             ]
         );
@@ -755,7 +724,6 @@ mod tests {
                 ),
             ]
         );
-        assert_eq!(scanned.empty_stacks.len(), 8);
         let item = &scanned.items[0];
         assert_eq!(
             (
