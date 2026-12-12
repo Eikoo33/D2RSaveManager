@@ -1,0 +1,124 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\"},\"items\":[{\"itemId\":\"/Eikar#20\"},{\"itemId\":\"/Lydia#22\"},{\"itemId\":\"/Lydia#23\"},{\"itemId\":\"/Lydia#47\"},{\"itemId\":\"/Lydia#50\"}]}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "itemId": "/Eikar#20",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Equipped — Right ring",
+            "x": 6,
+            "y": 0,
+            "contentHash": "dd10691bc5a6b2ca",
+            "warnings": [
+              {
+                "kind": "level",
+                "message": "Requires level 65; the character is level 1.",
+                "required": 65,
+                "actual": 1
+              }
+            ]
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Lydia#22",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Equipped — Left ring",
+            "x": 7,
+            "y": 0,
+            "contentHash": "ce3af267b0271734",
+            "warnings": [
+              {
+                "kind": "level",
+                "message": "Requires level 74; the character is level 1.",
+                "required": 74,
+                "actual": 1
+              }
+            ]
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Lydia#23",
+          "preview": null,
+          "error": {
+            "code": "EQUIP_REFUSED",
+            "message": "This slot already holds an item."
+          }
+        },
+        {
+          "itemId": "/Lydia#47",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Equipped — Right hand",
+            "x": 4,
+            "y": 0,
+            "contentHash": "9789a442bf13c87a",
+            "warnings": [
+              {
+                "kind": "level",
+                "message": "Requires level 41; the character is level 1.",
+                "required": 41,
+                "actual": 1
+              },
+              {
+                "kind": "strength",
+                "message": "Requires 58 strength; the character has 15.",
+                "required": 58,
+                "actual": 15
+              }
+            ]
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Lydia#50",
+          "preview": {
+            "location": "equipped",
+            "locationLabel": "Equipped — Right hand (swap)",
+            "x": 11,
+            "y": 0,
+            "contentHash": "cb954c11efd742a7",
+            "warnings": [
+              {
+                "kind": "class",
+                "message": "Reserved for the Amazon class.",
+                "required": null,
+                "actual": null
+              },
+              {
+                "kind": "level",
+                "message": "Requires level 65; the character is level 1.",
+                "required": 65,
+                "actual": 1
+              },
+              {
+                "kind": "strength",
+                "message": "Requires 87 strength; the character has 15.",
+                "required": 87,
+                "actual": 15
+              },
+              {
+                "kind": "dexterity",
+                "message": "Requires 187 dexterity; the character has 25.",
+                "required": 187,
+                "actual": 25
+              }
+            ]
+          },
+          "error": null
+        }
+      ]
+    }
+  }
+}

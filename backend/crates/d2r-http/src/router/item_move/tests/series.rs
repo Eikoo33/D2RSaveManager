@@ -182,6 +182,69 @@ async fn the_slot_of_the_destination_is_taken_unless_the_item_names_its_own() {
 }
 
 #[tokio::test]
+async fn an_equipment_without_a_slot_goes_to_the_slot_the_server_finds() {
+    let outcome = Ok(vec![
+        Ok(preview(Placement::Equipped { slot: 7 }, Vec::new())),
+        Err(ItemMoveError::Equip(EquipRefusal::SlotTaken)),
+    ]);
+    let app = app_answering(outcome, Language::Fr);
+    let body = r#"{"destination":{"owner":"/TotoI","place":"equipped"},
+        "items":[{"itemId":"/Eikar#20"},{"itemId":"/Lydia#22","slot":6}]}"#;
+    let (status, answer) = post(&app, SERIES, body).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        answer["items"][0]["preview"],
+        json!({"location": "equipped", "locationLabel": "Équipé — Anneau gauche", "x": 7,
+            "y": 0, "contentHash": "00000000000000ab", "warnings": []})
+    );
+    assert_eq!(answer["items"][1]["error"]["code"], "EQUIP_REFUSED");
+    assert_eq!(
+        received(&app),
+        [MoveCommand::PreviewSeries {
+            owner: owner("", "TotoI"),
+            moves: vec![
+                SeriesMove {
+                    item: item("", "Eikar", 20),
+                    target: Target::FreeSlot {
+                        wearer: Wearer::Character
+                    },
+                },
+                to_slot(item("", "Lydia", 22), Wearer::Character, Slot::RightRing),
+            ],
+        }]
+    );
+    // the mercenary, the same way
+    let outcome = Ok(vec![Ok(preview(
+        Placement::Equipped { slot: 1 },
+        Vec::new(),
+    ))]);
+    let app = app_answering(outcome, Language::En);
+    let body = r#"{"destination":{"owner":"/Lydia","place":"mercenary"},
+        "items":[{"itemId":"/Eikar#13"}]}"#;
+    let (status, answer) = post(&app, SERIES, body).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        (
+            &answer["items"][0]["preview"]["location"],
+            &answer["items"][0]["preview"]["x"]
+        ),
+        (&json!("mercenary"), &json!(1))
+    );
+    assert_eq!(
+        received(&app),
+        [MoveCommand::PreviewSeries {
+            owner: owner("", "Lydia"),
+            moves: vec![SeriesMove {
+                item: item("", "Eikar", 13),
+                target: Target::FreeSlot {
+                    wearer: Wearer::Mercenary
+                },
+            }],
+        }]
+    );
+}
+
+#[tokio::test]
 async fn a_missing_field_is_named_by_its_json_path_before_any_command() {
     let cases = [
         ("{}".to_owned(), "destination"),
@@ -210,12 +273,6 @@ async fn a_missing_field_is_named_by_its_json_path_before_any_command() {
         (
             to_lydia_inventory(r#"[{"itemId":"/Eikar#0"},{"itemId":"/Eikar#7","cell":{"x":1}}]"#),
             "items[1].cell.y",
-        ),
-        (
-            r#"{"destination":{"owner":"/TotoI","place":"equipped"},
-                "items":[{"itemId":"/Eikar#20","slot":6},{"itemId":"/Eikar#21"}]}"#
-                .to_owned(),
-            "destination.slot",
         ),
     ];
     for (body, field) in cases {

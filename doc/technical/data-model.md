@@ -133,7 +133,8 @@ MovePreview     { location, locationLabel,       // where the item arrives (Item
                   x, y,                           // column and row; equipment: x = slot number (1–12), y = 0
                   contentHash,                    // of the item, to give back to POST /api/items/move
                   warnings: MoveWarning[] }       // in the order class, level, strength, dexterity; they never block the move
-MoveSeriesItem  { itemId, cell?, slot? }         // POST /api/items/move/preview-series: an item of the series; cell { x, y } or slot overrides the destination's
+MoveSeriesItem  { itemId, cell?, slot? }         // POST /api/items/move/preview-series: an item of the series; cell { x, y } or slot overrides the destination's;
+                  // for equipped / mercenary without any slot, the server finds the first free slot that takes the item (in x of its preview)
 MoveSeriesPreview { items: [{ itemId,            // answer of the series preview, one entry per item in the order given
                   preview: MovePreview | null,    // where the item would arrive, after the previous accepted items
                   error: { code, message } | null }] }  // why it is refused (code and message of the single preview)

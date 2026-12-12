@@ -8,6 +8,7 @@ use d2r_app::error_chain::ErrorChain;
 use d2r_app::item_move::item_id::ItemId;
 use d2r_app::item_move::move_request::{
     DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination,
+    parse_series_destination,
 };
 use d2r_app::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove};
 use d2r_app::models::item_move::{MoveAnswer, SeriesAnswer, SeriesItemAnswer};
@@ -70,7 +71,8 @@ struct SeriesDestinationBody {
     owner: Option<String>,
     /// A key of `location`.
     place: Option<String>,
-    /// The equipment slot, 1 to 12, of the items that do not name theirs.
+    /// The equipment slot, 1 to 12, of the items that do not name theirs; without it, each
+    /// such item goes to the first free slot that takes it.
     slot: Option<u8>,
 }
 
@@ -82,7 +84,8 @@ struct SeriesItemBody {
     item_id: Option<String>,
     /// Its cell in a grid or a tab, none for the first free one.
     cell: Option<CellBody>,
-    /// Its equipment slot, none for the slot of the destination.
+    /// Its equipment slot, none for the slot of the destination (or the first free slot that
+    /// takes it).
     slot: Option<u8>,
 }
 
@@ -182,8 +185,8 @@ fn series_item<'a>(
     let id = required(body.item_id.as_deref(), &path("itemId"))?;
     let cell = cell(body.cell.as_ref(), &path("cell"))?;
     let item = parse_item_id(id, settings)?;
-    let destination =
-        parse_destination(owner, place, body.slot.or(default_slot), cell).map_err(|error| {
+    let destination = parse_series_destination(owner, place, body.slot.or(default_slot), cell)
+        .map_err(|error| {
             let field = match (&error, body.slot) {
                 (DestinationError::SlotNotAllowed, None) => "destination.slot".to_owned(),
                 (DestinationError::SlotNotAllowed, Some(_)) => path("slot"),

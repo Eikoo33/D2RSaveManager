@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"mercenary\"},\"items\":[{\"itemId\":\"/Eikar#13\"},{\"itemId\":\"/Eikar#16\"}]}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "itemId": "/Eikar#13",
+          "preview": {
+            "location": "mercenary",
+            "locationLabel": "Mercenaire",
+            "x": 1,
+            "y": 0,
+            "contentHash": "b307c91df54e36aa",
+            "warnings": []
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Eikar#16",
+          "preview": null,
+          "error": {
+            "code": "EQUIP_REFUSED",
+            "message": "Le mercenaire ne peut pas utiliser cet objet."
+          }
+        }
+      ]
+    }
+  }
+}
