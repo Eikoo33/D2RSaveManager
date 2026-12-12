@@ -7,15 +7,20 @@
 //!   count;
 //! - the mercenary: its base values from `hireling.txt` at its level, and the items it wears.
 //!
-//! An active item gives its own stats, its runeword stats and the stats of the items in its
-//! sockets: strength and dexterity, and their "per character level" variants (in eighths of
-//! the level of the wearer, rounded down). The bonuses of a set are not counted.
+//! An active item gives its own stats, its runeword stats, the stats of the items in its
+//! sockets and, for a set item, the lists of its own set bonuses that the active pieces of its
+//! set make active: strength and dexterity, and their "per character level" variants (in
+//! eighths of the level of the wearer, rounded down). The bonuses of the whole set
+//! (`sets.txt`) and those of the runes and gems in sockets (`gems.txt`) are not counted.
+
+use std::collections::HashSet;
 
 use d2r_save::character::Character;
-use d2r_save::item::{Item, ItemStat, Mode};
+use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
 use crate::codec_tables::{Category, CodecTables};
 use crate::mercenaries::Mercenaries;
+use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
 
 /// A strength or a dexterity: the base value and the value the active items make.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,7 +87,12 @@ fn raise<'a>(
     active: impl Iterator<Item = &'a Item>,
     level: u8,
 ) -> Attributes {
-    let stats: Vec<&ItemStat> = active.flat_map(stats_of).collect();
+    let active: Vec<&Item> = active.collect();
+    let worn_pieces = set_pieces(&active);
+    let stats: Vec<&ItemStat> = active
+        .iter()
+        .flat_map(|item| stats_of(item).chain(own_set_bonuses(item, &worn_pieces)))
+        .collect();
     let total = |id: i32| -> i64 {
         stats
             .iter()
@@ -102,6 +112,60 @@ fn raise<'a>(
         strength: attribute(strength, STRENGTH, STRENGTH_PER_LEVEL),
         dexterity: attribute(dexterity, DEXTERITY, DEXTERITY_PER_LEVEL),
     }
+}
+
+/// The set items of `active`, each piece once (identifiers of `setitems.txt`).
+fn set_pieces(active: &[&Item]) -> HashSet<i32> {
+    active
+        .iter()
+        .filter_map(|item| set_row(item))
+        .map(i32::from)
+        .collect()
+}
+
+/// Row of `setitems.txt` of `item`, if it is a set item.
+fn set_row(item: &Item) -> Option<u16> {
+    match item.quality {
+        QualityData::Set { row } => Some(row),
+        _ => None,
+    }
+}
+
+/// The own set bonuses of `item` (the lists of `aprop1a` to `aprop5b` it carries) that the
+/// pieces `worn_pieces` make active: by `add func` 2, the list `n` with `n + 1` pieces of its
+/// set worn; by `add func` 1, the list `n` with the `n`-th other piece of its set worn (in the
+/// order of their identifiers); none otherwise.
+fn own_set_bonuses<'a>(
+    item: &'a Item,
+    worn_pieces: &HashSet<i32>,
+) -> impl Iterator<Item = &'a ItemStat> {
+    let tables = UniquesAndSets::game();
+    let definition = set_row(item).and_then(|row| tables.set_item(row));
+    let active_lists: Vec<u8> = definition
+        .map(|definition| {
+            let members = tables.set_members(&definition.set_key);
+            let worn = |member: &SetItemDef| worn_pieces.contains(&member.id);
+            let count = members.iter().filter(|member| worn(member)).count();
+            let others: Vec<&SetItemDef> = members
+                .into_iter()
+                .filter(|member| member.id != definition.id)
+                .collect();
+            (1..=5)
+                .filter(|&number| match definition.add_func {
+                    1 => others
+                        .get(usize::from(number) - 1)
+                        .is_some_and(|other| worn(other)),
+                    2 => count > usize::from(number),
+                    _ => false,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let numbers = (1..=5u8).filter(move |number| item.set_bonus_mask & (1 << (number - 1)) != 0);
+    numbers
+        .zip(&item.set_bonus_stats)
+        .filter(move |(number, _)| active_lists.contains(number))
+        .flat_map(|(_, stats)| stats)
 }
 
 /// The stats an active `item` gives: its own, those of its runeword and those of the items
@@ -130,7 +194,7 @@ fn charm_of_the_inventory(tables: &CodecTables, item: &Item) -> bool {
 #[cfg(test)]
 mod tests {
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{Attribute, Attributes, character_attributes, mercenary_attributes};
     use crate::codec_tables::CodecTables;
@@ -303,13 +367,113 @@ mod tests {
         assert_eq!(of(&character(vec![helm])), attributes((82, 87), (40, 49)));
     }
 
+    /// Set item of row `row` of `setitems.txt` and of base `code`, worn on `slot`, carrying
+    /// the bonus lists `lists`: (number of the list, from 1, and its stats).
+    fn set_piece(code: &str, row: u16, slot: u8, lists: &[(u8, &[(i32, i32)])]) -> Item {
+        Item {
+            quality: QualityData::Set { row },
+            set_bonus_mask: lists
+                .iter()
+                .fold(0, |mask, &(number, _)| mask | 1 << (number - 1)),
+            set_bonus_stats: lists
+                .iter()
+                .map(|&(_, stats)| stats.iter().map(|&(id, value)| stat(id, value)).collect())
+                .collect(),
+            ..worn(code, slot, &[])
+        }
+    }
+
+    /// Cathan's Seal (row 29, a ring of Cathan's Traps, whose own bonuses come by the number
+    /// of pieces worn), worn on the right ring with +10 strength in its list 1 (2 pieces) and
+    /// +7 dexterity in its list 2 (3 pieces).
+    fn cathans_seal() -> Item {
+        set_piece(
+            "rin",
+            29,
+            6,
+            &[(1, &[(STRENGTH, 10)]), (2, &[(DEXTERITY, 7)])],
+        )
+    }
+
     #[test]
-    fn the_bonuses_of_a_set_do_not_count() {
-        let helm = Item {
-            set_bonus_stats: vec![vec![stat(STRENGTH, 10)], vec![stat(DEXTERITY, 10)]],
-            ..worn("cap", 1, &[])
+    fn the_own_bonuses_of_a_set_item_come_with_the_number_of_pieces_worn() {
+        let alone = vec![cathans_seal()];
+        assert_eq!(of(&character(alone)), attributes((82, 82), (40, 40)));
+        // with Cathan's Sigil (28): 2 pieces
+        let two = vec![cathans_seal(), set_piece("amu", 28, 2, &[])];
+        assert_eq!(of(&character(two)), attributes((82, 92), (40, 40)));
+        // and Cathan's Mesh (26): 3 pieces
+        let three = vec![
+            cathans_seal(),
+            set_piece("amu", 28, 2, &[]),
+            set_piece("chn", 26, 3, &[]),
+        ];
+        assert_eq!(of(&character(three)), attributes((82, 92), (40, 47)));
+    }
+
+    #[test]
+    fn a_set_bonus_list_counts_by_its_number_not_by_its_rank() {
+        // only the list 2 (3 pieces): with 2 pieces, nothing
+        let seal = set_piece("rin", 29, 6, &[(2, &[(DEXTERITY, 7)])]);
+        let two = vec![seal, set_piece("amu", 28, 2, &[])];
+        assert_eq!(of(&character(two)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn only_the_active_pieces_of_a_set_count_and_each_piece_once() {
+        let items = vec![
+            cathans_seal(),
+            // the same piece twice, a piece in the other weapon set, a piece in the stash,
+            // a piece of another set
+            set_piece("rin", 29, 7, &[]),
+            set_piece("bst", 25, 11, &[]),
+            Item {
+                mode: Mode::Stored,
+                page: Some(4),
+                ..set_piece("msk", 27, 0, &[])
+            },
+            set_piece("bsd", 13, 4, &[]),
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn the_own_bonuses_of_civerbs_ward_come_with_each_other_piece_worn() {
+        // Civerb's Ward (row 0, add func 1): its list 1 with the first other piece of
+        // Civerb's Vestments (Civerb's Icon, row 1), its list 2 with the second one (Civerb's
+        // Cudgel, row 2)
+        let ward = || {
+            set_piece(
+                "lrg",
+                0,
+                5,
+                &[(1, &[(STRENGTH, 3)]), (2, &[(DEXTERITY, 4)])],
+            )
         };
-        assert_eq!(of(&character(vec![helm])), attributes((82, 82), (40, 40)));
+        let with_cudgel = vec![ward(), set_piece("gsc", 2, 4, &[])];
+        assert_eq!(of(&character(with_cudgel)), attributes((82, 82), (40, 44)));
+        let with_icon = vec![ward(), set_piece("amu", 1, 2, &[])];
+        assert_eq!(of(&character(with_icon)), attributes((82, 85), (40, 40)));
+    }
+
+    #[test]
+    fn a_set_item_without_add_func_gives_no_own_bonus() {
+        // Civerb's Cudgel (row 2): no add func, even with the whole set
+        let items = vec![
+            set_piece("gsc", 2, 4, &[(1, &[(STRENGTH, 3)])]),
+            set_piece("lrg", 0, 5, &[]),
+            set_piece("amu", 1, 2, &[]),
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn an_unknown_set_item_gives_no_own_bonus() {
+        let items = vec![
+            set_piece("rin", 9999, 6, &[(1, &[(STRENGTH, 3)])]),
+            set_piece("amu", 9999, 2, &[]),
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
     #[test]

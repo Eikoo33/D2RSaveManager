@@ -44,6 +44,9 @@ pub struct SetItemDef {
     pub code: String,
     /// Required level (`lvl req`).
     pub level_req: i32,
+    /// How its own set bonuses (`aprop1a` to `aprop5b`) come (`add func`): 1 by the other
+    /// items of the set worn, 2 by their number, 0 never.
+    pub add_func: u8,
 }
 
 /// Unique items, set items and set names.
@@ -75,6 +78,7 @@ impl UniquesAndSets {
             set_key: table.get(row, "set").to_owned(),
             code: table.get(row, "item").to_owned(),
             level_req: table.get_int(row, "lvl req"),
+            add_func: table.get_number(row, "add func"),
         });
         let table = TxtTable::parse(sets);
         let set_names = (0..table.size())
@@ -196,9 +200,10 @@ mod tests {
     #[test]
     fn reads_a_set_item_by_its_identifier() {
         let tables = set_items(
-            "index\t*ID\tset\titem\tlvl req\n\
-             Civerb's Ward\t0\tCiverb's Vestments\tlrg\t9\n\
-             Tal Rasha's Lidless Eye\t75\tTal Rasha's Wrappings\toba\t65\n",
+            "index\t*ID\tset\titem\tlvl req\tadd func\n\
+             Civerb's Ward\t0\tCiverb's Vestments\tlrg\t9\t1\n\
+             Tal Rasha's Lidless Eye\t75\tTal Rasha's Wrappings\toba\t65\t2\n\
+             Civerb's Cudgel\t2\tCiverb's Vestments\tgsc\t9\t\n",
         );
         assert_eq!(
             tables.set_item(75),
@@ -208,12 +213,16 @@ mod tests {
                 set_key: "Tal Rasha's Wrappings".to_owned(),
                 code: "oba".to_owned(),
                 level_req: 65,
+                add_func: 2,
             })
         );
         assert_eq!(
-            tables.set_item(0).map(|item| item.code.as_str()),
-            Some("lrg")
+            tables
+                .set_item(0)
+                .map(|item| (item.code.as_str(), item.add_func)),
+            Some(("lrg", 1))
         );
+        assert_eq!(tables.set_item(2).map(|item| item.add_func), Some(0));
         assert_eq!(tables.set_item(1), None);
     }
 
@@ -293,6 +302,7 @@ mod tests {
                 set_key: "M'avina's Battle Hymn".to_owned(),
                 code: "xtg".to_owned(),
                 level_req: 32,
+                add_func: 2,
             })
         );
         let members: Vec<&str> = tables

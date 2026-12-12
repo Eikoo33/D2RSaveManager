@@ -383,8 +383,11 @@ pub struct Item {
     pub identifier: Option<u32>,
     /// Own stats.
     pub stats: Vec<ItemStat>,
-    /// Bonus lists of a set item.
+    /// Bonus lists of a set item, in the order of the bits of `set_bonus_mask`.
     pub set_bonus_stats: Vec<Vec<ItemStat>>,
+    /// Bonus lists a set item carries, 5 bits: bit `n` set for the list of the columns
+    /// `aprop{n + 1}a` / `aprop{n + 1}b` of `setitems.txt`; 0 for another item.
+    pub set_bonus_mask: u8,
     /// Runeword stats.
     pub runeword_stats: Vec<ItemStat>,
     /// Socketed items.
@@ -426,6 +429,7 @@ impl Item {
             identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
+            set_bonus_mask: 0,
             runeword_stats: Vec::new(),
             socketed: Vec::new(),
             byte_range: 0..0,
@@ -587,15 +591,15 @@ fn read_complete(
         let stat = tables.stat(STAT_SOCKETS)?;
         item.total_sockets = reader.read_bits(stat.save_bits)?;
     }
-    let set_mask = if quality == Quality::Set {
-        reader.read_bits(5)?
+    item.set_bonus_mask = if quality == Quality::Set {
+        reader.read_bits_u8::<5>()?
     } else {
         0
     };
     read_stats(reader, tables, &mut item.stats)?;
     // one bonus list per bit set in the mask, from least to most significant
     for bit in 0..5 {
-        if set_mask & (1 << bit) != 0 {
+        if item.set_bonus_mask & (1 << bit) != 0 {
             let mut bonus = Vec::new();
             read_stats(reader, tables, &mut bonus)?;
             item.set_bonus_stats.push(bonus);
@@ -973,6 +977,7 @@ pub(crate) mod tests {
             identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
+            set_bonus_mask: 0,
             runeword_stats: Vec::new(),
             socketed: Vec::new(),
             byte_range: start..start + RUNE_SIZE,
@@ -2013,6 +2018,7 @@ pub(crate) mod tests {
             amulet.set_bonus_stats,
             [vec![stat(2, 0, 5)], vec![stat(3, 0, 8)], vec![]]
         );
+        assert_eq!(amulet.set_bonus_mask, 0b10101);
     }
 
     /// Crystal Sword (crs) with a runeword: identifier, durability 20 / 18, 2 sockets,
