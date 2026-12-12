@@ -199,12 +199,13 @@ ul {
   align-items: flex-start;
   gap: 16px;
 }
-/* au moins trois rangées de tuiles de haut ; au-delà, la liste défile */
+/* au moins trois rangées de tuiles de haut ; au-delà, la liste défile ; les colonnes s'élargissent
+   pour remplir toute la largeur avant la fiche (des pistes fixes laissaient une bande vide à droite) */
 .entries {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--tile-width));
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
   grid-auto-rows: var(--tile-height);
   gap: var(--tile-gap);
   height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
