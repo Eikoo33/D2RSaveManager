@@ -110,7 +110,10 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::SourceNotAllowed
         | ErrorCode::VersionMismatch
         | ErrorCode::UnknownSize
+        | ErrorCode::CubeLeavesCharacter
+        | ErrorCode::CubeIntoItself
         | ErrorCode::NoCube
+        | ErrorCode::UniqueCharmAlreadyInInventory
         | ErrorCode::NoRoom
         | ErrorCode::CellRefused
         | ErrorCode::EquipRefused
@@ -137,7 +140,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 19] = [
+    const STATUSES: [(ErrorCode, u16); 22] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -150,7 +153,10 @@ mod tests {
         (ErrorCode::SourceNotAllowed, 409),
         (ErrorCode::VersionMismatch, 409),
         (ErrorCode::UnknownSize, 409),
+        (ErrorCode::CubeLeavesCharacter, 409),
+        (ErrorCode::CubeIntoItself, 409),
         (ErrorCode::NoCube, 409),
+        (ErrorCode::UniqueCharmAlreadyInInventory, 409),
         (ErrorCode::NoRoom, 409),
         (ErrorCode::CellRefused, 409),
         (ErrorCode::EquipRefused, 409),

@@ -4,6 +4,7 @@
 //! by [`equipment`].
 
 pub mod equipment;
+pub mod limited_charms;
 pub mod occupancy;
 
 use std::num::NonZeroU32;

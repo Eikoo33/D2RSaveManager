@@ -11,6 +11,7 @@ use d2r_save::item_position::{Placement, StoragePage, place_item};
 
 use super::{
     EIKAR, Game, LYDIA, TOTO, equip, hash, item, item_range, owner, preview, store, stored,
+    with_page,
 };
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{
@@ -86,20 +87,23 @@ fn in_inventory(item_hash: u64, x: u8, y: u8) -> Result<MovePreview, ItemMoveErr
 
 #[test]
 fn each_item_of_a_series_goes_after_the_previous_ones() {
-    // Eikar's grand charms Flame Rift (0), Gheed's Fortune (7) and Shimmering (8), one
-    // column by three rows; Radament's Sphere of TotoI, two columns by four rows
+    // Eikar's grand charms Flame Rift (0), Shimmering (8) and Gheed's Fortune (7), one
+    // column by three rows, and a small charm (1); Radament's Sphere of TotoI, two columns
+    // by four rows; Lydia already has a Gheed's Fortune in her inventory
     let moves = [
         to_grid(item("Eikar", 0), StoragePage::Inventory, None),
         to_grid(item("TotoI", 27), StoragePage::Inventory, None),
-        to_grid(item("Eikar", 7), StoragePage::Inventory, None),
         to_grid(item("Eikar", 8), StoragePage::Inventory, None),
+        to_grid(item("Eikar", 7), StoragePage::Inventory, None),
+        to_grid(item("Eikar", 1), StoragePage::Inventory, None),
     ];
     assert_eq!(
         series(store(&[]), &character("Lydia"), &moves),
         Ok(vec![
             in_inventory(hash(EIKAR, 0), 2, 1),
             Err(ItemMoveError::NoRoom),
-            in_inventory(hash(EIKAR, 7), 9, 0),
+            in_inventory(hash(EIKAR, 8), 9, 0),
+            Err(ItemMoveError::UniqueCharmAlreadyInInventory(359)),
             Err(ItemMoveError::NoRoom),
         ])
     );
@@ -113,7 +117,7 @@ fn a_refused_item_takes_no_room_and_does_not_stop_the_series() {
         to_grid(item("Eikar", 99), StoragePage::Inventory, None),
         to_grid(item("MuleItemIII", 16), StoragePage::Inventory, None),
         to_grid(item("Nobody", 0), StoragePage::Inventory, None),
-        to_grid(item("Eikar", 7), StoragePage::Inventory, None),
+        to_grid(item("Eikar", 8), StoragePage::Inventory, None),
     ];
     assert_eq!(
         series(store(&[]), &character("Lydia"), &moves),
@@ -125,23 +129,46 @@ fn a_refused_item_takes_no_room_and_does_not_stop_the_series() {
                 destination: 105,
             }),
             Err(ItemMoveError::CharacterNotFound(character("Nobody"))),
-            in_inventory(hash(EIKAR, 7), 2, 1),
+            in_inventory(hash(EIKAR, 8), 2, 1),
         ])
     );
+}
+
+#[test]
+fn the_horadric_cube_of_a_series_stays_with_its_character_and_out_of_itself() {
+    // Eikar's cube (item 17) refused by Lydia, and by the cube of Eikar, taking no room
+    let to_lydia = [
+        to_grid(item("Eikar", 17), StoragePage::Inventory, None),
+        to_grid(item("Eikar", 0), StoragePage::Inventory, None),
+    ];
+    assert_eq!(
+        series(store(&[]), &character("Lydia"), &to_lydia),
+        Ok(vec![
+            Err(ItemMoveError::CubeLeavesCharacter),
+            in_inventory(hash(EIKAR, 0), 2, 1),
+        ])
+    );
+    let in_eikar = [
+        to_grid(item("Eikar", 17), StoragePage::Cube, None),
+        to_grid(item("Eikar", 17), StoragePage::Stash, Some((0, 0))),
+    ];
+    let previews = series(store(&[]), &character("Eikar"), &in_eikar).unwrap();
+    assert_eq!(previews[0], Err(ItemMoveError::CubeIntoItself));
+    assert!(previews[1].is_ok(), "{:?}", previews[1]);
 }
 
 #[test]
 fn a_chosen_cell_replaces_the_first_free_one_and_is_taken_for_the_next_items() {
     let moves = [
         to_grid(item("Eikar", 0), StoragePage::Inventory, Some((9, 0))),
-        to_grid(item("Eikar", 7), StoragePage::Inventory, None),
-        to_grid(item("Eikar", 8), StoragePage::Inventory, Some((9, 1))),
+        to_grid(item("Eikar", 8), StoragePage::Inventory, None),
+        to_grid(item("Eikar", 1), StoragePage::Inventory, Some((9, 1))),
     ];
     assert_eq!(
         series(store(&[]), &character("Lydia"), &moves),
         Ok(vec![
             in_inventory(hash(EIKAR, 0), 9, 0),
-            in_inventory(hash(EIKAR, 7), 2, 1),
+            in_inventory(hash(EIKAR, 8), 2, 1),
             Err(ItemMoveError::Cell(Refusal::Occupied)),
         ])
     );
@@ -447,4 +474,39 @@ fn a_source_that_cannot_be_read_refuses_its_item_only() {
             in_inventory(hash(TOTO, 22), 2, 1),
         ])
     );
+}
+
+#[test]
+fn the_unique_charms_placed_by_a_series_count_and_those_it_takes_out_free_the_inventory() {
+    // the Hellfire Torches of the shared stash (tab 1: items 38 to 40) to Lydia, who has none
+    // (her Gheed's Fortune put in her personal stash)
+    let lydia = with_page(LYDIA, 18, 4);
+    let stash_item = |number| ItemId {
+        owner: owner("", "Shared.d2i"),
+        number,
+    };
+    let moves = [
+        to_grid(stash_item(38), StoragePage::Inventory, None),
+        to_grid(stash_item(39), StoragePage::Inventory, None),
+        to_grid(stash_item(40), StoragePage::Stash, None),
+    ];
+    let previews = series(
+        store(&[("Lydia.d2s", Ok(lydia))]),
+        &character("Lydia"),
+        &moves,
+    )
+    .unwrap();
+    assert!(previews[0].is_ok(), "{:?}", previews[0]);
+    assert_eq!(
+        previews[1],
+        Err(ItemMoveError::UniqueCharmAlreadyInInventory(400))
+    );
+    assert!(previews[2].is_ok(), "{:?}", previews[2]);
+    // Lydia's Gheed's Fortune (18) leaves her inventory: Eikar's (7) takes its place
+    let moves = [
+        to_grid(item("Lydia", 18), StoragePage::Stash, None),
+        to_grid(item("Eikar", 7), StoragePage::Inventory, None),
+    ];
+    let previews = series(store(&[]), &character("Lydia"), &moves).unwrap();
+    assert!(previews.iter().all(Result::is_ok), "{previews:?}");
 }

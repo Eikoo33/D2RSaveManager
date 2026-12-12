@@ -15,8 +15,9 @@ use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{
     EquipRefusal, EquipWarning, Slot, Wearer, check_equip, first_free_slot,
 };
+use d2r_core::placement::limited_charms::inventory_already_holds;
 use d2r_core::placement::occupancy::{
-    Occupancy, character_occupancy, has_cube, item_size, stash_occupancy,
+    Occupancy, character_occupancy, has_cube, is_cube, item_size, stash_occupancy,
 };
 use d2r_core::placement::{Cell, Refusal, check_cell, first_free_cell};
 use d2r_core::scan_labels::Location;
@@ -172,10 +173,22 @@ pub enum ItemMoveError {
     /// The size of the item is unknown.
     #[error("the size of the item is unknown")]
     UnknownSize,
+    /// The item is a Horadric Cube and the destination is another owner: a cube moves only
+    /// between the inventory and the personal stash of its character.
+    #[error("the Horadric Cube cannot leave its character")]
+    CubeLeavesCharacter,
+    /// The item is a Horadric Cube and the destination is the cube.
+    #[error("the Horadric Cube cannot go into itself")]
+    CubeIntoItself,
     /// The destination is the cube of a character that has no cube in its inventory nor in
     /// its personal stash.
     #[error("the character has no Horadric Cube")]
     NoCube,
+    /// The item is a unique charm of which an inventory holds one (Gheed's Fortune, Annihilus,
+    /// Hellfire Torch), and the inventory of the destination already holds one of that
+    /// unique, its row of `uniqueitems.txt`.
+    #[error("the inventory already holds the unique charm {0}")]
+    UniqueCharmAlreadyInInventory(u16),
     /// The grid has no free place for the item.
     #[error("no room for the item")]
     NoRoom,
@@ -276,8 +289,10 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let source_file = self.save_file(saves_dir, &series_move.item.owner)?;
         let (source_bytes, source) = self.read(&source_file)?;
         let (_, moved, version) = source.item(&series_move.item)?;
+        let same_save = source_file == destination_file;
+        check_cube(&moved, same_save, series_move.target)?;
         let mut after = receiver.clone();
-        if source_file == destination_file {
+        if same_save {
             // inside its file, the item leaves its own cells and slot
             after.remove(&moved.byte_range);
         }
@@ -307,7 +322,9 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let (source_bytes, source) = self.read(&source_file)?;
         let (source_list, moved, version) = source.item(item)?;
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
-        let (destination_bytes, receiver) = if destination_file == source_file {
+        let same_save = destination_file == source_file;
+        check_cube(&moved, same_save, destination.target)?;
+        let (destination_bytes, receiver) = if same_save {
             // inside its file, the item leaves its own cells and slot
             let mut receiver = source;
             receiver.remove(&moved.byte_range);
@@ -753,6 +770,25 @@ impl Save {
     }
 }
 
+/// Refuses to move `moved`, if it is a Horadric Cube, out of its save (`same_save` false) or
+/// into the cube: the cube moves only between the inventory and the personal stash of its
+/// character.
+fn check_cube(moved: &Item, same_save: bool, target: Target) -> Result<(), ItemMoveError> {
+    if !is_cube(moved) {
+        Ok(())
+    } else if !same_save {
+        Err(ItemMoveError::CubeLeavesCharacter)
+    } else if let Target::Grid {
+        page: StoragePage::Cube,
+        ..
+    } = target
+    {
+        Err(ItemMoveError::CubeIntoItself)
+    } else {
+        Ok(())
+    }
+}
+
 /// Where `moved`, an item of a file of `version`, goes at `target` of `receiver`, the warnings
 /// of its equipment and the list that receives it; refused if `receiver` does not take it
 /// there.
@@ -868,6 +904,11 @@ fn place_in_grid(
     let location = grid_location(page);
     if location == Location::Cube && !has_cube(receiver) {
         return Err(ItemMoveError::NoCube);
+    }
+    if location == Location::Inventory
+        && let Some(unique) = inventory_already_holds(receiver, item)
+    {
+        return Err(ItemMoveError::UniqueCharmAlreadyInInventory(unique));
     }
     let occupancy =
         character_occupancy(tables, receiver, location).expect("a grid of the character");

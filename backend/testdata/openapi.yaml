@@ -566,7 +566,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 UNKNOWN_SIZE, NO_CUBE, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED] } }
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, UNKNOWN_SIZE, NO_CUBE,
+                                                 UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -643,7 +644,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 UNKNOWN_SIZE, NO_CUBE, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, UNKNOWN_SIZE, NO_CUBE,
+                                                 UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED,
                                                  ITEM_CHANGED] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
@@ -864,7 +866,10 @@ components:
         - SOURCE_NOT_ALLOWED # 409: the item lies where it cannot be moved from
         - VERSION_MISMATCH   # 409: source and destination saves of different versions
         - UNKNOWN_SIZE       # 409: size of the item to move unknown
+        - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)
+        - CUBE_INTO_ITSELF   # 409: the Horadric Cube would go into the cube
         - NO_CUBE            # 409: the destination is the cube of a character without a cube
+        - UNIQUE_CHARM_ALREADY_IN_INVENTORY # 409: the inventory of the destination already holds this unique charm (Gheed's Fortune, Annihilus, Hellfire Torch)
         - NO_ROOM            # 409: no room for the item
         - CELL_REFUSED       # 409: the chosen cell does not take the item
         - EQUIP_REFUSED      # 409: the slot does not take the item

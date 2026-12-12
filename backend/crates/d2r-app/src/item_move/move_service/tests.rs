@@ -27,6 +27,7 @@ use crate::save_store::SaveStoreError;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 
+mod limited_charms;
 mod series;
 mod stash;
 
@@ -354,15 +355,113 @@ fn the_cube_takes_an_item_only_if_the_character_has_a_cube() {
         preview(store(&[]), &charm, &grid("TotoI", StoragePage::Cube, None)),
         Err(ItemMoveError::NoCube)
     );
-    // a cube does not go into itself
+}
+
+#[test]
+fn the_horadric_cube_does_not_go_into_itself() {
+    // Eikar's cube (item 17), in his inventory, then in his personal stash
+    let cube = item("Eikar", 17);
+    let into_the_cube = grid("Eikar", StoragePage::Cube, None);
+    assert_eq!(
+        preview(store(&[]), &cube, &into_the_cube),
+        Err(ItemMoveError::CubeIntoItself)
+    );
+    let cube_in_the_stash = with_page(EIKAR, 17, 4);
+    assert_eq!(
+        preview(
+            store(&[("Eikar.d2s", Ok(cube_in_the_stash))]),
+            &cube,
+            &into_the_cube
+        ),
+        Err(ItemMoveError::CubeIntoItself)
+    );
+}
+
+#[test]
+fn the_horadric_cube_does_not_leave_its_character() {
+    let cube = item("Eikar", 17);
+    // Lydia has a cube of her own, room in her stash and in her cube
+    for page in [
+        StoragePage::Stash,
+        StoragePage::Inventory,
+        StoragePage::Cube,
+    ] {
+        assert_eq!(
+            preview(store(&[]), &cube, &grid("Lydia", page, None)),
+            Err(ItemMoveError::CubeLeavesCharacter),
+            "{page:?}"
+        );
+    }
+    let archived = Destination {
+        owner: owner("Archive", "Lydia"),
+        target: Target::Grid {
+            page: StoragePage::Stash,
+            cell: None,
+        },
+    };
+    assert_eq!(
+        preview(store(&[]), &cube, &archived),
+        Err(ItemMoveError::CubeLeavesCharacter)
+    );
+    let shared = Destination {
+        owner: owner("", "Shared.d2i"),
+        target: Target::StashTab { tab: 2, cell: None },
+    };
+    assert_eq!(
+        preview(store(&[]), &cube, &shared),
+        Err(ItemMoveError::CubeLeavesCharacter)
+    );
     assert_eq!(
         preview(
             store(&[]),
-            &item("Eikar", 17),
-            &grid("Eikar", StoragePage::Cube, None)
+            &cube,
+            &equip("Lydia", Wearer::Character, Slot::Head)
         ),
-        Err(ItemMoveError::NoCube)
+        Err(ItemMoveError::CubeLeavesCharacter)
     );
+}
+
+#[test]
+fn the_horadric_cube_moves_between_the_inventory_and_the_stash_of_its_character() {
+    let cube = item("Eikar", 17);
+    let hash = hash(EIKAR, 17);
+    for page in [StoragePage::Stash, StoragePage::Inventory] {
+        let moved = preview(store(&[]), &cube, &grid("Eikar", page, None));
+        assert!(
+            matches!(moved, Ok(MovePreview { placement: Placement::Stored { page: to, .. }, item_hash, .. }) if to == page && item_hash == hash),
+            "{page:?}: {moved:?}"
+        );
+    }
+    // the cube is not worn: the rules of the equipment refuse it
+    for wearer in [Wearer::Character, Wearer::Mercenary] {
+        assert!(
+            matches!(
+                preview(store(&[]), &cube, &equip("Eikar", wearer, Slot::Head)),
+                Err(ItemMoveError::Equip(_))
+            ),
+            "{wearer:?}"
+        );
+    }
+}
+
+#[test]
+fn a_refused_move_of_the_horadric_cube_writes_nothing() {
+    let cube = item("Eikar", 17);
+    for destination in [
+        grid("Lydia", StoragePage::Stash, None),
+        grid("Eikar", StoragePage::Cube, None),
+    ] {
+        let executed = execute(&[], &cube, hash(EIKAR, 17), &destination);
+        assert!(
+            matches!(
+                executed.result,
+                Err(ItemMoveError::CubeLeavesCharacter | ItemMoveError::CubeIntoItself)
+            ),
+            "{destination:?}"
+        );
+        assert_files(&executed.files, &untouched(&[]));
+        assert_eq!(executed.invalidations, 0);
+    }
 }
 
 #[test]
@@ -786,7 +885,19 @@ fn every_error_has_an_english_text_for_the_logs() {
             ItemMoveError::UnknownSize,
             "the size of the item is unknown",
         ),
+        (
+            ItemMoveError::CubeLeavesCharacter,
+            "the Horadric Cube cannot leave its character",
+        ),
+        (
+            ItemMoveError::CubeIntoItself,
+            "the Horadric Cube cannot go into itself",
+        ),
         (ItemMoveError::NoCube, "the character has no Horadric Cube"),
+        (
+            ItemMoveError::UniqueCharmAlreadyInInventory(359),
+            "the inventory already holds the unique charm 359",
+        ),
         (ItemMoveError::NoRoom, "no room for the item"),
         (
             ItemMoveError::Cell(Refusal::Occupied),

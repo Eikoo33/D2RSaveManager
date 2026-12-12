@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview-series",
     "params": {},
-    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\",\"cell\":{\"x\":9,\"y\":0}},{\"itemId\":\"/Eikar#7\"},{\"itemId\":\"/Eikar#8\",\"cell\":{\"x\":9,\"y\":1}}]}"
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\",\"cell\":{\"x\":9,\"y\":0}},{\"itemId\":\"/Eikar#8\"},{\"itemId\":\"/Eikar#1\",\"cell\":{\"x\":9,\"y\":1}}]}"
   },
   "response": {
     "status": 200,
@@ -23,19 +23,19 @@
           "error": null
         },
         {
-          "itemId": "/Eikar#7",
+          "itemId": "/Eikar#8",
           "preview": {
             "location": "inventory",
             "locationLabel": "Inventory",
             "x": 2,
             "y": 1,
-            "contentHash": "53d03a739d86e3cc",
+            "contentHash": "dd8630ca4ec24008",
             "warnings": []
           },
           "error": null
         },
         {
-          "itemId": "/Eikar#8",
+          "itemId": "/Eikar#1",
           "preview": null,
           "error": {
             "code": "CELL_REFUSED",
