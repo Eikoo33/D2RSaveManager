@@ -5,6 +5,9 @@ use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 
+use crate::language::Language;
+use crate::string_table::StringTable;
+
 /// Tables of the game, parsed on first use.
 static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
     SkillsAndClasses::parse(
@@ -16,6 +19,26 @@ static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
 
 /// Codes of the classes (`charclass`), in the order of their identifiers.
 pub(crate) const CLASS_CODES: [&str; 8] = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"];
+
+/// Keys of the class names in the strings of the game, by class identifier.
+const CLASS_KEYS: [&str; 8] = [
+    "Amazon",
+    "Sorceress",
+    "Necromancer",
+    "Paladin",
+    "Barbarian",
+    "Druid",
+    "Assassin",
+    "Warlock",
+];
+
+/// Name of the class in `language`, `?` if unknown.
+pub fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String {
+    CLASS_KEYS
+        .get(usize::from(class_id))
+        .map_or("?", |key| strings.get(key, language))
+        .to_owned()
+}
 
 /// A skill of `skills.txt`.
 #[derive(Debug, PartialEq)]
@@ -125,10 +148,20 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ClassDef, SkillDef, SkillsAndClasses};
+    use super::{ClassDef, SkillDef, SkillsAndClasses, class_name};
+    use crate::language::Language::{En, Fr};
+    use crate::string_table::StringTable;
 
     fn skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         SkillsAndClasses::parse(skills, skilldesc, "")
+    }
+
+    #[test]
+    fn a_class_is_named_by_the_strings_of_the_game_and_an_unknown_class_by_a_question_mark() {
+        let strings = StringTable::game();
+        assert_eq!(class_name(strings, 0, En), "Amazon");
+        assert_eq!(class_name(strings, 7, Fr), "Démoniste");
+        assert_eq!(class_name(strings, 8, En), "?");
     }
 
     #[test]

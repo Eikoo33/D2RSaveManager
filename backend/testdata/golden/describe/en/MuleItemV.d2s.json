@@ -9,6 +9,7 @@
       "categoryLabel": "Potions",
       "code": "hp1",
       "defense": null,
+      "dexterityReq": null,
       "durability": null,
       "equipSlots": [],
       "ethereal": false,
@@ -24,12 +25,14 @@
       "quality": "normal",
       "qualityLabel": "Normal",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": null,
       "uniqueId": null
     },
@@ -39,6 +42,7 @@
       "categoryLabel": "Potions",
       "code": "hp1",
       "defense": null,
+      "dexterityReq": null,
       "durability": null,
       "equipSlots": [],
       "ethereal": false,
@@ -54,12 +58,14 @@
       "quality": "normal",
       "qualityLabel": "Normal",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": null,
       "uniqueId": null
     },
@@ -69,6 +75,7 @@
       "categoryLabel": "Potions",
       "code": "hp1",
       "defense": null,
+      "dexterityReq": null,
       "durability": null,
       "equipSlots": [],
       "ethereal": false,
@@ -84,12 +91,14 @@
       "quality": "normal",
       "qualityLabel": "Normal",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": null,
       "uniqueId": null
     },
@@ -99,6 +108,7 @@
       "categoryLabel": "Potions",
       "code": "hp1",
       "defense": null,
+      "dexterityReq": null,
       "durability": null,
       "equipSlots": [],
       "ethereal": false,
@@ -114,12 +124,14 @@
       "quality": "normal",
       "qualityLabel": "Normal",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": null,
       "uniqueId": null
     },
@@ -129,6 +141,7 @@
       "categoryLabel": "Body armor",
       "code": "xar",
       "defense": 424,
+      "dexterityReq": null,
       "durability": 50,
       "equipSlots": [
         3
@@ -151,12 +164,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 82,
       "setKey": "Griswold's Legacy",
       "socketed": [],
       "sockets": 3,
+      "strengthReq": 102,
       "tier": "exceptional",
       "uniqueId": null
     },
@@ -166,6 +181,7 @@
       "categoryLabel": "Body armor",
       "code": "ult",
       "defense": 530,
+      "dexterityReq": null,
       "durability": 40,
       "equipSlots": [
         3
@@ -190,12 +206,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 121,
       "setKey": "Naj's Ancient Set",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 79,
       "tier": "elite",
       "uniqueId": null
     },
@@ -205,6 +223,7 @@
       "categoryLabel": "Weapons",
       "code": "7ba",
       "defense": null,
+      "dexterityReq": 55,
       "durability": 28,
       "equipSlots": [
         4,
@@ -233,12 +252,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 156,
       "tier": "elite",
       "uniqueId": 324
     },
@@ -248,6 +269,7 @@
       "categoryLabel": "Gloves",
       "code": "mgl",
       "defense": 8,
+      "dexterityReq": null,
       "durability": 9,
       "equipSlots": [
         10
@@ -268,6 +290,7 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [
         "+10 to Attack Rating (Based on Character Level)"
@@ -276,6 +299,7 @@
       "setKey": "Cleglaw's Brace",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 25,
       "tier": "normal",
       "uniqueId": null
     },
@@ -285,6 +309,7 @@
       "categoryLabel": "Boots",
       "code": "xtb",
       "defense": 45,
+      "dexterityReq": null,
       "durability": 12,
       "equipSlots": [
         9
@@ -310,6 +335,7 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [
         "+15 to Dexterity",
@@ -320,6 +346,7 @@
       "setKey": "Aldur's Watchtower",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 95,
       "tier": "exceptional",
       "uniqueId": null
     },
@@ -329,6 +356,7 @@
       "categoryLabel": "Gloves",
       "code": "xvg",
       "defense": 40,
+      "dexterityReq": null,
       "durability": 10,
       "equipSlots": [
         10
@@ -352,12 +380,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 106,
       "setKey": "Orphan's Call",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 20,
       "tier": "exceptional",
       "uniqueId": null
     },
@@ -367,6 +397,7 @@
       "categoryLabel": "Helms",
       "code": "fhl",
       "defense": 27,
+      "dexterityReq": null,
       "durability": 20,
       "equipSlots": [
         1
@@ -391,12 +422,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 41,
       "tier": "normal",
       "uniqueId": 74
     },
@@ -406,6 +439,7 @@
       "categoryLabel": "Weapons",
       "code": "bst",
       "defense": null,
+      "dexterityReq": null,
       "durability": 37,
       "equipSlots": [
         4,
@@ -429,6 +463,7 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [
         "+50 to Mana",
@@ -438,6 +473,7 @@
       "setKey": "Cathan's Traps",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": "normal",
       "uniqueId": null
     },
@@ -447,6 +483,7 @@
       "categoryLabel": "Boots",
       "code": "vbt",
       "defense": 5,
+      "dexterityReq": null,
       "durability": 9,
       "equipSlots": [
         9
@@ -469,12 +506,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 124,
       "setKey": "McAuley's Folly",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 18,
       "tier": "normal",
       "uniqueId": null
     },
@@ -484,6 +523,7 @@
       "categoryLabel": "Body armor",
       "code": "aar",
       "defense": 234,
+      "dexterityReq": null,
       "durability": 50,
       "equipSlots": [
         3
@@ -504,6 +544,7 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [
         "+100% Enhanced Defense"
@@ -512,6 +553,7 @@
       "setKey": "Milabrega's Regalia",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 100,
       "tier": "normal",
       "uniqueId": null
     },
@@ -521,6 +563,7 @@
       "categoryLabel": "Weapons",
       "code": "gma",
       "defense": null,
+      "dexterityReq": null,
       "durability": 48,
       "equipSlots": [
         4,
@@ -546,12 +589,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 50,
       "tier": "normal",
       "uniqueId": 24
     },
@@ -561,6 +606,7 @@
       "categoryLabel": "Helms",
       "code": "uhm",
       "defense": 117,
+      "dexterityReq": null,
       "durability": 26,
       "equipSlots": [
         1
@@ -585,12 +631,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 103,
       "setKey": "Heaven's Brethren",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 116,
       "tier": "elite",
       "uniqueId": null
     },
@@ -600,6 +648,7 @@
       "categoryLabel": "Boots",
       "code": "xmb",
       "defense": 39,
+      "dexterityReq": null,
       "durability": 14,
       "equipSlots": [
         9
@@ -623,12 +672,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 65,
       "setKey": "Natalya's Odium",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 65,
       "tier": "exceptional",
       "uniqueId": null
     },
@@ -638,6 +689,7 @@
       "categoryLabel": "Boots",
       "code": "tbt",
       "defense": 12,
+      "dexterityReq": null,
       "durability": 9,
       "equipSlots": [
         9
@@ -662,12 +714,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 50,
       "tier": "normal",
       "uniqueId": 110
     },
@@ -677,6 +731,7 @@
       "categoryLabel": "Belts",
       "code": "tbl",
       "defense": 6,
+      "dexterityReq": null,
       "durability": 16,
       "equipSlots": [
         8
@@ -697,6 +752,7 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [
         "+10 to Dexterity"
@@ -705,6 +761,7 @@
       "setKey": "Iratha's Finery",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 45,
       "tier": "normal",
       "uniqueId": null
     },
@@ -714,6 +771,7 @@
       "categoryLabel": "Weapons",
       "code": "7mt",
       "defense": null,
+      "dexterityReq": 44,
       "durability": 62,
       "equipSlots": [
         4,
@@ -743,12 +801,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 153,
       "tier": "elite",
       "uniqueId": 256
     },
@@ -758,6 +818,7 @@
       "categoryLabel": "Weapons",
       "code": "cbw",
       "defense": null,
+      "dexterityReq": 35,
       "durability": 21,
       "equipSlots": [
         4,
@@ -785,12 +846,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 25,
       "tier": "normal",
       "uniqueId": 62
     },
@@ -800,6 +863,7 @@
       "categoryLabel": "Boots",
       "code": "xvb",
       "defense": 40,
+      "dexterityReq": null,
       "durability": 7,
       "equipSlots": [
         9
@@ -826,12 +890,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 47,
       "tier": "exceptional",
       "uniqueId": 238
     },
@@ -841,6 +907,7 @@
       "categoryLabel": "Belts",
       "code": "hbl",
       "defense": 8,
+      "dexterityReq": null,
       "durability": 23,
       "equipSlots": [
         8
@@ -861,6 +928,7 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [
         "+2 Defense (Based on Character Level)"
@@ -869,6 +937,7 @@
       "setKey": "Sigon's Complete Steel",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 60,
       "tier": "normal",
       "uniqueId": null
     },
@@ -878,6 +947,7 @@
       "categoryLabel": "Weapons",
       "code": "7o7",
       "defense": null,
+      "dexterityReq": 75,
       "durability": 39,
       "equipSlots": [
         4,
@@ -904,12 +974,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 2,
+      "strengthReq": 195,
       "tier": "elite",
       "uniqueId": 387
     },
@@ -919,6 +991,7 @@
       "categoryLabel": "Weapons",
       "code": "9ga",
       "defense": null,
+      "dexterityReq": 79,
       "durability": 30,
       "equipSlots": [
         4,
@@ -948,12 +1021,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 115,
       "tier": "exceptional",
       "uniqueId": 137
     },
@@ -963,6 +1038,7 @@
       "categoryLabel": "Weapons",
       "code": "wsp",
       "defense": null,
+      "dexterityReq": null,
       "durability": 52,
       "equipSlots": [
         4,
@@ -987,12 +1063,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 22,
       "setKey": "Milabrega's Regalia",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 55,
       "tier": "normal",
       "uniqueId": null
     },
@@ -1002,6 +1080,7 @@
       "categoryLabel": "Gloves",
       "code": "vgl",
       "defense": 10,
+      "dexterityReq": null,
       "durability": 8,
       "equipSlots": [
         10
@@ -1026,12 +1105,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": "normal",
       "uniqueId": 103
     },
@@ -1041,6 +1122,7 @@
       "categoryLabel": "Helms",
       "code": "xrn",
       "defense": 114,
+      "dexterityReq": null,
       "durability": 34,
       "equipSlots": [
         1
@@ -1063,12 +1145,14 @@
       "quality": "set",
       "qualityLabel": "Set",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": 108,
       "setKey": "Hwanin's Majesty",
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 103,
       "tier": "exceptional",
       "uniqueId": null
     },
@@ -1078,6 +1162,7 @@
       "categoryLabel": "Weapons",
       "code": "9ax",
       "defense": null,
+      "dexterityReq": null,
       "durability": 14,
       "equipSlots": [
         4,
@@ -1105,12 +1190,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 68,
       "tier": "exceptional",
       "uniqueId": 130
     },
@@ -1120,6 +1207,7 @@
       "categoryLabel": "Weapons",
       "code": "clb",
       "defense": null,
+      "dexterityReq": null,
       "durability": 17,
       "equipSlots": [
         4,
@@ -1146,12 +1234,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": "normal",
       "uniqueId": 14
     },
@@ -1161,6 +1251,7 @@
       "categoryLabel": "Body armor",
       "code": "hla",
       "defense": 21,
+      "dexterityReq": null,
       "durability": 19,
       "equipSlots": [
         3
@@ -1187,12 +1278,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 20,
       "tier": "normal",
       "uniqueId": 81
     },
@@ -1202,6 +1295,7 @@
       "categoryLabel": "Charms",
       "code": "cm3",
       "defense": null,
+      "dexterityReq": null,
       "durability": null,
       "equipSlots": [],
       "ethereal": false,
@@ -1221,12 +1315,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": null,
       "uniqueId": 359
     },
@@ -1236,6 +1332,7 @@
       "categoryLabel": "Rings",
       "code": "rin",
       "defense": null,
+      "dexterityReq": null,
       "durability": null,
       "equipSlots": [
         6,
@@ -1259,12 +1356,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": null,
       "uniqueId": 121
     },
@@ -1274,6 +1373,7 @@
       "categoryLabel": "Rings",
       "code": "rin",
       "defense": null,
+      "dexterityReq": null,
       "durability": null,
       "equipSlots": [
         6,
@@ -1297,12 +1397,14 @@
       "quality": "unique",
       "qualityLabel": "Unique",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": null,
       "uniqueId": 121
     },
@@ -1312,6 +1414,7 @@
       "categoryLabel": "Weapons",
       "code": "hax",
       "defense": null,
+      "dexterityReq": null,
       "durability": 28,
       "equipSlots": [
         4,
@@ -1332,12 +1435,14 @@
       "quality": "normal",
       "qualityLabel": "Normal",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": null,
       "tier": "normal",
       "uniqueId": null
     },
@@ -1347,6 +1452,7 @@
       "categoryLabel": "Shields",
       "code": "buc",
       "defense": 4,
+      "dexterityReq": null,
       "durability": 12,
       "equipSlots": [
         4,
@@ -1367,12 +1473,14 @@
       "quality": "normal",
       "qualityLabel": "Normal",
       "quantity": null,
+      "requiredClass": null,
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
       "setKey": null,
       "socketed": [],
       "sockets": 0,
+      "strengthReq": 12,
       "tier": "normal",
       "uniqueId": null
     }

@@ -4,12 +4,11 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::language::Language;
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
-use d2r_core::string_table::StringTable;
+use d2r_core::skills_and_classes::class_name;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
@@ -205,26 +204,6 @@ fn readable(
 /// The items of a list that all lie at `location`.
 fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Location)> {
     items.iter().map(move |item| (item, location))
-}
-
-/// Keys of the class names in the strings of the game, by class identifier.
-const CLASS_KEYS: [&str; 8] = [
-    "Amazon",
-    "Sorceress",
-    "Necromancer",
-    "Paladin",
-    "Barbarian",
-    "Druid",
-    "Assassin",
-    "Warlock",
-];
-
-/// Name of the class in `language`, `?` if unknown.
-pub(crate) fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String {
-    CLASS_KEYS
-        .get(usize::from(class_id))
-        .map_or("?", |key| strings.get(key, language))
-        .to_owned()
 }
 
 #[cfg(test)]

@@ -4,6 +4,7 @@
 use d2r_core::language::Language;
 use d2r_core::placement::equipment::{EquipWarning, Wearer};
 use d2r_core::scan_labels::Location;
+use d2r_core::skills_and_classes::class_name;
 use d2r_core::string_table::StringTable;
 use d2r_core::translations::text_with;
 use d2r_save::item_position::Placement;
@@ -14,7 +15,6 @@ use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, Target, grid_location,
 };
 use crate::models::items::ContentHash;
-use crate::scan::character_scan::class_name;
 
 /// A possible (or done) move, as the API answers it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]

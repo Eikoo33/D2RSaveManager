@@ -1281,8 +1281,9 @@ components:
       type: object
       additionalProperties: false
       required: [name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, runeword, ethereal,
-                 identified, itemLevel, levelReq, defense, durability, maxDurability, quantity, sockets, properties,
-                 setBonuses, socketed, setKey, setItemId, uniqueId, invWidth, invHeight, equipSlots, graphic]
+                 identified, itemLevel, levelReq, strengthReq, dexterityReq, requiredClass, defense, durability,
+                 maxDurability, quantity, sockets, properties, setBonuses, socketed, setKey, setItemId, uniqueId,
+                 invWidth, invHeight, equipSlots, graphic]
       properties:
         name: { type: string }
         baseName: { type: string }
@@ -1297,6 +1298,21 @@ components:
         identified: { type: boolean }
         itemLevel: { type: integer, format: int32, minimum: 0 }
         levelReq: { type: [integer, 'null'], format: int32, minimum: 1 }
+        strengthReq:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          description: "required strength (reqstr of the base, requirement percent, -10 when ethereal, highest with the socketed items); null without requirement"
+        dexterityReq:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          description: "required dexterity, same rule with reqdex; null without requirement"
+        requiredClass:
+          description: class the type of the base is restricted to (Class of itemtypes.txt), null for every class
+          oneOf:
+            - $ref: '#/components/schemas/RequiredClass'
+            - type: 'null'
         defense: { type: [integer, 'null'], format: int32 }
         durability: { type: [integer, 'null'], format: int32, minimum: 0 }
         maxDurability: { type: [integer, 'null'], format: int32, minimum: 0 }
@@ -1318,6 +1334,13 @@ components:
           items: { type: integer, format: int32, minimum: 1, maximum: 12 }
           description: 'equipment slots of a character that accept the type of the item (1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons), ascending; empty when it cannot be equipped'
         graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "image variant" }
+    RequiredClass:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int32, minimum: 0, maximum: 7, description: 'class identifier, as CharacterInfo.classId' }
+        name: { type: string, description: name of the class in the item language }
     ItemRecord:
       type: object
       additionalProperties: false
