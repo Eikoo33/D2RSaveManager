@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 use d2r_save::txt_table::TxtTable;
 
 use crate::skills_and_classes::CLASS_CODES;
+use crate::statistics::Elements;
 
 /// Table of the game, parsed on first use.
 static GAME_TABLE: LazyLock<Mercenaries> =
@@ -58,6 +59,13 @@ struct LevelStep {
     dexterity: u32,
     /// Dexterity gained per level, in eighths (`Dex/Lvl`).
     dexterity_per_level: u32,
+    /// Life at the level of the row (`HP`).
+    life: u32,
+    /// Life gained per level (`HP/Lvl`).
+    life_per_level: u32,
+    /// Resistances at the level of the row (`ResistFire`, `ResistCold`, `ResistLightning`,
+    /// `ResistPoison`) and gained per level, in quarters (`ResistFire/Lvl`...).
+    resistances: Elements<(u32, u32)>,
 }
 
 impl LevelStep {
@@ -104,6 +112,14 @@ impl Mercenaries {
                 strength_per_level: table.get_number(row, "Str/Lvl"),
                 dexterity: table.get_number(row, "Dex"),
                 dexterity_per_level: table.get_number(row, "Dex/Lvl"),
+                life: table.get_number(row, "HP"),
+                life_per_level: table.get_number(row, "HP/Lvl"),
+                resistances: Elements {
+                    fire: growing(&table, row, "ResistFire"),
+                    cold: growing(&table, row, "ResistCold"),
+                    lightning: growing(&table, row, "ResistLightning"),
+                    poison: growing(&table, row, "ResistPoison"),
+                },
             });
         }
         Mercenaries { by_id, steps_by_id }
@@ -135,14 +151,17 @@ impl Mercenaries {
         Some(level)
     }
 
-    /// Base strength and dexterity of a mercenary of type `mercenary_type`
-    /// (`Character.mercenary_type`) at `level`, without the bonuses of its items, `None` if the
+    /// Base strength, dexterity, life and resistances of a mercenary of type
+    /// `mercenary_type` (`Character.mercenary_type`) at `level`, without the bonuses of its items, `None` if the
     /// type is unknown.
     ///
     /// As in the game, the row of `level` (the last row whose `Level` is at most `level`,
     /// otherwise the first one) gives `Str` and `Dex` at its level, raised by `Str/Lvl` and
-    /// `Dex/Lvl` eighths per level above it, rounded down; below its first row, a mercenary
-    /// has the values of that row.
+    /// `Dex/Lvl` eighths per level above it, rounded down; the life `HP`, raised by `HP/Lvl`
+    /// per level; the resistances `ResistFire`... raised by `ResistFire/Lvl`... quarters per
+    /// level, rounded down (the rows of the table follow from each other so: the desert
+    /// mercenary has 86 at level 43, 18 + 8 × 34 / 4); below its first row, a mercenary has
+    /// the values of that row.
     pub fn attributes(&self, mercenary_type: u16, level: u8) -> Option<MercenaryAttributes> {
         let steps = self.steps_by_id.get(&i32::from(mercenary_type))?;
         let step = LevelStep::at(steps, level);
@@ -150,17 +169,25 @@ impl Mercenaries {
         Some(MercenaryAttributes {
             strength: step.strength + step.strength_per_level * levels / 8,
             dexterity: step.dexterity + step.dexterity_per_level * levels / 8,
+            life: step.life + step.life_per_level * levels,
+            resistances: step
+                .resistances
+                .map(|(resistance, per_level)| resistance + per_level * levels / 4),
         })
     }
 }
 
-/// Base strength and dexterity of a mercenary.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Base strength, dexterity, life and resistances of a mercenary.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MercenaryAttributes {
     /// Base strength.
     pub strength: u32,
     /// Base dexterity.
     pub dexterity: u32,
+    /// Base maximum life.
+    pub life: u32,
+    /// Base resistances, before the penalty of the difficulty.
+    pub resistances: Elements<u32>,
 }
 
 /// Highest level of a mercenary: the highest level of a character (99) minus one.
@@ -168,6 +195,14 @@ const MAX_LEVEL: u8 = 98;
 
 /// `Version` of the rows of an expansion character, the only one with an equipable mercenary.
 const EXPANSION: i32 = 100;
+
+/// The value of the column `column` of the row `row` and its gain per level (`<column>/Lvl`).
+fn growing(table: &TxtTable, row: usize, column: &str) -> (u32, u32) {
+    (
+        table.get_number(row, column),
+        table.get_number(row, &format!("{column}/Lvl")),
+    )
+}
 
 /// Kind of the monster class `class` (`Class`), `None` if unknown.
 fn kind(class: &str) -> Option<MercenaryKind> {
@@ -191,6 +226,7 @@ fn class_id(code: &str) -> Option<u8> {
 #[cfg(test)]
 mod tests {
     use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryKind};
+    use crate::statistics::Elements;
 
     const HEADER: &str = "Hireling\tVersion\tId\tClass\tequivalentcharclass\n";
 
@@ -379,7 +415,62 @@ mod tests {
         Some(MercenaryAttributes {
             strength,
             dexterity,
+            ..MercenaryAttributes::default()
         })
+    }
+
+    /// Header of the life and resistance tests.
+    const LIFE_HEADER: &str = "Hireling\tVersion\tId\tClass\tLevel\tHP\tHP/Lvl\t\
+                               ResistFire\tResistFire/Lvl\tResistCold\tResistCold/Lvl\t\
+                               ResistLightning\tResistLightning/Lvl\t\
+                               ResistPoison\tResistPoison/Lvl\n";
+
+    /// Life and resistances of a mercenary of type 0 at `level`, from a row of level 3 (life
+    /// 45 + 9 per level; resistances 10, 20, 30, 40, + 8, 7, 6, 5 quarters per level) and a
+    /// row of level 36 (life 342 + 18 per level; resistances 66, 67, 68, 69, + 4 quarters).
+    fn life_and_resistances(level: u8) -> Option<(u32, Elements<u32>)> {
+        Mercenaries::parse(&format!(
+            "{LIFE_HEADER}\
+             Rogue Scout\t100\t0\t271\t3\t45\t9\t10\t8\t20\t7\t30\t6\t40\t5\n\
+             Rogue Scout\t100\t0\t271\t36\t342\t18\t66\t4\t67\t4\t68\t4\t69\t4\n"
+        ))
+        .attributes(0, level)
+        .map(|base| (base.life, base.resistances))
+    }
+
+    /// Resistances fire, cold, lightning and poison.
+    fn elements(fire: u32, cold: u32, lightning: u32, poison: u32) -> Elements<u32> {
+        Elements {
+            fire,
+            cold,
+            lightning,
+            poison,
+        }
+    }
+
+    #[test]
+    fn the_life_grows_by_points_and_the_resistances_by_quarters_from_the_row() {
+        // the level of the row gives its values
+        assert_eq!(
+            life_and_resistances(3),
+            Some((45, elements(10, 20, 30, 40)))
+        );
+        // 45 + 9 × 5; 10 + 8 × 5 / 4 = 20, 20 + 7 × 5 / 4 = 28.75, 30 + 6 × 5 / 4 = 37.5,
+        // 40 + 5 × 5 / 4 = 46.25, rounded down
+        assert_eq!(
+            life_and_resistances(8),
+            Some((90, elements(20, 28, 37, 46)))
+        );
+        // the last row at or below the level: 342 + 18 × 10, 66 + 4 × 10 / 4
+        assert_eq!(
+            life_and_resistances(46),
+            Some((522, elements(76, 77, 78, 79)))
+        );
+        // below the first row, the values of that row
+        assert_eq!(
+            life_and_resistances(1),
+            Some((45, elements(10, 20, 30, 40)))
+        );
     }
 
     #[test]
@@ -406,13 +497,20 @@ mod tests {
     }
 
     /// Base attributes of the act 2 mercenaries of the reference characters, level 94: from
-    /// the row of level 75 of their type, Eikar's (34, Hell: 173 + 14 × 19 / 8,
-    /// 139 + 12 × 19 / 8) and Lydia's (11, Nightmare: same row).
+    /// the row of level 75 of their type, Eikar's (34, Hell: strength 173 + 14 × 19 / 8,
+    /// dexterity 139 + 12 × 19 / 8, life 1430 + 40 × 19, resistances 142 + 4 × 19 / 4) and
+    /// Lydia's (11, Nightmare: same row).
     #[test]
     fn attributes_of_the_mercenaries_of_the_game() {
         let game = Mercenaries::game();
-        assert_eq!(game.attributes(34, 94), attributes(206, 167));
-        assert_eq!(game.attributes(11, 94), attributes(206, 167));
+        let expected = Some(MercenaryAttributes {
+            strength: 206,
+            dexterity: 167,
+            life: 2190,
+            resistances: elements(161, 161, 161, 161),
+        });
+        assert_eq!(game.attributes(34, 94), expected);
+        assert_eq!(game.attributes(11, 94), expected);
     }
 
     /// Levels of the act 2 mercenaries of the reference characters, from their type and

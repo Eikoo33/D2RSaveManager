@@ -106,7 +106,7 @@ pub fn mercenary_attributes(tables: &CodecTables, character: &Character) -> Opti
 
 /// Type and level of the mercenary of `character`, `None` without a mercenary, or when its
 /// type or its experience is unknown.
-fn mercenary_level(character: &Character) -> Option<(u16, u8)> {
+pub(crate) fn mercenary_level(character: &Character) -> Option<(u16, u8)> {
     let mercenary_type = character.mercenary_type?;
     let level = Mercenaries::game().level(mercenary_type, character.mercenary_experience?)?;
     Some((mercenary_type, level))
@@ -114,7 +114,11 @@ fn mercenary_level(character: &Character) -> Option<(u16, u8)> {
 
 /// The bonuses of the items the mercenary of `character`, of `level`, wears: the mercenary
 /// only has these items.
-fn mercenary_items_totals(tables: &CodecTables, character: &Character, level: u8) -> StatTotals {
+pub(crate) fn mercenary_items_totals(
+    tables: &CodecTables,
+    character: &Character,
+    level: u8,
+) -> StatTotals {
     totals(tables, character.merc_items.iter(), level)
 }
 
