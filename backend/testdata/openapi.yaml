@@ -571,8 +571,13 @@ paths:
       description: |
         The items are previewed in the order given, as the series of single moves would place them: each accepted
         item (with or without warnings) takes its cells or its slot for the next ones, an item of the destination
-        file itself leaves its own cells first, and a refused item takes no room and does not stop the others. Each
-        item is answered with its preview or its refusal, with the code and the message of the single preview.
+        file itself leaves its own cells first, and a refused item takes no room and does not stop the others. For
+        equipped and mercenary, an item whose slot neither it nor the destination names goes to the first free slot,
+        in the order of the slot numbers, that takes it by every rule of the equipment (type, class, two-handed
+        weapons, the items of the mercenary…); the slot found is in `x` of its preview. When there is none, the item is
+        refused with the refusal of the first slot that takes its type (a slot taken, the other hand…), or with the
+        refusal of every slot (an item no slot takes). Each item is answered with its preview or its refusal, with the
+        code and the message of the single preview.
         Refused as a whole while the game is running, with no way to force it, and when the save of the destination
         owner is not found or cannot be read. The saves are read again: the answer does not depend on the last scan.
       requestBody:
@@ -1472,7 +1477,7 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 12
-          description: 'equipment slot of the items that do not name theirs (equipped and mercenary), refused elsewhere'
+          description: 'equipment slot of the items that do not name theirs (equipped and mercenary), refused elsewhere; without it, each such item goes to the first free slot that takes it'
     MoveSeriesItem:
       type: object
       additionalProperties: false
@@ -1488,7 +1493,7 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 12
-          description: 'equipment slot of the item, instead of the slot of the destination; refused for a grid or a tab'
+          description: 'equipment slot of the item, instead of the slot of the destination (or of the first free slot that takes it); refused for a grid or a tab'
     MoveSeriesPreview:
       type: object
       additionalProperties: false

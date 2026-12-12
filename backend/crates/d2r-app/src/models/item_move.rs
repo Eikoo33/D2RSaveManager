@@ -106,21 +106,28 @@ pub enum WarningKind {
 impl MoveAnswer {
     /// The answer of `preview`, a move to `destination`, its texts in `language`.
     pub fn of(preview: &MovePreview, destination: &Destination, language: Language) -> Self {
-        let location = match destination.target {
-            Target::Grid { page, .. } => grid_location(page),
-            Target::StashTab { tab, .. } => Location::StashTab(tab),
-            Target::Equip {
-                wearer: Wearer::Character,
-                slot,
-            } => Location::Equipped(slot as u8),
-            Target::Equip {
-                wearer: Wearer::Mercenary,
-                ..
-            } => Location::Mercenary,
-        };
         let (x, y) = match preview.placement {
             Placement::Stored { x, y, .. } => (x, y),
             Placement::Equipped { slot } => (slot, 0),
+        };
+        let location = match destination.target {
+            Target::Grid { page, .. } => grid_location(page),
+            Target::StashTab { tab, .. } => Location::StashTab(tab),
+            // the slot where the item goes, the chosen one or the one found for it
+            Target::Equip {
+                wearer: Wearer::Character,
+                ..
+            }
+            | Target::FreeSlot {
+                wearer: Wearer::Character,
+            } => Location::Equipped(x),
+            Target::Equip {
+                wearer: Wearer::Mercenary,
+                ..
+            }
+            | Target::FreeSlot {
+                wearer: Wearer::Mercenary,
+            } => Location::Mercenary,
         };
         MoveAnswer {
             location,
@@ -296,6 +303,23 @@ mod tests {
         assert_eq!(
             place(&equip(Wearer::Mercenary, Slot::Torso, Fr)),
             (Location::Mercenary, "Mercenaire", 3, 0)
+        );
+    }
+
+    #[test]
+    fn a_free_slot_answers_the_slot_chosen_for_the_item() {
+        let free_slot = |wearer, slot: Slot, language| {
+            let target = Target::FreeSlot { wearer };
+            let placement = Placement::Equipped { slot: slot as u8 };
+            answer(target, placement, Vec::new(), language)
+        };
+        assert_eq!(
+            place(&free_slot(Wearer::Character, Slot::LeftRing, En)),
+            (Location::Equipped(7), "Equipped — Left ring", 7, 0)
+        );
+        assert_eq!(
+            place(&free_slot(Wearer::Mercenary, Slot::Head, Fr)),
+            (Location::Mercenary, "Mercenaire", 1, 0)
         );
     }
 
