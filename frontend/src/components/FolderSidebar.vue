@@ -177,6 +177,9 @@ async function remove(f: FolderInfo) {
   border-right: 1px solid var(--border);
   background: rgba(22, 19, 15, 0.7);
   min-width: 0;
+  /* beaucoup de dossiers : le menu défile seul, dans la hauteur de l'onglet */
+  min-height: 0;
+  overflow-y: auto;
 }
 .section-title {
   font-size: 11px;
