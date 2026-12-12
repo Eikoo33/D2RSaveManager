@@ -229,6 +229,16 @@ impl CodecTables {
         self.stats.get(index)?.as_ref()
     }
 
+    /// Identifier of the stat named `name` (`Stat` of `itemstatcost.txt`), `None` if no row
+    /// has this name.
+    pub fn stat_id(&self, name: &str) -> Option<i32> {
+        self.stats
+            .iter()
+            .flatten()
+            .find(|stat| stat.name == name)
+            .map(|stat| stat.id)
+    }
+
     /// Stats of description group `group`, in row order.
     pub fn desc_group(&self, group: i32) -> &[i32] {
         self.desc_groups.get(&group).map_or(&[], Vec::as_slice)
@@ -706,6 +716,17 @@ mod tests {
         for id in [-1, 368, 400, 511, 512, 99_999] {
             assert_eq!(game.stat(id), None, "{id}");
         }
+    }
+
+    #[test]
+    fn a_stat_is_found_by_its_name() {
+        let game = CodecTables::game();
+        assert_eq!(game.stat_id("strength"), Some(0));
+        assert_eq!(game.stat_id("dexterity"), Some(2));
+        assert_eq!(game.stat_id("item_dexterity_perlevel"), Some(221));
+        assert_eq!(game.stat_id("heraldtier"), Some(367));
+        assert_eq!(game.stat_id("unknown"), None);
+        assert_eq!(game.stat_id(""), None);
     }
 
     #[test]

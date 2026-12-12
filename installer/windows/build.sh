@@ -28,7 +28,8 @@ EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
 MINGIT_VERSION="2.56.1.2"
 MINGIT_URL="https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-$MINGIT_VERSION-64-bit.zip"
 MINGIT_SHA256="e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28"
-# licences of the game data (the same files in d2r-save and d2r-core, which both embed game data)
+# licences of the game data (d2r-core holds them all: those of d2r-save, which embeds game data
+# too, and LICENSE-d2data.txt for gems.txt and properties.txt)
 GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
 
 # Windows paths: wslpath under WSL, cygpath under Git Bash
@@ -97,7 +98,7 @@ else
 fi
 # what the setup installs and the backend needs: a missing file stops the build here
 for f in d2r-save-manager.exe web/index.html git/cmd/git.exe LICENSE THIRD-PARTY-LICENSES.html \
-  LICENSE-d2s-rs.txt LICENSE-D2ItemToolkit.txt; do
+  LICENSE-d2s-rs.txt LICENSE-D2ItemToolkit.txt LICENSE-d2data.txt; do
   [ -s "$STAGE/$f" ] || { echo "Missing from the stage: $f" >&2; exit 1; }
 done
 

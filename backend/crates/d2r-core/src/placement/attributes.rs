@@ -8,10 +8,11 @@
 //! - the mercenary: its base values from `hireling.txt` at its level, and the items it wears.
 //!
 //! An active item gives its own stats, its runeword stats, the stats of the items in its
-//! sockets and, for a set item, the lists of its own set bonuses that the active pieces of its
-//! set make active: strength and dexterity, and their "per character level" variants (in
-//! eighths of the level of the wearer, rounded down). The bonuses of the whole set
-//! (`sets.txt`) and those of the runes and gems in sockets (`gems.txt`) are not counted.
+//! sockets and the properties of the runes and gems there (`gems.txt`, by the kind of the
+//! item); a set item, the lists of its own set bonuses that the active pieces of its set make
+//! active, and the whole set its bonuses (`sets.txt`) by the number of active pieces: strength
+//! and dexterity, and their "per character level" variants (in eighths of the level of the
+//! wearer, rounded down).
 
 use std::collections::HashSet;
 
@@ -19,7 +20,9 @@ use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
 use crate::codec_tables::{Category, CodecTables};
+use crate::gems::{Gems, Socketed};
 use crate::mercenaries::Mercenaries;
+use crate::properties::{Properties, Property};
 use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
 
 /// A strength or a dexterity: the base value and the value the active items make.
@@ -47,8 +50,8 @@ pub fn character_attributes(tables: &CodecTables, character: &Character) -> Attr
         .iter()
         .filter(|item| worn_in_use(item) || charm_of_the_inventory(tables, item));
     raise(
-        character.strength,
-        character.dexterity,
+        tables,
+        (character.strength, character.dexterity),
         active,
         character.level,
     )
@@ -56,7 +59,7 @@ pub fn character_attributes(tables: &CodecTables, character: &Character) -> Attr
 
 /// Strength and dexterity of the mercenary of `character`, with the bonuses of the items it
 /// wears; `None` without a mercenary, or when its type or its experience is unknown.
-pub fn mercenary_attributes(character: &Character) -> Option<Attributes> {
+pub fn mercenary_attributes(tables: &CodecTables, character: &Character) -> Option<Attributes> {
     let mercenary_type = character.mercenary_type?;
     let mercenaries = Mercenaries::game();
     let level = mercenaries.level(mercenary_type, character.mercenary_experience?)?;
@@ -65,7 +68,7 @@ pub fn mercenary_attributes(character: &Character) -> Option<Attributes> {
         .expect("a type with a level has attributes");
     // the mercenary only has the items it wears
     let worn = character.merc_items.iter();
-    Some(raise(base.strength, base.dexterity, worn, level))
+    Some(raise(tables, (base.strength, base.dexterity), worn, level))
 }
 
 /// Identifier of the strength stat (`itemstatcost.txt`).
@@ -79,20 +82,27 @@ const DEXTERITY_PER_LEVEL: i32 = 221;
 /// The per level stats count in eighths of the level (`op param` 3 of both stats).
 const PER_LEVEL_EIGHTHS: i64 = 8;
 
-/// The base `strength` and `dexterity` of a wearer of `level`, raised by the stats of
-/// `active` items.
+/// The base strength and dexterity `(strength, dexterity)` of a wearer of `level`, raised by
+/// the stats of `active` items, the properties of the runes and gems in their sockets and the
+/// bonuses of the whole sets they make, their stats read in `tables`.
 fn raise<'a>(
-    strength: u32,
-    dexterity: u32,
+    tables: &CodecTables,
+    (strength, dexterity): (u32, u32),
     active: impl Iterator<Item = &'a Item>,
     level: u8,
 ) -> Attributes {
     let active: Vec<&Item> = active.collect();
     let worn_pieces = set_pieces(&active);
-    let stats: Vec<&ItemStat> = active
+    let mut stats: Vec<ItemStat> = active
         .iter()
         .flat_map(|item| stats_of(item).chain(own_set_bonuses(item, &worn_pieces)))
+        .cloned()
         .collect();
+    let properties = active
+        .iter()
+        .flat_map(|item| socketed_properties(tables, item))
+        .chain(whole_set_bonuses(&active, &worn_pieces));
+    stats.extend(properties.flat_map(|property| Properties::game().stats(tables, property)));
     let total = |id: i32| -> i64 {
         stats
             .iter()
@@ -112,6 +122,54 @@ fn raise<'a>(
         strength: attribute(strength, STRENGTH, STRENGTH_PER_LEVEL),
         dexterity: attribute(dexterity, DEXTERITY, DEXTERITY_PER_LEVEL),
     }
+}
+
+/// The properties the runes and gems in the sockets of `item` give it (`gems.txt`), by the
+/// kind of `item`: a weapon, a shield, otherwise an armour.
+fn socketed_properties<'a>(
+    tables: &CodecTables,
+    item: &'a Item,
+) -> impl Iterator<Item = &'static Property> + 'a {
+    let kind = match tables.item(&item.code).map(|base| base.category) {
+        Some(Category::Weapon) => Socketed::InWeapon,
+        Some(Category::Shield) => Socketed::InShield,
+        _ => Socketed::InArmor,
+    };
+    item.socketed
+        .iter()
+        .flat_map(move |child| Gems::game().properties(&child.code, kind))
+}
+
+/// The bonuses of the whole sets of the set items of `active` (`sets.txt`) that the pieces
+/// `worn_pieces` make active: a partial bonus with its number of pieces worn, the full set
+/// bonuses with every piece of the set.
+fn whole_set_bonuses(active: &[&Item], worn_pieces: &HashSet<i32>) -> Vec<&'static Property> {
+    let tables = UniquesAndSets::game();
+    let sets: HashSet<&str> = active
+        .iter()
+        .filter_map(|item| set_row(item).and_then(|row| tables.set_item(row)))
+        .map(|definition| definition.set_key.as_str())
+        .collect();
+    sets.into_iter()
+        .flat_map(|set_key| {
+            let members = tables.set_members(set_key);
+            let count = members
+                .iter()
+                .filter(|member| worn_pieces.contains(&member.id))
+                .count();
+            let bonuses = tables.set_bonuses(set_key);
+            let partial = bonuses
+                .into_iter()
+                .flat_map(|bonuses| &bonuses.partial)
+                .filter(move |(pieces, _)| count >= *pieces)
+                .map(|(_, property)| property);
+            let full = bonuses
+                .into_iter()
+                .filter(move |_| count == members.len())
+                .flat_map(|bonuses| &bonuses.full);
+            partial.chain(full)
+        })
+        .collect()
 }
 
 /// The set items of `active`, each piece once (identifiers of `setitems.txt`).
@@ -196,7 +254,9 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{Attribute, Attributes, character_attributes, mercenary_attributes};
+    use super::{
+        Attribute, Attributes, character_attributes, mercenary_attributes, socketed_properties,
+    };
     use crate::codec_tables::CodecTables;
 
     const STRENGTH: i32 = 0;
@@ -458,13 +518,94 @@ mod tests {
 
     #[test]
     fn a_set_item_without_add_func_gives_no_own_bonus() {
-        // Civerb's Cudgel (row 2): no add func, even with the whole set
+        // Civerb's Cudgel (row 2): no add func, even with the whole set (whose full set
+        // bonus, +15 strength, counts: not the +3 of the Cudgel's own list)
         let items = vec![
             set_piece("gsc", 2, 4, &[(1, &[(STRENGTH, 3)])]),
             set_piece("lrg", 0, 5, &[]),
             set_piece("amu", 1, 2, &[]),
         ];
+        assert_eq!(of(&character(items)), attributes((82, 97), (40, 40)));
+    }
+
+    /// Item of base `code` worn on `slot`, its sockets filled with `socketed` (codes).
+    fn socketed(code: &str, slot: u8, socketed: &[&str]) -> Item {
+        Item {
+            socketed: socketed.iter().map(|code| item(code, &[])).collect(),
+            ..worn(code, slot, &[])
+        }
+    }
+
+    #[test]
+    fn the_runes_in_sockets_give_their_bonuses_in_every_kind_of_item() {
+        // Fal: +10 strength, Ko: +10 dexterity, in a weapon, a helm, a body armour and a shield
+        let items = vec![
+            socketed("hax", 4, &["r19"]),
+            socketed("cap", 1, &["r18", "r19"]),
+            socketed("qui", 3, &["r18"]),
+            socketed("buc", 5, &["r19"]),
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 112), (40, 60)));
+    }
+
+    #[test]
+    fn a_gem_in_a_socket_gives_no_strength_nor_dexterity() {
+        let items = vec![socketed("cap", 1, &["gpy", "gpw"])];
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn a_gem_gives_the_properties_of_the_kind_of_its_item() {
+        // a perfect topaz: lightning damage in a weapon, magic find in an armour, lightning
+        // resistance in a shield
+        let codes = |code, slot| -> Vec<String> {
+            socketed_properties(CodecTables::game(), &socketed(code, slot, &["gpy"]))
+                .map(|property| property.code.clone())
+                .collect()
+        };
+        assert_eq!(codes("hax", 4), ["ltng-min", "ltng-max"]);
+        assert_eq!(codes("cap", 1), ["mag%"]);
+        assert_eq!(codes("qui", 3), ["mag%"]);
+        assert_eq!(codes("buc", 5), ["res-ltng"]);
+    }
+
+    #[test]
+    fn the_runes_of_the_other_weapon_set_do_not_count() {
+        let items = vec![socketed("hax", 11, &["r19"])];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn the_bonuses_of_a_whole_set_come_with_the_number_of_pieces_worn() {
+        // Isenhart's Armory: +10 strength with 2 pieces, +10 dexterity with 3
+        let helm = || set_piece("fhl", 16, 1, &[]);
+        let armor = || set_piece("brs", 15, 3, &[]);
+        let shield = || set_piece("gts", 14, 5, &[]);
+        assert_eq!(of(&character(vec![helm()])), attributes((82, 82), (40, 40)));
+        assert_eq!(
+            of(&character(vec![helm(), armor()])),
+            attributes((82, 92), (40, 40))
+        );
+        assert_eq!(
+            of(&character(vec![helm(), armor(), shield()])),
+            attributes((82, 92), (40, 50))
+        );
+    }
+
+    #[test]
+    fn the_full_set_bonuses_come_with_every_piece() {
+        // Civerb's Vestments: +15 strength with its three pieces
+        let ward = || set_piece("lrg", 0, 5, &[]);
+        let icon = || set_piece("amu", 1, 2, &[]);
+        let cudgel = || set_piece("gsc", 2, 4, &[]);
+        assert_eq!(
+            of(&character(vec![ward(), icon()])),
+            attributes((82, 82), (40, 40))
+        );
+        assert_eq!(
+            of(&character(vec![ward(), icon(), cudgel()])),
+            attributes((82, 97), (40, 40))
+        );
     }
 
     #[test]
@@ -524,7 +665,7 @@ mod tests {
     #[test]
     fn a_mercenary_has_the_base_values_of_its_type_and_level() {
         assert_eq!(
-            mercenary_attributes(&hiring(vec![], vec![])),
+            mercenary_attributes(CodecTables::game(), &hiring(vec![], vec![])),
             Some(attributes((206, 206), (167, 167)))
         );
     }
@@ -541,7 +682,7 @@ mod tests {
             worn("amu", 2, &[(DEXTERITY, 3)]),
         ];
         assert_eq!(
-            mercenary_attributes(&hiring(merc_items, items)),
+            mercenary_attributes(CodecTables::game(), &hiring(merc_items, items)),
             Some(attributes((206, 211), (167, 214)))
         );
     }
@@ -562,8 +703,26 @@ mod tests {
         assert_eq!(of(&eikar), attributes((47, 68), (20, 27)));
         // his mercenary of level 94 wears nothing that raises them
         assert_eq!(
-            mercenary_attributes(&eikar),
+            mercenary_attributes(CodecTables::game(), &eikar),
             Some(attributes((206, 206), (167, 167)))
+        );
+    }
+
+    #[test]
+    fn the_runes_and_the_set_of_the_mercenary_count_for_it_alone() {
+        // the mercenary: Isenhart's helm (with Fal) and armour, +10 and +10 strength; the
+        // character: Isenhart's shield, which does not make a third piece for it
+        let merc_items = vec![
+            Item {
+                socketed: vec![item("r19", &[])],
+                ..set_piece("fhl", 16, 1, &[])
+            },
+            set_piece("brs", 15, 3, &[]),
+        ];
+        let items = vec![set_piece("gts", 14, 5, &[])];
+        assert_eq!(
+            mercenary_attributes(CodecTables::game(), &hiring(merc_items, items)),
+            Some(attributes((206, 226), (167, 167)))
         );
     }
 
@@ -578,7 +737,7 @@ mod tests {
             ..hiring(vec![], vec![])
         };
         for character in [character(vec![]), unknown_type, unknown_experience] {
-            assert_eq!(mercenary_attributes(&character), None);
+            assert_eq!(mercenary_attributes(CodecTables::game(), &character), None);
         }
     }
 }

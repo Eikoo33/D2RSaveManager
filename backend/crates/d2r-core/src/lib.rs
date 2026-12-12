@@ -5,10 +5,12 @@
 pub mod affixes;
 pub mod codec_tables;
 pub mod describe;
+pub mod gems;
 pub mod language;
 pub mod mercenaries;
 pub mod move_buffer;
 pub mod placement;
+pub mod properties;
 pub mod runewords;
 pub mod save_files;
 pub mod scan_labels;
