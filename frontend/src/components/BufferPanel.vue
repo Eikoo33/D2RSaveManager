@@ -142,28 +142,30 @@ function dragEnd() {
 </template>
 
 <style scoped>
-/* chaque bloc sur sa ligne ; tampon vide : le titre et l'invitation sur une seule ligne */
+/* chaque bloc sur sa ligne ; la liste et l'invitation du tampon vide ont la même hauteur (trois rangées de tuiles),
+   pour que le panneau garde sa taille avec ou sans objet */
 .buffer-panel {
+  --tile-width: 220px;
+  --tile-height: 64px;
+  --tile-gap: 6px;
+  --entries-height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 16px;
+  flex-direction: column;
+  gap: 6px;
 }
 /* objet glissé au-dessus : cadre blanc de 2 px, comme l'empreinte, sans changer la taille du panneau */
 .buffer-panel.drop-target {
   border-color: var(--footprint);
   box-shadow: inset 0 0 0 1px var(--footprint);
 }
-.buffer-panel > * {
-  flex: 1 1 100%;
-}
-.buffer-panel > .head:has(+ .empty) {
-  flex: 0 0 auto;
-}
+/* tampon vide : l'invitation, centrée dans la place de la liste */
 .buffer-panel > .empty {
-  flex: 1 1 auto;
+  height: var(--entries-height);
   padding: 0;
-  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .head {
   display: flex;
@@ -200,14 +202,11 @@ ul {
 /* trois rangées de tuiles de haut ; au-delà, la liste défile ; les colonnes s'élargissent pour remplir toute la
    largeur du panneau (des pistes fixes laissaient une bande vide à droite) */
 .entries {
-  --tile-width: 220px;
-  --tile-height: 64px;
-  --tile-gap: 6px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
   grid-auto-rows: var(--tile-height);
   gap: var(--tile-gap);
-  height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
+  height: var(--entries-height);
   overflow-y: auto;
   align-content: start;
 }
