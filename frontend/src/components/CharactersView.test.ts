@@ -1,6 +1,14 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
-import { api, type CharacterInfo, type FolderInfo, type OccupiedCells, type StashInfo, type Status } from '../api'
+import {
+  api,
+  type CharacterInfo,
+  type CharacterStats,
+  type FolderInfo,
+  type OccupiedCells,
+  type StashInfo,
+  type Status,
+} from '../api'
 import { store } from '../store'
 import CharactersView from './CharactersView.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
@@ -623,6 +631,8 @@ describe('onglet Characters', () => {
         items: [],
         hiddenCells: fullBut(HOLES[name]),
         inventoryCarryConflicts: [],
+        stats: {} as CharacterStats,
+        mercenaryStats: null,
       }))
     })
     const size = async (w: P, value: string) => {

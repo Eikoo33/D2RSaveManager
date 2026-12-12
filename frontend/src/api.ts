@@ -292,6 +292,37 @@ export interface ItemRecord {
   contentHash: string
 }
 
+/** fiche d'un personnage (`GET /api/character`) */
+export interface CharacterDetail {
+  character: CharacterInfo
+  items: ItemRecord[]
+  hiddenCells: OccupiedCells[]
+  inventoryCarryConflicts: CarryConflict[]
+  stats: CharacterStats
+  /** absent sans mercenaire de type et d'expérience connus */
+  mercenaryStats: MercenaryStats | null
+}
+
+/** statistiques d'un porteur, de base ou avec ses objets */
+export interface StatValues {
+  strength: number; dexterity: number
+  vitality: number | null; energy: number | null      // null for the mercenary
+  life: number; mana: number | null; stamina: number | null
+  resistances: {                                       // [normal, nightmare, hell], capped
+    fire: number[]; cold: number[]; lightning: number[]; poison: number[]
+  }
+  maxResistances: { fire: number; cold: number; lightning: number; poison: number }
+  attackSpeed: number; castRate: number; hitRecovery: number; runWalk: number; blockRate: number
+  magicFind: number; goldFind: number
+  damageReduced: number; damageReducedPercent: number; magicDamageReduced: number
+}
+export interface CharacterStats {
+  unusedStatPoints: number; unusedSkillPoints: number
+  base: StatValues
+  equipped: StatValues[]                               // [weapon set I, weapon set II]
+}
+export interface MercenaryStats { level: number; base: StatValues; equipped: StatValues }  // level: for its item requirements
+
 export interface Facet {
   key: string
   label: string
@@ -560,15 +591,7 @@ export const api = {
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
   character: (folder: string, name: string) =>
-    request<{
-      character: CharacterInfo
-      items: ItemRecord[]
-      hiddenCells: OccupiedCells[]
-      inventoryCarryConflicts: CarryConflict[]
-    }>(
-      'GET',
-      `/api/character?folder=${enc(folder)}&name=${enc(name)}`,
-    ),
+    request<CharacterDetail>('GET', `/api/character?folder=${enc(folder)}&name=${enc(name)}`),
   move: (characters: CharacterRef[], target: string, opts: { createTarget?: boolean; force?: boolean } = {}) =>
     request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
 

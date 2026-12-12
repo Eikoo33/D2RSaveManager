@@ -1,6 +1,16 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BufferedItem, type BufferView, type CharacterInfo, type ItemRecord, type Status } from '../api'
+import {
+  api,
+  ApiError,
+  type BufferedItem,
+  type BufferView,
+  type CharacterInfo,
+  type CharacterStats,
+  type ItemRecord,
+  type MercenaryStats,
+  type Status,
+} from '../api'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks } from '../selection'
@@ -32,6 +42,13 @@ const CHARACTER = {
   hasCube: false,
 } as CharacterInfo
 
+/** statistiques de l'API : seules la force et la dextérité de chaque jeu d'armes comptent ici */
+const stats = (...sets: [number, number][]) =>
+  ({ equipped: sets.map(([strength, dexterity]) => ({ strength, dexterity })) }) as CharacterStats
+const STATS = stats([100, 50], [120, 60])
+/** fiche sans objet renvoyée par l'API */
+const EMPTY_SHEET = { items: [], hiddenCells: [], inventoryCarryConflicts: [], stats: STATS, mercenaryStats: null }
+
 /** vue du tampon renvoyée par l'API */
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
 /** objet du tampon qui a cet id */
@@ -41,7 +58,7 @@ beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
   store.toasts.splice(0)
   moveBuffer.entries = []
-  vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [], inventoryCarryConflicts: [] } as never)
+  vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
 })
 
@@ -137,6 +154,8 @@ describe('navigation au clavier dans la liste des objets', () => {
       ],
       hiddenCells: [],
       inventoryCarryConflicts: [],
+      stats: STATS,
+      mercenaryStats: null,
     } as never)
   })
 
@@ -210,7 +229,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     const w = await sheet()
     await press(w, 'Enter')
     expect(w.find('.item.sel').exists()).toBe(false)
-    vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [], inventoryCarryConflicts: [] } as never)
+    vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
     const empty = await sheet()
     await press(empty, 'ArrowDown')
     expect(empty.find('.item.sel').exists()).toBe(false)
@@ -260,6 +279,8 @@ describe('fiche du personnage', () => {
       items: ITEMS,
       hiddenCells: [],
       inventoryCarryConflicts: [],
+      stats: STATS,
+      mercenaryStats: null,
     } as never)
   })
 
@@ -357,6 +378,8 @@ describe('fiche du personnage', () => {
           items: ITEMS,
           hiddenCells: [],
           inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
+          stats: STATS,
+          mercenaryStats: null,
         } as never)
         expect(conflicts(await sheet())).toEqual([
           'Inventory: the game allows only one of these, this character holds several: Épée, Anneau.',
@@ -438,6 +461,8 @@ describe('fiche du personnage', () => {
         items: ITEMS,
         hiddenCells: hidden,
         inventoryCarryConflicts: [],
+        stats: STATS,
+        mercenaryStats: null,
       } as never)
       const w = await sheet()
       expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual(hidden)
@@ -483,6 +508,47 @@ describe('fiche du personnage', () => {
       w.findComponent({ name: 'CharacterLayout' }).vm.$emit('select', ITEMS[4])
       await flushPromises()
       expect(w.get('.list .item.sel').text()).toContain('Jah')
+    })
+  })
+
+  describe('exigences des objets', () => {
+    const MERC_ITEM = full('Insight', 'mercenary')
+    const MERC_STATS = { level: 75, equipped: { strength: 90, dexterity: 40 } } as MercenaryStats
+    const wearer = (w: W) => tooltipItem(w).props('wearer')
+    const pick = async (w: W, r: ItemRecord) => {
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('select', r)
+      await flushPromises()
+    }
+    const withMerc = (mercenaryStats: MercenaryStats | null) =>
+      vi.spyOn(api, 'character').mockResolvedValue({
+        ...EMPTY_SHEET,
+        items: [...ITEMS, MERC_ITEM],
+        mercenaryStats,
+      } as never)
+
+    it('jugées pour le personnage, avec ses objets et le jeu d’armes affiché', async () => {
+      const w = await sheet()
+      await pick(w, ITEMS[2])
+      expect(wearer(w)).toEqual({ level: 80, strength: 100, dexterity: 50, classId: 1 })
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('weaponSet')).toBe(0)
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('update:weaponSet', 1)
+      await flushPromises()
+      expect(wearer(w)).toEqual({ level: 80, strength: 120, dexterity: 60, classId: 1 })
+    })
+
+    it('jugées pour le mercenaire pour ses objets, sans classe', async () => {
+      withMerc(MERC_STATS)
+      const w = await sheet()
+      await pick(w, MERC_ITEM)
+      expect(wearer(w)).toEqual({ level: 75, strength: 90, dexterity: 40, classId: null })
+    })
+
+    it('jamais jugées pour un mercenaire sans statistiques', async () => {
+      withMerc(null)
+      const w = await sheet()
+      await pick(w, MERC_ITEM)
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
+      expect(wearer(w)).toBeUndefined()
     })
   })
 
@@ -616,7 +682,7 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise((r) => (resolve = r)) as never)
       await w.setProps({ character: { ...CHARACTER, id: '/Autre', name: 'Autre' }, focus: { itemId: 'Jah', seq: 1 } })
       expect(w.find('.item.sel').exists()).toBe(false)
-      resolve({ items: [...ITEMS], hiddenCells: [], inventoryCarryConflicts: [] })
+      resolve({ ...EMPTY_SHEET, items: [...ITEMS] })
       await flushPromises()
       expect(w.get('.list .item.sel').text()).toContain('Jah')
     })
@@ -680,7 +746,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     // tous les groupes dépliés, ceinture comprise
     localStorage.setItem('d2r.collapsedGroups', '[]')
     vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
-      ({ items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS, hiddenCells: [], inventoryCarryConflicts: [] }) as never,
+      ({ ...EMPTY_SHEET, items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS }) as never,
     )
   })
   afterEach(() => {
@@ -810,6 +876,8 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
       hiddenCells: [],
       inventoryCarryConflicts: [],
+      stats: STATS,
+      mercenaryStats: null,
     } as never)
     await w.setProps({ character: { ...CHARACTER } })
     await flushPromises()
