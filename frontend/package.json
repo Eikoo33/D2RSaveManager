@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage && node scripts/coverage-gate.mjs"
+    "test:coverage": "vitest run --coverage && node scripts/coverage-gate.mjs",
+    "user-guide:pdf": "node scripts/user-guide-pdf.mjs"
   },
   "dependencies": {
     "vue": "^3.5.47"
@@ -21,6 +22,7 @@
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "happy-dom": "^21.0.4",
+    "marked": "^18.4.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",

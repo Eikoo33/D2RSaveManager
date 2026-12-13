@@ -110,6 +110,14 @@ onUnmounted(() => clearTimeout(poll))
         {{ t('game.running') }}
       </span>
       <button class="ghost" :disabled="refreshing" :title="scanTitle" @click="rescan">⟳</button>
+      <a
+        class="ghost"
+        href="/user-guide.pdf"
+        download="D2R-Save-Manager-user-guide.pdf"
+        :title="t('userGuide')"
+        :aria-label="t('userGuide')"
+        >?</a
+      >
       <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
     </header>
 

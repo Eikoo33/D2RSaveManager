@@ -34,6 +34,7 @@ Before starting:
    - the workflow refuses to create a release whose note is missing or empty.
 4. **[Roadmap](../functional/roadmap.md)**: the delivered items are ticked, then removed. A section left empty is removed.
 5. **`README.md`, `doc/`, `llm.md` and `CLAUDE.md`**: checked against the changes of the version, and updated where they are out of date.
+6. **User guide as a PDF**: after the version bump (step 2), `npm run user-guide:pdf` in `frontend/` regenerates `frontend/public/user-guide.pdf`, whose title page carries the version; it is committed with the release (see [development.md](development.md)).
 
 ### 2. Version bump
 

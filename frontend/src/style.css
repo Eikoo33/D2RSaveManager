@@ -91,6 +91,7 @@ button:hover:not(:disabled) {
 }
 
 button:focus-visible,
+a.ghost:focus-visible,
 input:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--gold);
@@ -117,13 +118,29 @@ button.danger {
   color: #ffb3ab;
 }
 
-button.ghost {
+/* lien présenté comme un bouton icône (le « ? » du guide utilisateur) */
+a.ghost {
+  display: inline-block;
+  line-height: normal;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 12px;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+button.ghost,
+a.ghost {
   background: transparent;
   border-color: transparent;
   color: var(--muted);
 }
 
-button.ghost:hover:not(:disabled) {
+button.ghost:hover:not(:disabled),
+a.ghost:hover {
   color: var(--text);
   background: var(--panel-3);
   border-color: var(--border);

@@ -4,6 +4,38 @@
 
 What D2R Save Manager does, how to install it, get started and use it, its settings and its limits, for a user of the application. The [README](../../README.md) gives a summary of it.
 
+The screenshots show the application in English, on the reference saves of the project (`backend/testdata/saves/`), version 1.2.
+
+## Contents
+
+- [The interface at a glance](#the-interface-at-a-glance)
+- [What the application does](#what-the-application-does)
+- [Installation](#installation)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Settings and data](#settings-and-data)
+- [Troubleshooting](#troubleshooting)
+- [Known limitations](#known-limitations)
+
+## The interface at a glance
+
+The application opens in your browser, at http://127.0.0.1:8080/.
+
+![The Characters tab](images/user-guide/characters.png)
+
+*The Characters tab: the locations on the left, the cards of the active characters, played characters first, then the mules.*
+
+- **Header:**
+  - the five tabs: **Characters**, **Items**, **Transfer**, **Backups** and **Scans**;
+  - on the right, the counters (active characters, archived characters, items), the ⟳ button, which rereads the saves at once, and ⚙, the settings.
+- **Characters tab:**
+  - on the left, the locations: active characters (played characters, mules, shared stashes) and the archive folders;
+  - in the middle, the cards, with the filters and the sorting;
+  - on the right, the sheet of the character or of the stash you click.
+- **Items tab:** the search, its facets on the left, the results in the middle, the card of the selected item on the right.
+- **Transfer tab:** the move buffer, and two owners side by side, to drag items from one to the other.
+- **Backups and Scans tabs:** their settings and their history.
+
 ## What the application does
 
 The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md).
@@ -16,9 +48,31 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Statistics:** at the top of the sheet, the character's attributes, life, mana and stamina, unused points, resistances for Normal, Nightmare and Hell, and speeds, magic and gold find and damage reductions, each **base** and **with its items** (the weapon set displayed, set bonuses, runewords and socketed items included); the same for its mercenary. Hovering a value shows where it comes from, item by item.
 - **Mules:** a character whose name matches a configurable pattern (`^(Mule|Toto)` by default) is a mule. It is listed separately, and its sheet shows its free space: the free cells, and how many items of each size (1×1 to 2×4) still fit. The **Room for** filter finds the mules where an item of a given size still fits.
 
+
+![The sheet of a character](images/user-guide/character-sheet.png)
+
+*The sheet of a character: its header (class, level, gold), the archive menu, then its statistics, base and with its items, for the three difficulties; its mercenary below its own statistics.*
+
+![The detail of a statistic](images/user-guide/stat-sources.png)
+
+*Hovering a value with items shows where it comes from: the base, then each item.*
+
+![The layout of a character](images/user-guide/character-layout.png)
+
+*The layout as in the game: equipment, mercenary, inventory, Horadric Cube and personal stash. Clicking an item shows its card on the right: a requirement the character does not meet is red.*
+
+![The sheet of a mule](images/user-guide/mule-space.png)
+
+*The sheet of a mule: its free cells, and how many items of each size still fit.*
+
 **Shared stashes**
 - **Cards:** every `.d2i`, including those in archive folders, with the number of runes, gems, materials, uniques, set items and runewords, and the gold.
 - **Content:** tabs numbered as in the game, with their grid. The Reign of the Warlock materials tab is shown as three tabs, **Runes** (El to Zod), **Gems** and **Materials**, with the quantity of each stack.
+
+
+![The sheet of a shared stash](images/user-guide/stash-sheet.png)
+
+*A shared stash: its tabs as in the game, and the Runes, Gems and Materials tabs of Reign of the Warlock with the quantity of each stack.*
 
 **Items**
 - **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. Potions are never listed or counted. Those of the inventory, personal stash and cube are drawn with their image in the layouts, show their card when selected and can be moved like any item (never to a shared stash nor into the buffer); those of the belt stay hatched cells.
@@ -38,6 +92,11 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card.
 - **Sets and uniques:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are.
 - **Navigation:** a character or stash name is clickable everywhere and opens its sheet on the item concerned. Selection also works with the keyboard (↑ ↓).
+
+
+![The Items tab](images/user-guide/items.png)
+
+*The Items tab: every item of every save, the facets on the left and the status icons in the rows.*
 
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
@@ -85,6 +144,10 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 3. **Mules.** If your mules are named neither "Mule…" nor "Toto…", adjust the mule pattern in ⚙ Settings. An empty pattern turns the separation off.
 4. **Backups.** In the **Backups** tab, enable backups and choose a backup folder **outside** the saves folder.
 
+![The Settings window](images/user-guide/settings.png)
+
+*The ⚙ Settings window: saves folder, interface and item languages, mule pattern.*
+
 ## Usage
 
 ### Searching for an item
@@ -105,9 +168,17 @@ Search covers:
 
 The facets, on the left, narrow the result and give the number of items for each value. When the **Charms** type is selected, a row of sub-filters separates small, large and grand charms.
 
+![A search](images/user-guide/item-search.png)
+
+*A search for "harlequin": the three copies of the unique are grouped on one row; the card of the selected copy lists where each copy is.*
+
 ### Exporting the inventory
 
 In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters: choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. Potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out.
+
+![The Full export menu](images/user-guide/export.png)
+
+***Full export** offers the three formats.*
 
 ### Moving items
 
@@ -116,15 +187,31 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 - **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. **In the buffer only**, in the options of the Items tab, lists what it holds.
 - **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
 
+![The Move to window](images/user-guide/move-to.png)
+
+***Move to…** with two items of Eikar toward the personal stash of Ilda: the arriving items are outlined in cyan, and can still be dragged to another cell.*
+
+![The Transfer tab](images/user-guide/transfer.png)
+
+*The Transfer tab: three items in the buffer, Eikar on the left, the mule MuleItemV on the right, and the card of the hovered item.*
+
 ### Archiving a character
 
 Drag one or more cards (Shift+click for a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted.
+
+![An archive folder](images/user-guide/archive.png)
+
+*An archive folder: the characters it holds are hidden from the game.*
 
 A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… These are the files that move. Loot filters (`.fltr`), shared by all characters, stay in place.
 
 ### Backing up the saves, with git
 
 Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day update the same folder, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
+
+![The Backups tab](images/user-guide/backups.png)
+
+*The Backups tab: automatic backup, backup folder, when to back up, and the git options.*
 
 The saves folder can be a git repository. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it. The default message follows the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French); a message you wrote yourself is never changed.
@@ -135,6 +222,10 @@ Details: [windows-installer.md](../installation/windows-installer.md#commit--pus
 ### Scans
 
 The **Scans** tab sets the interval (0 to 1,440 minutes, 0 = off) and continuous scanning while playing (0 to 3,600 seconds). It also shows the scan history, and each row expands to the characters and stashes added, modified or unreadable. The ⟳ button rereads the saves on demand.
+
+![The Scans tab](images/user-guide/scans.png)
+
+*The Scans tab: the scan settings and the scan history.*
 
 ## Settings and data
 
@@ -177,6 +268,16 @@ The saves folder is chosen in this order:
 | `D2R_WEB_DIR` | folder of the compiled front end served by the backend | none (API only) |
 
 Full list and details: [configuration.md](../technical/configuration.md). Storage: [storage.md](../technical/storage.md).
+
+## Troubleshooting
+
+- **A move or an archiving is refused: "the game is running".** Quit Diablo II: Resurrected first. The game keeps the saves open and would overwrite a change. Archiving can be forced; an item move cannot.
+- **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
+- **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the facets left on.
+- **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
+- **A card says "partial".** The save could not be read entirely; the items read are still shown. The detail is in the scan history.
+- **Windows warns at the first launch.** The executables and the installer are not signed: Windows SmartScreen shows a warning, "More info" then "Run anyway" goes on.
+- **A second launch opens a browser tab.** Only one instance runs per data folder: a second launch opens the interface of the running one.
 
 ## Known limitations
 
