@@ -79,7 +79,6 @@ The push goes through SSH, since HTTPS has no credentials.
    - `cargo-about` 0.9.3;
    - Node 22;
    - Inno Setup;
-   - MinGit;
    - `installer/windows/build.sh`.
 4. **`publish`**: creates the GitHub release `D2R Save Manager X.Y`, with the setup attached and the release note of the version as its note. If the release already exists, the setup replaces the previous file and the note is left as it is.
 

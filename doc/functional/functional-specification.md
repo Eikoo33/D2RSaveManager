@@ -24,7 +24,7 @@ Out of scope: modifying the content of a save (items, statistics, gold), playing
 | Player | sole user: browses, organises, searches and configures the application from their browser |
 | D2R game | writes the `.d2s` (characters) and `.d2i` (shared stashes); its presence (`D2R.exe`) conditions archiving and triggers scans and copies |
 | Internal schedulers | trigger the automatic scan, the live scan and the copies |
-| Git (optional) | versions and pushes the saves folder after a copy |
+| Git (optional) | versions and pushes the saves folder after a copy; Git for Windows installed by the user, not included in the installer |
 
 Delivery: a native Windows executable launched at session logon, installed by a Windows installer (delivered, first release after the merge into `main`, see [windows-installer.md](../installation/windows-installer.md)), or built from the sources. Windows only: the Linux delivery was removed on 2026-12-08. The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
 
@@ -298,6 +298,8 @@ The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per pag
   - the backend starts with the user's session and runs as a single instance per data folder; it stops cleanly on Quit, Ctrl+C or the console closing (until 2026-12-10: "the Windows service restarts after a crash", removed with the service);
   - a reinstallation keeps the settings made in the interface;
   - the uninstaller asks whether to keep the data.
+  - the installer lets the user choose the installation folder, updates included; if it differs from the folder of the installed version, that version is uninstalled first, its data kept (2026-12-13);
+  - the installer no longer includes git: an information page says that the commit / push of the saves needs Git for Windows installed (2026-12-13).
 - **ENF-06 Accessibility**:
   - keyboard navigation in the lists;
   - dropdown lists operable with the keyboard;
