@@ -1,5 +1,5 @@
 //! The git processes of the commit and push of the saves (`GitClient` port): the git of the
-//! machine, or the one of `D2R_GIT` (the Windows setup puts the MinGit it embeds there).
+//! machine (`git` on the PATH, Git for Windows), or the one of `D2R_GIT`.
 
 use std::io::{self, Read};
 use std::os::windows::process::CommandExt;
@@ -569,7 +569,8 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
     fn the_files_are_committed_as_they_are_even_with_autocrlf() {
         let temp = TempDir::new().expect("temporary folder");
         let (repo, saves) = repository(&temp, true);
-        // MinGit enables autocrlf in its system configuration: the saves must not change
+        // Git for Windows enables autocrlf by default in its system configuration: the saves
+        // must not change
         setup(&temp, &repo, &["config", "core.autocrlf", "true"]);
         fs::write(saves.join("notes.txt"), "line 1\r\nline 2\r\n").expect("notes");
         assert_eq!(

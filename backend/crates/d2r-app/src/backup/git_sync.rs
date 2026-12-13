@@ -91,7 +91,8 @@ impl GitStatus {
 /// `dir`, without terminal nor input, stopped with its child processes after the time limit.
 /// Each call accepts a repository of another owner (`safe.directory=*`: the Windows service
 /// runs under the system account, the folder belongs to the user) and never converts the
-/// line endings (`core.autocrlf=false`: MinGit enables it in its system configuration).
+/// line endings (`core.autocrlf=false`: Git for Windows enables it by default in its system
+/// configuration).
 #[derive(Clone, Debug, PartialEq)]
 pub struct GitCall {
     /// Folder git works in.
