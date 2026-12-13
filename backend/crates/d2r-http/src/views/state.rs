@@ -42,6 +42,8 @@ pub(crate) struct Status {
     pub mule_regex: String,
     /// The continuous scan is active (the game runs).
     pub live_scan: bool,
+    /// Version of the application (`1.2.0`).
+    pub version: &'static str,
 }
 
 /// The settings (`GET /api/settings`).
@@ -125,10 +127,11 @@ mod tests {
             next_scan_at: 0,
             mule_regex: "^(Mule|Toto)".to_owned(),
             live_scan: false,
+            version: "1.2.0",
         };
         assert_eq!(
             serde_json::to_string(&status).expect("serializable"),
-            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false}"#
+            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0"}"#
         );
     }
 
