@@ -50,7 +50,7 @@ Each file is one exchange with the complete application, started once in `en` an
 - **Game stopped**: the game probe is a fake that always answers "stopped" (`gameRunning` and `liveScan` at `false`).
 - **A single scan before the last request**: the startup scan (`STARTUP`), done before the first request. The history therefore contains a single scan, every save counted as rewritten, until the last request (`POST /api/rescan`), which adds a second one (`MANUAL`).
 - **git**: `git` is in the PATH and the temporary folder is not in a repository: `gitRepo` is `{ gitFound: true, repo: null, … }`. The replay therefore needs `git` in the `PATH`.
-- **Version**: `build` is `1-dev` (the replay replaces the build of the Rust, `1-<version>`, by `1-dev`).
+- **Version**: `version` is `dev` and `build` is `1-dev` (the replay replaces the version of the application, `CARGO_PKG_VERSION`, by `dev`, and the build of its scans, `1-<version>`, by `1-dev`).
 
 ### Requests
 
@@ -97,7 +97,8 @@ Only these values are replaced; everything else is served as is.
 | any `scannedAt` field (`/api/status`), `startedAt` (scans), `timestamp` (errors of the HTTP layer) | date | `"<TIMESTAMP>"` (string, even in place of a number) | time of the test; a `startedAt` or `timestamp` is only replaced if it has the format of the API, `2026-01-01T10:15:30.120Z` (RFC 3339, UTC, three fraction digits): another value is kept, so the replay reports it as a difference |
 | any `durationMs` field (scans) | duration | `"<DURATION>"` | duration of the scan |
 | any `revision` field (`/api/status`) or `fingerprint` (scans) | fingerprint | `"<REVISION>"` | computed from the absolute paths of the files |
-| any `build` field (scans) | build of the application | `1-dev` | version of the application |
+| any `version` field (`/api/status`) equal to the version of the application | version of the application | `dev` | version of the application |
+| any `build` field (scans) equal to `1-<version of the application>` | build of the application | `1-dev` | version of the application |
 
 The replacement is done by field name, at any depth of the body. `cargo xtask compare` reuses these normalisations between two running servers (see `doc/development/development.md`).
 

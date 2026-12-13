@@ -294,6 +294,7 @@ fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
         next_scan_at: state.app.next_scan_at().map_or(0, Timestamp::as_millis),
         mule_regex: settings.mule_regex,
         live_scan: state.app.is_live_scan(),
+        version: env!("CARGO_PKG_VERSION"),
     })
 }
 

@@ -49,7 +49,7 @@ The new version goes everywhere:
 | `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` | `info.version`; the two files stay identical (`cmp`) |
 | installer | nothing to change: `installer/windows/build.sh` reads the version of `backend/Cargo.toml` and names the setup `D2RSaveManager-setup-<version>.exe` |
 
-No golden file depends on the version: the `build` field of the status is normalised during the replay.
+No golden file depends on the version: the replay records the `version` field of the status as `dev` and the `build` field of the scans as `1-dev`.
 
 ### 3. Full check
 

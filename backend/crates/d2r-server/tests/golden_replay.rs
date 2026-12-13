@@ -10,7 +10,6 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use d2r_app::backup::game_process::GameProbe;
-use d2r_app::history::scan_history::BUILD;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::contract::Contract;
 use d2r_http::ports::ApiState;
@@ -124,7 +123,7 @@ async fn replay_language(language: &str) {
             golden_dir: &golden_dir,
             requests: &API_REQUESTS,
             saves_dir: &saves_dir,
-            build: BUILD,
+            version: env!("CARGO_PKG_VERSION"),
             contract: &contract,
             update: std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1"),
         },

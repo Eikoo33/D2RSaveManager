@@ -156,7 +156,8 @@ UniqueInfo      { id, name, baseName, owners: SetOwner[] }
 SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, archived, location, locationLabel }
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                  liveScan }   // liveScan: continuous scan active (game running); lastScanTrigger: STARTUP | SCHEDULED | MANUAL | CHANGE | LIVE
+                  liveScan, version }   // liveScan: continuous scan active (game running); lastScanTrigger: STARTUP | SCHEDULED | MANUAL | CHANGE | LIVE;
+                                        // version: version of the application (1.2.0, the version of the Cargo workspace)
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds }
 ScanRun         { id, startedAt (RFC 3339 UTC, 3 fraction digits: 2026-01-01T10:15:30.120Z), durationMs, triggerType, savesDir, language, itemLanguage, build, fingerprint,
                   changed, writtenFiles, removedFiles, characterCount, stashCount, itemCount, errorCount,

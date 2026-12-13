@@ -54,7 +54,7 @@ components:
 "#;
 
 const SAVES_DIR: &str = r"C:\Users\player\saves";
-const BUILD: &str = "1-0.17.0";
+const VERSION: &str = "0.17.0";
 
 /// A router that answers every request with `status`, `content_type` and `body`.
 fn serving(status: u16, content_type: Option<&'static str>, body: &'static str) -> Router {
@@ -117,7 +117,7 @@ async fn run_with(
         golden_dir: goldens.path(),
         requests,
         saves_dir: SAVES_DIR,
-        build: BUILD,
+        version: VERSION,
         contract: &contract,
         update,
     };
@@ -615,12 +615,13 @@ fn a_golden_file_that_is_not_an_exchange_has_no_request() {
 }
 
 #[test]
-fn a_normalised_value_keeps_its_build_unless_it_is_the_one_given() {
+fn a_normalised_value_keeps_its_version_and_build_unless_they_are_those_given() {
     let served = json!({
         "durationMs": 12,
         "dir": r"C:\saves\Archive",
         "build": "1-0.17.0",
-        "other": { "build": "1-0.16.0" }
+        "version": "0.17.0",
+        "other": { "build": "1-0.16.0", "version": "0.16.0" }
     });
     assert_eq!(
         normalise(served.clone(), r"C:\saves", None),
@@ -628,12 +629,13 @@ fn a_normalised_value_keeps_its_build_unless_it_is_the_one_given() {
             "durationMs": "<DURATION>",
             "dir": r"<SAVES_DIR>\Archive",
             "build": "1-0.17.0",
-            "other": { "build": "1-0.16.0" }
+            "version": "0.17.0",
+            "other": { "build": "1-0.16.0", "version": "0.16.0" }
         })
     );
     assert_eq!(
-        normalise(served, r"C:\saves", Some("1-0.16.0"))["other"],
-        json!({ "build": "1-dev" })
+        normalise(served, r"C:\saves", Some("0.16.0"))["other"],
+        json!({ "build": "1-dev", "version": "dev" })
     );
 }
 

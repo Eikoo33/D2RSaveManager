@@ -73,7 +73,9 @@ select {
   color: inherit;
 }
 
-button {
+/* un lien présenté en bouton encadré (a.button, fenêtre À propos) suit les mêmes règles que button */
+button,
+a.button {
   cursor: pointer;
   border: 1px solid var(--border-strong);
   background: var(--panel-3);
@@ -85,13 +87,23 @@ button {
     color 0.15s;
 }
 
-button:hover:not(:disabled) {
+a.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+button:hover:not(:disabled),
+a.button:hover {
   border-color: var(--gold-dim);
   background: #30271e;
 }
 
 button:focus-visible,
 a.ghost:focus-visible,
+a.button:focus-visible,
 input:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--gold);
@@ -146,7 +158,8 @@ a.ghost:hover {
   border-color: var(--border);
 }
 
-button.small {
+button.small,
+a.button.small {
   padding: 3px 8px;
   font-size: 12.5px;
 }

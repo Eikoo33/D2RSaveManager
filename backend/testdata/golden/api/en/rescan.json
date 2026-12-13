@@ -23,7 +23,8 @@
       "scanIntervalMinutes": 0,
       "nextScanAt": 0,
       "muleRegex": "^(Mule|Toto)",
-      "liveScan": false
+      "liveScan": false,
+      "version": "dev"
     }
   }
 }

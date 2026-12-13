@@ -10,6 +10,7 @@ import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
 import MoveView from './components/MoveView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
+import AboutDialog from './components/AboutDialog.vue'
 // même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
 import favicon from '/favicon.svg'
 
@@ -17,6 +18,7 @@ const VIEWS = { characters: CharactersView, items: ItemsView, transfer: MoveView
 
 function status(over: Partial<Status> = {}): Status {
   return {
+    version: '1.2.0',
     savesDir: '/saves',
     savesDirExists: true,
     language: 'en',
@@ -46,6 +48,7 @@ async function open() {
         BackupView: true,
         ScansView: true,
         SettingsDialog: true,
+        AboutDialog: true,
         DialogHost: true,
       },
     },
@@ -62,6 +65,7 @@ const shownView = (w: Wrapper) =>
 const tabButton = (w: Wrapper, label: string) => w.findAll('[role="tab"]').find((b) => b.text() === label)!
 const rescanButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === '⟳')!
 const settingsButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === '⚙')!
+const aboutButton = (w: Wrapper) => w.findAll('button.ghost').find((b) => b.text() === 'ⓘ')!
 
 enableAutoUnmount(afterEach)
 
@@ -357,5 +361,20 @@ describe('bandeaux et réglages', () => {
     dialog.vm.$emit('close')
     await flushPromises()
     expect(w.findComponent(SettingsDialog).exists()).toBe(false)
+  })
+
+  it('ouvre la fenêtre À propos par le bouton ⓘ, juste après ⚙, et la ferme à sa demande', async () => {
+    const w = await open()
+    const icons = w.findAll('header button.ghost').map((b) => b.text())
+    expect(icons.slice(icons.indexOf('⚙'))).toEqual(['⚙', 'ⓘ'])
+    expect(aboutButton(w).attributes('title')).toBe('About')
+    expect(aboutButton(w).attributes('aria-label')).toBe('About')
+    expect(w.findComponent(AboutDialog).exists()).toBe(false)
+    await aboutButton(w).trigger('click')
+    const dialog = w.findComponent(AboutDialog)
+    expect(dialog.exists()).toBe(true)
+    dialog.vm.$emit('close')
+    await flushPromises()
+    expect(w.findComponent(AboutDialog).exists()).toBe(false)
   })
 })

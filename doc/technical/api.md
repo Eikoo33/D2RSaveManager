@@ -6,7 +6,7 @@ Routes served under `/api` by the axum router of `d2r-http` (`router.rs` and `ro
 
 | Method | Route | Role |
 |---|---|---|
-| GET | `/status` | `Status` |
+| GET | `/status` | `Status`, including `version`, the version of the application (`1.2.0`, the version of the Cargo workspace) |
 | GET / PUT | `/settings` | `savesDir`, `language` and `itemLanguage` (`en` / `fr`), `scanIntervalMinutes` (0–1440), `liveScanSeconds` (0–3600, rescheduled live), `muleRegex`; PUT: absent or `null` fields unchanged |
 | POST | `/rescan` | manual scan |
 | GET | `/scans?page=&size=` | page of the scan history, most recent first: `RunPage<ScanRun>` (`page` from 0, `size` 20 by default, 1–100); fields of `ScanRun` (including `changed`, `writtenFiles`, `removedFiles`, `reparsedFiles`, `cachedFiles`, `fullRewrite`, `details`, `itemLanguage`, `build`; see [storage.md](storage.md)) |

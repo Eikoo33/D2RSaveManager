@@ -196,6 +196,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept); the setting keeps the text as typed. (Until 2026-12-10, a Windows path typed under WSL designated `/mnt/<drive>/…`; removed with the Windows-only backend.)
 - **EF-ETAT-01** Header: "Game running" indicator, ⟳ button (date of the last and next scan on hover). A banner is shown if the backend is unreachable or the saves folder is not found.
 - **EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is in English only; the French tooltip says so ("Guide utilisateur (PDF, en anglais)").
+- **EF-ETAT-03** About (user decision, 2026-12-13): the ⓘ button of the header, next to ⚙, opens an "About" window: the name of the application, its version (that of the status), its licence (Apache-2.0), links to the GitHub repository and to its releases (opened in a new tab), and a sentence saying that the third-party components and their licences are listed in the repository. It closes with its "Close" button, Escape or a click outside.
 
 ### 4.11 Languages
 
@@ -283,6 +284,7 @@ Moving items between saves, and inside one save: the invariants and the API code
 | Backups | copy and git settings, copy history | 4.9 |
 | Scans | scan settings, scan history | 4.1 |
 | ⚙ Settings (dialogue) | folder, languages, mule pattern | 4.10, 4.11 |
+| ⓘ About (dialogue) | name, version, licence, links to the repository and its releases | 4.10 |
 
 The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per page, size remembered. They refresh every 5 s as long as the tab is displayed. API errors are rendered in the interface language.
 

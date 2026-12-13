@@ -176,7 +176,11 @@ mod tests {
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false}"#
+            concat!(
+                r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
+                env!("CARGO_PKG_VERSION"),
+                r#""}"#
+            )
         );
         let settings = ScanSettings {
             saves_dir: PathBuf::from("C:/saves"),

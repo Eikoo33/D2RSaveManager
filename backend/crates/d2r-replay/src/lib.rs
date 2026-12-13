@@ -61,6 +61,9 @@ fn is_api_date(text: &str) -> bool {
         })
 }
 
+/// `version` of the application in the golden files, as recorded by a development build.
+const RECORDED_VERSION: &str = "dev";
+
 /// `build` of the scans in the golden files, as recorded by a development build.
 const RECORDED_BUILD: &str = "1-dev";
 
@@ -72,8 +75,9 @@ pub struct Replay<'a> {
     pub requests: &'a [&'a str],
     /// Saves folder of the application, as it serves it.
     pub saves_dir: &'a str,
-    /// `build` of the scans served by the application (`1-<version>`), recorded `1-dev`.
-    pub build: &'a str,
+    /// Version of the application (`1.2.0`), recorded `dev`; the `build` of its scans
+    /// (`1-<version>`) is recorded `1-dev`.
+    pub version: &'a str,
     /// The API contract.
     pub contract: &'a Contract,
     /// Rewrites each golden file that differs with the exchange produced, instead of reporting
@@ -184,7 +188,7 @@ async fn exchange(router: Router, name: String, replay: &Replay<'_>) -> Vec<Fail
     let actual = envelope(
         &request,
         &served,
-        normalise(body, replay.saves_dir, Some(replay.build)),
+        normalise(body, replay.saves_dir, Some(replay.version)),
     );
     let actual = serde_json::to_string_pretty(&actual).expect("a JSON value") + "\n";
     let mut failures: Vec<Failure> = if replay.update {
@@ -296,10 +300,12 @@ fn envelope(request: &Value, served: &Served, body: Value) -> Value {
 /// `value` made independent of the time and the machine: the value of a
 /// field of [`MARKERS`] replaced by its marker (a date of [`DATES`] only in the format of the
 /// API, `2026-01-01T10:15:30.120Z`: another value is kept, so that it differs from the golden
-/// file), `saves_dir` by its marker in the strings and, if `build` is given, a `build` field
-/// equal to it by the recorded one.
-pub fn normalise(value: Value, saves_dir: &str, build: Option<&str>) -> Value {
-    normalise_member(None, value, saves_dir, build)
+/// file), `saves_dir` by its marker in the strings and, if the `version` of the application is
+/// given, a `version` field equal to it and a `build` field of this version (`1-<version>`) by
+/// the recorded ones.
+pub fn normalise(value: Value, saves_dir: &str, version: Option<&str>) -> Value {
+    let build = version.map(|version| format!("1-{version}"));
+    normalise_member(None, value, saves_dir, version, build.as_deref())
 }
 
 /// [`normalise`] of `value`, held by the field `key` (`None` at the top or in an array).
@@ -307,6 +313,7 @@ fn normalise_member(
     key: Option<&str>,
     value: Value,
     saves_dir: &str,
+    version: Option<&str>,
     build: Option<&str>,
 ) -> Value {
     if let Some((field, marker)) = MARKERS.iter().find(|(field, _)| Some(*field) == key) {
@@ -317,18 +324,21 @@ fn normalise_member(
         }
     }
     match value {
+        Value::String(text) if key == Some("version") && Some(text.as_str()) == version => {
+            Value::from(RECORDED_VERSION)
+        }
         Value::String(text) if key == Some("build") && Some(text.as_str()) == build => {
             Value::from(RECORDED_BUILD)
         }
         Value::String(text) => Value::from(text.replace(saves_dir, SAVES_DIR)),
         Value::Array(elements) => elements
             .into_iter()
-            .map(|element| normalise_member(None, element, saves_dir, build))
+            .map(|element| normalise_member(None, element, saves_dir, version, build))
             .collect(),
         Value::Object(members) => members
             .into_iter()
             .map(|(name, member)| {
-                let member = normalise_member(Some(&name), member, saves_dir, build);
+                let member = normalise_member(Some(&name), member, saves_dir, version, build);
                 (name, member)
             })
             .collect(),

@@ -956,7 +956,7 @@ components:
       additionalProperties: false
       required: [savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount,
                  itemCount, scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                 liveScan]
+                 liveScan, version]
       properties:
         savesDir: { type: string }
         savesDirExists: { type: boolean }
@@ -973,6 +973,7 @@ components:
         nextScanAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
         muleRegex: { type: string }
         liveScan: { type: boolean, description: "continuous scan active (game running)" }
+        version: { type: string, description: 'version of the application (1.2.0)' }
     Settings:
       type: object
       additionalProperties: false

@@ -230,7 +230,11 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true}"#
+        concat!(
+            r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
+            env!("CARGO_PKG_VERSION"),
+            r#""}"#
+        )
     );
     // the snapshot asked is the one of the settings
     assert_eq!(
@@ -252,6 +256,13 @@ async fn without_a_next_scan_the_status_says_0() {
     assert_eq!(body["nextScanAt"], 0);
     assert_eq!(body["lastScanTrigger"], "STARTUP");
     assert_eq!(body["revision"], "0");
+}
+
+#[tokio::test]
+async fn the_status_tells_the_version_of_the_application() {
+    let app = Arc::new(FakeApp::new());
+    let body = get(&app, "/api/status").await.body;
+    assert_eq!(body["version"], env!("CARGO_PKG_VERSION"));
 }
 
 #[tokio::test]
