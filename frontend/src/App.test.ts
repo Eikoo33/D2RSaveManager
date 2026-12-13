@@ -128,6 +128,25 @@ describe('en-tête', () => {
     const w = await open()
     expect(w.find('.badge').exists()).toBe(false)
   })
+
+  it('propose le guide utilisateur en PDF, à côté des réglages', async () => {
+    const w = await open()
+    const guide = w.get('header a.ghost')
+    expect(guide.text()).toBe('?')
+    expect(guide.attributes('href')).toBe('/user-guide.pdf')
+    expect(guide.attributes('download')).toBe('D2R-Save-Manager-user-guide.pdf')
+    expect(guide.attributes('title')).toBe('User guide (PDF)')
+    expect(guide.attributes('aria-label')).toBe('User guide (PDF)')
+    expect(guide.element.nextElementSibling).toBe(settingsButton(w).element)
+  })
+
+  it('signale en français que le guide est en anglais', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
+    const w = await open()
+    const guide = w.get('header a.ghost')
+    expect(guide.attributes('title')).toBe('Guide utilisateur (PDF, en anglais)')
+    expect(guide.attributes('aria-label')).toBe('Guide utilisateur (PDF, en anglais)')
+  })
 })
 
 describe('bulle du bouton de relecture', () => {

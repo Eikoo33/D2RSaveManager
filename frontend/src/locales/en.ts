@@ -16,6 +16,7 @@ const messages = {
   'scan.off': 'automatic scan disabled',
   'scan.live': 'continuous scan: the game is running, saved files are picked up immediately',
   'settings': 'Settings',
+  'userGuide': 'User guide (PDF)',
   'banner.offline': 'The backend is not responding. Start it and reload the page.',
   'banner.noSaves': 'Saves folder not found:',
   'change': 'Change',
