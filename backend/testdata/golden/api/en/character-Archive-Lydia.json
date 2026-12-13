@@ -2442,24 +2442,24 @@
           "stamina": 550,
           "resistances": {
             "fire": [
-              0,
-              -40,
-              -100
+              30,
+              -10,
+              -70
             ],
             "cold": [
-              0,
-              -40,
-              -100
+              30,
+              -10,
+              -70
             ],
             "lightning": [
-              0,
-              -40,
-              -100
+              30,
+              -10,
+              -70
             ],
             "poison": [
-              0,
-              -40,
-              -100
+              30,
+              -10,
+              -70
             ]
           },
           "maxResistances": {
@@ -2490,24 +2490,24 @@
             "stamina": 555,
             "resistances": {
               "fire": [
-                21,
-                -19,
-                -79
+                51,
+                11,
+                -49
               ],
               "cold": [
-                8,
-                -32,
-                -92
-              ],
-              "lightning": [
-                62,
-                22,
-                -38
-              ],
-              "poison": [
                 38,
                 -2,
                 -62
+              ],
+              "lightning": [
+                75,
+                52,
+                -8
+              ],
+              "poison": [
+                68,
+                28,
+                -32
               ]
             },
             "maxResistances": {
@@ -2538,23 +2538,23 @@
             "resistances": {
               "fire": [
                 75,
-                56,
-                -4
+                75,
+                26
               ],
               "cold": [
                 75,
-                43,
-                -17
+                73,
+                13
               ],
               "lightning": [
                 75,
                 75,
-                37
+                67
               ],
               "poison": [
                 75,
-                73,
-                13
+                75,
+                43
               ]
             },
             "maxResistances": {
@@ -2691,6 +2691,12 @@
               "fire": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
                     "pieces": null,
@@ -2704,6 +2710,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
@@ -2724,6 +2736,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
@@ -2747,6 +2765,12 @@
               "cold": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Raven Stalker",
                     "pieces": null,
@@ -2784,6 +2808,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
@@ -2828,6 +2858,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
@@ -2875,6 +2911,12 @@
               "lightning": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Highlord's Wrath",
                     "pieces": null,
@@ -2885,9 +2927,21 @@
                     "name": "Death Hold",
                     "pieces": null,
                     "value": 27
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -17
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
@@ -2908,6 +2962,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
@@ -2931,6 +2991,12 @@
               "poison": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Raven Stalker",
                     "pieces": null,
@@ -2944,6 +3010,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
@@ -2964,6 +3036,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
@@ -3181,6 +3259,12 @@
               "fire": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Wizardspike",
                     "pieces": null,
@@ -3202,10 +3286,16 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -21
+                    "value": -51
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Wizardspike",
@@ -3229,9 +3319,21 @@
                     "name": null,
                     "pieces": null,
                     "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -11
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Wizardspike",
@@ -3261,6 +3363,12 @@
               "cold": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Raven Stalker",
                     "pieces": null,
@@ -3306,10 +3414,16 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -8
+                    "value": -38
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
@@ -3360,6 +3474,12 @@
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
@@ -3413,6 +3533,12 @@
               "lightning": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Highlord's Wrath",
                     "pieces": null,
@@ -3434,10 +3560,16 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -62
+                    "value": -92
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
@@ -3466,10 +3598,16 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -22
+                    "value": -52
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
@@ -3499,6 +3637,12 @@
               "poison": [
                 [
                   {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
                     "kind": "item",
                     "name": "Raven Stalker",
                     "pieces": null,
@@ -3520,10 +3664,16 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -38
+                    "value": -68
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
@@ -3547,9 +3697,21 @@
                     "name": null,
                     "pieces": null,
                     "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -28
                   }
                 ],
                 [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",

@@ -109,6 +109,8 @@ impl From<CoreValues> for StatValues {
 pub enum SourceKind {
     /// The base value, without the items.
     Base,
+    /// The resistances of the scrolls of Anya's quest the character read.
+    Quest,
     /// An active item: its own stats, its runeword and its socketed items.
     Item,
     /// The own set bonuses of an active set item.
@@ -231,6 +233,7 @@ impl SourceNames<'_> {
             .map(|Contribution { source, value }| {
                 let (kind, name, pieces) = match source {
                     Source::Base => (SourceKind::Base, None, None),
+                    Source::Quest => (SourceKind::Quest, None, None),
                     Source::Item { index } => (SourceKind::Item, Some((self.item)(index)), None),
                     Source::OwnSetBonus { index } => {
                         (SourceKind::OwnSetBonus, Some((self.item)(index)), None)
@@ -372,7 +375,11 @@ mod tests {
             resistances: Elements {
                 fire: [
                     base(8),
-                    vec![part(Source::Base, 9), part(Source::Penalty, -40)],
+                    vec![
+                        part(Source::Base, 9),
+                        part(Source::Quest, 30),
+                        part(Source::Penalty, -40),
+                    ],
                     vec![part(Source::Item { index: 0 }, 120), part(Source::Cap, -45)],
                 ],
                 cold: [base(11), base(12), base(13)],
@@ -400,7 +407,7 @@ mod tests {
             format!(r#"{{"kind":"{kind}","name":{name},"pieces":{pieces},"value":{value}}}"#)
         };
         let expected = format!(
-            r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
+            r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
             line("base", "null", "null", 30),
             line("item", r#""Item 3""#, "null", 5),
             line("ownSetBonus", r#""Item 3""#, "null", 2),
@@ -413,6 +420,7 @@ mod tests {
             base_json(7),
             base_json(8),
             line("base", "null", "null", 9),
+            line("quest", "null", "null", 30),
             line("penalty", "null", "null", -40),
             line("item", r#""Item 0""#, "null", 120),
             line("cap", "null", "null", -45),

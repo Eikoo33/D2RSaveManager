@@ -101,7 +101,8 @@ StatValues      { strength, dexterity, vitality: number | null, energy: number |
                   attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
                   damageReduced, damageReducedPercent, magicDamageReduced }
                   // vitality, energy, mana, stamina: null for a mercenary; life, mana, stamina: maximum (RG-PERS-04)
-                  // resistances: penalty 0 / 40 / 100 applied, between -100 and the maximum resistance (RG-PERS-02);
+                  // resistances: +10 per scroll of Anya's quest the character read (any difficulty; not for a
+                  // mercenary), penalty 0 / 40 / 100 applied, between -100 and the maximum resistance (RG-PERS-02);
                   // maxResistances: 75 + the maximum resistance of the items, at most 95; speeds, find and the
                   // percent reduction in percent, damageReduced and magicDamageReduced in points
                   // (rules: business-rules.md, "Statistics of a wearer"; d2r-core statistics)
@@ -112,14 +113,15 @@ StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: So
                   // the parts of each value of StatValues (but maxResistances, not detailed), adding up to it;
                   // [] for a null value (vitality, energy, mana, stamina of a mercenary); made from
                   // d2r-core statistics::character_breakdown / mercenary_breakdown at scan time
-SourceLine      { kind: "base"|"item"|"ownSetBonus"|"setBonus"|"percent"|"rounding"|"penalty"|"cap",
+SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"|"rounding"|"penalty"|"cap",
                   name: string | null, pieces: number | null, value }
-                  // kind: base value; an active item (its own stats, runeword, socketed items); the own set bonuses
+                  // kind: base value; the scrolls of Anya's quest read (resistances of a character, +10 each); an
+                  // active item (its own stats, runeword, socketed items); the own set bonuses
                   // of an active set item; the bonuses of a whole set; the percent bonuses of life / mana; the
                   // rounding; the penalty of the difficulty; the bound of a resistance (its maximum, or -100)
                   // name: the item (item, ownSetBonus) as the describer names it, or the set (setBonus), in the item
                   // language (itemLanguage); null otherwise. pieces: setBonus only, the active pieces of the set
-                  // order: base, the items (worn by slot, then the charms) each followed by its own set bonuses, the
+                  // order: base, quest, the items (worn by slot, then the charms) each followed by its own set bonuses, the
                   // whole sets, then percent / rounding, or rounding / penalty / cap; a part at 0 is left out
 OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions
 CarryConflict   { itemIds: string[] }   // ItemRecord.id of the items of the inventory sharing a carry1 group (2 or more),

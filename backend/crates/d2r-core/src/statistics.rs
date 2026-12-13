@@ -1,8 +1,8 @@
 //! Statistics of a wearer, as the character sheet of the game shows them: the base values
 //! (the save for the character, `hireling.txt` for its mercenary) and the values with the
 //! bonuses of its active items (`placement::attributes`), and the detail of these values by
-//! source (`Breakdown`): the base value, each item, each set bonus, the percent, the
-//! rounding, the penalty and the cap, adding up to the value.
+//! source (`Breakdown`): the base value, the scrolls of Anya's quest, each item, each set
+//! bonus, the percent, the rounding, the penalty and the cap, adding up to the value.
 
 use d2r_save::character::Character;
 
@@ -122,6 +122,9 @@ pub struct MercenaryStatistics {
 pub enum Source {
     /// The base value, without the items.
     Base,
+    /// The resistances the scrolls of Anya's quest read give to the character (never to its
+    /// mercenary).
+    Quest,
     /// The item at `index` in the items of its owner (`Character.items`, or `merc_items` for
     /// the mercenary): its own stats, those of its runeword and of the items in its sockets,
     /// and the properties of the runes and gems there.
@@ -249,7 +252,8 @@ pub fn character_statistics(tables: &CodecTables, character: &Character) -> Char
     }
 }
 
-/// The base values of `character`: those of its save, and the rates of its class.
+/// The base values of `character`: those of its save, the resistances of the scrolls of
+/// Anya's quest it read (any difficulty), and the rates of its class.
 fn character_base(character: &Character) -> Base {
     let class = SkillsAndClasses::game().class_def(i32::from(character.class_id));
     Base {
@@ -261,6 +265,12 @@ fn character_base(character: &Character) -> Base {
         mana: Some(i64::from(character.max_mana)),
         stamina: Some(i64::from(character.max_stamina)),
         resistances: Elements::default(),
+        quest_resistance: ANYA_SCROLL_RESISTANCE
+            * character
+                .anya_scrolls
+                .iter()
+                .map(|&read| i64::from(read))
+                .sum::<i64>(),
         rates: class.map_or(Rates::default(), |class| Rates {
             life_per_vitality: i64::from(class.life_per_vitality),
             stamina_per_vitality: i64::from(class.stamina_per_vitality),
@@ -299,6 +309,7 @@ fn mercenary_base(character: &Character) -> Option<(u8, Base)> {
         mana: None,
         stamina: None,
         resistances: attributes.resistances.map(i64::from),
+        quest_resistance: 0,
         // the vitality and the energy of its items give it nothing
         rates: Rates::default(),
     };
@@ -316,6 +327,8 @@ struct Base {
     stamina: Option<i64>,
     /// Resistances, before the penalty of the difficulty.
     resistances: Elements<i64>,
+    /// What the quests add to every resistance, in every difficulty.
+    quest_resistance: i64,
     /// What a point of vitality and of energy of the items gives.
     rates: Rates,
 }
@@ -371,7 +384,7 @@ impl Base {
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
-                .map(|(base, name)| base + stat(name))
+                .map(|(base, name)| base + self.quest_resistance + stat(name))
                 .zip(max_resistances)
                 .map(|(resistance, max)| {
                     PENALTIES.map(|penalty| {
@@ -474,9 +487,11 @@ impl Base {
                 .zip(value.resistances)
                 .map(|((base, name), values)| {
                     let id = id(name);
-                    let raw = base + total(name);
+                    let raw = base + self.quest_resistance + total(name);
                     std::array::from_fn(|difficulty| {
                         let mut lines = parts(base, &|totals| totals.get(id));
+                        // the quests right after the base value, before the items
+                        lines.insert(1, (Source::Quest, self.quest_resistance));
                         close(&mut lines, Source::Rounding, raw);
                         lines.push((Source::Penalty, -PENALTIES[difficulty]));
                         close(&mut lines, Source::Cap, i64::from(values[difficulty]));
@@ -558,6 +573,9 @@ const MAX_RESISTANCES: Elements<&str> = Elements {
 
 /// Penalty of the resistances in Normal, Nightmare and Hell.
 const PENALTIES: [i64; 3] = [0, 40, 100];
+
+/// Resistance each scroll of Anya's quest read gives, in every difficulty.
+const ANYA_SCROLL_RESISTANCE: i64 = 10;
 
 /// Maximum resistance without the bonuses of the items.
 const BASE_MAX_RESISTANCE: i64 = 75;
@@ -1002,6 +1020,91 @@ mod tests {
         }
     }
 
+    /// The base resistances of a character who read the three scrolls of Anya's quest.
+    fn three_scrolls() -> Elements<[i32; 3]> {
+        resistances(
+            [30, -10, -70],
+            [30, -10, -70],
+            [30, -10, -70],
+            [30, -10, -70],
+        )
+    }
+
+    #[test]
+    fn each_anya_scroll_read_raises_the_resistances_by_10_in_every_difficulty() {
+        let character = Character {
+            anya_scrolls: [true, false, true],
+            ..amazon(vec![worn(
+                "cap",
+                1,
+                &[(FIRE_RESISTANCE, 30), (COLD_RESISTANCE, 100)],
+            )])
+        };
+        let statistics = of(&character);
+        let two_scrolls = resistances(
+            [20, -20, -80],
+            [20, -20, -80],
+            [20, -20, -80],
+            [20, -20, -80],
+        );
+        assert_eq!(
+            statistics.base,
+            StatValues {
+                resistances: two_scrolls,
+                ..naked()
+            }
+        );
+        let [first, _] = statistics.equipped;
+        assert_eq!(
+            first,
+            StatValues {
+                // still capped at 75: the scrolls do not raise the maximum
+                resistances: Elements {
+                    fire: [50, 10, -50],
+                    cold: [75, 75, 20],
+                    ..two_scrolls
+                },
+                ..naked()
+            }
+        );
+    }
+
+    #[test]
+    fn the_anya_scrolls_of_the_character_give_nothing_to_its_mercenary() {
+        let character = Character {
+            anya_scrolls: [true; 3],
+            ..hiring(vec![], vec![])
+        };
+        let statistics =
+            mercenary_statistics(CodecTables::game(), &character).expect("a known mercenary");
+        assert_eq!(statistics.base, naked_mercenary());
+        let breakdown =
+            mercenary_breakdown(CodecTables::game(), &character).expect("a known mercenary");
+        assert_eq!(
+            breakdown.resistances.fire[2],
+            detail(&[(Source::Base, 161), (Source::Penalty, -100)])
+        );
+    }
+
+    /// Ilda, Sorceress of level 96 with the three scrolls of Anya's quest read: the
+    /// resistances the game shows in Hell.
+    #[test]
+    fn resistances_of_the_reference_sorceress() {
+        let ilda = reference(include_bytes!("../../../testdata/saves/Ilda.d2s"));
+        let statistics = of(&ilda);
+        assert_eq!(statistics.base.resistances, three_scrolls());
+        let [first, _] = statistics.equipped;
+        assert_eq!(
+            first.resistances.map(|values| values[2]),
+            Elements {
+                fire: 64,
+                cold: 75,
+                lightning: 75,
+                poison: 75,
+            }
+        );
+    }
+
     /// Eikar, Warlock of level 95 (`charstats.txt`: 3 life, 1 stamina and 2 mana per point).
     #[test]
     fn statistics_of_the_reference_warlock() {
@@ -1022,6 +1125,7 @@ mod tests {
             life: 1662,
             mana: Some(161),
             stamina: Some(633),
+            resistances: three_scrolls(),
             ..naked()
         };
         assert_eq!(statistics.base, base);
@@ -1036,7 +1140,7 @@ mod tests {
                 life: 1927,
                 mana: Some(423),
                 stamina: Some(763),
-                resistances: resistances([52, 12, -48], [75, 75, 16], [75, 62, 2], [75, 75, 27]),
+                resistances: resistances([75, 42, -18], [75, 75, 46], [75, 75, 32], [75, 75, 57]),
                 cast_rate: 130,
                 hit_recovery: 20,
                 run_walk: 20,
@@ -1057,12 +1161,7 @@ mod tests {
                 life: 1873,
                 mana: Some(325),
                 stamina: Some(745),
-                resistances: resistances(
-                    [11, -29, -89],
-                    [75, 35, -25],
-                    [61, 21, -39],
-                    [75, 46, -14]
-                ),
+                resistances: resistances([41, 1, -59], [75, 65, 5], [75, 51, -9], [75, 75, 16]),
                 cast_rate: 60,
                 hit_recovery: 20,
                 run_walk: 20,
@@ -1095,6 +1194,7 @@ mod tests {
             life: 1415,
             mana: Some(154),
             stamina: Some(550),
+            resistances: three_scrolls(),
             ..naked()
         };
         assert_eq!(statistics.base, base);
@@ -1107,12 +1207,7 @@ mod tests {
                 life: 1450,
                 mana: Some(194),
                 stamina: Some(555),
-                resistances: resistances(
-                    [21, -19, -79],
-                    [8, -32, -92],
-                    [62, 22, -38],
-                    [38, -2, -62]
-                ),
+                resistances: resistances([51, 11, -49], [38, -2, -62], [75, 52, -8], [68, 28, -32]),
                 attack_speed: 60,
                 run_walk: 20,
                 magic_find: 36,
@@ -1129,7 +1224,7 @@ mod tests {
                 life: 1450,
                 mana: Some(435),
                 stamina: Some(555),
-                resistances: resistances([75, 56, -4], [75, 43, -17], [75, 75, 37], [75, 73, 13]),
+                resistances: resistances([75, 75, 26], [75, 73, 13], [75, 75, 67], [75, 75, 43]),
                 attack_speed: 40,
                 cast_rate: 70,
                 run_walk: 20,
@@ -1382,6 +1477,53 @@ mod tests {
     }
 
     #[test]
+    fn the_anya_scrolls_are_a_quest_part_after_the_base_and_before_the_items() {
+        let character = Character {
+            anya_scrolls: [false, true, true],
+            ..amazon(vec![worn(
+                "cap",
+                1,
+                &[(FIRE_RESISTANCE, 30), (MAX_FIRE_RESISTANCE, 5)],
+            )])
+        };
+        let breakdown = first_breakdown(&character);
+        let cap = Source::Item { index: 0 };
+        assert_eq!(
+            breakdown.resistances.fire,
+            [
+                detail(&[(Source::Quest, 20), (cap.clone(), 30)]),
+                detail(&[
+                    (Source::Quest, 20),
+                    (cap.clone(), 30),
+                    (Source::Penalty, -40)
+                ]),
+                detail(&[
+                    (Source::Quest, 20),
+                    (cap.clone(), 30),
+                    (Source::Penalty, -100)
+                ]),
+            ]
+        );
+        assert_eq!(
+            breakdown.resistances.cold[0],
+            detail(&[(Source::Quest, 20)])
+        );
+        // the scrolls do not raise the maximum resistances
+        assert_eq!(
+            breakdown.max_resistances.fire,
+            detail(&[(Source::Base, 75), (cap, 5)])
+        );
+    }
+
+    #[test]
+    fn without_a_scroll_read_there_is_no_quest_part() {
+        assert_eq!(
+            first_breakdown(&amazon(vec![])).resistances.fire[2],
+            detail(&[(Source::Penalty, -100)])
+        );
+    }
+
+    #[test]
     fn the_parts_of_a_mercenary_are_its_base_then_its_items() {
         let merc_items = vec![worn(
             "cap",
@@ -1592,8 +1734,9 @@ mod tests {
 
     #[test]
     fn the_parts_add_up_to_every_statistic_of_the_reference_saves() {
-        let saves: [&[u8]; 7] = [
+        let saves: [&[u8]; 8] = [
             include_bytes!("../../../testdata/saves/Eikar.d2s"),
+            include_bytes!("../../../testdata/saves/Ilda.d2s"),
             include_bytes!("../../../testdata/saves/Lydia.d2s"),
             include_bytes!("../../../testdata/saves/Mule-OneHand.d2s"),
             include_bytes!("../../../testdata/saves/MuleItemIII.d2s"),
