@@ -19,18 +19,18 @@
           "itemLanguage": "fr",
           "build": "1-dev",
           "fingerprint": "<REVISION>",
-          "characterCount": 8,
+          "characterCount": 9,
           "stashCount": 1,
-          "itemCount": 439,
+          "itemCount": 472,
           "errorCount": 0,
           "cachedFiles": 1,
           "changed": true,
-          "details": "REWRITTEN\t/Eikar\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/TotoI\nREWRITTEN\tArchive/Lydia",
+          "details": "REWRITTEN\t/Eikar\nREWRITTEN\t/Ilda\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/TotoI\nREWRITTEN\tArchive/Lydia",
           "fullRewrite": true,
           "id": 1,
           "removedFiles": 0,
-          "reparsedFiles": 8,
-          "writtenFiles": 9
+          "reparsedFiles": 9,
+          "writtenFiles": 10
         }
       ],
       "total": 1,

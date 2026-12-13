@@ -1,0 +1,285 @@
+code	set1	val1	func1	stat1	set2	val2	func2	stat2	set3	val3	func3	stat3	set4	val4	func4	stat4	set5	val5	func5	stat5	set6	val6	func6	stat6	set7	val7	func7	stat7
+ac			1	armorclass																								
+ac-miss			1	armorclass_vs_missile																								
+ac-hth			1	armorclass_vs_hth																								
+red-dmg			1	normal_damage_reduction																								
+red-dmg%			1	damageresist																								
+ac%			2	item_armor_percent																								
+red-mag			1	magic_damage_reduction																								
+str			1	strength																								
+dex			1	dexterity																								
+vit			1	vitality																								
+enr			1	energy																								
+mana			1	maxmana																								
+mana%			1	item_maxmana_percent																								
+hp			1	maxhp																								
+hp%			1	item_maxhp_percent																								
+att			1	tohit																								
+block			1	toblock																								
+cold-min			1	coldmindam																								
+cold-max			1	coldmaxdam																								
+cold-len			1	coldlength																								
+fire-min			1	firemindam																								
+fire-max			1	firemaxdam																								
+ltng-min			1	lightmindam																								
+ltng-max			1	lightmaxdam																								
+pois-min			1	poisonmindam																								
+pois-max			1	poisonmaxdam																								
+pois-len			1	poisonlength																								
+dmg-min			5																									
+dmg-max			6																									
+dmg%			7																									
+dmg-to-mana			1	item_damagetomana																								
+res-fire			1	fireresist																								
+res-fire-max			1	maxfireresist																								
+res-ltng			1	lightresist																								
+res-ltng-max			1	maxlightresist																								
+res-cold			1	coldresist																								
+res-cold-max			1	maxcoldresist																								
+res-mag			1	magicresist																								
+res-mag-max			1	maxmagicresist																								
+res-pois			1	poisonresist																								
+res-pois-max			1	maxpoisonresist																								
+res-all			1	fireresist			3	lightresist			3	coldresist			3	poisonresist												
+res-all-max			1	maxfireresist			3	maxlightresist			3	maxcoldresist			3	maxpoisonresist												
+abs-fire%			1	item_absorbfire_percent																								
+abs-fire			1	item_absorbfire																								
+abs-ltng%			1	item_absorblight_percent																								
+abs-ltng			1	item_absorblight																								
+abs-mag%			1	item_absorbmagic_percent																								
+abs-mag			1	item_absorbmagic																								
+abs-cold%			1	item_absorbcold_percent																								
+abs-cold			1	item_absorbcold																								
+dur			1	maxdurability																								
+dur%			13	item_maxdurability_percent																								
+regen			1	hpregen																								
+thorns			1	item_attackertakesdamage																								
+swing1			8	item_fasterattackrate																								
+swing2			8	item_fasterattackrate																								
+swing3			8	item_fasterattackrate																								
+gold%			1	item_goldbonus																								
+mag%			1	item_magicbonus																								
+knock			1	item_knockback																								
+regen-stam			1	staminarecoverybonus																								
+regen-mana			1	manarecoverybonus																								
+stam			1	maxstamina																								
+time			1	item_timeduration																								
+manasteal			1	manadrainmindam																								
+lifesteal			1	lifedrainmindam																								
+ama		0	21	item_addclassskills																								
+pal		3	21	item_addclassskills																								
+nec		2	21	item_addclassskills																								
+sor		1	21	item_addclassskills																								
+bar		4	21	item_addclassskills																								
+herb			1	item_doubleherbduration																								
+light			1	item_lightradius																								
+color	1		1	item_lightcolor																								
+ease			1	item_req_percent																								
+move1			8	item_fastermovevelocity																								
+move2			8	item_fastermovevelocity																								
+move3			8	item_fastermovevelocity																								
+balance1			8	item_fastergethitrate																								
+balance2			8	item_fastergethitrate																								
+balance3			8	item_fastergethitrate																								
+block1			8	item_fasterblockrate																								
+block2			8	item_fasterblockrate																								
+block3			8	item_fasterblockrate																								
+cast1			8	item_fastercastrate																								
+cast2			8	item_fastercastrate																								
+cast3			8	item_fastercastrate																								
+res-pois-len			1	item_poisonlengthresist																								
+dmg			1	item_normaldamage																								
+howl			1	item_howl																								
+stupidity			1	item_stupidity																								
+ignore-ac			1	item_ignoretargetac																								
+reduce-ac			1	item_fractionaltargetac																								
+noheal			1	item_preventheal																								
+half-freeze			1	item_halffreezeduration																								
+att%			1	item_tohit_percent																								
+dmg-ac			1	item_damagetargetac																								
+dmg-demon			1	item_demondamage_percent																								
+dmg-undead			1	item_undeaddamage_percent																								
+att-demon			1	item_demon_tohit																								
+att-undead			1	item_undead_tohit																								
+throw			1	item_throwable																								
+fireskill		1	21	item_elemskill																								
+allskills			1	item_allskills																								
+light-thorns			1	item_attackertakeslightdamage																								
+freeze			1	item_freeze																								
+openwounds			1	item_openwounds																								
+crush			1	item_crushingblow																								
+kick			1	item_kickdamage																								
+mana-kill			1	item_manaafterkill																								
+demon-heal			1	item_healafterdemonkill																								
+bloody			1	item_extrablood																								
+deadly			1	item_deadlystrike																								
+slow			1	item_slow																								
+nofreeze			1	item_cannotbefrozen																								
+stamdrain			1	item_staminadrainpct																								
+reanimate			24	item_reanimate																								
+pierce			1	item_pierce																								
+magicarrow			1	item_magicarrow																								
+explosivearrow			1	item_explosivearrow																								
+dru		5	21	item_addclassskills																								
+ass		6	21	item_addclassskills																								
+skill			22	item_singleskill																								
+skilltab			10	item_addskill_tab																								
+aura			22	item_aura																								
+att-skill			11	item_skillonattack																								
+hit-skill			11	item_skillonhit																								
+gethit-skill			11	item_skillongethit																								
+gembonus																												
+regen-dur																												
+fire-fx																												
+ltng-fx																												
+sock			14	item_numsockets																								
+dmg-fire			15	firemindam			16	firemaxdam																				
+dmg-ltng			15	lightmindam			16	lightmaxdam																				
+dmg-mag			15	magicmindam			16	magicmaxdam																				
+dmg-cold			15	coldmindam			16	coldmaxdam			17	coldlength																
+dmg-pois			15	poisonmindam			16	poisonmaxdam			17	poisonlength																
+dmg-throw			15	item_throw_mindamage			16	item_throw_maxdamage																				
+dmg-norm			15	mindamage			16	maxdamage																				
+ac/lvl			17	item_armor_perlevel																								
+ac%/lvl			17	item_armorpercent_perlevel																								
+hp/lvl			17	item_hp_perlevel																								
+mana/lvl			17	item_mana_perlevel																								
+dmg/lvl			17	item_maxdamage_perlevel																								
+dmg%/lvl			17	item_maxdamage_percent_perlevel																								
+str/lvl			17	item_strength_perlevel																								
+dex/lvl			17	item_dexterity_perlevel																								
+enr/lvl			17	item_energy_perlevel																								
+vit/lvl			17	item_vitality_perlevel																								
+att/lvl			17	item_tohit_perlevel																								
+att%/lvl			17	item_tohitpercent_perlevel																								
+dmg-cold/lvl			17	item_cold_damagemax_perlevel																								
+dmg-fire/lvl			17	item_fire_damagemax_perlevel																								
+dmg-ltng/lvl			17	item_ltng_damagemax_perlevel																								
+dmg-pois/lvl			17	item_pois_damagemax_perlevel																								
+res-cold/lvl			17	item_resist_cold_perlevel																								
+res-fire/lvl			17	item_resist_fire_perlevel																								
+res-ltng/lvl			17	item_resist_ltng_perlevel																								
+res-pois/lvl			17	item_resist_pois_perlevel																								
+abs-cold/lvl			17	item_absorb_cold_perlevel																								
+abs-fire/lvl			17	item_absorb_fire_perlevel																								
+abs-ltng/lvl			17	item_absorb_ltng_perlevel																								
+abs-pois/lvl			17	item_absorb_pois_perlevel																								
+thorns/lvl			17	item_thorns_perlevel																								
+gold%/lvl			17	item_find_gold_perlevel																								
+mag%/lvl			17	item_find_magic_perlevel																								
+regen-stam/lvl			17	item_regenstamina_perlevel																								
+stam/lvl			17	item_stamina_perlevel																								
+dmg-dem/lvl			17	item_damage_demon_perlevel																								
+dmg-und/lvl			17	item_damage_undead_perlevel																								
+att-dem/lvl			17	item_tohit_demon_perlevel																								
+att-und/lvl			17	item_tohit_undead_perlevel																								
+crush/lvl			17	item_crushingblow_perlevel																								
+wounds/lvl			17	item_openwounds_perlevel																								
+kick/lvl			17	item_kick_damage_perlevel																								
+deadly/lvl			17	item_deadlystrike_perlevel																								
+gems%/lvl																												
+rep-dur			17	item_replenish_durability																								
+rep-quant			17	item_replenish_quantity																								
+stack			1	item_extra_stack																								
+item%																												
+dmg-slash																												
+dmg-slash%																												
+dmg-crush																												
+dmg-crush%																												
+dmg-thrust																												
+dmg-thrust%																												
+abs-slash																												
+abs-crush																												
+abs-thrust																												
+abs-slash%																												
+abs-crush%																												
+abs-thrust%																												
+ac/time			18	item_armor_bytime																								
+ac%/time			18	item_armorpercent_bytime																								
+hp/time			18	item_hp_bytime																								
+mana/time			18	item_mana_bytime																								
+dmg/time			18	item_maxdamage_bytime																								
+dmg%/time			18	item_maxdamage_percent_bytime																								
+str/time			18	item_strength_bytime																								
+dex/time			18	item_dexterity_bytime																								
+enr/time			18	item_energy_bytime																								
+vit/time			18	item_vitality_bytime																								
+att/time			18	item_tohit_bytime																								
+att%/time			18	item_tohitpercent_bytime																								
+dmg-cold/time			18	item_cold_damagemax_bytime																								
+dmg-fire/time			18	item_fire_damagemax_bytime																								
+dmg-ltng/time			18	item_ltng_damagemax_bytime																								
+dmg-pois/time			18	item_pois_damagemax_bytime																								
+res-cold/time			18	item_resist_cold_bytime																								
+res-fire/time			18	item_resist_fire_bytime																								
+res-ltng/time			18	item_resist_ltng_bytime																								
+res-pois/time			18	item_resist_pois_bytime																								
+abs-cold/time			18	item_absorb_cold_bytime																								
+abs-fire/time			18	item_absorb_fire_bytime																								
+abs-ltng/time			18	item_absorb_ltng_bytime																								
+abs-pois/time			18	item_absorb_pois_bytime																								
+gold%/time			18	item_find_gold_bytime																								
+mag%/time			18	item_find_magic_bytime																								
+regen-stam/time			18	item_regenstamina_bytime																								
+stam/time			18	item_stamina_bytime																								
+dmg-dem/time			18	item_damage_demon_bytime																								
+dmg-und/time			18	item_damage_undead_bytime																								
+att-dem/time			18	item_tohit_demon_bytime																								
+att-und/time			18	item_tohit_undead_bytime																								
+crush/time			18	item_crushingblow_bytime																								
+wounds/time			18	item_openwounds_bytime																								
+kick/time			18	item_kick_damage_bytime																								
+deadly/time			18	item_deadlystrike_bytime																								
+gems%/time																												
+pierce-fire			1	passive_fire_pierce																								
+pierce-ltng			1	passive_ltng_pierce																								
+pierce-cold			1	passive_cold_pierce																								
+pierce-pois			1	passive_pois_pierce																								
+dmg-mon																												
+dmg%-mon																												
+att-mon																												
+att%-mon																												
+ac-mon																												
+ac%-mon																												
+indestruct			20																									
+charged			19	item_charged_skill																								
+extra-fire			1	passive_fire_mastery																								
+extra-ltng			1	passive_ltng_mastery																								
+extra-cold			1	passive_cold_mastery																								
+extra-pois			1	passive_pois_mastery																								
+dmg-elem			15	firemindam			16	firemaxdam			15	lightmindam			16	lightmaxdam			15	coldmindam			16	coldmaxdam			17	coldlength
+dmg-elem-min			1	firemindam			3	lightmindam			3	coldmindam																
+dmg-elem-max			1	firemaxdam			3	lightmaxdam			3	coldmaxdam			17	coldlength												
+all-stats			1	strength			3	energy			3	dexterity			3	vitality												
+addxp			1	item_addexperience																								
+heal-kill			1	item_healafterkill																								
+cheap			1	item_reducedprices																								
+rip			1	item_restinpeace																								
+att-mon%			24	attack_vs_montype																								
+dmg-mon%			24	damage_vs_montype																								
+kill-skill			11	item_skillonkill																								
+death-skill			11	item_skillondeath																								
+levelup-skill			11	item_skillonlevelup																								
+skill-rand			12	item_singleskill																								
+fade			17	fade																								
+levelreq			1	item_levelreq																								
+ethereal			23																									
+oskill			22	item_nonclassskill																								
+state			24	state																								
+randclassskill		3	36	item_addclassskills																								
+noconsume			1	item_noconsume																								
+pierce-immunity-cold			1	item_pierce_cold_immunity																								
+pierce-immunity-fire			1	item_pierce_fire_immunity																								
+pierce-immunity-light			1	item_pierce_light_immunity																								
+pierce-immunity-poison			1	item_pierce_poison_immunity																								
+pierce-immunity-damage			1	item_pierce_damage_immunity																								
+pierce-immunity-magic			1	item_pierce_magic_immunity																								
+charge-noconsume			1	item_charge_noconsume																								
+war		7	21	item_addclassskills																								
+dmg-mag/lvl			17	item_magic_damagemax_perlevel																								
+pierce-mag			1	passive_mag_pierce																								
+pierce-dmg			1	passive_dmg_pierce																								
+affix-rand			25																									
+extra-skill-dmg%-rand			1	passive_fire_mastery			1	passive_ltng_mastery			1	passive_cold_mastery			1	passive_pois_mastery			1	passive_mag_mastery			7	dmg%				
+war-tab-rand		21	10	item_addskill_tab		22	10	item_addskill_tab		23	10	item_addskill_tab																
+extra-mag			1	passive_mag_mastery																								

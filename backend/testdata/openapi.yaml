@@ -466,6 +466,14 @@ paths:
           required: false
           description: true = only ethereal items; false or absent = all
           schema: { type: boolean }
+        - name: buffered
+          in: query
+          required: false
+          description: |
+            true = only the items of the move buffer (its entries found again, as `GET /api/buffer` lists them,
+            by `itemId`), the other filters, the sort, the pagination and the facets applying to them; an empty
+            buffer gives no item; false or absent = all
+          schema: { type: boolean, default: false }
         - name: minSockets
           in: query
           required: false
@@ -529,6 +537,204 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestQuery' }
         '500': { $ref: '#/components/responses/IoError' }
 
+  /items/move/preview:
+    post:
+      operationId: previewItemMove
+      tags: [items]
+      summary: Whether an item can move to a destination, where it would go and the warnings of an equipment; nothing is written
+      description: |
+        Refused while the game is running, with no way to force it. The saves are read again: the answer does not
+        depend on the last scan. The warnings (class, level, strength, dexterity) do not block the move.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemMovePreviewRequest' }
+      responses:
+        '200':
+          description: The move is possible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovePreview' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Game running, or the move is refused
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, UNKNOWN_SIZE, NO_CUBE,
+                                                 UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /items/move/preview-series:
+    post:
+      operationId: previewItemMoveSeries
+      tags: [items]
+      summary: Where each item of a series would go in one destination, each after the previous ones; nothing is written
+      description: |
+        The items are previewed in the order given, as the series of single moves would place them: each accepted
+        item (with or without warnings) takes its cells or its slot for the next ones, an item of the destination
+        file itself leaves its own cells first, and a refused item takes no room and does not stop the others. For
+        equipped and mercenary, an item whose slot neither it nor the destination names goes to the first free slot,
+        in the order of the slot numbers, that takes it by every rule of the equipment (type, class, two-handed
+        weapons, the items of the mercenary…); the slot found is in `x` of its preview. When there is none, the item is
+        refused with the refusal of the first slot that takes its type (a slot taken, the other hand…), or with the
+        refusal of every slot (an item no slot takes). Each item is answered with its preview or its refusal, with the
+        code and the message of the single preview.
+        Refused as a whole while the game is running, with no way to force it, and when the save of the destination
+        owner is not found or cannot be read. The saves are read again: the answer does not depend on the last scan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemMoveSeriesRequest' }
+      responses:
+        '200':
+          description: The preview of each item, in the order of the request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MoveSeriesPreview' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Game running, or the save of the destination cannot be read entirely
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /items/move:
+    post:
+      operationId: moveItem
+      tags: [items]
+      summary: Moves an item, if it still has the content hash seen (rejected while the game is running)
+      description: |
+        The checks of the preview, then the item is grafted, each rewritten file is read again, and the one or two
+        files are rewritten all or nothing, after a safety copy `<file>.bak` of each one. The answer is the
+        preview of the move done.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemMoveRequest' }
+      responses:
+        '200':
+          description: Item moved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovePreview' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Game running, the move is refused, or the item changed since it was seen
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, UNKNOWN_SIZE, NO_CUBE,
+                                                 UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED,
+                                                 ITEM_CHANGED] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500':
+          description: The move failed before any save was written (`MOVE_FAILED`), or the disk refused it (`IO_ERROR`)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [MOVE_FAILED, IO_ERROR] } }
+
+  /buffer:
+    get:
+      operationId: getBuffer
+      tags: [items]
+      summary: The move buffer, each reference looked for again in the saves
+      description: |
+        Each reference is searched in its file, then in the file of the same name at the root and in the archive
+        folders. A reference whose item is nowhere, or was modified, is removed from the buffer and listed in
+        `removed`; one whose file cannot be read is kept and listed in `unverified`. Served while the game runs.
+      responses:
+        '200':
+          description: The buffer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+    post:
+      operationId: addToBuffer
+      tags: [items]
+      summary: Puts an item in the move buffer (served while the game runs, since no save is written)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BufferAddRequest' }
+      responses:
+        '201':
+          description: The buffer after the addition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The item is already in the buffer, lies where the move would not take it from, or its save cannot be read
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, SAVE_UNREADABLE] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+    delete:
+      operationId: clearBuffer
+      tags: [items]
+      summary: Empties the move buffer (the items stay in their saves)
+      responses:
+        '200':
+          description: The buffer after it was emptied
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /buffer/remove:
+    post:
+      operationId: removeFromBuffer
+      tags: [items]
+      summary: Removes a reference from the move buffer (the item stays in its save)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BufferRemoveRequest' }
+      responses:
+        '200':
+          description: The buffer after the removal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BufferView' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
 components:
   parameters:
     HistoryPage:
@@ -561,6 +767,14 @@ components:
             allOf:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { enum: [BAD_REQUEST, MISSING_PARAMETER] } }
+    BadRequestMove:
+      description: 'Field of the body invalid (`BAD_REQUEST`, the message naming its value), required field missing (`MISSING_PARAMETER`, the message naming it by its JSON path: `Missing parameter: destination.place`), or JSON body absent, malformed or of the wrong type (`MALFORMED_BODY`)'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { enum: [BAD_REQUEST, MISSING_PARAMETER, MALFORMED_BODY] } }
     BadRequestApi:
       description: Request rejected by the application (or wrongly typed parameter)
       content:
@@ -648,7 +862,21 @@ components:
         - FILE_EXISTS        # 409: file already present in the target folder, or active namesake
         - FOLDER_EXISTS      # 409
         - FOLDER_NOT_EMPTY   # 409
+        - SAVE_UNREADABLE    # 409: a save of the item move cannot be read entirely
+        - SOURCE_NOT_ALLOWED # 409: the item lies where it cannot be moved from
+        - VERSION_MISMATCH   # 409: source and destination saves of different versions
+        - UNKNOWN_SIZE       # 409: size of the item to move unknown
+        - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)
+        - CUBE_INTO_ITSELF   # 409: the Horadric Cube would go into the cube
+        - NO_CUBE            # 409: the destination is the cube of a character without a cube
+        - UNIQUE_CHARM_ALREADY_IN_INVENTORY # 409: the inventory of the destination already holds a unique of the same carry1 group (Gheed's Fortune, Annihilus, Hellfire Torch, the renewed sunder charms)
+        - NO_ROOM            # 409: no room for the item
+        - CELL_REFUSED       # 409: the chosen cell does not take the item
+        - EQUIP_REFUSED      # 409: the slot does not take the item
+        - ITEM_CHANGED       # 409: the item changed since it was seen
+        - ALREADY_IN_BUFFER  # 409: the item is already in the move buffer
         - IO_ERROR           # 500
+        - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
@@ -931,7 +1159,7 @@ components:
       additionalProperties: false
       required: [id, name, folder, archived, classId, className, level, hardcore, dead, ladder, expansion,
                  gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold, itemCount, files, error,
-                 hasMercenary]
+                 hasCube, hasMercenary]
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
         name: { type: string }
@@ -953,15 +1181,181 @@ components:
         itemCount: { type: integer, format: int32, minimum: 0 }
         files: { type: array, items: { type: string }, description: "files of the character (.d2s, .key, .ma0…)" }
         error: { type: [string, 'null'], description: "read error" }
+        hasCube: { type: boolean, description: "a Horadric Cube in the inventory or the personal stash" }
         hasMercenary: { type: boolean }
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells]
+      required: [character, items, hiddenCells, inventoryCarryConflicts, stats, mercenaryStats]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
         hiddenCells: { type: array, items: { $ref: '#/components/schemas/OccupiedCells' } }
+        inventoryCarryConflicts:
+          description: limited uniques (one per carry1 group of the game) held more than once in the inventory of the character, empty if none (RG-DEP-02)
+          type: array
+          items: { $ref: '#/components/schemas/CarryConflict' }
+        stats:
+          description: statistics of the character, all 0 (vitality, energy, mana and stamina null) when its save could not be read (EF-PERS-08)
+          $ref: '#/components/schemas/CharacterStats'
+        mercenaryStats:
+          description: statistics of its mercenary, null without a mercenary of known type and experience (EF-PERS-09)
+          oneOf:
+            - $ref: '#/components/schemas/MercenaryStats'
+            - type: 'null'
+    CharacterStats:
+      description: statistics of a character, without and with its active items (RG-PERS-01)
+      type: object
+      additionalProperties: false
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources]
+      properties:
+        unusedStatPoints: { type: integer, format: int32, minimum: 0 }
+        unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
+        base: { $ref: '#/components/schemas/StatValues', description: 'values of the save, without the items' }
+        equipped:
+          description: 'values with the active items: two, with the weapon set I then the weapon set II'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/StatValues' }
+        equippedSources:
+          description: 'detail by source of the values with the active items, parallel to equipped (weapon set I, then II); every list empty when the save could not be read'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/StatBreakdown' }
+    MercenaryStats:
+      description: statistics of the mercenary of a character, without and with the items it wears
+      type: object
+      additionalProperties: false
+      required: [level, base, equipped, equippedSources]
+      properties:
+        level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
+        base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
+        equipped: { $ref: '#/components/schemas/StatValues', description: 'values with the items it wears' }
+        equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
+    StatValues:
+      description: statistics of a wearer; vitality, energy, mana and stamina are null for a mercenary (RG-PERS-02, RG-PERS-04)
+      type: object
+      additionalProperties: false
+      required: [strength, dexterity, vitality, energy, life, mana, stamina, resistances, maxResistances,
+                 attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
+                 damageReduced, damageReducedPercent, magicDamageReduced]
+      properties:
+        strength: { type: integer, format: int64 }
+        dexterity: { type: integer, format: int64 }
+        vitality: { type: [integer, 'null'], format: int64 }
+        energy: { type: [integer, 'null'], format: int64 }
+        life: { type: integer, format: int64, description: 'maximum life' }
+        mana: { type: [integer, 'null'], format: int64, description: 'maximum mana' }
+        stamina: { type: [integer, 'null'], format: int64, description: 'maximum stamina' }
+        resistances:
+          description: resistances in Normal, Nightmare and Hell, with +10 per scroll of Anya's quest the character read in that difficulty or a previous one (never for a mercenary), the penalty of the difficulty applied, between -100 and the maximum resistance
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { $ref: '#/components/schemas/DifficultyResistances' }
+            cold: { $ref: '#/components/schemas/DifficultyResistances' }
+            lightning: { $ref: '#/components/schemas/DifficultyResistances' }
+            poison: { $ref: '#/components/schemas/DifficultyResistances' }
+        maxResistances:
+          description: maximum resistances, 75 raised by the maximum resistance of the items, at most 95
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { type: integer, format: int64 }
+            cold: { type: integer, format: int64 }
+            lightning: { type: integer, format: int64 }
+            poison: { type: integer, format: int64 }
+        attackSpeed: { type: integer, format: int64, description: 'increased attack speed, in percent' }
+        castRate: { type: integer, format: int64, description: 'faster cast rate, in percent' }
+        hitRecovery: { type: integer, format: int64, description: 'faster hit recovery, in percent' }
+        runWalk: { type: integer, format: int64, description: 'faster run/walk, in percent' }
+        blockRate: { type: integer, format: int64, description: 'faster block rate, in percent' }
+        magicFind: { type: integer, format: int64, description: 'magic find, in percent' }
+        goldFind: { type: integer, format: int64, description: 'gold find, in percent' }
+        damageReduced: { type: integer, format: int64, description: 'damage reduced, in points' }
+        damageReducedPercent: { type: integer, format: int64, description: 'damage reduced, in percent' }
+        magicDamageReduced: { type: integer, format: int64, description: 'magic damage reduced, in points' }
+    DifficultyResistances:
+      description: 'a resistance in Normal, Nightmare and Hell: three values'
+      type: array
+      minItems: 3
+      items: { type: integer, format: int32, minimum: -100, maximum: 95 }
+    StatBreakdown:
+      description: 'detail by source of the values of a wearer with its items (the fields of StatValues but maxResistances): for each statistic, its parts, adding up to its value in StatValues; empty when the value is null'
+      type: object
+      additionalProperties: false
+      required: [strength, dexterity, vitality, energy, life, mana, stamina, resistances,
+                 attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
+                 damageReduced, damageReducedPercent, magicDamageReduced]
+      properties:
+        strength: { $ref: '#/components/schemas/SourceLines' }
+        dexterity: { $ref: '#/components/schemas/SourceLines' }
+        vitality: { $ref: '#/components/schemas/SourceLines' }
+        energy: { $ref: '#/components/schemas/SourceLines' }
+        life: { $ref: '#/components/schemas/SourceLines' }
+        mana: { $ref: '#/components/schemas/SourceLines' }
+        stamina: { $ref: '#/components/schemas/SourceLines' }
+        resistances:
+          description: parts of the resistances in Normal, Nightmare and Hell
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { $ref: '#/components/schemas/DifficultySources' }
+            cold: { $ref: '#/components/schemas/DifficultySources' }
+            lightning: { $ref: '#/components/schemas/DifficultySources' }
+            poison: { $ref: '#/components/schemas/DifficultySources' }
+        attackSpeed: { $ref: '#/components/schemas/SourceLines' }
+        castRate: { $ref: '#/components/schemas/SourceLines' }
+        hitRecovery: { $ref: '#/components/schemas/SourceLines' }
+        runWalk: { $ref: '#/components/schemas/SourceLines' }
+        blockRate: { $ref: '#/components/schemas/SourceLines' }
+        magicFind: { $ref: '#/components/schemas/SourceLines' }
+        goldFind: { $ref: '#/components/schemas/SourceLines' }
+        damageReduced: { $ref: '#/components/schemas/SourceLines' }
+        damageReducedPercent: { $ref: '#/components/schemas/SourceLines' }
+        magicDamageReduced: { $ref: '#/components/schemas/SourceLines' }
+    DifficultySources:
+      description: 'the parts of a resistance in Normal, Nightmare and Hell: three lists'
+      type: array
+      minItems: 3
+      items: { $ref: '#/components/schemas/SourceLines' }
+    SourceLines:
+      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, then percent and rounding, or rounding, penalty and cap for a resistance; a part at 0 is left out'
+      type: array
+      items: { $ref: '#/components/schemas/SourceLine' }
+    SourceLine:
+      description: a part of a statistic, what a source gives to it
+      type: object
+      additionalProperties: false
+      required: [kind, name, pieces, value]
+      properties:
+        kind:
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          type: string
+          enum: [base, quest, item, ownSetBonus, setBonus, percent, rounding, penalty, cap]
+        name:
+          description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          type: [string, 'null']
+        pieces:
+          description: 'setBonus only: number of active pieces of the set; null otherwise'
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+        value: { type: integer, format: int64, description: 'the part, never 0' }
+    CarryConflict:
+      description: items of the inventory of a character that share a carry1 group of the game (Gheed's Fortune, Annihilus, Hellfire Torch, sunder charms)
+      type: object
+      additionalProperties: false
+      required: [itemIds]
+      properties:
+        itemIds:
+          description: identifiers of the items (ItemRecord.id), in their order in the save
+          type: array
+          minItems: 2
+          items: { type: string }
     OccupiedCells:
       description: rectangle of cells taken by an item that is never listed (potion)
       type: object
@@ -1037,8 +1431,9 @@ components:
       type: object
       additionalProperties: false
       required: [name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, runeword, ethereal,
-                 identified, itemLevel, levelReq, defense, durability, maxDurability, quantity, sockets, properties,
-                 setBonuses, socketed, setKey, setItemId, uniqueId, invWidth, invHeight, graphic]
+                 identified, itemLevel, levelReq, strengthReq, dexterityReq, requiredClass, defense, durability,
+                 maxDurability, quantity, sockets, properties, setBonuses, socketed, setKey, setItemId, uniqueId,
+                 invWidth, invHeight, equipSlots, graphic]
       properties:
         name: { type: string }
         baseName: { type: string }
@@ -1053,6 +1448,21 @@ components:
         identified: { type: boolean }
         itemLevel: { type: integer, format: int32, minimum: 0 }
         levelReq: { type: [integer, 'null'], format: int32, minimum: 1 }
+        strengthReq:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          description: "required strength (reqstr of the base, requirement percent, -10 when ethereal, highest with the socketed items); null without requirement"
+        dexterityReq:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          description: "required dexterity, same rule with reqdex; null without requirement"
+        requiredClass:
+          description: class the type of the base is restricted to (Class of itemtypes.txt), null for every class
+          oneOf:
+            - $ref: '#/components/schemas/RequiredClass'
+            - type: 'null'
         defense: { type: [integer, 'null'], format: int32 }
         durability: { type: [integer, 'null'], format: int32, minimum: 0 }
         maxDurability: { type: [integer, 'null'], format: int32, minimum: 0 }
@@ -1069,12 +1479,23 @@ components:
         uniqueId: { type: [integer, 'null'], format: int32, minimum: 0 }
         invWidth: { type: integer, format: int32, minimum: 1 }
         invHeight: { type: integer, format: int32, minimum: 1 }
+        equipSlots:
+          type: array
+          items: { type: integer, format: int32, minimum: 1, maximum: 12 }
+          description: 'equipment slots of a character that accept the type of the item (1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons), ascending; empty when it cannot be equipped'
         graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "image variant" }
+    RequiredClass:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int32, minimum: 0, maximum: 7, description: 'class identifier, as CharacterInfo.classId' }
+        name: { type: string, description: name of the class in the item language }
     ItemRecord:
       type: object
       additionalProperties: false
       required: [id, item, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel,
-                 x, y]
+                 x, y, contentHash]
       properties:
         id: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '<ownerId>#<n>, stable within a single scan' }
         item: { $ref: '#/components/schemas/DescribedItem' }
@@ -1088,6 +1509,10 @@ components:
         locationLabel: { type: string }
         x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
+        contentHash:
+          type: string
+          pattern: '^[0-9a-f]{16}$'
+          description: 'content hash of the bytes of the item (FNV-1a 64 bits, socketed items included, its mode and position left out), as 16 lower-case hexadecimal digits'
     ItemPage:
       type: object
       additionalProperties: false
@@ -1178,3 +1603,217 @@ components:
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string }
+
+    # ---------------------------------------------------------------- item move
+    ItemMovePreviewRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId, destination]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        destination: { $ref: '#/components/schemas/MoveDestination' }
+    ItemMoveRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId, contentHash, destination]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        contentHash:
+          type: string
+          pattern: '^[0-9a-fA-F]{16}$'
+          description: '`contentHash` of the item as last seen (scan or preview); the move is refused (`ITEM_CHANGED`) if the item no longer has it'
+        destination: { $ref: '#/components/schemas/MoveDestination' }
+    MoveDestination:
+      type: object
+      additionalProperties: false
+      required: [owner, place]
+      properties:
+        owner: { $ref: '#/components/schemas/OwnerId' }
+        place:
+          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1)'
+          type: string
+          anyOf:
+            - enum: [inventory, stash, cube, equipped, mercenary]
+            - pattern: '^stash-tab-(0|[1-9][0-9]*)$'
+        slot:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+          description: 'equipment slot (1 head … 12 left swap hand), required for equipped and mercenary, refused elsewhere'
+        cell:
+          description: 'top left cell of the item in a grid or a tab; none for the first free cell; refused for equipped and mercenary'
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/GridCell'
+    GridCell:
+      type: object
+      additionalProperties: false
+      required: [x, y]
+      properties:
+        x: { type: integer, minimum: 0, description: column }
+        y: { type: integer, minimum: 0, description: row }
+    ItemMoveSeriesRequest:
+      type: object
+      additionalProperties: false
+      required: [destination, items]
+      properties:
+        destination: { $ref: '#/components/schemas/MoveSeriesDestination' }
+        items:
+          type: array
+          minItems: 1
+          description: the items, in the order of the series
+          items: { $ref: '#/components/schemas/MoveSeriesItem' }
+    MoveSeriesDestination:
+      type: object
+      additionalProperties: false
+      required: [owner, place]
+      properties:
+        owner: { $ref: '#/components/schemas/OwnerId' }
+        place:
+          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1)'
+          type: string
+          anyOf:
+            - enum: [inventory, stash, cube, equipped, mercenary]
+            - pattern: '^stash-tab-(0|[1-9][0-9]*)$'
+        slot:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+          description: 'equipment slot of the items that do not name theirs (equipped and mercenary), refused elsewhere; without it, each such item goes to the first free slot that takes it'
+    MoveSeriesItem:
+      type: object
+      additionalProperties: false
+      required: [itemId]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        cell:
+          description: 'top left cell of the item in a grid or a tab, instead of the first free cell; refused for equipped and mercenary'
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/GridCell'
+        slot:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+          description: 'equipment slot of the item, instead of the slot of the destination (or of the first free slot that takes it); refused for a grid or a tab'
+    MoveSeriesPreview:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MoveSeriesItemPreview' } }
+    MoveSeriesItemPreview:
+      description: the preview of an item of a series, exactly one of `preview` and `error` being set
+      type: object
+      additionalProperties: false
+      required: [itemId, preview, error]
+      properties:
+        itemId: { type: string, description: '`itemId` of the request' }
+        preview:
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/MovePreview'
+        error:
+          description: why the item is refused, with the code and the message of the single preview
+          anyOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/MoveRefusal'
+    MoveRefusal:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: { $ref: '#/components/schemas/ErrorCode' }
+        message: { type: string, description: in the interface language }
+    MovePreview:
+      type: object
+      additionalProperties: false
+      required: [location, locationLabel, x, y, contentHash, warnings]
+      properties:
+        location: { $ref: '#/components/schemas/ItemLocation' }
+        locationLabel: { type: string, description: in the interface language }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipment: slot number (1–12)' }
+        y: { type: integer, format: int32, minimum: 0, description: 'row; equipment: 0' }
+        contentHash:
+          type: string
+          pattern: '^[0-9a-f]{16}$'
+          description: 'content hash of the item, to give back to `POST /items/move`'
+        warnings: { type: array, items: { $ref: '#/components/schemas/MoveWarning' } }
+    MoveWarning:
+      description: what does not block the move but may make the item unusable, in the order class, level, strength, dexterity
+      type: object
+      additionalProperties: false
+      required: [kind, message, required, actual, base]
+      properties:
+        kind: { type: string, enum: [class, level, strength, dexterity] }
+        message: { type: string, description: 'in the interface language; for strength and dexterity, gives the value with the active items and the base value' }
+        required: { type: [integer, 'null'], minimum: 0, description: 'value required by the item; null for the class' }
+        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the wearer (character or mercenary); for strength and dexterity, with the bonuses of its active items (character: items worn on slots 1 to 10 and charms of the inventory; mercenary: the items it wears), the moved item left out; null for the class' }
+        base: { type: [integer, 'null'], minimum: 0, description: 'strength or dexterity of the wearer without the bonuses of its items; null for the class and the level' }
+
+    # ---------------------------------------------------------------- move buffer
+    BufferReference:
+      description: 'key of a reference of the buffer: `<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>`; list `character`, `mercenary` or `tab<index>` (index of the tab in the file, from 0, all the tabs counted), identifier `-` without one, hash 16 hexadecimal digits'
+      type: string
+      pattern: '^[^/|]*/[^/|]+\|(character|mercenary|tab[0-9]+)\|[0-9]+-[0-9]+\|(-|[0-9]+)\|[0-9a-fA-F]{16}$'
+    BufferAddRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId]
+      properties:
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to put in the buffer' }
+    BufferRemoveRequest:
+      type: object
+      additionalProperties: false
+      required: [reference]
+      properties:
+        reference: { $ref: '#/components/schemas/BufferReference' }
+    BufferView:
+      type: object
+      additionalProperties: false
+      required: [entries, removed, unverified]
+      properties:
+        entries: { type: array, items: { $ref: '#/components/schemas/BufferedItem' }, description: 'items found again, in the order they were added' }
+        removed: { type: array, items: { $ref: '#/components/schemas/RemovedBufferItem' }, description: 'references removed by this listing' }
+        unverified: { type: array, items: { $ref: '#/components/schemas/UnverifiedBufferItem' }, description: 'references kept without being checked' }
+    BufferedItem:
+      type: object
+      additionalProperties: false
+      required: [reference, name, itemId, item, ownerId, folder, location, locationLabel, x, y, invWidth, invHeight, equipSlots, contentHash]
+      properties:
+        reference: { $ref: '#/components/schemas/BufferReference' }
+        name: { type: string, description: 'name of the item, in the language of the items when it was added' }
+        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item where it lies now' }
+        item: { $ref: '#/components/schemas/DescribedItem' }
+        ownerId: { $ref: '#/components/schemas/OwnerId' }
+        folder: { type: string, description: '"" = active' }
+        location: { $ref: '#/components/schemas/ItemLocation' }
+        locationLabel: { type: string, description: in the interface language }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
+        invWidth: { type: integer, format: int32, minimum: 1, description: 'width of the item in the inventory, in cells (as `DescribedItem.invWidth`)' }
+        invHeight: { type: integer, format: int32, minimum: 1, description: 'height of the item in the inventory, in cells (as `DescribedItem.invHeight`)' }
+        equipSlots:
+          type: array
+          items: { type: integer, format: int32, minimum: 1, maximum: 12 }
+          description: 'equipment slots that accept the item (as `DescribedItem.equipSlots`)'
+        contentHash:
+          type: string
+          pattern: '^[0-9a-f]{16}$'
+          description: 'content hash of the item, to give to `POST /items/move`'
+    RemovedBufferItem:
+      type: object
+      additionalProperties: false
+      required: [name, reason, message]
+      properties:
+        name: { type: string, description: name of the item }
+        reason: { type: string, enum: [missing, modified] }
+        message: { type: string, description: 'the reason, in the interface language (without the name of the item)' }
+    UnverifiedBufferItem:
+      type: object
+      additionalProperties: false
+      required: [reference, name, file]
+      properties:
+        reference: { $ref: '#/components/schemas/BufferReference' }
+        name: { type: string, description: name of the item }
+        file: { type: string, pattern: '^[^/]*/.+$', description: '`<folder>/<file>` that cannot be read' }

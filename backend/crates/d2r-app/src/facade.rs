@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
+use d2r_core::move_buffer::ItemReference;
 
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
@@ -23,10 +24,18 @@ use crate::history::backup_history::BackupRecord;
 use crate::history::history_store::{HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands, TrayFacade,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
+    MoveCommands, SettingsCommands, TrayFacade,
+};
+use crate::item_move::buffer::{BufferError, BufferListing, BufferService};
+use crate::item_move::buffer_store::MoveBufferStore;
+use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::move_service::{
+    Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
 };
 use crate::models::archive::MoveResult;
-use crate::save_store::SaveWriter;
+use crate::save_store::{SaveRewriter, SaveWriter};
+use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
 use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
@@ -44,8 +53,9 @@ mod tests;
 
 /// The outbound ports of the application, as one set of adapter types.
 pub trait Ports: 'static {
-    /// The save files, read and written (shared by the scan, the archiving and git).
-    type Saves: SaveWriter + Clone + Send + Sync + 'static;
+    /// The save files, read and written (shared by the scan, the archiving, the item move and
+    /// git).
+    type Saves: SaveWriter + SaveRewriter + Clone + Send + Sync + 'static;
     /// The clock (shared by every use case).
     type Clock: Clock + Clone + Send + Sync + 'static;
     /// The files of the histories (shared by the scans and the copies).
@@ -62,6 +72,8 @@ pub trait Ports: 'static {
     type Csv: TableWriter + Send + Sync + 'static;
     /// The writer of the `.xlsx` export.
     type Xlsx: TableWriter + Send + Sync + 'static;
+    /// The file of the move buffer.
+    type MoveBuffer: MoveBufferStore + Send + Sync + 'static;
 }
 
 /// The adapters of the outbound ports `P`.
@@ -84,6 +96,8 @@ pub struct Adapters<P: Ports> {
     pub csv: P::Csv,
     /// The writer of the `.xlsx` export.
     pub xlsx: P::Xlsx,
+    /// The file of the move buffer.
+    pub move_buffer: P::MoveBuffer,
 }
 
 /// What the facade is configured with, besides its adapters.
@@ -136,8 +150,13 @@ pub struct AppFacade<P: Ports> {
     git: Git<P>,
     game: Game<P>,
     archive: ArchiveService<P::Saves, Game<P>, Arc<Library<P>>>,
+    moves: MoveService<P::Saves, Game<P>, P::Saves, Arc<Library<P>>>,
     export: InventoryExport<P::Csv, P::Xlsx, P::Clock>,
     clock: P::Clock,
+    saves: P::Saves,
+    move_buffer: P::MoveBuffer,
+    /// The lock of the writes of the saves, shared by every service that writes them.
+    writes: SavesWriteLock,
 }
 
 impl<P: Ports> AppFacade<P> {
@@ -155,6 +174,7 @@ impl<P: Ports> AppFacade<P> {
             git,
             csv,
             xlsx,
+            move_buffer,
         } = adapters;
         let settings = Arc::new(AppSettings::new(setup.configured, settings, || {
             detect_saves_dir(&saves, setup.user_profile, setup.user_home)
@@ -174,6 +194,9 @@ impl<P: Ports> AppFacade<P> {
             game.clone(),
             clock.clone(),
         );
+        // one lock for every service that writes the saves: two writes never cross; the
+        // copies and the git commit read the saves under it
+        let writes = SavesWriteLock::default();
         let git = Arc::new(GitSync::new(
             settings.clone(),
             git,
@@ -181,9 +204,16 @@ impl<P: Ports> AppFacade<P> {
             clock.clone(),
             setup.data_dir.clone(),
             setup.git_ssh_command,
+            writes.clone(),
         ));
         let copies = Arc::new(RecordedBackups::new(
-            BackupService::new(settings.clone(), backup_target, git.clone(), clock.clone()),
+            BackupService::new(
+                settings.clone(),
+                backup_target,
+                git.clone(),
+                clock.clone(),
+                writes.clone(),
+            ),
             histories,
         ));
         let copy_schedule = BackupScheduler::new(
@@ -192,7 +222,9 @@ impl<P: Ports> AppFacade<P> {
             game.clone(),
             clock.clone(),
         );
-        let archive = ArchiveService::new(saves, game.clone(), library.clone());
+        let archive =
+            ArchiveService::new(saves.clone(), game.clone(), library.clone(), writes.clone());
+        let moves = MoveService::new(saves.clone(), game.clone(), saves.clone(), library.clone());
         let export = InventoryExport::new(csv, xlsx, clock.clone());
         AppFacade {
             settings,
@@ -204,8 +236,12 @@ impl<P: Ports> AppFacade<P> {
             git,
             game,
             archive,
+            moves,
             export,
             clock,
+            saves,
+            move_buffer,
+            writes,
         }
     }
 
@@ -219,6 +255,15 @@ impl<P: Ports> AppFacade<P> {
     /// Schedules the copies following the settings, then copies at once if asked at startup.
     pub fn start_backups(&self) {
         self.copy_schedule.start();
+    }
+
+    /// The buffer over the saves folder `saves_dir`.
+    fn buffer<'a>(&'a self, saves_dir: &'a Path) -> BufferService<'a> {
+        BufferService {
+            saves: &self.saves,
+            buffer: &self.move_buffer,
+            saves_dir,
+        }
     }
 }
 
@@ -299,6 +344,62 @@ impl<P: Ports> ArchiveCommands for AppFacade<P> {
 
     fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
         self.archive.delete_folder(saves_dir, name)
+    }
+}
+
+impl<P: Ports> BufferCommands for AppFacade<P> {
+    fn add_to_buffer(&self, item: &ItemId) -> Result<ItemReference, BufferError> {
+        let settings = self.settings.current();
+        self.buffer(&settings.saves_dir)
+            .add_item(item, settings.item_language)
+    }
+
+    fn list_buffer(&self) -> BufferListing {
+        let settings = self.settings.current();
+        self.buffer(&settings.saves_dir)
+            .list(settings.item_language)
+    }
+
+    fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
+        self.buffer(&self.settings.current().saves_dir)
+            .remove(reference)
+    }
+
+    fn clear_buffer(&self) -> Result<(), BufferError> {
+        self.buffer(&self.settings.current().saves_dir).clear()
+    }
+}
+
+impl<P: Ports> MoveCommands for AppFacade<P> {
+    fn preview_move(
+        &self,
+        item: &ItemId,
+        destination: &Destination,
+    ) -> Result<MovePreview, ItemMoveError> {
+        self.moves
+            .preview(&self.settings.current().saves_dir, item, destination)
+    }
+
+    fn preview_move_series(
+        &self,
+        owner: &OwnerId,
+        moves: &[SeriesMove],
+    ) -> Result<SeriesPreview, ItemMoveError> {
+        self.moves
+            .preview_series(&self.settings.current().saves_dir, owner, moves)
+    }
+
+    /// Holds the lock of the writes during the whole move, from its checks to its rewrite, so
+    /// that no archiving, copy or git commit runs in the meantime.
+    fn execute_move(
+        &self,
+        item: &ItemId,
+        item_hash: u64,
+        destination: &Destination,
+    ) -> Result<MovePreview, ItemMoveError> {
+        let saves_dir = self.settings.current().saves_dir;
+        let _writes = self.writes.hold();
+        self.moves.execute(&saves_dir, item, item_hash, destination)
     }
 }
 

@@ -12,11 +12,199 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 439,
-      "entryTotal": 380,
+      "total": 472,
+      "entryTotal": 405,
       "page": 0,
       "size": 10,
       "entries": [
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#11",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#11",
+              "item": {
+                "name": "Marque du crâne",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 97,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "10% de chances de lancer Hydre - niv. 3 quand touché",
+                  "+2 aux niv. de compétence de la Sorcière",
+                  "Vitesse de sort très rapide : +9%",
+                  "+20 au Mana",
+                  "Rend 8% de mana",
+                  "Résistance au Froid : +12%",
+                  "Résistance à la Foudre : +12%",
+                  "Résistance au Feu : +12%",
+                  "Résistance au Poison : +28%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 1,
+              "y": 6,
+              "contentHash": "74ff46dc6ebb160d"
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#13",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#13",
+              "item": {
+                "name": "Nœud des ténèbres",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux compétences de démoniste",
+                  "Vitesse de sort très rapide : +7%",
+                  "+1 aux dégâts max.",
+                  "3% de vie volée à chaque coup",
+                  "+19 au Mana",
+                  "Rend 6% de mana",
+                  "Résistance au Feu : +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 2,
+              "y": 6,
+              "contentHash": "0aab9c5b72ccdb51"
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#18",
+          "items": [
+            {
+              "id": "/Eikar#18",
+              "item": {
+                "name": "Nœud du Corbeau",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux compétences de démoniste",
+                  "Vitesse de sort très rapide : +9%",
+                  "+14 au score d’attaque",
+                  "Rend +6 PV",
+                  "+16 au Mana",
+                  "Rend 6% de mana",
+                  "Résistance au Feu : +19%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 5,
+              "y": 3,
+              "contentHash": "a838ee02e8590c98"
+            }
+          ]
+        },
         {
           "key": "unique:301",
           "items": [
@@ -36,6 +224,9 @@
                 "identified": true,
                 "itemLevel": 92,
                 "levelReq": 85,
+                "strengthReq": 25,
+                "dexterityReq": 136,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": 0,
@@ -58,6 +249,12 @@
                 "uniqueId": 301,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -69,7 +266,73 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 2,
-              "y": 7
+              "y": 7,
+              "contentHash": "b9fa60667f9afdf6"
+            }
+          ]
+        },
+        {
+          "key": "unique:345",
+          "items": [
+            {
+              "id": "/Ilda#43",
+              "item": {
+                "name": "Visage d’Andarielle",
+                "baseName": "Tête de démon",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 83,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 155,
+                "durability": 19,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "15% de chances de lancer Nova empoisonnée - niv. 15 quand touché",
+                  "+2 à toutes les compétences",
+                  "+20% à la vitesse d’attaque",
+                  "9% de vie volée à chaque coup",
+                  "Défense augmentée de +132%",
+                  "+26 à la Force",
+                  "+10% au max. de résistance au Poison",
+                  "Résistance au Feu : -30%",
+                  "Résistance au Poison : +70%",
+                  "Niveau 3 Venin (6/20 charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 345,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenaire",
+              "x": 1,
+              "y": 0,
+              "contentHash": "3888d1d6ce70bf1b"
             }
           ]
         },
@@ -92,6 +355,9 @@
                 "identified": true,
                 "itemLevel": 95,
                 "levelReq": 81,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -111,6 +377,9 @@
                 "uniqueId": 375,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
                 "graphic": 0
               },
               "ownerType": "stash",
@@ -122,7 +391,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 3,
-              "y": 7
+              "y": 7,
+              "contentHash": "84d4659df2fb5391"
             }
           ]
         },
@@ -145,6 +415,9 @@
                 "identified": true,
                 "itemLevel": 87,
                 "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 63,
                 "durability": 11,
                 "maxDurability": 12,
@@ -165,6 +438,9 @@
                 "uniqueId": 373,
                 "invWidth": 2,
                 "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -176,7 +452,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Ceinture",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "ab2a7c6af4649677"
             }
           ]
         },
@@ -199,6 +476,9 @@
                 "identified": true,
                 "itemLevel": 98,
                 "levelReq": 76,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -219,6 +499,10 @@
                 "uniqueId": 319,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 4
               },
               "ownerType": "stash",
@@ -230,7 +514,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 0,
-              "y": 9
+              "y": 9,
+              "contentHash": "3cbd8d376b31c9a8"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#16",
@@ -248,6 +533,9 @@
                 "identified": true,
                 "itemLevel": 87,
                 "levelReq": 76,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -268,6 +556,10 @@
                 "uniqueId": 319,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 0
               },
               "ownerType": "stash",
@@ -279,7 +571,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 2,
-              "y": 9
+              "y": 9,
+              "contentHash": "224e729e25dc21ab"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#34",
@@ -297,6 +590,9 @@
                 "identified": true,
                 "itemLevel": 99,
                 "levelReq": 76,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -317,6 +613,10 @@
                 "uniqueId": 319,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 1
               },
               "ownerType": "stash",
@@ -328,7 +628,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 1,
-              "y": 9
+              "y": 9,
+              "contentHash": "05a5e6995bff1424"
             }
           ]
         },
@@ -351,6 +652,9 @@
                 "identified": true,
                 "itemLevel": 75,
                 "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -372,6 +676,7 @@
                 "uniqueId": 433,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "stash",
@@ -383,7 +688,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "32eb50b77e703a08"
             }
           ]
         },
@@ -406,6 +712,9 @@
                 "identified": true,
                 "itemLevel": 87,
                 "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -422,6 +731,7 @@
                 "uniqueId": 430,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [],
                 "graphic": 1
               },
               "ownerType": "stash",
@@ -433,359 +743,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 9,
-              "y": 2
-            }
-          ]
-        },
-        {
-          "key": "unique:402",
-          "items": [
-            {
-              "id": "/Eikar#0",
-              "item": {
-                "name": "La Faille ardente",
-                "baseName": "Charme majeur",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "L’immunité au feu des monstres est brisée.",
-                  "Résistance au Feu : -70%"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 402,
-                "invWidth": 1,
-                "invHeight": 3,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 3,
-              "y": 1
-            }
-          ]
-        },
-        {
-          "key": "unique:401",
-          "items": [
-            {
-              "id": "/Lydia#31",
-              "item": {
-                "name": "La Rupture glaciale",
-                "baseName": "Charme majeur",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 97,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "L’immunité au froid des monstres est brisée.",
-                  "Résistance au Froid : -70%"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 401,
-                "invWidth": 1,
-                "invHeight": 3,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 3,
-              "y": 0
-            },
-            {
-              "id": "Archive/Lydia#31",
-              "item": {
-                "name": "La Rupture glaciale",
-                "baseName": "Charme majeur",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 97,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "L’immunité au froid des monstres est brisée.",
-                  "Résistance au Froid : -70%"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 401,
-                "invWidth": 1,
-                "invHeight": 3,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 3,
-              "y": 0
-            }
-          ]
-        },
-        {
-          "key": "unique:400",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#38",
-              "item": {
-                "name": "Torche des flammes infernales",
-                "baseName": "Grand charme",
-                "code": "cm2",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "5% de chances de lancer Tempête de feu - niv. 10 en touchant",
-                  "+3 aux niv. de compétence du Nécromancien",
-                  "+18 à toutes les caractéristiques",
-                  "+10 à toutes les résistances",
-                  "+8 à la portée lumineuse",
-                  "Niveau 30 Hydre (10/10 charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 400,
-                "invWidth": 1,
-                "invHeight": 2,
-                "graphic": 2
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 9,
-              "y": 0
-            },
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#39",
-              "item": {
-                "name": "Torche des flammes infernales",
-                "baseName": "Grand charme",
-                "code": "cm2",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "5% de chances de lancer Tempête de feu - niv. 10 en touchant",
-                  "+3 aux niv. de compétence du Barbare",
-                  "+16 à toutes les caractéristiques",
-                  "+11 à toutes les résistances",
-                  "+8 à la portée lumineuse",
-                  "Niveau 30 Hydre (10/10 charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 400,
-                "invWidth": 1,
-                "invHeight": 2,
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 8,
-              "y": 0
-            },
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#40",
-              "item": {
-                "name": "Torche des flammes infernales",
-                "baseName": "Grand charme",
-                "code": "cm2",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "5% de chances de lancer Tempête de feu - niv. 10 en touchant",
-                  "+3 aux niv. de compétence d’Assassin",
-                  "+14 à toutes les caractéristiques",
-                  "+11 à toutes les résistances",
-                  "+8 à la portée lumineuse",
-                  "Niveau 30 Hydre (10/10 charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 400,
-                "invWidth": 1,
-                "invHeight": 2,
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 7,
-              "y": 0
-            }
-          ]
-        },
-        {
-          "key": "unique:324",
-          "items": [
-            {
-              "id": "/MuleItemV#6",
-              "item": {
-                "name": "Tranchant éthérien",
-                "baseName": "Hache d’argent",
-                "code": "7ba",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": true,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 74,
-                "defense": null,
-                "durability": 28,
-                "maxDurability": 35,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Indestructible",
-                  "+25% à la vitesse d’attaque",
-                  "+158% de dégâts supplémentaires",
-                  "+287 au score d’attaque",
-                  "Dégâts contre les démons : +160%",
-                  "+11 à l’absorption du Feu",
-                  "+10 points de vie après chaque démon tué"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 324,
-                "invWidth": 2,
-                "invHeight": 3,
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemV",
-              "ownerName": "MuleItemV",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 4,
-              "y": 0
+              "y": 2,
+              "contentHash": "2ce55d99d8a7b2dd"
             }
           ]
         }
@@ -809,89 +768,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -901,7 +860,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -919,6 +878,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 40
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 33
         },
         {
           "key": "/MuleItemV",

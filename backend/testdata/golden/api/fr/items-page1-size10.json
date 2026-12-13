@@ -12,11 +12,469 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 439,
-      "entryTotal": 380,
+      "total": 472,
+      "entryTotal": 405,
       "page": 1,
       "size": 10,
       "entries": [
+        {
+          "key": "item:/Ilda#27",
+          "items": [
+            {
+              "id": "/Ilda#27",
+              "item": {
+                "name": "Amulette surabondante de chance",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 89,
+                "levelReq": 19,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "38% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 2,
+              "contentHash": "8106f4b86c38f9f1"
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#16",
+          "items": [
+            {
+              "id": "/Eikar#16",
+              "item": {
+                "name": "Amulette torride de réussite",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 aux compétences chaotiques (Démoniste uniquement)",
+                  "19% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 4,
+              "y": 0,
+              "contentHash": "e333187002e2542d"
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#188",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#188",
+              "item": {
+                "name": "Angoisse de Talic",
+                "baseName": "Angoisse de Talic",
+                "code": "ua1",
+                "category": "misc",
+                "categoryLabel": "Divers",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 27,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-materials",
+              "locationLabel": "Matériaux",
+              "x": 0,
+              "y": 0,
+              "contentHash": "e6c516a72b6606fd"
+            }
+          ]
+        },
+        {
+          "key": "unique:120",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+59 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 7,
+              "contentHash": "4cfff62a3a96c93b"
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+58 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 8,
+              "contentHash": "24ebabc34db82ece"
+            },
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+75 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 9,
+              "y": 9,
+              "contentHash": "c0a1e99f56212c56"
+            }
+          ]
+        },
+        {
+          "key": "unique:62",
+          "items": [
+            {
+              "id": "/MuleItemV#20",
+              "item": {
+                "name": "Arc du rogue",
+                "baseName": "Arc composite",
+                "code": "cbw",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 20,
+                "strengthReq": 25,
+                "dexterityReq": 35,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 21,
+                "maxDurability": 36,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+50% à la vitesse d’attaque",
+                  "+51% de dégâts supplémentaires",
+                  "+60 au score d’attaque",
+                  "Dégâts contre les Morts-vivants : +100%",
+                  "+30% de chances de coup mortel",
+                  "+10 à toutes les résistances"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 62,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemV",
+              "ownerName": "MuleItemV",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 5,
+              "y": 5,
+              "contentHash": "67bf53dbaa7fd0a1"
+            },
+            {
+              "id": "/TotoI#24",
+              "item": {
+                "name": "Arc du rogue",
+                "baseName": "Arc composite",
+                "code": "cbw",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 74,
+                "levelReq": 20,
+                "strengthReq": 25,
+                "dexterityReq": 35,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 24,
+                "maxDurability": 36,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+50% à la vitesse d’attaque",
+                  "+45% de dégâts supplémentaires",
+                  "+60 au score d’attaque",
+                  "Dégâts contre les Morts-vivants : +100%",
+                  "+30% de chances de coup mortel",
+                  "+10 à toutes les résistances"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 62,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Nécromancien",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 4,
+              "y": 0,
+              "contentHash": "9d86839c102c6da0"
+            }
+          ]
+        },
         {
           "key": "runeword:arete",
           "items": [
@@ -35,7 +493,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 85,
-                "levelReq": null,
+                "levelReq": 25,
+                "strengthReq": 30,
+                "dexterityReq": 40,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 25,
                 "maxDurability": 40,
@@ -66,6 +527,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -79,6 +543,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -95,6 +560,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -108,6 +576,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -124,6 +593,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -137,6 +609,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -145,6 +618,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -156,7 +635,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "367ea58580c94ff5"
             }
           ]
         },
@@ -179,6 +659,9 @@
                 "identified": true,
                 "itemLevel": 87,
                 "levelReq": 14,
+                "strengthReq": 40,
+                "dexterityReq": 50,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 24,
                 "maxDurability": 44,
@@ -196,6 +679,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -207,7 +696,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 8,
-              "y": 6
+              "y": 6,
+              "contentHash": "7666a6c76d916958"
             }
           ]
         },
@@ -230,6 +720,9 @@
                 "identified": true,
                 "itemLevel": 98,
                 "levelReq": 8,
+                "strengthReq": 40,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 33,
                 "maxDurability": 50,
@@ -248,6 +741,12 @@
                 "uniqueId": 48,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -259,7 +758,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "701797e716d27629"
             }
           ]
         },
@@ -282,6 +782,9 @@
                 "identified": true,
                 "itemLevel": 87,
                 "levelReq": 17,
+                "strengthReq": 55,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 52,
                 "maxDurability": 70,
@@ -299,6 +802,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -310,7 +819,8 @@
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "5057a39c0228660b"
             },
             {
               "id": "/TotoI#4",
@@ -328,6 +838,9 @@
                 "identified": true,
                 "itemLevel": 99,
                 "levelReq": 17,
+                "strengthReq": 55,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 64,
                 "maxDurability": 70,
@@ -345,6 +858,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -356,7 +875,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "73440bab9440c3fa"
             }
           ]
         },
@@ -379,6 +899,9 @@
                 "identified": true,
                 "itemLevel": 99,
                 "levelReq": 55,
+                "strengthReq": 44,
+                "dexterityReq": 37,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 26,
                 "maxDurability": 35,
@@ -394,6 +917,12 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -405,276 +934,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 9,
-              "y": 6
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#35",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#35",
-              "item": {
-                "name": "Bâton de bataille de téléportation",
-                "baseName": "Bâton de bataille",
-                "code": "bst",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 28,
-                "levelReq": null,
-                "defense": null,
-                "durability": 40,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à Mur de Feu (Sorcière uniquement)",
-                  "+2 à Météore (Sorcière uniquement)",
-                  "+1 à Blizzard (Sorcière uniquement)",
-                  "Niveau 1 Téléportation (2/33 charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 4,
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 6,
-              "y": 2
-            }
-          ]
-        },
-        {
-          "key": "set:30",
-          "items": [
-            {
-              "id": "/TotoI#21",
-              "item": {
-                "name": "Bec-de-corbeau de Tancred",
-                "baseName": "Épieu militaire",
-                "code": "mpi",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "set",
-                "qualityLabel": "Ensemble",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 20,
-                "defense": null,
-                "durability": 18,
-                "maxDurability": 26,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+80% de dégâts supplémentaires",
-                  "+75 au score d’attaque"
-                ],
-                "setBonuses": [
-                  "+20 au Mana",
-                  "+20% à la vitesse d’attaque"
-                ],
-                "socketed": [],
-                "setKey": "Tancred's Battlegear",
-                "setItemId": 30,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 3,
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Nécromancien",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 6,
-              "y": 0
-            }
-          ]
-        },
-        {
-          "key": "unique:116",
-          "items": [
-            {
-              "id": "/MuleItemIII#22",
-              "item": {
-                "name": "Boucle-lame",
-                "baseName": "Ceinture en plaques",
-                "code": "hbl",
-                "category": "belt",
-                "categoryLabel": "Ceintures",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 29,
-                "defense": 12,
-                "durability": 23,
-                "maxDurability": 24,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Récupération très rapide après un coup : +30%",
-                  "Défense augmentée de +96%",
-                  "+30 à la défense",
-                  "+5 à la Force",
-                  "+10 à la Dextérité",
-                  "Dégâts réduits de 3",
-                  "L’adversaire subit des dégâts de 8"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 116,
-                "invWidth": 2,
-                "invHeight": 1,
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemIII",
-              "ownerName": "MuleItemIII",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 0,
-              "y": 3
-            }
-          ]
-        },
-        {
-          "key": "unique:253",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#101",
-              "item": {
-                "name": "Bouclier de la tempête",
-                "baseName": "Bouclier de monarque",
-                "code": "uit",
-                "category": "shld",
-                "categoryLabel": "Boucliers",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 90,
-                "levelReq": 73,
-                "defense": 145,
-                "durability": 75,
-                "maxDurability": 86,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Indestructible",
-                  "Vitesse de blocage très rapide : +35%",
-                  "25% de chances suppl. de bloquer",
-                  "+371 à la défense (Selon niv. du perso.)",
-                  "+30 à la Force",
-                  "Résistance au Froid : +60%",
-                  "Résistance à la Foudre : +25%",
-                  "Dégâts physiques subis réduits de 35 %",
-                  "L’adversaire subit des dégâts de Foudre de 10"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 253,
-                "invWidth": 2,
-                "invHeight": 3,
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-5",
-              "locationLabel": "Onglet 5",
-              "x": 2,
-              "y": 4
-            }
-          ]
-        },
-        {
-          "key": "set:18",
-          "items": [
-            {
-              "id": "/TotoI#9",
-              "item": {
-                "name": "Boulets de Vidala",
-                "baseName": "Bottes en plaques légères",
-                "code": "tbt",
-                "category": "boot",
-                "categoryLabel": "Bottes",
-                "quality": "set",
-                "qualityLabel": "Ensemble",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 28,
-                "levelReq": 14,
-                "defense": 10,
-                "durability": 18,
-                "maxDurability": 18,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+30% à la Marche/Course",
-                  "+150 d’Endurance maximale"
-                ],
-                "setBonuses": [
-                  "+8 à toutes les résistances"
-                ],
-                "socketed": [],
-                "setKey": "Vidala's Rig",
-                "setItemId": 18,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 2,
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Nécromancien",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 0,
-              "y": 3
+              "y": 6,
+              "contentHash": "e008b0d0c2ff6a75"
             }
           ]
         }
@@ -698,89 +959,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -790,7 +1051,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -808,6 +1069,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 40
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 33
         },
         {
           "key": "/MuleItemV",

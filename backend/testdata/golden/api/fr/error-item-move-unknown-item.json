@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#999\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\"}}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Objet introuvable dans la sauvegarde.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

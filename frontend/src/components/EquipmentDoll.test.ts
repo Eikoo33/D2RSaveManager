@@ -1,11 +1,16 @@
-import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
-import type { DescribedItem, ItemRecord, Status } from '../api'
+import { mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { BufferedItem, DescribedItem, ItemRecord, Status } from '../api'
+import { moveBuffer } from '../moveBuffer'
+import { endItemDrag } from '../itemDrag'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { store } from '../store'
+import { clearPicks, togglePick } from '../selection'
+import { MERC_COLS, MERC_ROWS, MERC_SLOTS } from '../dollSlots'
 import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
+import ItemGrid from './ItemGrid.vue'
 
-/** objet équipé à l'emplacement `x` du jeu */
+/** objet équipé à l'emplacement `x` du jeu ; par défaut une hache, qui va aux mains (4, 5, 11, 12) */
 function equipped(id: string, x: number, over: Partial<DescribedItem> = {}): ItemRecord {
   const item = {
     name: `Objet ${id}`,
@@ -16,6 +21,7 @@ function equipped(id: string, x: number, over: Partial<DescribedItem> = {}): Ite
     ethereal: false,
     invWidth: 1,
     invHeight: 3,
+    equipSlots: [4, 5, 11, 12],
     ...over,
   } as DescribedItem
   return { id, x, y: 0, location: 'equipped', item } as ItemRecord
@@ -27,7 +33,7 @@ const SLOTS: DollSlot[] = [
   { key: 'neck', locations: [2], x: 5, y: 1, w: 1, h: 1 },
 ]
 
-const doll = (items: ItemRecord[], extra: { weaponSet?: number; selectedId?: string } = {}) =>
+const doll = (items: ItemRecord[], extra: { weaponSet?: number; selectedId?: string; arriving?: string[] } = {}) =>
   mount(EquipmentDoll, { props: { items, slots: SLOTS, cols: 8, rows: 7, ...extra } })
 
 beforeEach(() => {
@@ -102,5 +108,263 @@ describe("poupée d'équipement", () => {
     expect(titles(0)).toEqual(['Objet h', 'Objet a'])
     expect(titles(1)).toEqual(['Objet h', 'Objet b'])
     expect(doll(items, { weaponSet: 1 }).findAll('button.tile')[1].classes()).toContain('q-runeword')
+  })
+})
+
+describe("objets choisis pour un déplacement, sur la poupée", () => {
+  afterEach(clearPicks)
+
+  it("marque l'objet équipé choisi, et lui seul", async () => {
+    const head = equipped('h', 1)
+    const weapon = equipped('a', 4)
+    const w = doll([head, weapon])
+    expect(w.findAll('.tile.picked')).toHaveLength(0)
+
+    togglePick({ ...head, ownerId: '/Azula' })
+    await w.vm.$nextTick()
+
+    expect(w.findAll('.tile.picked').map((t) => t.attributes('title'))).toEqual(['Objet h'])
+  })
+})
+
+describe('glisser-déposer sur la poupée (onglet Transfert)', () => {
+  const dispatch = (el: Element, type: string) => {
+    const e = new Event(type, { bubbles: true, cancelable: true })
+    el.dispatchEvent(e)
+    return e
+  }
+
+  it("sans glisser-déposer, l'objet n'est pas déplaçable et les emplacements refusent le survol", () => {
+    const w = doll([equipped('h', 1)])
+    expect(w.get('button.tile').attributes('draggable')).toBe('false')
+    expect(dispatch(w.findAll('.slot')[1].element, 'dragover').defaultPrevented).toBe(false)
+  })
+
+  it("rend l'objet équipé déplaçable et envoie l'objet saisi, son id dans les données du glisser", async () => {
+    const helm = equipped('h', 1)
+    const w = mount(EquipmentDoll, { props: { items: [helm], slots: SLOTS, cols: 8, rows: 7, movable: true } })
+    const tile = w.get('button.tile')
+    expect(tile.attributes('draggable')).toBe('true')
+    const dataTransfer = new DataTransfer()
+    await tile.trigger('dragstart', { dataTransfer })
+    expect(w.emitted('drag')).toEqual([[helm]])
+    expect(dataTransfer.getData('text/plain')).toBe('h')
+    expect(dataTransfer.effectAllowed).toBe('move')
+  })
+
+  it("accepte le survol d'un emplacement, même occupé, et envoie le numéro de l'emplacement déposé", () => {
+    const w = mount(EquipmentDoll, {
+      props: { items: [equipped('h', 1)], slots: SLOTS, cols: 8, rows: 7, movable: true },
+    })
+    const [head, rhand] = w.findAll('.slot')
+    expect(dispatch(head.element, 'dragover').defaultPrevented).toBe(true)
+    // déposé sur l'objet qui l'occupe : l'événement remonte à l'emplacement
+    expect(dispatch(head.get('button.tile').element, 'drop').defaultPrevented).toBe(true)
+    dispatch(rhand.element, 'drop')
+    expect(w.emitted('drop')).toEqual([[1], [4]])
+  })
+
+  it("envoie l'emplacement du jeu d'armes affiché", () => {
+    const w = mount(EquipmentDoll, {
+      props: { items: [], slots: SLOTS, cols: 8, rows: 7, weaponSet: 1, movable: true },
+    })
+    dispatch(w.findAll('.slot')[1].element, 'drop')
+    dispatch(w.findAll('.slot')[2].element, 'drop')
+    expect(w.emitted('drop')).toEqual([[11], [2]])
+  })
+
+  it("envoie l'objet équipé survolé", async () => {
+    const helm = equipped('h', 1)
+    const w = mount(EquipmentDoll, { props: { items: [helm], slots: SLOTS, cols: 8, rows: 7, movable: true } })
+    await w.get('button.tile').trigger('mouseenter')
+    expect(w.emitted('hover')).toEqual([[helm]])
+  })
+})
+
+describe('objets du tampon, sur la poupée', () => {
+  afterEach(() => (moveBuffer.entries = []))
+
+  it("marque d'une petite icône l'objet équipé qui est dans le tampon, et lui seul", async () => {
+    const w = doll([equipped('h', 1), equipped('a', 4)])
+    expect(w.findAll('.tile .buffer-mark')).toHaveLength(0)
+
+    moveBuffer.entries = [{ reference: 'ref-h', name: 'Objet h', itemId: 'h' } as BufferedItem]
+    await w.vm.$nextTick()
+
+    const marked = w.findAll('button.tile').filter((t) => t.find('.buffer-mark').exists())
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet h'])
+    expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
+  })
+})
+
+describe('objets arrivants, sur la poupée (aperçu de « Déplacer vers… »)', () => {
+  it("distingue l'objet arrivant dans son emplacement, et lui seul", () => {
+    const w = doll([equipped('h', 1), equipped('a', 4)], { arriving: ['a'] })
+    expect(w.findAll('button.tile').map((b) => [b.attributes('title'), b.classes('arriving')])).toEqual([
+      ['Objet h', false],
+      ['Objet a', true],
+    ])
+  })
+
+  it("sans objet arrivant, aucune tuile n'est distinguée", () => {
+    expect(doll([equipped('h', 1)]).find('.tile.arriving').exists()).toBe(false)
+  })
+})
+
+describe("empreinte de l'objet glissé, sur la poupée", () => {
+  afterEach(endItemDrag)
+
+  const HELM = equipped('h', 1, { invWidth: 2, invHeight: 2, equipSlots: [1] })
+  const SWORD = equipped('s', 4)
+  /** emplacements de la poupée où glisser : ceux des autres tests, et la main gauche */
+  const DROP_SLOTS: DollSlot[] = [...SLOTS, { key: 'lhand', locations: [5, 12], x: 6, y: 1, w: 2, h: 4 }]
+  const movable = (items: ItemRecord[], weaponSet = 0) =>
+    mount(EquipmentDoll, { props: { items, slots: DROP_SLOTS, cols: 8, rows: 7, weaponSet, movable: true } })
+  const grab = (w: VueWrapper, title: string) =>
+    w.get(`button.tile[title="${title}"]`).trigger('dragstart', { dataTransfer: new DataTransfer() })
+  /** objet d'une grille de 10 × 4, à saisir pour le glisser sur une poupée */
+  const fromGrid = (over: Partial<DescribedItem> = {}) =>
+    mount(ItemGrid, { props: { items: [equipped('g', 0, over)], cols: 10, rows: 4, movable: true } })
+  /** emplacements entourés d'une poupée aux emplacements `slots` : leur clé, et s'ils sont rouges */
+  const outlinedIn = (w: VueWrapper, slots: DollSlot[]) =>
+    w.findAll('.slot').flatMap((s, i) =>
+      s.classes().includes('footprint') ? [[slots[i].key, s.classes().includes('bad')]] : [],
+    )
+  const outlined = (w: VueWrapper) => outlinedIn(w, DROP_SLOTS)
+
+  it("entoure en blanc l'emplacement survolé libre qui accepte l'objet, en rouge s'il est pris", async () => {
+    const w = movable([HELM, SWORD])
+    const [head, rhand, , lhand] = w.findAll('.slot')
+    await grab(w, 'Objet s')
+    // son propre emplacement : il le quitte
+    await rhand.trigger('dragenter')
+    expect(outlined(w)).toEqual([['rhand', false]])
+    await lhand.trigger('dragenter')
+    await rhand.trigger('dragleave')
+    expect(outlined(w)).toEqual([['lhand', false]])
+    await head.trigger('dragenter')
+    await lhand.trigger('dragleave')
+    expect(outlined(w)).toEqual([['head', true]])
+  })
+
+  it("garde le contour en passant sur l'objet de l'emplacement", async () => {
+    const w = movable([HELM, SWORD])
+    const rhand = w.findAll('.slot')[1]
+    await grab(w, 'Objet h')
+    await rhand.trigger('dragenter')
+    await rhand.get('button.tile').trigger('dragenter')
+    await rhand.trigger('dragleave')
+    expect(outlined(w)).toEqual([['rhand', true]])
+  })
+
+  it("juge l'emplacement pris dans le jeu d'armes affiché", async () => {
+    // une arme saisie sur une grille : la main droite du jeu I porte l'épée, celle du jeu II est libre
+    const grid = fromGrid()
+    const first = movable([SWORD], 0)
+    const second = movable([SWORD], 1)
+    await grab(grid, 'Objet g')
+    await first.findAll('.slot')[1].trigger('dragenter')
+    expect(outlined(first)).toEqual([['rhand', true]])
+    await second.findAll('.slot')[1].trigger('dragenter')
+    expect(outlined(second)).toEqual([['rhand', false]])
+  })
+
+  it('disparaît en quittant la poupée, au dépôt et à la fin du glisser', async () => {
+    const w = movable([HELM])
+    const neck = w.findAll('.slot')[2]
+    await grab(w, 'Objet h')
+    await neck.trigger('dragenter')
+    await neck.trigger('dragleave')
+    expect(outlined(w)).toEqual([])
+
+    await neck.trigger('dragenter')
+    await neck.trigger('drop')
+    expect(outlined(w)).toEqual([])
+    expect(w.emitted('drop')).toEqual([[2]])
+    await neck.trigger('dragenter')
+    expect(outlined(w)).toEqual([])
+
+    await grab(w, 'Objet h')
+    await neck.trigger('dragenter')
+    await w.get('button.tile').trigger('dragend')
+    expect(outlined(w)).toEqual([])
+  })
+
+  it("n'entoure rien sans glisser-déposer, ni pour un glisser qui ne vient pas d'un objet", async () => {
+    const still = doll([SWORD])
+    const w = movable([HELM])
+    await still.findAll('.slot')[0].trigger('dragenter')
+    await w.findAll('.slot')[2].trigger('dragenter')
+    expect(outlined(w)).toEqual([])
+    await grab(w, 'Objet h')
+    await still.findAll('.slot')[0].trigger('dragenter')
+    expect(outlined(still)).toEqual([])
+  })
+
+  it("donne la taille de l'objet saisi sur la poupée à son empreinte sur une grille", async () => {
+    const w = movable([HELM])
+    const grid = mount(ItemGrid, { props: { items: [], cols: 10, rows: 4, movable: true } })
+    await grab(w, 'Objet h')
+    await grid.findAll('.drop-cell')[13].trigger('dragenter')
+    expect(grid.findAll('.footprint').map((f) => f.attributes('style'))).toEqual([
+      'grid-column: 4 / span 2; grid-row: 2 / span 2;',
+    ])
+    expect(outlined(w)).toEqual([])
+  })
+
+  it("entoure en rouge l'emplacement survolé qui n'accepte pas l'objet saisi, libre ou pris", async () => {
+    const w = movable([HELM, SWORD])
+    const [head, rhand, neck] = w.findAll('.slot')
+    await grab(w, 'Objet h')
+    await head.trigger('dragenter')
+    expect(outlined(w)).toEqual([['head', false]])
+    await neck.trigger('dragenter')
+    expect(outlined(w)).toEqual([['neck', true]])
+    await rhand.trigger('dragenter')
+    expect(outlined(w)).toEqual([['rhand', true]])
+    endItemDrag()
+
+    await grab(w, 'Objet s')
+    await rhand.trigger('dragenter')
+    expect(outlined(w)).toEqual([['rhand', false]])
+    await neck.trigger('dragenter')
+    expect(outlined(w)).toEqual([['neck', true]])
+  })
+
+  it("juge les emplacements acceptés d'un objet saisi sur une grille", async () => {
+    const grid = fromGrid({ code: 'amu', category: 'amul', invWidth: 1, invHeight: 1, equipSlots: [2] })
+    const w = movable([])
+    await grab(grid, 'Objet g')
+    await w.findAll('.slot')[2].trigger('dragenter')
+    expect(outlined(w)).toEqual([['neck', false]])
+    await w.findAll('.slot')[0].trigger('dragenter')
+    expect(outlined(w)).toEqual([['head', true]])
+  })
+
+  it("juge l'emplacement accepté dans le jeu d'armes affiché", async () => {
+    // objet qui ne va qu'à l'emplacement 11 (main droite du jeu d'armes II)
+    const grid = fromGrid({ equipSlots: [11] })
+    const first = movable([], 0)
+    const second = movable([], 1)
+    await grab(grid, 'Objet g')
+    await second.findAll('.slot')[1].trigger('dragenter')
+    expect(outlined(second)).toEqual([['rhand', false]])
+    await first.findAll('.slot')[1].trigger('dragenter')
+    expect(outlined(first)).toEqual([['rhand', true]])
+  })
+
+  it('juge de même les emplacements de la poupée du mercenaire', async () => {
+    const grid = fromGrid({ code: 'cap', category: 'helm', invWidth: 2, invHeight: 2, equipSlots: [1] })
+    const merc = mount(EquipmentDoll, {
+      props: { items: [], slots: MERC_SLOTS, cols: MERC_COLS, rows: MERC_ROWS, movable: true },
+    })
+    const [rhand, head, torso] = merc.findAll('.slot')
+    await grab(grid, 'Objet g')
+    await head.trigger('dragenter')
+    expect(outlinedIn(merc, MERC_SLOTS)).toEqual([['head', false]])
+    await torso.trigger('dragenter')
+    expect(outlinedIn(merc, MERC_SLOTS)).toEqual([['torso', true]])
+    await rhand.trigger('dragenter')
+    expect(outlinedIn(merc, MERC_SLOTS)).toEqual([['rhand', true]])
   })
 })

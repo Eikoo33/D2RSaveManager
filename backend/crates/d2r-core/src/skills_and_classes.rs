@@ -5,6 +5,9 @@ use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 
+use crate::language::Language;
+use crate::string_table::StringTable;
+
 /// Tables of the game, parsed on first use.
 static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
     SkillsAndClasses::parse(
@@ -15,7 +18,27 @@ static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
 });
 
 /// Codes of the classes (`charclass`), in the order of their identifiers.
-const CLASS_CODES: [&str; 8] = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"];
+pub(crate) const CLASS_CODES: [&str; 8] = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"];
+
+/// Keys of the class names in the strings of the game, by class identifier.
+const CLASS_KEYS: [&str; 8] = [
+    "Amazon",
+    "Sorceress",
+    "Necromancer",
+    "Paladin",
+    "Barbarian",
+    "Druid",
+    "Assassin",
+    "Warlock",
+];
+
+/// Name of the class in `language`, `?` if unknown.
+pub fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String {
+    CLASS_KEYS
+        .get(usize::from(class_id))
+        .map_or("?", |key| strings.get(key, language))
+        .to_owned()
+}
 
 /// A skill of `skills.txt`.
 #[derive(Debug, PartialEq)]
@@ -27,6 +50,8 @@ pub struct SkillDef {
     pub name_key: String,
     /// Class of the skill, -1 for a skill of no class.
     pub class_id: i32,
+    /// Level required to learn the skill (`reqlevel`, 0 if empty).
+    pub level_req: i32,
 }
 
 /// A character class of `charstats.txt`.
@@ -38,6 +63,12 @@ pub struct ClassDef {
     pub skill_tabs: [String; 3],
     /// Key of the « (<class> Only) » suffix (`StrClassOnly`).
     pub class_only: String,
+    /// Maximum life given by a point of vitality, in quarters (`LifePerVitality`).
+    pub life_per_vitality: u32,
+    /// Maximum stamina given by a point of vitality, in quarters (`StaminaPerVitality`).
+    pub stamina_per_vitality: u32,
+    /// Maximum mana given by a point of energy, in quarters (`ManaPerMagic`).
+    pub mana_per_energy: u32,
 }
 
 /// Skills and character classes.
@@ -100,6 +131,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> HashMap<i32, SkillDef> {
                 id,
                 name_key: name_key.to_owned(),
                 class_id,
+                level_req: table.get_int(row, "reqlevel"),
             };
             (id, skill)
         })
@@ -116,23 +148,36 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
             skill_tabs: ["StrSkillTab1", "StrSkillTab2", "StrSkillTab3"]
                 .map(|column| table.get(row, column).to_owned()),
             class_only: table.get(row, "StrClassOnly").to_owned(),
+            life_per_vitality: table.get_number(row, "LifePerVitality"),
+            stamina_per_vitality: table.get_number(row, "StaminaPerVitality"),
+            mana_per_energy: table.get_number(row, "ManaPerMagic"),
         })
         .collect()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{ClassDef, SkillDef, SkillsAndClasses};
+    use super::{ClassDef, SkillDef, SkillsAndClasses, class_name};
+    use crate::language::Language::{En, Fr};
+    use crate::string_table::StringTable;
 
     fn skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         SkillsAndClasses::parse(skills, skilldesc, "")
     }
 
     #[test]
-    fn the_name_of_a_skill_comes_from_its_description() {
+    fn a_class_is_named_by_the_strings_of_the_game_and_an_unknown_class_by_a_question_mark() {
+        let strings = StringTable::game();
+        assert_eq!(class_name(strings, 0, En), "Amazon");
+        assert_eq!(class_name(strings, 7, Fr), "Démoniste");
+        assert_eq!(class_name(strings, 8, En), "?");
+    }
+
+    #[test]
+    fn the_name_of_a_skill_comes_from_its_description_and_its_level_from_reqlevel() {
         let tables = skills(
-            "skill\t*Id\tcharclass\tskilldesc\n\
-             Teleport\t54\tsor\tteleport\n",
+            "skill\t*Id\tcharclass\tskilldesc\treqlevel\n\
+             Teleport\t54\tsor\tteleport\t18\n",
             "skilldesc\tstr name\n\
              teleport\tskillname54\n",
         );
@@ -142,6 +187,7 @@ mod tests {
                 id: 54,
                 name_key: "skillname54".to_owned(),
                 class_id: 1,
+                level_req: 18,
             })
         );
     }
@@ -207,6 +253,7 @@ mod tests {
                 id: 7,
                 name_key: "skillnameB".to_owned(),
                 class_id: 1,
+                level_req: 0,
             })
         );
         assert_eq!(
@@ -221,8 +268,9 @@ mod tests {
         let tables = SkillsAndClasses::parse(
             "",
             "",
-            "class\tStrAllSkills\tStrSkillTab1\tStrSkillTab2\tStrSkillTab3\tStrClassOnly\n\
-             Amazon\tModStr3a\tStrSklTabItem3\tStrSklTabItem2\tStrSklTabItem1\tAmaOnly\n\
+            "class\tStrAllSkills\tStrSkillTab1\tStrSkillTab2\tStrSkillTab3\tStrClassOnly\t\
+             LifePerVitality\tStaminaPerVitality\tManaPerMagic\n\
+             Amazon\tModStr3a\tStrSklTabItem3\tStrSklTabItem2\tStrSklTabItem1\tAmaOnly\t12\t4\t6\n\
              Expansion\t\t\t\t\t\n\
              Druid\tModStre8a\tStrSklTabItem16\tStrSklTabItem17\tStrSklTabItem18\tDruOnly\n",
         );
@@ -237,6 +285,9 @@ mod tests {
                     "StrSklTabItem1".to_owned(),
                 ],
                 class_only: "AmaOnly".to_owned(),
+                life_per_vitality: 12,
+                stamina_per_vitality: 4,
+                mana_per_energy: 6,
             })
         );
         assert_eq!(
@@ -297,6 +348,9 @@ mod tests {
                     "StrSklTabItem23".to_owned(),
                 ],
                 class_only: "WarOnly".to_owned(),
+                life_per_vitality: 12,
+                stamina_per_vitality: 4,
+                mana_per_energy: 8,
             })
         );
     }

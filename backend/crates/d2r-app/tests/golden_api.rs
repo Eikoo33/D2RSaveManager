@@ -294,6 +294,9 @@ impl Request {
             owner: self.param("owner"),
             ethereal: self.param("ethereal").map(|v| v.parse().unwrap()),
             min_sockets: self.param("minSockets").map(|v| v.parse().unwrap()),
+            // the `items-buffered*` exchanges depend on the buffer filled by the writes before
+            // them: only the replay of the assembled application (`golden_replay.rs`) checks them
+            ids: None,
             sort: match self.param("sort").as_deref() {
                 None => Sort::Name,
                 Some("owner") => Sort::Owner,

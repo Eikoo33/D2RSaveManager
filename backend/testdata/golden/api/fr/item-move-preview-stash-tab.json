@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#4\",\"destination\":{\"owner\":\"/ModernSharedStashSoftCoreV2.d2i\",\"place\":\"stash-tab-1\"}}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "location": "stash-tab-1",
+      "locationLabel": "Onglet 1",
+      "x": 0,
+      "y": 2,
+      "contentHash": "e83120aeac99aa76",
+      "warnings": []
+    }
+  }
+}

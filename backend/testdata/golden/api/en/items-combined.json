@@ -14,117 +14,11 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 7,
-      "entryTotal": 7,
+      "total": 8,
+      "entryTotal": 8,
       "page": 0,
       "size": 100,
       "entries": [
-        {
-          "key": "item:/Lydia#49",
-          "items": [
-            {
-              "id": "/Lydia#49",
-              "item": {
-                "name": "Beast Master",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "4% Mana stolen per hit",
-                  "+3 to Energy",
-                  "+5 to Mana",
-                  "Fire Resist +10%",
-                  "Magic Damage Reduced by 2"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 9,
-              "y": 1
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#49",
-          "items": [
-            {
-              "id": "Archive/Lydia#49",
-              "item": {
-                "name": "Beast Master",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "4% Mana stolen per hit",
-                  "+3 to Energy",
-                  "+5 to Mana",
-                  "Fire Resist +10%",
-                  "Magic Damage Reduced by 2"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 9,
-              "y": 1
-            }
-          ]
-        },
         {
           "key": "item:/Lydia#22",
           "items": [
@@ -143,7 +37,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 98,
-                "levelReq": null,
+                "levelReq": 74,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -163,6 +60,10 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 1
               },
               "ownerType": "character",
@@ -174,7 +75,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right ring",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "ce3af267b0271734"
             }
           ]
         },
@@ -196,7 +98,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 98,
-                "levelReq": null,
+                "levelReq": 74,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -216,6 +121,10 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 1
               },
               "ownerType": "character",
@@ -227,114 +136,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right ring",
               "x": 6,
-              "y": 0
-            }
-          ]
-        },
-        {
-          "key": "item:/Eikar#21",
-          "items": [
-            {
-              "id": "/Eikar#21",
-              "item": {
-                "name": "Doom Turn",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 21,
-                "levelReq": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+10% Faster Cast Rate",
-                  "+1 to Maximum Damage",
-                  "+76 to Attack Rating",
-                  "Cold Resist +25%",
-                  "Magic Damage Reduced by 2"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left ring",
-              "x": 7,
-              "y": 0
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#37",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#37",
-              "item": {
-                "name": "Eagle Eye",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Maximum Damage",
-                  "5% Bonus to Attack Rating",
-                  "+106 to Attack Rating",
-                  "5% Mana stolen per hit",
-                  "Poison Resist +11%",
-                  "+5 to Light Radius"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 4,
-              "y": 5
+              "y": 0,
+              "contentHash": "ce3af267b0271734"
             }
           ]
         },
@@ -356,7 +159,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 99,
-                "levelReq": null,
+                "levelReq": 65,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -377,6 +183,10 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
                 "graphic": 0
               },
               "ownerType": "character",
@@ -388,7 +198,315 @@
               "location": "equipped",
               "locationLabel": "Equipped — Right ring",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "dd10691bc5a6b2ca"
+            }
+          ]
+        },
+        {
+          "key": "item:/Lydia#49",
+          "items": [
+            {
+              "id": "/Lydia#49",
+              "item": {
+                "name": "Beast Master",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 46,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "4% Mana stolen per hit",
+                  "+3 to Energy",
+                  "+5 to Mana",
+                  "Fire Resist +10%",
+                  "Magic Damage Reduced by 2"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 9,
+              "y": 1,
+              "contentHash": "9f9989cc616776e4"
+            }
+          ]
+        },
+        {
+          "key": "item:Archive/Lydia#49",
+          "items": [
+            {
+              "id": "Archive/Lydia#49",
+              "item": {
+                "name": "Beast Master",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 46,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "4% Mana stolen per hit",
+                  "+3 to Energy",
+                  "+5 to Mana",
+                  "Fire Resist +10%",
+                  "Magic Damage Reduced by 2"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazon",
+              "folder": "Archive",
+              "archived": true,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 9,
+              "y": 1,
+              "contentHash": "9f9989cc616776e4"
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#37",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#37",
+              "item": {
+                "name": "Eagle Eye",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 46,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Maximum Damage",
+                  "5% Bonus to Attack Rating",
+                  "+106 to Attack Rating",
+                  "5% Mana stolen per hit",
+                  "Poison Resist +11%",
+                  "+5 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 4,
+              "y": 5,
+              "contentHash": "831c538cf41e7971"
+            }
+          ]
+        },
+        {
+          "key": "item:/Eikar#21",
+          "items": [
+            {
+              "id": "/Eikar#21",
+              "item": {
+                "name": "Doom Turn",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 21,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "+1 to Maximum Damage",
+                  "+76 to Attack Rating",
+                  "Cold Resist +25%",
+                  "Magic Damage Reduced by 2"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Warlock",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "7bd593c89040b7d3"
+            }
+          ]
+        },
+        {
+          "key": "item:/Ilda#7",
+          "items": [
+            {
+              "id": "/Ilda#7",
+              "item": {
+                "name": "Stone Circle",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "Replenish Life +3",
+                  "+5 to Mana",
+                  "Cold Resist +26%",
+                  "Fire Resist +16%",
+                  "8% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 4
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "15b4643d4daaf119"
             }
           ]
         }
@@ -402,7 +520,12 @@
         {
           "key": "ring",
           "label": "Rings",
-          "count": 7
+          "count": 8
+        },
+        {
+          "key": "amul",
+          "label": "Amulets",
+          "count": 2
         },
         {
           "key": "boot",
@@ -419,7 +542,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 7
+          "count": 8
         }
       ],
       "owners": [
@@ -439,6 +562,11 @@
           "count": 2
         },
         {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 1
+        },
+        {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 1
@@ -448,7 +576,7 @@
         {
           "key": "rin",
           "label": "Ring",
-          "count": 7
+          "count": 8
         }
       ]
     }

@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { api, type CharacterInfo, type FolderInfo, type ItemRecord, type OccupiedCells } from '../api'
+import {
+  api,
+  type CarryConflict,
+  type CharacterInfo,
+  type CharacterStats,
+  type FolderInfo,
+  type ItemRecord,
+  type MercenaryStats,
+  type OccupiedCells,
+} from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
 import { moveCharacters } from '../dialogs'
-import ItemTooltip from './ItemTooltip.vue'
+import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
@@ -14,6 +23,13 @@ import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import MoveMenu from './MoveMenu.vue'
+import MoveSelectionBar from './MoveSelectionBar.vue'
+import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
+import { followBuffer } from '../moveBuffer'
+import BufferMark from './BufferMark.vue'
+import BufferToggle from './BufferToggle.vue'
+import CarryConflicts from './CarryConflicts.vue'
+import StatsPanel from './StatsPanel.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 
@@ -28,6 +44,16 @@ const emit = defineEmits<{ close: [] }>()
 const items = ref<ItemRecord[]>([])
 /** cases prises par des objets non listés (potions) */
 const hiddenCells = ref<OccupiedCells[]>([])
+/** groupes « un seul par inventaire » que l'inventaire contient plusieurs fois */
+const carryConflicts = ref<CarryConflict[]>([])
+/**
+ * statistiques du personnage et de son mercenaire (aucune avant la première lecture) : montrées dans leurs blocs, et
+ * leurs exigences non remplies en rouge sur la fiche d'un objet
+ */
+const stats = ref<CharacterStats | null>(null)
+const mercenaryStats = ref<MercenaryStats | null>(null)
+/** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
+const weaponSet = ref(0)
 const loading = ref(false)
 /** personnage dont le nom correspond au motif des mules */
 const mule = computed(() => isMule(props.character.name))
@@ -36,13 +62,20 @@ const selected = ref<ItemRecord | null>(null)
 const highlight = ref<Spot[]>([])
 const filter = ref('')
 
+// bouton et marque du tampon sur chaque ligne
+followBuffer()
+
 async function load() {
   loading.value = true
   try {
     const res = await api.character(props.character.folder, props.character.name)
     items.value = res.items
     hiddenCells.value = res.hiddenCells
+    carryConflicts.value = res.inventoryCarryConflicts
+    stats.value = res.stats
+    mercenaryStats.value = res.mercenaryStats
     selected.value = null
+    prunePicks(props.character.id, res.items)
   } catch (e) {
     toastError(e)
   } finally {
@@ -56,10 +89,14 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-// groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
+/** colonnes du personnage dans le bloc des statistiques, avant celle du mercenaire */
+const STAT_PARTS = ['main', 'resistances', 'others'] as const
+
+// groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement et les
+// statistiques pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
   () => (mule.value ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups'),
-  () => (mule.value ? ['belt', 'equipped'] : ['belt']),
+  () => (mule.value ? ['belt', 'equipped', 'stats'] : ['belt']),
   () => !!filter.value.trim(),
 )
 watch(() => props.character.id, clearForced)
@@ -120,6 +157,25 @@ function onKey(e: KeyboardEvent) {
   void nextTick(() => listEl.value!.querySelector('.item.sel')!.scrollIntoView({ block: 'nearest' }))
 }
 
+/**
+ * porteur de l'objet sélectionné : le mercenaire pour ses objets (sans classe ; aucun sans ses statistiques), sinon le
+ * personnage avec le jeu d'armes affiché
+ */
+const wearer = computed<Wearer | undefined>(() => {
+  if (selected.value!.location === 'mercenary') {
+    const m = mercenaryStats.value
+    if (!m) return undefined
+    return { level: m.level, strength: m.equipped.strength, dexterity: m.equipped.dexterity, classId: null }
+  }
+  const set = stats.value!.equipped[weaponSet.value]
+  return {
+    level: props.character.level,
+    strength: set.strength,
+    dexterity: set.dexterity,
+    classId: props.character.classId,
+  }
+})
+
 const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 
 async function restore() {
@@ -128,7 +184,7 @@ async function restore() {
 </script>
 
 <template>
-  <section class="detail" @keydown="onKey">
+  <section class="detail scroll" @keydown="onKey">
     <header>
       <img
         v-if="CLASS_IMAGE[character.classId]"
@@ -170,6 +226,7 @@ async function restore() {
     </div>
 
     <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
+    <CarryConflicts :conflicts="carryConflicts" :items="items" />
 
     <div class="files faint">
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
@@ -186,6 +243,40 @@ async function restore() {
 
     <!-- deux colonnes de haut en bas : layout puis liste à gauche, fiche de l'objet à droite -->
     <div class="body">
+      <!-- statistiques repliables, sur toute la largeur au-dessus du layout : une colonne par partie, puis le mercenaire
+           s'il y en a un (sinon les trois autres prennent toute la largeur) -->
+      <section v-if="stats" class="stats-block">
+        <button
+          type="button"
+          class="group-title"
+          :class="{ folded: isCollapsed('stats') }"
+          :aria-expanded="!isCollapsed('stats')"
+          @click="toggleGroup('stats')"
+        >
+          <span class="chevron">▾</span>
+          {{ t('stats.title') }}
+        </button>
+        <div v-if="!isCollapsed('stats')" class="stats-columns">
+          <div v-for="part in STAT_PARTS" :key="part" class="stats-column">
+            <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
+            <StatsPanel
+              :only="part"
+              :base="stats.base"
+              :equipped="stats.equipped[weaponSet]"
+              :sources="stats.equippedSources[weaponSet]"
+              :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+            />
+          </div>
+          <div v-if="mercenaryStats" class="stats-column">
+            <h4 class="stats-subtitle">{{ t('stats.mercenary', { n: mercenaryStats.level }) }}</h4>
+            <StatsPanel
+              :base="mercenaryStats.base"
+              :equipped="mercenaryStats.equipped"
+              :sources="mercenaryStats.equippedSources"
+            />
+          </div>
+        </div>
+      </section>
       <div v-if="!loading" class="layout">
         <button
           type="button"
@@ -199,14 +290,18 @@ async function restore() {
         </button>
         <CharacterLayout
           v-if="!isCollapsed('layout')"
+          :name="character.name"
           :items="items"
           :hidden="hiddenCells"
           :hide-equipment="mule"
           :has-mercenary="character.hasMercenary"
+          v-model:weapon-set="weaponSet"
           :highlight="highlight"
           :selected-id="selected?.id"
           @select="selected = $event"
         />
+        <!-- barre de la sélection d'objets à déplacer : sous les grilles, et sous le titre si le layout est replié -->
+        <MoveSelectionBar />
       </div>
       <div ref="listEl" class="list scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
@@ -222,37 +317,50 @@ async function restore() {
             <span class="chevron">▾</span>
             {{ g.label }} <span class="faint">({{ g.items.length }})</span>
           </button>
-          <button
-            v-for="r in isCollapsed(g.key) ? [] : g.items"
-            :key="r.id"
-            class="item"
-            :class="{ sel: selected?.id === r.id }"
-            @click="selected = r"
-          >
-            <ItemTypeIcon :item="r.item" small />
-            <span class="item-text">
-              <span :class="qualityClass(r.item.quality, r.item.runeword)">{{ r.item.name }}</span>
-              <span class="faint small">
-                {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-                <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
+          <div v-for="r in isCollapsed(g.key) ? [] : g.items" :key="r.id" class="row" :class="{ picked: isPicked(r.id) }">
+            <input
+              v-if="isPickable(r)"
+              type="checkbox"
+              class="pick"
+              :checked="isPicked(r.id)"
+              :aria-label="t('pick.toggle')"
+              :title="t('pick.toggle')"
+              @click="togglePick(r)"
+            />
+            <span v-else class="pick" />
+            <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
+              <ItemTypeIcon :item="r.item" small />
+              <span class="item-text">
+                <span :class="qualityClass(r.item.quality, r.item.runeword)"
+                  >{{ r.item.name }}{{ ' ' }}<BufferMark :item-id="r.id"
+                /></span>
+                <span class="faint small">
+                  {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+                  <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
+                </span>
               </span>
-            </span>
-            <ItemBadges class="item-badges" :item="r.item" />
-          </button>
+              <ItemBadges class="item-badges" :item="r.item" />
+            </button>
+            <BufferToggle :item="r" />
+          </div>
         </div>
       </div>
-      <div class="preview">
-        <ItemTooltip v-if="selected" :item="selected.item" />
-        <ItemSize v-if="selected" :item="selected.item" />
-        <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+      <div class="preview-column">
+        <div class="preview">
+          <ItemTooltip v-if="selected" :item="selected.item" :wearer="wearer" />
+          <ItemSize v-if="selected" :item="selected.item" />
+          <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
+/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête (cqh) : la fiche de
+   l'objet, collée en haut, ne dépasse jamais la partie visible */
 .detail {
   display: flex;
   flex-direction: column;
@@ -260,6 +368,7 @@ async function restore() {
   height: 100%;
   min-height: 0;
   padding: 16px 18px;
+  container-type: size;
 }
 header {
   display: flex;
@@ -328,40 +437,53 @@ h2 {
 .body {
   --preview-width: 360px;
   --column-gap: 32px;
-  flex: 1;
-  min-height: 0;
+  /* toute la hauteur libre de la fiche, jamais moins que son contenu (la liste comptant pour --list-min-height) :
+     dans une fenêtre trop basse, c'est la fiche entière qui défile */
+  flex: 1 0 auto;
   display: grid;
   /* à gauche, la largeur du layout (au moins 600 px si la place le permet, et jamais plus que la place) ;
      la fiche de l'objet juste à côté, de largeur bornée comme l'aperçu de l'onglet Objets */
   grid-template-columns:
     minmax(min(600px, 100% - var(--preview-width) - var(--column-gap)), max-content)
     var(--preview-width);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(var(--list-min-height), 1fr);
   justify-content: start;
   column-gap: var(--column-gap);
 }
-.body > .layout {
-  grid-column: 1;
+/* statistiques sur toute la largeur de la fiche, au-dessus du layout et de la fiche de l'objet */
+.body > .stats-block {
+  grid-column: 1 / -1;
   grid-row: 1;
 }
-.body > .list {
+.body > .layout {
   grid-column: 1;
   grid-row: 2;
 }
-/* la fiche de l'objet commence au niveau du layout */
-.body > .preview {
-  grid-column: 2;
-  grid-row: 1 / -1;
+.body > .list {
+  grid-column: 1;
+  grid-row: 3;
 }
-/* largeur idéale du layout : chaque panneau à sa largeur maximale (cases de 34 px). Les panneaux ont
-   flex-basis: 0, donc cette largeur ne compte que pour max-content ; sans elle, max-content serait
-   la largeur minimale des panneaux (cases de 18 px) */
-.layout :deep(.panel) {
+/* la fiche de l'objet commence au niveau du layout */
+.body > .preview-column {
+  grid-column: 2;
+  grid-row: 2 / -1;
+}
+/* largeur idéale du layout : chaque colonne de panneaux à sa largeur maximale (cases de 34 px, plus le cadre du
+   panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc cette largeur ne
+   compte que pour max-content ; sans elle, max-content serait la largeur minimale des colonnes (cases de 18 px) */
+.layout :deep(.column) {
   width: 100vw;
 }
+/* barre de sélection sous les grilles (qui finissent déjà par 10 px de marge) : même écart avant la liste */
+.layout :deep(.move-selection) {
+  margin-bottom: 10px;
+}
+/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est celle de sa rangée,
+   jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute la liste */
 .list {
+  contain: size;
   min-height: 0;
-  padding-right: 4px;
+  padding-right: 12px;
 }
 .group {
   margin-bottom: 12px;
@@ -403,10 +525,7 @@ h2 {
   gap: 8px;
   width: 100%;
   text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
   padding: 5px 8px;
-  border-radius: 6px;
 }
 .item-text {
   display: flex;
@@ -419,22 +538,77 @@ h2 {
   flex: none;
   max-width: 45%;
 }
-.item:hover {
+/* la ligne entière (case, objet, bouton du tampon) porte le cadre : survol, sélection, objet coché */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.row .item,
+.row .item:hover:not(:disabled) {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+/* case de sélection, ou sa place vide pour garder les lignes alignées */
+.pick {
+  flex: none;
+  width: 16px;
+  margin: 0;
+}
+.row:hover {
   background: var(--panel-3);
 }
-.item.sel {
-  border-color: var(--gold-dim);
+.row:has(> .item.sel) {
   background: #2a2118;
+}
+.row:has(> .item.sel):not(.picked) {
+  border-color: var(--gold-dim);
+}
+.row.picked {
+  border-color: var(--gold);
 }
 .small {
   font-size: 12px;
 }
+/* la colonne de la fiche de l'objet prend la hauteur de ses rangées sans les agrandir (contain: size) ; la fiche y
+   colle en haut de la partie visible quand la fiche entière défile, et défile en elle-même si elle est plus longue */
+.preview-column {
+  contain: size;
+  min-height: 0;
+}
 .preview {
-  /* la fiche ne défile jamais (seule la liste défile) : la colonne reste donc visible ; elle défile
-     en elle-même si l'objet est plus long que le corps */
-  align-self: start;
-  max-height: 100%;
+  position: sticky;
+  top: 0;
+  max-height: min(100%, 100cqh);
   overflow: auto;
+}
+.stats-block {
+  margin-bottom: 12px;
+  /* sa largeur ne compte pas dans celle des colonnes de la fiche : il prend celle qu'elles lui laissent */
+  contain: inline-size;
+}
+/* colonnes égales côte à côte : les quatre tiennent sur une ligne jusqu'à un bloc de 968 px (4 × 230 + 3 × 16), puis
+   passent à la ligne. 230 px : largeur minimale du tableau des résistances en français (226 px, « -110 (-100) ») */
+.stats-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px 16px;
+}
+.stats-column {
+  min-width: 0;
+}
+/* sous-titre de colonne : comme le titre d'un groupe, plus petit et plus discret */
+.stats-subtitle {
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--faint);
 }
 @media (max-width: 1200px) {
   .body {

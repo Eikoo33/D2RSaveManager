@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer",
+    "params": {},
+    "body": "{\"itemId\":\"Gone/Lydia#0\"}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Personnage introuvable : Lydia",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

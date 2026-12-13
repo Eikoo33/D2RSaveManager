@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\"},{\"itemId\":\"/TotoI#27\"},{\"itemId\":\"/Eikar#8\"},{\"itemId\":\"/Eikar#7\"}]}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "itemId": "/Eikar#0",
+          "preview": {
+            "location": "inventory",
+            "locationLabel": "Inventaire",
+            "x": 2,
+            "y": 1,
+            "contentHash": "c4ba2642a64b0708",
+            "warnings": []
+          },
+          "error": null
+        },
+        {
+          "itemId": "/TotoI#27",
+          "preview": null,
+          "error": {
+            "code": "NO_ROOM",
+            "message": "Pas assez de place pour cet objet à cet endroit."
+          }
+        },
+        {
+          "itemId": "/Eikar#8",
+          "preview": {
+            "location": "inventory",
+            "locationLabel": "Inventaire",
+            "x": 9,
+            "y": 0,
+            "contentHash": "dd8630ca4ec24008",
+            "warnings": []
+          },
+          "error": null
+        },
+        {
+          "itemId": "/Eikar#7",
+          "preview": null,
+          "error": {
+            "code": "UNIQUE_CHARM_ALREADY_IN_INVENTORY",
+            "message": "Un seul charme de ce type par inventaire : ce personnage a déjà « Fortune de Gheed »."
+          }
+        }
+      ]
+    }
+  }
+}

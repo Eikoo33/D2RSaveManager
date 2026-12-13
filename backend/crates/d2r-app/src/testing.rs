@@ -6,6 +6,8 @@ pub mod clock;
 pub mod disk;
 pub mod history_store;
 pub mod log_capture;
+pub mod move_buffer_store;
+pub mod save_rewriter;
 pub mod save_store;
 pub mod settings_store;
 pub mod table_writer;

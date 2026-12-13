@@ -1,5 +1,5 @@
-//! Affixes of the item names: magic prefixes and suffixes, rare names and low quality
-//! names.
+//! Affixes of the items: magic prefixes and suffixes (names and required levels), automatic
+//! affixes (required levels), rare names and low quality names.
 
 use std::sync::LazyLock;
 
@@ -13,6 +13,7 @@ static GAME_AFFIXES: LazyLock<Affixes> = LazyLock::new(|| {
         rare_prefix: include_str!("../donnees/excel/rareprefix.txt"),
         rare_suffix: include_str!("../donnees/excel/raresuffix.txt"),
         low_quality: include_str!("../donnees/excel/lowqualityitems.txt"),
+        automagic: include_str!("../donnees/excel/automagic.txt"),
     })
 });
 
@@ -28,12 +29,22 @@ pub struct AffixSources<'a> {
     pub rare_suffix: &'a str,
     /// `lowqualityitems.txt`.
     pub low_quality: &'a str,
+    /// `automagic.txt`.
+    pub automagic: &'a str,
 }
 
-/// Keys of the affix names, in the order of their files.
+/// A magic affix: key of its name and required level (`levelreq`, 0 if empty).
+struct MagicAffix {
+    name: String,
+    level_req: i32,
+}
+
+/// Affixes, in the order of their files.
 pub struct Affixes {
-    magic_prefixes: Vec<String>,
-    magic_suffixes: Vec<String>,
+    magic_prefixes: Vec<MagicAffix>,
+    magic_suffixes: Vec<MagicAffix>,
+    /// Required level of each automatic affix.
+    automagic_levels: Vec<i32>,
     /// Rare suffixes then rare prefixes.
     rare_affixes: Vec<String>,
     low_quality: Vec<String>,
@@ -48,8 +59,12 @@ impl Affixes {
     /// Parses the affix files.
     pub fn parse(sources: &AffixSources<'_>) -> Affixes {
         Affixes {
-            magic_prefixes: names(sources.magic_prefix),
-            magic_suffixes: names(sources.magic_suffix),
+            magic_prefixes: magic_affixes(sources.magic_prefix),
+            magic_suffixes: magic_affixes(sources.magic_suffix),
+            automagic_levels: magic_affixes(sources.automagic)
+                .into_iter()
+                .map(|affix| affix.level_req)
+                .collect(),
             rare_affixes: [names(sources.rare_suffix), names(sources.rare_prefix)].concat(),
             low_quality: names(sources.low_quality),
         }
@@ -57,12 +72,31 @@ impl Affixes {
 
     /// Key of the magic prefix saved as `id` (0: none), `None` if out of the table.
     pub fn magic_prefix_key(&self, id: u16) -> Option<&str> {
-        magic_affix(&self.magic_prefixes, id)
+        magic_affix(&self.magic_prefixes, id).map(|affix| affix.name.as_str())
+    }
+
+    /// Required level of the magic prefix saved as `id` (0: none), `None` if out of the
+    /// table.
+    pub fn magic_prefix_level(&self, id: u16) -> Option<i32> {
+        magic_affix(&self.magic_prefixes, id).map(|affix| affix.level_req)
     }
 
     /// Key of the magic suffix saved as `id` (0: none), `None` if out of the table.
     pub fn magic_suffix_key(&self, id: u16) -> Option<&str> {
-        magic_affix(&self.magic_suffixes, id)
+        magic_affix(&self.magic_suffixes, id).map(|affix| affix.name.as_str())
+    }
+
+    /// Required level of the magic suffix saved as `id` (0: none), `None` if out of the
+    /// table.
+    pub fn magic_suffix_level(&self, id: u16) -> Option<i32> {
+        magic_affix(&self.magic_suffixes, id).map(|affix| affix.level_req)
+    }
+
+    /// Required level of the automatic affix saved as `id`: from 1, over the rows of
+    /// `automagic.txt`; `None` if out of the table.
+    pub fn automatic_affix_level(&self, id: u16) -> Option<i32> {
+        let index = usize::from(id).checked_sub(1)?;
+        self.automagic_levels.get(index).copied()
     }
 
     /// Key of the rare name affix saved as `id`: from 1, over the rare suffixes then the
@@ -79,11 +113,22 @@ impl Affixes {
 }
 
 /// Magic affix saved as `id` (0: none), `None` if out of the table.
-fn magic_affix(affixes: &[String], id: u16) -> Option<&str> {
+fn magic_affix(affixes: &[MagicAffix], id: u16) -> Option<&MagicAffix> {
     if id == 0 {
         return None;
     }
-    affixes.get(usize::from(id)).map(String::as_str)
+    affixes.get(usize::from(id))
+}
+
+/// Column `name` and required level (`levelreq`) of each row of a magic affix table.
+fn magic_affixes(text: &str) -> Vec<MagicAffix> {
+    let table = TxtTable::parse(text);
+    (0..table.size())
+        .map(|row| MagicAffix {
+            name: table.get(row, "name").to_owned(),
+            level_req: table.get_int(row, "levelreq"),
+        })
+        .collect()
 }
 
 /// Column `name` (any case) of each row of the table.
@@ -106,6 +151,7 @@ mod tests {
         rare_prefix: "",
         rare_suffix: "",
         low_quality: "",
+        automagic: "",
     };
 
     fn affixes(sources: AffixSources<'_>) -> Affixes {
@@ -122,6 +168,44 @@ mod tests {
         assert_eq!(affixes.magic_prefix_key(1), Some("One"));
         assert_eq!(affixes.magic_prefix_key(2), Some("Two"));
         assert_eq!(affixes.magic_prefix_key(3), None);
+    }
+
+    #[test]
+    fn a_magic_affix_has_the_required_level_of_its_row_0_if_empty() {
+        let table = "Name\tlevelreq\nZero\t5\nOne\t7\nTwo\t\n";
+        let affixes = affixes(AffixSources {
+            magic_prefix: table,
+            magic_suffix: table,
+            ..EMPTY
+        });
+        for level in [Affixes::magic_prefix_level, Affixes::magic_suffix_level] {
+            assert_eq!(level(&affixes, 0), None);
+            assert_eq!(level(&affixes, 1), Some(7));
+            assert_eq!(level(&affixes, 2), Some(0));
+            assert_eq!(level(&affixes, 3), None);
+        }
+    }
+
+    #[test]
+    fn an_automatic_affix_from_1_over_the_rows() {
+        let affixes = affixes(AffixSources {
+            automagic: "Name\tlevelreq\nFirst\t15\nSecond\t30\n",
+            ..EMPTY
+        });
+        assert_eq!(affixes.automatic_affix_level(0), None);
+        assert_eq!(affixes.automatic_affix_level(1), Some(15));
+        assert_eq!(affixes.automatic_affix_level(2), Some(30));
+        assert_eq!(affixes.automatic_affix_level(3), None);
+    }
+
+    #[test]
+    fn automatic_affixes_of_the_game() {
+        let affixes = Affixes::game();
+        // Archer's: the +3 to Bow and Crossbow Skills of Lydia's Ice, saved as 3
+        assert_eq!(affixes.automatic_affix_level(3), Some(45));
+        // automagic.txt has 44 rows, the last one of Inferno
+        assert_eq!(affixes.automatic_affix_level(44), Some(25));
+        assert_eq!(affixes.automatic_affix_level(45), None);
     }
 
     #[test]

@@ -1,7 +1,8 @@
 //! Commit and push of the folder of the saves after a copy, when
 //! it is in a git repository, with the git of the machine or the one of `D2R_GIT` (its
 //! configuration, its credentials). Only this folder is concerned: `git add` and
-//! `git commit` are limited to it (`-- .`), even if it is only a part of the repository. The
+//! `git commit` are limited to it (`-- .`), even if it is only a part of the repository, and
+//! leave out the safety copies and the temporary files (`*.bak`, `*.tmp`). The
 //! push only takes place if the current branch follows an upstream branch; a push that failed
 //! is tried again at the next copy.
 //!
@@ -21,8 +22,9 @@ use d2r_core::language::Language;
 use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
 
-use crate::backup::{BackupTrigger, CommitSaves};
+use crate::backup::{BackupTrigger, CommitSaves, LEFT_OUT_EXTENSIONS};
 use crate::save_store::SaveStore;
+use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, default_git_message, local_path};
 use crate::time::clock::Clock;
@@ -167,13 +169,16 @@ pub struct GitSync<G, F, C, S> {
     data_dir: PathBuf,
     ssh_command_in_environment: bool,
     cached: Mutex<Option<Cached>>,
+    /// The lock of the writes of the saves, shared with the services that write them.
+    writes: SavesWriteLock,
 }
 
 impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S> {
     /// Commits and pushes through `client`; `data_dir` is the folder of the data of the
     /// application, where `known_hosts` keeps the fingerprints of the git servers;
     /// `ssh_command_in_environment` tells that `GIT_SSH_COMMAND` is in the environment of the
-    /// backend (the ssh chosen by the user, kept for the push).
+    /// backend (the ssh chosen by the user, kept for the push); the saves are read under the
+    /// shared lock `writes`.
     pub fn new(
         settings: Arc<AppSettings<S>>,
         client: G,
@@ -181,6 +186,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         clock: C,
         data_dir: PathBuf,
         ssh_command_in_environment: bool,
+        writes: SavesWriteLock,
     ) -> Self {
         GitSync {
             client,
@@ -190,6 +196,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             data_dir,
             ssh_command_in_environment,
             cached: Mutex::new(None),
+            writes,
         }
     }
 
@@ -294,11 +301,19 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         upstream: bool,
         language: Language,
     ) -> Result<GitResult, Failure> {
-        let add = self.git(dir, &["add", "--all", "--", "."])?;
+        let paths = saves_paths();
+        let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
+        // `git add` and `git commit -- .` read the files of the saves: under the lock of the
+        // writes, released before the push, which only sends what is already committed
+        let writes = self.writes.hold();
+        let add = self.git(dir, &[&["add", "--all"], &paths[..]].concat())?;
         if add.code != 0 {
             return Ok(failed("git add", &add, language));
         }
-        let staged = self.git(dir, &["diff", "--cached", "--quiet", "--", "."])?;
+        let staged = self.git(
+            dir,
+            &[&["diff", "--cached", "--quiet"], &paths[..]].concat(),
+        )?;
         let mut commit = None;
         if staged.code == 1 {
             let local = self.clock.local_date_time(self.clock.now());
@@ -312,14 +327,16 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
                 &[]
             };
             // « -- . »: only the folder of the saves is committed, even if other files of the
-            // repository are staged
+            // repository are staged; the files left out stay out, even if they are staged
             let committed = self.run(
                 dir,
                 TIMEOUT,
                 identity,
                 &[
-                    "commit", "--quiet", "-m", &message, "-m", &origin, "--", ".",
-                ],
+                    &["commit", "--quiet", "-m", &message, "-m", &origin],
+                    &paths[..],
+                ]
+                .concat(),
                 None,
             )?;
             if committed.code != 0 {
@@ -330,6 +347,7 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         } else if staged.code != 0 {
             return Ok(failed("git diff", &staged, language));
         }
+        drop(writes);
         let not_pushed = if commit.is_some() {
             GitStatus::Committed
         } else {
@@ -446,6 +464,18 @@ struct Failure {
     timeout: Duration,
 }
 
+/// The paths given to `git add`, `git diff --cached` and `git commit`: the folder of the
+/// saves (`-- .`) without the files left out ([`is_left_out`](crate::backup::is_left_out)),
+/// whatever their case (`:(exclude,icase)*.bak`), in subfolders too. The `.gitignore` and the
+/// configuration of the repository of the user are not touched.
+fn saves_paths() -> Vec<String> {
+    let excluded = LEFT_OUT_EXTENSIONS.map(|extension| format!(":(exclude,icase)*.{extension}"));
+    ["--".to_owned(), ".".to_owned()]
+        .into_iter()
+        .chain(excluded)
+        .collect()
+}
+
 /// The command `what` refused, with its output (or its code if it wrote nothing), in
 /// `language`; logged.
 fn failed(what: &str, output: &GitOutput, language: Language) -> GitResult {
@@ -529,7 +559,9 @@ fn quote(path: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
-    use std::sync::{Arc, Mutex};
+    use std::sync::{Arc, Mutex, mpsc};
+    use std::thread;
+    use std::time::Duration;
 
     use d2r_core::language::Language::{En, Fr};
     use tracing::Level;
@@ -539,6 +571,7 @@ mod tests {
         message, ssh_command,
     };
     use crate::backup::{BackupTrigger, CommitSaves};
+    use crate::saves_write_lock::SavesWriteLock;
     use crate::settings::{AppSettings, BackupUpdate, ConfiguredSettings};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
@@ -551,6 +584,14 @@ mod tests {
     /// 2026-12-07 22:05:09 at UTC+1.
     const T0: i64 = 1_796_677_509_000;
     const DATA: &str = "C:\\ProgramData\\D2RSaveManager";
+
+    /// The paths of the commands of the commit: the folder of the saves without the files
+    /// left out.
+    macro_rules! paths {
+        () => {
+            "-- . :(exclude,icase)*.bak :(exclude,icase)*.tmp"
+        };
+    }
 
     /// Answer of the fake git.
     type Answer = Result<GitOutput, GitCallError>;
@@ -592,6 +633,9 @@ mod tests {
     struct FakeGit {
         answers: Vec<(String, Answer)>,
         calls: Arc<Mutex<Vec<GitCall>>>,
+        /// The lock watched, and whether it was held at each command.
+        watched: SavesWriteLock,
+        held: Arc<Mutex<Vec<(String, bool)>>>,
     }
 
     /// The command of `args`, without its leading options.
@@ -614,7 +658,7 @@ mod tests {
                     "rev-parse --abbrev-ref --symbolic-full-name @{u}",
                     out(0, "origin/main\n"),
                 ),
-                ("diff --cached --quiet -- .", out(1, "")),
+                (concat!("diff --cached --quiet ", paths!()), out(1, "")),
                 ("config user.email", out(0, "moi@example.invalid\n")),
                 ("rev-parse --short HEAD", out(0, "abc1234\n")),
                 ("rev-list --count @{u}..HEAD", out(0, "1\n")),
@@ -625,8 +669,22 @@ mod tests {
                     .chain(flow)
                     .map(|(command, answer)| (command.to_owned(), answer))
                     .collect(),
-                calls: Arc::default(),
+                ..FakeGit::default()
             }
+        }
+
+        /// The same git, noting whether `lock` is held at each command.
+        fn watching(self, lock: &SavesWriteLock) -> Self {
+            FakeGit {
+                watched: lock.clone(),
+                ..self
+            }
+        }
+
+        /// Each command asked, without its leading options, and whether the watched lock was
+        /// held then.
+        fn held(&self) -> Vec<(String, bool)> {
+            self.held.lock().expect("held").clone()
         }
 
         /// Git that cannot be started.
@@ -651,6 +709,10 @@ mod tests {
         fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
             self.calls.lock().expect("calls").push(call.clone());
             let asked = command(&call.args);
+            self.held
+                .lock()
+                .expect("held")
+                .push((asked.clone(), self.watched.is_held()));
             self.answers
                 .iter()
                 .find(|(command, _)| match command.strip_suffix('*') {
@@ -691,6 +753,16 @@ mod tests {
         settings: Arc<AppSettings<FakeSettingsStore>>,
         clock: FakeClock,
     ) -> Sync {
+        sync_under(git, settings, clock, &SavesWriteLock::default())
+    }
+
+    /// Like [`sync_with`], the saves read under the lock of the writes `writes`.
+    fn sync_under(
+        git: &FakeGit,
+        settings: Arc<AppSettings<FakeSettingsStore>>,
+        clock: FakeClock,
+        writes: &SavesWriteLock,
+    ) -> Sync {
         GitSync::new(
             settings,
             git.clone(),
@@ -698,6 +770,7 @@ mod tests {
             clock.in_zone(|_| 3600),
             PathBuf::from(DATA),
             false,
+            writes.clone(),
         )
     }
 
@@ -728,6 +801,80 @@ mod tests {
             commit: commit.map(str::to_owned),
             message: message.map(str::to_owned),
         }
+    }
+
+    #[test]
+    fn a_commit_waits_for_the_end_of_a_write_of_the_saves() {
+        // a write (a move of items) holds the shared lock between its two replacements of
+        // files: a commit asked meanwhile must not stage the saves before the write ends
+        let writes = SavesWriteLock::default();
+        let git = FakeGit::flow(vec![]);
+        let sync = sync_under(&git, settings("en", ""), FakeClock::new(T0, 0), &writes);
+        let staged = |git: &FakeGit| {
+            git.commands()
+                .iter()
+                .any(|command| command.starts_with("add "))
+        };
+        let (done, done_rx) = mpsc::channel();
+        thread::scope(|scope| {
+            let write = writes.hold();
+            let commit = scope.spawn(|| {
+                let result = sync.commit_and_push(&dir(), Manual, "");
+                let _ = done.send(());
+                result
+            });
+            // a commit that does not wait for the write ends now, during it
+            let ended = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+            let staged_during_the_write = staged(&git);
+            drop(write);
+            assert_eq!(commit.join().expect("commit").status, GitStatus::Pushed);
+            assert!(!ended, "the commit ran during a write of the saves");
+            assert!(
+                !staged_during_the_write,
+                "the saves were staged during a write"
+            );
+        });
+        assert!(staged(&git));
+    }
+
+    #[test]
+    fn the_saves_are_staged_and_committed_under_the_lock_and_pushed_without_it() {
+        // `git add` and `git commit -- .` read the files of the saves; the detection of the
+        // repository and the push do not, and a long push must not hold back the writes
+        let writes = SavesWriteLock::default();
+        let git = FakeGit::flow(vec![]).watching(&writes);
+        let sync = sync_under(&git, settings("en", ""), FakeClock::new(T0, 0), &writes);
+
+        assert_eq!(
+            sync.commit_and_push(&dir(), Manual, "").status,
+            GitStatus::Pushed
+        );
+
+        let held: Vec<(String, bool)> = git.held();
+        let held: Vec<(&str, bool)> = held
+            .iter()
+            .map(|(command, held)| {
+                let name = command.split(" -m ").next().unwrap_or_default();
+                (name, *held)
+            })
+            .collect();
+        assert_eq!(
+            held,
+            [
+                ("rev-parse --show-toplevel", false),
+                ("symbolic-ref --quiet --short HEAD", false),
+                ("rev-parse --abbrev-ref --symbolic-full-name @{u}", false),
+                (concat!("add --all ", paths!()), true),
+                (concat!("diff --cached --quiet ", paths!()), true),
+                ("config user.email", true),
+                ("commit --quiet", true),
+                ("rev-parse --short HEAD", true),
+                ("rev-list --count @{u}..HEAD", false),
+                ("config --get core.sshCommand", false),
+                ("push --quiet", false),
+            ]
+        );
+        assert!(!writes.is_held());
     }
 
     #[test]
@@ -917,10 +1064,16 @@ mod tests {
             result(GitStatus::Pushed, Some("abc1234"), None)
         );
         let commands = git.commands();
-        assert!(commands.contains(&"add --all -- .".to_owned()));
-        assert!(commands.contains(
-            &"commit --quiet -m Copie Daily -m D2R Save Manager (DAILY) -- .".to_owned()
-        ));
+        assert!(commands.contains(&concat!("add --all ", paths!()).to_owned()));
+        assert!(
+            commands.contains(
+                &concat!(
+                    "commit --quiet -m Copie Daily -m D2R Save Manager (DAILY) ",
+                    paths!()
+                )
+                .to_owned()
+            )
+        );
         assert_eq!(commands.last().map(String::as_str), Some("push --quiet"));
         // the repository has an identity: none is given
         assert!(git.calls().iter().all(|call| call.args[0] != "-c"));
@@ -929,6 +1082,31 @@ mod tests {
             assert_eq!(call.dir, dir());
             let push = call.args == ["push", "--quiet"];
             assert_eq!(call.timeout.as_secs(), if push { 180 } else { 60 });
+        }
+    }
+
+    #[test]
+    fn the_safety_copies_and_the_temporary_files_are_neither_added_nor_committed() {
+        let git = FakeGit::flow(vec![("diff --cached --quiet *", out(1, ""))]);
+        assert_eq!(
+            sync(&git).commit_and_push(&dir(), Daily, "Copie {trigger}"),
+            result(GitStatus::Pushed, Some("abc1234"), None)
+        );
+        // the same paths for the three commands: a safety copy staged by hand is neither
+        // seen as a change nor committed
+        let commands = git.commands();
+        for expected in [
+            "add --all -- . :(exclude,icase)*.bak :(exclude,icase)*.tmp",
+            "diff --cached --quiet -- . :(exclude,icase)*.bak :(exclude,icase)*.tmp",
+            "commit --quiet -m Copie Daily -m D2R Save Manager (DAILY) \
+             -- . :(exclude,icase)*.bak :(exclude,icase)*.tmp",
+        ]
+        .map(str::to_owned)
+        {
+            assert!(
+                commands.contains(&expected),
+                "{expected} not in {commands:?}"
+            );
         }
     }
 
@@ -958,7 +1136,7 @@ mod tests {
     #[test]
     fn nothing_to_commit_nor_to_push() {
         let git = FakeGit::flow(vec![
-            ("diff --cached --quiet -- .", out(0, "")),
+            (concat!("diff --cached --quiet ", paths!()), out(0, "")),
             ("rev-list --count @{u}..HEAD", out(0, "0\n")),
         ]);
         assert_eq!(
@@ -1007,7 +1185,7 @@ mod tests {
         );
         let nothing = FakeGit::flow(vec![
             no_upstream,
-            ("diff --cached --quiet -- .", out(0, "")),
+            (concat!("diff --cached --quiet ", paths!()), out(0, "")),
         ]);
         assert_eq!(
             sync(&nothing).commit_and_push(&dir(), Manual, ""),
@@ -1023,14 +1201,17 @@ mod tests {
 
     #[test]
     fn the_commits_left_by_a_failed_push_are_pushed() {
-        let git = FakeGit::flow(vec![("diff --cached --quiet -- .", out(0, ""))]);
+        let git = FakeGit::flow(vec![(
+            concat!("diff --cached --quiet ", paths!()),
+            out(0, ""),
+        )]);
         assert_eq!(
             sync(&git).commit_and_push(&dir(), Manual, ""),
             result(GitStatus::Pushed, None, None)
         );
         // the count failed: pushed anyway
         let count = FakeGit::flow(vec![
-            ("diff --cached --quiet -- .", out(0, "")),
+            (concat!("diff --cached --quiet ", paths!()), out(0, "")),
             ("rev-list --count @{u}..HEAD", out(128, "0")),
         ]);
         assert_eq!(
@@ -1057,7 +1238,7 @@ mod tests {
             (result, logs, git.commands())
         };
         let (add, logs, commands) = failed(vec![(
-            "add --all -- .",
+            concat!("add --all ", paths!()),
             out(128, " fatal: index.lock exists \n"),
         )]);
         assert_eq!(
@@ -1076,9 +1257,9 @@ mod tests {
             )]
         );
         assert!(commands.iter().all(|c| !c.starts_with("diff")));
-        let (code, _, _) = failed(vec![("add --all -- .", out(3, ""))]);
+        let (code, _, _) = failed(vec![(concat!("add --all ", paths!()), out(3, ""))]);
         assert_eq!(code.message.as_deref(), Some("git add: code 3"));
-        let french = FakeGit::flow(vec![("add --all -- .", out(3, ""))]);
+        let french = FakeGit::flow(vec![(concat!("add --all ", paths!()), out(3, ""))]);
         let french = sync_with(&french, settings("fr", ""), FakeClock::new(T0, 0));
         assert_eq!(
             french
@@ -1087,7 +1268,10 @@ mod tests {
                 .as_deref(),
             Some("git add : code 3")
         );
-        let (diff, _, _) = failed(vec![("diff --cached --quiet -- .", out(2, "boom"))]);
+        let (diff, _, _) = failed(vec![(
+            concat!("diff --cached --quiet ", paths!()),
+            out(2, "boom"),
+        )]);
         assert_eq!(diff.message.as_deref(), Some("git diff: boom"));
         let (commit, _, commands) = failed(vec![("commit *", out(1, "refus"))]);
         assert_eq!(
@@ -1190,6 +1374,7 @@ mod tests {
             FakeClock::new(T0, 0),
             PathBuf::from(DATA),
             true,
+            SavesWriteLock::default(),
         );
         assert_eq!(
             sync.commit_and_push(&dir(), Manual, "").status,
@@ -1252,9 +1437,15 @@ mod tests {
     fn the_commit_message_is_dated_with_the_local_time() {
         let git = FakeGit::flow(vec![]);
         sync(&git).commit_and_push(&dir(), Manual, "{date} {time}");
-        assert!(git.commands().contains(
-            &"commit --quiet -m 07/12/2026 22:05:09 -m D2R Save Manager (MANUAL) -- .".to_owned()
-        ));
+        assert!(
+            git.commands().contains(
+                &concat!(
+                    "commit --quiet -m 07/12/2026 22:05:09 -m D2R Save Manager (MANUAL) ",
+                    paths!()
+                )
+                .to_owned()
+            )
+        );
         // the copies commit through the port
         let port = FakeGit::flow(vec![]);
         let sync = sync(&port);

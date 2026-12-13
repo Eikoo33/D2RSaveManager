@@ -92,10 +92,11 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::Arc;
 
-    use d2r_app::models::items::{ItemRecord, OwnerKind};
+    use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::models::saves::{
         CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
+    use d2r_app::models::statistics::CharacterStats;
     use d2r_app::scan::search_index::IndexedItem;
     use d2r_app::scan::snapshot::Snapshot;
     use d2r_app::scan::{Languages, SaveError};
@@ -149,6 +150,7 @@ mod tests {
             item_count: 0,
             files: Vec::new(),
             error: Some(SaveError::Format(ReadError::UnknownStat { id: 9 })),
+            has_cube: false,
             has_mercenary: false,
         }
     }
@@ -175,6 +177,7 @@ mod tests {
             location_label: "Inventory".to_owned(),
             x,
             y: 0,
+            content_hash: ContentHash(0),
         }
     }
 
@@ -222,6 +225,9 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
+            inventory_carry_conflicts: Vec::new(),
+            stats: CharacterStats::default(),
+            mercenary_stats: None,
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {

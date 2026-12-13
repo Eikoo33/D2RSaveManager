@@ -39,10 +39,39 @@ pub enum ErrorCode {
     FolderExists,
     /// The folder still holds something.
     FolderNotEmpty,
+    /// A save of the move cannot be read entirely.
+    SaveUnreadable,
+    /// The item lies where it cannot be moved from.
+    SourceNotAllowed,
+    /// The source and the destination saves are of different versions.
+    VersionMismatch,
+    /// The size of the item to move is unknown.
+    UnknownSize,
+    /// The Horadric Cube would leave its character.
+    CubeLeavesCharacter,
+    /// The Horadric Cube would go into itself.
+    CubeIntoItself,
+    /// The destination is the cube of a character without a cube.
+    NoCube,
+    /// The inventory of the destination already holds a unique charm of the same `carry1`
+    /// group.
+    UniqueCharmAlreadyInInventory,
+    /// The destination has no room for the item.
+    NoRoom,
+    /// The chosen cell does not take the item.
+    CellRefused,
+    /// The slot does not take the item.
+    EquipRefused,
+    /// The item changed since it was seen.
+    ItemChanged,
+    /// The item is already in the move buffer.
+    AlreadyInBuffer,
+    /// The move failed before any save was written.
+    MoveFailed,
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ErrorReport {
     /// Code of the refusal.
     pub code: ErrorCode,
@@ -301,6 +330,9 @@ fn not_found(message: String) -> ErrorReport {
 fn owned(language: Language, key: &str) -> String {
     text(language, key).to_owned()
 }
+
+mod buffer;
+mod item_move;
 
 #[cfg(test)]
 mod tests {

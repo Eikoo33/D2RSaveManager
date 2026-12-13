@@ -1,5 +1,7 @@
 //! Search index of the items: each listed item with the text the search looks into.
 
+use std::collections::BTreeSet;
+
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::search::{matches, parse_query, words};
 
@@ -70,6 +72,9 @@ pub struct ItemQuery {
     pub ethereal: Option<bool>,
     /// Minimum number of sockets.
     pub min_sockets: Option<u32>,
+    /// `Some(ids)`: only the items whose identifier (`ItemRecord.id`) is in `ids`;
+    /// otherwise, every item.
+    pub ids: Option<BTreeSet<String>>,
     /// Order of the results.
     pub sort: Sort,
     /// Number of the page, from 0 (a negative one is the first).
@@ -96,6 +101,7 @@ impl ItemQuery {
             && self
                 .min_sockets
                 .is_none_or(|min| record.item.sockets >= min)
+            && self.ids.as_ref().is_none_or(|ids| ids.contains(&record.id))
     }
 
     /// Whether the owner of `record` is the one asked, if any (compared as given).
@@ -174,7 +180,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{IndexedItem, ItemQuery, Scope, matching, search_text};
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 
     /// A described item: `name`, its base, code, category and quality labels, ethereal,
     /// `sockets`, `properties`, set bonuses and socketed items.
@@ -229,6 +235,7 @@ mod tests {
             location_label: location_label.to_owned(),
             x: 0,
             y: 0,
+            content_hash: ContentHash(0),
         }
     }
 
@@ -373,6 +380,34 @@ mod tests {
                 vec!["/Azula#0", "/Lydia#0"],
                 vec!["/Azula#0", "/Lydia#0"],
                 vec!["/Azula#0"]
+            ]
+        );
+    }
+
+    #[test]
+    fn identifiers_keep_the_items_named_only_when_given() {
+        let items = [held("Azula", ""), held("Lydia", "Mules"), held("Eikar", "")];
+        let named = |ids: &[&str]| Some(ids.iter().map(|id| (*id).to_owned()).collect());
+        let kept = [
+            None,
+            named(&[]),
+            named(&["Mules/Lydia#0", "/Eikar#0", "/Zoe#0"]),
+        ]
+        .map(|ids| {
+            kept(
+                &items,
+                &ItemQuery {
+                    ids,
+                    ..ItemQuery::default()
+                },
+            )
+        });
+        assert_eq!(
+            kept,
+            [
+                vec!["/Azula#0", "Mules/Lydia#0", "/Eikar#0"],
+                vec![],
+                vec!["Mules/Lydia#0", "/Eikar#0"]
             ]
         );
     }

@@ -1,6 +1,13 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
-import { api, type CharacterInfo, type FolderInfo, type OccupiedCells, type StashInfo, type Status } from '../api'
+import {
+  api,
+  type CharacterInfo,
+  type FolderInfo,
+  type OccupiedCells,
+  type StashInfo,
+  type Status,
+} from '../api'
 import { store } from '../store'
 import CharactersView from './CharactersView.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
@@ -8,6 +15,7 @@ import CharacterDetail from './CharacterDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import SizeSelect from './SizeSelect.vue'
 import StashDetail from './StashDetail.vue'
+import { characterStats } from '../statValues.fixture'
 
 // une vue restée montée réagirait aux changements de store (nouveau scan, navigation) des tests suivants
 enableAutoUnmount(afterEach)
@@ -35,6 +43,7 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
     files: [],
     error: null,
     hasMercenary: false,
+    hasCube: false,
     ...over,
   } as CharacterInfo
 }
@@ -621,6 +630,9 @@ describe('onglet Characters', () => {
         character: character(name),
         items: [],
         hiddenCells: fullBut(HOLES[name]),
+        inventoryCarryConflicts: [],
+        stats: characterStats(),
+        mercenaryStats: null,
       }))
     })
     const size = async (w: P, value: string) => {

@@ -16,9 +16,17 @@ use crate::save_store::FileMetadata;
 #[derive(Default)]
 pub struct SaveCache {
     /// Characters, or why their file is not a readable save.
-    pub characters: ParseCache<Result<Character, ReadError>>,
+    pub characters: ParseCache<ReadFile<Result<Character, ReadError>>>,
     /// Tabs of the shared stashes.
-    pub stashes: ParseCache<Vec<StashTab>>,
+    pub stashes: ParseCache<ReadFile<Vec<StashTab>>>,
+}
+
+/// A save file as read: its bytes and their analysis.
+pub struct ReadFile<T> {
+    /// Content of the file.
+    pub bytes: Vec<u8>,
+    /// Analysis of the content.
+    pub analysis: T,
 }
 
 impl SaveCache {
@@ -163,7 +171,7 @@ mod tests {
 
     use d2r_save::character::Character;
 
-    use super::{CacheStats, ParseCache, SaveCache};
+    use super::{CacheStats, ParseCache, ReadFile, SaveCache};
     use crate::save_store::FileMetadata;
     use crate::time::timestamp::Timestamp;
 
@@ -294,16 +302,26 @@ mod tests {
         assert!(cache.is_empty());
     }
 
+    /// A file read as `analysis`, without content.
+    fn read<T>(analysis: T) -> ReadFile<T> {
+        ReadFile {
+            bytes: Vec::new(),
+            analysis,
+        }
+    }
+
     #[test]
     fn a_scan_is_cold_when_no_file_of_either_kind_has_an_analysis() {
         let mut cache = SaveCache::default();
         let azula = Path::new("saves/Azula.d2s");
         let shared = Path::new("saves/Shared.d2i");
         assert!(cache.begin_scan());
-        cache.characters.put(azula, SAVED, Ok(Character::default()));
+        cache
+            .characters
+            .put(azula, SAVED, read(Ok(Character::default())));
         cache.end_scan();
         assert!(!cache.begin_scan());
-        cache.stashes.put(shared, SAVED, Vec::new());
+        cache.stashes.put(shared, SAVED, read(Vec::new()));
         cache.end_scan();
         // the character, unseen, is forgotten: only the stash is left
         assert!(!cache.characters.known(azula));
@@ -317,9 +335,11 @@ mod tests {
         let mut cache = SaveCache::default();
         let azula = Path::new("saves/Azula.d2s");
         let (shared, old) = (Path::new("saves/Shared.d2i"), Path::new("saves/Old.d2i"));
-        cache.characters.put(azula, SAVED, Ok(Character::default()));
-        cache.stashes.put(shared, SAVED, Vec::new());
-        cache.stashes.put(old, SAVED, Vec::new());
+        cache
+            .characters
+            .put(azula, SAVED, read(Ok(Character::default())));
+        cache.stashes.put(shared, SAVED, read(Vec::new()));
+        cache.stashes.put(old, SAVED, read(Vec::new()));
         cache.characters.get(azula, SAVED);
         cache.characters.get(azula, SAVED);
         cache.stashes.get(shared, SAVED);

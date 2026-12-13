@@ -1,5 +1,7 @@
 //! Save items: raw model (as decoded) and reading of an item.
 
+use std::ops::Range;
+
 use crate::bit_reader::BitReader;
 use crate::codec_tables::{CodecTables, ItemBase, StatDefinition};
 use crate::error::ReadError;
@@ -374,19 +376,30 @@ pub struct Item {
     pub quest_difficulty: Option<i32>,
     /// Graphic variant (charms, rings, amulets, jewels…), from 0 to 7, none otherwise.
     pub graphic: Option<u8>,
+    /// Automatic affix: row of `automagic.txt` (11 bits), none without one.
+    pub auto_affix: Option<u16>,
+    /// Unique identifier of a complete item (the 32 bits after its number of socketed
+    /// items); none for a compact item and for an item bought from the player.
+    pub identifier: Option<u32>,
     /// Own stats.
     pub stats: Vec<ItemStat>,
-    /// Bonus lists of a set item.
+    /// Bonus lists of a set item, in the order of the bits of `set_bonus_mask`.
     pub set_bonus_stats: Vec<Vec<ItemStat>>,
+    /// Bonus lists a set item carries, 5 bits: bit `n` set for the list of the columns
+    /// `aprop{n + 1}a` / `aprop{n + 1}b` of `setitems.txt`; 0 for another item.
+    pub set_bonus_mask: u8,
     /// Runeword stats.
     pub runeword_stats: Vec<ItemStat>,
     /// Socketed items.
     pub socketed: Vec<Item>,
+    /// Bytes the item occupies in the data it was read from (absolute positions), its
+    /// socketed items included; empty for an item that was not read.
+    pub byte_range: Range<usize>,
 }
 
 impl Item {
     /// Empty item carrying these flags: level 1, normal quality without charm affix, no page,
-    /// runeword, quest difficulty nor graphic, zero or empty elsewhere.
+    /// runeword, quest difficulty, graphic nor automatic affix, zero or empty elsewhere.
     pub fn new(flags: u32) -> Item {
         let flags = ItemFlags::new(flags);
         Item {
@@ -412,10 +425,14 @@ impl Item {
             filled_sockets: 0,
             quest_difficulty: None,
             graphic: None,
+            auto_affix: None,
+            identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
+            set_bonus_mask: 0,
             runeword_stats: Vec::new(),
             socketed: Vec::new(),
+            byte_range: 0..0,
         }
     }
 
@@ -428,20 +445,38 @@ impl Item {
 /// Marker of an item list, `JM`.
 pub const ITEM_LIST_MARKER: u16 = 0x4D4A;
 
-/// Reads an item list: the `JM` marker, the number of items on 16 bits, then each item.
+/// Where an item list lies in its file, in absolute byte positions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemListSpan {
+    /// Position of the number of items (16 bits, after the `JM` marker).
+    pub count_offset: usize,
+    /// Bytes of the items, socketed items included: from the start of the first item to the
+    /// end of the last one; empty, just after the count, for an empty list.
+    pub items: Range<usize>,
+}
+
+/// Reads an item list: the `JM` marker, the number of items on 16 bits, then each item;
+/// returns the items and where the list lies.
 pub fn read_item_list(
     reader: &mut BitReader<'_>,
     version: u32,
     tables: &CodecTables,
-) -> Result<Vec<Item>, ReadError> {
+) -> Result<(Vec<Item>, ItemListSpan), ReadError> {
     let marker = reader.read_u16()?;
     if marker != ITEM_LIST_MARKER {
         return Err(ReadError::ItemListExpected { found: marker });
     }
+    let count_offset = reader.byte_position();
     let count = reader.read_u16()?;
-    (0..count)
+    let start = reader.byte_position();
+    let items = (0..count)
         .map(|_| read_item(reader, version, tables))
-        .collect()
+        .collect::<Result<_, _>>()?;
+    let span = ItemListSpan {
+        count_offset,
+        items: start..reader.byte_position(),
+    };
+    Ok((items, span))
 }
 
 /// Reads an item of a save of version 97 to 105, then aligns to the next byte.
@@ -451,6 +486,7 @@ pub fn read_item(
     version: u32,
     tables: &CodecTables,
 ) -> Result<Item, ReadError> {
+    let start = reader.byte_position();
     let flags = reader.read_u32()?;
     let mut item = Item::new(flags & !REMOVED_FLAGS);
     let outcome = if item.is_compact() {
@@ -475,6 +511,7 @@ pub fn read_item(
         item.socketed.push(read_item(reader, version, tables)?);
     }
     item.filled_sockets = socketed;
+    item.byte_range = start..reader.byte_position();
     Ok(item)
 }
 
@@ -521,16 +558,14 @@ fn read_complete(
         return Ok(0);
     }
     let socketed = reader.read_bits_u8::<3>()?;
-    // seed
-    reader.read_u32()?;
+    item.identifier = Some(reader.read_u32()?);
     item.level = (reader.read_bits(7)? as i32).max(1);
     let quality = Quality::from(reader.read_bits_u8::<4>()?);
     if reader.read_bool()? {
         item.graphic = Some(reader.read_bits_u8::<3>()?);
     }
     if reader.read_bool()? {
-        // automatic affix
-        reader.read_bits(11)?;
+        item.auto_affix = Some(reader.read_bits_u16::<11>()?);
     }
     let base = tables.item(&item.code)?;
     item.quality = read_quality_data(reader, quality, base)?;
@@ -556,15 +591,15 @@ fn read_complete(
         let stat = tables.stat(STAT_SOCKETS)?;
         item.total_sockets = reader.read_bits(stat.save_bits)?;
     }
-    let set_mask = if quality == Quality::Set {
-        reader.read_bits(5)?
+    item.set_bonus_mask = if quality == Quality::Set {
+        reader.read_bits_u8::<5>()?
     } else {
         0
     };
     read_stats(reader, tables, &mut item.stats)?;
     // one bonus list per bit set in the mask, from least to most significant
     for bit in 0..5 {
-        if set_mask & (1 << bit) != 0 {
+        if item.set_bonus_mask & (1 << bit) != 0 {
             let mut bonus = Vec::new();
             read_stats(reader, tables, &mut bonus)?;
             item.set_bonus_stats.push(bonus);
@@ -853,8 +888,8 @@ pub(crate) mod tests {
     use super::{
         CharmAffix, FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
         FLAG_ETHEREAL, FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item,
-        ItemFlags, ItemStat, Mode, Quality, QualityData, RareAffixes, RareName, read_item,
-        read_item_list,
+        ItemFlags, ItemListSpan, ItemStat, Mode, Quality, QualityData, RareAffixes, RareName,
+        read_item, read_item_list,
     };
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
@@ -866,7 +901,7 @@ pub(crate) mod tests {
 
     /// Start of a stored item: flags, format version (3 bits), mode, body location, column,
     /// row, page + 1.
-    fn stored(flags: u32, body_location: u64, x: u64, y: u64, page: i64) -> BitWriter {
+    pub(crate) fn stored(flags: u32, body_location: u64, x: u64, y: u64, page: i64) -> BitWriter {
         BitWriter::default()
             .write(u64::from(flags), 32)
             .write(0, 3)
@@ -886,6 +921,21 @@ pub(crate) mod tests {
         [header, items.concat()].concat()
     }
 
+    /// Size of an item list header: the `JM` marker and the number of items.
+    pub(crate) const LIST_HEADER_SIZE: usize = 4;
+
+    /// Size of a compact rune, in bytes, in every version but 100 and 101.
+    pub(crate) const RUNE_SIZE: usize = 10;
+
+    /// Where a list of `runes` runes lies, its count at `count_offset`.
+    pub(crate) fn rune_list_span(count_offset: usize, runes: usize) -> ItemListSpan {
+        let start = count_offset + 2;
+        ItemListSpan {
+            count_offset,
+            items: start..start + runes * RUNE_SIZE,
+        }
+    }
+
     /// Compact Ral rune (r08), in column x, in the version's format.
     pub(crate) fn rune(version: u32, x: u64) -> Vec<u8> {
         let writer = stored(COMPACT, 0, x, 0, 0).write_code("r08 ").write(0, 1);
@@ -897,8 +947,9 @@ pub(crate) mod tests {
         .bytes
     }
 
-    /// The expected rune: every field, those it does not read at their default value.
-    pub(crate) fn expected_rune(x: u16) -> Item {
+    /// The expected rune in column `x`, read from byte `start`: every field, those it does
+    /// not read at their default value.
+    pub(crate) fn expected_rune(x: u16, start: usize) -> Item {
         Item {
             flags: ItemFlags::new(COMPACT),
             code: "r08".to_owned(),
@@ -922,10 +973,14 @@ pub(crate) mod tests {
             filled_sockets: 0,
             quest_difficulty: None,
             graphic: None,
+            auto_affix: None,
+            identifier: None,
             stats: Vec::new(),
             set_bonus_stats: Vec::new(),
+            set_bonus_mask: 0,
             runeword_stats: Vec::new(),
             socketed: Vec::new(),
+            byte_range: start..start + RUNE_SIZE,
         }
     }
 
@@ -937,23 +992,32 @@ pub(crate) mod tests {
         )
     }
 
-    /// Reads the items one after another: checks that each one stops at the right byte.
-    fn read_all(version: u32, items: &[Vec<u8>]) -> Vec<Item> {
+    /// Reads the items one after another: checks that each one stops at the right byte and
+    /// records the range of its bytes.
+    fn read_all(version: u32, items: &[&[u8]]) -> Vec<Item> {
         let bytes = items.concat();
         let mut reader = BitReader::new(&bytes);
-        let items = (0..items.len())
-            .map(|_| read_item(&mut reader, version, CodecTables::for_version(version)).unwrap())
+        let mut start = 0;
+        let read = items
+            .iter()
+            .map(|item| {
+                let read =
+                    read_item(&mut reader, version, CodecTables::for_version(version)).unwrap();
+                assert_eq!(read.byte_range, start..start + item.len());
+                start += item.len();
+                read
+            })
             .collect();
         assert_eq!(reader.bits_remaining(), 0);
-        items
+        read
     }
 
     #[test]
     fn reads_a_compact_rune_with_the_default_values() {
-        assert_eq!(read(105, &rune(105, 7)), Ok(expected_rune(7)));
+        assert_eq!(read(105, &rune(105, 7)), Ok(expected_rune(7, 0)));
         assert_eq!(
-            read_all(105, &[rune(105, 1), rune(105, 2)]),
-            [expected_rune(1), expected_rune(2)]
+            read_all(105, &[&rune(105, 1), &rune(105, 2)]),
+            [expected_rune(1, 0), expected_rune(2, RUNE_SIZE)]
         );
     }
 
@@ -1018,7 +1082,8 @@ pub(crate) mod tests {
                 y: 1,
                 ear_name: Some("Zoé".to_owned()),
                 ear_level: 57,
-                ..expected_rune(4)
+                byte_range: 0..bytes.len(),
+                ..expected_rune(4, 0)
             })
         );
     }
@@ -1035,10 +1100,11 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes
         };
-        let items = read_all(97, &[ear(BitWriter::write_7bit_string), rune(97, 5)]);
+        let ear_7bit = ear(BitWriter::write_7bit_string);
+        let items = read_all(97, &[&ear_7bit, &rune(97, 5)]);
         assert_eq!(items[0].ear_name.as_deref(), Some("Kain"));
         assert_eq!(items[0].ear_level, 9);
-        assert_eq!(items[1], expected_rune(5));
+        assert_eq!(items[1], expected_rune(5, ear_7bit.len()));
         let ear = read(98, &ear(BitWriter::write_8bit_string)).unwrap();
         assert_eq!(ear.ear_name.as_deref(), Some("Kain"));
     }
@@ -1065,11 +1131,11 @@ pub(crate) mod tests {
             .write(1, 1)
             .write(78, 8)
             .bytes;
-        let items = read_all(105, &[small, large, rune(105, 3)]);
+        let items = read_all(105, &[&small, &large, &rune(105, 3)]);
         assert_eq!(items[0].code, "gld");
         assert_eq!(items[0].stack_size, Some(77));
         assert_eq!(items[1].stack_size, Some(78));
-        assert_eq!(items[2], expected_rune(3));
+        assert_eq!(items[2], expected_rune(3, small.len() + large.len()));
     }
 
     #[test]
@@ -1082,8 +1148,8 @@ pub(crate) mod tests {
             if version > 101 {
                 writer = writer.write(0, 1);
             }
-            let items = read_all(version, &[writer.bytes, rune(version, 6)]);
-            assert_eq!(items[1], expected_rune(6), "v{version}");
+            let items = read_all(version, &[&writer.bytes, &rune(version, 6)]);
+            assert_eq!(items[1], expected_rune(6, writer.bytes.len()), "v{version}");
         }
     }
 
@@ -1131,7 +1197,7 @@ pub(crate) mod tests {
     #[test]
     fn stack_size_depends_on_the_version() {
         // up to 99: never
-        let items = read_all(99, &[rune(99, 0), rune(99, 1)]);
+        let items = read_all(99, &[&rune(99, 0), &rune(99, 1)]);
         assert_eq!(items[0].stack_size, None);
         assert_eq!(items[1].x, 1);
         // the bit after the realm data is only padding
@@ -1140,7 +1206,7 @@ pub(crate) mod tests {
             .write(0, 1)
             .write(1, 1)
             .bytes;
-        let items = read_all(99, &[one_padding, rune(99, 1)]);
+        let items = read_all(99, &[&one_padding, &rune(99, 1)]);
         assert_eq!(items[0].stack_size, None);
         assert_eq!(items[1].x, 1);
         // 100 and 101: according to the list of stackable items of these versions
@@ -1155,7 +1221,7 @@ pub(crate) mod tests {
             .write_code("hp1 ")
             .write(0, 1)
             .bytes;
-        let items = read_all(101, &[potion, rune(101, 2)]);
+        let items = read_all(101, &[&potion, &rune(101, 2)]);
         assert_eq!(items[0].stack_size, None);
         assert_eq!(items[1].x, 2);
         // since 102: a bit announces it
@@ -1204,8 +1270,8 @@ pub(crate) mod tests {
     const STAT_TERMINATOR: u64 = 511;
 
     /// Start of a complete item: flags, format, position (stash, 1, 2), code, no socketed
-    /// item, seed, level 30, quality, without graphic variant nor automatic affix.
-    fn complete_item(flags: u32, code: &str, quality: u64) -> BitWriter {
+    /// item, identifier 0xCAFE, level 30, quality, without graphic variant nor automatic affix.
+    pub(crate) fn complete_item(flags: u32, code: &str, quality: u64) -> BitWriter {
         stored(flags, 0, 1, 2, 4)
             .write_code(&format!("{code:<4}"))
             .write(0, 3)
@@ -1235,7 +1301,7 @@ pub(crate) mod tests {
     fn an_item_bought_from_the_player_stops_after_its_code() {
         let flags = FLAG_LOW_QUALITY | FLAG_0X80000 | IDENTIFIED;
         let bought = stored(flags, 0, 0, 0, 4).write_code("hax ").bytes;
-        let items = read_all(105, &[bought, rune(105, 4)]);
+        let items = read_all(105, &[&bought, &rune(105, 4)]);
         assert_eq!(
             items[0],
             Item {
@@ -1244,10 +1310,11 @@ pub(crate) mod tests {
                 x: 0,
                 page: Some(4),
                 quality: QualityData::Inferior { row: None },
-                ..expected_rune(0)
+                byte_range: 0..bought.len(),
+                ..expected_rune(0, 0)
             }
         );
-        assert_eq!(items[1], expected_rune(4));
+        assert_eq!(items[1], expected_rune(4, bought.len()));
     }
 
     #[test]
@@ -1263,7 +1330,7 @@ pub(crate) mod tests {
             .write(0, 3)
             .write_code("rin ")
             .write(0, 3)
-            .write(1, 32)
+            .write(0x1234_5678, 32)
             .write(127, 7)
             .write(2, 4)
             .write(1, 1)
@@ -1274,7 +1341,7 @@ pub(crate) mod tests {
             .write(STAT_TERMINATOR, 9)
             .write(0, 1)
             .bytes;
-        let items = read_all(105, &[ring, rune(105, 3)]);
+        let items = read_all(105, &[&ring, &rune(105, 3)]);
         assert_eq!(
             items[0],
             Item {
@@ -1286,11 +1353,14 @@ pub(crate) mod tests {
                 page: None,
                 level: 127,
                 graphic: Some(5),
-                ..expected_rune(0)
+                auto_affix: Some(2047),
+                identifier: Some(0x1234_5678),
+                byte_range: 0..ring.len(),
+                ..expected_rune(0, 0)
             }
         );
-        assert_eq!(items[1], expected_rune(3));
-        // level 0: raised to 1, without graphic variant
+        assert_eq!(items[1], expected_rune(3, ring.len()));
+        // level 0: raised to 1, without graphic variant nor automatic affix
         let zero = stored(IDENTIFIED, 0, 0, 0, 4)
             .write_code("rin ")
             .write(0, 3)
@@ -1302,7 +1372,7 @@ pub(crate) mod tests {
             .write(0, 1)
             .bytes;
         let zero = read(105, &zero).unwrap();
-        assert_eq!((zero.level, zero.graphic), (1, None));
+        assert_eq!((zero.level, zero.graphic, zero.auto_affix), (1, None, None));
     }
 
     #[test]
@@ -1345,6 +1415,20 @@ pub(crate) mod tests {
                 suffix: 287
             }
         );
+    }
+
+    #[test]
+    fn a_complete_item_keeps_its_identifier_and_a_compact_one_has_none() {
+        // `complete_item` writes the identifier 0xCAFE
+        let amulet = complete_item(IDENTIFIED, "amu", 4)
+            .write(705, 11)
+            .write(287, 11)
+            .write(0, 2)
+            .write(STAT_TERMINATOR, 9)
+            .write(0, 1)
+            .bytes;
+        assert_eq!(read(105, &amulet).unwrap().identifier, Some(0xCAFE));
+        assert_eq!(read(105, &rune(105, 7)).unwrap().identifier, None);
     }
 
     #[test]
@@ -1470,9 +1554,9 @@ pub(crate) mod tests {
                 ring = ring.write(0, 5);
             }
             let ring = ring.write(STAT_TERMINATOR, 9).write(0, 1).bytes;
-            let items = read_all(105, &[ring, rune(105, 1)]);
+            let items = read_all(105, &[&ring, &rune(105, 1)]);
             assert_eq!(items[0].quality.kind(), quality, "{bits}");
-            assert_eq!(items[1], expected_rune(1), "{bits}");
+            assert_eq!(items[1], expected_rune(1, ring.len()), "{bits}");
         }
     }
 
@@ -1631,10 +1715,10 @@ pub(crate) mod tests {
             .write(0, 1)
             .write(STAT_TERMINATOR, 9)
             .bytes;
-        let items = read_all(97, &[v97, rune(97, 8)]);
+        let items = read_all(97, &[&v97, &rune(97, 8)]);
         assert_eq!(items[0].personalized_name.as_deref(), Some("Kashya"));
         assert_eq!(items[0].ear_name, None);
-        assert_eq!(items[1], expected_rune(8));
+        assert_eq!(items[1], expected_rune(8, v97.len()));
         let v98 = complete_item(flags, "amu", 2)
             .write_8bit_string("Akara")
             .write(0, 1)
@@ -1724,9 +1808,9 @@ pub(crate) mod tests {
             .write(STAT_TERMINATOR, 9)
             .write(0, 1)
             .bytes;
-        let items = read_all(104, &[amulet, rune(104, 2)]);
+        let items = read_all(104, &[&amulet, &rune(104, 2)]);
         assert_eq!(items[0].quantity, None);
-        assert_eq!(items[1], expected_rune(2));
+        assert_eq!(items[1], expected_rune(2, amulet.len()));
         // 105: a bit announces the quantity
         let tome = complete_item(IDENTIFIED, "tbk", 2)
             .write(0, 5)
@@ -1765,7 +1849,7 @@ pub(crate) mod tests {
             .write(STAT_TERMINATOR, 9)
             .write(0, 1)
             .bytes;
-        let items = read_all(105, &[amulet, rune(105, 1)]);
+        let items = read_all(105, &[&amulet, &rune(105, 1)]);
         assert_eq!(
             items[0].stats,
             [
@@ -1781,7 +1865,7 @@ pub(crate) mod tests {
                 },
             ]
         );
-        assert_eq!(items[1], expected_rune(1));
+        assert_eq!(items[1], expected_rune(1, amulet.len()));
     }
 
     #[test]
@@ -1861,7 +1945,7 @@ pub(crate) mod tests {
             .write(STAT_TERMINATOR, 9)
             .write(0, 1)
             .bytes;
-        let items = read_all(105, &[amulet, rune(105, 1)]);
+        let items = read_all(105, &[&amulet, &rune(105, 1)]);
         assert_eq!(
             items[0].stats,
             [
@@ -1882,7 +1966,7 @@ pub(crate) mod tests {
                 stat(107, 379, 3),
             ]
         );
-        assert_eq!(items[1], expected_rune(1));
+        assert_eq!(items[1], expected_rune(1, amulet.len()));
     }
 
     #[test]
@@ -1924,7 +2008,8 @@ pub(crate) mod tests {
             .write(STAT_TERMINATOR, 9)
             .write(0, 1)
             .bytes;
-        let items = read_all(105, &[amulet, rune(105, 2)]);
+        let items = read_all(105, &[&amulet, &rune(105, 2)]);
+        assert_eq!(items[1], expected_rune(2, amulet.len()));
         let amulet = &items[0];
         assert_eq!(amulet.quality, QualityData::Set { row: 60 });
         assert_eq!((amulet.total_sockets, amulet.filled_sockets), (3, 0));
@@ -1933,7 +2018,7 @@ pub(crate) mod tests {
             amulet.set_bonus_stats,
             [vec![stat(2, 0, 5)], vec![stat(3, 0, 8)], vec![]]
         );
-        assert_eq!(items[1], expected_rune(2));
+        assert_eq!(amulet.set_bonus_mask, 0b10101);
     }
 
     /// Crystal Sword (crs) with a runeword: identifier, durability 20 / 18, 2 sockets,
@@ -1964,8 +2049,9 @@ pub(crate) mod tests {
     #[test]
     fn reads_a_runeword_and_its_socketed_items() {
         // the sequence holds two items: the sword (followed by its two socketed items) and a rune
-        let sword = [runeword_sword(2), rune(105, 0), rune(105, 1)].concat();
-        let items = read_all(105, &[sword, rune(105, 9)]);
+        let sword_alone = runeword_sword(2);
+        let sword_bytes = [sword_alone.clone(), rune(105, 0), rune(105, 1)].concat();
+        let items = read_all(105, &[&sword_bytes, &rune(105, 9)]);
         assert_eq!(items.len(), 2);
         let sword = &items[0];
         assert_eq!(sword.runeword_id, Some(20523));
@@ -1976,14 +2062,19 @@ pub(crate) mod tests {
         assert_eq!(sword.stats, []);
         assert_eq!(sword.runeword_stats, [stat(17, 0, 100), stat(18, 0, 101)]);
         assert_eq!((sword.total_sockets, sword.filled_sockets), (2, 2));
-        assert_eq!(sword.socketed, [expected_rune(0), expected_rune(1)]);
-        assert_eq!(items[1], expected_rune(9));
+        assert_eq!(
+            sword.socketed,
+            [
+                expected_rune(0, sword_alone.len()),
+                expected_rune(1, sword_alone.len() + RUNE_SIZE)
+            ]
+        );
+        assert_eq!(items[1], expected_rune(9, sword_bytes.len()));
     }
 
-    #[test]
-    fn reads_nested_socketed_items() {
-        // a complete socketed item that has a socketed item itself
-        let socketed_item = stored(IDENTIFIED, 0, 3, 0, 0)
+    /// Jewel in column 3, complete, announcing one socketed item of its own.
+    fn jewel_with_one_socketed_item() -> Vec<u8> {
+        stored(IDENTIFIED, 0, 3, 0, 0)
             .write_code("jew ")
             .write(1, 3)
             .write(0, 32)
@@ -1992,14 +2083,54 @@ pub(crate) mod tests {
             .write(0, 4)
             .write(STAT_TERMINATOR, 9)
             .write(0, 1)
-            .bytes;
+            .bytes
+    }
+
+    #[test]
+    fn reads_nested_socketed_items() {
+        // a complete socketed item that has a socketed item itself
+        let socketed_item = jewel_with_one_socketed_item();
         let sword = [runeword_sword(1), socketed_item, rune(105, 5)].concat();
-        let items = read_all(105, &[sword, rune(105, 6)]);
+        let items = read_all(105, &[&sword, &rune(105, 6)]);
         let socketed_item = &items[0].socketed[0];
         assert_eq!((socketed_item.code.as_str(), socketed_item.x), ("jew", 3));
         assert_eq!(socketed_item.filled_sockets, 1);
-        assert_eq!(socketed_item.socketed, [expected_rune(5)]);
-        assert_eq!(items[1], expected_rune(6));
+        assert_eq!(
+            socketed_item.socketed,
+            [expected_rune(5, sword.len() - RUNE_SIZE)]
+        );
+        assert_eq!(items[1], expected_rune(6, sword.len()));
+    }
+
+    #[test]
+    fn each_item_records_its_byte_range_socketed_items_included() {
+        // three bytes before the items: the ranges are positions in the whole data
+        let prefix = [0xAA, 0xBB, 0xCC];
+        let (sword, jewel, rune_5, rune_6) = (
+            runeword_sword(1),
+            jewel_with_one_socketed_item(),
+            rune(105, 5),
+            rune(105, 6),
+        );
+        let bytes = [&prefix[..], &sword, &jewel, &rune_5, &rune_6].concat();
+        let mut reader = BitReader::new(&bytes);
+        reader.set_byte_position(prefix.len());
+        let tables = CodecTables::for_version(105);
+        let first = read_item(&mut reader, 105, tables).unwrap();
+        let second = read_item(&mut reader, 105, tables).unwrap();
+
+        let sword_start = prefix.len();
+        let jewel_start = sword_start + sword.len();
+        let rune_5_start = jewel_start + jewel.len();
+        let second_start = rune_5_start + rune_5.len();
+        // the sword covers its socketed jewel and the rune socketed in that jewel
+        assert_eq!(first.byte_range, sword_start..second_start);
+        assert_eq!(first.socketed[0].byte_range, jewel_start..second_start);
+        assert_eq!(
+            first.socketed[0].socketed[0].byte_range,
+            rune_5_start..second_start
+        );
+        assert_eq!(second.byte_range, second_start..bytes.len());
     }
 
     #[test]
@@ -2069,10 +2200,11 @@ pub(crate) mod tests {
             .write(0, 64)
             .bytes;
         assert_eq!(
-            read_all(100, &[v100, rune(100, 4)])[1],
+            read_all(100, &[&v100, &rune(100, 4)])[1],
             Item {
                 stack_size: Some(1),
-                ..expected_rune(4)
+                byte_range: v100.len()..v100.len() + rune(100, 4).len(),
+                ..expected_rune(4, 0)
             }
         );
     }
@@ -2139,8 +2271,8 @@ pub(crate) mod tests {
             .write(0, 1)
             .write(STAT_TERMINATOR, 9)
             .bytes;
-        let items = read_all(99, &[amulet, rune(99, 3)]);
-        assert_eq!(items[1], expected_rune(3));
+        let items = read_all(99, &[&amulet, &rune(99, 3)]);
+        assert_eq!(items[1], expected_rune(3, amulet.len()));
     }
 
     #[test]
@@ -2154,7 +2286,13 @@ pub(crate) mod tests {
         let mut reader = BitReader::new(&bytes);
         assert_eq!(
             read_item_list(&mut reader, 105, CodecTables::for_version(105)),
-            Ok(vec![expected_rune(1), expected_rune(2)])
+            Ok((
+                vec![
+                    expected_rune(1, LIST_HEADER_SIZE),
+                    expected_rune(2, LIST_HEADER_SIZE + RUNE_SIZE)
+                ],
+                rune_list_span(2, 2)
+            ))
         );
         assert_eq!(reader.bits_remaining(), 0);
     }

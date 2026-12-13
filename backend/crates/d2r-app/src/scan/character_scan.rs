@@ -4,25 +4,30 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::language::Language;
+use d2r_core::placement::limited_charms::inventory_conflicts;
+use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
-use d2r_core::string_table::StringTable;
+use d2r_core::skills_and_classes::class_name;
+use d2r_core::statistics::{
+    character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
+};
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
-use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
+use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
+use crate::models::statistics::{CharacterStats, MercenaryStats, SourceNames, StatBreakdown};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
-use crate::scan::{Languages, Owner, SaveError, is_hidden, position};
+use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
 use crate::time::timestamp::Timestamp;
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
-/// characters), as read from its file (`read`); `metadata` are those of the file,
-/// `folder_files` all the files of its folder.
+/// characters), as read from its file (`read`: the character and the bytes of the file);
+/// `metadata` are those of the file, `folder_files` all the files of its folder.
 pub fn scan_character(
-    read: Result<&Character, SaveError>,
+    read: Result<(&Character, &[u8]), SaveError>,
     describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
@@ -48,7 +53,7 @@ pub fn scan_character(
         last_modified: metadata.modified,
     };
     match read {
-        Ok(character) => readable(describer, source, character, languages),
+        Ok((character, bytes)) => readable(describer, source, character, bytes, languages),
         Err(error) => unreadable(source, error),
     }
 }
@@ -63,6 +68,11 @@ struct Source {
     files: Vec<String>,
     /// Date of the save.
     last_modified: Timestamp,
+}
+
+/// Level at which the items of `character` are described: its level, at least 1.
+pub(crate) fn description_level(character: &Character) -> i32 {
+    i32::from(character.level).max(1)
 }
 
 /// Detail of a character whose save could not be read: no class, no item.
@@ -89,18 +99,23 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
             item_count: 0,
             files: source.files,
             error: Some(error),
+            has_cube: false,
             has_mercenary: false,
         },
         items: Vec::new(),
         hidden_cells: Vec::new(),
+        inventory_carry_conflicts: Vec::new(),
+        stats: CharacterStats::default(),
+        mercenary_stats: None,
     }
 }
 
-/// Detail of a character read from its save: its information and its listed items.
+/// Detail of a character read from its save `bytes`: its information and its listed items.
 fn readable(
     describer: &ItemDescriber<'_>,
     source: Source,
     character: &Character,
+    bytes: &[u8],
     languages: Languages,
 ) -> CharacterDetail {
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
@@ -111,8 +126,7 @@ fn readable(
         class_name: Some(&class_name),
         folder: &source.folder,
     };
-    // the items of a character are described at its level, at least 1
-    let level = i32::from(character.level).max(1);
+    let level = description_level(character);
     let located = character
         .items
         .iter()
@@ -124,9 +138,17 @@ fn readable(
         .enumerate()
         .map(|(number, (item, location))| {
             let described = describer.describe_item(item, level, languages.items);
-            owner.record(number, described, location, position(item), languages.ui)
+            owner.record(
+                number,
+                described,
+                location,
+                position(item),
+                item_hash(bytes, item),
+                languages.ui,
+            )
         })
         .collect();
+    let (stats, mercenary_stats) = statistics(describer, character, &items, languages);
     let hidden_cells = items
         .iter()
         .filter(|record| {
@@ -145,6 +167,15 @@ fn readable(
         })
         .collect();
     items.retain(|record| !is_hidden(record));
+    let inventory_carry_conflicts = inventory_conflicts(character)
+        .into_iter()
+        .map(|indexes| CarryConflict {
+            item_ids: indexes
+                .into_iter()
+                .map(|index| owner.item_id(index))
+                .collect(),
+        })
+        .collect();
     let info = CharacterInfo {
         archived: !source.folder.is_empty(),
         id: source.id,
@@ -166,13 +197,50 @@ fn readable(
         item_count: items.len(),
         files: source.files,
         error: character.item_error.clone().map(SaveError::Format),
+        has_cube: has_cube(character),
         has_mercenary: character.has_mercenary,
     };
     CharacterDetail {
         character: info,
         items,
         hidden_cells,
+        inventory_carry_conflicts,
+        stats,
+        mercenary_stats,
     }
+}
+
+/// The statistics of `character` and of its mercenary, their sources named by `records`, the
+/// records of all its items (those of the character, then those of the mercenary).
+fn statistics(
+    describer: &ItemDescriber<'_>,
+    character: &Character,
+    records: &[ItemRecord],
+    languages: Languages,
+) -> (CharacterStats, Option<MercenaryStats>) {
+    let tables = describer.codec;
+    let set = |set_key: &str| describer.set_name(set_key, languages.items);
+    let character_item = |index: usize| records[index].item.name.clone();
+    let character_names = SourceNames {
+        item: &character_item,
+        set: &set,
+    };
+    let stats = CharacterStats::new(
+        character_statistics(tables, character),
+        character_breakdown(tables, character)
+            .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
+    );
+    let mercenary_item = |index: usize| records[character.items.len() + index].item.name.clone();
+    let mercenary_names = SourceNames {
+        item: &mercenary_item,
+        set: &set,
+    };
+    let mercenary_stats = mercenary_statistics(tables, character)
+        .zip(mercenary_breakdown(tables, character))
+        .map(|(statistics, breakdown)| {
+            MercenaryStats::new(statistics, StatBreakdown::new(breakdown, &mercenary_names))
+        });
+    (stats, mercenary_stats)
 }
 
 /// The items of a list that all lie at `location`.
@@ -180,39 +248,23 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
     items.iter().map(move |item| (item, location))
 }
 
-/// Keys of the class names in the strings of the game, by class identifier.
-const CLASS_KEYS: [&str; 8] = [
-    "Amazon",
-    "Sorceress",
-    "Necromancer",
-    "Paladin",
-    "Barbarian",
-    "Druid",
-    "Assassin",
-    "Warlock",
-];
-
-/// Name of the class in `language`, `?` if unknown.
-fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String {
-    CLASS_KEYS
-        .get(usize::from(class_id))
-        .map_or("?", |key| strings.get(key, language))
-        .to_owned()
-}
-
 #[cfg(test)]
 mod tests {
+    use d2r_core::codec_tables::CodecTables;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
+    use d2r_core::move_buffer::content_hash;
     use d2r_core::scan_labels::Location;
+    use d2r_core::statistics::{character_statistics, mercenary_statistics};
     use d2r_save::error::ReadError;
 
     use d2r_save::character::{Character, read_d2s};
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{Source, readable, scan_character};
-    use crate::models::items::{ItemRecord, OwnerKind};
-    use crate::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::statistics::{CharacterStats, MercenaryStats, SourceKind, SourceLine};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
@@ -220,6 +272,8 @@ mod tests {
 
     /// Defense per character level, in eighths.
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
+    /// `*ID` of the Hellfire Torch in `uniqueitems.txt`.
+    const TORCH: u16 = 400;
 
     const ENGLISH: Languages = Languages {
         ui: Language::En,
@@ -235,9 +289,11 @@ mod tests {
         let read = store
             .read(&path)
             .map_err(SaveError::Store)
-            .and_then(|bytes| read_d2s(&bytes).map_err(SaveError::Format));
+            .and_then(|bytes| Ok((read_d2s(&bytes).map_err(SaveError::Format)?, bytes)));
         scan_character(
-            read.as_ref().map_err(Clone::clone),
+            read.as_ref()
+                .map(|(character, bytes)| (character, bytes.as_slice()))
+                .map_err(Clone::clone),
             &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
@@ -281,10 +337,14 @@ mod tests {
                         file: saves("Mules/Azula.d2s"),
                         reason: "access denied".to_owned(),
                     })),
+                    has_cube: false,
                     has_mercenary: false,
                 },
                 items: Vec::new(),
                 hidden_cells: Vec::new(),
+                inventory_carry_conflicts: Vec::new(),
+                stats: CharacterStats::default(),
+                mercenary_stats: None,
             }
         );
     }
@@ -344,6 +404,31 @@ mod tests {
     }
 
     #[test]
+    fn each_listed_item_carries_the_content_hash_of_its_bytes_in_the_save() {
+        let character = read_d2s(EIKAR).expect("reference save");
+        let records = eikar("", ENGLISH).items;
+        assert_eq!(records.len(), 31);
+        let (hashes, expected): (Vec<_>, Vec<_>) = records
+            .iter()
+            .map(|record| {
+                let item = &character.items[number(&record.id)];
+                (
+                    record.content_hash,
+                    ContentHash(content_hash(&EIKAR[item.byte_range.clone()])),
+                )
+            })
+            .unzip();
+        assert_eq!(hashes, expected);
+    }
+
+    /// Number of the item of a record in the file of its owner.
+    fn number(id: &str) -> usize {
+        id.rsplit_once('#')
+            .and_then(|(_, number)| number.parse().ok())
+            .expect("numbered record")
+    }
+
+    #[test]
     fn a_readable_save_gives_the_information_of_the_character() {
         assert_eq!(
             eikar("", ENGLISH).character,
@@ -368,9 +453,80 @@ mod tests {
                 item_count: 31,
                 files: vec!["Eikar.d2s".to_owned()],
                 error: None,
+                has_cube: true,
                 has_mercenary: true,
             }
         );
+    }
+
+    #[test]
+    fn a_readable_save_gives_the_statistics_of_the_character_and_of_its_mercenary() {
+        let character = read_d2s(EIKAR).expect("reference save");
+        let tables = CodecTables::game();
+        let detail = eikar("", ENGLISH);
+        assert_eq!(
+            detail.stats,
+            CharacterStats::new(
+                character_statistics(tables, &character),
+                detail.stats.equipped_sources.clone()
+            )
+        );
+        let mercenary = detail.mercenary_stats.expect("a known mercenary");
+        assert_eq!(mercenary.level, 94);
+        assert_eq!(
+            Some(&mercenary),
+            mercenary_statistics(tables, &character)
+                .map(|statistics| MercenaryStats::new(
+                    statistics,
+                    mercenary.equipped_sources.clone()
+                ))
+                .as_ref()
+        );
+    }
+
+    #[test]
+    fn the_sources_of_the_statistics_name_the_items_in_the_item_language() {
+        let detail = eikar(
+            "",
+            Languages {
+                ui: Language::En,
+                items: Language::Fr,
+            },
+        );
+        let line = |kind, name: Option<&str>, value| SourceLine {
+            kind,
+            name: name.map(str::to_owned),
+            pieces: None,
+            value,
+        };
+        let [first, second] = &detail.stats.equipped_sources;
+        assert_eq!(
+            first.strength,
+            [
+                line(SourceKind::Base, None, 47),
+                line(SourceKind::Item, Some("Cimier arlequin"), 2),
+                line(SourceKind::Item, Some("Kaléidoscope de Mara"), 5),
+                line(SourceKind::Item, Some("Chemin des sables"), 14),
+            ]
+        );
+        assert_eq!(
+            first.strength.iter().map(|line| line.value).sum::<i64>(),
+            detail.stats.equipped[0].strength
+        );
+        assert_eq!(
+            second.strength.iter().map(|line| line.value).sum::<i64>(),
+            detail.stats.equipped[1].strength
+        );
+    }
+
+    /// Reference save of a mule without a Horadric Cube.
+    const TOTO_I: &[u8] = include_bytes!("../../../../testdata/saves/TotoI.d2s");
+
+    #[test]
+    fn a_character_has_a_cube_only_with_a_horadric_cube_in_its_inventory_or_its_stash() {
+        let store = FakeStore::new(&[], &[]).with_file("TotoI.d2s", Ok(TOTO_I.to_vec()), 0);
+        assert!(eikar("", ENGLISH).character.has_cube);
+        assert!(!scan(&store, "TotoI.d2s", "", ENGLISH).character.has_cube);
     }
 
     /// Number, location, label, column, row and name of each record.
@@ -720,6 +876,9 @@ mod tests {
         );
     }
 
+    /// Bytes of the items built by the tests, as if read from their save.
+    const ITEM_BYTES: [u8; 8] = [0; 8];
+
     /// Scans an already read character, `/Azula`, active.
     fn azula(character: Character, languages: Languages) -> CharacterDetail {
         let source = Source {
@@ -729,7 +888,13 @@ mod tests {
             files: vec!["Azula.d2s".to_owned()],
             last_modified: Timestamp::from_millis(0),
         };
-        readable(&ItemDescriber::game(), source, &character, languages)
+        readable(
+            &ItemDescriber::game(),
+            source,
+            &character,
+            &ITEM_BYTES,
+            languages,
+        )
     }
 
     /// Item `code` in `mode`, body slot, column, row and store page.
@@ -741,8 +906,71 @@ mod tests {
             x,
             y,
             page,
+            byte_range: 0..ITEM_BYTES.len(),
             ..Item::new(0)
         }
+    }
+
+    #[test]
+    fn a_whole_set_is_named_in_the_item_language_with_its_pieces() {
+        // Isenhart's Armory: +10 strength with 2 pieces
+        let piece = |code, row, body_location| Item {
+            quality: QualityData::Set { row },
+            ..item(code, Mode::Equipped, body_location, 0, 0, None)
+        };
+        let character = Character {
+            items: vec![piece("fhl", 16, 1), piece("brs", 15, 3)],
+            ..Character::default()
+        };
+        let languages = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        assert_eq!(
+            azula(character, languages).stats.equipped_sources[0].strength,
+            [SourceLine {
+                kind: SourceKind::SetBonus,
+                name: Some("Arsenal d’Isenhart".to_owned()),
+                pieces: Some(2),
+                value: 10,
+            }]
+        );
+    }
+
+    #[test]
+    fn the_sources_of_the_mercenary_are_its_own_items() {
+        // `*ID` of the strength in `itemstatcost.txt`.
+        const STRENGTH: i32 = 0;
+        let strong = |code, body_location, value| Item {
+            stats: vec![ItemStat {
+                id: STRENGTH,
+                layer: 0,
+                value,
+            }],
+            ..item(code, Mode::Equipped, body_location, 0, 0, None)
+        };
+        // A desert mercenary of act 2 in Hell, of level 94.
+        let character = Character {
+            items: vec![strong("amu", 2, 50)],
+            merc_items: vec![strong("cap", 1, 5), strong("brs", 3, 7)],
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            ..Character::default()
+        };
+        let mercenary = azula(character, ENGLISH)
+            .mercenary_stats
+            .expect("a known mercenary");
+        let item = |name: &str, value| SourceLine {
+            kind: SourceKind::Item,
+            name: Some(name.to_owned()),
+            pieces: None,
+            value,
+        };
+        assert_eq!(
+            mercenary.equipped_sources.strength[1..],
+            [item("Cap", 5), item("Breast Plate", 7)]
+        );
     }
 
     #[test]
@@ -855,6 +1083,37 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn the_limited_uniques_held_more_than_once_in_the_inventory_are_reported() {
+        let unique = |row, page| Item {
+            quality: QualityData::Unique { row },
+            ..item("cm3", Mode::Stored, 0, 0, 0, Some(page))
+        };
+        // a potion first: the identifiers count it; two Hellfire Torches in the inventory,
+        // a third one in the cube and one in the stash
+        let character = Character {
+            items: vec![
+                item("hp1", Mode::Stored, 0, 1, 2, Some(0)),
+                unique(TORCH, 0),
+                unique(TORCH, 3),
+                unique(TORCH, 0),
+                unique(TORCH, 4),
+            ],
+            ..Character::default()
+        };
+        assert_eq!(
+            azula(character, ENGLISH).inventory_carry_conflicts,
+            [CarryConflict {
+                item_ids: vec!["/Azula#1".to_owned(), "/Azula#3".to_owned()],
+            }]
+        );
+        let alone = Character {
+            items: vec![unique(TORCH, 0), unique(TORCH, 3)],
+            ..Character::default()
+        };
+        assert!(azula(alone, ENGLISH).inventory_carry_conflicts.is_empty());
     }
 
     #[test]

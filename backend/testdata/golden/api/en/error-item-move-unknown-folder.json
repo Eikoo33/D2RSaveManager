@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"Gone/Lydia#0\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"inventory\"}}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Character not found: Lydia",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

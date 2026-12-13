@@ -3,9 +3,12 @@
 
 use std::path::Path;
 
+use d2r_save::bit_reader::BitReader;
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::item::QualityData;
-use d2r_save::stash::{TabKind, read_d2i};
+use d2r_save::codec_tables::CodecTables;
+use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
+use d2r_save::item_position::{Placement, StoragePage, place_item};
+use d2r_save::stash::{TAB_SIZE_OFFSET, TabKind, read_d2i};
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
 fn bytes(name: &str) -> Vec<u8> {
@@ -60,6 +63,59 @@ fn reads_a_mule_without_mercenary() {
 }
 
 #[test]
+fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
+    for (file, mercenary_type) in [
+        ("Eikar.d2s", Some(34)),
+        ("Ilda.d2s", Some(12)),
+        ("Lydia.d2s", Some(11)),
+        ("Mule-OneHand.d2s", None),
+        ("MuleItemIII.d2s", None),
+        ("MuleItemV.d2s", None),
+        ("MuleItemVI.d2s", None),
+        ("TotoI.d2s", None),
+    ] {
+        assert_eq!(read(file).mercenary_type, mercenary_type, "{file}");
+    }
+}
+
+#[test]
+fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
+    for (file, mercenary_experience) in [
+        ("Eikar.d2s", Some(110_609_912)),
+        ("Ilda.d2s", Some(96_746_406)),
+        ("Lydia.d2s", Some(100_734_770)),
+        ("Mule-OneHand.d2s", None),
+        ("MuleItemIII.d2s", None),
+        ("MuleItemV.d2s", None),
+        ("MuleItemVI.d2s", None),
+        ("TotoI.d2s", None),
+    ] {
+        assert_eq!(
+            read(file).mercenary_experience,
+            mercenary_experience,
+            "{file}"
+        );
+    }
+}
+
+#[test]
+fn reads_anya_s_scrolls_of_the_reference_characters() {
+    // Ilda: the game shows her resistances with the three scrolls read
+    for (file, anya_scrolls) in [
+        ("Ilda.d2s", [true; 3]),
+        ("Eikar.d2s", [true; 3]),
+        ("Lydia.d2s", [true; 3]),
+        ("Mule-OneHand.d2s", [false; 3]),
+        ("MuleItemIII.d2s", [false; 3]),
+        ("MuleItemV.d2s", [false; 3]),
+        ("MuleItemVI.d2s", [false; 3]),
+        ("TotoI.d2s", [false; 3]),
+    ] {
+        assert_eq!(read(file).anya_scrolls, anya_scrolls, "{file}");
+    }
+}
+
+#[test]
 fn reads_the_older_formats() {
     for (file, version, name, items, last_save_time) in [
         ("MuleItemIII.d2s", 99, "MuleItemIII", 32, 1_676_994_668),
@@ -77,6 +133,71 @@ fn reads_the_older_formats() {
         assert_eq!(character.items.len(), items, "{file}");
         assert_eq!(character.item_error, None, "{file}");
     }
+}
+
+/// Starting strength and dexterity of a sorceress and of a barbarian (`str` and `dex` of
+/// `charstats.txt`, `d2r-core/donnees/excel/`): a level 1 character has spent no point.
+const SORCERESS_START: (u32, u32) = (10, 25);
+const BARBARIAN_START: (u32, u32) = (30, 20);
+/// Starting strength and dexterity of the warlock (`charstats.txt`).
+const WARLOCK_START: (u32, u32) = (15, 20);
+
+#[test]
+fn reads_the_base_strength_and_dexterity() {
+    let base = |character: &Character| (character.strength, character.dexterity);
+    assert_eq!(base(&read("Mule-OneHand.d2s")), SORCERESS_START);
+    for file in ["MuleItemIII.d2s", "MuleItemVI.d2s", "MuleItemV.d2s"] {
+        assert_eq!(base(&read(file)), BARBARIAN_START, "{file}");
+    }
+    // level 95: points spent, never below the start of the class
+    let (strength, dexterity) = base(&read("Eikar.d2s"));
+    assert!(strength >= WARLOCK_START.0, "strength {strength}");
+    assert!(dexterity >= WARLOCK_START.1, "dexterity {dexterity}");
+}
+
+/// Vitality, energy, unused stat and skill points, maximum life, mana and stamina, and
+/// experience of a character.
+fn other_base_stats(character: &Character) -> (u32, u32, u32, u32, u32, u32, u32, u32) {
+    (
+        character.vitality,
+        character.energy,
+        character.unused_stat_points,
+        character.unused_skill_points,
+        character.max_life,
+        character.max_mana,
+        character.max_stamina,
+        character.experience,
+    )
+}
+
+#[test]
+fn reads_the_other_base_statistics() {
+    // level 1 (`charstats.txt`): vitality `vit`, energy `int`, life `vit` + `hpadd` (30),
+    // mana the energy, stamina `stamina`, no experience
+    assert_eq!(
+        other_base_stats(&read("Mule-OneHand.d2s")),
+        (10, 35, 0, 0, 40, 35, 74, 0)
+    );
+    for file in ["MuleItemIII.d2s", "MuleItemVI.d2s", "MuleItemV.d2s"] {
+        assert_eq!(
+            other_base_stats(&read(file)),
+            (25, 10, 0, 0, 55, 10, 92, 0),
+            "{file}"
+        );
+    }
+    assert_eq!(
+        other_base_stats(&read("TotoI.d2s")),
+        (15, 25, 0, 0, 45, 25, 79, 0)
+    );
+    // level 95 warlock and level 94 amazon: every point spent
+    assert_eq!(
+        other_base_stats(&read("Eikar.d2s")),
+        (478, 20, 0, 0, 1_662, 161, 633, 2_494_362_172)
+    );
+    assert_eq!(
+        other_base_stats(&read("Lydia.d2s")),
+        (393, 15, 0, 0, 1_415, 154, 550, 2_300_584_801)
+    );
 }
 
 #[test]
@@ -109,4 +230,260 @@ fn reads_every_tab_of_the_shared_stash() {
     // materials tab: stacked gems
     let gem = &tabs[5].items[0];
     assert_eq!((gem.code.as_str(), gem.stack_size), ("glb", Some(21)));
+}
+
+/// The item and its socketed items, their byte ranges emptied.
+fn without_ranges(item: &Item) -> Item {
+    Item {
+        byte_range: 0..0,
+        socketed: item.socketed.iter().map(without_ranges).collect(),
+        ..item.clone()
+    }
+}
+
+/// Checks the byte ranges of a list of items read from `bytes`: not empty, contiguous in
+/// the reading order, the socketed items following their parent's own bytes and ending
+/// with it; each range, read alone, gives the same item and is entirely consumed, so every
+/// item starts and ends on a byte boundary.
+fn check_byte_ranges(file: &str, bytes: &[u8], version: u32, items: &[Item]) {
+    for pair in items.windows(2) {
+        assert_eq!(
+            pair[0].byte_range.end, pair[1].byte_range.start,
+            "{file}: {} then {}",
+            pair[0].code, pair[1].code
+        );
+    }
+    for item in items {
+        let range = item.byte_range.clone();
+        assert!(range.start < range.end, "{file}: {} {range:?}", item.code);
+        let mut reader = BitReader::new(&bytes[range.clone()]);
+        let alone = read_item(&mut reader, version, CodecTables::for_version(version));
+        assert_eq!(
+            alone.as_ref().map(without_ranges),
+            Ok(without_ranges(item)),
+            "{file}: {} {range:?}",
+            item.code
+        );
+        assert_eq!(
+            reader.bits_remaining(),
+            0,
+            "{file}: {} {range:?}",
+            item.code
+        );
+        if let (Some(first), Some(last)) = (item.socketed.first(), item.socketed.last()) {
+            assert!(
+                range.start < first.byte_range.start,
+                "{file}: {} {range:?}",
+                item.code
+            );
+            assert_eq!(last.byte_range.end, range.end, "{file}: {}", item.code);
+        }
+        check_byte_ranges(file, bytes, version, &item.socketed);
+    }
+}
+
+/// The reference characters.
+const CHARACTERS: [&str; 7] = [
+    "Eikar.d2s",
+    "Lydia.d2s",
+    "Mule-OneHand.d2s",
+    "MuleItemIII.d2s",
+    "MuleItemV.d2s",
+    "MuleItemVI.d2s",
+    "TotoI.d2s",
+];
+
+#[test]
+fn every_item_of_the_reference_characters_occupies_whole_bytes() {
+    for file in CHARACTERS {
+        let bytes = bytes(file);
+        let character = read_d2s(&bytes).unwrap();
+        assert!(!character.items.is_empty(), "{file}");
+        for items in [
+            &character.items,
+            &character.corpse_items,
+            &character.merc_items,
+            &character.golem_items,
+        ] {
+            check_byte_ranges(file, &bytes, character.version, items);
+        }
+    }
+}
+
+#[test]
+fn the_complete_items_of_the_reference_saves_have_an_identifier_and_the_compact_ones_none() {
+    let mut identifiers = 0;
+    for file in CHARACTERS {
+        let character = read(file);
+        for item in character.items.iter().chain(&character.merc_items) {
+            assert_eq!(
+                item.identifier.is_some(),
+                !item.is_compact(),
+                "{file}: {}",
+                item.code
+            );
+            identifiers += usize::from(item.identifier.is_some());
+        }
+    }
+    assert!(identifiers > 0);
+}
+
+#[test]
+fn every_item_of_the_reference_shared_stash_occupies_whole_bytes() {
+    let file = "ModernSharedStashSoftCoreV2.d2i";
+    let bytes = bytes(file);
+    for tab in read_d2i(&bytes) {
+        check_byte_ranges(file, &bytes, tab.version, &tab.items);
+    }
+}
+
+/// Checks where a list of `items` lies: the `JM` marker before the count, the count equal
+/// to the number of items, the bytes of the items exactly covered (an empty range just
+/// after the count for an empty list).
+fn check_list_span(file: &str, bytes: &[u8], span: &ItemListSpan, items: &[Item]) {
+    let at = span.count_offset;
+    assert_eq!(&bytes[at - 2..at], b"JM", "{file}: {span:?}");
+    let count = u16::from_le_bytes([bytes[at], bytes[at + 1]]);
+    assert_eq!(usize::from(count), items.len(), "{file}: {span:?}");
+    let expected = match (items.first(), items.last()) {
+        (Some(first), Some(last)) => first.byte_range.start..last.byte_range.end,
+        _ => at + 2..at + 2,
+    };
+    assert_eq!(span.items, expected, "{file}");
+}
+
+#[test]
+fn the_item_lists_of_the_reference_characters_are_located() {
+    for file in CHARACTERS {
+        let bytes = bytes(file);
+        let character = read_d2s(&bytes).unwrap();
+        let span = character.item_list.as_ref().expect(file);
+        check_list_span(file, &bytes, span, &character.items);
+        // a mercenary list exists only for an expansion character with a mercenary
+        let has_merc_list = character.expansion && character.has_mercenary;
+        assert_eq!(character.merc_item_list.is_some(), has_merc_list, "{file}");
+        if let Some(span) = &character.merc_item_list {
+            check_list_span(file, &bytes, span, &character.merc_items);
+        }
+    }
+}
+
+#[test]
+fn the_tabs_and_item_lists_of_the_reference_shared_stash_are_located() {
+    let file = "ModernSharedStashSoftCoreV2.d2i";
+    let bytes = bytes(file);
+    let tabs = read_d2i(&bytes);
+    // contiguous tabs, from the start to the end of the file
+    assert_eq!(tabs[0].byte_range.start, 0);
+    for pair in tabs.windows(2) {
+        assert_eq!(pair[0].byte_range.end, pair[1].byte_range.start);
+    }
+    assert_eq!(tabs[tabs.len() - 1].byte_range.end, bytes.len());
+    for tab in &tabs {
+        let start = tab.byte_range.start;
+        let size = u16::from_le_bytes([
+            bytes[start + TAB_SIZE_OFFSET],
+            bytes[start + TAB_SIZE_OFFSET + 1],
+        ]);
+        assert_eq!(usize::from(size), tab.byte_range.len(), "tab {}", tab.index);
+        assert_eq!(tab.version, 105, "tab {}", tab.index);
+        match &tab.item_list {
+            Some(span) => check_list_span(file, &bytes, span, &tab.items),
+            None => assert_eq!(tab.kind, TabKind::Chronicle, "tab {}", tab.index),
+        }
+    }
+}
+
+/// Positions tried on the reference items: each page, the limits of the columns and rows,
+/// the first and last body locations.
+const PLACEMENTS: [Placement; 5] = [
+    Placement::Stored {
+        page: StoragePage::Inventory,
+        x: 0,
+        y: 0,
+    },
+    Placement::Stored {
+        page: StoragePage::Cube,
+        x: 2,
+        y: 3,
+    },
+    Placement::Stored {
+        page: StoragePage::Stash,
+        x: 15,
+        y: 15,
+    },
+    Placement::Equipped { slot: 1 },
+    Placement::Equipped { slot: 12 },
+];
+
+/// Bits 35 to 52 of an item: its mode, body location, column, row and page.
+const POSITION_BITS: std::ops::Range<usize> = 35..53;
+
+/// The item read alone at `placement`, as the game saves it: an equipped item has its body
+/// location as its column, row 0 and no page; a stored one has no body location.
+fn placed(item: &Item, placement: Placement) -> Item {
+    let (mode, body_location, x, y, page) = match placement {
+        Placement::Stored { page, x, y } => {
+            let page = match page {
+                StoragePage::Inventory => 0,
+                StoragePage::Cube => 3,
+                StoragePage::Stash => 4,
+            };
+            (Mode::Stored, 0, x, y, Some(page))
+        }
+        Placement::Equipped { slot } => (Mode::Equipped, slot, slot, 0, None),
+    };
+    Item {
+        mode,
+        body_location,
+        x: u16::from(x),
+        y: u16::from(y),
+        page,
+        ..without_ranges(item)
+    }
+}
+
+/// Moves each item of `items` to each position: only the bits of its position differ, and
+/// reading the result gives the item at its new position, its socketed items untouched.
+fn check_moves(file: &str, bytes: &[u8], version: u32, items: &[Item]) {
+    for item in items {
+        let original = &bytes[item.byte_range.clone()];
+        for placement in PLACEMENTS {
+            let context = format!("{file}: {} {:?} {placement:?}", item.code, item.byte_range);
+            let moved = place_item(original, version, placement).expect(&context);
+            assert_eq!(moved.len(), original.len(), "{context}");
+            for bit in (0..original.len() * 8).filter(|bit| !POSITION_BITS.contains(bit)) {
+                let bit_of = |data: &[u8]| (data[bit / 8] >> (bit % 8)) & 1;
+                assert_eq!(bit_of(&moved), bit_of(original), "{context}, bit {bit}");
+            }
+            let mut reader = BitReader::new(&moved);
+            let read = read_item(&mut reader, version, CodecTables::for_version(version));
+            assert_eq!(
+                read.as_ref().map(without_ranges),
+                Ok(placed(item, placement)),
+                "{context}"
+            );
+        }
+    }
+}
+
+#[test]
+fn every_reference_item_moves_by_its_position_bits_alone() {
+    for file in CHARACTERS {
+        let bytes = bytes(file);
+        let character = read_d2s(&bytes).unwrap();
+        for items in [
+            &character.items,
+            &character.corpse_items,
+            &character.merc_items,
+            &character.golem_items,
+        ] {
+            check_moves(file, &bytes, character.version, items);
+        }
+    }
+    let file = "ModernSharedStashSoftCoreV2.d2i";
+    let bytes = bytes(file);
+    for tab in read_d2i(&bytes) {
+        check_moves(file, &bytes, tab.version, &tab.items);
+    }
 }

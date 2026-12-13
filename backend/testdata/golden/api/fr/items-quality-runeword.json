@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 11,
+      "total": 14,
       "entryTotal": 9,
       "page": 0,
       "size": 100,
@@ -34,7 +34,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 85,
-                "levelReq": null,
+                "levelReq": 25,
+                "strengthReq": 30,
+                "dexterityReq": 40,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 25,
                 "maxDurability": 40,
@@ -65,6 +68,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -78,6 +84,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -94,6 +101,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -107,6 +117,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -123,6 +134,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -136,6 +150,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -144,6 +159,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -155,7 +176,8 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "367ea58580c94ff5"
             }
           ]
         },
@@ -178,6 +200,9 @@
                 "identified": true,
                 "itemLevel": 93,
                 "levelReq": 55,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 130,
                 "durability": 4,
                 "maxDurability": 20,
@@ -207,6 +232,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 51,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -220,6 +248,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -236,6 +265,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 19,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -249,6 +281,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -265,6 +298,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 35,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -278,6 +314,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -286,6 +323,9 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -297,7 +337,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "a5040cfcbcf9159b"
             }
           ]
         },
@@ -319,7 +360,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 35,
-                "levelReq": null,
+                "levelReq": 47,
+                "strengthReq": 43,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 18,
                 "maxDurability": 20,
@@ -350,6 +394,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -363,6 +410,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -379,6 +427,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 47,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -392,6 +443,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -408,6 +460,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -421,6 +476,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -429,6 +485,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -440,7 +502,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 7
+              "y": 7,
+              "contentHash": "ccd25c893683eed0"
             }
           ]
         },
@@ -463,6 +526,9 @@
                 "identified": true,
                 "itemLevel": 85,
                 "levelReq": 54,
+                "strengthReq": 156,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 136,
                 "durability": 83,
                 "maxDurability": 86,
@@ -493,6 +559,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -506,6 +575,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -522,6 +592,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 23,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -535,6 +608,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -551,6 +625,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 21,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -564,6 +641,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -580,6 +658,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -593,6 +674,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -601,6 +683,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -612,7 +700,201 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "a42ac0340bfeef1e"
+            },
+            {
+              "id": "/Ilda#42",
+              "item": {
+                "name": "Esprit",
+                "baseName": "Bouclier de monarque",
+                "code": "uit",
+                "category": "shld",
+                "categoryLabel": "Boucliers",
+                "quality": "normal",
+                "qualityLabel": "Mot runique",
+                "tier": "elite",
+                "runeword": true,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 54,
+                "strengthReq": 156,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 140,
+                "durability": 74,
+                "maxDurability": 86,
+                "quantity": null,
+                "sockets": 4,
+                "properties": [
+                  "+2 à toutes les compétences",
+                  "Vitesse de sort très rapide : +26%",
+                  "Récupération très rapide après un coup : +55%",
+                  "+250 de défense contre les projectiles",
+                  "+22 à la Vitalité",
+                  "+106 au Mana",
+                  "+6 à l’absorption de la Magie"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Rune Tal",
+                    "baseName": "Rune Tal",
+                    "code": "r07",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Thul",
+                    "baseName": "Rune Thul",
+                    "code": "r10",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 23,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Ort",
+                    "baseName": "Rune Ort",
+                    "code": "r09",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 21,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Amn",
+                    "baseName": "Rune Amn",
+                    "code": "r11",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche",
+              "x": 5,
+              "y": 0,
+              "contentHash": "29c8fd6862bc8aa9"
             }
           ]
         },
@@ -634,7 +916,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 88,
-                "levelReq": 25,
+                "levelReq": 55,
+                "strengthReq": 55,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 81,
                 "durability": 9,
                 "maxDurability": 20,
@@ -664,6 +949,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -677,6 +965,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -693,6 +982,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 45,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -706,6 +998,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -722,6 +1015,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 55,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -735,6 +1031,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -743,6 +1040,9 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -754,7 +1054,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "da0841bb9c27e2f5"
             }
           ]
         },
@@ -776,7 +1077,13 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 83,
-                "levelReq": 39,
+                "levelReq": 65,
+                "strengthReq": 87,
+                "dexterityReq": 187,
+                "requiredClass": {
+                  "id": 0,
+                  "name": "Amazone"
+                },
                 "defense": null,
                 "durability": 24,
                 "maxDurability": 48,
@@ -808,6 +1115,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -821,6 +1131,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -837,6 +1148,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -850,6 +1164,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -866,6 +1181,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 65,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -879,6 +1197,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -895,6 +1214,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 59,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -908,6 +1230,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -916,6 +1239,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -927,7 +1256,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             },
             {
               "id": "Archive/Lydia#50",
@@ -944,7 +1274,13 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 83,
-                "levelReq": 39,
+                "levelReq": 65,
+                "strengthReq": 87,
+                "dexterityReq": 187,
+                "requiredClass": {
+                  "id": 0,
+                  "name": "Amazone"
+                },
                 "defense": null,
                 "durability": 24,
                 "maxDurability": 48,
@@ -976,6 +1312,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -989,6 +1328,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1005,6 +1345,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1018,6 +1361,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1034,6 +1378,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 65,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1047,6 +1394,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1063,6 +1411,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 59,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1076,6 +1427,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -1084,6 +1436,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -1095,7 +1453,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             }
           ]
         },
@@ -1117,7 +1476,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 85,
-                "levelReq": 25,
+                "levelReq": 43,
+                "strengthReq": 127,
+                "dexterityReq": 88,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 33,
                 "maxDurability": 44,
@@ -1148,6 +1510,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1161,6 +1526,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1177,6 +1543,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 43,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1190,6 +1559,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1206,6 +1576,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 39,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1219,6 +1592,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -1227,6 +1601,12 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -1238,7 +1618,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 9,
-              "y": 0
+              "y": 0,
+              "contentHash": "e458c6fab1b96222"
             }
           ]
         },
@@ -1261,6 +1642,9 @@
                 "identified": true,
                 "itemLevel": 99,
                 "levelReq": 59,
+                "strengthReq": 155,
+                "dexterityReq": 93,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 33,
                 "maxDurability": 33,
@@ -1291,6 +1675,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 19,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1304,6 +1691,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1320,6 +1708,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1333,6 +1724,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1349,6 +1741,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1362,6 +1757,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1378,6 +1774,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 27,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1391,6 +1790,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -1399,6 +1799,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -1410,7 +1816,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Onglet 1",
               "x": 8,
-              "y": 2
+              "y": 2,
+              "contentHash": "fddbcb73a71afa7a"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#51",
@@ -1428,6 +1835,9 @@
                 "identified": true,
                 "itemLevel": 88,
                 "levelReq": 53,
+                "strengthReq": 152,
+                "dexterityReq": 118,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 40,
                 "maxDurability": 65,
@@ -1458,6 +1868,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 19,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1471,6 +1884,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1487,6 +1901,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1500,6 +1917,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1516,6 +1934,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1529,6 +1950,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1545,6 +1967,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 27,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1558,6 +1983,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -1566,6 +1992,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -1577,7 +2009,201 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "f5e8c07bb2edb2ea"
+            },
+            {
+              "id": "/Ilda#45",
+              "item": {
+                "name": "Spiritualité",
+                "baseName": "Vouge de colosse",
+                "code": "7vo",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Mot runique",
+                "tier": "elite",
+                "runeword": true,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 48,
+                "strengthReq": 200,
+                "dexterityReq": 45,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 26,
+                "maxDurability": 26,
+                "quantity": null,
+                "sockets": 4,
+                "properties": [
+                  "Aura de niveau 12 pour Méditation quand équipé",
+                  "Vitesse de sort très rapide : +35%",
+                  "+233% de dégâts supplémentaires",
+                  "182% de bonus au score d’attaque",
+                  "+2 à Coup critique",
+                  "+5 à toutes les caractéristiques",
+                  "23% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Rune Ral",
+                    "baseName": "Rune Ral",
+                    "code": "r08",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 19,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Tir",
+                    "baseName": "Rune Tir",
+                    "code": "r03",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Tal",
+                    "baseName": "Rune Tal",
+                    "code": "r07",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Sol",
+                    "baseName": "Rune Sol",
+                    "code": "r12",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 27,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenaire",
+              "x": 4,
+              "y": 0,
+              "contentHash": "e59a00466a74dd73"
             }
           ]
         },
@@ -1600,6 +2226,9 @@
                 "identified": true,
                 "itemLevel": 85,
                 "levelReq": 61,
+                "strengthReq": 164,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 753,
                 "durability": 25,
                 "maxDurability": 25,
@@ -1627,6 +2256,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1640,6 +2272,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1656,6 +2289,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 23,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1669,6 +2305,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -1685,6 +2322,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 43,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -1698,6 +2338,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -1706,6 +2347,9 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -1717,7 +2361,162 @@
               "location": "stash-tab-2",
               "locationLabel": "Onglet 2",
               "x": 2,
-              "y": 0
+              "y": 0,
+              "contentHash": "acd7a461fd701ea7"
+            },
+            {
+              "id": "/Ilda#44",
+              "item": {
+                "name": "Traîtrise",
+                "baseName": "Lorica de mailles",
+                "code": "ucl",
+                "category": "tors",
+                "categoryLabel": "Armures",
+                "quality": "normal",
+                "qualityLabel": "Mot runique",
+                "tier": "elite",
+                "runeword": true,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 81,
+                "levelReq": 55,
+                "strengthReq": 139,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 721,
+                "durability": 19,
+                "maxDurability": 19,
+                "quantity": null,
+                "sockets": 3,
+                "properties": [
+                  "25% de chances de lancer Venin - niv. 15 en touchant",
+                  "5% de chances de lancer Transparence - niv. 15 quand touché",
+                  "+2 aux niv. de compétence d’Assassin",
+                  "+45% à la vitesse d’attaque"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Rune Shael",
+                    "baseName": "Rune Shael",
+                    "code": "r13",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Thul",
+                    "baseName": "Rune Thul",
+                    "code": "r10",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 23,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Rune Lem",
+                    "baseName": "Rune Lem",
+                    "code": "r20",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 43,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenaire",
+              "x": 3,
+              "y": 0,
+              "contentHash": "c8f76896f076d088"
             }
           ]
         }
@@ -1731,49 +2530,49 @@
         {
           "key": "tors",
           "label": "Armures",
-          "count": 1
+          "count": 2
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 1
+          "count": 2
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 7
+          "count": 8
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -1783,7 +2582,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -1791,6 +2590,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 7
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 3
         },
         {
           "key": "/Mule-OneHand",

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview-series",
+    "params": {},
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[]}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "The series names no item: items must name at least one item.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

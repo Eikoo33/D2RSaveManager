@@ -1,7 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type ItemRecord, type StashInfo, type Status } from '../api'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, ApiError, type BufferedItem, type BufferView, type ItemRecord, type StashInfo, type Status } from '../api'
+import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
+import { clearPicks } from '../selection'
 import StashDetail from './StashDetail.vue'
 
 const STASH: StashInfo = {
@@ -25,9 +27,17 @@ const STASH: StashInfo = {
   runewords: 0,
 }
 
+/** vue du tampon renvoyée par l'API */
+const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
+/** objet du tampon qui a cet id */
+const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
+
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
+  store.toasts.splice(0)
+  moveBuffer.entries = []
   vi.spyOn(api, 'stash').mockResolvedValue([])
+  vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
 })
 
 async function detail() {
@@ -124,6 +134,14 @@ describe('fiche du coffre partagé', () => {
   const listed = (w: W) => w.findAll('.list .item .item-text > span:first-child').map((s) => text(s.text()))
   const layoutTitles = (w: W) => w.findAll('.layout-tab-title').map((b) => text(b.text()))
   const tooltip = (w: W) => w.findComponent({ name: 'ItemTooltip' })
+
+  it("défile en entier quand elle dépasse la hauteur de la fenêtre, la liste gardant son propre défilement", async () => {
+    const w = await sheet()
+    expect(w.get('section.detail').classes()).toContain('scroll')
+    expect(w.get('.body > .list').classes()).toContain('scroll')
+    // la fiche de l'objet colle en haut de la fiche défilée, dans sa colonne
+    expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
+  })
 
   describe('en-tête', () => {
     it('affiche le nom, le résumé, le fichier et la date de modification', async () => {
@@ -515,6 +533,141 @@ describe('fiche du coffre partagé', () => {
       expect(w.get('.list .item.sel').text()).toContain('Shako')
       await w.setProps({ focus: null })
       expect(w.get('.list .item.sel').text()).toContain('Shako')
+    })
+  })
+})
+
+describe('choix des objets à déplacer, sur le coffre partagé', () => {
+  /** objet de l'API, du coffre MODERN */
+  const owned = (id: string, name: string, location: string, label: string, item: Partial<ItemRecord['item']> = {}) =>
+    ({ ...rec(name, location, item), id, ownerId: MODERN.id, locationLabel: label }) as ItemRecord
+  const STASH_ITEMS = [
+    owned('/Shared#1', 'Shako', 'stash-tab-1', 'Tab 1'),
+    owned('/Shared#2', 'Épée', 'stash-tab-1', 'Tab 1'),
+    owned('/Shared#3', 'Lance', 'stash-tab-2', 'Tab 2'),
+    owned('/Shared#4', 'El Rune', 'stash-runes', 'Runes', { code: 'r01', quantity: 3 }),
+  ]
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.spyOn(api, 'stash').mockResolvedValue(STASH_ITEMS)
+  })
+  afterEach(clearPicks)
+
+  async function sheet() {
+    const w = mount(StashDetail, { props: { stash: MODERN }, global: { stubs: STUBS } })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof sheet>>
+  const row = (w: W, name: string) => w.findAll('.list .row').find((r) => r.find('.item-text').text().startsWith(name))
+  const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
+  const bar = (w: W) => w.find('.move-selection')
+  const chip = (w: W, label: string) => w.findAll('.chips .chip').find((c) => c.text().startsWith(label))!
+
+  it('ne propose plus le tampon dans la barre de sélection', async () => {
+    const w = await sheet()
+    expect(box(w, 'Shako')?.exists()).toBe(true)
+    await box(w, 'Shako')!.trigger('click')
+    expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
+  })
+
+  it('offre une case pour les objets des onglets normaux, pas pour les piles de Runes', async () => {
+    const w = await sheet()
+    for (const name of ['Shako', 'Épée', 'Lance']) {
+      expect(box(w, name)?.exists(), name).toBe(true)
+      expect(box(w, name)!.attributes('aria-label')).toBe('Select for moving')
+    }
+    expect(w.find('.stacks').exists()).toBe(true)
+    expect(w.find('.stacks input[type="checkbox"]').exists()).toBe(false)
+  })
+
+  it("cocher une case choisit l'objet et le marque, sans changer l'objet affiché", async () => {
+    const w = await sheet()
+    expect(box(w, 'Shako')?.exists()).toBe(true)
+
+    await box(w, 'Shako')!.trigger('click')
+
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect(row(w, 'Shako')!.classes()).toContain('picked')
+    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+    expect(w.find('.item.sel').exists()).toBe(false)
+  })
+
+  it("garde la sélection en changeant d'onglet", async () => {
+    const w = await sheet()
+    expect(box(w, 'Shako')?.exists()).toBe(true)
+    await box(w, 'Shako')!.trigger('click')
+
+    await chip(w, 'Tab 2').trigger('click')
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    await box(w, 'Lance')!.trigger('click')
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+
+    await chip(w, 'Tab 1').trigger('click')
+    expect((box(w, 'Shako')!.element as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
+    const w = await sheet()
+    expect(box(w, 'Lance')?.exists()).toBe(true)
+    await box(w, 'Lance')!.trigger('click')
+
+    vi.mocked(api.stash).mockResolvedValue(STASH_ITEMS.filter((r) => r.id !== '/Shared#3'))
+    await w.setProps({ stash: { ...MODERN } })
+    await flushPromises()
+
+    expect(bar(w).exists()).toBe(false)
+  })
+
+  describe('tampon, depuis la ligne de chaque objet', () => {
+    const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
+    const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')
+
+    it('offre un bouton pour chaque objet des onglets normaux, pas pour les piles de Runes', async () => {
+      const w = await sheet()
+      for (const name of ['Shako', 'Épée', 'Lance']) {
+        expect(toggle(w, name)?.exists(), name).toBe(true)
+        expect(toggle(w, name)!.attributes('aria-label'), name).toBe('Put in the buffer')
+      }
+      expect(w.find('.stacks button.buffer-toggle').exists()).toBe(false)
+    })
+
+    it("met l'objet dans le tampon, le confirme et le marque à côté de son nom, sans changer l'objet affiché", async () => {
+      const add = vi
+        .spyOn(api, 'addToBuffer')
+        .mockResolvedValue(bufferView({ entries: [buffered('/Shared#2', 'Épée')] }))
+      const w = await sheet()
+      await toggle(w, 'Épée')!.trigger('click')
+      await flushPromises()
+      expect(add).toHaveBeenCalledWith('/Shared#2')
+      expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Épée put in the buffer']])
+      expect(mark(w, 'Épée')!.attributes('title')).toBe('In the buffer')
+      expect(mark(w, 'Shako')!.exists()).toBe(false)
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("retire du tampon, par sa référence, l'objet qui y est", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Shared#1', 'Shako')] }))
+      const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
+      const w = await sheet()
+      await toggle(w, 'Shako')!.trigger('click')
+      await flushPromises()
+      expect(remove).toHaveBeenCalledWith('ref|/Shared#1')
+      expect(mark(w, 'Shako')!.exists()).toBe(false)
+    })
+
+    it("lit le tampon à l'ouverture du coffre, et le relit quand les sauvegardes changent", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Shared#1', 'Shako')] }))
+      const w = await sheet()
+      expect(api.buffer).toHaveBeenCalledOnce()
+      expect(mark(w, 'Shako')!.exists()).toBe(true)
+
+      vi.mocked(api.buffer).mockResolvedValue(bufferView())
+      store.revision++
+      await flushPromises()
+      expect(mark(w, 'Shako')!.exists()).toBe(false)
+      w.unmount()
     })
   })
 })

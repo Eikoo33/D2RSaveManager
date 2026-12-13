@@ -144,10 +144,89 @@ describe('routes', () => {
     ['stash', () => api.stash('Mules/Shared.d2i'), 'GET', '/api/stash?id=Mules%2FShared.d2i', undefined],
     ['set', () => api.set('set:12'), 'GET', '/api/set?key=set%3A12', undefined],
     ['unique', () => api.unique(42), 'GET', '/api/unique?id=42', undefined],
+    [
+      'previewItemMove',
+      () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'inventory' }),
+      'POST',
+      '/api/items/move/preview',
+      { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'inventory' } },
+    ],
+    [
+      'previewItemMove (emplacement)',
+      () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'mercenary', slot: 4 }),
+      'POST',
+      '/api/items/move/preview',
+      { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'mercenary', slot: 4 } },
+    ],
+    [
+      'previewItemMoveSeries',
+      () =>
+        api.previewItemMoveSeries({ owner: '/Bob', place: 'inventory' }, [
+          { itemId: '/Azula#3' },
+          { itemId: '/Azula#5', cell: { x: 2, y: 1 } },
+        ]),
+      'POST',
+      '/api/items/move/preview-series',
+      {
+        destination: { owner: '/Bob', place: 'inventory' },
+        items: [{ itemId: '/Azula#3' }, { itemId: '/Azula#5', cell: { x: 2, y: 1 } }],
+      },
+    ],
+    [
+      'previewItemMoveSeries (emplacements)',
+      () => api.previewItemMoveSeries({ owner: '/Bob', place: 'equipped', slot: 4 }, [{ itemId: '/Azula#3', slot: 1 }]),
+      'POST',
+      '/api/items/move/preview-series',
+      { destination: { owner: '/Bob', place: 'equipped', slot: 4 }, items: [{ itemId: '/Azula#3', slot: 1 }] },
+    ],
+    [
+      'moveItem',
+      () => api.moveItem('/Azula#3', '0123456789abcdef', { owner: '/Shared.d2i', place: 'stash-tab-2' }),
+      'POST',
+      '/api/items/move',
+      {
+        itemId: '/Azula#3',
+        contentHash: '0123456789abcdef',
+        destination: { owner: '/Shared.d2i', place: 'stash-tab-2' },
+      },
+    ],
+    ['buffer', () => api.buffer(), 'GET', '/api/buffer', undefined],
+    ['addToBuffer', () => api.addToBuffer('/Eikar#4'), 'POST', '/api/buffer', { itemId: '/Eikar#4' }],
+    [
+      'removeFromBuffer',
+      () => api.removeFromBuffer('/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76'),
+      'POST',
+      '/api/buffer/remove',
+      { reference: '/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76' },
+    ],
+    ['clearBuffer', () => api.clearBuffer(), 'DELETE', '/api/buffer', undefined],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()
     expect(sent(spy)).toEqual({ method, url, body })
+  })
+
+  it('renvoie la vue du tampon lue par le backend', async () => {
+    const view = {
+      entries: [
+        {
+          reference: '/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76',
+          name: 'Ruby Small Charm',
+          itemId: '/Eikar#4',
+          ownerId: '/Eikar',
+          folder: '',
+          location: 'inventory',
+          locationLabel: 'Inventory',
+          x: 2,
+          y: 0,
+          contentHash: 'e83120aeac99aa76',
+        },
+      ],
+      removed: [{ name: 'Shako', reason: 'missing', message: 'The item is no longer in the saves.' }],
+      unverified: [],
+    }
+    stubFetch(view, 201)
+    await expect(api.addToBuffer('/Eikar#4')).resolves.toEqual(view)
   })
 
   it("ne met dans la recherche d'objets que les paramètres renseignés, encodés", async () => {

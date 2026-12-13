@@ -41,8 +41,13 @@ pub struct StatDef {
     pub dgrp_str_pos: String,
     /// `dgrpstr2`.
     pub dgrp_str2: String,
+    /// `op`: the operation that makes this stat change another one (2: a value per
+    /// character level).
+    pub op: i32,
     /// `op param`.
     pub op_param: i32,
+    /// `op stat1`: name of the first stat the operation changes.
+    pub op_stat1: String,
 }
 
 /// Category of an item, from its type.
@@ -172,10 +177,20 @@ pub struct ItemBase {
     pub name_key: String,
     /// Category, from the type.
     pub category: Category,
+    /// Code of the item type (`type`).
+    pub type_code: String,
     /// Tier, `None` without `normcode`.
     pub tier: Option<Tier>,
     /// Required level (`levelreq`).
     pub level_req: i32,
+    /// Required strength of the base (`reqstr`), 0 if empty, negative or invalid.
+    pub required_strength: u32,
+    /// Required dexterity of the base (`reqdex`), 0 if empty, negative or invalid.
+    pub required_dexterity: u32,
+    /// Weapon held in both hands (`2handed`).
+    pub two_handed: bool,
+    /// Two-handed weapon a barbarian holds in one hand (`1or2handed`).
+    pub one_or_two_handed: bool,
     /// Type descending from `char`.
     pub charm: bool,
     /// Type descending from `scro` or from `book`.
@@ -217,6 +232,16 @@ impl CodecTables {
     pub fn stat(&self, id: i32) -> Option<&StatDef> {
         let index = usize::try_from(id).ok()?;
         self.stats.get(index)?.as_ref()
+    }
+
+    /// Identifier of the stat named `name` (`Stat` of `itemstatcost.txt`), `None` if no row
+    /// has this name.
+    pub fn stat_id(&self, name: &str) -> Option<i32> {
+        self.stats
+            .iter()
+            .flatten()
+            .find(|stat| stat.name == name)
+            .map(|stat| stat.id)
     }
 
     /// Stats of description group `group`, in row order.
@@ -261,7 +286,9 @@ fn parse_stats(itemstatcost: &str) -> Stats {
             dgrp_func: int("dgrpfunc"),
             dgrp_str_pos: text("dgrpstrpos"),
             dgrp_str2: text("dgrpstr2"),
+            op: int("op"),
             op_param: int("op param"),
+            op_stat1: text("op stat1"),
         });
     }
     (stats, desc_groups)
@@ -294,8 +321,13 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 code: code.to_owned(),
                 name_key: text("namestr"),
                 category,
+                type_code: item_type.to_owned(),
                 tier: tier(&table, row, code),
                 level_req: int("levelreq"),
+                required_strength: table.get_number(row, "reqstr"),
+                required_dexterity: table.get_number(row, "reqdex"),
+                two_handed: int("2handed") != 0,
+                one_or_two_handed: int("1or2handed") != 0,
                 charm: charms.contains(item_type),
                 scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
                 missile: missiles.contains(item_type),
@@ -362,9 +394,9 @@ mod tests {
     fn reads_every_field_of_a_stat() {
         let tables = stats(
             "Stat\t*ID\tdescpriority\tdescfunc\tdescstrpos\tdescstrneg\tdescstr2\t\
-             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top param\n\
+             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top\top param\top stat1\n\
              strength\t3\t67\t19\tModStr1a\tModStr1b\tModStr1c\t\
-             5\t18\tGrpPos\tGrpTwo\t-3\n",
+             5\t18\tGrpPos\tGrpTwo\t2\t-3\tlevel\n",
         );
         assert_eq!(
             tables.stat(3),
@@ -380,7 +412,9 @@ mod tests {
                 dgrp_func: 18,
                 dgrp_str_pos: "GrpPos".to_owned(),
                 dgrp_str2: "GrpTwo".to_owned(),
+                op: 2,
                 op_param: -3,
+                op_stat1: "level".to_owned(),
             })
         );
     }
@@ -403,7 +437,12 @@ mod tests {
             name_key: String::new(),
             category: Category::Misc,
             tier: None,
+            type_code: String::new(),
             level_req: 0,
+            required_strength: 0,
+            required_dexterity: 0,
+            two_handed: false,
+            one_or_two_handed: false,
             charm: false,
             scroll_or_book: false,
             missile: false,
@@ -465,14 +504,19 @@ mod tests {
             TYPES,
             NO_ITEMS,
             NO_ITEMS,
-            "code\tnamestr\tlevelreq\tinvwidth\tinvheight\n\
-             abc\tName\t12\t2\t3\n",
+            "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\n",
         );
         assert_eq!(
             tables.item("abc"),
             Some(&ItemBase {
                 name_key: "Name".to_owned(),
+                type_code: "swor".to_owned(),
                 level_req: 12,
+                required_strength: 35,
+                required_dexterity: 27,
+                two_handed: true,
+                one_or_two_handed: true,
                 inv_width: 2,
                 inv_height: 3,
                 ..item("abc")
@@ -662,14 +706,18 @@ mod tests {
                 dgrp_func: 19,
                 dgrp_str_pos: "Moditem2allattrib".to_owned(),
                 dgrp_str2: String::new(),
+                op: 0,
                 op_param: 0,
+                op_stat1: String::new(),
             }
         );
         // item_hp_perlevel: described by level, through its operation
         let per_level = game.stat(216).unwrap();
         assert_eq!(per_level.name, "item_hp_perlevel");
         assert_eq!(per_level.desc_str2, "increaseswithplaylevelX");
+        assert_eq!(per_level.op, 2);
         assert_eq!(per_level.op_param, 3);
+        assert_eq!(per_level.op_stat1, "maxhp");
         // all attributes, all resistances
         assert_eq!(game.desc_group(1), [0, 1, 2, 3]);
         assert_eq!(game.desc_group(2), [39, 41, 43, 45]);
@@ -684,6 +732,17 @@ mod tests {
     }
 
     #[test]
+    fn a_stat_is_found_by_its_name() {
+        let game = CodecTables::game();
+        assert_eq!(game.stat_id("strength"), Some(0));
+        assert_eq!(game.stat_id("dexterity"), Some(2));
+        assert_eq!(game.stat_id("item_dexterity_perlevel"), Some(221));
+        assert_eq!(game.stat_id("heraldtier"), Some(367));
+        assert_eq!(game.stat_id("unknown"), None);
+        assert_eq!(game.stat_id(""), None);
+    }
+
+    #[test]
     fn reads_the_items_of_the_game_tables() {
         let game = CodecTables::game();
         assert_eq!(
@@ -691,8 +750,10 @@ mod tests {
             Some(&ItemBase {
                 name_key: "uap".to_owned(),
                 category: Category::Helm,
+                type_code: "helm".to_owned(),
                 tier: Some(Tier::Elite),
                 level_req: 43,
+                required_strength: 50,
                 inv_width: 2,
                 inv_height: 2,
                 ..item("uap")
@@ -703,6 +764,7 @@ mod tests {
             Some(&ItemBase {
                 name_key: "gcv".to_owned(),
                 category: Category::Gem,
+                type_code: "gema".to_owned(),
                 level_req: 1,
                 inv_width: 1,
                 inv_height: 1,
@@ -741,6 +803,38 @@ mod tests {
         assert_eq!(summary("jew"), (Category::Jewel, None, 0, 1, 1));
         assert_eq!(summary("box"), (Category::Misc, None, 0, 2, 2));
         assert_eq!(game.item("zzzz"), None);
+    }
+
+    #[test]
+    fn reads_the_required_strength_and_dexterity_of_the_game_tables() {
+        let game = CodecTables::game();
+        let required = |code| {
+            let item = game.item(code).unwrap();
+            (item.required_strength, item.required_dexterity)
+        };
+        // weapons.txt, armor.txt, misc.txt
+        assert_eq!(required("am1"), (30, 45));
+        assert_eq!(required("lax"), (35, 0));
+        assert_eq!(required("uap"), (50, 0));
+        assert_eq!(required("rin"), (0, 0));
+    }
+
+    #[test]
+    fn an_empty_negative_or_invalid_requirement_is_zero() {
+        let tables = items(
+            TYPES,
+            "code\treqstr\treqdex\nabc\t\t-1\n",
+            "code\treqstr\treqdex\ndef\t2.5\tx\n",
+            NO_ITEMS,
+        );
+        for code in ["abc", "def"] {
+            let item = tables.item(code).unwrap();
+            assert_eq!(
+                (item.required_strength, item.required_dexterity),
+                (0, 0),
+                "{code}"
+            );
+        }
     }
 
     #[test]

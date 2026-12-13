@@ -53,6 +53,8 @@ mod tests {
     use std::net::TcpListener;
     use std::thread;
 
+    use crate::fakes::ClosedPort;
+
     /// A local server answering `response` to one request, on an ephemeral port; the thread
     /// returns the request received.
     fn serve(response: &'static str) -> (u16, thread::JoinHandle<String>) {
@@ -94,13 +96,9 @@ mod tests {
 
     #[test]
     fn a_closed_port_fails_within_the_connection_timeout() {
-        let port = TcpListener::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap()
-            .port();
+        let closed = ClosedPort::new();
         let start = std::time::Instant::now();
-        assert!(TcpHttp.request("GET", port, "/api/status").is_err());
+        assert!(TcpHttp.request("GET", closed.port, "/api/status").is_err());
         assert!(
             start.elapsed() < Duration::from_secs(1),
             "{:?}",

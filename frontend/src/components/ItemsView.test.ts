@@ -1,7 +1,8 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
-import { api, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
+import { api, type BufferedItem, type BufferView, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
 import { LANGUAGES } from '../i18n'
+import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import ItemsView from './ItemsView.vue'
 
@@ -16,9 +17,16 @@ const EMPTY: ItemPage = {
   owners: [],
 }
 
+/** vue du tampon renvoyée par l'API */
+const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
+/** objet du tampon qui a cet id */
+const buffered = (itemId: string) => ({ reference: `ref|${itemId}`, name: itemId, itemId }) as BufferedItem
+
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
+  moveBuffer.entries = []
   vi.spyOn(api, 'items').mockResolvedValue(EMPTY)
+  vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
 })
 
 describe('boutons à texte des filtres', () => {
@@ -113,6 +121,7 @@ const DEFAULTS = {
   scope: 'all',
   owner: '',
   ethereal: false,
+  buffered: false,
   minSockets: '',
   sort: 'name',
   page: 0,
@@ -146,6 +155,7 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
     locationLabel: 'Inventory',
     x: 0,
     y: 0,
+    contentHash: '0000000000000000',
     ...other,
   }
 }
@@ -373,6 +383,23 @@ describe('recherche', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, ethereal: true, minSockets: 4, owner: 'c1', sort: 'level' })
     })
 
+    it('« In the buffer only » ne garde que les objets du tampon, combiné au texte et aux autres filtres', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const w = await view()
+      const option = w.findAll('label.opt').find((l) => text(l.text()) === 'In the buffer only')!
+      const options = w.findAll('label.opt').map((l) => text(l.text()))
+      expect(options.slice(0, 2)).toEqual(['Ethereal only', 'In the buffer only'])
+      await option.get('input[type=checkbox]').setValue(true)
+      await flushPromises()
+      expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true })
+
+      await w.get('input[type=search]').setValue('shako')
+      await chip(w, 'Unique').trigger('click')
+      await vi.advanceTimersByTimeAsync(220)
+      expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true, q: 'shako', quality: 'unique' })
+      vi.useRealTimers()
+    })
+
     it('« Reset filters » remet tous les filtres à zéro, sauf le tri', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
       const w = await view()
@@ -380,9 +407,11 @@ describe('recherche', () => {
       await w.findAll('.seg button')[2].trigger('click')
       await chip(w, 'Unique').trigger('click')
       await w.get('input[type=checkbox]').setValue(true)
+      await w.findAll('input[type=checkbox]')[1].setValue(true)
       await w.get('.toolbar select').setValue('owner')
       await vi.advanceTimersByTimeAsync(220)
       expect(lastQuery()).toMatchObject({ q: 'rune', scope: 'archived', quality: 'unique', ethereal: true })
+      expect(lastQuery()).toMatchObject({ buffered: true })
 
       await w.findAll('.filters > button').at(-1)!.trigger('click')
       await vi.advanceTimersByTimeAsync(220)
@@ -689,6 +718,152 @@ describe('recherche', () => {
       await flushPromises()
       expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'backend injoignable']])
       expect(w.find('.toolbar .faint').exists()).toBe(false)
+    })
+  })
+
+  describe('tampon, depuis chaque résultat', () => {
+    /** résultat (ligne et bouton du tampon) de l'objet de ce nom */
+    const result = (w: W, name: string) =>
+      w.findAll('.list .result').find((r) => text(r.get('.item-name').text()).startsWith(name))
+    const toggle = (w: W, name: string) => result(w, name)?.find('button.buffer-toggle')
+    const mark = (w: W, name: string) => result(w, name)?.find('.item-name .buffer-mark')
+
+    it("offre un bouton par résultat dont l'objet peut partir, pas pour la ceinture ni les piles de runes", async () => {
+      items.mockResolvedValue(
+        page([
+          [rec('Cap')],
+          [rec('Shako', {}, { location: 'equipped' })],
+          [rec('Potion', {}, { location: 'belt' })],
+          [rec('Ber Rune', {}, { ownerType: 'stash', location: 'stash-runes' })],
+          [rec('Key', {}, { ownerType: 'stash', location: 'stash-tab-2' })],
+        ]),
+      )
+      const w = await view()
+      for (const name of ['Cap', 'Shako', 'Key']) {
+        expect(toggle(w, name)?.exists(), name).toBe(true)
+        expect(toggle(w, name)!.attributes('title'), name).toBe('Put in the buffer')
+      }
+      for (const name of ['Potion', 'Ber Rune']) {
+        expect(result(w, name)?.exists(), name).toBe(true)
+        expect(toggle(w, name)!.exists(), name).toBe(false)
+      }
+    })
+
+    it("n'en met pas sur le bandeau d'exemplaires regroupés, mais sur chaque exemplaire déplié", async () => {
+      items.mockResolvedValue(page([[rec('s1', { name: 'Spirit' }), rec('s2', { name: 'Spirit' })]]))
+      const w = await view()
+      expect(w.findAll('.list button.buffer-toggle')).toHaveLength(0)
+      await w.get('.group-row').trigger('click')
+      expect(w.findAll('.list button.buffer-toggle')).toHaveLength(2)
+    })
+
+    it('marque le bandeau des exemplaires regroupés du nombre de ceux qui sont dans le tampon', async () => {
+      const spirit = (id: string) => rec(id, { name: 'Spirit' })
+      items.mockResolvedValue(page([[spirit('s1'), spirit('s2'), spirit('s3')], [spirit('t1'), spirit('t2')]]))
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('s1'), buffered('s3')] }))
+      const w = await view()
+      const banners = w.findAll('.group-row')
+      const mark = banners[0].get('.item-name .buffer-mark')
+      expect(text(mark.text())).toBe('×2')
+      expect(mark.attributes('title')).toBe('In the buffer')
+      expect(banners[1].find('.buffer-mark').exists()).toBe(false)
+      expect(banners[0].find('button.buffer-toggle').exists()).toBe(false)
+
+      // chaque exemplaire déplié garde sa propre marque, sans nombre, et son bouton
+      await banners[0].trigger('click')
+      const children = w.findAll('.result').filter((r) => r.find('.row.child').exists())
+      expect(children.map((c) => c.find('.item-name .buffer-mark').exists())).toEqual([true, false, true])
+      expect(children.map((c) => c.find('.buffer-mark').exists() && c.get('.buffer-mark').text())).toEqual([
+        '',
+        false,
+        '',
+      ])
+      expect(children.map((c) => c.find('button.buffer-toggle').attributes('title'))).toEqual([
+        'Remove from the buffer',
+        'Put in the buffer',
+        'Remove from the buffer',
+      ])
+    })
+
+    it("met l'objet dans le tampon, le confirme et le marque à côté de son nom, sans le sélectionner", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+      const w = await view()
+      expect(mark(w, 'Shako')!.exists()).toBe(false)
+
+      await toggle(w, 'Shako')!.trigger('click')
+      await flushPromises()
+
+      expect(add).toHaveBeenCalledWith('Shako')
+      expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Shako put in the buffer']])
+      expect(mark(w, 'Shako')!.attributes('title')).toBe('In the buffer')
+      expect(mark(w, 'Cap')!.exists()).toBe(false)
+      expect(toggle(w, 'Shako')!.attributes('title')).toBe('Remove from the buffer')
+      expect(w.find('.list .row.sel').exists()).toBe(false)
+    })
+
+    it("retire du tampon, par sa référence, l'objet qui y est", async () => {
+      items.mockResolvedValue(page([[rec('Shako')]]))
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+      const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
+      const w = await view()
+      await toggle(w, 'Shako')!.trigger('click')
+      await flushPromises()
+      expect(remove).toHaveBeenCalledWith('ref|Shako')
+      expect(mark(w, 'Shako')!.exists()).toBe(false)
+    })
+
+    describe('« In the buffer only »', () => {
+      /** coche ou décoche l'option ; renvoie le nombre de recherches faites jusque-là */
+      async function onlyBuffer(w: W, on: boolean) {
+        await w.findAll('input[type=checkbox]')[1].setValue(on)
+        await flushPromises()
+        return items.mock.calls.length
+      }
+
+      it('cochée, relit les résultats quand un objet entre dans le tampon ou en sort', async () => {
+        items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+        vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+        vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
+        const w = await view()
+        const before = await onlyBuffer(w, true)
+
+        await toggle(w, 'Shako')!.trigger('click')
+        await flushPromises()
+        expect(items).toHaveBeenCalledTimes(before + 1)
+        expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true })
+
+        await toggle(w, 'Shako')!.trigger('click')
+        await flushPromises()
+        expect(items).toHaveBeenCalledTimes(before + 2)
+        expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true })
+      })
+
+      it('décochée, un changement du tampon ne relit pas les résultats', async () => {
+        items.mockResolvedValue(page([[rec('Shako')]]))
+        vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+        const w = await view()
+        await onlyBuffer(w, true)
+        const before = await onlyBuffer(w, false)
+
+        await toggle(w, 'Shako')!.trigger('click')
+        await flushPromises()
+        expect(items).toHaveBeenCalledTimes(before)
+      })
+    })
+
+    it("lit le tampon à l'ouverture de l'onglet, et le relit quand les sauvegardes changent", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+      const w = await view()
+      expect(api.buffer).toHaveBeenCalledOnce()
+      expect(mark(w, 'Shako')!.exists()).toBe(true)
+
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Cap')] }))
+      store.revision++
+      await flushPromises()
+      expect(mark(w, 'Shako')!.exists()).toBe(false)
+      expect(mark(w, 'Cap')!.exists()).toBe(true)
     })
   })
 })

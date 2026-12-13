@@ -5,7 +5,23 @@ import { tItem } from '../i18n'
 import { itemIcon } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
-defineProps<{ item: DescribedItem }>()
+/**
+ * personnage qui porterait l'objet : ses exigences non remplies sont en rouge. Sans classe (mercenaire), l'exigence
+ * de classe n'est jamais en rouge
+ */
+export interface Wearer {
+  level: number
+  strength: number
+  dexterity: number
+  classId?: number | null
+}
+
+const props = defineProps<{ item: DescribedItem; wearer?: Wearer }>()
+
+/** classe de la ligne d'une exigence : rouge (`unmet`) quand le porteur ne la remplit pas */
+const req = (met: (w: Wearer) => boolean) => ({ unmet: props.wearer && !met(props.wearer) })
+/** exigence de classe : jamais en rouge pour un porteur sans classe */
+const classMet = (id: number) => (w: Wearer) => w.classId == null || w.classId === id
 
 /** taille d'une case de l'inventaire pour l'image de l'objet, au-dessus du nom */
 const CELL_PX = 28
@@ -58,7 +74,18 @@ function meta(item: DescribedItem): string {
     <div v-if="item.defense !== null" class="line">{{ tItem('tip.defense', { n: item.defense }) }}</div>
     <div v-if="item.maxDurability" class="line">{{ tItem('tip.durability', { n: item.durability, max: item.maxDurability }) }}</div>
     <div v-if="item.quantity !== null" class="line">{{ tItem('tip.quantity', { n: item.quantity }) }}</div>
-    <div v-if="item.levelReq" class="line">{{ tItem('tip.levelReq', { n: item.levelReq }) }}</div>
+    <div v-if="item.requiredClass" class="line" :class="req(classMet(item.requiredClass.id))">
+      {{ tItem('tip.classOnly', { name: item.requiredClass.name }) }}
+    </div>
+    <div v-if="item.dexterityReq" class="line" :class="req((w) => w.dexterity >= item.dexterityReq!)">
+      {{ tItem('tip.dexterityReq', { n: item.dexterityReq }) }}
+    </div>
+    <div v-if="item.strengthReq" class="line" :class="req((w) => w.strength >= item.strengthReq!)">
+      {{ tItem('tip.strengthReq', { n: item.strengthReq }) }}
+    </div>
+    <div v-if="item.levelReq" class="line" :class="req((w) => w.level >= item.levelReq!)">
+      {{ tItem('tip.levelReq', { n: item.levelReq }) }}
+    </div>
     <div v-if="!item.identified" class="line warn">{{ tItem('tip.unidentified') }}</div>
 
     <div v-if="item.properties.length" class="props">
@@ -146,7 +173,8 @@ function meta(item: DescribedItem): string {
 .line {
   color: var(--text);
 }
-.warn {
+.warn,
+.line.unmet {
   color: var(--red);
 }
 .props {

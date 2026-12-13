@@ -290,7 +290,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::search_items;
-    use crate::models::items::{Facet, ItemPage, ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, Facet, ItemPage, ItemRecord, OwnerKind};
     use crate::scan::search_index::{IndexedItem, ItemQuery, Sort};
 
     /// The item number `n` of the active character Azula, named `name`, changed by `change`.
@@ -315,6 +315,7 @@ mod tests {
             location_label: "Inventory".to_owned(),
             x: 0,
             y: 0,
+            content_hash: ContentHash(0),
         };
         record.item.name = name.to_owned();
         change(&mut record);

@@ -34,6 +34,7 @@
           "TotoI.d2s"
         ],
         "error": null,
+        "hasCube": false,
         "hasMercenary": false
       },
       "items": [
@@ -53,6 +54,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 17,
+            "strengthReq": 55,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 64,
             "maxDurability": 70,
@@ -70,6 +74,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -81,7 +91,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "73440bab9440c3fa"
         },
         {
           "id": "/TotoI#5",
@@ -99,6 +110,9 @@
             "identified": true,
             "itemLevel": 81,
             "levelReq": 27,
+            "strengthReq": 53,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 29,
             "maxDurability": 55,
@@ -117,6 +131,12 @@
             "uniqueId": 22,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -128,7 +148,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "24d29d8781fa99ae"
         },
         {
           "id": "/TotoI#6",
@@ -146,6 +167,9 @@
             "identified": true,
             "itemLevel": 86,
             "levelReq": 12,
+            "strengthReq": 38,
+            "dexterityReq": 24,
+            "requiredClass": null,
             "defense": null,
             "durability": 18,
             "maxDurability": 35,
@@ -166,6 +190,12 @@
             "uniqueId": 44,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -177,7 +207,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "cd52f61440334035"
         },
         {
           "id": "/TotoI#7",
@@ -194,7 +225,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 88,
-            "levelReq": 25,
+            "levelReq": 38,
+            "strengthReq": 101,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 27,
             "maxDurability": 40,
@@ -214,6 +248,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -225,7 +265,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 4
+          "y": 4,
+          "contentHash": "9d56b2e3b03a196d"
         },
         {
           "id": "/TotoI#8",
@@ -243,6 +284,9 @@
             "identified": false,
             "itemLevel": 82,
             "levelReq": 42,
+            "strengthReq": 74,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 37,
             "maxDurability": 72,
@@ -267,6 +311,12 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -278,7 +328,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 9,
-          "y": 7
+          "y": 7,
+          "contentHash": "57d9c36351f32455"
         },
         {
           "id": "/TotoI#9",
@@ -296,6 +347,9 @@
             "identified": true,
             "itemLevel": 28,
             "levelReq": 14,
+            "strengthReq": 50,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 10,
             "durability": 18,
             "maxDurability": 18,
@@ -314,6 +368,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -325,7 +382,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 3
+          "y": 3,
+          "contentHash": "e808b2fc99fc502e"
         },
         {
           "id": "/TotoI#10",
@@ -343,6 +401,9 @@
             "identified": true,
             "itemLevel": 80,
             "levelReq": 20,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 2,
             "durability": 8,
             "maxDurability": 12,
@@ -362,6 +423,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -373,7 +437,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 3
+          "y": 3,
+          "contentHash": "0f71256f89574cc6"
         },
         {
           "id": "/TotoI#11",
@@ -391,6 +456,9 @@
             "identified": true,
             "itemLevel": 88,
             "levelReq": 15,
+            "strengthReq": 44,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 61,
             "durability": 31,
             "maxDurability": 36,
@@ -410,6 +478,9 @@
             "uniqueId": 84,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -421,7 +492,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 3
+          "y": 3,
+          "contentHash": "83aef5b48a5e7eb2"
         },
         {
           "id": "/TotoI#12",
@@ -439,6 +511,9 @@
             "identified": true,
             "itemLevel": 64,
             "levelReq": 31,
+            "strengthReq": 25,
+            "dexterityReq": 52,
+            "requiredClass": null,
             "defense": null,
             "durability": 16,
             "maxDurability": 22,
@@ -459,6 +534,12 @@
             "uniqueId": 155,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -470,7 +551,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 7
+          "y": 7,
+          "contentHash": "4270122569b48f2e"
         },
         {
           "id": "/TotoI#13",
@@ -488,6 +570,9 @@
             "identified": true,
             "itemLevel": 69,
             "levelReq": 17,
+            "strengthReq": 100,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 234,
             "durability": 56,
             "maxDurability": 60,
@@ -506,6 +591,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -517,7 +605,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 5
+          "y": 5,
+          "contentHash": "88a0696c6e073a8d"
         },
         {
           "id": "/TotoI#14",
@@ -535,6 +624,9 @@
             "identified": true,
             "itemLevel": 85,
             "levelReq": 73,
+            "strengthReq": 99,
+            "dexterityReq": 109,
+            "requiredClass": null,
             "defense": null,
             "durability": 38,
             "maxDurability": 44,
@@ -556,6 +648,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -567,7 +665,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 5
+          "y": 5,
+          "contentHash": "e534ba77464941d7"
         },
         {
           "id": "/TotoI#15",
@@ -585,6 +684,9 @@
             "identified": true,
             "itemLevel": 64,
             "levelReq": 8,
+            "strengthReq": 60,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 33,
             "durability": 21,
             "maxDurability": 40,
@@ -603,6 +705,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -614,7 +722,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 6
+          "y": 6,
+          "contentHash": "b0622d6687021722"
         },
         {
           "id": "/TotoI#16",
@@ -632,6 +741,9 @@
             "identified": true,
             "itemLevel": 74,
             "levelReq": 41,
+            "strengthReq": 55,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 87,
             "durability": 18,
             "maxDurability": 20,
@@ -652,6 +764,9 @@
             "uniqueId": 207,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -663,7 +778,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 8
+          "y": 8,
+          "contentHash": "e7fc92939663814f"
         },
         {
           "id": "/TotoI#17",
@@ -681,6 +797,9 @@
             "identified": true,
             "itemLevel": 85,
             "levelReq": 20,
+            "strengthReq": 30,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 69,
             "durability": 49,
             "maxDurability": 50,
@@ -700,6 +819,9 @@
             "uniqueId": 86,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -711,7 +833,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "6292fc928172f64e"
         },
         {
           "id": "/TotoI#18",
@@ -729,6 +852,9 @@
             "identified": true,
             "itemLevel": 61,
             "levelReq": 8,
+            "strengthReq": 48,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 17,
             "maxDurability": 32,
@@ -747,6 +873,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -758,7 +890,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "39daea47ecd28281"
         },
         {
           "id": "/TotoI#19",
@@ -776,6 +909,9 @@
             "identified": true,
             "itemLevel": 76,
             "levelReq": 44,
+            "strengthReq": 133,
+            "dexterityReq": 91,
+            "requiredClass": null,
             "defense": null,
             "durability": 40,
             "maxDurability": 55,
@@ -796,6 +932,12 @@
             "uniqueId": 181,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -807,7 +949,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 6
+          "y": 6,
+          "contentHash": "c0bbd458f9290b2a"
         },
         {
           "id": "/TotoI#20",
@@ -825,6 +968,9 @@
             "identified": true,
             "itemLevel": 75,
             "levelReq": 11,
+            "strengthReq": 24,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 73,
             "durability": 29,
             "maxDurability": 45,
@@ -844,6 +990,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -855,7 +1004,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "0a4779a4fd300d22"
         },
         {
           "id": "/TotoI#21",
@@ -873,6 +1023,9 @@
             "identified": true,
             "itemLevel": 85,
             "levelReq": 20,
+            "strengthReq": 49,
+            "dexterityReq": 33,
+            "requiredClass": null,
             "defense": null,
             "durability": 18,
             "maxDurability": 26,
@@ -892,6 +1045,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -903,7 +1062,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "a473b7fad60ed3f7"
         },
         {
           "id": "/TotoI#22",
@@ -921,6 +1081,9 @@
             "identified": true,
             "itemLevel": 75,
             "levelReq": 7,
+            "strengthReq": null,
+            "dexterityReq": 21,
+            "requiredClass": null,
             "defense": null,
             "durability": 11,
             "maxDurability": 22,
@@ -942,6 +1105,12 @@
             "uniqueId": 26,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -953,7 +1122,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "473fe788c8c14003"
         },
         {
           "id": "/TotoI#23",
@@ -971,6 +1141,9 @@
             "identified": true,
             "itemLevel": 94,
             "levelReq": 13,
+            "strengthReq": 33,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 23,
             "maxDurability": 32,
@@ -991,6 +1164,12 @@
             "uniqueId": 28,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1002,7 +1181,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "9e667e2653751b7c"
         },
         {
           "id": "/TotoI#24",
@@ -1020,6 +1200,9 @@
             "identified": true,
             "itemLevel": 74,
             "levelReq": 20,
+            "strengthReq": 25,
+            "dexterityReq": 35,
+            "requiredClass": null,
             "defense": null,
             "durability": 24,
             "maxDurability": 36,
@@ -1040,6 +1223,12 @@
             "uniqueId": 62,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1051,7 +1240,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "9d86839c102c6da0"
         },
         {
           "id": "/TotoI#25",
@@ -1069,6 +1259,9 @@
             "identified": true,
             "itemLevel": 95,
             "levelReq": 5,
+            "strengthReq": 45,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 6,
             "durability": 14,
             "maxDurability": 18,
@@ -1088,6 +1281,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1099,7 +1295,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 8,
-          "y": 3
+          "y": 3,
+          "contentHash": "5222200b10e88287"
         },
         {
           "id": "/TotoI#26",
@@ -1117,6 +1314,9 @@
             "identified": true,
             "itemLevel": 95,
             "levelReq": 20,
+            "strengthReq": 25,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 6,
             "durability": 11,
             "maxDurability": 16,
@@ -1137,6 +1337,9 @@
             "uniqueId": 114,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1148,7 +1351,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "053eb715c90a0299"
         },
         {
           "id": "/TotoI#27",
@@ -1166,6 +1370,9 @@
             "identified": true,
             "itemLevel": 95,
             "levelReq": 50,
+            "strengthReq": 110,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 94,
             "durability": 58,
             "maxDurability": 80,
@@ -1187,6 +1394,12 @@
             "uniqueId": 229,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1198,7 +1411,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "bd0b44607c1288b1"
         },
         {
           "id": "/TotoI#28",
@@ -1216,6 +1430,9 @@
             "identified": true,
             "itemLevel": 95,
             "levelReq": 53,
+            "strengthReq": 47,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 36,
             "durability": 10,
             "maxDurability": 16,
@@ -1238,6 +1455,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1249,7 +1469,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 2,
-          "y": 3
+          "y": 3,
+          "contentHash": "861c4386e1c52071"
         },
         {
           "id": "/TotoI#29",
@@ -1267,6 +1488,12 @@
             "identified": true,
             "itemLevel": 88,
             "levelReq": 36,
+            "strengthReq": 56,
+            "dexterityReq": null,
+            "requiredClass": {
+              "id": 5,
+              "name": "Druid"
+            },
             "defense": 67,
             "durability": 10,
             "maxDurability": 20,
@@ -1290,6 +1517,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1301,7 +1531,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 8
+          "y": 8,
+          "contentHash": "72519d687989a0d6"
         },
         {
           "id": "/TotoI#30",
@@ -1319,6 +1550,9 @@
             "identified": true,
             "itemLevel": 98,
             "levelReq": 8,
+            "strengthReq": 40,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 33,
             "maxDurability": 50,
@@ -1337,6 +1571,12 @@
             "uniqueId": 48,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1348,10 +1588,454 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "701797e716d27629"
         }
       ],
-      "hiddenCells": []
+      "hiddenCells": [],
+      "inventoryCarryConflicts": [],
+      "stats": {
+        "unusedStatPoints": 0,
+        "unusedSkillPoints": 0,
+        "base": {
+          "strength": 15,
+          "dexterity": 25,
+          "vitality": 15,
+          "energy": 25,
+          "life": 45,
+          "mana": 25,
+          "stamina": 79,
+          "resistances": {
+            "fire": [
+              0,
+              -40,
+              -100
+            ],
+            "cold": [
+              0,
+              -40,
+              -100
+            ],
+            "lightning": [
+              0,
+              -40,
+              -100
+            ],
+            "poison": [
+              0,
+              -40,
+              -100
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": [
+          {
+            "strength": 15,
+            "dexterity": 25,
+            "vitality": 15,
+            "energy": 25,
+            "life": 45,
+            "mana": 25,
+            "stamina": 79,
+            "resistances": {
+              "fire": [
+                0,
+                -40,
+                -100
+              ],
+              "cold": [
+                0,
+                -40,
+                -100
+              ],
+              "lightning": [
+                0,
+                -40,
+                -100
+              ],
+              "poison": [
+                0,
+                -40,
+                -100
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 0,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 0,
+            "goldFind": 0,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          },
+          {
+            "strength": 15,
+            "dexterity": 25,
+            "vitality": 15,
+            "energy": 25,
+            "life": 45,
+            "mana": 25,
+            "stamina": 79,
+            "resistances": {
+              "fire": [
+                0,
+                -40,
+                -100
+              ],
+              "cold": [
+                0,
+                -40,
+                -100
+              ],
+              "lightning": [
+                0,
+                -40,
+                -100
+              ],
+              "poison": [
+                0,
+                -40,
+                -100
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 0,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 0,
+            "goldFind": 0,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 45
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 79
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [],
+            "goldFind": [],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 45
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 79
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [],
+            "goldFind": [],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
+        ]
+      },
+      "mercenaryStats": null
     }
   }
 }

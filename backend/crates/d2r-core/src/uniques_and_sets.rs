@@ -6,6 +6,8 @@ use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 
+use crate::properties::Property;
+
 /// Tables of the game, parsed on first use.
 static GAME_TABLES: LazyLock<UniquesAndSets> = LazyLock::new(|| {
     UniquesAndSets::parse(
@@ -26,6 +28,9 @@ pub struct UniqueDef {
     pub code: String,
     /// Required level (`lvl req`).
     pub level_req: i32,
+    /// Group of the uniques an inventory holds at most one of (`carry1`), `None` if the
+    /// unique is not limited.
+    pub carry_group: Option<u16>,
 }
 
 /// An item of a set, in `setitems.txt`.
@@ -41,6 +46,20 @@ pub struct SetItemDef {
     pub code: String,
     /// Required level (`lvl req`).
     pub level_req: i32,
+    /// How its own set bonuses (`aprop1a` to `aprop5b`) come (`add func`): 1 by the other
+    /// items of the set worn, 2 by their number, 0 never.
+    pub add_func: u8,
+}
+
+/// The bonuses of a whole set (`sets.txt`), which come with the number of its items worn.
+#[derive(Debug, Default, PartialEq)]
+pub struct SetBonuses {
+    /// Each partial bonus and the number of items it needs: `PCode2a` to `PCode5b`, with
+    /// their `PParam` and `PMin`, from 2 to 5 items.
+    pub partial: Vec<(usize, Property)>,
+    /// The full set bonuses: `FCode1` to `FCode8`, with their `FParam` and `FMin`, when every
+    /// item of the set is worn.
+    pub full: Vec<Property>,
 }
 
 /// Unique items, set items and set names.
@@ -49,6 +68,8 @@ pub struct UniquesAndSets {
     set_items: HashMap<i32, SetItemDef>,
     /// Name of each set by index, sets without a name left out.
     set_names: HashMap<String, String>,
+    /// Bonuses of the whole sets, by index in `sets.txt`.
+    set_bonuses: HashMap<String, SetBonuses>,
 }
 
 impl UniquesAndSets {
@@ -64,6 +85,7 @@ impl UniquesAndSets {
             name_key: table.get(row, "index").to_owned(),
             code: table.get(row, "code").to_owned(),
             level_req: table.get_int(row, "lvl req"),
+            carry_group: Some(table.get_number(row, "carry1")).filter(|&group| group != 0),
         });
         let set_items = by_identifier(setitems, |table, row, id| SetItemDef {
             id,
@@ -71,6 +93,7 @@ impl UniquesAndSets {
             set_key: table.get(row, "set").to_owned(),
             code: table.get(row, "item").to_owned(),
             level_req: table.get_int(row, "lvl req"),
+            add_func: table.get_number(row, "add func"),
         });
         let table = TxtTable::parse(sets);
         let set_names = (0..table.size())
@@ -82,10 +105,45 @@ impl UniquesAndSets {
                 )
             })
             .collect();
+        let set_bonuses = (0..table.size())
+            .map(|row| {
+                let property = |code: String, param: String, value: String| {
+                    let code = table.get(row, &code);
+                    (!code.is_empty()).then(|| Property {
+                        code: code.to_owned(),
+                        param: table.get_int(row, &param),
+                        value: table.get_int(row, &value),
+                    })
+                };
+                let partial = (2..=5)
+                    .flat_map(|count| ["a", "b"].map(|side| (count, format!("{count}{side}"))))
+                    .filter_map(|(count, suffix)| {
+                        property(
+                            format!("PCode{suffix}"),
+                            format!("PParam{suffix}"),
+                            format!("PMin{suffix}"),
+                        )
+                        .map(|bonus| (count, bonus))
+                    })
+                    .collect();
+                let full = (1..=8)
+                    .filter_map(|n| {
+                        property(
+                            format!("FCode{n}"),
+                            format!("FParam{n}"),
+                            format!("FMin{n}"),
+                        )
+                    })
+                    .collect();
+                let bonuses = SetBonuses { partial, full };
+                (table.get(row, "index").to_owned(), bonuses)
+            })
+            .collect();
         UniquesAndSets {
             uniques,
             set_items,
             set_names,
+            set_bonuses,
         }
     }
 
@@ -110,6 +168,12 @@ impl UniquesAndSets {
         members
     }
 
+    /// The bonuses of the whole set `set_key` (index in `sets.txt`); none for a set without
+    /// bonus or unknown.
+    pub fn set_bonuses(&self, set_key: &str) -> Option<&SetBonuses> {
+        self.set_bonuses.get(set_key)
+    }
+
     /// Key of the name of the set (index in `sets.txt`), the index itself if the set is
     /// unknown or has no name.
     pub fn set_name_key<'a>(&'a self, set_key: &'a str) -> &'a str {
@@ -131,7 +195,8 @@ fn by_identifier<T>(text: &str, read: impl Fn(&TxtTable, usize, i32) -> T) -> Ha
 
 #[cfg(test)]
 mod tests {
-    use super::{SetItemDef, UniqueDef, UniquesAndSets};
+    use super::{SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
+    use crate::properties::Property;
 
     fn uniques(uniqueitems: &str) -> UniquesAndSets {
         UniquesAndSets::parse(uniqueitems, "", "")
@@ -155,6 +220,7 @@ mod tests {
                 name_key: "Harlequin Crest".to_owned(),
                 code: "uap".to_owned(),
                 level_req: 62,
+                carry_group: None,
             })
         );
         assert_eq!(
@@ -162,6 +228,18 @@ mod tests {
             Some("hax")
         );
         assert_eq!(tables.unique(1), None);
+    }
+
+    #[test]
+    fn reads_the_carry_group_of_a_unique() {
+        let tables = uniques(
+            "index\t*ID\tcode\tcarry1\n\
+             Annihilus\t381\tcm1\t1002\n\
+             Harlequin Crest\t248\tuap\t\n",
+        );
+        let group = |id| tables.unique(id).and_then(|unique| unique.carry_group);
+        assert_eq!(group(381), Some(1002));
+        assert_eq!(group(248), None);
     }
 
     #[test]
@@ -179,9 +257,10 @@ mod tests {
     #[test]
     fn reads_a_set_item_by_its_identifier() {
         let tables = set_items(
-            "index\t*ID\tset\titem\tlvl req\n\
-             Civerb's Ward\t0\tCiverb's Vestments\tlrg\t9\n\
-             Tal Rasha's Lidless Eye\t75\tTal Rasha's Wrappings\toba\t65\n",
+            "index\t*ID\tset\titem\tlvl req\tadd func\n\
+             Civerb's Ward\t0\tCiverb's Vestments\tlrg\t9\t1\n\
+             Tal Rasha's Lidless Eye\t75\tTal Rasha's Wrappings\toba\t65\t2\n\
+             Civerb's Cudgel\t2\tCiverb's Vestments\tgsc\t9\t\n",
         );
         assert_eq!(
             tables.set_item(75),
@@ -191,12 +270,16 @@ mod tests {
                 set_key: "Tal Rasha's Wrappings".to_owned(),
                 code: "oba".to_owned(),
                 level_req: 65,
+                add_func: 2,
             })
         );
         assert_eq!(
-            tables.set_item(0).map(|item| item.code.as_str()),
-            Some("lrg")
+            tables
+                .set_item(0)
+                .map(|item| (item.code.as_str(), item.add_func)),
+            Some(("lrg", 1))
         );
+        assert_eq!(tables.set_item(2).map(|item| item.add_func), Some(0));
         assert_eq!(tables.set_item(1), None);
     }
 
@@ -250,6 +333,59 @@ mod tests {
         assert_eq!(tables.set_name_key("not a set"), "not a set");
     }
 
+    /// Property `code` of parameter `param` and of value `value`.
+    fn property(code: &str, param: i32, value: i32) -> Property {
+        Property {
+            code: code.to_owned(),
+            param,
+            value,
+        }
+    }
+
+    #[test]
+    fn the_bonuses_of_a_whole_set() {
+        let tables = UniquesAndSets::parse(
+            "",
+            "",
+            "index\tname\tPCode2a\tPParam2a\tPMin2a\tPMax2a\tPCode2b\tPParam2b\tPMin2b\t\
+             PMax2b\tPCode5b\tPParam5b\tPMin5b\tPMax5b\tFCode1\tFParam1\tFMin1\tFMax1\t\
+             FCode8\tFParam8\tFMin8\tFMax8\n\
+             Set\tSet\tstr\t\t10\t10\tdex/lvl\t5\t\t\tdex\t\t3\t3\tall-stats\t\t2\t2\t\
+             state\tfullsetgeneric\t1\t1\n\
+             Plain\tPlain\n",
+        );
+        assert_eq!(
+            tables.set_bonuses("Set"),
+            Some(&SetBonuses {
+                partial: vec![
+                    (2, property("str", 0, 10)),
+                    (2, property("dex/lvl", 5, 0)),
+                    (5, property("dex", 0, 3)),
+                ],
+                full: vec![property("all-stats", 0, 2), property("state", 0, 1)],
+            })
+        );
+        assert_eq!(tables.set_bonuses("Plain"), Some(&SetBonuses::default()));
+        assert_eq!(tables.set_bonuses("Unknown"), None);
+    }
+
+    #[test]
+    fn bonuses_of_the_sets_of_the_game() {
+        // Isenhart's Armory: +10 strength with 2 items, +10 dexterity with 3
+        let isenhart = UniquesAndSets::game()
+            .set_bonuses("Isenhart's Armory")
+            .expect("a set");
+        assert_eq!(
+            isenhart.partial[..2],
+            [(2, property("str", 0, 10)), (3, property("dex", 0, 10))]
+        );
+        // Civerb's Vestments: +15 strength with the full set
+        let civerb = UniquesAndSets::game()
+            .set_bonuses("Civerb's Vestments")
+            .expect("a set");
+        assert_eq!(civerb.full[0], property("str", 0, 15));
+    }
+
     #[test]
     fn uniques_of_the_game() {
         let harlequin_crest = UniquesAndSets::game().unique(248);
@@ -260,6 +396,7 @@ mod tests {
                 name_key: "Harlequin Crest".to_owned(),
                 code: "uap".to_owned(),
                 level_req: 62,
+                carry_group: None,
             })
         );
     }
@@ -275,6 +412,7 @@ mod tests {
                 set_key: "M'avina's Battle Hymn".to_owned(),
                 code: "xtg".to_owned(),
                 level_req: 32,
+                add_func: 2,
             })
         );
         let members: Vec<&str> = tables

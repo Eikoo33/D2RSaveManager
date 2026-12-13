@@ -91,7 +91,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{headers, row};
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 
     /// Record of a Hand Axe held by Azula, whose description is given by `describe`.
     fn record(describe: impl FnOnce(&mut DescribedItem)) -> ItemRecord {
@@ -117,6 +117,7 @@ mod tests {
             location_label: "Inventaire".to_owned(),
             x: 2,
             y: 3,
+            content_hash: ContentHash(0),
         }
     }
 

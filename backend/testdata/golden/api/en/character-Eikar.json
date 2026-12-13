@@ -34,6 +34,7 @@
           "Eikar.d2s"
         ],
         "error": null,
+        "hasCube": true,
         "hasMercenary": true
       },
       "items": [
@@ -53,6 +54,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 75,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -69,6 +73,7 @@
             "uniqueId": 402,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 0
           },
           "ownerType": "character",
@@ -80,7 +85,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 3,
-          "y": 1
+          "y": 1,
+          "contentHash": "c4ba2642a64b0708"
         },
         {
           "id": "/Eikar#1",
@@ -97,7 +103,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 96,
-            "levelReq": null,
+            "levelReq": 33,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -113,6 +122,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -124,7 +134,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "6e89d6a15aaf8f65"
         },
         {
           "id": "/Eikar#2",
@@ -141,7 +152,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -157,6 +171,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -168,7 +183,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 3,
-          "y": 0
+          "y": 0,
+          "contentHash": "a8564732a75fa1c9"
         },
         {
           "id": "/Eikar#3",
@@ -185,7 +201,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 92,
-            "levelReq": null,
+            "levelReq": 39,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -202,6 +221,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 0
           },
           "ownerType": "character",
@@ -213,7 +233,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "2963b2205c101e29"
         },
         {
           "id": "/Eikar#4",
@@ -230,7 +251,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -246,6 +270,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 0
           },
           "ownerType": "character",
@@ -257,7 +282,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "e83120aeac99aa76"
         },
         {
           "id": "/Eikar#5",
@@ -274,7 +300,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -290,6 +319,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -301,7 +331,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "d25c3d961dea524c"
         },
         {
           "id": "/Eikar#6",
@@ -318,7 +349,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -334,6 +368,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -345,7 +380,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 1
+          "y": 1,
+          "contentHash": "cf1b9c0452bea020"
         },
         {
           "id": "/Eikar#7",
@@ -363,6 +399,9 @@
             "identified": true,
             "itemLevel": 98,
             "levelReq": 62,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -380,6 +419,7 @@
             "uniqueId": 359,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 0
           },
           "ownerType": "character",
@@ -391,7 +431,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 4,
-          "y": 1
+          "y": 1,
+          "contentHash": "53d03a739d86e3cc"
         },
         {
           "id": "/Eikar#8",
@@ -408,7 +449,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 88,
-            "levelReq": null,
+            "levelReq": 27,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -424,6 +468,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -435,7 +480,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 5,
-          "y": 1
+          "y": 1,
+          "contentHash": "dd8630ca4ec24008"
         },
         {
           "id": "/Eikar#9",
@@ -453,6 +499,9 @@
             "identified": true,
             "itemLevel": 88,
             "levelReq": 23,
+            "strengthReq": 45,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 12,
             "durability": 18,
             "maxDurability": 18,
@@ -473,6 +522,9 @@
             "uniqueId": 105,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -484,7 +536,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Gloves",
           "x": 10,
-          "y": 0
+          "y": 0,
+          "contentHash": "d2d73c30cdbc8813"
         },
         {
           "id": "/Eikar#10",
@@ -501,7 +554,13 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 96,
-            "levelReq": 29,
+            "levelReq": 30,
+            "strengthReq": 41,
+            "dexterityReq": null,
+            "requiredClass": {
+              "id": 7,
+              "name": "Warlock"
+            },
             "defense": 53,
             "durability": 22,
             "maxDurability": 20,
@@ -521,6 +580,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -532,7 +597,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "fd801e4830f0dfac"
         },
         {
           "id": "/Eikar#12",
@@ -550,6 +616,9 @@
             "identified": true,
             "itemLevel": 10,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -563,6 +632,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [],
             "graphic": null
           },
           "ownerType": "character",
@@ -574,7 +644,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "8c6ee40b7f833938"
         },
         {
           "id": "/Eikar#13",
@@ -592,6 +663,9 @@
             "identified": true,
             "itemLevel": 73,
             "levelReq": 62,
+            "strengthReq": 50,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 102,
             "durability": 8,
             "maxDurability": 12,
@@ -621,6 +695,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 18,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -634,6 +711,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               }
             ],
@@ -642,6 +720,9 @@
             "uniqueId": 248,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -653,7 +734,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Head",
           "x": 1,
-          "y": 0
+          "y": 0,
+          "contentHash": "b307c91df54e36aa"
         },
         {
           "id": "/Eikar#14",
@@ -671,6 +753,9 @@
             "identified": true,
             "itemLevel": 10,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -684,6 +769,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [],
             "graphic": null
           },
           "ownerType": "character",
@@ -695,7 +781,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 1,
-          "y": 0
+          "y": 0,
+          "contentHash": "a6fb07a5bdcca63a"
         },
         {
           "id": "/Eikar#15",
@@ -713,6 +800,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 42,
+            "strengthReq": 95,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 48,
             "durability": 15,
             "maxDurability": 18,
@@ -735,6 +825,9 @@
             "uniqueId": 240,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -746,7 +839,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 8
+          "y": 8,
+          "contentHash": "4982d7424858f5a1"
         },
         {
           "id": "/Eikar#16",
@@ -763,7 +857,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 92,
-            "levelReq": null,
+            "levelReq": 45,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -780,6 +877,9 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
             "graphic": 0
           },
           "ownerType": "character",
@@ -791,7 +891,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "e333187002e2542d"
         },
         {
           "id": "/Eikar#17",
@@ -809,6 +910,9 @@
             "identified": true,
             "itemLevel": 13,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -822,6 +926,7 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [],
             "graphic": null
           },
           "ownerType": "character",
@@ -833,7 +938,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 0,
-          "y": 2
+          "y": 2,
+          "contentHash": "96924f01d7811e91"
         },
         {
           "id": "/Eikar#18",
@@ -850,7 +956,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 95,
-            "levelReq": null,
+            "levelReq": 89,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -872,6 +981,9 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
             "graphic": 1
           },
           "ownerType": "character",
@@ -883,7 +995,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 5,
-          "y": 3
+          "y": 3,
+          "contentHash": "a838ee02e8590c98"
         },
         {
           "id": "/Eikar#19",
@@ -901,6 +1014,9 @@
             "identified": true,
             "itemLevel": 92,
             "levelReq": 67,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -918,6 +1034,9 @@
             "uniqueId": 272,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
             "graphic": 1
           },
           "ownerType": "character",
@@ -929,7 +1048,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Neck",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "a1e8f3d94a5336c9"
         },
         {
           "id": "/Eikar#20",
@@ -946,7 +1066,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 99,
-            "levelReq": null,
+            "levelReq": 65,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -967,6 +1090,10 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
             "graphic": 0
           },
           "ownerType": "character",
@@ -978,7 +1105,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Right ring",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "dd10691bc5a6b2ca"
         },
         {
           "id": "/Eikar#21",
@@ -995,7 +1123,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 21,
-            "levelReq": null,
+            "levelReq": 13,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1015,6 +1146,10 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1026,7 +1161,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Left ring",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "7bd593c89040b7d3"
         },
         {
           "id": "/Eikar#22",
@@ -1043,7 +1179,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1060,6 +1199,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1071,7 +1211,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "c84b0164df4dc563"
         },
         {
           "id": "/Eikar#23",
@@ -1088,7 +1229,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 25,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1104,6 +1248,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1115,7 +1260,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 2
+          "y": 2,
+          "contentHash": "3b5aaf3430a9aef7"
         },
         {
           "id": "/Eikar#24",
@@ -1133,6 +1279,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 64,
+            "strengthReq": 81,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 99,
             "durability": 8,
             "maxDurability": 8,
@@ -1156,6 +1305,9 @@
             "uniqueId": 369,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1167,7 +1319,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Feet",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "9cde89f6b330586b"
         },
         {
           "id": "/Eikar#27",
@@ -1185,6 +1338,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 80,
+            "strengthReq": 50,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 63,
             "durability": 11,
             "maxDurability": 12,
@@ -1205,6 +1361,9 @@
             "uniqueId": 373,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1216,7 +1375,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Belt",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "ab2a7c6af4649677"
         },
         {
           "id": "/Eikar#32",
@@ -1233,7 +1393,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 87,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1249,6 +1412,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1260,7 +1424,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 7,
-          "y": 3
+          "y": 3,
+          "contentHash": "5eb03a3c71c876f7"
         },
         {
           "id": "/Eikar#33",
@@ -1277,7 +1442,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1293,6 +1461,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1304,7 +1473,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 7,
-          "y": 4
+          "y": 4,
+          "contentHash": "511ffb837c623acc"
         },
         {
           "id": "/Eikar#34",
@@ -1321,7 +1491,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1337,6 +1510,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1348,7 +1522,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 7,
-          "y": 5
+          "y": 5,
+          "contentHash": "a473d55b20be5258"
         },
         {
           "id": "/Eikar#35",
@@ -1365,7 +1540,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 92,
-            "levelReq": null,
+            "levelReq": 20,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1381,6 +1559,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -1392,7 +1571,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 7,
-          "y": 6
+          "y": 6,
+          "contentHash": "346522c7e2b57d89"
         },
         {
           "id": "/Eikar#36",
@@ -1410,6 +1590,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 66,
+            "strengthReq": 44,
+            "dexterityReq": 37,
+            "requiredClass": null,
             "defense": null,
             "durability": 35,
             "maxDurability": 35,
@@ -1430,6 +1613,12 @@
             "uniqueId": 388,
             "invWidth": 1,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1441,7 +1630,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Right hand",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "2363471b82c843ca"
         },
         {
           "id": "/Eikar#37",
@@ -1459,6 +1649,12 @@
             "identified": true,
             "itemLevel": 63,
             "levelReq": 52,
+            "strengthReq": 38,
+            "dexterityReq": null,
+            "requiredClass": {
+              "id": 7,
+              "name": "Warlock"
+            },
             "defense": 49,
             "durability": 19,
             "maxDurability": 20,
@@ -1492,6 +1688,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 18,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -1505,6 +1704,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               }
             ],
@@ -1513,6 +1713,12 @@
             "uniqueId": 411,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1524,10 +1730,2314 @@
           "location": "equipped",
           "locationLabel": "Equipped — Left hand",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "422033ed68ad36f6"
         }
       ],
-      "hiddenCells": []
+      "hiddenCells": [],
+      "inventoryCarryConflicts": [],
+      "stats": {
+        "unusedStatPoints": 0,
+        "unusedSkillPoints": 0,
+        "base": {
+          "strength": 47,
+          "dexterity": 20,
+          "vitality": 478,
+          "energy": 20,
+          "life": 1662,
+          "mana": 161,
+          "stamina": 633,
+          "resistances": {
+            "fire": [
+              10,
+              -20,
+              -70
+            ],
+            "cold": [
+              10,
+              -20,
+              -70
+            ],
+            "lightning": [
+              10,
+              -20,
+              -70
+            ],
+            "poison": [
+              10,
+              -20,
+              -70
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": [
+          {
+            "strength": 68,
+            "dexterity": 27,
+            "vitality": 513,
+            "energy": 76,
+            "life": 1927,
+            "mana": 423,
+            "stamina": 668,
+            "resistances": {
+              "fire": [
+                62,
+                32,
+                -18
+              ],
+              "cold": [
+                75,
+                75,
+                46
+              ],
+              "lightning": [
+                75,
+                75,
+                32
+              ],
+              "poison": [
+                75,
+                75,
+                57
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 130,
+            "hitRecovery": 20,
+            "runWalk": 20,
+            "blockRate": 0,
+            "magicFind": 111,
+            "goldFind": 156,
+            "damageReduced": 0,
+            "damageReducedPercent": 10,
+            "magicDamageReduced": 8
+          },
+          {
+            "strength": 68,
+            "dexterity": 27,
+            "vitality": 495,
+            "energy": 27,
+            "life": 1873,
+            "mana": 325,
+            "stamina": 650,
+            "resistances": {
+              "fire": [
+                21,
+                -9,
+                -59
+              ],
+              "cold": [
+                75,
+                55,
+                5
+              ],
+              "lightning": [
+                71,
+                41,
+                -9
+              ],
+              "poison": [
+                75,
+                66,
+                16
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 60,
+            "hitRecovery": 20,
+            "runWalk": 20,
+            "blockRate": 0,
+            "magicFind": 111,
+            "goldFind": 156,
+            "damageReduced": 0,
+            "damageReducedPercent": 10,
+            "magicDamageReduced": 2
+          }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 47
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 14
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 478
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Measured Wrath",
+                "pieces": null,
+                "value": 18
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Ondal's Wisdom",
+                "pieces": null,
+                "value": 49
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1662
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 148
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Measured Wrath",
+                "pieces": null,
+                "value": 54
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 161
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 146
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Ondal's Wisdom",
+                "pieces": null,
+                "value": 98
+              },
+              {
+                "kind": "percent",
+                "name": null,
+                "pieces": null,
+                "value": 8
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 633
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Measured Wrath",
+                "pieces": null,
+                "value": 18
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Stone Grip",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Flame Rift",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Fortune",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Stone Grip",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Flame Rift",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Fortune",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Stone Grip",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Flame Rift",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Fortune",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Doom Turn",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -51
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Doom Turn",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -21
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Doom Turn",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -37
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -7
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sandstorm Trek",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -62
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sandstorm Trek",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -32
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Measured Wrath",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sandstorm Trek",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Ondal's Wisdom",
+                "pieces": null,
+                "value": 45
+              },
+              {
+                "kind": "item",
+                "name": "Measured Wrath",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "item",
+                "name": "Stone Grip",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Doom Turn",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Arachnid Mesh",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Magefist",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "hitRecovery": [
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 74
+              },
+              {
+                "kind": "item",
+                "name": "Small Charm of Good Luck",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 26
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Fortune",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 156
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "magicDamageReduced": [
+              {
+                "kind": "item",
+                "name": "Ondal's Wisdom",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Doom Turn",
+                "pieces": null,
+                "value": 2
+              }
+            ]
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 47
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 14
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 478
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1662
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 148
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 161
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 146
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "percent",
+                "name": null,
+                "pieces": null,
+                "value": 8
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 633
+              },
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Mara's Kaleidoscope",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Stone Grip",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Flame Rift",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Fortune",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Stone Grip",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Flame Rift",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Fortune",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Stone Grip",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Flame Rift",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Fortune",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Doom Turn",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -10
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Doom Turn",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Doom Turn",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Amber Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sandstorm Trek",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -21
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sandstorm Trek",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Mara's Kaleidoscope",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sandstorm Trek",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Grand Charm",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Shimmering Small Charm",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Stone Grip",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Doom Turn",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Arachnid Mesh",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Magefist",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "hitRecovery": [
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 74
+              },
+              {
+                "kind": "item",
+                "name": "Small Charm of Good Luck",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 26
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Fortune",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 156
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [
+              {
+                "kind": "item",
+                "name": "Harlequin Crest",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "magicDamageReduced": [
+              {
+                "kind": "item",
+                "name": "Doom Turn",
+                "pieces": null,
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "mercenaryStats": {
+        "level": 94,
+        "base": {
+          "strength": 206,
+          "dexterity": 167,
+          "vitality": null,
+          "energy": null,
+          "life": 2190,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              61
+            ],
+            "cold": [
+              75,
+              75,
+              61
+            ],
+            "lightning": [
+              75,
+              75,
+              61
+            ],
+            "poison": [
+              75,
+              75,
+              61
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": {
+          "strength": 206,
+          "dexterity": 167,
+          "vitality": null,
+          "energy": null,
+          "life": 2190,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              61
+            ],
+            "cold": [
+              75,
+              75,
+              61
+            ],
+            "lightning": [
+              75,
+              75,
+              61
+            ],
+            "poison": [
+              75,
+              75,
+              61
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equippedSources": {
+          "strength": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 206
+            }
+          ],
+          "dexterity": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 167
+            }
+          ],
+          "vitality": [],
+          "energy": [],
+          "life": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 2190
+            }
+          ],
+          "mana": [],
+          "stamina": [],
+          "resistances": {
+            "fire": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "cold": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "lightning": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "poison": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ]
+          },
+          "attackSpeed": [],
+          "castRate": [],
+          "hitRecovery": [],
+          "runWalk": [],
+          "blockRate": [],
+          "magicFind": [],
+          "goldFind": [],
+          "damageReduced": [],
+          "damageReducedPercent": [],
+          "magicDamageReduced": []
+        }
+      }
     }
   }
 }

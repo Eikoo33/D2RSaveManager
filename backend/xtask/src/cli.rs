@@ -175,7 +175,7 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fakes::{Workspace, mutation_report};
+    use crate::fakes::{ClosedPort, Workspace, mutation_report};
 
     fn invoke(workspace: &mut Workspace, args: &[&str]) -> (u8, String) {
         let args: Vec<String> = args.iter().map(|v| v.to_string()).collect();
@@ -436,19 +436,14 @@ Options:
 
     #[test]
     fn measure_reports_a_server_that_cannot_be_launched() {
-        let port = std::net::TcpListener::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap()
-            .port()
-            .to_string();
+        let port = ClosedPort::new();
         let mut workspace = Workspace::new();
         let (code, text) = invoke(
             &mut workspace,
             &[
                 "measure",
                 "--port",
-                &port,
+                &port.port.to_string(),
                 "--",
                 "missing-program-d2r",
                 "-jar",

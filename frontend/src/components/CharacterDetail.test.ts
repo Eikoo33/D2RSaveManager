@@ -1,7 +1,20 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type CharacterInfo, type ItemRecord, type Status } from '../api'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  api,
+  ApiError,
+  type BufferedItem,
+  type BufferView,
+  type CharacterInfo,
+  type CharacterStats,
+  type ItemRecord,
+  type MercenaryStats,
+  type Status,
+} from '../api'
+import { breakdown, characterStats, statValues } from '../statValues.fixture'
+import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
+import { clearPicks } from '../selection'
 import { CLASS_IMAGE } from '../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
 
@@ -27,11 +40,29 @@ const CHARACTER = {
   files: [],
   error: null,
   hasMercenary: false,
+  hasCube: false,
 } as CharacterInfo
+
+/** statistiques de l'API : seules la force et la dextérité de chaque jeu d'armes comptent ici */
+const stats = (...sets: [number, number][]): CharacterStats => ({
+  ...characterStats(),
+  equipped: sets.map(([strength, dexterity]) => statValues({ strength, dexterity })),
+})
+const STATS = stats([100, 50], [120, 60])
+/** fiche sans objet renvoyée par l'API */
+const EMPTY_SHEET = { items: [], hiddenCells: [], inventoryCarryConflicts: [], stats: STATS, mercenaryStats: null }
+
+/** vue du tampon renvoyée par l'API */
+const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
+/** objet du tampon qui a cet id */
+const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
 
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
-  vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [] } as never)
+  store.toasts.splice(0)
+  moveBuffer.entries = []
+  vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
+  vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
 })
 
 async function detail() {
@@ -125,6 +156,9 @@ describe('navigation au clavier dans la liste des objets', () => {
         record('anneau', 'inventory'),
       ],
       hiddenCells: [],
+      inventoryCarryConflicts: [],
+      stats: STATS,
+      mercenaryStats: null,
     } as never)
   })
 
@@ -198,7 +232,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     const w = await sheet()
     await press(w, 'Enter')
     expect(w.find('.item.sel').exists()).toBe(false)
-    vi.spyOn(api, 'character').mockResolvedValue({ items: [], hiddenCells: [] } as never)
+    vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
     const empty = await sheet()
     await press(empty, 'ArrowDown')
     expect(empty.find('.item.sel').exists()).toBe(false)
@@ -244,7 +278,13 @@ describe('fiche du personnage', () => {
     Element.prototype.scrollIntoView = function (this: Element) {
       scrolled.push(this)
     }
-    vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS, hiddenCells: [] } as never)
+    vi.spyOn(api, 'character').mockResolvedValue({
+      items: ITEMS,
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+      stats: STATS,
+      mercenaryStats: null,
+    } as never)
   })
 
   async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}) {
@@ -263,6 +303,14 @@ describe('fiche du personnage', () => {
   const listed = (w: W) => w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())
   const groupButton = (w: W, label: string) => w.findAll('.list .group-title').find((b) => text(b.text()).startsWith(label))!
   const tooltipItem = (w: W) => w.findComponent({ name: 'ItemTooltip' })
+
+  it("défile en entier quand elle dépasse la hauteur de la fenêtre, la liste gardant son propre défilement", async () => {
+    const w = await sheet()
+    expect(w.get('section.detail').classes()).toContain('scroll')
+    expect(w.get('.body > .list').classes()).toContain('scroll')
+    // la fiche de l'objet colle en haut de la fiche défilée, dans sa colonne
+    expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
+  })
 
   describe('en-tête', () => {
     it('affiche le portrait de la classe, le niveau et la version du jeu', async () => {
@@ -327,6 +375,32 @@ describe('fiche du personnage', () => {
       expect(w.find('.partial').exists()).toBe(false)
       w = await sheet({ ...CHARACTER, error: 'fin de fichier' })
       expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
+    })
+
+    describe("objets en double d'un groupe « un seul par inventaire »", () => {
+      const conflicts = (w: W) => w.findAll('p.carry-conflict').map((p) => p.text())
+
+      it("n'affiche rien quand l'inventaire n'en a aucun en double", async () => {
+        expect(conflicts(await sheet())).toEqual([])
+      })
+
+      it('avertit, une ligne par groupe, avec le nom des objets', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({
+          items: ITEMS,
+          hiddenCells: [],
+          inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
+          stats: STATS,
+          mercenaryStats: null,
+        } as never)
+        expect(conflicts(await sheet())).toEqual([
+          'Inventory: the game allows only one of these, this character holds several: Épée, Anneau.',
+          'Inventory: the game allows only one of these, this character holds several: Jah, Shako.',
+        ])
+        store.status = { language: 'fr', muleRegex: '' } as Status
+        expect(conflicts(await sheet())[0]).toBe(
+          'Inventaire : un seul de ce type est permis par le jeu, ce personnage en a plusieurs : Épée, Anneau.',
+        )
+      })
     })
   })
 
@@ -394,9 +468,20 @@ describe('fiche du personnage', () => {
 
     it('transmet au layout les cases cachées', async () => {
       const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
-      vi.spyOn(api, 'character').mockResolvedValue({ items: ITEMS, hiddenCells: hidden } as never)
+      vi.spyOn(api, 'character').mockResolvedValue({
+        items: ITEMS,
+        hiddenCells: hidden,
+        inventoryCarryConflicts: [],
+        stats: STATS,
+        mercenaryStats: null,
+      } as never)
       const w = await sheet()
       expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual(hidden)
+    })
+
+    it('transmet au layout le nom du personnage (jamais de cube horadrique pour une mule)', async () => {
+      const w = await sheet()
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('name')).toBe('Azula')
     })
 
     it("affiche l'erreur de lecture", async () => {
@@ -434,6 +519,52 @@ describe('fiche du personnage', () => {
       w.findComponent({ name: 'CharacterLayout' }).vm.$emit('select', ITEMS[4])
       await flushPromises()
       expect(w.get('.list .item.sel').text()).toContain('Jah')
+    })
+  })
+
+  describe('exigences des objets', () => {
+    const MERC_ITEM = full('Insight', 'mercenary')
+    const MERC_STATS: MercenaryStats = {
+      level: 75,
+      base: statValues(),
+      equipped: statValues({ strength: 90, dexterity: 40 }),
+      equippedSources: breakdown(),
+    }
+    const wearer = (w: W) => tooltipItem(w).props('wearer')
+    const pick = async (w: W, r: ItemRecord) => {
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('select', r)
+      await flushPromises()
+    }
+    const withMerc = (mercenaryStats: MercenaryStats | null) =>
+      vi.spyOn(api, 'character').mockResolvedValue({
+        ...EMPTY_SHEET,
+        items: [...ITEMS, MERC_ITEM],
+        mercenaryStats,
+      } as never)
+
+    it('jugées pour le personnage, avec ses objets et le jeu d’armes affiché', async () => {
+      const w = await sheet()
+      await pick(w, ITEMS[2])
+      expect(wearer(w)).toEqual({ level: 80, strength: 100, dexterity: 50, classId: 1 })
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('weaponSet')).toBe(0)
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('update:weaponSet', 1)
+      await flushPromises()
+      expect(wearer(w)).toEqual({ level: 80, strength: 120, dexterity: 60, classId: 1 })
+    })
+
+    it('jugées pour le mercenaire pour ses objets, sans classe', async () => {
+      withMerc(MERC_STATS)
+      const w = await sheet()
+      await pick(w, MERC_ITEM)
+      expect(wearer(w)).toEqual({ level: 75, strength: 90, dexterity: 40, classId: null })
+    })
+
+    it('jamais jugées pour un mercenaire sans statistiques', async () => {
+      withMerc(null)
+      const w = await sheet()
+      await pick(w, MERC_ITEM)
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
+      expect(wearer(w)).toBeUndefined()
     })
   })
 
@@ -512,7 +643,12 @@ describe('fiche du personnage', () => {
       const w = await sheet({ ...CHARACTER, name: 'MuleA' })
       expect(listed(w)).toEqual(['Épée', 'Anneau', 'Jah'])
       await groupButton(w, 'Horadric Cube').trigger('click')
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual(['belt', 'equipped', 'cube'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual([
+        'belt',
+        'equipped',
+        'stats',
+        'cube',
+      ])
       expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
     })
 
@@ -522,6 +658,122 @@ describe('fiche du personnage', () => {
       store.status = { language: 'en', muleRegex: '^Azu' } as Status
       await flushPromises()
       expect(listed(w)).not.toContain('Shako')
+    })
+  })
+
+  describe('statistiques', () => {
+    const line = (value: number) => ({ kind: 'item' as const, name: 'Shako', pieces: null, value })
+    const SET_I = statValues({ strength: 45 })
+    const SET_II = statValues({ strength: 60 })
+    const STATS: CharacterStats = {
+      unusedStatPoints: 5,
+      unusedSkillPoints: 1,
+      base: statValues(),
+      equipped: [SET_I, SET_II],
+      equippedSources: [breakdown({ strength: [line(45)] }), breakdown({ strength: [line(60)] })],
+    }
+    const MERC: MercenaryStats = {
+      level: 72,
+      base: statValues({ strength: 100 }),
+      equipped: statValues({ strength: 130 }),
+      equippedSources: breakdown({ strength: [line(130)] }),
+    }
+    const answer = (mercenaryStats: MercenaryStats | null) =>
+      vi.spyOn(api, 'character').mockResolvedValue({
+        items: ITEMS,
+        hiddenCells: [],
+        inventoryCarryConflicts: [],
+        stats: STATS,
+        mercenaryStats,
+      } as never)
+    const block = (w: W) => w.get('.stats-block')
+    /** sous-titres des colonnes du bloc */
+    const columns = (w: W) => block(w).findAll('.stats-column').map((c) => c.get('.stats-subtitle').text())
+    const column = (w: W, title: string) =>
+      block(w)
+        .findAll('.stats-column')
+        .find((c) => c.get('.stats-subtitle').text().startsWith(title))!
+    /** force de base et avec objets d'une colonne */
+    const strength = (w: W, title: string) =>
+      column(w, title)
+        .findAll('tbody tr')[0]
+        .findAll('td')
+        .map((c) => c.text())
+
+    it('place le bloc au-dessus du layout, sur toute la largeur, hors de la fiche de l’objet', async () => {
+      answer(MERC)
+      const w = await sheet()
+      const body = w.get('.body')
+      expect(body.element.firstElementChild).toBe(block(w).element)
+      expect(body.element.children[1]).toBe(w.get('.layout').element)
+      expect(w.find('.preview .stats-block').exists()).toBe(false)
+      expect(w.findAll('.stats-block')).toHaveLength(1)
+    })
+
+    it('montre trois colonnes pour le personnage, avec le jeu d’armes affiché et ses points non dépensés', async () => {
+      answer(null)
+      const w = await sheet()
+      expect(text(block(w).get('.group-title').text())).toBe('Statistics')
+      expect(block(w).get('.group-title').attributes('aria-expanded')).toBe('true')
+      expect(columns(w)).toEqual(['Statistics', 'Resistances', 'Other'])
+      expect(strength(w, 'Statistics')).toEqual(['30', '45'])
+      expect(column(w, 'Statistics').text()).toContain('Stat points remaining55')
+      expect(column(w, 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
+      expect(column(w, 'Other').get('.none').text()).toBe('—')
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('update:weaponSet', 1)
+      await flushPromises()
+      expect(w.findComponent({ name: 'CharacterLayout' }).props('weaponSet')).toBe(1)
+      expect(strength(w, 'Statistics')).toEqual(['30', '60'])
+    })
+
+    it('donne à chaque colonne le détail par source de ses valeurs, celui du jeu d’armes affiché', async () => {
+      answer(MERC)
+      const w = await sheet()
+      const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
+      expect(sources()).toEqual([...Array(3).fill(STATS.equippedSources[0]), MERC.equippedSources])
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('update:weaponSet', 1)
+      await flushPromises()
+      expect(sources()).toEqual([...Array(3).fill(STATS.equippedSources[1]), MERC.equippedSources])
+    })
+
+    it('ajoute une quatrième colonne pour le mercenaire, avec son niveau, sans points ni bouton à part', async () => {
+      answer(MERC)
+      const w = await sheet()
+      expect(columns(w)).toEqual(['Statistics', 'Resistances', 'Other', 'Mercenary (level 72)'])
+      expect(strength(w, 'Mercenary')).toEqual(['100', '130'])
+      expect(column(w, 'Mercenary').findAll('table').map((t) => t.classes()[0])).toEqual(['stats', 'resistances'])
+      expect(column(w, 'Mercenary').text()).not.toContain('points')
+      expect(block(w).findAll('.group-title')).toHaveLength(1)
+    })
+
+    it('en français', async () => {
+      store.status = { language: 'fr' } as Status
+      answer(MERC)
+      const w = await sheet()
+      expect(text(block(w).get('.group-title').text())).toBe('Statistiques')
+      expect(columns(w)).toEqual(['Statistiques', 'Résistances', 'Autres', 'Mercenaire (niveau 72)'])
+    })
+
+    it('replie le bloc entier et retient le choix', async () => {
+      answer(MERC)
+      const w = await sheet()
+      await block(w).get('.group-title').trigger('click')
+      expect(block(w).get('.group-title').attributes('aria-expanded')).toBe('false')
+      expect(block(w).find('.stats-column').exists()).toBe(false)
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'stats'])
+    })
+
+    it('replie les statistiques d’une mule par défaut', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      answer(MERC)
+      const w = await sheet({ ...CHARACTER, name: 'MuleA' })
+      expect(block(w).find('.stats-column').exists()).toBe(false)
+    })
+
+    it('n’en montre aucune pendant la lecture', async () => {
+      vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
+      const w = await sheet()
+      expect(w.find('.stats-block').exists()).toBe(false)
     })
   })
 
@@ -567,7 +819,7 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise((r) => (resolve = r)) as never)
       await w.setProps({ character: { ...CHARACTER, id: '/Autre', name: 'Autre' }, focus: { itemId: 'Jah', seq: 1 } })
       expect(w.find('.item.sel').exists()).toBe(false)
-      resolve({ items: [...ITEMS], hiddenCells: [] })
+      resolve({ ...EMPTY_SHEET, items: [...ITEMS] })
       await flushPromises()
       expect(w.get('.list .item.sel').text()).toContain('Jah')
     })
@@ -608,6 +860,222 @@ describe('fiche du personnage', () => {
       await w.setProps({ character: { ...CHARACTER, id: '/Autre', name: 'Autre' } })
       await flushPromises()
       expect(listed(w)).not.toContain('potion')
+    })
+  })
+})
+
+describe('choix des objets à déplacer, sur la fiche du personnage', () => {
+  /** objet de l'API, de son propriétaire */
+  const owned = (id: string, name: string, location: string, ownerId = '/Azula') =>
+    ({ ...full(name, location), id, ownerId }) as ItemRecord
+  const AZULA_ITEMS = [
+    owned('/Azula#1', 'Shako', 'equipped'),
+    owned('/Azula#2', 'Insight', 'mercenary'),
+    owned('/Azula#3', 'potion', 'belt'),
+    owned('/Azula#4', 'Épée', 'inventory'),
+    owned('/Azula#5', 'Anneau', 'stash'),
+    owned('/Azula#6', 'Jah', 'cube'),
+  ]
+  const OTHER = { ...CHARACTER, id: '/Bob', name: 'Bob' }
+  const BOB_ITEMS = [owned('/Bob#1', 'Lance', 'inventory', '/Bob')]
+
+  beforeEach(() => {
+    // tous les groupes dépliés, ceinture comprise
+    localStorage.setItem('d2r.collapsedGroups', '[]')
+    vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
+      ({ ...EMPTY_SHEET, items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS }) as never,
+    )
+  })
+  afterEach(() => {
+    clearPicks()
+    localStorage.clear()
+  })
+
+  async function sheet(character: CharacterInfo = CHARACTER) {
+    const w = mount(CharacterDetail, { props: { character, folders: [] }, global: { stubs: STUBS } })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof sheet>>
+  /** ligne de la liste qui montre l'objet de ce nom */
+  const row = (w: W, name: string) => w.findAll('.list .row').find((r) => r.find('.item-text').text().startsWith(name))
+  const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
+  const bar = (w: W) => w.find('.move-selection')
+
+  it('ne propose plus le tampon dans la barre de sélection', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
+  })
+
+  it('place la barre de sélection sous les grilles du layout, une seule fois, même layout replié', async () => {
+    const w = await sheet()
+    await box(w, 'Épée')!.trigger('click')
+    expect(w.findAll('.move-selection')).toHaveLength(1)
+    const grids = w.findComponent({ name: 'CharacterLayout' })
+    expect(grids.element.parentElement).toBe(w.get('.layout').element)
+    expect(grids.element.nextElementSibling).toBe(bar(w).element)
+
+    await w.get('.layout .group-title').trigger('click')
+
+    expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+    expect(w.get('.layout .group-title').element.nextElementSibling).toBe(bar(w).element)
+  })
+
+  it("offre une case pour chaque objet qu'on peut déplacer, pas pour la ceinture", async () => {
+    const w = await sheet()
+    for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
+      expect(box(w, name)?.exists(), name).toBe(true)
+      expect(box(w, name)!.attributes('aria-label')).toBe('Select for moving')
+    }
+    expect(row(w, 'potion')?.exists()).toBe(true)
+    expect(box(w, 'potion')!.exists()).toBe(false)
+  })
+
+  it("cocher une case choisit l'objet et le marque, sans changer l'objet affiché", async () => {
+    const w = await sheet()
+    expect(bar(w).exists()).toBe(false)
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+
+    await box(w, 'Épée')!.trigger('click')
+
+    expect(bar(w).exists()).toBe(true)
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect(row(w, 'Épée')!.classes()).toContain('picked')
+    expect(row(w, 'Jah')!.classes()).not.toContain('picked')
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+    expect(w.find('.item.sel').exists()).toBe(false)
+  })
+
+  it('décocher la case retire l\'objet de la sélection', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    await box(w, 'Jah')!.trigger('click')
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+
+    await box(w, 'Épée')!.trigger('click')
+
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+  })
+
+  it("« Unselect all » décoche toutes les cases", async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    await box(w, 'Shako')!.trigger('click')
+
+    await bar(w).get('button').trigger('click')
+
+    expect(bar(w).exists()).toBe(false)
+    expect(w.findAll('.list .row.picked')).toHaveLength(0)
+    expect(w.findAll('.list input[type="checkbox"]').some((b) => (b.element as HTMLInputElement).checked)).toBe(false)
+  })
+
+  it("garde la sélection en passant à un autre personnage, et l'y complète", async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+
+    await w.setProps({ character: OTHER })
+    await flushPromises()
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    await box(w, 'Lance')!.trigger('click')
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+
+    await w.setProps({ character: { ...CHARACTER } })
+    await flushPromises()
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+    expect(bar(w).find('.count').text()).toBe('2 items selected')
+  })
+
+  it('garde la sélection après un rechargement où les objets choisis sont toujours là', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+
+    await w.setProps({ character: { ...CHARACTER } })
+    await flushPromises()
+
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
+    const w = await sheet()
+    expect(box(w, 'Épée')?.exists()).toBe(true)
+    await box(w, 'Épée')!.trigger('click')
+    await box(w, 'Jah')!.trigger('click')
+
+    vi.mocked(api.character).mockResolvedValue({
+      items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
+      hiddenCells: [],
+      inventoryCarryConflicts: [],
+      stats: STATS,
+      mercenaryStats: null,
+    } as never)
+    await w.setProps({ character: { ...CHARACTER } })
+    await flushPromises()
+
+    expect(bar(w).exists()).toBe(false)
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
+  })
+
+  describe('tampon, depuis la ligne de chaque objet', () => {
+    const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
+    const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')
+
+    it("offre un bouton pour chaque objet que le tampon accepte, pas pour la ceinture", async () => {
+      const w = await sheet()
+      for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
+        expect(toggle(w, name)?.exists(), name).toBe(true)
+        expect(toggle(w, name)!.attributes('title'), name).toBe('Put in the buffer')
+      }
+      expect(row(w, 'potion')?.exists()).toBe(true)
+      expect(toggle(w, 'potion')!.exists()).toBe(false)
+    })
+
+    it("met l'objet dans le tampon, le confirme et le marque à côté de son nom, sans changer l'objet affiché", async () => {
+      const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
+      const w = await sheet()
+      expect(mark(w, 'Épée')?.exists()).toBe(false)
+
+      await toggle(w, 'Épée')!.trigger('click')
+      await flushPromises()
+
+      expect(add).toHaveBeenCalledWith('/Azula#4')
+      expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Épée put in the buffer']])
+      expect(mark(w, 'Épée')!.attributes('title')).toBe('In the buffer')
+      expect(toggle(w, 'Épée')!.attributes('title')).toBe('Remove from the buffer')
+      expect(mark(w, 'Jah')!.exists()).toBe(false)
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("retire du tampon, par sa référence, l'objet qui y est", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
+      const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
+      const w = await sheet()
+      await toggle(w, 'Jah')!.trigger('click')
+      await flushPromises()
+      expect(remove).toHaveBeenCalledWith('ref|/Azula#6')
+      expect(mark(w, 'Jah')!.exists()).toBe(false)
+    })
+
+    it("lit le tampon à l'ouverture de la fiche, et le relit quand les sauvegardes changent", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
+      const w = await sheet()
+      expect(api.buffer).toHaveBeenCalledOnce()
+      expect(mark(w, 'Jah')!.exists()).toBe(true)
+      expect(mark(w, 'Épée')!.exists()).toBe(false)
+
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
+      store.revision++
+      await flushPromises()
+      expect(mark(w, 'Jah')!.exists()).toBe(false)
+      expect(mark(w, 'Épée')!.exists()).toBe(true)
+      w.unmount()
     })
   })
 })

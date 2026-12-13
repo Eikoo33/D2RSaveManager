@@ -1,7 +1,10 @@
 //! Data of the API, without logic.
 
 pub mod archive;
+pub mod buffer;
 pub mod export;
+pub mod item_move;
 pub mod items;
 pub mod saves;
 pub mod sets_and_uniques;
+pub mod statistics;

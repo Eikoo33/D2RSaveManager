@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type MoveResult, type Status } from './api'
-import { confirmDialog, createFolderInteractive, dialog, moveCharacters, promptDialog } from './dialogs'
+import {
+  alertDialog,
+  confirmDialog,
+  createFolderInteractive,
+  dialog,
+  moveCharacters,
+  promptDialog,
+} from './dialogs'
 import { store } from './store'
 
 /** attend que la boîte de dialogue s'affiche, puis donne la réponse de l'utilisateur (null : Annuler) */
@@ -56,6 +63,18 @@ describe('boîtes de dialogue', () => {
     const result = promptDialog('Nom', 'Texte')
     expect(await answer(null)).toMatchObject({ value: '', okLabel: 'OK', placeholder: '' })
     expect(await result).toBeNull()
+  })
+
+  it("avertit, avec le seul bouton « OK », et se ferme quand l'utilisateur l'a lu", async () => {
+    const result = alertDialog('Jeu lancé', 'Quittez le jeu.')
+    expect(await answer('')).toMatchObject({
+      kind: 'alert',
+      title: 'Jeu lancé',
+      message: 'Quittez le jeu.',
+      okLabel: 'OK',
+    })
+    await expect(result).resolves.toBeUndefined()
+    expect(dialog.current).toBeNull()
   })
 })
 

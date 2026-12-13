@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer/remove",
+    "params": {},
+    "body": "{\"reference\":\"nope\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid buffer reference: 'nope' (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash> expected)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

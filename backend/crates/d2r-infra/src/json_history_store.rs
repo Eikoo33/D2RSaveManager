@@ -1,19 +1,15 @@
 //! The files of the histories (`HistoryStore` port): `history/scans.json` and
 //! `history/backups.json` of the data folder, independent of each other.
 
-use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use d2r_app::history::backup_history::BackupHistoryData;
 use d2r_app::history::history_store::HistoryStore;
 use d2r_app::history::scan_history::ScanHistoryData;
-use serde::Serialize;
-use serde::de::DeserializeOwned;
-use serde_json::Value;
 
-/// Version of the format of the files, written first in each.
-const VERSION: u64 = 1;
+use crate::versioned_json::{load, save};
+
 /// File of the history of the scans.
 const SCANS: &str = "scans.json";
 /// File of the history of the copies.
@@ -57,48 +53,6 @@ impl HistoryStore for JsonHistoryStore {
     fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()> {
         save(&self.file(BACKUPS), history)
     }
-}
-
-/// The content of `file` without its version, none if the file is absent; why it cannot be
-/// read otherwise (not JSON, not an object, another version, other fields).
-fn load<T: DeserializeOwned>(file: &Path) -> Result<Option<T>, String> {
-    if !file.is_file() {
-        return Ok(None);
-    }
-    let unreadable = |reason: String| format!("{}: {reason}", file.display());
-    let text = fs::read_to_string(file).map_err(|e| unreadable(e.to_string()))?;
-    let value: Value = serde_json::from_str(&text).map_err(|e| unreadable(e.to_string()))?;
-    let Value::Object(mut map) = value else {
-        return Err(unreadable("not a JSON object".to_owned()));
-    };
-    match map.remove("version") {
-        Some(version) if version == VERSION => {}
-        version => {
-            let version = version.unwrap_or(Value::Null);
-            return Err(unreadable(format!("unsupported version {version}")));
-        }
-    }
-    serde_json::from_value(Value::Object(map))
-        .map(Some)
-        .map_err(|e| unreadable(e.to_string()))
-}
-
-/// Writes `content` with its version first into a temporary file of the folder of `file`,
-/// then renames it over `file`.
-fn save<T: Serialize>(file: &Path, content: &T) -> io::Result<()> {
-    // the folder of a file of the histories is always the `history` folder
-    fs::create_dir_all(file.parent().unwrap_or(Path::new("")))?;
-    // the content is a non-empty object: the version goes before its first field
-    let json = serde_json::to_string(content)?;
-    let mut temporary = file.as_os_str().to_owned();
-    temporary.push(".tmp");
-    fs::write(
-        &temporary,
-        format!("{{\"version\":{VERSION},{}", &json[1..]),
-    )?;
-    fs::rename(&temporary, file).inspect_err(|_| {
-        let _ = fs::remove_file(&temporary);
-    })
 }
 
 #[cfg(test)]

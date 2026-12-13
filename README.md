@@ -51,7 +51,7 @@ The full, numbered list of requirements is in the [functional specification](doc
   - runes, gems, materials, weapons, armour, charms, rings, amulets and jewels, in the variant the game gave each copy;
   - own image of the uniques and set items that have one;
   - otherwise, a pictogram tinted by quality.
-- **Full-text search** with facets (quality, type, base type, location, ethereal, sockets, owner), sorting and pagination. Copies of the same unique, set item or runeword are grouped on one row.
+- **Full-text search** with facets (quality, type, base type, location, ethereal, in the move buffer, sockets, owner), sorting and pagination. Copies of the same unique, set item or runeword are grouped on one row.
 - **Full export of the inventory** from the Items tab, as CSV files (in a zip), JSON or an Excel workbook: every item of every character and stash, archived ones included, sorted into sheets by type.
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card.
 - **Sets and uniques:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are.
@@ -130,7 +130,7 @@ A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.c
 
 ### Backing up the saves, with git
 
-Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day update the same folder, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored.
+Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day update the same folder, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
 
 The saves folder can be a git repository. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it. The default message follows the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French); a message you wrote yourself is never changed.
@@ -187,7 +187,6 @@ Full list and details: [configuration.md](doc/technical/configuration.md). Stora
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
 - The bonuses of socketed gems and runes are not added to the parent item's properties. Socketed items are listed separately, and runewords do show their own properties.
-- The required level takes the base, uniques and sets into account, not magic or rare affixes.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.
 
@@ -338,7 +337,9 @@ The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core
 
 - [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT): Excel tables and RotW strings;
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions;
-- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables.
+- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables;
+- `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/`: extracted whole from the game's own archives (D2R 3.4.95032) with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT).
+- `gems.txt` (the bonuses of runes and gems in sockets) and `properties.txt` (property codes → stats), in `backend/crates/d2r-core/donnees/excel/`: converted from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, "Diablo 2 Resurrected JSON Data"), `json/gems.json` and `json/properties.json` at commit `85b25c06` (2026-11-14), only the columns the application reads (`LICENSE-d2data.txt`).
 
 Rune icons come from [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converted to PNG with a transparent background), gem and material icons from [diablo2.io](https://diablo2.io/misc/) (see `frontend/src/assets/items/README.md`). Images of weapons, armour and misc items come from [diablo2.io](https://diablo2.io/base/) (see `frontend/src/assets/bases/README.md`), as do those of charms, rings, amulets and jewels and the own images of uniques and set items (see `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` and `frontend/src/assets/uniques/README.md`). The class portraits are the game's own, taken from [Maxroll](https://maxroll.gg/d2) (`frontend/src/assets/classes/`).
 

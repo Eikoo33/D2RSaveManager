@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { DescribedItem, Status } from '../api'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { store } from '../store'
-import ItemTooltip from './ItemTooltip.vue'
+import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 
 function item(over: Partial<DescribedItem> = {}): DescribedItem {
   return {
@@ -20,6 +20,9 @@ function item(over: Partial<DescribedItem> = {}): DescribedItem {
     identified: true,
     itemLevel: 1,
     levelReq: null,
+    strengthReq: null,
+    dexterityReq: null,
+    requiredClass: null,
     defense: null,
     durability: null,
     maxDurability: null,
@@ -34,13 +37,14 @@ function item(over: Partial<DescribedItem> = {}): DescribedItem {
     invWidth: 1,
     invHeight: 3,
     graphic: null,
+    equipSlots: [4, 5, 11, 12],
     ...over,
   }
 }
 
 const rune = (code: string, name: string) => item({ code, name, baseName: name, quality: 'normal', category: 'rune' })
 
-const tip = (it: DescribedItem) => mount(ItemTooltip, { props: { item: it } })
+const tip = (it: DescribedItem, wearer?: Wearer) => mount(ItemTooltip, { props: { item: it, wearer } })
 
 /** textes des lignes ordinaires de la fiche */
 const lines = (w: ReturnType<typeof tip>) => w.findAll('.line').map((l) => [l.text(), l.classes()])
@@ -139,7 +143,56 @@ describe("fiche d'un objet", () => {
   })
 
   it("n'affiche aucune de ces lignes quand elles ne s'appliquent pas", () => {
-    expect(lines(tip(item({ maxDurability: 0, levelReq: 0 })))).toEqual([])
+    expect(lines(tip(item({ maxDurability: 0, levelReq: 0, strengthReq: 0, dexterityReq: 0 })))).toEqual([])
+  })
+
+  it("montre les exigences dans l'ordre du jeu : classe, dextérité, force, puis niveau", () => {
+    const bow = item({
+      levelReq: 15,
+      strengthReq: 25,
+      dexterityReq: 50,
+      requiredClass: { id: 0, name: 'Amazon' },
+      quantity: 3,
+      identified: false,
+    })
+    expect(lines(tip(bow))).toEqual([
+      ['Quantity: 3', ['line']],
+      ['(Amazon Only)', ['line']],
+      ['Required Dexterity: 50', ['line']],
+      ['Required Strength: 25', ['line']],
+      ['Required Level: 15', ['line']],
+      ['Unidentified', ['line', 'warn']],
+    ])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    const fr = item({ strengthReq: 25, dexterityReq: 50, requiredClass: { id: 0, name: 'Amazone' } })
+    expect(lines(tip(fr))).toEqual([
+      ['(Amazone uniquement)', ['line']],
+      ['Dextérité requise : 50', ['line']],
+      ['Force requise : 25', ['line']],
+    ])
+  })
+
+  it('dessine en rouge chaque exigence que le porteur ne remplit pas, et elle seule', () => {
+    const necro = { id: 2, name: 'Necromancer' }
+    const req = item({ levelReq: 30, strengthReq: 100, dexterityReq: 80, requiredClass: necro })
+    const short = { level: 29, strength: 99, dexterity: 79, classId: 1 }
+    expect(lines(tip(req, short))).toEqual([
+      ['(Necromancer Only)', ['line', 'unmet']],
+      ['Required Dexterity: 80', ['line', 'unmet']],
+      ['Required Strength: 100', ['line', 'unmet']],
+      ['Required Level: 30', ['line', 'unmet']],
+    ])
+    const exact = { level: 30, strength: 100, dexterity: 80, classId: 2 }
+    expect(lines(tip(req, exact)).map(([, c]) => c)).toEqual([['line'], ['line'], ['line'], ['line']])
+  })
+
+  it('ne vérifie jamais la classe d’un porteur sans classe (mercenaire)', () => {
+    const req = item({ levelReq: 30, requiredClass: { id: 2, name: 'Necromancer' } })
+    const merc = { level: 29, strength: 0, dexterity: 0, classId: null }
+    expect(lines(tip(req, merc))).toEqual([
+      ['(Necromancer Only)', ['line']],
+      ['Required Level: 30', ['line', 'unmet']],
+    ])
   })
 
   it('liste les propriétés, puis les bonus de set', () => {

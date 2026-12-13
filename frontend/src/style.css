@@ -13,6 +13,11 @@
   --red: #d9534a;
   /* texte des messages d'erreur : contraste ≥ 5,7:1 sur les panneaux et le fond rouge des bannières */
   --error: #ff6b5e;
+  /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du rouge (affiché) */
+  --buffer: #4fc3d9;
+  /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
+  --footprint: #f4f1ea;
+  --blue: #6a8fd8;
 
   --q-unique: #c8b07a;
   --q-set: #4fd04f;
@@ -25,6 +30,11 @@
   --q-inferior: #8d8d8d;
 
   --radius: 8px;
+  /* largeur prise par le cadre d'un panneau (.panel) : 2 × 12 px de marge intérieure + 2 × 1 px de bordure */
+  --panel-frame: 26px;
+  /* hauteur minimale de la liste des objets d'une fiche (personnage, coffre partagé) : dans une fenêtre trop basse,
+     la liste garde cette hauteur et la fiche entière défile (.detail.scroll) pour l'atteindre */
+  --list-min-height: 200px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -144,6 +154,15 @@ input::placeholder {
 
 .faint {
   color: var(--faint);
+}
+
+/* panneau encadré : tampon, fiche de l'onglet Transfert, panneaux d'équipement, de grilles et d'onglets du coffre
+   partagé ; une largeur fixée sur son contenu y ajoute --panel-frame */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
 }
 
 .badge {

@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, made from the values and the breakdowns of `d2r_core::statistics`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -17,7 +17,10 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   quality, qualityLabel,                            // quality : inferior | normal | superior | magic | set | rare | unique | crafted | tempered | unknown ("runeword" is a facet and filter key, not a quality)
   tier,                                             // normal | exceptional | elite, null for a base without a tier (charms, rings…)
   runeword: boolean, ethereal: boolean, identified: boolean,
-  itemLevel: number, levelReq?: number, defense?: number,
+  itemLevel: number, levelReq?: number,
+  strengthReq?: number, dexterityReq?: number,         // required strength and dexterity (RG-OBJ-03), null without requirement
+  requiredClass?: { id: number, name: string },        // class the type of the base is restricted to: id as CharacterInfo.classId (0 Amazon … 7 Warlock), name in the item language; null for every class
+  defense?: number,
   durability?: number, maxDurability?: number, quantity?: number,
   sockets: number,
   properties: string[],        // lines as displayed in the game
@@ -26,6 +29,7 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   setKey?: string, setItemId?: number,   // set item
   uniqueId?: number,                     // unique item (uniqueitems.txt)
   invWidth: number, invHeight: number,   // size in the inventory, in cells (always set)
+  equipSlots: number[],        // equipment slots (1–12) that accept the type of the item on a character, ascending; [] if it cannot be equipped (rule of check_equip)
   graphic?: number                       // image variant read from the save (0 to 7; charms, rings, amulets, jewels)
 }
 ```
@@ -37,7 +41,10 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   ownerType: "character" | "stash", ownerId, ownerName, ownerClass?,
   folder, archived,           // folder "" = active (seen by the game)
   location, locationLabel,
-  x, y }
+  x, y,
+  contentHash }               // fingerprint of the bytes of the item in its file, without its position:
+                              // 16 lower-case hexadecimal digits (FNV-1a 64-bit); the item move checks it
+                              // to refuse an item modified since it was listed
 ```
 Values of `location`:
 - **character**: `equipped`, `inventory`, `belt`, `cube`, `stash` (personal stash), `cursor`, `mercenary`, `corpse`, `golem`, `other` (unknown storage page, damaged save);
@@ -66,9 +73,62 @@ Meaning of `x` / `y`:
 ```ts
 CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
                   expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
-                  itemCount, files: string[], error?, hasMercenary }   // unreadable file: classId -1, className "?", level 0, error set
-CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[] }
+                  itemCount, files: string[], error?, hasCube, hasMercenary }   // unreadable file: classId -1, className "?", level 0, error set
+                  // hasCube: a Horadric Cube (code box) in the inventory or the personal stash, the rule of the
+                  // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
+CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[],
+                  inventoryCarryConflicts: CarryConflict[], stats: CharacterStats, mercenaryStats: MercenaryStats | null }
+                  // inventoryCarryConflicts: always present, empty when the inventory holds at most one unique of
+                  // each carry1 group of the game (RG-DEP-02); one entry per group held more than once
+                  // stats: statistics of the character (EF-PERS-08); all 0 (vitality, energy, mana, stamina null,
+                  // resistances [0, 0, 0], maxResistances 0, every list of equippedSources empty) when its save could
+                  // not be read
+                  // mercenaryStats: statistics of its mercenary (EF-PERS-09), null without a mercenary of known type
+                  // (hireling.txt) and experience
+CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
+                  equippedSources: StatBreakdown[] }
+                  // base: the values of the save, without the items; equipped: two values with the active items
+                  // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12);
+                  // equippedSources: the detail by source of each, parallel to equipped
+MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown }
+                  // level: from its experience (hireling.txt), for the requirements of its items; base: the values of
+                  // its type at its level; equipped: with the items it wears (no weapon swap); equippedSources: its
+                  // detail by source
+StatValues      { strength, dexterity, vitality: number | null, energy: number | null, life, mana: number | null,
+                  stamina: number | null,
+                  resistances: { fire, cold, lightning, poison: [normal, nightmare, hell] },
+                  maxResistances: { fire, cold, lightning, poison },
+                  attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
+                  damageReduced, damageReducedPercent, magicDamageReduced }
+                  // vitality, energy, mana, stamina: null for a mercenary; life, mana, stamina: maximum (RG-PERS-04)
+                  // resistances: +10 per scroll of Anya's quest the character read in that difficulty or a
+                  // previous one (not for a mercenary), penalty 0 / 40 / 100 applied, between -100 and the
+                  // maximum resistance (RG-PERS-02);
+                  // maxResistances: 75 + the maximum resistance of the items, at most 95; speeds, find and the
+                  // percent reduction in percent, damageReduced and magicDamageReduced in points
+                  // (rules: business-rules.md, "Statistics of a wearer"; d2r-core statistics)
+StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: SourceLine[],
+                  resistances: { fire, cold, lightning, poison: SourceLine[][] },   // [normal, nightmare, hell]
+                  attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
+                  damageReduced, damageReducedPercent, magicDamageReduced: SourceLine[] }
+                  // the parts of each value of StatValues (but maxResistances, not detailed), adding up to it;
+                  // [] for a null value (vitality, energy, mana, stamina of a mercenary); made from
+                  // d2r-core statistics::character_breakdown / mercenary_breakdown at scan time
+SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"|"rounding"|"penalty"|"cap",
+                  name: string | null, pieces: number | null, value }
+                  // kind: base value; the scrolls of Anya's quest read in that difficulty or a previous one
+                  // (resistances of a character, +10 each); an active item (its own stats, runeword, socketed
+                  // items); the own set bonuses
+                  // of an active set item; the bonuses of a whole set; the percent bonuses of life / mana; the
+                  // rounding; the penalty of the difficulty; the bound of a resistance (its maximum, or -100)
+                  // name: the item (item, ownSetBonus) as the describer names it, or the set (setBonus), in the item
+                  // language (itemLanguage); null otherwise. pieces: setBonus only, the active pieces of the set
+                  // order: base, quest, the items (worn by slot, then the charms) each followed by its own set bonuses, the
+                  // whole sets, then percent / rounding, or rounding / penalty / cap; a part at 0 is left out
 OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions
+CarryConflict   { itemIds: string[] }   // ItemRecord.id of the items of the inventory sharing a carry1 group (2 or more),
+                  // in their order in the save; groups in the order of their first item
+                  // (d2r-core placement::limited_charms::inventory_conflicts)
 StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab,
                   gold, runes, gems, materials, uniques, sets, runewords }
                   // gold: sum of the gold of all the tabs of the .d2i (materials included)
@@ -123,6 +183,31 @@ BackupRun       { id, startedAt (same format), durationMs, triggerType, sourceDi
                   gitCommit,                 // short hash of the commit created by this backup, or null
                   gitMessage }               // git error (output of the command), or "no remote branch"
                   // triggerType: STARTUP | GAME_START | GAME | GAME_STOP | DAILY | MANUAL ; targetDir: <dir>/YYYYMMDD
+MoveDestination { owner, place, slot?, cell? }   // item move: owner = id of CharacterInfo / StashInfo; place = inventory | stash | cube |
+                  // equipped | mercenary | stash-tab-<n>; slot 1–12 for equipped / mercenary only; cell { x, y } optional (first free cell)
+MovePreview     { location, locationLabel,       // where the item arrives (ItemRecord.location and its label in the interface language)
+                  x, y,                           // column and row; equipment: x = slot number (1–12), y = 0
+                  contentHash,                    // of the item, to give back to POST /api/items/move
+                  warnings: MoveWarning[] }       // in the order class, level, strength, dexterity; they never block the move
+MoveSeriesItem  { itemId, cell?, slot? }         // POST /api/items/move/preview-series: an item of the series; cell { x, y } or slot overrides the destination's;
+                  // for equipped / mercenary without any slot, the server finds the first free slot that takes the item (in x of its preview)
+MoveSeriesPreview { items: [{ itemId,            // answer of the series preview, one entry per item in the order given
+                  preview: MovePreview | null,    // where the item would arrive, after the previous accepted items
+                  error: { code, message } | null }] }  // why it is refused (code and message of the single preview)
+MoveWarning     { kind, message, required, actual, base }  // kind: class | level | strength | dexterity; required / actual: null for the class;
+                                                       // strength / dexterity: actual = effective value of the wearer (base + active items, RG-DEP-08), base = without the items; base null for class and level
+BufferView      { entries: BufferedItem[], removed: RemovedBufferItem[], unverified: UnverifiedBufferItem[] }  // move buffer
+BufferedItem    { reference,                      // key of the reference (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>)
+                  name,                           // in the item language when it was added
+                  itemId,                         // where the item lies now, as in ItemRecord
+                  item: DescribedItem,            // the item as read at this read of the buffer, described as ItemRecord.item (items language,
+                                                  // at the level of its owner: the character's, 99 for a shared stash), for its image and card
+                  ownerId, folder, location, locationLabel, x, y,  // where the item lies now, as in ItemRecord
+                  invWidth, invHeight,            // inventory size of the item (as DescribedItem), for the footprint of a dragged entry
+                  equipSlots,                     // slots that accept the item (as DescribedItem), for the footprint on a doll
+                  contentHash }                   // to give to POST /api/items/move
+RemovedBufferItem { name, reason, message }       // reason: missing | modified; message in the interface language, without the name
+UnverifiedBufferItem { reference, name, file }    // file: <folder>/<file> that cannot be read; the reference is kept
 Error           { code, message, timestamp }         // message in the interface language; timestamp: when it was answered, RFC 3339 UTC with milliseconds
                   // code: an application code, or ROUTE_NOT_FOUND (404) / METHOD_NOT_ALLOWED (405, Allow header) /
                   // MALFORMED_BODY (400) / UNSUPPORTED_MEDIA_TYPE (415, Accept header) / MISSING_PARAMETER (400) /

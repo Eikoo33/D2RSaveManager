@@ -26,6 +26,7 @@ cd backend && cargo.exe xtask verify            # Rust: fmt, clippy, tests, cove
 cd backend && cargo.exe xtask verify --without-mutants  # the same without the mutations
 cd backend && cargo.exe xtask measure --port <p> -- <server command>  # start-up, scans, memory of a server on a copy (never 8080)
 cd backend && cargo.exe xtask compare --reference <url> --candidate <url> [--writes] [--exhaustive [--max-searches N]]  # responses of two servers compared (--writes: disposable copies only)
+export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"  # Node / npm are not on the default WSL PATH
 cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
 ```
@@ -56,7 +57,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `api.md` and `openapi.yaml` for a route, a parameter or an error code (the contract is validated against the golden files: a new route or field requires up-to-date golden files and contract, see `backend/testdata/golden/README.md`);
     - `data-model.md` and `openapi.yaml` for a DTO or a field;
     - `storage.md` for a file of the data folder (settings, histories, logs) or its format;
-    - `business-rules.md` for a business rule;
+    - `business-rules.md` for a business rule. It holds **every rule about item handling** (user rule, 2026-12-12): the rules of the item move and the rules taken from the game data or deduced from the game, each with its source (table and column, or "deduced from the game"); every feature that adds, changes or relies on such a rule updates it in the same task, with `functional-specification.md` for the user-visible ones;
     - `frontend.md` for a view, a component or i18n;
     - `ui-design.md` for a visual or interaction choice of the interface (colour and its meaning, outline, button, layout, pattern);
     - `configuration.md` for a property, a variable or a setting;
@@ -128,10 +129,10 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Tests**:
   - Rust: hand-written fakes of the ports (no mocking library), files in a temporary folder, never a file outside `backend/` (cargo-mutants tests in a copy of `backend/` alone): reference saves in `backend/testdata/saves/`, golden files in `backend/testdata/golden/`, contract in `backend/testdata/openapi.yaml`;
   - reference saves (copies of real saves, versioned with the user's approval): do not modify them, alter an in-memory copy;
-  - golden files (`backend/testdata/golden/`, owned by the Rust): an unexpected difference is a bug. After an intended change of the output, regenerate them with `D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast` (run it twice if a read-only test failed before its writer), review `git diff testdata/golden` line by line and commit it with the change, together with `openapi.yaml`; `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical (check with `cmp`; see `backend/testdata/golden/README.md`);
+  - golden files (`backend/testdata/golden/`, owned by the Rust): an unexpected difference is a bug. After an intended change of the output, regenerate them with `D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast` (run it twice if a read-only test failed before its writer), review `git diff testdata/golden` line by line and commit it with the change, together with `openapi.yaml`; a key added to a golden JSON written by a test goes in its alphabetical place (`cargo test --workspace` turns serde_json's `preserve_order` on, cargo-mutants does not); `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical (check with `cmp`; see `backend/testdata/golden/README.md`);
   - front end: Vitest (`happy-dom`), files `src/**/<module>.test.ts`, API mocked with `vi.spyOn(api, …)`. Test files are also checked by `vue-tsc`. Under Vitest, an absolute URL in a template (`<img src="/favicon.svg">`) becomes an import, inlined as `data:`: compare it to `import x from '/favicon.svg'`, not to the string.
 - **Error text**: global class `.error-text` (`var(--error)`, in `style.css`), no local red; `--red` is for borders and the game's red.
-- **Buttons**: a text button is framed (`button` style of `style.css`, `small` if compact); `ghost` is reserved for icon-only buttons (✎, 🗑, ✕, ⟳, ⚙, weapons I/II).
+- **Buttons**: a text button is framed (`button` style of `style.css`, `small` if compact); `ghost` is reserved for icon-only buttons (✎, 🗑, ✕, ⟳, ⚙, weapons I/II). Exception (user decision, 2026-12-11): the buffer toggle (`BufferToggle`) is an icon-only button that is framed.
 - **Vue templates**: whitespace condensing removes the space between two inline elements on separate lines. Put `{{ ' ' }}` where a space is needed.
 - **Windows installer** (see `doc/installation/windows-installer.md`):
   - in the `.iss`, a `{ … }` comment ends at the first closing brace; use `//`;

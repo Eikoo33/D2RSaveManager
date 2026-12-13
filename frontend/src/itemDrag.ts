@@ -1,0 +1,64 @@
+import { reactive } from 'vue'
+
+/**
+ * Glisser en cours d'un objet (onglet Transfert, aperçu de « Déplacer vers… »), partagé par toutes les grilles et
+ * poupées : l'objet saisi, sa taille et les emplacements d'équipement qui l'acceptent, et la zone survolée (une
+ * grille ou une poupée), où s'affiche son empreinte. Une seule zone à la fois : une seule empreinte. Le navigateur
+ * entre dans la case suivante avant de quitter la précédente, et un emplacement reçoit aussi les entrées de l'objet
+ * qu'il contient : un compteur d'entrées et de sorties dit quand la zone est vraiment quittée.
+ */
+export const itemDrag = reactive({
+  item: null as { id: string; width: number; height: number; equipSlots: number[] } | null,
+  /** zone survolée, et son nombre d'entrées non suivies d'une sortie */
+  zone: null as symbol | null,
+  depth: 0,
+})
+
+/**
+ * Début du glisser d'un objet : son id dans les données du glisser, que Firefox exige pour lancer le glisser, et un
+ * déplacement comme seul effet permis. Sa taille d'inventaire donne son empreinte ; inconnue, une case. Ses
+ * emplacements d'équipement (`equipSlots`) disent ceux d'une poupée qui l'acceptent.
+ */
+export function startItemDrag(
+  e: DragEvent,
+  id: string,
+  width: number | null,
+  height: number | null,
+  equipSlots: number[],
+): void {
+  e.dataTransfer!.setData('text/plain', id)
+  e.dataTransfer!.effectAllowed = 'move'
+  itemDrag.item = { id, width: width ?? 1, height: height ?? 1, equipSlots }
+}
+
+/** fin du glisser (dépôt ou abandon) : plus d'objet saisi ni d'empreinte */
+export function endItemDrag(): void {
+  itemDrag.item = null
+  itemDrag.zone = null
+  itemDrag.depth = 0
+}
+
+/** entrée dans une partie d'une zone ; vrai si elle compte (un objet est saisi) : la zone montre alors l'empreinte */
+export function enterDropZone(zone: symbol): boolean {
+  if (!itemDrag.item) return false
+  if (itemDrag.zone !== zone) {
+    itemDrag.zone = zone
+    itemDrag.depth = 0
+  }
+  itemDrag.depth++
+  return true
+}
+
+/** sortie d'une partie d'une zone : la dernière efface l'empreinte */
+export function leaveDropZone(zone: symbol): void {
+  if (itemDrag.zone !== zone) return
+  itemDrag.depth--
+  if (itemDrag.depth === 0) itemDrag.zone = null
+}
+
+/**
+ * La cible d'un dépôt (une case, ou un emplacement d'équipement) est la place actuelle `at` de l'objet : sa case
+ * (x, y), ou son emplacement (x est le numéro d'emplacement d'un objet équipé). Le dépôt n'y change alors rien.
+ */
+export const isOwnSpot = (target: { cell?: { x: number; y: number }; slot?: number }, at: { x: number; y: number }) =>
+  target.slot === at.x || (target.cell?.x === at.x && target.cell.y === at.y)

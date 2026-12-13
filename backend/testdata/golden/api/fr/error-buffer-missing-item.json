@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer",
+    "params": {},
+    "body": "{}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "MISSING_PARAMETER",
+      "message": "Paramètre manquant : itemId",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

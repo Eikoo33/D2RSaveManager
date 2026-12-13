@@ -9,7 +9,7 @@ use d2r_save::stash::{StashTab, read_d2i};
 
 use crate::error_chain::ErrorChain;
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
-use crate::scan::parse_cache::ParseCache;
+use crate::scan::parse_cache::{ParseCache, ReadFile};
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;
 use crate::time::millis;
@@ -61,31 +61,32 @@ pub(crate) struct Reader<'a> {
 }
 
 impl Reader<'_> {
-    /// Analysis of `file`, whose date and size are `metadata`, taken from `cache` or read and
-    /// kept there; `what` names the save in the logs. A file that cannot be read is neither
-    /// kept nor logged: it is read again at the next scan.
+    /// `file` and its analysis, whose date and size are `metadata`, taken from `cache` or read
+    /// and kept there; `what` names the save in the logs. A file that cannot be read is
+    /// neither kept nor logged: it is read again at the next scan.
     pub(crate) fn read<T: Analysis>(
         &self,
-        cache: &mut ParseCache<T>,
+        cache: &mut ParseCache<ReadFile<T>>,
         file: &Path,
         metadata: FileMetadata,
         what: &str,
-    ) -> Result<Arc<T>, SaveStoreError> {
-        if let Some(analysis) = cache.get(file, metadata) {
-            return Ok(analysis);
+    ) -> Result<Arc<ReadFile<T>>, SaveStoreError> {
+        if let Some(read) = cache.get(file, metadata) {
+            return Ok(read);
         }
         // why read again: a modified save (already known), a new one, or an empty cache
         let modified_file = cache.known(file);
         let start = self.clock.now();
         let bytes = self.store.read(file)?;
-        let analysis = cache.put(file, metadata, T::analyse(&bytes));
+        let analysis = T::analyse(&bytes);
+        let read = cache.put(file, metadata, ReadFile { bytes, analysis });
         let millis = millis::of(self.clock.now().saturating_duration_since(start));
         let why = if modified_file {
             format!("modified on {}", self.local_date_time(metadata.modified))
         } else {
             "new".to_owned()
         };
-        match analysis.failure() {
+        match read.analysis.failure() {
             Some(reason) => {
                 tracing::warn!("{what} read again ({why}) in {millis} ms: unreadable ({reason})")
             }
@@ -94,7 +95,7 @@ impl Reader<'_> {
             }
             None => tracing::info!("{what} read again ({why}) in {millis} ms"),
         }
-        Ok(analysis)
+        Ok(read)
     }
 
     /// `at` as `yyyy-MM-dd HH:mm:ss`, in the local time of the clock at that instant.
@@ -123,7 +124,7 @@ mod tests {
 
     use super::{Reader, format_date_time};
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
-    use crate::scan::parse_cache::{CacheStats, ParseCache};
+    use crate::scan::parse_cache::{CacheStats, ParseCache, ReadFile};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::{Logged, captured};
     use crate::testing::save_store::{FakeStore, saves};
@@ -134,7 +135,7 @@ mod tests {
     const MODERN: &[u8] =
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
-    type Characters = ParseCache<Result<Character, ReadError>>;
+    type Characters = ParseCache<ReadFile<Result<Character, ReadError>>>;
 
     /// Store of `file`, holding `content`, dated 2026-01-01.
     fn store(file: &str, content: Result<Vec<u8>, &str>) -> FakeStore {
@@ -145,21 +146,21 @@ mod tests {
     /// its logs.
     fn read<T: super::Analysis>(
         store: &FakeStore,
-        cache: &mut ParseCache<T>,
+        cache: &mut ParseCache<ReadFile<T>>,
         file: &str,
         cold: bool,
-    ) -> (Result<Arc<T>, SaveStoreError>, Vec<Logged>) {
+    ) -> (Result<Arc<ReadFile<T>>, SaveStoreError>, Vec<Logged>) {
         read_in_zone(store, cache, file, cold, |_| 0)
     }
 
     /// Like `read`, the clock being in the time zone `zone`.
     fn read_in_zone<T: super::Analysis>(
         store: &FakeStore,
-        cache: &mut ParseCache<T>,
+        cache: &mut ParseCache<ReadFile<T>>,
         file: &str,
         cold: bool,
         zone: fn(i64) -> i32,
-    ) -> (Result<Arc<T>, SaveStoreError>, Vec<Logged>) {
+    ) -> (Result<Arc<ReadFile<T>>, SaveStoreError>, Vec<Logged>) {
         let path = saves(file);
         let metadata = store.metadata(&path).expect("metadata");
         let reader = Reader {
@@ -168,6 +169,14 @@ mod tests {
             cold,
         };
         captured(|| reader.read(cache, &path, metadata, "Character Eikar"))
+    }
+
+    /// An empty character read from an empty file.
+    fn unknown() -> ReadFile<Result<Character, ReadError>> {
+        ReadFile {
+            bytes: Vec::new(),
+            analysis: Ok(Character::default()),
+        }
     }
 
     /// Offset of the time of Paris in 2026: UTC+2 in summer (from March 29 to October 25,
@@ -186,7 +195,7 @@ mod tests {
         let mut cache = Characters::default();
         let (first, logged) = read(&store, &mut cache, "Eikar.d2s", false);
         let first = first.expect("read");
-        assert_eq!(first.as_ref().as_ref().map(|c| c.level), Ok(95));
+        assert_eq!(first.analysis.as_ref().map(|c| c.level), Ok(95));
         assert_eq!(
             logged,
             [(
@@ -215,10 +224,10 @@ mod tests {
             size: 0,
         };
         for cold in [false, true] {
-            cache.put(&saves("Eikar.d2s"), old, Ok(Character::default()));
+            cache.put(&saves("Eikar.d2s"), old, unknown());
             let (read, logged) = read(&store, &mut cache, "Eikar.d2s", cold);
             assert_eq!(
-                read.expect("read").as_ref().as_ref().map(|c| c.level),
+                read.expect("read").analysis.as_ref().map(|c| c.level),
                 Ok(95)
             );
             assert_eq!(
@@ -248,7 +257,7 @@ mod tests {
                 modified: Timestamp::from_millis(0),
                 size: 0,
             };
-            cache.put(&saves("Eikar.d2s"), old, Ok(Character::default()));
+            cache.put(&saves("Eikar.d2s"), old, unknown());
             let (_, logged) = read_in_zone(&store, &mut cache, "Eikar.d2s", false, paris);
             assert_eq!(
                 logged,
@@ -281,7 +290,7 @@ mod tests {
             let mut cache = Characters::default();
             let (read, logged) = read(&store, &mut cache, "Eikar.d2s", cold);
             assert_eq!(
-                *read.expect("analysed"),
+                read.expect("analysed").analysis,
                 Err(ReadError::InvalidSignature { found: 0 })
             );
             assert_eq!(
@@ -295,7 +304,7 @@ mod tests {
         }
         let _ = read(&store, &mut cache, "Eikar.d2s", false);
         let (again, logged) = read(&store, &mut cache, "Eikar.d2s", false);
-        assert!(again.expect("kept").is_err());
+        assert!(again.expect("kept").analysis.is_err());
         assert_eq!(logged, []);
     }
 
@@ -319,9 +328,9 @@ mod tests {
     #[test]
     fn a_shared_stash_is_never_unreadable() {
         let store = store("Shared.d2i", Ok(MODERN.to_vec()));
-        let mut cache = ParseCache::<Vec<StashTab>>::default();
+        let mut cache = ParseCache::<ReadFile<Vec<StashTab>>>::default();
         let (read, logged) = read(&store, &mut cache, "Shared.d2i", false);
-        assert!(!read.expect("read").is_empty());
+        assert!(!read.expect("read").analysis.is_empty());
         assert_eq!(logged[0].0, Level::INFO);
     }
 

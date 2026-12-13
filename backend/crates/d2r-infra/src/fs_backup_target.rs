@@ -4,7 +4,9 @@ use std::fs::{self, Metadata};
 use std::io;
 use std::path::{Path, PathBuf};
 
-use d2r_app::backup::{BackupTarget, CopyFailure, CopyReport, TEMPORARY_SUFFIX, is_unchanged};
+use d2r_app::backup::{
+    BackupTarget, CopyFailure, CopyReport, TEMPORARY_SUFFIX, is_left_out, is_unchanged,
+};
 use d2r_app::save_store::FileMetadata;
 use d2r_app::time::timestamp::Timestamp;
 
@@ -41,7 +43,7 @@ struct Walk<'a> {
 
 impl Walk<'_> {
     /// Copies the folder `folder` (relative path), then its files and folders but the hidden
-    /// folders; an error stops the copy.
+    /// folders and the files left out ([`is_left_out`]); an error stops the copy.
     fn folder(&self, folder: &Path, report: &mut CopyReport) -> io::Result<()> {
         let entries = match fs::read_dir(self.source.join(folder)) {
             Ok(entries) => entries,
@@ -62,7 +64,7 @@ impl Walk<'_> {
                 if !name.to_string_lossy().starts_with('.') {
                     self.folder(&path, report)?;
                 }
-            } else if metadata.is_file() {
+            } else if metadata.is_file() && !is_left_out(&path) {
                 self.file(&path, &metadata, report);
             }
         }
@@ -227,6 +229,26 @@ mod tests {
         // a file gone from the saves stays in the copy
         assert_eq!(copy.copied("Archive\\MuleA.d2s"), "mule");
         assert!(!copy.day.join("Azula.d2s.d2rtmp").exists());
+    }
+
+    #[test]
+    fn the_safety_copies_and_the_temporary_files_are_not_copied() {
+        let copy = Copy::new();
+        copy.save("Azula.d2s", "v1");
+        copy.save("Azula.d2s.bak", "v0");
+        copy.save("SharedStashSoftCoreV2.d2i.BAK", "stash");
+        copy.save("Archive\\MuleA.d2s.tmp", "half");
+        let report = copy.run();
+        assert_eq!((report.copied, report.unchanged, report.failed), (1, 0, 0));
+        assert_eq!(report.names, "Azula.d2s");
+        assert_eq!(copy.copied("Azula.d2s"), "v1");
+        for left_out in [
+            "Azula.d2s.bak",
+            "SharedStashSoftCoreV2.d2i.BAK",
+            "Archive\\MuleA.d2s.tmp",
+        ] {
+            assert!(!copy.day.join(left_out).exists(), "{left_out}");
+        }
     }
 
     #[test]

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/MuleItemV#4\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\"}}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "VERSION_MISMATCH",
+      "message": "The two saves are of different versions (97 and 105): the item cannot go from one to the other.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

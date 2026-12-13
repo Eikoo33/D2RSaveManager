@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/buffer/remove",
+    "params": {},
+    "body": "{\"reference\":\"/Nobody.d2s|character|0-9|-|0000000000000001\"}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Cette référence n'est pas dans le tampon.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

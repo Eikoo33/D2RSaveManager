@@ -4,7 +4,10 @@
 
 use d2r_app::error_messages::save_error_message;
 use d2r_app::models::items::ItemRecord;
-use d2r_app::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
+use d2r_app::models::saves::{
+    CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
+};
+use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
 use d2r_app::scan::SaveError;
 use d2r_core::language::Language;
 use serde::Serialize;
@@ -53,6 +56,8 @@ pub(super) struct CharacterView<'a> {
     pub files: &'a [String],
     /// Message of the error that prevented reading the save or its items, if any.
     pub error: Option<String>,
+    /// The character has a Horadric Cube in its inventory or its personal stash.
+    pub has_cube: bool,
     /// The character has a mercenary (hired, alive or dead).
     pub has_mercenary: bool,
 }
@@ -81,6 +86,7 @@ impl<'a> CharacterView<'a> {
             item_count: character.item_count,
             files: &character.files,
             error: error_text(character.error.as_ref(), language),
+            has_cube: character.has_cube,
             has_mercenary: character.has_mercenary,
         }
     }
@@ -97,6 +103,12 @@ pub(super) struct CharacterDetailView<'a> {
     pub items: &'a [ItemRecord],
     /// Cells taken by its hidden items.
     pub hidden_cells: &'a [OccupiedCells],
+    /// Limited uniques held more than once in its inventory.
+    pub inventory_carry_conflicts: &'a [CarryConflict],
+    /// Its statistics.
+    pub stats: &'a CharacterStats,
+    /// The statistics of its mercenary, if known.
+    pub mercenary_stats: Option<&'a MercenaryStats>,
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -106,6 +118,9 @@ impl<'a> CharacterDetailView<'a> {
             character: CharacterView::of(&detail.character, language),
             items: &detail.items,
             hidden_cells: &detail.hidden_cells,
+            inventory_carry_conflicts: &detail.inventory_carry_conflicts,
+            stats: &detail.stats,
+            mercenary_stats: detail.mercenary_stats.as_ref(),
         }
     }
 }
@@ -188,7 +203,10 @@ fn error_text(error: Option<&SaveError>, language: Language) -> Option<String> {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_app::models::saves::{CharacterDetail, CharacterInfo, OccupiedCells, StashInfo};
+    use d2r_app::models::saves::{
+        CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
+    };
+    use d2r_app::models::statistics::{CharacterStats, MercenaryStats, StatBreakdown, StatValues};
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
@@ -221,6 +239,7 @@ mod tests {
             item_count: 6,
             files: vec!["Eikar.d2s".to_owned(), "Eikar.key".to_owned()],
             error,
+            has_cube: true,
             has_mercenary: true,
         }
     }
@@ -230,7 +249,7 @@ mod tests {
         let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
         assert_eq!(
             serde_json::to_string(&CharacterView::of(&info, Language::Fr)).expect("serializable"),
-            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasMercenary":true}"#
+            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true}"#
         );
     }
 
@@ -255,14 +274,29 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
+            inventory_carry_conflicts: vec![CarryConflict {
+                item_ids: vec!["Old/Eikar#0".to_owned(), "Old/Eikar#4".to_owned()],
+            }],
+            stats: CharacterStats {
+                unused_stat_points: 5,
+                ..CharacterStats::default()
+            },
+            mercenary_stats: Some(MercenaryStats {
+                level: 94,
+                base: StatValues::default(),
+                equipped: StatValues::default(),
+                equipped_sources: StatBreakdown::default(),
+            }),
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}]}}"#,
-                serde_json::to_string(&character).expect("serializable")
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}],"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{}}}"#,
+                serde_json::to_string(&character).expect("serializable"),
+                serde_json::to_string(&detail.stats).expect("serializable"),
+                serde_json::to_string(&detail.mercenary_stats).expect("serializable")
             )
         );
         assert!(

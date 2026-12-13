@@ -12,6 +12,11 @@ import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import ItemGrid from './ItemGrid.vue'
 import { useCollapsedGroups } from '../collapsedGroups'
+import MoveSelectionBar from './MoveSelectionBar.vue'
+import { isPicked, prunePicks, togglePick } from '../selection'
+import { followBuffer } from '../moveBuffer'
+import BufferMark from './BufferMark.vue'
+import BufferToggle from './BufferToggle.vue'
 
 const props = defineProps<{
   stash: StashInfo
@@ -34,6 +39,9 @@ const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapse
   () => !!filter.value.trim(),
 )
 
+// bouton et marque du tampon sur chaque ligne
+followBuffer()
+
 /** change d'onglet (clic de l'utilisateur) : l'objet sélectionné est désélectionné */
 function selectTab(key: string) {
   if (tab.value === key) return
@@ -45,6 +53,7 @@ async function load() {
   loading.value = true
   try {
     items.value = await api.stash(props.stash.id)
+    prunePicks(props.stash.id, items.value)
     if (selected.value && !items.value.some((r) => r.id === selected.value!.id)) selected.value = null
   } catch (e) {
     toastError(e)
@@ -223,7 +232,7 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <section class="detail">
+  <section class="detail scroll">
     <header>
       <div class="title">
         <h2>{{ stash.name }}</h2>
@@ -248,6 +257,8 @@ const groups = computed(() => {
       </div>
       <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
     </div>
+
+    <MoveSelectionBar />
 
     <p v-if="stash.error" class="partial error-text">{{ t('detail.partial', { error: stash.error }) }}</p>
 
@@ -307,39 +318,55 @@ const groups = computed(() => {
               </div>
             </div>
           </template>
-          <button
+          <div
             v-for="r in g.special || isCollapsed(g.key) ? [] : g.items"
             :key="r.id"
-            class="item"
-            :class="{ sel: selected?.id === r.id }"
-            @click="selected = r"
+            class="row"
+            :class="{ picked: isPicked(r.id) }"
           >
-            <ItemTypeIcon :item="r.item" small />
-            <span class="item-text">
-              <span :class="qualityClass(r.item.quality, r.item.runeword)">
-                {{ r.item.name }}
-                <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+            <!-- tous les objets des onglets normaux peuvent être déplacés -->
+            <input
+              type="checkbox"
+              class="pick"
+              :checked="isPicked(r.id)"
+              :aria-label="t('pick.toggle')"
+              :title="t('pick.toggle')"
+              @click="togglePick(r)"
+            />
+            <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
+              <ItemTypeIcon :item="r.item" small />
+              <span class="item-text">
+                <span :class="qualityClass(r.item.quality, r.item.runeword)">
+                  {{ r.item.name }}
+                  <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+                  <BufferMark :item-id="r.id" />
+                </span>
+                <span class="faint small">
+                  {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+                </span>
               </span>
-              <span class="faint small">
-                {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-              </span>
-            </span>
-            <ItemBadges class="item-badges" :item="r.item" />
-          </button>
+              <ItemBadges class="item-badges" :item="r.item" />
+            </button>
+            <BufferToggle :item="r" />
+          </div>
         </div>
       </div>
-      <div v-if="!specialOnly" class="preview">
-        <ItemTooltip v-if="selected" :item="selected.item" />
-        <ItemSize v-if="selected" :item="selected.item" />
-        <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+      <div v-if="!specialOnly" class="preview-column">
+        <div class="preview">
+          <ItemTooltip v-if="selected" :item="selected.item" />
+          <ItemSize v-if="selected" :item="selected.item" />
+          <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
+/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête (cqh) : la fiche de
+   l'objet, collée en haut, ne dépasse jamais la partie visible */
 .detail {
   display: flex;
   flex-direction: column;
@@ -347,6 +374,7 @@ const groups = computed(() => {
   height: 100%;
   min-height: 0;
   padding: 16px 18px;
+  container-type: size;
 }
 header {
   display: flex;
@@ -457,11 +485,11 @@ h2 {
   grid-column: 1;
   grid-row: 2;
 }
-.body > .preview {
+.body > .preview-column {
   grid-column: 2;
   grid-row: 2;
 }
-.body.single-tab > .preview {
+.body.single-tab > .preview-column {
   grid-row: 1 / -1;
 }
 .layout-tab-title {
@@ -482,20 +510,24 @@ h2 {
 }
 .body {
   --preview-width: 360px;
-  flex: 1;
-  min-height: 0;
+  /* toute la hauteur libre de la fiche, jamais moins que son contenu (la liste comptant pour --list-min-height) :
+     dans une fenêtre trop basse, c'est la fiche entière qui défile */
+  flex: 1 0 auto;
   display: grid;
   /* la liste prend la place, la fiche de l'objet a la largeur de celle de la fiche de personnage */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--list-min-height), 1fr);
   column-gap: 14px;
 }
 .body.full {
   grid-template-columns: minmax(0, 1fr);
 }
+/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est celle de sa rangée,
+   jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute la liste */
 .list {
+  contain: size;
   min-height: 0;
-  padding-right: 4px;
+  padding-right: 12px;
 }
 .group {
   margin-bottom: 12px;
@@ -537,10 +569,7 @@ h2 {
   gap: 8px;
   width: 100%;
   text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
   padding: 5px 8px;
-  border-radius: 6px;
 }
 .item-text {
   display: flex;
@@ -553,12 +582,38 @@ h2 {
   flex: none;
   max-width: 45%;
 }
-.item:hover {
+/* la ligne entière (case, objet, bouton du tampon) porte le cadre : survol, sélection, objet coché */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.row .item,
+.row .item:hover:not(:disabled) {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+/* case de sélection, ou sa place vide pour garder les lignes alignées */
+.pick {
+  flex: none;
+  width: 16px;
+  margin: 0;
+}
+.row:hover {
   background: var(--panel-3);
 }
-.item.sel {
-  border-color: var(--gold-dim);
+.row:has(> .item.sel) {
   background: #2a2118;
+}
+.row:has(> .item.sel):not(.picked) {
+  border-color: var(--gold-dim);
+}
+.row.picked {
+  border-color: var(--gold);
 }
 .small {
   font-size: 12px;
@@ -610,11 +665,16 @@ h2 {
   color: var(--gold);
   font-variant-numeric: tabular-nums;
 }
+/* la colonne de la fiche de l'objet prend la hauteur de ses rangées sans les agrandir (contain: size) ; la fiche y
+   colle en haut de la partie visible quand la fiche entière défile, et défile en elle-même si elle est plus longue */
+.preview-column {
+  contain: size;
+  min-height: 0;
+}
 .preview {
-  /* la fiche ne défile jamais (seule la liste défile) : la colonne reste donc visible ; elle défile
-     en elle-même si l'objet est plus long que le corps */
-  align-self: start;
-  max-height: 100%;
+  position: sticky;
+  top: 0;
+  max-height: min(100%, 100cqh);
   overflow: auto;
 }
 @media (max-width: 1200px) {

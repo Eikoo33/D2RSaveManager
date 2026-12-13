@@ -68,10 +68,16 @@ pub(crate) struct ApiError {
 impl ApiError {
     /// The answer to `error`, its message in `language`; an input/output error is logged.
     pub(crate) fn of(error: &impl ToErrorReport, language: Language) -> Self {
-        let ErrorReport { code, message } = error.to_error_report(language);
-        if code == ErrorCode::IoError {
-            tracing::error!("Input/output error: {message}");
+        let error = Self::unlogged(error, language);
+        if error.code == ErrorCode::IoError {
+            tracing::error!("Input/output error: {}", error.message);
         }
+        error
+    }
+
+    /// The answer to `error`, its message in `language`, logged by the caller.
+    pub(crate) fn unlogged(error: &impl ToErrorReport, language: Language) -> Self {
+        let ErrorReport { code, message } = error.to_error_report(language);
         ApiError {
             status: status(code),
             code,
@@ -94,12 +100,25 @@ fn status(code: ErrorCode) -> StatusCode {
     match code {
         ErrorCode::BadRequest => StatusCode::BAD_REQUEST,
         ErrorCode::NotFound => StatusCode::NOT_FOUND,
-        ErrorCode::IoError => StatusCode::INTERNAL_SERVER_ERROR,
+        ErrorCode::IoError | ErrorCode::MoveFailed => StatusCode::INTERNAL_SERVER_ERROR,
         ErrorCode::GameRunning
         | ErrorCode::SameFolder
         | ErrorCode::FileExists
         | ErrorCode::FolderExists
-        | ErrorCode::FolderNotEmpty => StatusCode::CONFLICT,
+        | ErrorCode::FolderNotEmpty
+        | ErrorCode::SaveUnreadable
+        | ErrorCode::SourceNotAllowed
+        | ErrorCode::VersionMismatch
+        | ErrorCode::UnknownSize
+        | ErrorCode::CubeLeavesCharacter
+        | ErrorCode::CubeIntoItself
+        | ErrorCode::NoCube
+        | ErrorCode::UniqueCharmAlreadyInInventory
+        | ErrorCode::NoRoom
+        | ErrorCode::CellRefused
+        | ErrorCode::EquipRefused
+        | ErrorCode::ItemChanged
+        | ErrorCode::AlreadyInBuffer => StatusCode::CONFLICT,
     }
 }
 
@@ -121,7 +140,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 8] = [
+    const STATUSES: [(ErrorCode, u16); 22] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -130,6 +149,20 @@ mod tests {
         (ErrorCode::FileExists, 409),
         (ErrorCode::FolderExists, 409),
         (ErrorCode::FolderNotEmpty, 409),
+        (ErrorCode::SaveUnreadable, 409),
+        (ErrorCode::SourceNotAllowed, 409),
+        (ErrorCode::VersionMismatch, 409),
+        (ErrorCode::UnknownSize, 409),
+        (ErrorCode::CubeLeavesCharacter, 409),
+        (ErrorCode::CubeIntoItself, 409),
+        (ErrorCode::NoCube, 409),
+        (ErrorCode::UniqueCharmAlreadyInInventory, 409),
+        (ErrorCode::NoRoom, 409),
+        (ErrorCode::CellRefused, 409),
+        (ErrorCode::EquipRefused, 409),
+        (ErrorCode::ItemChanged, 409),
+        (ErrorCode::AlreadyInBuffer, 409),
+        (ErrorCode::MoveFailed, 500),
     ];
 
     #[test]

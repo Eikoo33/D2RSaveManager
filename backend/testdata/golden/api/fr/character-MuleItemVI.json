@@ -34,6 +34,7 @@
           "MuleItemVI.d2s"
         ],
         "error": null,
+        "hasCube": false,
         "hasMercenary": false
       },
       "items": [
@@ -53,6 +54,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 65,
+            "strengthReq": 138,
+            "dexterityReq": 95,
+            "requiredClass": null,
             "defense": null,
             "durability": 11,
             "maxDurability": 22,
@@ -73,6 +77,12 @@
             "uniqueId": 290,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -84,7 +94,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "6cb8cbe81a01c04a"
         },
         {
           "id": "/MuleItemVI#5",
@@ -102,6 +113,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 6,
+            "strengthReq": 70,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 136,
             "durability": 53,
             "maxDurability": 55,
@@ -120,6 +134,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -131,7 +148,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 1,
-          "y": 0
+          "y": 0,
+          "contentHash": "e9accdd34912324d"
         },
         {
           "id": "/MuleItemVI#6",
@@ -149,6 +167,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 39,
+            "strengthReq": 65,
+            "dexterityReq": 80,
+            "requiredClass": null,
             "defense": null,
             "durability": 26,
             "maxDurability": 40,
@@ -168,6 +189,12 @@
             "uniqueId": 192,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -179,7 +206,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 3,
-          "y": 0
+          "y": 0,
+          "contentHash": "f66a74234e0e0cda"
         },
         {
           "id": "/MuleItemVI#7",
@@ -197,6 +225,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 28,
+            "strengthReq": 38,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 118,
             "durability": 12,
             "maxDurability": 20,
@@ -216,6 +247,9 @@
             "uniqueId": 209,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -227,7 +261,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "c72b2ddf50b83b3b"
         },
         {
           "id": "/MuleItemVI#8",
@@ -245,6 +280,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 12,
+            "strengthReq": 38,
+            "dexterityReq": 24,
+            "requiredClass": null,
             "defense": null,
             "durability": 18,
             "maxDurability": 35,
@@ -265,6 +303,12 @@
             "uniqueId": 44,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -276,7 +320,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "dac9cf429181a813"
         },
         {
           "id": "/MuleItemVI#9",
@@ -294,6 +339,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 3,
+            "strengthReq": 51,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 90,
             "durability": 27,
             "maxDurability": 30,
@@ -312,6 +360,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -323,7 +374,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 3
+          "y": 3,
+          "contentHash": "857f1f98d70f7acb"
         },
         {
           "id": "/MuleItemVI#10",
@@ -341,6 +393,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 6,
+            "strengthReq": 63,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 35,
             "durability": 26,
             "maxDurability": 40,
@@ -359,6 +414,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -370,7 +428,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 3
+          "y": 3,
+          "contentHash": "d1c836dbfd6c965b"
         },
         {
           "id": "/MuleItemVI#11",
@@ -388,6 +447,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 15,
+            "strengthReq": 45,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 11,
             "durability": 9,
             "maxDurability": 18,
@@ -406,6 +468,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -417,7 +482,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 4,
-          "y": 3
+          "y": 3,
+          "contentHash": "c85644db13f42017"
         },
         {
           "id": "/MuleItemVI#12",
@@ -435,6 +501,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 25,
+            "strengthReq": 63,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 36,
             "durability": 31,
             "maxDurability": 40,
@@ -455,6 +524,9 @@
             "uniqueId": 76,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -466,7 +538,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 8,
-          "y": 4
+          "y": 4,
+          "contentHash": "c800fde5c981978f"
         },
         {
           "id": "/MuleItemVI#13",
@@ -484,6 +557,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 14,
+            "strengthReq": 40,
+            "dexterityReq": 50,
+            "requiredClass": null,
             "defense": null,
             "durability": 24,
             "maxDurability": 44,
@@ -501,6 +577,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -512,7 +594,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 8,
-          "y": 6
+          "y": 6,
+          "contentHash": "7666a6c76d916958"
         },
         {
           "id": "/MuleItemVI#14",
@@ -530,6 +613,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 62,
+            "strengthReq": 109,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 150,
             "durability": 18,
             "maxDurability": 24,
@@ -548,6 +634,9 @@
             "uniqueId": 297,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -559,7 +648,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 3,
-          "y": 5
+          "y": 5,
+          "contentHash": "c4c25a71188f25bf"
         },
         {
           "id": "/MuleItemVI#15",
@@ -577,6 +667,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 21,
+            "strengthReq": 25,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 36,
             "durability": 22,
             "maxDurability": 40,
@@ -596,6 +689,9 @@
             "uniqueId": 75,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -607,7 +703,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 5,
-          "y": 5
+          "y": 5,
+          "contentHash": "e7deb0d854763c28"
         },
         {
           "id": "/MuleItemVI#16",
@@ -625,6 +722,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 5,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 4,
             "durability": 10,
             "maxDurability": 12,
@@ -645,6 +745,9 @@
             "uniqueId": 107,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -656,7 +759,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 6,
-          "y": 7
+          "y": 7,
+          "contentHash": "c0f5ead09b13ed10"
         },
         {
           "id": "/MuleItemVI#17",
@@ -674,6 +778,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 42,
+            "strengthReq": 74,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 43,
             "maxDurability": 72,
@@ -698,6 +805,12 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -709,7 +822,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 3,
-          "y": 7
+          "y": 7,
+          "contentHash": "a0dd9b4e75978c69"
         },
         {
           "id": "/MuleItemVI#18",
@@ -727,6 +841,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 20,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 9,
             "maxDurability": 15,
@@ -747,6 +864,12 @@
             "uniqueId": 12,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -758,7 +881,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 8
+          "y": 8,
+          "contentHash": "432d15bdbbee474b"
         },
         {
           "id": "/MuleItemVI#19",
@@ -776,6 +900,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 11,
+            "strengthReq": null,
+            "dexterityReq": 25,
+            "requiredClass": null,
             "defense": null,
             "durability": 19,
             "maxDurability": 20,
@@ -796,6 +923,12 @@
             "uniqueId": 40,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -807,7 +940,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "b468654bd991d90d"
         },
         {
           "id": "/MuleItemVI#20",
@@ -825,6 +959,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 25,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 10,
             "maxDurability": 15,
@@ -844,6 +981,12 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -855,7 +998,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 7,
-          "y": 2
+          "y": 2,
+          "contentHash": "51f2628bbb3807b1"
         },
         {
           "id": "/MuleItemVI#21",
@@ -873,6 +1017,12 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 42,
+            "strengthReq": 58,
+            "dexterityReq": null,
+            "requiredClass": {
+              "id": 2,
+              "name": "Nécromancien"
+            },
             "defense": 71,
             "durability": 19,
             "maxDurability": 20,
@@ -896,6 +1046,12 @@
             "uniqueId": 280,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -907,7 +1063,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 4,
-          "y": 7
+          "y": 7,
+          "contentHash": "bb650048466529b2"
         },
         {
           "id": "/MuleItemVI#22",
@@ -925,6 +1082,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 41,
+            "strengthReq": 25,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 12,
             "maxDurability": 15,
@@ -947,6 +1107,12 @@
             "uniqueId": 142,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -958,7 +1124,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "82234c192f24d98d"
         },
         {
           "id": "/MuleItemVI#23",
@@ -976,6 +1143,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 19,
+            "strengthReq": 75,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 26,
             "durability": 42,
             "maxDurability": 60,
@@ -996,6 +1166,12 @@
             "uniqueId": 100,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1007,7 +1183,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "ae6d1e593b34d710"
         },
         {
           "id": "/MuleItemVI#24",
@@ -1025,6 +1202,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 29,
+            "strengthReq": 100,
+            "dexterityReq": 60,
+            "requiredClass": null,
             "defense": null,
             "durability": 40,
             "maxDurability": 50,
@@ -1045,6 +1225,12 @@
             "uniqueId": 38,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1056,7 +1242,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 0,
-          "y": 6
+          "y": 6,
+          "contentHash": "6001b960e0d63ec5"
         },
         {
           "id": "/MuleItemVI#25",
@@ -1074,6 +1261,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 38,
+            "strengthReq": 30,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 18,
             "maxDurability": 36,
@@ -1096,6 +1286,12 @@
             "uniqueId": 147,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1107,7 +1303,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 7,
-          "y": 4
+          "y": 4,
+          "contentHash": "dae9d0347a13210d"
         },
         {
           "id": "/MuleItemVI#26",
@@ -1125,6 +1322,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 37,
+            "strengthReq": 86,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 191,
             "durability": 21,
             "maxDurability": 36,
@@ -1144,6 +1344,9 @@
             "uniqueId": 214,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1155,7 +1358,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "a5b870a4458dc34d"
         },
         {
           "id": "/MuleItemVI#27",
@@ -1173,6 +1377,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 39,
+            "strengthReq": 51,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 31,
             "maxDurability": 31,
@@ -1193,6 +1400,12 @@
             "uniqueId": 148,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1204,7 +1417,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "b3cf59e3711135b5"
         },
         {
           "id": "/MuleItemVI#28",
@@ -1222,6 +1436,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 65,
+            "strengthReq": 106,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 65,
             "durability": 13,
             "maxDurability": 16,
@@ -1240,6 +1457,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1251,7 +1471,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 6,
-          "y": 9
+          "y": 9,
+          "contentHash": "77b1272e28d70153"
         },
         {
           "id": "/MuleItemVI#29",
@@ -1269,6 +1490,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 26,
+            "strengthReq": 70,
+            "dexterityReq": 49,
+            "requiredClass": null,
             "defense": null,
             "durability": 41,
             "maxDurability": 50,
@@ -1287,6 +1511,12 @@
             "uniqueId": 37,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1298,7 +1528,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "80ee1c83c5c909f3"
         },
         {
           "id": "/MuleItemVI#30",
@@ -1316,6 +1547,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 44,
+            "strengthReq": 104,
+            "dexterityReq": 71,
+            "requiredClass": null,
             "defense": null,
             "durability": 38,
             "maxDurability": 50,
@@ -1336,6 +1570,12 @@
             "uniqueId": 164,
             "invWidth": 1,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1347,7 +1587,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "4cc64e8c12cab88a"
         },
         {
           "id": "/MuleItemVI#31",
@@ -1365,6 +1606,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 41,
+            "strengthReq": 80,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 40,
             "maxDurability": 50,
@@ -1385,6 +1629,12 @@
             "uniqueId": 177,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1396,7 +1646,8 @@
           "location": "inventory",
           "locationLabel": "Inventaire",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "dcaeb2abfc4db3b4"
         },
         {
           "id": "/MuleItemVI#32",
@@ -1414,6 +1665,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 15,
+            "strengthReq": 36,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 72,
             "maxDurability": 72,
@@ -1435,6 +1689,12 @@
             "uniqueId": 20,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1446,7 +1706,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 2,
-          "y": 5
+          "y": 5,
+          "contentHash": "153f18787e38728f"
         },
         {
           "id": "/MuleItemVI#33",
@@ -1464,6 +1725,9 @@
             "identified": true,
             "itemLevel": 94,
             "levelReq": 6,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 2,
             "durability": 9,
             "maxDurability": 12,
@@ -1482,6 +1746,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1493,7 +1760,8 @@
           "location": "stash",
           "locationLabel": "Coffre personnel",
           "x": 4,
-          "y": 9
+          "y": 9,
+          "contentHash": "ac9d1b38eefef49c"
         },
         {
           "id": "/MuleItemVI#34",
@@ -1511,6 +1779,9 @@
             "identified": true,
             "itemLevel": 1,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": 28,
             "maxDurability": 28,
@@ -1524,6 +1795,12 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1535,7 +1812,8 @@
           "location": "equipped",
           "locationLabel": "Équipé — Main droite",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "ff169fd877238f92"
         },
         {
           "id": "/MuleItemVI#35",
@@ -1553,6 +1831,9 @@
             "identified": true,
             "itemLevel": 1,
             "levelReq": null,
+            "strengthReq": 12,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 6,
             "durability": 12,
             "maxDurability": 12,
@@ -1566,6 +1847,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1577,10 +1864,454 @@
           "location": "equipped",
           "locationLabel": "Équipé — Main gauche",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "8b1aabf641726d30"
         }
       ],
-      "hiddenCells": []
+      "hiddenCells": [],
+      "inventoryCarryConflicts": [],
+      "stats": {
+        "unusedStatPoints": 0,
+        "unusedSkillPoints": 0,
+        "base": {
+          "strength": 30,
+          "dexterity": 20,
+          "vitality": 25,
+          "energy": 10,
+          "life": 55,
+          "mana": 10,
+          "stamina": 92,
+          "resistances": {
+            "fire": [
+              0,
+              -40,
+              -100
+            ],
+            "cold": [
+              0,
+              -40,
+              -100
+            ],
+            "lightning": [
+              0,
+              -40,
+              -100
+            ],
+            "poison": [
+              0,
+              -40,
+              -100
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": [
+          {
+            "strength": 30,
+            "dexterity": 20,
+            "vitality": 25,
+            "energy": 10,
+            "life": 55,
+            "mana": 10,
+            "stamina": 92,
+            "resistances": {
+              "fire": [
+                0,
+                -40,
+                -100
+              ],
+              "cold": [
+                0,
+                -40,
+                -100
+              ],
+              "lightning": [
+                0,
+                -40,
+                -100
+              ],
+              "poison": [
+                0,
+                -40,
+                -100
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 0,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 0,
+            "goldFind": 0,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          },
+          {
+            "strength": 30,
+            "dexterity": 20,
+            "vitality": 25,
+            "energy": 10,
+            "life": 55,
+            "mana": 10,
+            "stamina": 92,
+            "resistances": {
+              "fire": [
+                0,
+                -40,
+                -100
+              ],
+              "cold": [
+                0,
+                -40,
+                -100
+              ],
+              "lightning": [
+                0,
+                -40,
+                -100
+              ],
+              "poison": [
+                0,
+                -40,
+                -100
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 0,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 0,
+            "goldFind": 0,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 30
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 55
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [],
+            "goldFind": [],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 30
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 55
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [],
+            "goldFind": [],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
+        ]
+      },
+      "mercenaryStats": null
     }
   }
 }

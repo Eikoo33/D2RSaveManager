@@ -10,10 +10,14 @@ import OwnerLink from './OwnerLink.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
+import BufferMark from './BufferMark.vue'
+import BufferToggle from './BufferToggle.vue'
+import { followBuffer, moveBuffer } from '../moveBuffer'
 
 const PAGE_SIZE = 150
 
-const query = reactive({
+/** filtres sans valeur : l'état de départ, que « Réinitialiser les filtres » rétablit (le tri reste) */
+const NO_FILTER = {
   q: '',
   category: '',
   /** code de base dans la catégorie (cm1, cm2, cm3 pour les charmes) */
@@ -22,9 +26,12 @@ const query = reactive({
   scope: 'all' as 'all' | 'active' | 'archived',
   owner: '',
   ethereal: false,
+  /** seulement les objets du tampon de déplacement */
+  buffered: false,
   minSockets: '' as '' | number,
-  sort: 'name',
-})
+}
+
+const query = reactive({ ...NO_FILTER, sort: 'name' })
 
 const result = ref<ItemPage | null>(null)
 const entries = ref<ItemGroup[]>([])
@@ -69,10 +76,20 @@ watch(
   },
 )
 watch(
-  () => [query.code, query.quality, query.scope, query.owner, query.ethereal, query.minSockets, query.sort],
+  () => {
+    const { code, quality, scope, owner, ethereal, buffered, minSockets, sort } = query
+    return [code, quality, scope, owner, ethereal, buffered, minSockets, sort]
+  },
   () => search(),
 )
 watch(() => store.revision, () => search())
+// « Dans le tampon uniquement » : un objet qui entre dans le tampon ou en sort change les résultats
+watch(
+  () => moveBuffer.entries.map((e) => e.itemId).join('|'),
+  () => {
+    if (query.buffered) search()
+  },
+)
 
 onMounted(() => {
   search()
@@ -95,7 +112,7 @@ watch(
 )
 
 function reset() {
-  Object.assign(query, { q: '', category: '', code: '', quality: '', scope: 'all', owner: '', ethereal: false, minSockets: '' })
+  Object.assign(query, NO_FILTER)
 }
 
 /** un bandeau regroupe les exemplaires d'un même unique / objet de set ; un clic l'ouvre ou le ferme */
@@ -146,6 +163,9 @@ function onKey(e: KeyboardEvent) {
   if (e.key === 'ArrowDown') selectByKey(list[Math.min(list.length - 1, i + 1)], e)
   else if (e.key === 'ArrowUp') selectByKey(list[Math.max(0, i - 1)], e)
 }
+
+// bouton et marque du tampon sur chaque résultat
+followBuffer()
 
 const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
@@ -221,6 +241,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
       <div class="block">
         <div class="block-title">{{ t('items.options') }}</div>
         <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
+        <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
         <label class="opt">
           {{ t('items.minSockets') }}
           <select v-model="query.minSockets">
@@ -271,6 +292,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <div class="col-name">
               <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword)" class="item-name">
                 <span class="chevron">▾</span>{{ g.items[0].item.name }}
+                <BufferMark :item-id="g.items.map((r) => r.id)" />
               </div>
               <div class="faint small">
                 {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
@@ -288,32 +310,30 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             </div>
             </div>
           </button>
-          <button
-            v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
-            :key="r.id"
-            class="row"
-            :class="{ sel: selected?.id === r.id, child: isGroup(g) }"
-            @click="selected = r"
-          >
-            <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
-            <div class="col-name">
-              <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
-                {{ r.item.name }}
-                <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+          <div v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items" :key="r.id" class="result">
+            <button class="row" :class="{ sel: selected?.id === r.id, child: isGroup(g) }" @click="selected = r">
+              <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
+              <div class="col-name">
+                <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
+                  {{ r.item.name }}
+                  <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
+                  <BufferMark :item-id="r.id" />
+                </div>
+                <div class="faint small">
+                  {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
+                </div>
               </div>
-              <div class="faint small">
-                {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
+              <div class="col-props"><ItemBadges :item="r.item" /></div>
+              <div class="col-owner">
+                <div>
+                  <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
+                  <template v-if="r.archived">{{ ' ' }}<span class="badge archived">{{ r.folder }}</span></template>
+                </div>
+                <div class="faint small">{{ r.locationLabel }}</div>
               </div>
-            </div>
-            <div class="col-props"><ItemBadges :item="r.item" /></div>
-            <div class="col-owner">
-              <div>
-                <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
-                <template v-if="r.archived">{{ ' ' }}<span class="badge archived">{{ r.folder }}</span></template>
-              </div>
-              <div class="faint small">{{ r.locationLabel }}</div>
-            </div>
-          </button>
+            </button>
+            <BufferToggle :item="r" />
+          </div>
         </template>
         <div v-if="result && entries.length < result.entryTotal" class="more">
           <button :disabled="loading" @click="search(false)">
@@ -487,22 +507,38 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   background: transparent;
   padding: 8px 16px;
 }
-.row:hover {
-  background: var(--panel-2);
+/* résultat : la ligne, puis le bouton du tampon à droite, à 16 px du bord pour que la barre de défilement
+   ne le recouvre pas ; le fond (survol, copie, sélection) est celui du résultat entier, bouton compris */
+.result {
+  display: flex;
+  align-items: center;
+  padding-right: 16px;
+  border-bottom: 1px solid rgba(58, 47, 35, 0.6);
 }
-.row.sel {
-  background: #2a2118;
-  box-shadow: inset 3px 0 0 var(--gold);
+.result > .row,
+.result > .row:hover:not(:disabled) {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+.group-row:hover,
+.result:hover {
+  background: var(--panel-2);
 }
 .group-row.open {
   background: var(--panel-2);
 }
 .row.child {
   padding-left: 34px;
+}
+.result:has(> .row.child) {
   background: rgba(8, 7, 6, 0.35);
 }
-.row.child.sel {
+.group-row.sel,
+.result:has(> .row.sel) {
   background: #2a2118;
+  box-shadow: inset 3px 0 0 var(--gold);
 }
 .chevron {
   display: inline-block;

@@ -34,7 +34,13 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 83,
-                "levelReq": 39,
+                "levelReq": 65,
+                "strengthReq": 87,
+                "dexterityReq": 187,
+                "requiredClass": {
+                  "id": 0,
+                  "name": "Amazone"
+                },
                 "defense": null,
                 "durability": 24,
                 "maxDurability": 48,
@@ -66,6 +72,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -79,6 +88,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -95,6 +105,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -108,6 +121,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -124,6 +138,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 65,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -137,6 +154,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -153,6 +171,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 59,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -166,6 +187,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -174,6 +196,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -185,7 +213,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             },
             {
               "id": "Archive/Lydia#50",
@@ -202,7 +231,13 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 83,
-                "levelReq": 39,
+                "levelReq": 65,
+                "strengthReq": 87,
+                "dexterityReq": 187,
+                "requiredClass": {
+                  "id": 0,
+                  "name": "Amazone"
+                },
                 "defense": null,
                 "durability": 24,
                 "maxDurability": 48,
@@ -234,6 +269,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -247,6 +285,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -263,6 +302,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -276,6 +318,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -292,6 +335,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 65,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -305,6 +351,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   },
                   {
@@ -321,6 +368,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 59,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -334,6 +384,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -342,6 +393,12 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -353,7 +410,8 @@
               "location": "equipped",
               "locationLabel": "Équipé — Main droite",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "cb954c11efd742a7"
             }
           ]
         },
@@ -376,6 +434,9 @@
                 "identified": true,
                 "itemLevel": 87,
                 "levelReq": 3,
+                "strengthReq": 51,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 90,
                 "durability": 27,
                 "maxDurability": 30,
@@ -394,6 +455,9 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -405,7 +469,8 @@
               "location": "stash",
               "locationLabel": "Coffre personnel",
               "x": 0,
-              "y": 3
+              "y": 3,
+              "contentHash": "857f1f98d70f7acb"
             }
           ]
         },
@@ -428,6 +493,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 65,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -441,6 +509,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -452,7 +521,8 @@
               "location": "stash-runes",
               "locationLabel": "Runes",
               "x": 0,
-              "y": 0
+              "y": 0,
+              "contentHash": "31b415974de94f18"
             }
           ]
         }

@@ -1,9 +1,16 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, mpsc};
+use std::thread;
+use std::time::Duration;
 
 use d2r_core::language::Language;
+use d2r_core::move_buffer::content_hash;
+use d2r_core::placement::{Cell, Refusal};
+use d2r_core::scan_labels::Location;
+use d2r_save::character::read_d2s;
+use d2r_save::item_position::{Placement, StoragePage};
 
 use super::{Adapters, AppFacade, Ports, Setup};
 use crate::archive::{ArchiveError, CharacterRef};
@@ -13,14 +20,23 @@ use crate::backup::{BackupError, BackupTarget, BackupTrigger, CopyReport};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, Job, Jobs, LastCopy, SettingsCommands, TrayFacade,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
+    MoveCommands, SettingsCommands, TrayFacade,
 };
+use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
+use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
+use crate::models::items::ContentHash;
+use crate::save_store::SaveStore;
+use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::Languages;
 use crate::scan::library::{ScanSettings, ScanTrigger};
+use crate::scan::snapshot::Snapshot;
 use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
 use crate::testing::clock::FakeClock;
 use crate::testing::disk::FakeDisk;
 use crate::testing::history_store::FakeHistoryStore;
+use crate::testing::move_buffer_store::FakeMoveBufferStore;
 use crate::testing::settings_store::FakeSettingsStore;
 use crate::testing::table_writer::FakeTableWriter;
 use crate::time::clock::Clock;
@@ -32,6 +48,8 @@ const SECOND: i64 = 1000;
 const MINUTE: i64 = 60 * SECOND;
 const SAVES: &str = "C:\\D2R\\saves";
 const COPIES: &str = "C:\\D2R\\copies";
+const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
 
 /// The game, running or not as the test says; its clones share it.
 #[derive(Clone, Default)]
@@ -92,13 +110,38 @@ impl BackupTarget for FakeTarget {
     }
 }
 
-/// git, missing.
-struct NoGit;
+/// What a fake git repository does during its next `git add`.
+type DuringAdd = Arc<Mutex<Option<Box<dyn FnOnce() + Send>>>>;
 
-impl GitClient for NoGit {
-    fn run(&self, _call: &GitCall) -> Result<GitOutput, GitCallError> {
-        Err(GitCallError::NotStarted {
-            reason: "not found".to_owned(),
+/// git, missing, unless [`FakeGit::repository`] makes it a repository; its clones share it.
+#[derive(Clone, Default)]
+struct FakeGit(Option<DuringAdd>);
+
+impl FakeGit {
+    /// A repository where every command succeeds without output (nothing to commit, a
+    /// push), that runs `action` during its next `git add`.
+    fn repository(action: impl FnOnce() + Send + 'static) -> Self {
+        let action: Box<dyn FnOnce() + Send> = Box::new(action);
+        FakeGit(Some(Arc::new(Mutex::new(Some(action)))))
+    }
+}
+
+impl GitClient for FakeGit {
+    fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
+        let Some(during_add) = &self.0 else {
+            return Err(GitCallError::NotStarted {
+                reason: "not found".to_owned(),
+            });
+        };
+        if call.args.first().is_some_and(|command| command == "add") {
+            let action = during_add.lock().expect("git").take();
+            if let Some(action) = action {
+                action();
+            }
+        }
+        Ok(GitOutput {
+            code: 0,
+            output: String::new(),
         })
     }
 }
@@ -113,9 +156,10 @@ impl Ports for FakePorts {
     type Settings = FakeSettingsStore;
     type Game = FakeGame;
     type Target = FakeTarget;
-    type Git = NoGit;
+    type Git = FakeGit;
     type Csv = FakeTableWriter;
     type Xlsx = FakeTableWriter;
+    type MoveBuffer = FakeMoveBufferStore;
 }
 
 type Facade = AppFacade<FakePorts>;
@@ -130,6 +174,8 @@ struct Fixture {
     histories: FakeHistoryStore,
     game: FakeGame,
     target: FakeTarget,
+    buffer: FakeMoveBufferStore,
+    git: FakeGit,
 }
 
 impl Fixture {
@@ -147,6 +193,8 @@ impl Fixture {
             histories: FakeHistoryStore::default(),
             game: FakeGame::default(),
             target: FakeTarget::default().with_folder(SAVES),
+            buffer: FakeMoveBufferStore::default(),
+            git: FakeGit::default(),
         }
     }
 
@@ -167,9 +215,10 @@ impl Fixture {
                 settings: FakeSettingsStore::empty(),
                 game: self.game.clone(),
                 backup_target: self.target.clone(),
-                git: NoGit,
+                git: self.git.clone(),
                 csv: FakeTableWriter::returning(b"csv"),
                 xlsx: FakeTableWriter::returning(b"xlsx"),
+                move_buffer: self.buffer.clone(),
             },
             &Setup {
                 configured: &self.configured,
@@ -614,6 +663,57 @@ fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
 }
 
 #[test]
+fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
+    // the copy, then `git add`, read the saves; meanwhile, a folder created by the archiving
+    // (a write of the saves, like a move of items) waits for the end of each reading
+    let mut fixture = Fixture::new().with_copies(false);
+    fixture.configured.backup_git = true;
+    let (reading, reading_rx) = mpsc::channel();
+    let (end_copy, end_copy_rx) = mpsc::channel::<()>();
+    let (end_add, end_add_rx) = mpsc::channel::<()>();
+    let copying = reading.clone();
+    fixture.target.during_next_copy(move || {
+        copying.send("copy").expect("test waiting");
+        let _ = end_copy_rx.recv();
+    });
+    fixture.git = FakeGit::repository(move || {
+        reading.send("add").expect("test waiting");
+        let _ = end_add_rx.recv();
+    });
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+    thread::scope(|scope| {
+        let backup = scope.spawn(|| facade.run_backup(BackupTrigger::Manual));
+        let mut writes = Vec::new();
+        let mut ended = Vec::new();
+        for (step, end, folder) in [("copy", end_copy, "A"), ("add", end_add, "B")] {
+            let read = reading_rx.recv_timeout(Duration::from_secs(10));
+            assert_eq!(read, Ok(step));
+            let (done, done_rx) = mpsc::channel();
+            let facade = &facade;
+            writes.push(scope.spawn(move || {
+                let created = facade.create_folder(saves, Some(folder));
+                let _ = done.send(());
+                created
+            }));
+            // a write that does not wait for the reading ends now, during it
+            ended.push(done_rx.recv_timeout(Duration::from_millis(200)).is_ok());
+            end.send(()).expect("reading waiting");
+        }
+        assert_eq!(backup.join().expect("backup"), Ok(()));
+        for write in writes {
+            assert_eq!(write.join().expect("write"), Ok(()));
+        }
+        assert_eq!(
+            ended,
+            [false, false],
+            "a write ran during a reading of the saves"
+        );
+    });
+    assert_eq!(fixture.disk.names(SAVES), ["A", "B"]);
+}
+
+#[test]
 fn the_inventory_is_exported_by_the_writer_of_its_format() {
     let facade = Fixture::new().facade();
     let snapshot = facade.snapshot(&scan_settings(&facade));
@@ -699,4 +799,319 @@ fn the_menu_of_the_tray_rescans_with_the_settings() {
         }
     );
     assert_eq!(fixture.written_scans(), [ScanTrigger::Manual]);
+}
+
+/// The first item of Lydia (Venom Grip), at the root of the saves folder.
+fn venom_grip() -> ItemId {
+    ItemId {
+        owner: OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        },
+        number: 0,
+    }
+}
+
+/// A fixture whose saves folder holds Lydia, the items named in `item_language`.
+fn with_lydia(item_language: &str) -> Fixture {
+    let mut fixture = Fixture::new();
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Lydia.d2s", LYDIA);
+    fixture.configured.language = "en".to_owned();
+    fixture.configured.item_language = item_language.to_owned();
+    fixture
+}
+
+#[test]
+fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs() {
+    let fixture = with_lydia("fr");
+    fixture.game.set_running(true);
+    let facade = fixture.facade();
+
+    let added = facade.add_to_buffer(&venom_grip()).unwrap();
+
+    // named in the language of the items, not in the one of the interface
+    assert_eq!(added.name, "Étreinte venimeuse");
+    assert_eq!(
+        (added.file.folder.as_str(), added.file.name.as_str()),
+        ("", "Lydia.d2s")
+    );
+    assert_eq!(fixture.buffer.references(), Some(vec![added]));
+    assert_eq!(
+        facade.add_to_buffer(&venom_grip()),
+        Err(BufferError::AlreadyInBuffer)
+    );
+}
+
+#[test]
+fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
+    let fixture = with_lydia("fr");
+    let facade = fixture.facade();
+    assert_eq!(facade.list_buffer().entries, []);
+    let added = facade.add_to_buffer(&venom_grip()).unwrap();
+    // described as the scan describes it, in the language of the items
+    let scanned = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find(|indexed| indexed.record.id == "/Lydia#0")
+        .expect("Venom Grip scanned")
+        .record
+        .item
+        .clone();
+
+    let listing = facade.list_buffer();
+
+    assert_eq!(
+        listing.entries,
+        [BufferEntry {
+            reference: added.clone(),
+            file: added.file.clone(),
+            place: added.place.clone(),
+            // in her personal stash
+            item: ListedItem {
+                id: venom_grip(),
+                location: Location::Stash,
+                x: 0,
+                y: 4,
+                item: scanned,
+            },
+        }]
+    );
+    assert_eq!(listing.entries[0].reference.name, "Étreinte venimeuse");
+}
+
+#[test]
+fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    let added = facade.add_to_buffer(&venom_grip()).unwrap();
+
+    facade.remove_from_buffer(&added).unwrap();
+
+    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    assert_eq!(
+        facade.remove_from_buffer(&added),
+        Err(BufferError::NotInBuffer)
+    );
+    facade.add_to_buffer(&venom_grip()).unwrap();
+
+    facade.clear_buffer().unwrap();
+
+    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    assert_eq!(facade.list_buffer().entries, []);
+}
+
+/// The first item of Eikar, a charm.
+fn eikar_charm() -> ItemId {
+    ItemId {
+        owner: OwnerId {
+            folder: String::new(),
+            name: "Eikar".to_owned(),
+        },
+        number: 0,
+    }
+}
+
+/// The cell (5, 5) of Lydia's personal stash, free.
+fn lydia_stash() -> Destination {
+    Destination {
+        owner: OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        },
+        target: Target::Grid {
+            page: StoragePage::Stash,
+            cell: Some(Cell { x: 5, y: 5 }),
+        },
+    }
+}
+
+/// Hash of Eikar's charm, as a move sees it.
+fn charm_hash() -> u64 {
+    let charm = read_d2s(EIKAR).unwrap().items[0].byte_range.clone();
+    content_hash(&EIKAR[charm])
+}
+
+/// Eikar's charm on the cell (5, 5) of a personal stash.
+fn charm_in_the_stash() -> MovePreview {
+    MovePreview {
+        placement: Placement::Stored {
+            page: StoragePage::Stash,
+            x: 5,
+            y: 5,
+        },
+        warnings: Vec::new(),
+        item_hash: charm_hash(),
+    }
+}
+
+/// A fixture whose saves folder holds Eikar and Lydia, the items named in English.
+fn with_eikar_and_lydia() -> Fixture {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Eikar.d2s", EIKAR);
+    fixture
+}
+
+/// Content of the save `name` of the saves folder.
+fn save(disk: &FakeDisk, name: &str) -> Vec<u8> {
+    SaveStore::read(disk, &Path::new(SAVES).join(name)).unwrap()
+}
+
+/// Owner, location and cell of the items whose content hash is `hash` in `snapshot`.
+fn items_of_hash(snapshot: &Snapshot, hash: u64) -> Vec<(String, Location, u16, u16)> {
+    snapshot
+        .items
+        .iter()
+        .filter(|item| item.record.content_hash == ContentHash(hash))
+        .map(|item| {
+            let record = &item.record;
+            (
+                record.owner_name.clone(),
+                record.location,
+                record.x,
+                record.y,
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_move_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
+    let fixture = with_eikar_and_lydia();
+    let facade = fixture.facade();
+
+    let previewed = facade.preview_move(&eikar_charm(), &lydia_stash());
+
+    assert_eq!(previewed, Ok(charm_in_the_stash()));
+    assert_eq!(fixture.disk.names(SAVES), ["Eikar.d2s", "Lydia.d2s"]);
+    assert_eq!(save(&fixture.disk, "Eikar.d2s"), EIKAR);
+    assert_eq!(save(&fixture.disk, "Lydia.d2s"), LYDIA);
+    // the game of the probe refuses it
+    fixture.game.set_running(true);
+    let refused = fixture
+        .facade()
+        .preview_move(&eikar_charm(), &lydia_stash());
+    assert_eq!(refused, Err(ItemMoveError::GameRunning));
+}
+
+#[test]
+fn a_series_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
+    let fixture = with_eikar_and_lydia();
+    let facade = fixture.facade();
+    let lydia_stash = lydia_stash();
+    let charm = SeriesMove {
+        item: eikar_charm(),
+        target: lydia_stash.target,
+    };
+    // the same charm twice on the same cell: the second finds the cell taken by the first
+    let previewed = facade.preview_move_series(&lydia_stash.owner, &[charm.clone(), charm]);
+
+    assert_eq!(
+        previewed,
+        Ok(vec![
+            Ok(charm_in_the_stash()),
+            Err(ItemMoveError::Cell(Refusal::Occupied))
+        ])
+    );
+    assert_eq!(fixture.disk.names(SAVES), ["Eikar.d2s", "Lydia.d2s"]);
+    assert_eq!(save(&fixture.disk, "Eikar.d2s"), EIKAR);
+    assert_eq!(save(&fixture.disk, "Lydia.d2s"), LYDIA);
+}
+
+#[test]
+fn an_executed_move_rewrites_the_saves_and_the_next_snapshot_sees_the_item_moved() {
+    let fixture = with_eikar_and_lydia();
+    let facade = fixture.facade();
+    let before = facade.snapshot(&scan_settings(&facade));
+    let charm = items_of_hash(&before, charm_hash());
+    assert_eq!(charm.len(), 1);
+    assert_eq!(charm[0].0, "Eikar");
+
+    let executed = facade.execute_move(&eikar_charm(), charm_hash(), &lydia_stash());
+
+    assert_eq!(executed, Ok(charm_in_the_stash()));
+    assert_eq!(
+        fixture.disk.names(SAVES),
+        ["Eikar.d2s", "Eikar.d2s.bak", "Lydia.d2s", "Lydia.d2s.bak"]
+    );
+    assert_eq!(save(&fixture.disk, "Eikar.d2s.bak"), EIKAR);
+    assert_eq!(save(&fixture.disk, "Lydia.d2s.bak"), LYDIA);
+    let after = facade.snapshot(&scan_settings(&facade));
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_eq!(
+        items_of_hash(&after, charm_hash()),
+        [("Lydia".to_owned(), Location::Stash, 5, 5)]
+    );
+}
+
+#[test]
+fn a_move_waits_for_the_end_of_a_write_of_the_saves() {
+    // an archiving holds the lock of the writes while it moves Hero; the move of the charm
+    // waits for its end
+    let (archiving, archiving_rx) = mpsc::channel();
+    let (end_archiving, end_archiving_rx) = mpsc::channel::<()>();
+    let mut fixture = with_eikar_and_lydia();
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Hero.d2s", "save")
+        .with_before_first_move(move || {
+            archiving.send(()).expect("test waiting");
+            let _ = end_archiving_rx.recv();
+        });
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+    let hero = [CharacterRef {
+        folder: None,
+        name: "Hero".to_owned(),
+    }];
+    thread::scope(|scope| {
+        let facade = &facade;
+        let archive = scope.spawn(move || facade.move_characters(saves, &hero, "Old", true, false));
+        assert_eq!(archiving_rx.recv_timeout(Duration::from_secs(10)), Ok(()));
+        let (done, done_rx) = mpsc::channel();
+        let moving = scope.spawn(move || {
+            let executed = facade.execute_move(&eikar_charm(), charm_hash(), &lydia_stash());
+            let _ = done.send(());
+            executed
+        });
+        // a move that does not wait for the archiving ends now, during it
+        let during_the_archiving = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+        let saves_during = save(&fixture.disk, "Eikar.d2s");
+        end_archiving.send(()).expect("archiving waiting");
+        assert!(archive.join().expect("archive").is_ok());
+        assert_eq!(moving.join().expect("move"), Ok(charm_in_the_stash()));
+        assert!(!during_the_archiving, "the move ran during the archiving");
+        assert_eq!(saves_during, EIKAR);
+    });
+    assert_eq!(fixture.disk.names("C:\\D2R\\saves\\Old"), ["Hero.d2s"]);
+    assert_ne!(save(&fixture.disk, "Eikar.d2s"), EIKAR);
+}
+
+#[test]
+fn the_lock_of_the_writes_is_held_during_each_rewrite_of_a_move() {
+    // the state of the lock, seen at each safety copy and each temporary write of the move
+    let lock: Arc<OnceLock<SavesWriteLock>> = Arc::default();
+    let seen: Arc<Mutex<Vec<bool>>> = Arc::default();
+    let mut fixture = with_eikar_and_lydia();
+    let (shared, held) = (Arc::clone(&lock), Arc::clone(&seen));
+    fixture.disk = fixture.disk.clone().with_on_rewrite(move || {
+        let is_held = shared.get().expect("lock of the facade").is_held();
+        held.lock().expect("seen").push(is_held);
+    });
+    let facade = fixture.facade();
+    lock.set(facade.writes.clone()).expect("lock set once");
+
+    let executed = facade.execute_move(&eikar_charm(), charm_hash(), &lydia_stash());
+
+    assert_eq!(executed, Ok(charm_in_the_stash()));
+    // two safety copies, then two temporary writes
+    assert_eq!(*seen.lock().expect("seen"), [true; 4]);
+    assert!(!facade.writes.is_held());
 }

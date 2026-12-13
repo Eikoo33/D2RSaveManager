@@ -34,6 +34,7 @@
           "Lydia.d2s"
         ],
         "error": null,
+        "hasCube": true,
         "hasMercenary": true
       },
       "items": [
@@ -53,6 +54,9 @@
             "identified": true,
             "itemLevel": 40,
             "levelReq": 29,
+            "strengthReq": 20,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 36,
             "durability": 6,
             "maxDurability": 12,
@@ -74,6 +78,9 @@
             "uniqueId": 232,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -85,7 +92,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 4
+          "y": 4,
+          "contentHash": "84aa7b8472e06373"
         },
         {
           "id": "/Lydia#1",
@@ -103,6 +111,9 @@
             "identified": true,
             "itemLevel": 74,
             "levelReq": 22,
+            "strengthReq": 40,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 18,
             "durability": 10,
             "maxDurability": 10,
@@ -123,6 +134,9 @@
             "uniqueId": 110,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -134,7 +148,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 8
+          "y": 8,
+          "contentHash": "cbe66ee2a13a724c"
         },
         {
           "id": "/Lydia#2",
@@ -152,6 +167,12 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 42,
+            "strengthReq": 73,
+            "dexterityReq": 110,
+            "requiredClass": {
+              "id": 0,
+              "name": "Amazon"
+            },
             "defense": null,
             "durability": 51,
             "maxDurability": 55,
@@ -175,6 +196,12 @@
             "uniqueId": 282,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -186,7 +213,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 6
+          "y": 6,
+          "contentHash": "41e56f4d87d40139"
         },
         {
           "id": "/Lydia#3",
@@ -204,6 +232,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 32,
+            "strengthReq": 88,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 46,
             "durability": 13,
             "maxDurability": 18,
@@ -227,6 +258,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -238,7 +272,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "b9bff9bab9428623"
         },
         {
           "id": "/Lydia#4",
@@ -256,6 +291,9 @@
             "identified": true,
             "itemLevel": 94,
             "levelReq": 15,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -275,6 +313,9 @@
             "uniqueId": 118,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
             "graphic": 0
           },
           "ownerType": "character",
@@ -286,7 +327,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "cdf6e7f0b1d51bdc"
         },
         {
           "id": "/Lydia#5",
@@ -304,6 +346,9 @@
             "identified": true,
             "itemLevel": 86,
             "levelReq": 64,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 59,
             "durability": 12,
             "maxDurability": 20,
@@ -335,6 +380,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 18,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -348,6 +396,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               }
             ],
@@ -356,6 +405,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -367,7 +419,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 1
+          "y": 1,
+          "contentHash": "402aa053a4fcac34"
         },
         {
           "id": "/Lydia#6",
@@ -385,6 +438,9 @@
             "identified": true,
             "itemLevel": 88,
             "levelReq": 45,
+            "strengthReq": 20,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 32,
             "durability": 5,
             "maxDurability": 14,
@@ -405,6 +461,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -416,7 +475,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "84446077ed8b8870"
         },
         {
           "id": "/Lydia#7",
@@ -434,6 +494,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 63,
+            "strengthReq": 50,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 62,
             "durability": 9,
             "maxDurability": 12,
@@ -453,6 +516,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -464,7 +530,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 2
+          "y": 2,
+          "contentHash": "0cfd3e2f45e00551"
         },
         {
           "id": "/Lydia#8",
@@ -482,6 +549,9 @@
             "identified": true,
             "itemLevel": 6,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -495,6 +565,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": null
           },
           "ownerType": "character",
@@ -506,7 +577,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "04954ee20695e3cc"
         },
         {
           "id": "/Lydia#9",
@@ -523,7 +595,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 85,
-            "levelReq": null,
+            "levelReq": 39,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -540,6 +615,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -551,7 +627,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 3,
-          "y": 3
+          "y": 3,
+          "contentHash": "2d319c4708e57928"
         },
         {
           "id": "/Lydia#10",
@@ -568,7 +645,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 37,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -585,6 +665,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -596,7 +677,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 4,
-          "y": 3
+          "y": 3,
+          "contentHash": "5b82d7143f7a0d5a"
         },
         {
           "id": "/Lydia#11",
@@ -613,7 +695,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 85,
-            "levelReq": null,
+            "levelReq": 39,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -630,6 +715,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -641,7 +727,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 5,
-          "y": 3
+          "y": 3,
+          "contentHash": "1146ef2f79bc5e1d"
         },
         {
           "id": "/Lydia#12",
@@ -659,6 +746,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 57,
+            "strengthReq": 151,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 69,
             "durability": 16,
             "maxDurability": 18,
@@ -678,6 +768,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -689,7 +782,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 0,
-          "y": 6
+          "y": 6,
+          "contentHash": "c3f10cb10867e8e2"
         },
         {
           "id": "/Lydia#13",
@@ -707,6 +801,9 @@
             "identified": true,
             "itemLevel": 94,
             "levelReq": 70,
+            "strengthReq": 122,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 460,
             "durability": 30,
             "maxDurability": 48,
@@ -738,6 +835,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 18,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -751,6 +851,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               }
             ],
@@ -759,6 +860,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -770,7 +874,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "0c9bb1e617b9e67d"
         },
         {
           "id": "/Lydia#14",
@@ -787,7 +892,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 88,
-            "levelReq": null,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -803,6 +911,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -814,7 +923,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "8d9a67e5fb515a3f"
         },
         {
           "id": "/Lydia#15",
@@ -831,7 +941,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 71,
-            "levelReq": null,
+            "levelReq": 63,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -848,6 +961,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -859,7 +973,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "1765c4c7ef081423"
         },
         {
           "id": "/Lydia#16",
@@ -876,7 +991,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 98,
-            "levelReq": null,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -892,6 +1010,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -903,7 +1022,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "2bcb2f556901fed6"
         },
         {
           "id": "/Lydia#17",
@@ -920,7 +1040,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 96,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -937,6 +1060,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 0
           },
           "ownerType": "character",
@@ -948,7 +1072,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 8,
-          "y": 3
+          "y": 3,
+          "contentHash": "053f42f755be9203"
         },
         {
           "id": "/Lydia#18",
@@ -966,6 +1091,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 62,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -983,6 +1111,7 @@
             "uniqueId": 359,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -994,7 +1123,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "b323bdb15eacb81d"
         },
         {
           "id": "/Lydia#19",
@@ -1011,7 +1141,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 88,
-            "levelReq": null,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1027,6 +1160,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 2
           },
           "ownerType": "character",
@@ -1038,7 +1172,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "a2605ed2f0915309"
         },
         {
           "id": "/Lydia#20",
@@ -1055,7 +1190,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 99,
-            "levelReq": null,
+            "levelReq": 20,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1072,6 +1210,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1083,7 +1222,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 7,
-          "y": 3
+          "y": 3,
+          "contentHash": "98b1e2ff8d4d591b"
         },
         {
           "id": "/Lydia#22",
@@ -1100,7 +1240,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 98,
-            "levelReq": null,
+            "levelReq": 74,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1120,6 +1263,10 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1131,7 +1278,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Right ring",
           "x": 6,
-          "y": 0
+          "y": 0,
+          "contentHash": "ce3af267b0271734"
         },
         {
           "id": "/Lydia#23",
@@ -1149,6 +1297,9 @@
             "identified": true,
             "itemLevel": 94,
             "levelReq": 45,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1169,6 +1320,10 @@
             "uniqueId": 275,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1180,7 +1335,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Left ring",
           "x": 7,
-          "y": 0
+          "y": 0,
+          "contentHash": "f4239045101d1c02"
         },
         {
           "id": "/Lydia#24",
@@ -1198,6 +1354,9 @@
             "identified": true,
             "itemLevel": 49,
             "levelReq": 32,
+            "strengthReq": 20,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 37,
             "durability": 14,
             "maxDurability": 14,
@@ -1218,6 +1377,9 @@
             "uniqueId": 243,
             "invWidth": 2,
             "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1229,7 +1391,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Belt",
           "x": 8,
-          "y": 0
+          "y": 0,
+          "contentHash": "45afcb9139434b01"
         },
         {
           "id": "/Lydia#25",
@@ -1246,7 +1409,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 97,
-            "levelReq": null,
+            "levelReq": 23,
+            "strengthReq": 30,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 10,
             "durability": 16,
             "maxDurability": 16,
@@ -1267,6 +1433,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1278,7 +1447,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Feet",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "1caf739e133d351a"
         },
         {
           "id": "/Lydia#26",
@@ -1295,7 +1465,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 94,
-            "levelReq": 25,
+            "levelReq": 45,
+            "strengthReq": 110,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 51,
             "durability": 23,
             "maxDurability": 24,
@@ -1312,6 +1485,9 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1323,7 +1499,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Gloves",
           "x": 10,
-          "y": 0
+          "y": 0,
+          "contentHash": "8f96a197e48b2027"
         },
         {
           "id": "/Lydia#30",
@@ -1340,7 +1517,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 47,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1359,6 +1539,10 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
             "graphic": 3
           },
           "ownerType": "character",
@@ -1370,7 +1554,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 9,
-          "y": 0
+          "y": 0,
+          "contentHash": "a6128db6053aca16"
         },
         {
           "id": "/Lydia#31",
@@ -1388,6 +1573,9 @@
             "identified": true,
             "itemLevel": 97,
             "levelReq": 75,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1404,6 +1592,7 @@
             "uniqueId": 401,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [],
             "graphic": 0
           },
           "ownerType": "character",
@@ -1415,7 +1604,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 3,
-          "y": 0
+          "y": 0,
+          "contentHash": "65f44f28d117f787"
         },
         {
           "id": "/Lydia#32",
@@ -1433,6 +1623,9 @@
             "identified": true,
             "itemLevel": 6,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1446,6 +1639,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [],
             "graphic": null
           },
           "ownerType": "character",
@@ -1457,7 +1651,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 1,
-          "y": 2
+          "y": 2,
+          "contentHash": "8947baa45f91155c"
         },
         {
           "id": "/Lydia#33",
@@ -1475,6 +1670,9 @@
             "identified": true,
             "itemLevel": 6,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1488,6 +1686,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [],
             "graphic": null
           },
           "ownerType": "character",
@@ -1499,7 +1698,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 0,
-          "y": 2
+          "y": 2,
+          "contentHash": "d19024316b0e69d6"
         },
         {
           "id": "/Lydia#42",
@@ -1517,6 +1717,12 @@
             "identified": true,
             "itemLevel": 85,
             "levelReq": 70,
+            "strengthReq": 108,
+            "dexterityReq": 152,
+            "requiredClass": {
+              "id": 0,
+              "name": "Amazon"
+            },
             "defense": null,
             "durability": 43,
             "maxDurability": 55,
@@ -1548,6 +1754,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 29,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -1561,6 +1770,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               }
             ],
@@ -1569,6 +1779,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1580,7 +1796,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "01c2fb43705cb637"
         },
         {
           "id": "/Lydia#43",
@@ -1598,6 +1815,9 @@
             "identified": true,
             "itemLevel": 13,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1611,6 +1831,7 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 2,
+            "equipSlots": [],
             "graphic": null
           },
           "ownerType": "character",
@@ -1622,7 +1843,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 0,
-          "y": 0
+          "y": 0,
+          "contentHash": "95308cd6df05bda7"
         },
         {
           "id": "/Lydia#44",
@@ -1640,6 +1862,9 @@
             "identified": true,
             "itemLevel": 87,
             "levelReq": 65,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1660,6 +1885,9 @@
             "uniqueId": 276,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
             "graphic": 2
           },
           "ownerType": "character",
@@ -1671,7 +1899,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Neck",
           "x": 2,
-          "y": 0
+          "y": 0,
+          "contentHash": "56dc715e246e4fea"
         },
         {
           "id": "/Lydia#45",
@@ -1688,7 +1917,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1704,6 +1936,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1715,7 +1948,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 9,
-          "y": 3
+          "y": 3,
+          "contentHash": "6b7dea85e112f2fb"
         },
         {
           "id": "/Lydia#46",
@@ -1732,7 +1966,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 96,
-            "levelReq": null,
+            "levelReq": 32,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1749,6 +1986,7 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [],
             "graphic": 1
           },
           "ownerType": "character",
@@ -1760,7 +1998,8 @@
           "location": "inventory",
           "locationLabel": "Inventory",
           "x": 6,
-          "y": 3
+          "y": 3,
+          "contentHash": "52ada48df3eeaf95"
         },
         {
           "id": "/Lydia#47",
@@ -1778,6 +2017,9 @@
             "identified": true,
             "itemLevel": 88,
             "levelReq": 41,
+            "strengthReq": 58,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": 151,
             "durability": 70,
             "maxDurability": 70,
@@ -1799,6 +2041,12 @@
             "uniqueId": 230,
             "invWidth": 2,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1810,7 +2058,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Left hand (swap)",
           "x": 12,
-          "y": 0
+          "y": 0,
+          "contentHash": "9789a442bf13c87a"
         },
         {
           "id": "/Lydia#48",
@@ -1828,6 +2077,9 @@
             "identified": true,
             "itemLevel": 99,
             "levelReq": 61,
+            "strengthReq": 38,
+            "dexterityReq": 75,
+            "requiredClass": null,
             "defense": null,
             "durability": 24,
             "maxDurability": 26,
@@ -1848,6 +2100,12 @@
             "uniqueId": 262,
             "invWidth": 1,
             "invHeight": 2,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -1859,7 +2117,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Right hand (swap)",
           "x": 11,
-          "y": 0
+          "y": 0,
+          "contentHash": "1f20c31ccc7a593f"
         },
         {
           "id": "/Lydia#49",
@@ -1876,7 +2135,10 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 80,
-            "levelReq": null,
+            "levelReq": 46,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -1896,6 +2158,10 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
             "graphic": 0
           },
           "ownerType": "character",
@@ -1907,7 +2173,8 @@
           "location": "stash",
           "locationLabel": "Personal stash",
           "x": 9,
-          "y": 1
+          "y": 1,
+          "contentHash": "9f9989cc616776e4"
         },
         {
           "id": "/Lydia#50",
@@ -1924,7 +2191,13 @@
             "ethereal": false,
             "identified": true,
             "itemLevel": 83,
-            "levelReq": 39,
+            "levelReq": 65,
+            "strengthReq": 87,
+            "dexterityReq": 187,
+            "requiredClass": {
+              "id": 0,
+              "name": "Amazon"
+            },
             "defense": null,
             "durability": 24,
             "maxDurability": 48,
@@ -1956,6 +2229,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 25,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -1969,6 +2245,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               },
               {
@@ -1985,6 +2262,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 29,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -1998,6 +2278,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               },
               {
@@ -2014,6 +2295,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 65,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -2027,6 +2311,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               },
               {
@@ -2043,6 +2328,9 @@
                 "identified": true,
                 "itemLevel": 1,
                 "levelReq": 59,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -2056,6 +2344,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": null
               }
             ],
@@ -2064,6 +2353,12 @@
             "uniqueId": null,
             "invWidth": 2,
             "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -2075,7 +2370,8 @@
           "location": "equipped",
           "locationLabel": "Equipped — Right hand",
           "x": 4,
-          "y": 0
+          "y": 0,
+          "contentHash": "cb954c11efd742a7"
         },
         {
           "id": "/Lydia#51",
@@ -2093,6 +2389,9 @@
             "identified": true,
             "itemLevel": 85,
             "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
             "defense": null,
             "durability": null,
             "maxDurability": null,
@@ -2106,6 +2405,12 @@
             "uniqueId": null,
             "invWidth": 1,
             "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
             "graphic": null
           },
           "ownerType": "character",
@@ -2117,10 +2422,1715 @@
           "location": "equipped",
           "locationLabel": "Equipped — Left hand",
           "x": 5,
-          "y": 0
+          "y": 0,
+          "contentHash": "0edbebfb5879a61f"
         }
       ],
-      "hiddenCells": []
+      "hiddenCells": [],
+      "inventoryCarryConflicts": [],
+      "stats": {
+        "unusedStatPoints": 0,
+        "unusedSkillPoints": 0,
+        "base": {
+          "strength": 29,
+          "dexterity": 123,
+          "vitality": 393,
+          "energy": 15,
+          "life": 1415,
+          "mana": 154,
+          "stamina": 550,
+          "resistances": {
+            "fire": [
+              10,
+              -20,
+              -70
+            ],
+            "cold": [
+              10,
+              -20,
+              -70
+            ],
+            "lightning": [
+              10,
+              -20,
+              -70
+            ],
+            "poison": [
+              10,
+              -20,
+              -70
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": [
+          {
+            "strength": 32,
+            "dexterity": 159,
+            "vitality": 393,
+            "energy": 15,
+            "life": 1450,
+            "mana": 194,
+            "stamina": 555,
+            "resistances": {
+              "fire": [
+                31,
+                1,
+                -49
+              ],
+              "cold": [
+                18,
+                -12,
+                -62
+              ],
+              "lightning": [
+                72,
+                42,
+                -8
+              ],
+              "poison": [
+                48,
+                18,
+                -32
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 60,
+            "castRate": 0,
+            "hitRecovery": 0,
+            "runWalk": 20,
+            "blockRate": 0,
+            "magicFind": 36,
+            "goldFind": 385,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          },
+          {
+            "strength": 32,
+            "dexterity": 159,
+            "vitality": 393,
+            "energy": 25,
+            "life": 1450,
+            "mana": 435,
+            "stamina": 555,
+            "resistances": {
+              "fire": [
+                75,
+                75,
+                26
+              ],
+              "cold": [
+                75,
+                63,
+                13
+              ],
+              "lightning": [
+                75,
+                75,
+                67
+              ],
+              "poison": [
+                75,
+                75,
+                43
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 40,
+            "castRate": 70,
+            "hitRecovery": 0,
+            "runWalk": 20,
+            "blockRate": 0,
+            "magicFind": 36,
+            "goldFind": 92,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 29
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Strength",
+                "pieces": null,
+                "value": 1
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Strength",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 123
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 19
+              },
+              {
+                "kind": "item",
+                "name": "Razortail",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Cobalt Small Charm of Dexterity",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 393
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1415
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Vita",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 154
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 40
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 550
+              },
+              {
+                "kind": "item",
+                "name": "Death Hold",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [
+              {
+                "kind": "item",
+                "name": "Highlord's Wrath",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Ice",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Archer's War Gauntlets of Alacrity",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Raven Stalker",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 36
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Ice",
+                "pieces": null,
+                "value": 293
+              },
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 29
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Strength",
+                "pieces": null,
+                "value": 1
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Strength",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 123
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 19
+              },
+              {
+                "kind": "item",
+                "name": "Razortail",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Cobalt Small Charm of Dexterity",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 393
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Lidless Wall",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1415
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Vita",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 154
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 40
+              },
+              {
+                "kind": "item",
+                "name": "Wizardspike",
+                "pieces": null,
+                "value": 188
+              },
+              {
+                "kind": "item",
+                "name": "Lidless Wall",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "percent",
+                "name": null,
+                "pieces": null,
+                "value": 38
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 550
+              },
+              {
+                "kind": "item",
+                "name": "Death Hold",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -31
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -1
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -18
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -72
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -42
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -48
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -18
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [
+              {
+                "kind": "item",
+                "name": "Highlord's Wrath",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Archer's War Gauntlets of Alacrity",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Wizardspike",
+                "pieces": null,
+                "value": 50
+              },
+              {
+                "kind": "item",
+                "name": "Lidless Wall",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "hitRecovery": [],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Raven Stalker",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 36
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
+        ]
+      },
+      "mercenaryStats": {
+        "level": 94,
+        "base": {
+          "strength": 206,
+          "dexterity": 167,
+          "vitality": null,
+          "energy": null,
+          "life": 2190,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              61
+            ],
+            "cold": [
+              75,
+              75,
+              61
+            ],
+            "lightning": [
+              75,
+              75,
+              61
+            ],
+            "poison": [
+              75,
+              75,
+              61
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": {
+          "strength": 206,
+          "dexterity": 167,
+          "vitality": null,
+          "energy": null,
+          "life": 2190,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              61
+            ],
+            "cold": [
+              75,
+              75,
+              61
+            ],
+            "lightning": [
+              75,
+              75,
+              61
+            ],
+            "poison": [
+              75,
+              75,
+              61
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equippedSources": {
+          "strength": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 206
+            }
+          ],
+          "dexterity": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 167
+            }
+          ],
+          "vitality": [],
+          "energy": [],
+          "life": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 2190
+            }
+          ],
+          "mana": [],
+          "stamina": [],
+          "resistances": {
+            "fire": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "cold": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "lightning": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "poison": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ]
+          },
+          "attackSpeed": [],
+          "castRate": [],
+          "hitRecovery": [],
+          "runWalk": [],
+          "blockRate": [],
+          "magicFind": [],
+          "goldFind": [],
+          "damageReduced": [],
+          "damageReducedPercent": [],
+          "magicDamageReduced": []
+        }
+      }
     }
   }
 }

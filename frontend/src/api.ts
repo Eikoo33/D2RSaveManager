@@ -177,6 +177,8 @@ export interface CharacterInfo {
   error: string | null
   /** le personnage a un mercenaire */
   hasMercenary: boolean
+  /** le personnage a un Cube Horadrique (dans son inventaire ou son coffre personnel) */
+  hasCube: boolean
 }
 
 export interface DescribedItem {
@@ -193,6 +195,11 @@ export interface DescribedItem {
   identified: boolean
   itemLevel: number
   levelReq: number | null
+  /** force et dextérité requises (éthéré et sertis comptés), null sans exigence */
+  strengthReq: number | null
+  dexterityReq: number | null
+  /** classe qui seule peut porter l'objet (identifiant comme CharacterInfo.classId, nom dans la langue des objets) */
+  requiredClass: { id: number; name: string } | null
   defense: number | null
   durability: number | null
   maxDurability: number | null
@@ -211,6 +218,8 @@ export interface DescribedItem {
   invHeight: number | null
   /** variante d'image (charmes, anneaux, amulettes, joyaux), null si l'objet n'en a pas */
   graphic: number | null
+  /** emplacements d'équipement (1 à 12) d'un personnage qui acceptent le type de l'objet ; vide s'il ne s'équipe pas */
+  equipSlots: number[]
 }
 
 export interface SetOwner {
@@ -258,6 +267,14 @@ export interface OccupiedCells {
   height: number
 }
 
+/**
+ * objets de l'inventaire d'un même groupe « un seul par inventaire » du jeu (carry1 : Annihilus, Torche de l'Enfer,
+ * Fortune de Gheed, charmes « Renewed »…), quand il en a plusieurs : `ItemRecord.id` de la même réponse
+ */
+export interface CarryConflict {
+  itemIds: string[]
+}
+
 export interface ItemRecord {
   id: string
   item: DescribedItem
@@ -271,6 +288,107 @@ export interface ItemRecord {
   locationLabel: string
   x: number
   y: number
+  /** empreinte de l'objet (16 chiffres hexadécimaux, sans les bits de position) : garde du déplacement */
+  contentHash: string
+}
+
+/** fiche d'un personnage (`GET /api/character`) */
+export interface CharacterDetail {
+  character: CharacterInfo
+  items: ItemRecord[]
+  hiddenCells: OccupiedCells[]
+  inventoryCarryConflicts: CarryConflict[]
+  stats: CharacterStats
+  /** absent sans mercenaire de type et d'expérience connus */
+  mercenaryStats: MercenaryStats | null
+}
+
+/** statistiques d'un porteur, de base ou avec ses objets */
+export interface StatValues {
+  strength: number
+  dexterity: number
+  /** null pour le mercenaire */
+  vitality: number | null
+  energy: number | null
+  life: number
+  mana: number | null
+  stamina: number | null
+  /** [normal, cauchemar, enfer], plafonnées */
+  resistances: { fire: number[]; cold: number[]; lightning: number[]; poison: number[] }
+  maxResistances: { fire: number; cold: number; lightning: number; poison: number }
+  attackSpeed: number
+  castRate: number
+  hitRecovery: number
+  runWalk: number
+  blockRate: number
+  magicFind: number
+  goldFind: number
+  damageReduced: number
+  damageReducedPercent: number
+  magicDamageReduced: number
+}
+
+export interface CharacterStats {
+  unusedStatPoints: number
+  unusedSkillPoints: number
+  base: StatValues
+  /** [jeu d'armes I, jeu d'armes II] */
+  equipped: StatValues[]
+  /** détail des valeurs avec objets, parallèle à `equipped` */
+  equippedSources: StatBreakdown[]
+}
+
+/** `level` : pour les conditions de ses objets */
+export interface MercenaryStats {
+  level: number
+  base: StatValues
+  equipped: StatValues
+  equippedSources: StatBreakdown
+}
+
+/** nature d'une ligne du détail d'une valeur */
+export type SourceKind =
+  | 'base'
+  | 'quest'
+  | 'item'
+  | 'ownSetBonus'
+  | 'setBonus'
+  | 'percent'
+  | 'rounding'
+  | 'penalty'
+  | 'cap'
+
+/** part d'une source dans une valeur ; les lignes d'une statistique s'additionnent en sa valeur avec objets */
+export interface SourceLine {
+  kind: SourceKind
+  /** nom de l'objet (item, ownSetBonus) ou du set (setBonus), dans la langue des objets ; null sinon */
+  name: string | null
+  /** setBonus seulement : nombre de pièces portées */
+  pieces: number | null
+  value: number
+}
+
+/** détail par source de chaque valeur avec objets ; [] pour une valeur absente */
+export interface StatBreakdown {
+  strength: SourceLine[]
+  dexterity: SourceLine[]
+  vitality: SourceLine[]
+  energy: SourceLine[]
+  life: SourceLine[]
+  mana: SourceLine[]
+  stamina: SourceLine[]
+  /** [normal, cauchemar, enfer] */
+  resistances: { fire: SourceLine[][]; cold: SourceLine[][]; lightning: SourceLine[][]; poison: SourceLine[][] }
+  attackSpeed: SourceLine[]
+  castRate: SourceLine[]
+  hitRecovery: SourceLine[]
+  runWalk: SourceLine[]
+  blockRate: SourceLine[]
+  magicFind: SourceLine[]
+  goldFind: SourceLine[]
+  damageReduced: SourceLine[]
+  damageReducedPercent: SourceLine[]
+  magicDamageReduced: SourceLine[]
 }
 
 export interface Facet {
@@ -342,6 +460,106 @@ export interface MoveResult {
   files: string[]
 }
 
+/** destination d'un déplacement d'objet : propriétaire (id d'un personnage ou d'un coffre), place, emplacement, case */
+export interface MoveDestination {
+  owner: string
+  /** clé d'emplacement : inventory, stash, cube, equipped, mercenary, stash-tab-<n> */
+  place: string
+  /** emplacement d'équipement 1 à 12, pour equipped et mercenary seulement */
+  slot?: number
+  /** case choisie ; absente : première case libre */
+  cell?: { x: number; y: number }
+}
+
+/** avertissement d'un aperçu de déplacement, dans cet ordre : n'empêche pas le backend de déplacer */
+export interface MoveWarning {
+  kind: 'class' | 'level' | 'strength' | 'dexterity'
+  /** dans la langue de l'interface */
+  message: string
+  required: number
+  /** valeur effective du personnage (force ou dextérité : avec les bonus de son équipement) */
+  actual: number
+  /** force ou dextérité de base (sans bonus), montrée dans le message ; `null` pour la classe et le niveau */
+  base: number | null
+}
+
+/** aperçu (ou résultat) d'un déplacement d'objet : place d'arrivée et empreinte de l'objet */
+export interface MovePreview {
+  location: string
+  locationLabel: string
+  x: number
+  y: number
+  contentHash: string
+  warnings: MoveWarning[]
+}
+
+/** objet d'un aperçu de série : case (grille) ou emplacement (poupée) choisi, sinon le backend le place */
+export interface MoveSeriesItem {
+  itemId: string
+  cell?: { x: number; y: number }
+  slot?: number
+}
+
+/** réponse de l'aperçu d'une série, objet par objet dans l'ordre donné : aperçu accepté, ou refus */
+export interface MoveSeriesPreview {
+  items: { itemId: string; preview: MovePreview | null; error: { code: string; message: string } | null }[]
+}
+
+/**
+ * clé d'une référence du tampon, donnée par sa vue et renvoyée pour la retirer :
+ * `<dossier>/<fichier>|<liste>|<début>-<fin>|<identifiant>|<empreinte>`
+ */
+export type BufferReference = string
+
+/** objet du tampon retrouvé dans sa sauvegarde, là où il est maintenant */
+export interface BufferedItem {
+  reference: BufferReference
+  /** nom de l'objet, dans la langue des objets au moment de l'ajout */
+  name: string
+  /** `ItemRecord.id` de l'objet, là où il est maintenant */
+  itemId: string
+  ownerId: string
+  /** "" = actifs */
+  folder: string
+  location: string
+  /** dans la langue de l'interface */
+  locationLabel: string
+  x: number
+  y: number
+  /** taille de l'objet en cases d'inventaire, comme `DescribedItem.invWidth` / `invHeight` */
+  invWidth: number
+  invHeight: number
+  /** emplacements d'équipement qui acceptent l'objet, comme `DescribedItem.equipSlots` */
+  equipSlots: number[]
+  /** empreinte de l'objet, à donner au déplacement */
+  contentHash: string
+  /** l'objet décrit, comme `ItemRecord.item` */
+  item: DescribedItem
+}
+
+/** référence retirée du tampon par cette lecture : objet disparu ou modifié */
+export interface RemovedBufferItem {
+  name: string
+  reason: 'missing' | 'modified'
+  /** la raison, dans la langue de l'interface, sans le nom de l'objet */
+  message: string
+}
+
+/** référence gardée sans vérification : sa sauvegarde ne se lit pas */
+export interface UnverifiedBufferItem {
+  reference: BufferReference
+  name: string
+  /** `<dossier>/<fichier>` illisible */
+  file: string
+}
+
+/** tampon de déplacement, chaque référence recherchée à nouveau dans les sauvegardes */
+export interface BufferView {
+  entries: BufferedItem[]
+  removed: RemovedBufferItem[]
+  unverified: UnverifiedBufferItem[]
+}
+
 /** codes d'erreur du backend : ceux de l'application, puis ceux de la couche HTTP */
 export type ApiErrorCode =
   | 'BAD_REQUEST'
@@ -358,6 +576,17 @@ export type ApiErrorCode =
   | 'UNSUPPORTED_MEDIA_TYPE'
   | 'MISSING_PARAMETER'
   | 'PAYLOAD_TOO_LARGE'
+  | 'SAVE_UNREADABLE'
+  | 'SOURCE_NOT_ALLOWED'
+  | 'VERSION_MISMATCH'
+  | 'UNKNOWN_SIZE'
+  | 'NO_CUBE'
+  | 'NO_ROOM'
+  | 'CELL_REFUSED'
+  | 'EQUIP_REFUSED'
+  | 'ITEM_CHANGED'
+  | 'MOVE_FAILED'
+  | 'ALREADY_IN_BUFFER'
 
 /** corps de toute réponse d'erreur du backend, application comme couche HTTP */
 export interface ApiErrorBody {
@@ -430,10 +659,7 @@ export const api = {
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
   character: (folder: string, name: string) =>
-    request<{ character: CharacterInfo; items: ItemRecord[]; hiddenCells: OccupiedCells[] }>(
-      'GET',
-      `/api/character?folder=${enc(folder)}&name=${enc(name)}`,
-    ),
+    request<CharacterDetail>('GET', `/api/character?folder=${enc(folder)}&name=${enc(name)}`),
   move: (characters: CharacterRef[], target: string, opts: { createTarget?: boolean; force?: boolean } = {}) =>
     request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
 
@@ -443,6 +669,29 @@ export const api = {
   set: (key: string) => request<SetInfo>('GET', `/api/set?key=${enc(key)}`),
 
   unique: (id: number) => request<UniqueInfo>('GET', `/api/unique?id=${id}`),
+
+  /** aperçu du déplacement d'un objet : place d'arrivée et avertissements, rien n'est écrit */
+  previewItemMove: (itemId: string, destination: MoveDestination) =>
+    request<MovePreview>('POST', '/api/items/move/preview', { itemId, destination }),
+  /**
+   * aperçu d'une série vers la même destination, rien n'est écrit : chaque objet accepté est placé après les
+   * précédents, un objet refusé ne prend pas de place
+   */
+  previewItemMoveSeries: (destination: MoveDestination, items: MoveSeriesItem[]) =>
+    request<MoveSeriesPreview>('POST', '/api/items/move/preview-series', { destination, items }),
+  /** déplace un objet, refusé s'il a changé depuis la lecture (`contentHash`) */
+  moveItem: (itemId: string, contentHash: string, destination: MoveDestination) =>
+    request<MovePreview>('POST', '/api/items/move', { itemId, contentHash, destination }),
+
+  /** tampon de déplacement, chaque référence recherchée à nouveau dans les sauvegardes */
+  buffer: () => request<BufferView>('GET', '/api/buffer'),
+  /** met un objet dans le tampon (permis pendant que le jeu tourne : aucune sauvegarde n'est écrite) */
+  addToBuffer: (itemId: string) => request<BufferView>('POST', '/api/buffer', { itemId }),
+  /** retire une référence du tampon ; l'objet reste dans sa sauvegarde */
+  removeFromBuffer: (reference: BufferReference) =>
+    request<BufferView>('POST', '/api/buffer/remove', { reference }),
+  /** vide le tampon ; les objets restent dans leurs sauvegardes */
+  clearBuffer: () => request<BufferView>('DELETE', '/api/buffer'),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)

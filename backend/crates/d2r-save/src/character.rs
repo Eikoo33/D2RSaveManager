@@ -3,7 +3,7 @@
 use crate::bit_reader::BitReader;
 use crate::codec_tables::CodecTables;
 use crate::error::{ReadError, Section};
-use crate::item::{ITEM_LIST_MARKER, Item, read_item, read_item_list};
+use crate::item::{ITEM_LIST_MARKER, Item, ItemListSpan, read_item, read_item_list};
 
 /// Signature at the start of a save (and of each tab of a shared stash).
 pub(crate) const SIGNATURE: u32 = 0xAA55_AA55;
@@ -22,6 +22,15 @@ const FLAG_LADDER: u32 = 0x40;
 
 /// Marker of the quests section, `Woo!`.
 const QUESTS_MARKER: u32 = 0x216F_6F57;
+/// Bytes of the quests section after its marker and before the quest data: version and size.
+const QUESTS_HEADER_SIZE: usize = 6;
+/// Bytes of the quest data of a difficulty (Normal, Nightmare, Hell, in this order).
+const QUESTS_PER_DIFFICULTY: usize = 96;
+/// Offset of the "Prison of Ice" quest word (Anya, act 5 quest 3) in the quest data of a
+/// difficulty.
+const PRISON_OF_ICE_OFFSET: usize = 74;
+/// Bit of the "Prison of Ice" quest word set once the scroll of resistance is read.
+const SCROLL_OF_RESISTANCE_READ: u16 = 1 << 7;
 /// Marker of the waypoints section, `WS`.
 const WAYPOINTS_MARKER: u32 = 0x5357;
 /// Marker of the NPCs section.
@@ -35,13 +44,35 @@ const MERCENARY_MARKER: u32 = 0x666A;
 /// Marker of the golem section, `kf`.
 const GOLEM_MARKER: u32 = 0x666B;
 
+/// Stat of the base strength (`strength`, `*ID` 0 of `itemstatcost.txt`).
+const STAT_STRENGTH: u32 = 0;
+/// Stat of the base energy (`energy`, `*ID` 1).
+const STAT_ENERGY: u32 = 1;
+/// Stat of the base dexterity (`dexterity`, `*ID` 2 of `itemstatcost.txt`).
+const STAT_DEXTERITY: u32 = 2;
+/// Stat of the base vitality (`vitality`, `*ID` 3).
+const STAT_VITALITY: u32 = 3;
+/// Stat of the unused stat points (`statpts`, `*ID` 4).
+const STAT_UNUSED_STAT_POINTS: u32 = 4;
+/// Stat of the unused skill points (`newskills`, `*ID` 5).
+const STAT_UNUSED_SKILL_POINTS: u32 = 5;
+/// Stat of the maximum life (`maxhp`, `*ID` 7), fixed point.
+const STAT_MAX_LIFE: u32 = 7;
+/// Stat of the maximum mana (`maxmana`, `*ID` 9), fixed point.
+const STAT_MAX_MANA: u32 = 9;
+/// Stat of the maximum stamina (`maxstamina`, `*ID` 11), fixed point.
+const STAT_MAX_STAMINA: u32 = 11;
+/// Stat of the experience (`experience`, `*ID` 13).
+const STAT_EXPERIENCE: u32 = 13;
 /// Stat of the gold carried.
 const STAT_GOLD: u32 = 14;
 /// Stat of the gold in the personal stash.
 const STAT_STASH_GOLD: u32 = 15;
+/// Bits of fraction of the life, mana and stamina stats.
+const FIXED_POINT_FRACTION_BITS: u32 = 8;
 
 /// Character read from a `.d2s` file.
-#[derive(Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Character {
     /// Save format version.
     pub version: u32,
@@ -63,18 +94,53 @@ pub struct Character {
     pub game_version: u8,
     /// Date of the last save, in seconds since 1970.
     pub last_save_time: u32,
+    /// Base strength: the points the character has, without the bonuses of its items.
+    pub strength: u32,
+    /// Base dexterity: the points the character has, without the bonuses of its items.
+    pub dexterity: u32,
+    /// Base energy: the points the character has, without the bonuses of its items.
+    pub energy: u32,
+    /// Base vitality: the points the character has, without the bonuses of its items.
+    pub vitality: u32,
+    /// Stat points not spent yet.
+    pub unused_stat_points: u32,
+    /// Skill points not spent yet.
+    pub unused_skill_points: u32,
+    /// Maximum life without the bonuses of the items, whole part (the save keeps 8 bits of
+    /// fraction, the game shows the whole part).
+    pub max_life: u32,
+    /// Maximum mana without the bonuses of the items, whole part.
+    pub max_mana: u32,
+    /// Maximum stamina without the bonuses of the items, whole part.
+    pub max_stamina: u32,
+    /// Experience of the character.
+    pub experience: u32,
     /// Gold carried.
     pub gold: u32,
     /// Gold in the personal stash.
     pub stash_gold: u32,
     /// The character has a mercenary (seed, name or experience not zero).
     pub has_mercenary: bool,
+    /// Type of the mercenary (its row identifier in the game table `hireling.txt`); none
+    /// without a mercenary.
+    pub mercenary_type: Option<u16>,
+    /// Experience of the mercenary (its level follows from it and from its type); none
+    /// without a mercenary.
+    pub mercenary_experience: Option<u32>,
+    /// Anya's scroll of resistance read, in Normal, Nightmare and Hell (quest "Prison of
+    /// Ice", act 5).
+    pub anya_scrolls: [bool; 3],
     /// Items of the character.
     pub items: Vec<Item>,
+    /// Where the item list of the character lies; none if it could not be read entirely.
+    pub item_list: Option<ItemListSpan>,
     /// Items of the corpses.
     pub corpse_items: Vec<Item>,
     /// Items of the mercenary.
     pub merc_items: Vec<Item>,
+    /// Where the item list of the mercenary lies; none if the file has none (classic
+    /// character, no mercenary) or if it could not be read entirely.
+    pub merc_item_list: Option<ItemListSpan>,
     /// Item of the golem.
     pub golem_items: Vec<Item>,
     /// Error that stopped the reading of the items; the items read before it are kept.
@@ -101,7 +167,8 @@ pub fn read_d2s(bytes: &[u8]) -> Result<Character, ReadError> {
         ..Character::default()
     };
     let skill_count = read_character_section(&mut reader, &mut character, version)?;
-    skip_quests_waypoints_npcs(&mut reader)?;
+    read_quests(&mut reader, &mut character)?;
+    skip_waypoints_npcs(&mut reader)?;
     read_stats(&mut reader, &mut character, tables)?;
     expect_marker(&mut reader, 16, SKILLS_MARKER, Section::Skills)?;
     reader.skip_bytes(skill_count);
@@ -117,19 +184,23 @@ fn read_items(
     version: u32,
     tables: &CodecTables,
 ) -> Result<(), ReadError> {
-    character.items = read_item_list(reader, version, tables)?;
+    let (items, span) = read_item_list(reader, version, tables)?;
+    character.items = items;
+    character.item_list = Some(span);
     expect_marker(reader, 16, u32::from(ITEM_LIST_MARKER), Section::Corpses)?;
     let corpse_count = reader.read_u16()?;
     for _ in 0..corpse_count {
         reader.skip_bytes(12);
         character
             .corpse_items
-            .extend(read_item_list(reader, version, tables)?);
+            .extend(read_item_list(reader, version, tables)?.0);
     }
     if character.expansion {
         expect_marker(reader, 16, MERCENARY_MARKER, Section::Mercenary)?;
         if character.has_mercenary {
-            character.merc_items = read_item_list(reader, version, tables)?;
+            let (items, span) = read_item_list(reader, version, tables)?;
+            character.merc_items = items;
+            character.merc_item_list = Some(span);
         }
         // the flag is only read after the marker
         if u32::from(reader.read_u16()?) == GOLEM_MARKER && reader.read_u8()? != 0 {
@@ -186,9 +257,11 @@ fn read_character_section(
     reader.read_u32()?;
     let merc_seed = reader.read_u32()?;
     let merc_name = reader.read_u16()?;
-    reader.read_u16()?;
+    let merc_type = reader.read_u16()?;
     let merc_xp = reader.read_u32()?;
     character.has_mercenary = merc_seed != 0 || merc_name != 0 || merc_xp != 0;
+    character.mercenary_type = character.has_mercenary.then_some(merc_type);
+    character.mercenary_experience = character.has_mercenary.then_some(merc_xp);
     // preview (character selection)
     let preview_name = if version >= 104 {
         reader.skip_bytes(6 * 8 + 6 * 4);
@@ -225,10 +298,21 @@ fn read_character_section(
     Ok(usize::from(skill_count))
 }
 
-/// Skips the quests, waypoints and NPCs sections, after checking their markers.
-fn skip_quests_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadError> {
+/// Quests section (`Woo!`): keeps, for each difficulty, whether Anya's scroll of resistance
+/// was read.
+fn read_quests(reader: &mut BitReader<'_>, character: &mut Character) -> Result<(), ReadError> {
     expect_marker(reader, 32, QUESTS_MARKER, Section::Quests)?;
-    reader.skip_bytes(298 - 4);
+    reader.skip_bytes(QUESTS_HEADER_SIZE);
+    for scroll_read in &mut character.anya_scrolls {
+        reader.skip_bytes(PRISON_OF_ICE_OFFSET);
+        *scroll_read = reader.read_u16()? & SCROLL_OF_RESISTANCE_READ != 0;
+        reader.skip_bytes(QUESTS_PER_DIFFICULTY - PRISON_OF_ICE_OFFSET - 2);
+    }
+    Ok(())
+}
+
+/// Skips the waypoints and NPCs sections, after checking their markers.
+fn skip_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadError> {
     expect_marker(reader, 16, WAYPOINTS_MARKER, Section::Waypoints)?;
     reader.skip_bytes(80 - 2);
     expect_marker(reader, 16, NPCS_MARKER, Section::Npcs)?;
@@ -237,7 +321,8 @@ fn skip_quests_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadErro
 }
 
 /// Stats (`gf`): 9-bit identifier up to 0x1FF, then the value on the stat's `CSvBits`;
-/// keeps the gold.
+/// keeps the base attributes, the unused points, the maximum life, mana and stamina (whole
+/// part), the experience and the gold.
 fn read_stats(
     reader: &mut BitReader<'_>,
     character: &mut Character,
@@ -251,6 +336,16 @@ fn read_stats(
         }
         let value = reader.read_bits(tables.stat(id)?.character_bits)?;
         match id {
+            STAT_STRENGTH => character.strength = value,
+            STAT_ENERGY => character.energy = value,
+            STAT_DEXTERITY => character.dexterity = value,
+            STAT_VITALITY => character.vitality = value,
+            STAT_UNUSED_STAT_POINTS => character.unused_stat_points = value,
+            STAT_UNUSED_SKILL_POINTS => character.unused_skill_points = value,
+            STAT_MAX_LIFE => character.max_life = value >> FIXED_POINT_FRACTION_BITS,
+            STAT_MAX_MANA => character.max_mana = value >> FIXED_POINT_FRACTION_BITS,
+            STAT_MAX_STAMINA => character.max_stamina = value >> FIXED_POINT_FRACTION_BITS,
+            STAT_EXPERIENCE => character.experience = value,
             STAT_GOLD => character.gold = value,
             STAT_STASH_GOLD => character.stash_gold = value,
             _ => {}
@@ -265,12 +360,17 @@ mod tests {
     use super::{Character, read_d2s};
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
-    use crate::item::tests::{expected_rune, list, rune};
+    use crate::item::tests::{
+        LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune, rune_list_span,
+    };
 
     const HARDCORE: u32 = 0x04;
     const DIED: u32 = 0x08;
     const EXPANSION: u32 = 0x20;
     const LADDER: u32 = 0x40;
+
+    /// Bytes of a corpse before its item list.
+    const CORPSE_SIZE: usize = 12;
 
     /// Corpse section: `JM`, count, then for each corpse 12 bytes and its item list.
     fn corpses(lists: &[Vec<u8>]) -> Vec<u8> {
@@ -279,7 +379,7 @@ mod tests {
                 .write(0x4D4A, 16)
                 .write(lists.len() as u64, 16)
                 .bytes,
-            |bytes, list| [bytes, vec![0xEE; 12], list.clone()].concat(),
+            |bytes, list| [bytes, vec![0xEE; CORPSE_SIZE], list.clone()].concat(),
         )
     }
 
@@ -295,11 +395,15 @@ mod tests {
         last_save_time: u64,
         merc_seed: u64,
         merc_name: u64,
+        merc_type: u64,
         merc_xp: u64,
         game_version: u64,
         legacy_name: &'static str,
         preview_name: &'static str,
         quests_marker: u64,
+        /// Words of the quests section: offset in the quest data (after the marker, the
+        /// version and the size), value.
+        quest_words: Vec<(usize, u16)>,
         waypoints_marker: u64,
         npc_marker: u64,
         stats_marker: u64,
@@ -322,11 +426,13 @@ mod tests {
                 last_save_time: 1_700_000_000,
                 merc_seed: 0,
                 merc_name: 0,
+                merc_type: 0,
                 merc_xp: 0,
                 game_version: 3,
                 legacy_name: "Legacy",
                 preview_name: "Synthe",
                 quests_marker: 0x216F_6F57,
+                quest_words: Vec::new(),
                 waypoints_marker: 0x5357,
                 npc_marker: 0x7701,
                 stats_marker: 0x6667,
@@ -362,7 +468,7 @@ mod tests {
                 .write_bytes(&[0; 16 * 4 + 4 * 4 + 32 + 3 + 4 + 4])
                 .write(self.merc_seed, 32)
                 .write(self.merc_name, 16)
-                .write(0, 16)
+                .write(self.merc_type, 16)
                 .write(self.merc_xp, 32);
             writer = if self.version >= 104 {
                 writer
@@ -388,7 +494,7 @@ mod tests {
             writer
                 .write(0, 64)
                 .write(self.quests_marker, 32)
-                .write_bytes(&[0; 298 - 4])
+                .write_bytes(&self.quest_data())
                 .write(self.waypoints_marker, 16)
                 .write_bytes(&[0; 80 - 2])
                 .write(self.npc_marker, 16)
@@ -401,10 +507,39 @@ mod tests {
                 .write_bytes(&self.tail)
                 .bytes
         }
+
+        /// Quests section after its marker: version 6, size 298, then the quest data.
+        fn quest_data(&self) -> Vec<u8> {
+            let mut data = [
+                &6_u32.to_le_bytes()[..],
+                &298_u16.to_le_bytes(),
+                &[0; 3 * 96],
+            ]
+            .concat();
+            for &(offset, word) in &self.quest_words {
+                data[6 + offset..8 + offset].copy_from_slice(&word.to_le_bytes());
+            }
+            data
+        }
+
+        /// Position of the tail in the file.
+        fn tail_start(&self) -> usize {
+            self.bytes().len() - self.tail.len()
+        }
+
+        /// Position of the first item of the character's list.
+        fn first_item_start(&self) -> usize {
+            self.tail_start() - self.items.len() + LIST_HEADER_SIZE
+        }
     }
 
     /// Character of the default file.
     fn expected() -> Character {
+        expected_for(&D2s::default())
+    }
+
+    /// Character of the default file, its rune at the place it has in this file.
+    fn expected_for(d2s: &D2s) -> Character {
         Character {
             version: 105,
             name: "Synthe".to_owned(),
@@ -416,12 +551,27 @@ mod tests {
             ladder: false,
             game_version: 3,
             last_save_time: 1_700_000_000,
+            strength: 0,
+            dexterity: 0,
+            energy: 0,
+            vitality: 0,
+            unused_stat_points: 0,
+            unused_skill_points: 0,
+            max_life: 0,
+            max_mana: 0,
+            max_stamina: 0,
+            experience: 0,
             gold: 0,
             stash_gold: 0,
             has_mercenary: false,
-            items: vec![expected_rune(0)],
+            mercenary_type: None,
+            mercenary_experience: None,
+            anya_scrolls: [false; 3],
+            items: vec![expected_rune(0, d2s.first_item_start())],
+            item_list: Some(rune_list_span(d2s.first_item_start() - 2, 1)),
             corpse_items: Vec::new(),
             merc_items: Vec::new(),
+            merc_item_list: None,
             golem_items: Vec::new(),
             item_error: None,
         }
@@ -448,11 +598,122 @@ mod tests {
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
+                strength: 55,
                 gold: 990_000,
                 stash_gold: 2_500_000,
-                ..expected()
+                ..expected_for(&d2s)
             })
         );
+    }
+
+    #[test]
+    fn reads_the_base_strength_and_dexterity_from_the_stats() {
+        // dexterity before strength: each stat carries its identifier, the order is free
+        let d2s = D2s {
+            stats: vec![(2, 10, 77), (0, 10, 156), (12, 7, 80)],
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                strength: 156,
+                dexterity: 77,
+                ..expected_for(&d2s)
+            })
+        );
+    }
+
+    #[test]
+    fn reads_the_other_base_statistics_and_keeps_the_whole_part_of_the_maxima() {
+        // each stat on its `CSvBits`; life, mana and stamina hold 8 bits of fraction; the
+        // current life, mana and stamina (6, 8, 10) are not kept
+        let d2s = D2s {
+            stats: vec![
+                (1, 10, 35),
+                (3, 10, 210),
+                (4, 10, 5),
+                (5, 8, 3),
+                (6, 21, 100 << 8),
+                (7, 21, (1_234 << 8) | 0xC0),
+                (8, 21, 50 << 8),
+                (9, 21, (456 << 8) | 0x01),
+                (10, 21, 70 << 8),
+                (11, 21, 789 << 8),
+                (12, 7, 80),
+                (13, 32, 1_500_000_000),
+            ],
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                energy: 35,
+                vitality: 210,
+                unused_stat_points: 5,
+                unused_skill_points: 3,
+                max_life: 1_234,
+                max_mana: 456,
+                max_stamina: 789,
+                experience: 1_500_000_000,
+                ..expected_for(&d2s)
+            })
+        );
+    }
+
+    #[test]
+    fn an_absent_strength_or_dexterity_is_zero() {
+        // the game does not write a stat whose value is zero
+        let d2s = D2s {
+            stats: vec![(14, 25, 990_000), (12, 7, 80)],
+            ..D2s::default()
+        };
+        let character = read_d2s(&d2s.bytes()).unwrap();
+        assert_eq!((character.strength, character.dexterity), (0, 0));
+    }
+
+    /// Offset of the "Prison of Ice" quest word in the quest data of a difficulty.
+    fn prison_of_ice(difficulty: usize) -> usize {
+        96 * difficulty + 74
+    }
+
+    #[test]
+    fn reads_whether_anya_s_scroll_was_read_in_each_difficulty() {
+        // bit 7 of the "Prison of Ice" word; the other bits of the quest (completed,
+        // started...) do not count
+        for (words, anya_scrolls) in [
+            ([0x0080, 0x0000, 0x0000], [true, false, false]),
+            ([0x0000, 0x0080, 0x0000], [false, true, false]),
+            ([0x0000, 0x0000, 0x0080], [false, false, true]),
+            ([0x178D, 0xFF7F, 0x1789], [true, false, true]),
+        ] {
+            let d2s = D2s {
+                quest_words: (0..3).map(|d| (prison_of_ice(d), words[d])).collect(),
+                ..D2s::default()
+            };
+            assert_eq!(
+                read_d2s(&d2s.bytes()),
+                Ok(Character {
+                    anya_scrolls,
+                    ..expected()
+                }),
+                "words {words:x?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_words_around_the_prison_of_ice_do_not_count() {
+        // every word of the quest data set, but those of the "Prison of Ice"
+        let quest_words = (0..3 * 96)
+            .step_by(2)
+            .filter(|offset| !(0..3).any(|d| prison_of_ice(d) == *offset))
+            .map(|offset| (offset, 0xFFFF))
+            .collect();
+        let d2s = D2s {
+            quest_words,
+            ..D2s::default()
+        };
+        assert_eq!(read_d2s(&d2s.bytes()), Ok(expected()));
     }
 
     #[test]
@@ -499,7 +760,7 @@ mod tests {
                 version,
                 game_version,
                 expansion,
-                ..expected()
+                ..expected_for(&d2s)
             }),
             "version {version}, flags {flags:#x}, game {stored}"
         );
@@ -528,7 +789,7 @@ mod tests {
                 Ok(Character {
                     version,
                     name: name.to_owned(),
-                    ..expected()
+                    ..expected_for(&d2s)
                 }),
                 "version {version}"
             );
@@ -548,6 +809,11 @@ mod tests {
         assert_game(99, 0, 4, 1, false);
     }
 
+    /// Position of the first item of the first corpse.
+    fn first_corpse_item(d2s: &D2s) -> usize {
+        d2s.tail_start() + LIST_HEADER_SIZE + CORPSE_SIZE + LIST_HEADER_SIZE
+    }
+
     #[test]
     fn reads_the_items_of_each_corpse() {
         let corpses = corpses(&[list(&[rune(105, 1)]), list(&[rune(105, 2), rune(105, 3)])]);
@@ -555,10 +821,16 @@ mod tests {
             tail: [corpses, b"jfkf\0".to_vec()].concat(),
             ..D2s::default()
         };
+        let first = first_corpse_item(&d2s);
+        let second = first + RUNE_SIZE + CORPSE_SIZE + LIST_HEADER_SIZE;
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
-                corpse_items: vec![expected_rune(1), expected_rune(2), expected_rune(3)],
+                corpse_items: vec![
+                    expected_rune(1, first),
+                    expected_rune(2, second),
+                    expected_rune(3, second + RUNE_SIZE)
+                ],
                 ..expected()
             })
         );
@@ -566,16 +838,22 @@ mod tests {
 
     #[test]
     fn any_mercenary_field_means_a_mercenary() {
+        // after the empty corpse section and the mercenary marker
+        let merc_start = D2s::default().tail_start() + LIST_HEADER_SIZE + 2 + LIST_HEADER_SIZE;
         for (merc_seed, merc_name, merc_xp, has_mercenary) in [
             (0, 0, 0, false),
             (7, 0, 0, true),
             (0, 3, 0, true),
             (0, 0, 1000, true),
         ] {
-            let (mercenary, merc_items) = if has_mercenary {
-                (list(&[rune(105, 4)]), vec![expected_rune(4)])
+            let (mercenary, merc_items, merc_item_list) = if has_mercenary {
+                (
+                    list(&[rune(105, 4)]),
+                    vec![expected_rune(4, merc_start)],
+                    Some(rune_list_span(merc_start - 2, 1)),
+                )
             } else {
-                (Vec::new(), Vec::new())
+                (Vec::new(), Vec::new(), None)
             };
             let d2s = D2s {
                 merc_seed,
@@ -588,12 +866,104 @@ mod tests {
                 read_d2s(&d2s.bytes()),
                 Ok(Character {
                     has_mercenary,
+                    mercenary_type: has_mercenary.then_some(0),
+                    mercenary_experience: has_mercenary.then(|| u32::try_from(merc_xp).unwrap()),
                     merc_items,
+                    merc_item_list,
                     ..expected()
                 }),
                 "mercenary {merc_seed} {merc_name} {merc_xp}"
             );
         }
+    }
+
+    #[test]
+    fn keeps_the_experience_of_the_mercenary_only_when_there_is_one() {
+        // without a mercenary, the stored type is ignored and no experience is kept
+        for (merc_seed, merc_type, merc_xp, mercenary_experience) in [
+            (0, 0, 0, None),
+            (0, 34, 0, None),
+            (7, 34, 0, Some(0)),
+            (0, 0, 1000, Some(1000)),
+            (7, 34, 110_609_912, Some(110_609_912)),
+            (7, 0, 0xFFFF_FFFF, Some(u32::MAX)),
+        ] {
+            let d2s = D2s {
+                merc_seed,
+                merc_type,
+                merc_xp,
+                tail: [corpses(&[]), b"jf".to_vec(), list(&[]), b"kf\0".to_vec()].concat(),
+                ..D2s::default()
+            };
+            let character = read_d2s(&d2s.bytes()).unwrap();
+            assert_eq!(
+                character.mercenary_experience, mercenary_experience,
+                "mercenary {merc_seed}, type {merc_type}, experience {merc_xp}"
+            );
+        }
+    }
+
+    #[test]
+    fn keeps_the_type_of_the_mercenary_only_when_there_is_one() {
+        // type 0 is a real mercenary type; without a mercenary, the stored type is ignored
+        for (merc_seed, merc_type, mercenary_type) in [
+            (0, 0, None),
+            (0, 34, None),
+            (7, 0, Some(0)),
+            (7, 34, Some(34)),
+            (7, 0xFFFF, Some(0xFFFF)),
+        ] {
+            let d2s = D2s {
+                merc_seed,
+                merc_type,
+                tail: [corpses(&[]), b"jf".to_vec(), list(&[]), b"kf\0".to_vec()].concat(),
+                ..D2s::default()
+            };
+            let character = read_d2s(&d2s.bytes()).unwrap();
+            assert_eq!(
+                character.mercenary_type, mercenary_type,
+                "mercenary {merc_seed}, type {merc_type}"
+            );
+        }
+    }
+
+    #[test]
+    fn records_where_an_empty_item_list_lies() {
+        let d2s = D2s {
+            items: list(&[]),
+            ..D2s::default()
+        };
+        // the count follows the `JM` marker, just before the tail
+        let count_offset = d2s.tail_start() - 2;
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                items: Vec::new(),
+                item_list: Some(rune_list_span(count_offset, 0)),
+                ..expected()
+            })
+        );
+    }
+
+    #[test]
+    fn records_where_an_empty_mercenary_list_lies() {
+        let d2s = D2s {
+            merc_seed: 1,
+            tail: [corpses(&[]), b"jf".to_vec(), list(&[]), b"kf\0".to_vec()].concat(),
+            ..D2s::default()
+        };
+        // after the empty corpse section, the mercenary marker and the `JM` marker
+        let count_offset = d2s.tail_start() + LIST_HEADER_SIZE + 2 + 2;
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                has_mercenary: true,
+                mercenary_type: Some(0),
+                mercenary_experience: Some(0),
+                merc_item_list: Some(rune_list_span(count_offset, 0)),
+                ..expected()
+            })
+        );
     }
 
     #[test]
@@ -605,7 +975,8 @@ mod tests {
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
-                golem_items: vec![expected_rune(6)],
+                // after the empty corpse section, the golem marker and its flag
+                golem_items: vec![expected_rune(6, d2s.tail_start() + LIST_HEADER_SIZE + 5)],
                 ..expected()
             })
         );
@@ -633,6 +1004,7 @@ mod tests {
             read_d2s(&d2s.bytes()),
             Ok(Character {
                 items: Vec::new(),
+                item_list: None,
                 item_error: Some(ReadError::ItemListExpected { found: 0x4E4A }),
                 ..expected()
             })
@@ -665,7 +1037,7 @@ mod tests {
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Ok(Character {
-                corpse_items: vec![expected_rune(1)],
+                corpse_items: vec![expected_rune(1, first_corpse_item(&d2s))],
                 item_error: Some(ReadError::MissingSection {
                     section: Section::Mercenary
                 }),
@@ -761,6 +1133,8 @@ mod tests {
                 game_version: 1,
                 expansion: false,
                 has_mercenary: true,
+                mercenary_type: Some(0),
+                mercenary_experience: Some(0),
                 ..expected()
             })
         );
@@ -821,7 +1195,9 @@ mod tests {
             read_d2s(&bytes),
             Ok(Character {
                 has_mercenary: true,
-                corpse_items: vec![expected_rune(1)],
+                mercenary_type: Some(0),
+                mercenary_experience: Some(0),
+                corpse_items: vec![expected_rune(1, first_corpse_item(&d2s))],
                 item_error: Some(ReadError::EndOfFile {
                     bit: (bytes.len() as u64 - 2) * 8
                 }),

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#4\",\"destination\":{\"owner\":\"/Eikar\"}}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "MISSING_PARAMETER",
+      "message": "Paramètre manquant : destination.place",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

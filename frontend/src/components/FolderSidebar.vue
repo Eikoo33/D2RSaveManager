@@ -94,7 +94,7 @@ async function remove(f: FolderInfo) {
 </script>
 
 <template>
-  <aside class="sidebar">
+  <aside class="sidebar scroll">
     <div class="section-title">{{ t('sidebar.title') }}</div>
     <ul>
       <template v-for="f in folders" :key="f.name">

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/MuleItemV#4\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\"}}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "VERSION_MISMATCH",
+      "message": "Les deux sauvegardes sont de versions différentes (97 et 105) : l'objet ne peut pas passer de l'une à l'autre.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

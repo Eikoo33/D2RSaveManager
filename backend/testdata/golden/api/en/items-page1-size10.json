@@ -12,11 +12,136 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 439,
-      "entryTotal": 380,
+      "total": 472,
+      "entryTotal": 405,
       "page": 1,
       "size": 10,
       "entries": [
+        {
+          "key": "unique:345",
+          "items": [
+            {
+              "id": "/Ilda#43",
+              "item": {
+                "name": "Andariel's Visage",
+                "baseName": "Demonhead",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 83,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 155,
+                "durability": 19,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "15% Chance to cast level 15 Poison Nova when struck",
+                  "+2 to All Skills",
+                  "+20% Increased Attack Speed",
+                  "9% Life stolen per hit",
+                  "+132% Enhanced Defense",
+                  "+26 to Strength",
+                  "+10% to Maximum Poison Resist",
+                  "Fire Resist -30%",
+                  "Poison Resist +70%",
+                  "Level 3 Venom (6/20 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 345,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenary",
+              "x": 1,
+              "y": 0,
+              "contentHash": "3888d1d6ce70bf1b"
+            }
+          ]
+        },
+        {
+          "key": "set:51",
+          "items": [
+            {
+              "id": "/MuleItemIII#9",
+              "item": {
+                "name": "Angelic Mantle",
+                "baseName": "Ring Mail",
+                "code": "rng",
+                "category": "tors",
+                "categoryLabel": "Body armor",
+                "quality": "set",
+                "qualityLabel": "Set",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 12,
+                "strengthReq": 36,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 49,
+                "durability": 24,
+                "maxDurability": 26,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+40% Enhanced Defense",
+                  "Damage Reduced by 3"
+                ],
+                "setBonuses": [
+                  "+150 Defense",
+                  "Fire Resist +50%"
+                ],
+                "socketed": [],
+                "setKey": "Angelical Raiment",
+                "setItemId": 51,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 3,
+              "contentHash": "25e408da34477373"
+            }
+          ]
+        },
         {
           "key": "unique:373",
           "items": [
@@ -36,6 +161,9 @@
                 "identified": true,
                 "itemLevel": 87,
                 "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 63,
                 "durability": 11,
                 "maxDurability": 12,
@@ -56,6 +184,9 @@
                 "uniqueId": 373,
                 "invWidth": 2,
                 "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -67,7 +198,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Belt",
               "x": 8,
-              "y": 0
+              "y": 0,
+              "contentHash": "ab2a7c6af4649677"
             }
           ]
         },
@@ -89,7 +221,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 94,
-                "levelReq": 25,
+                "levelReq": 45,
+                "strengthReq": 110,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 51,
                 "durability": 23,
                 "maxDurability": 24,
@@ -106,6 +241,9 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -117,7 +255,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Gloves",
               "x": 10,
-              "y": 0
+              "y": 0,
+              "contentHash": "8f96a197e48b2027"
             }
           ]
         },
@@ -139,7 +278,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 94,
-                "levelReq": 25,
+                "levelReq": 45,
+                "strengthReq": 110,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 51,
                 "durability": 23,
                 "maxDurability": 24,
@@ -156,6 +298,9 @@
                 "uniqueId": null,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -167,7 +312,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Gloves",
               "x": 10,
-              "y": 0
+              "y": 0,
+              "contentHash": "8f96a197e48b2027"
             }
           ]
         },
@@ -189,7 +335,10 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 85,
-                "levelReq": null,
+                "levelReq": 36,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -205,6 +354,7 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [],
                 "graphic": 3
               },
               "ownerType": "stash",
@@ -216,7 +366,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Tab 5",
               "x": 6,
-              "y": 0
+              "y": 0,
+              "contentHash": "de3726fa9f7e37d6"
             }
           ]
         },
@@ -239,6 +390,9 @@
                 "identified": true,
                 "itemLevel": 85,
                 "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -252,6 +406,12 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -263,7 +423,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Left hand",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "0edbebfb5879a61f"
             }
           ]
         },
@@ -286,6 +447,9 @@
                 "identified": true,
                 "itemLevel": 85,
                 "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -299,6 +463,12 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -310,7 +480,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Left hand",
               "x": 5,
-              "y": 0
+              "y": 0,
+              "contentHash": "0edbebfb5879a61f"
             }
           ]
         },
@@ -333,6 +504,9 @@
                 "identified": true,
                 "itemLevel": 99,
                 "levelReq": 66,
+                "strengthReq": 97,
+                "dexterityReq": 70,
+                "requiredClass": null,
                 "defense": null,
                 "durability": 56,
                 "maxDurability": 70,
@@ -356,6 +530,12 @@
                 "uniqueId": 380,
                 "invWidth": 2,
                 "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -367,7 +547,8 @@
               "location": "stash",
               "locationLabel": "Personal stash",
               "x": 7,
-              "y": 7
+              "y": 7,
+              "contentHash": "ad325ab6c9872452"
             }
           ]
         },
@@ -390,6 +571,9 @@
                 "identified": true,
                 "itemLevel": 82,
                 "levelReq": 60,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": null,
                 "durability": null,
                 "maxDurability": null,
@@ -410,6 +594,9 @@
                 "uniqueId": 273,
                 "invWidth": 1,
                 "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
                 "graphic": 1
               },
               "ownerType": "stash",
@@ -421,115 +608,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Tab 1",
               "x": 6,
-              "y": 7
-            }
-          ]
-        },
-        {
-          "key": "unique:5",
-          "items": [
-            {
-              "id": "/MuleItemIII#5",
-              "item": {
-                "name": "Axe of Fechmar",
-                "baseName": "Large Axe",
-                "code": "lax",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 8,
-                "defense": null,
-                "durability": 24,
-                "maxDurability": 30,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+80% Enhanced Damage",
-                  "Freezes target +3",
-                  "Cold Resist +50%",
-                  "+2 to Light Radius"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 5,
-                "invWidth": 2,
-                "invHeight": 3,
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemIII",
-              "ownerName": "MuleItemIII",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 2,
-              "y": 0
-            }
-          ]
-        },
-        {
-          "key": "unique:301",
-          "items": [
-            {
-              "id": "/Mule-OneHand#6",
-              "item": {
-                "name": "Azurewrath",
-                "baseName": "Phase Blade",
-                "code": "7cr",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 92,
-                "levelReq": 85,
-                "defense": null,
-                "durability": null,
-                "maxDurability": 0,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Level 11 Sanctuary Aura When Equipped",
-                  "+1 to All Skills",
-                  "+30% Increased Attack Speed",
-                  "+256% Enhanced Damage",
-                  "Adds 250-500 magic damage",
-                  "Adds 250-500 cold damage",
-                  "+7 to all Attributes",
-                  "+3 to Light Radius"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 301,
-                "invWidth": 2,
-                "invHeight": 3,
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Mule-OneHand",
-              "ownerName": "Mule-OneHand",
-              "ownerClass": "Sorceress",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 2,
-              "y": 7
+              "y": 7,
+              "contentHash": "da2f26c478ef6401"
             }
           ]
         }
@@ -553,89 +633,89 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -645,7 +725,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -663,6 +743,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 40
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 33
         },
         {
           "key": "/MuleItemV",

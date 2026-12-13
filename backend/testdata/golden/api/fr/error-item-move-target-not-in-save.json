@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"/Eikar#4\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash-tab-1\"}}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Un personnage n'a pas d'onglet de coffre partagé.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

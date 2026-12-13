@@ -7,11 +7,12 @@ import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
+import MoveView from './components/MoveView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import DialogHost from './components/DialogHost.vue'
 
-type Tab = 'characters' | 'items' | 'backup' | 'scans'
-const TABS: Tab[] = ['characters', 'items', 'backup', 'scans']
+type Tab = 'characters' | 'items' | 'transfer' | 'backup' | 'scans'
+const TABS: Tab[] = ['characters', 'items', 'transfer', 'backup', 'scans']
 const savedTab = localStorage.getItem('tab') as Tab | null
 const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
 const showSettings = ref(false)
@@ -91,6 +92,7 @@ onUnmounted(() => clearTimeout(poll))
       <nav class="tabs" role="tablist">
         <button role="tab" :class="{ on: tab === 'characters' }" @click="setTab('characters')">{{ t('tab.characters') }}</button>
         <button role="tab" :class="{ on: tab === 'items' }" @click="setTab('items')">{{ t('tab.items') }}</button>
+        <button role="tab" :class="{ on: tab === 'transfer' }" @click="setTab('transfer')">{{ t('tab.transfer') }}</button>
         <button role="tab" :class="{ on: tab === 'backup' }" @click="setTab('backup')">{{ t('tab.backup') }}</button>
         <button role="tab" :class="{ on: tab === 'scans' }" @click="setTab('scans')">{{ t('tab.scans') }}</button>
       </nav>
@@ -121,6 +123,7 @@ onUnmounted(() => clearTimeout(poll))
       <KeepAlive>
         <CharactersView v-if="tab === 'characters'" />
         <ItemsView v-else-if="tab === 'items'" />
+        <MoveView v-else-if="tab === 'transfer'" />
         <BackupView v-else-if="tab === 'backup'" />
         <ScansView v-else />
       </KeepAlive>

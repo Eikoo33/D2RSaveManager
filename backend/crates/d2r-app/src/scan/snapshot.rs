@@ -8,7 +8,8 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
 
-use crate::models::saves::{CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
+use crate::models::saves::{CarryConflict, CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
+use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::scan_character;
@@ -44,6 +45,14 @@ pub struct Snapshot {
     pub items: Vec<IndexedItem>,
     /// Cells taken by the hidden items (potions) of each character, by its identifier.
     pub hidden_cells: HashMap<String, Vec<OccupiedCells>>,
+    /// Limited uniques held more than once in the inventory of each character, by its
+    /// identifier.
+    pub inventory_carry_conflicts: HashMap<String, Vec<CarryConflict>>,
+    /// Statistics of each character, by its identifier.
+    pub stats: HashMap<String, CharacterStats>,
+    /// Statistics of the mercenary of each character that has a known one, by the identifier
+    /// of the character.
+    pub mercenary_stats: HashMap<String, MercenaryStats>,
     /// Signature of each character and shared stash, in the order of the walk.
     pub signatures: Vec<Signature>,
 }
@@ -92,6 +101,9 @@ pub fn scan_saves(
             stashes: Vec::new(),
             items: Vec::new(),
             hidden_cells: HashMap::new(),
+            inventory_carry_conflicts: HashMap::new(),
+            stats: HashMap::new(),
+            mercenary_stats: HashMap::new(),
             signatures: Vec::new(),
         },
     };
@@ -191,9 +203,10 @@ impl Walk<'_> {
             .reader
             .read(&mut self.cache.characters, file, metadata, &what);
         let read = match &analysis {
-            Ok(analysis) => analysis
+            Ok(read) => read
+                .analysis
                 .as_ref()
-                .as_ref()
+                .map(|character| (character, read.bytes.as_slice()))
                 .map_err(|error| SaveError::Format(error.clone())),
             Err(error) => Err(SaveError::Store(error.clone())),
         };
@@ -222,6 +235,18 @@ impl Walk<'_> {
         snapshot
             .hidden_cells
             .insert(detail.character.id.clone(), detail.hidden_cells);
+        snapshot.inventory_carry_conflicts.insert(
+            detail.character.id.clone(),
+            detail.inventory_carry_conflicts,
+        );
+        snapshot
+            .stats
+            .insert(detail.character.id.clone(), detail.stats);
+        if let Some(mercenary_stats) = detail.mercenary_stats {
+            snapshot
+                .mercenary_stats
+                .insert(detail.character.id.clone(), mercenary_stats);
+        }
         snapshot.characters.push(detail.character);
     }
 
@@ -232,7 +257,10 @@ impl Walk<'_> {
             .reader
             .read(&mut self.cache.stashes, file, metadata, &what);
         let scanned = scan_stash(
-            analysis.as_deref().map(Vec::as_slice).map_err(Clone::clone),
+            analysis
+                .as_deref()
+                .map(|read| (read.analysis.as_slice(), read.bytes.as_slice()))
+                .map_err(Clone::clone),
             self.describer,
             file,
             metadata,
@@ -427,6 +455,9 @@ mod tests {
                 stashes: Vec::new(),
                 items: Vec::new(),
                 hidden_cells: HashMap::new(),
+                inventory_carry_conflicts: HashMap::new(),
+                stats: HashMap::new(),
+                mercenary_stats: HashMap::new(),
                 signatures: Vec::new(),
             }
         );
@@ -550,7 +581,7 @@ mod tests {
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
     #[test]
-    fn the_items_and_the_hidden_cells_are_those_of_the_scanned_owners_in_order() {
+    fn the_items_hidden_cells_and_statistics_are_those_of_the_scanned_owners_in_order() {
         let store = FakeStore::new(&[], &["Archive"])
             .with_file("Archive/Eikar.d2s", Ok(EIKAR.to_vec()), 1)
             .with_file("Shared.d2i", Ok(MODERN.to_vec()), 2);
@@ -558,7 +589,7 @@ mod tests {
         let files = store.list(&saves("Archive")).expect("listable");
         let file = saves("Archive/Eikar.d2s");
         let eikar = scan_character(
-            Ok(&read_d2s(EIKAR).expect("readable")),
+            Ok((&read_d2s(EIKAR).expect("readable"), EIKAR)),
             &describer,
             &file,
             store.metadata(&file).expect("metadata"),
@@ -568,7 +599,7 @@ mod tests {
         );
         let file = saves("Shared.d2i");
         let stash = scan_stash(
-            Ok(&read_d2i(MODERN)),
+            Ok((&read_d2i(MODERN), MODERN)),
             &describer,
             &file,
             store.metadata(&file).expect("metadata"),
@@ -595,6 +626,21 @@ mod tests {
         assert_eq!(
             snapshot.hidden_cells,
             HashMap::from([("Archive/Eikar".to_owned(), eikar.hidden_cells)])
+        );
+        assert_eq!(
+            snapshot.inventory_carry_conflicts,
+            HashMap::from([("Archive/Eikar".to_owned(), eikar.inventory_carry_conflicts)])
+        );
+        assert_eq!(
+            snapshot.stats,
+            HashMap::from([("Archive/Eikar".to_owned(), eikar.stats)])
+        );
+        assert_eq!(
+            snapshot.mercenary_stats,
+            HashMap::from([(
+                "Archive/Eikar".to_owned(),
+                eikar.mercenary_stats.expect("a known mercenary")
+            )])
         );
         assert_eq!(
             (snapshot.characters, snapshot.stashes),

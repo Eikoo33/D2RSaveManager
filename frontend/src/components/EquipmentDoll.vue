@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { ItemRecord } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
+import { isPicked } from '../selection'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../itemDrag'
+import BufferMark from './BufferMark.vue'
 
 /** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
 export interface DollSlot {
@@ -26,12 +30,57 @@ const props = defineProps<{
   /** jeu d'armes affiché : 0 principal, 1 secondaire */
   weaponSet?: number
   selectedId?: string | null
+  /** glisser-déposer (onglet Transfert) : objets déplaçables, emplacements où déposer */
+  movable?: boolean
+  /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
+  arriving?: string[]
 }>()
-const emit = defineEmits<{ select: [item: ItemRecord] }>()
+const emit = defineEmits<{
+  select: [item: ItemRecord]
+  /** objet saisi */
+  drag: [item: ItemRecord]
+  /** objet survolé */
+  hover: [item: ItemRecord]
+  /** numéro du jeu de l'emplacement où l'objet est déposé */
+  drop: [slot: number]
+}>()
+
+/** numéro du jeu de l'emplacement, pour le jeu d'armes affiché */
+const slotLocation = (slot: DollSlot) => slot.locations[Math.min(props.weaponSet ?? 0, slot.locations.length - 1)]
 
 function slotItem(slot: DollSlot): ItemRecord | undefined {
-  const loc = slot.locations[Math.min(props.weaponSet ?? 0, slot.locations.length - 1)]
-  return props.items.find((r) => r.x === loc)
+  return props.items.find((r) => r.x === slotLocation(slot))
+}
+
+/** survol d'un emplacement : accepté seulement avec le glisser-déposer */
+function dragOver(e: DragEvent) {
+  if (props.movable) e.preventDefault()
+}
+
+function dragStart(e: DragEvent, r: ItemRecord) {
+  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight, r.item.equipSlots)
+  emit('drag', r)
+}
+
+/** cette poupée, comme zone où l'objet glissé laisse son empreinte ; la clé de l'emplacement survolé */
+const zone = Symbol('poupée')
+const over = ref('')
+function enter(slot: DollSlot) {
+  if (props.movable && enterDropZone(zone)) over.value = slot.key
+}
+function dropAt(slot: DollSlot) {
+  endItemDrag()
+  emit('drop', slotLocation(slot))
+}
+/**
+ * contour de l'emplacement survolé : rouge s'il est pris par un autre objet que l'objet glissé, ou s'il n'accepte pas
+ * l'objet glissé (son numéro, dans le jeu d'armes affiché, absent de ses emplacements d'équipement)
+ */
+function outline(slot: DollSlot) {
+  if (itemDrag.zone !== zone || over.value !== slot.key) return null
+  const { id, equipSlots } = itemDrag.item!
+  const r = slotItem(slot)
+  return { footprint: true, bad: (r !== undefined && r.id !== id) || !equipSlots.includes(slotLocation(slot)) }
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
@@ -55,22 +104,32 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       v-for="slot in slots"
       :key="slot.key"
       class="slot"
+      :class="outline(slot)"
       :style="gridArea(slot)"
       :title="slotItem(slot) ? undefined : t(`layout.slot.${slot.key}` as Parameters<typeof t>[0])"
+      @dragover="dragOver"
+      @dragenter="enter(slot)"
+      @dragleave="leaveDropZone(zone)"
+      @drop.prevent="dropAt(slot)"
     >
       <button
         v-if="slotItem(slot)"
         type="button"
         class="tile"
-        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, eth: slotItem(slot)!.item.ethereal }]"
+        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id) }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
+        :draggable="movable"
         @click="emit('select', slotItem(slot)!)"
+        @mouseenter="emit('hover', slotItem(slot)!)"
+        @dragstart="dragStart($event, slotItem(slot)!)"
+        @dragend="endItemDrag"
       >
         <img v-if="icon(slotItem(slot)!).kind === 'image'" :src="(icon(slotItem(slot)!) as { src: string }).src" alt="" />
         <svg v-else viewBox="0 0 24 24" aria-hidden="true">
           <path v-for="(d, i) in (icon(slotItem(slot)!) as { paths: string[] }).paths" :key="i" :d="d" />
         </svg>
+        <BufferMark class="corner" :item-id="slotItem(slot)!.id" />
       </button>
     </div>
   </div>
@@ -94,7 +153,17 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   border-radius: 4px;
   background: rgba(8, 7, 6, 0.6);
 }
+/* empreinte de l'objet glissé : emplacement blanc s'il est libre et accepte l'objet, rouge sinon */
+.slot.footprint {
+  border-color: var(--footprint);
+  box-shadow: inset 0 0 0 1px var(--footprint);
+}
+.slot.footprint.bad {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
 .tile {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -115,6 +184,24 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   outline: 2px solid var(--red);
   outline-offset: -1px;
   background: rgba(90, 30, 26, 0.9);
+}
+/* objet choisi pour un déplacement : bord intérieur doré, distinct de l'objet affiché (sel) */
+.tile.picked {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+/* objet du tampon : sa marque dans le coin haut droit de l'image */
+.tile .corner {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 1px;
+  border-radius: 3px;
+  background: rgba(8, 7, 6, 0.8);
+}
+/* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
+.tile.arriving {
+  outline: 2px solid var(--buffer);
+  outline-offset: -1px;
 }
 .tile.eth {
   opacity: 0.7;

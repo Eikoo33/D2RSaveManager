@@ -217,6 +217,11 @@ fn eikar_matches_its_golden_file() {
 }
 
 #[test]
+fn ilda_matches_its_golden_file() {
+    check_character("Ilda.d2s");
+}
+
+#[test]
 fn lydia_matches_its_golden_file() {
     check_character("Lydia.d2s");
 }

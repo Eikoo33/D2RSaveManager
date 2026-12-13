@@ -55,7 +55,7 @@ mod tests {
     use super::{group, json_sheets};
     use crate::export::sheet::Sheet;
     use crate::models::export::ExportSheet;
-    use crate::models::items::{ItemRecord, OwnerKind};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 
     /// Row of no unique and no set item: the item keeps the name of its base.
     const NO_ROW: u16 = 4095;
@@ -92,6 +92,7 @@ mod tests {
             location_label: "Inventory".to_owned(),
             x: 0,
             y: 0,
+            content_hash: ContentHash(0),
         }
     }
 

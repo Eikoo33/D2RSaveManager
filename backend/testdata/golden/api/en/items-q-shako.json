@@ -35,6 +35,9 @@
                 "identified": true,
                 "itemLevel": 73,
                 "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 102,
                 "durability": 8,
                 "maxDurability": 12,
@@ -64,6 +67,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -77,6 +83,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -85,6 +92,9 @@
                 "uniqueId": 248,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "character",
@@ -96,7 +106,8 @@
               "location": "equipped",
               "locationLabel": "Equipped — Head",
               "x": 1,
-              "y": 0
+              "y": 0,
+              "contentHash": "b307c91df54e36aa"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#23",
@@ -114,6 +125,9 @@
                 "identified": true,
                 "itemLevel": 88,
                 "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 141,
                 "durability": 9,
                 "maxDurability": 12,
@@ -143,6 +157,9 @@
                     "identified": true,
                     "itemLevel": 1,
                     "levelReq": 47,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
                     "defense": null,
                     "durability": null,
                     "maxDurability": null,
@@ -156,6 +173,7 @@
                     "uniqueId": null,
                     "invWidth": 1,
                     "invHeight": 1,
+                    "equipSlots": [],
                     "graphic": null
                   }
                 ],
@@ -164,6 +182,9 @@
                 "uniqueId": 248,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -175,7 +196,8 @@
               "location": "stash-tab-1",
               "locationLabel": "Tab 1",
               "x": 4,
-              "y": 0
+              "y": 0,
+              "contentHash": "b54a13078736f228"
             },
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#99",
@@ -193,6 +215,9 @@
                 "identified": true,
                 "itemLevel": 69,
                 "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
                 "defense": 112,
                 "durability": 11,
                 "maxDurability": 12,
@@ -213,6 +238,9 @@
                 "uniqueId": 248,
                 "invWidth": 2,
                 "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
                 "graphic": null
               },
               "ownerType": "stash",
@@ -224,7 +252,8 @@
               "location": "stash-tab-5",
               "locationLabel": "Tab 5",
               "x": 0,
-              "y": 4
+              "y": 4,
+              "contentHash": "a177cadc3f849992"
             }
           ]
         }

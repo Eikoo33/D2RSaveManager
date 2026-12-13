@@ -465,7 +465,6 @@ fn environment(key: Option<&str>, value: Value, backup_dir: Option<&str>) -> Val
 
 #[cfg(test)]
 mod tests {
-    use std::net::TcpListener;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -476,6 +475,7 @@ mod tests {
     use crate::compare::fake_server::{
         FakeServer, echo, json_response, multilingual, of, sent, server,
     };
+    use crate::fakes::ClosedPort;
 
     /// [`compare`]: number of requests compared and gaps.
     fn compared(
@@ -803,11 +803,10 @@ mod tests {
 
     #[test]
     fn without_the_saves_folder_of_a_server_nothing_is_compared() {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let closed = ClosedPort::new();
         let stopped = Server {
-            authority: listener.local_addr().unwrap().to_string(),
+            authority: closed.authority(),
         };
-        drop(listener);
         let without_folder = FakeServer::start(|_| json_response(200, &json!({ "savesDir": 1 })));
         let dir = goldens(&[("a", "GET", "/api/a", json!({}))]);
         let (count, gaps) = compared(
@@ -860,13 +859,13 @@ mod tests {
             &of(&candidate),
             Mode::Reads,
         );
-        assert_eq!((count, gaps), (75, Vec::<String>::new()));
+        assert_eq!((count, gaps), (79, Vec::<String>::new()));
         let first = format!(
             "GET /api/status HTTP/1.0\r\nHost: {}\r\n",
             candidate.authority
         );
         assert!(candidate.requests()[2].starts_with(&first));
-        assert_eq!(candidate.requests().len(), 77);
+        assert_eq!(candidate.requests().len(), 81);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -1051,13 +1050,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (177, Vec::<String>::new()));
+        assert_eq!((count, gaps), (218, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[77].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[100].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[101].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[105].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 180);
+        assert!(requests[137].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[138].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[142].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 221);
     }
 
     /// `cargo xtask <args>` in `workspace`, whose golden files are `GET /api/<name>`: exit code
@@ -1095,7 +1094,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (99 requests)\n".to_owned())
+            (0, "SAME RESPONSES (136 requests)\n".to_owned())
         );
     }
 
@@ -1116,7 +1115,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (201 requests)\n"
+                 SAME RESPONSES (275 requests)\n"
                     .to_owned()
             )
         );
@@ -1257,7 +1256,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (123 requests)\n";
+        expected += "SAME RESPONSES (160 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1300,12 +1299,12 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[116].starts_with("POST /api/folders: "), "{text}");
+        assert!(lines[153].starts_with("POST /api/folders: "), "{text}");
         assert!(
-            lines[218].starts_with("en/en: GET /api/stashes: "),
+            lines[218].starts_with("after the writes: GET /api/error-unique-not-a-number: "),
             "{text}"
         );
-        assert_eq!(lines[219..], ["21 more gaps not shown", "221 gap(s)"]);
+        assert_eq!(lines[219..], ["95 more gaps not shown", "295 gap(s)"]);
     }
 
     #[test]

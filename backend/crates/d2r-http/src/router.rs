@@ -32,7 +32,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::api_error::{ApiError, ErrorBody, HttpErrorCode};
 use crate::json_time::rfc3339_millis;
-use crate::params::{Query, boolean, number, required_number};
+use crate::params::{Query, boolean, missing_text, number, required_number};
 use crate::ports::ApiState;
 use crate::views::{
     BackupOverview, BackupRunRow, CharacterDetailBody, Characters, Folders, OwnerItems, ScanRun,
@@ -64,6 +64,9 @@ enum Failure {
     App(ApiError),
     /// The body is missing, malformed or not JSON.
     Body(BodyError),
+    /// A required field of the body is missing, named by its JSON path (`destination.place`,
+    /// `items[1].itemId`).
+    Missing(String),
 }
 
 impl From<BodyError> for Failure {
@@ -129,6 +132,38 @@ pub(crate) fn routes() -> Vec<Route> {
             Method::DELETE,
             "/api/folders/{name}",
             without_body(archive::delete_folder),
+        ),
+        route(
+            Method::POST,
+            "/api/items/move/preview",
+            with_body(item_move::preview_move),
+        ),
+        route(
+            Method::POST,
+            "/api/items/move/preview-series",
+            with_body(item_move::preview_series),
+        ),
+        route(
+            Method::POST,
+            "/api/items/move",
+            with_body(item_move::execute_move),
+        ),
+        read("/api/buffer", buffer::list_buffer),
+        route(
+            Method::POST,
+            "/api/buffer",
+            with_body(buffer::add_to_buffer),
+        )
+        .answering(StatusCode::CREATED),
+        route(
+            Method::POST,
+            "/api/buffer/remove",
+            with_body(buffer::remove_from_buffer),
+        ),
+        route(
+            Method::DELETE,
+            "/api/buffer",
+            without_body(buffer::clear_buffer),
         ),
     ]
 }
@@ -473,6 +508,8 @@ struct ItemParams {
     owner: Option<String>,
     #[serde(default, deserialize_with = "boolean")]
     ethereal: Option<bool>,
+    #[serde(default, deserialize_with = "boolean")]
+    buffered: Option<bool>,
     #[serde(default, deserialize_with = "number")]
     min_sockets: Option<i32>,
     sort: Option<String>,
@@ -482,7 +519,8 @@ struct ItemParams {
     size: Option<i32>,
 }
 
-/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&minSockets=&sort=&page=&size=`.
+/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&sort=&page=&size=`;
+/// `buffered=true` keeps only the items of the move buffer, as `GET /api/buffer` lists them.
 fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage, Failure> {
     let query = ItemQuery {
         q: params.q,
@@ -497,6 +535,7 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
         owner: params.owner,
         ethereal: params.ethereal,
         min_sockets: params.min_sockets.map(|min| min.max(0).unsigned_abs()),
+        ids: (params.buffered == Some(true)).then(|| state.app.list_buffer().item_ids()),
         sort: match params.sort.as_deref() {
             Some("owner") => Sort::Owner,
             Some("quality") => Sort::Quality,
@@ -570,6 +609,10 @@ fn refusal(state: &ApiState, failure: Failure) -> Response {
     match failure {
         Failure::App(error) => json(error.status, &error.body(state.app.now())),
         Failure::Body(error) => body_refusal(state, error),
+        Failure::Missing(field) => {
+            let message = missing_text(state.app.settings().language, &field);
+            http_error(state, HttpErrorCode::MissingParameter, message)
+        }
     }
 }
 
@@ -609,7 +652,9 @@ pub(crate) fn json(status: StatusCode, body: &impl Serialize) -> Response {
 mod archive;
 mod backup_writes;
 mod body;
+mod buffer;
 mod export;
+mod item_move;
 mod settings_update;
 
 #[cfg(test)]

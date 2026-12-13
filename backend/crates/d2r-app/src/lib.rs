@@ -13,8 +13,10 @@ pub mod export;
 pub mod facade;
 pub mod history;
 pub mod inbound;
+pub mod item_move;
 pub mod models;
 pub mod save_store;
+pub mod saves_write_lock;
 pub mod scan;
 pub mod settings;
 #[cfg(any(test, feature = "testing"))]

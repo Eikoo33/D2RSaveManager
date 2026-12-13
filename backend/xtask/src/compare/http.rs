@@ -76,10 +76,9 @@ fn parse(raw: &[u8]) -> Option<Response> {
 
 #[cfg(test)]
 mod tests {
-    use std::net::TcpListener;
-
     use super::*;
     use crate::compare::fake_server::FakeServer;
+    use crate::fakes::ClosedPort;
 
     fn serving(raw: &'static [u8]) -> FakeServer {
         FakeServer::start(move |_| raw.to_vec())
@@ -143,9 +142,8 @@ mod tests {
 
     #[test]
     fn a_server_that_does_not_listen_is_reported() {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let authority = listener.local_addr().unwrap().to_string();
-        drop(listener);
+        let closed = ClosedPort::new();
+        let authority = closed.authority();
         let error = get(&authority, "/").unwrap_err();
         assert!(error.starts_with(&format!("{authority}: ")), "{error}");
     }

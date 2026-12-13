@@ -1,10 +1,10 @@
-//! The save files on the file system (`SaveStore` and `SaveWriter` ports).
+//! The save files on the file system (`SaveStore`, `SaveWriter` and `SaveRewriter` ports).
 
-use std::fs;
-use std::io;
+use std::fs::{self, File};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
+use d2r_app::save_store::{FileMetadata, SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
 
 use crate::system_clock::timestamp_of;
 
@@ -65,6 +65,41 @@ impl SaveWriter for FsSaveStore {
     }
 }
 
+impl SaveRewriter for FsSaveStore {
+    /// The copy is synced to the disk before returning: the safety copy (`.bak`) must be
+    /// there before the save it protects is replaced.
+    fn copy_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        let mut source = File::open(from).map_err(|error| unreadable(from, &error))?;
+        File::create(to)
+            .and_then(|mut target| {
+                io::copy(&mut source, &mut target)?;
+                target.sync_all()
+            })
+            .map_err(|error| unwritable(to, &error))
+    }
+
+    /// The content is synced to the disk before returning, so that a rename that follows
+    /// never carries a half-written file.
+    fn write_file(&self, file: &Path, content: &[u8]) -> Result<(), SaveStoreError> {
+        File::create(file)
+            .and_then(|mut target| {
+                target.write_all(content)?;
+                target.sync_all()
+            })
+            .map_err(|error| unwritable(file, &error))
+    }
+
+    /// `fs::rename` replaces an existing `to` in one step (`MoveFileEx` with
+    /// `MOVEFILE_REPLACE_EXISTING`); a read-only `to` is refused.
+    fn replace_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        fs::rename(from, to).map_err(|error| unwritable(from, &error))
+    }
+
+    fn delete_file(&self, file: &Path) -> Result<(), SaveStoreError> {
+        fs::remove_file(file).map_err(|error| unwritable(file, &error))
+    }
+}
+
 /// `path` could not be moved, created or deleted, for `error`.
 fn unwritable(path: &Path, error: &io::Error) -> SaveStoreError {
     SaveStoreError::Unwritable {
@@ -88,7 +123,7 @@ mod tests {
     use std::path::Path;
     use std::time::{Duration, UNIX_EPOCH};
 
-    use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError, SaveWriter};
+    use d2r_app::save_store::{FileMetadata, SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
     use d2r_app::time::timestamp::Timestamp;
 
     use super::FsSaveStore;
@@ -320,5 +355,160 @@ mod tests {
         FsSaveStore.delete_folder(&empty).expect("deleted");
         assert_eq!(names(dir.path()), ["Full"]);
         assert_eq!(names(&full), ["Azula.d2s"]);
+    }
+
+    /// Makes `file` read-only, or writable again.
+    fn set_read_only(file: &Path, read_only: bool) {
+        let mut permissions = fs::metadata(file).expect("metadata").permissions();
+        permissions.set_readonly(read_only);
+        fs::set_permissions(file, permissions).expect("permissions");
+    }
+
+    #[test]
+    fn a_file_is_copied_whole_onto_an_absent_or_an_existing_target() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Azula.d2s");
+        write(&from, b"\x55\xAA\x55\xAA", 0);
+        let absent = dir.path().join("Azula.d2s.bak");
+        let existing = dir.path().join("Old.d2s.bak");
+        write(&existing, b"an older and longer content", 0);
+        for to in [&absent, &existing] {
+            FsSaveStore.copy_file(&from, to).expect("copied");
+            assert_eq!(fs::read(to).expect("read"), b"\x55\xAA\x55\xAA");
+        }
+        assert_eq!(fs::read(&from).expect("read"), b"\x55\xAA\x55\xAA");
+    }
+
+    #[test]
+    fn an_absent_file_cannot_be_copied_and_nothing_is_created() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Absent.d2s");
+        let to = dir.path().join("Absent.d2s.bak");
+        assert_eq!(
+            FsSaveStore.copy_file(&from, &to),
+            Err(SaveStoreError::Unreadable {
+                file: from.clone(),
+                reason: reason(File::open(&from)),
+            })
+        );
+        assert_eq!(names(dir.path()), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_copy_into_an_absent_folder_or_onto_a_read_only_file_is_refused() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Azula.d2s");
+        write(&from, b"save", 0);
+        let in_absent_folder = dir.path().join("Absent/Azula.d2s.bak");
+        assert_eq!(
+            FsSaveStore.copy_file(&from, &in_absent_folder),
+            Err(unwritable(
+                &in_absent_folder,
+                File::create(&in_absent_folder)
+            ))
+        );
+        let read_only = dir.path().join("Azula.d2s.bak");
+        write(&read_only, b"old", 0);
+        set_read_only(&read_only, true);
+        let refused = FsSaveStore.copy_file(&from, &read_only);
+        let expected = unwritable(&read_only, File::create(&read_only));
+        let content = fs::read(&read_only).expect("read");
+        set_read_only(&read_only, false);
+        assert_eq!((refused, content), (Err(expected), b"old".to_vec()));
+    }
+
+    #[test]
+    fn a_file_is_written_whole_whether_it_is_absent_or_longer() {
+        let dir = TempDir::new().expect("temporary folder");
+        let file = dir.path().join("Azula.d2s.tmp");
+        FsSaveStore
+            .write_file(&file, b"a longer first content")
+            .expect("written");
+        assert_eq!(fs::read(&file).expect("read"), b"a longer first content");
+        FsSaveStore
+            .write_file(&file, b"\x55\xAA")
+            .expect("rewritten");
+        assert_eq!(fs::read(&file).expect("read"), b"\x55\xAA");
+    }
+
+    #[test]
+    fn a_file_cannot_be_written_into_an_absent_folder_or_over_a_read_only_file() {
+        let dir = TempDir::new().expect("temporary folder");
+        let in_absent_folder = dir.path().join("Absent/Azula.d2s.tmp");
+        assert_eq!(
+            FsSaveStore.write_file(&in_absent_folder, b"save"),
+            Err(unwritable(
+                &in_absent_folder,
+                File::create(&in_absent_folder)
+            ))
+        );
+        let read_only = dir.path().join("Azula.d2s.tmp");
+        write(&read_only, b"old", 0);
+        set_read_only(&read_only, true);
+        let refused = FsSaveStore.write_file(&read_only, b"new");
+        let expected = unwritable(&read_only, File::create(&read_only));
+        let content = fs::read(&read_only).expect("read");
+        set_read_only(&read_only, false);
+        assert_eq!((refused, content), (Err(expected), b"old".to_vec()));
+    }
+
+    #[test]
+    fn a_file_replaces_an_existing_or_an_absent_target_and_disappears() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Azula.d2s.tmp");
+        let existing = dir.path().join("Azula.d2s");
+        write(&existing, b"an older and longer content", 0);
+        let absent = dir.path().join("Mules.d2s");
+        for to in [&existing, &absent] {
+            write(&from, b"new", 0);
+            FsSaveStore.replace_file(&from, to).expect("replaced");
+            assert_eq!(fs::read(to).expect("read"), b"new");
+        }
+        assert_eq!(names(dir.path()), ["Azula.d2s", "Mules.d2s"]);
+    }
+
+    #[test]
+    fn an_absent_file_replaces_nothing() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Absent.d2s.tmp");
+        let to = dir.path().join("Azula.d2s");
+        write(&to, b"save", 0);
+        assert_eq!(
+            FsSaveStore.replace_file(&from, &to),
+            Err(unwritable(&from, fs::rename(&from, &to)))
+        );
+        assert_eq!(fs::read(&to).expect("read"), b"save");
+    }
+
+    #[test]
+    fn a_file_cannot_replace_a_read_only_target_and_both_stay_as_they_were() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Azula.d2s.tmp");
+        write(&from, b"new", 0);
+        let to = dir.path().join("Azula.d2s");
+        write(&to, b"old", 0);
+        set_read_only(&to, true);
+        let refused = FsSaveStore.replace_file(&from, &to);
+        let expected = unwritable(&from, fs::rename(&from, &to));
+        let contents = (fs::read(&from).expect("read"), fs::read(&to).expect("read"));
+        set_read_only(&to, false);
+        assert_eq!(
+            (refused, contents),
+            (Err(expected), (b"new".to_vec(), b"old".to_vec()))
+        );
+    }
+
+    #[test]
+    fn a_file_is_deleted_once() {
+        let dir = TempDir::new().expect("temporary folder");
+        let file = dir.path().join("Azula.d2s.bak");
+        write(&file, b"save", 0);
+        write(&dir.path().join("Azula.d2s"), b"save", 0);
+        FsSaveStore.delete_file(&file).expect("deleted");
+        assert_eq!(names(dir.path()), ["Azula.d2s"]);
+        assert_eq!(
+            FsSaveStore.delete_file(&file),
+            Err(unwritable(&file, fs::remove_file(&file)))
+        );
     }
 }
