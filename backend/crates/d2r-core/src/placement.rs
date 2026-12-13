@@ -131,14 +131,6 @@ pub enum Refusal {
     Occupied,
 }
 
-/// Some items of a list could not be placed: `placed` holds the places of the items before
-/// the first one that does not fit, whose index is `placed.len()`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NoRoom {
-    /// Places of the items placed before the one that does not fit.
-    pub placed: Vec<Cell>,
-}
-
 /// Whether an item of `size` fits with its top left corner on `cell`: it stays inside `grid`
 /// and covers none of the `occupied` rectangles. Leaving the grid wins over covering a taken
 /// cell.
@@ -161,24 +153,9 @@ pub fn first_free_cell(grid: Grid, occupied: &[Rect], size: Size) -> Option<Cell
         .find(|&cell| check_cell(grid, occupied, size, cell).is_ok())
 }
 
-/// Places `sizes` one after the other with [`first_free_cell`], each taking its place for the
-/// next ones. Stops at the first item that does not fit.
-pub fn place_all(grid: Grid, occupied: &[Rect], sizes: &[Size]) -> Result<Vec<Cell>, NoRoom> {
-    let mut taken = occupied.to_vec();
-    let mut placed = Vec::with_capacity(sizes.len());
-    for &size in sizes {
-        let Some(cell) = first_free_cell(grid, &taken, size) else {
-            return Err(NoRoom { placed });
-        };
-        taken.push(Rect::covered_by(size, cell));
-        placed.push(cell);
-    }
-    Ok(placed)
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{Cell, Grid, NoRoom, Rect, Refusal, Size, check_cell, first_free_cell, place_all};
+    use super::{Cell, Grid, Rect, Refusal, Size, check_cell, first_free_cell};
 
     fn size(width: u32, height: u32) -> Size {
         Size::new(width, height).expect("a size without a zero side")
@@ -363,34 +340,5 @@ mod tests {
         );
         assert_eq!(first_free_cell(Grid::CUBE, &taken, size(2, 3)), None);
         assert_eq!(first_free_cell(Grid::CUBE, &taken, size(3, 2)), None);
-    }
-
-    #[test]
-    fn several_items_are_placed_in_order_each_taking_its_place_for_the_next() {
-        let placed = place_all(Grid::INVENTORY, &[], &[size(2, 3), size(2, 3), size(1, 1)]);
-        assert_eq!(placed, Ok(vec![cell(0, 0), cell(2, 0), cell(0, 3)]));
-    }
-
-    #[test]
-    fn placing_several_items_takes_the_taken_cells_into_account() {
-        let taken = [rect(0, 0, 1, 4)];
-        let placed = place_all(Grid::INVENTORY, &taken, &[size(1, 1), size(1, 1)]);
-        assert_eq!(placed, Ok(vec![cell(1, 0), cell(1, 1)]));
-    }
-
-    #[test]
-    fn placing_several_items_stops_at_the_first_that_does_not_fit() {
-        let placed = place_all(Grid::CUBE, &[], &[size(3, 3), size(2, 2), size(1, 1)]);
-        assert_eq!(
-            placed,
-            Err(NoRoom {
-                placed: vec![cell(0, 0)]
-            })
-        );
-    }
-
-    #[test]
-    fn placing_no_item_succeeds() {
-        assert_eq!(place_all(Grid::CUBE, &[], &[]), Ok(Vec::new()));
     }
 }
