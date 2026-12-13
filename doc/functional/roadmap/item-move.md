@@ -124,7 +124,7 @@ Also established by increment 1b on the reference saves: the count of each list 
 | 9am | **Packing of a series** (backend): bounded search in `d2r-core` `placement`, used by `MoveService::preview_series` when an item finds no room; items from another save only; no API change | `d2r-core`, `d2r-app` | **done** (2026-12-13): `placement::packing::pack` (`STEP_LIMIT` 10 000), `move_service::series`; no golden file changed |
 | 9an | **Packing of a series** (front end): "Move to…" sorts the series (chosen places first, then largest first) for the preview and the moves | `frontend` | **done** (2026-12-13): `inPlacingOrder` / `placingKey` of `ItemMoveDialog` |
 | 9ao | **Rearranging the destination** (backend): the search of the packing counts as free the cells left by items of the destination save that come before every arriving item in the request | `d2r-app` | **done** (2026-12-13): `repack` takes the destination after the moves before the first searched item |
-| 9ap | **Rearranging the destination** (front end): items already at the place draggable in the preview of "Move to…", sent first in the series request, moved first | `frontend` | in progress |
+| 9ap | **Rearranging the destination** (front end): items already at the place draggable in the preview of "Move to…", sent first in the series request, moved first | `frontend` | **done** (2026-12-13): rearrangements in the order of the drops, refused or warned ones cancelled with their message, note `itemMove.rearrangeNote` |
 
 Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer (8) and the dual view can come in a second delivery.
 

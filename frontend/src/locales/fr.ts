@@ -213,6 +213,8 @@ const messages: Record<Key, string> = {
   'itemMove.partialNotMoved':
     'Non déplacés (laissés en place, toujours sélectionnés) : les tuiles grisées, raison dessous.',
   'itemMove.stopped': 'Déplacement arrêté. {refusal}',
+  'itemMove.rearrangeNote':
+    "Réorganisation : les objets déjà présents ne seront déplacés qu'en validant avec « Déplacer ».",
   'moveView.help':
     'Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».',
   'moveView.notMoved': 'Objet non déplacé : {name}',

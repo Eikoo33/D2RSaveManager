@@ -216,6 +216,7 @@ const messages = {
   'itemMove.partialMoved': 'To be moved ({n} of {total}): {names}',
   'itemMove.partialNotMoved': 'Not moved (left in place, still selected): the greyed tiles, reason underneath.',
   'itemMove.stopped': 'Move stopped. {refusal}',
+  'itemMove.rearrangeNote': 'Rearranged: the items already there move only when you confirm with “Move”.',
   'moveView.help': 'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
   'moveView.notMoved': '{name} not moved:',
   'moveView.hoverHint': 'Hover an item to see its card',

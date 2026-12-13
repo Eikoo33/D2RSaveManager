@@ -578,11 +578,9 @@ describe("fenêtre de déplacement : place d'arrivée choisie en glissant", () =
     ])
   })
 
-  it("ne déplace pas dans l'aperçu un objet déjà en place, ni un dépôt sans objet saisi", async () => {
-    characterSheet.mockResolvedValue(sheet(sized(rec('/Azula#7', 'Grand Charm', { x: 5, y: 1 }), 1, 3)))
+  it("ne redemande pas l'aperçu pour un dépôt sans objet saisi", async () => {
     const w = await open()
     await choose(w, '/Azula', 'inventory')
-    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
     await cell(w, 1, 0).trigger('drop')
     await flushPromises()
     expect(seriesPreview).toHaveBeenCalledOnce()
@@ -1300,3 +1298,227 @@ describe('fenêtre de déplacement : ordre de la série', () => {
     expect(toasts()).toEqual([['ok', '3 items moved to Shared stash']])
   })
 })
+
+describe('fenêtre de déplacement : réorganisation de la destination', () => {
+  const CHARM = sized(rec('/Azula#7', 'Grand Charm', { x: 5, y: 1 }), 1, 3)
+  const JEWEL = rec('/Azula#8', 'Jewel', { x: 9, y: 3 })
+  /** aperçu qui pose chaque objet à la case ou à l'emplacement demandé, sinon deux colonnes après le précédent */
+  const echo = async (_d: MoveDestination, items: MoveSeriesItem[]) =>
+    series(
+      ...items.map((it, i) =>
+        accepted(
+          it.itemId,
+          it.cell ? it.cell : it.slot ? { location: 'equipped', x: it.slot, y: 0 } : { x: 2 * i, y: 2 },
+        ),
+      ),
+    )
+  beforeEach(() => {
+    seriesPreview.mockImplementation(echo)
+    characterSheet.mockResolvedValue(sheet(SHAKO, RING, CHARM, JEWEL))
+  })
+  const note = (w: VueWrapper) => w.find('.rearrange-note')
+  const errors = (w: VueWrapper) => w.findAll('.rearrange-error').map((e) => e.text())
+
+  it("déplace dans l'aperçu un objet déjà à la place : demandé d'abord avec sa case, dessiné ailleurs", async () => {
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#7', cell: { x: 0, y: 0 } }, { itemId: '/Azula#1' }])
+    expect(tiles(w)).toEqual([
+      ['Ring', 'grid-column: 1 / span 1; grid-row: 1 / span 1;', false],
+      ['Grand Charm', 'grid-column: 1 / span 1; grid-row: 1 / span 3;', false],
+      ['Jewel', 'grid-column: 10 / span 1; grid-row: 4 / span 1;', false],
+      ['Shako', 'grid-column: 3 / span 2; grid-row: 3 / span 2;', true],
+    ])
+    // pas une tuile de la série
+    expect(w.findAll('.series .member')).toHaveLength(1)
+
+    // encore déplaçable ; sur sa nouvelle case, rien n'est redemandé
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    expect(seriesPreview).toHaveBeenCalledTimes(2)
+    await dragTo(w, 'Grand Charm', cell(w, 3, 0))
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#7', cell: { x: 3, y: 0 } }, { itemId: '/Azula#1' }])
+  })
+
+  it("demande les réorganisations dans l'ordre des dépôts, un objet redéposé passant en dernier", async () => {
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    await dragTo(w, 'Jewel', cell(w, 9, 0))
+    expect(lastSeries()).toEqual([
+      { itemId: '/Azula#7', cell: { x: 0, y: 0 } },
+      { itemId: '/Azula#8', cell: { x: 9, y: 0 } },
+      { itemId: '/Azula#1' },
+    ])
+    await dragTo(w, 'Grand Charm', cell(w, 1, 0))
+    expect(lastSeries()).toEqual([
+      { itemId: '/Azula#8', cell: { x: 9, y: 0 } },
+      { itemId: '/Azula#7', cell: { x: 1, y: 0 } },
+      { itemId: '/Azula#1' },
+    ])
+  })
+
+  it('annule la réorganisation d’un objet redéposé à sa place d’origine', async () => {
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    await dragTo(w, 'Grand Charm', cell(w, 5, 1))
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
+    expect(tile(w, 'Grand Charm').attributes('style')).toBe('grid-column: 6 / span 1; grid-row: 2 / span 3;')
+  })
+
+  it("déplace sur la poupée un objet déjà équipé, vers l'emplacement choisi", async () => {
+    const ring = rec('/Azula#5', 'Ring', { location: 'equipped', x: 6 })
+    characterSheet.mockResolvedValue(sheet(SHAKO, ring))
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'equipped')
+    // emplacements de la poupée : main droite, tête, cou, torse, main gauche, gants, anneau droit, ceinture, anneau
+    // gauche
+    await dragTo(w, 'Ring', slot(w, 8))
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#5', slot: 7 }, { itemId: '/Azula#1' }])
+    expect(slotted(w)).toContainEqual(['Ring', 'grid-column: 6 / span 1; grid-row: 6 / span 1;', false])
+  })
+
+  it('annule à la fois une réorganisation refusée, la dit au-dessus de l’aperçu, et redemande sans elle', async () => {
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    seriesPreview.mockImplementationOnce(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
+      series(refused(items[0].itemId, 'NO_ROOM', 'No room for this item'), accepted(items[1].itemId)),
+    )
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+
+    expect(seriesPreview).toHaveBeenCalledTimes(3)
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
+    expect(errors(w)).toEqual(['Grand Charm: No room for this item'])
+    expect(w.get('.rearrange-error').classes()).toContain('error-text')
+    expect(tile(w, 'Grand Charm').attributes('style')).toBe('grid-column: 6 / span 1; grid-row: 2 / span 3;')
+    expect(note(w).exists()).toBe(false)
+
+    // le dépôt suivant efface le message
+    await dragTo(w, 'Jewel', cell(w, 9, 0))
+    expect(errors(w)).toEqual([])
+  })
+
+  it('annule aussi une réorganisation avertie, ses avertissements nommés', async () => {
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    seriesPreview.mockImplementationOnce(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
+      series(accepted(items[0].itemId, PALADIN), accepted(items[1].itemId)),
+    )
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
+    expect(errors(w)).toEqual(['Grand Charm: Reserved to the Paladin'])
+  })
+
+  it('montre une note discrète tant qu’une réorganisation existe', async () => {
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    expect(note(w).exists()).toBe(false)
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    expect(note(w).text()).toBe('Rearranged: the items already there move only when you confirm with “Move”.')
+    expect(note(w).classes()).toContain('muted')
+    expect(note(w).classes()).not.toContain('error-text')
+    await dragTo(w, 'Grand Charm', cell(w, 5, 1))
+    expect(note(w).exists()).toBe(false)
+  })
+
+  it('écrit la note en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    expect(note(w).text()).toBe(
+      "Réorganisation : les objets déjà présents ne seront déplacés qu'en validant avec « Déplacer ».",
+    )
+  })
+
+  it('oublie les réorganisations et leurs messages quand la place change ; exclure une tuile les garde', async () => {
+    const w = await openAttachedDialog([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    await w.findAll('.series .member label')[1].trigger('click')
+    await flushPromises()
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#7', cell: { x: 0, y: 0 } }, { itemId: '/Azula#1' }])
+
+    seriesPreview.mockImplementationOnce(async (_d: MoveDestination, items: MoveSeriesItem[]) =>
+      series(refused(items[0].itemId, 'NO_ROOM', 'No room for this item'), accepted(items[1].itemId)),
+    )
+    await dragTo(w, 'Jewel', cell(w, 9, 0))
+    expect(errors(w)).toHaveLength(1)
+    await w.get('select.place').setValue('stash')
+    await flushPromises()
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }])
+    expect(errors(w)).toEqual([])
+    expect(note(w).exists()).toBe(false)
+    w.unmount()
+  })
+
+  it("retire la réorganisation d'un objet exclu de la série qu'on réinclut : il arrive avec la série", async () => {
+    characterSheet.mockResolvedValue(sheet(SHAKO, { ...RING, x: 9, y: 3 }))
+    const w = await openAttachedDialog([SHAKO, RING])
+    await choose(w, '/Azula', 'inventory')
+    const click = async () => {
+      await w.findAll('.series .member label')[1].trigger('click')
+      await flushPromises()
+    }
+    await click()
+    await dragTo(w, 'Ring', cell(w, 9, 0))
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#2', cell: { x: 9, y: 0 } }, { itemId: '/Azula#1' }])
+    await click()
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#1' }, { itemId: '/Azula#2' }])
+    w.unmount()
+  })
+
+  it("exécute les réorganisations d'abord, puis la série ; le toast ne compte que les objets arrivants", async () => {
+    const move = vi.spyOn(api, 'moveItem').mockImplementation(async (_id, _h, d) => preview(d.cell))
+    characterSheet.mockResolvedValue(sheet(SHAKO, AMULET, { ...CHARM, location: 'stash' }))
+    const w = await open([SHAKO, AMULET])
+    await choose(w, '/Azula', 'stash')
+    await dragTo(w, 'Grand Charm', cell(w, 9, 0))
+    await moveButton(w).trigger('click')
+    await flushPromises()
+
+    expect(move.mock.calls.map(([id, , d]) => [id, d])).toEqual([
+      ['/Azula#7', { owner: '/Azula', place: 'stash', cell: { x: 9, y: 0 } }],
+      ['/Azula#1', { owner: '/Azula', place: 'stash', cell: { x: 2, y: 2 } }],
+      ['/Azula#3', { owner: '/Azula', place: 'stash', cell: { x: 4, y: 2 } }],
+    ])
+    expect(toasts()).toEqual([['ok', '2 items moved to Azula']])
+  })
+
+  it("nomme le seul objet arrivant ; un objet réorganisé exclu de la série reste coché", async () => {
+    vi.spyOn(api, 'moveItem').mockImplementation(async (_id, _h, d) => preview(d.cell))
+    characterSheet.mockResolvedValue(sheet(SHAKO, { ...RING, location: 'stash', x: 9, y: 3 }))
+    togglePick(SHAKO)
+    togglePick(RING)
+    const w = await openAttachedDialog([SHAKO, RING])
+    await choose(w, '/Azula', 'stash')
+    await w.findAll('.series .member label')[1].trigger('click')
+    await flushPromises()
+    await dragTo(w, 'Ring', cell(w, 9, 0))
+    await moveButton(w).trigger('click')
+    await flushPromises()
+    expect([isPicked('/Azula#1'), isPicked('/Azula#2')]).toEqual([false, true])
+    expect(toasts()).toEqual([['ok', 'Shako moved to Azula']])
+    w.unmount()
+  })
+
+  it("s'arrête au refus d'une réorganisation, en nommant l'objet, sans déplacer la série", async () => {
+    const move = vi.spyOn(api, 'moveItem').mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+    await dragTo(w, 'Grand Charm', cell(w, 0, 0))
+    await moveButton(w).trigger('click')
+    await flushPromises()
+    expect(move).toHaveBeenCalledOnce()
+    expect(w.get('.stopped').text()).toBe('Move stopped. Grand Charm: No room for this item')
+  })
+})
+
+/** fenêtre attachée au document, où la case d'une tuile cliquée émet `change` ; à démonter par le test */
+async function openAttachedDialog(items: ItemRecord[]) {
+  const w = mount(ItemMoveDialog, { props: { items }, attachTo: document.body })
+  await flushPromises()
+  return w
+}

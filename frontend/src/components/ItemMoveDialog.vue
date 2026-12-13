@@ -31,8 +31,9 @@ import ItemTile from './ItemTile.vue'
  * objet exclu n'est pas déplacé et reste coché). Seuls les avertissements et les refus sont écrits, sous la tuile,
  * grisée, de leur objet, qui n'est pas déplacé. Dès qu'un objet inclus est déplaçable, le déplacement est disponible :
  * un avertissement nomme alors ceux qui partiront et renvoie aux tuiles grisées pour les autres. Les objets
- * déplaçables partent un par un, dans l'ordre de la sélection, chacun à la place de son aperçu, et le premier refus
- * arrête la série.
+ * déplaçables partent un par un, dans l'ordre de pose, chacun à la place de son aperçu, et le premier refus arrête la
+ * série. Un objet déjà à la place se glisse aussi vers une autre case ou un autre emplacement : c'est une
+ * réorganisation, demandée et exécutée avant la série, dans l'ordre des dépôts.
  */
 const props = defineProps<{ items: ItemRecord[] }>()
 const emit = defineEmits<{ close: [] }>()
@@ -65,8 +66,17 @@ const ownerHidden = ref<OccupiedCells[]>([])
 const layoutError = ref<string | null>(null)
 /** case ou emplacement choisi en glissant, par id d'objet ; oublié quand la destination change */
 const chosen = ref(new Map<string, Omit<MoveSeriesItem, 'itemId'>>())
-/** objet arrivant saisi dans l'aperçu */
-const dragged = ref<string | null>(null)
+/**
+ * réorganisations : objets déjà à la place glissés ailleurs, avec leur case ou emplacement choisi, dans l'ordre des
+ * dépôts (un objet redéposé passe en dernier) ; oubliées quand la place change
+ */
+const rearranged = ref(new Map<string, { item: ItemRecord; at: Omit<MoveSeriesItem, 'itemId'> }>())
+/** places d'arrivée des réorganisations acceptées sans avertissement, par id d'objet */
+const moved = ref(new Map<string, MovePreview>())
+/** réorganisations annulées par le serveur (refus ou avertissement), écrites au-dessus de l'aperçu */
+const rearrangeErrors = ref<string[]>([])
+/** objet saisi dans l'aperçu, à sa place dessinée */
+const dragged = ref<ItemRecord | null>(null)
 /** ids des objets exclus de la série : ni dans l'aperçu, ni déplacés */
 const excluded = ref(new Set<string>())
 /** objets inclus, dans l'ordre de la sélection */
@@ -169,21 +179,36 @@ function inPlacingOrder(items: ItemRecord[]): ItemRecord[] {
 }
 
 /**
- * aperçu de la série des objets inclus, dans l'ordre de pose, avec les places choisies en glissant ; une erreur de la
- * requête refuse chaque objet. Sans objet inclus, rien n'est demandé (le serveur refuse une série vide) : rien
- * n'arrive.
+ * aperçu des réorganisations, dans l'ordre des dépôts, puis de la série des objets inclus, dans l'ordre de pose, avec
+ * les places choisies en glissant ; une erreur de la requête refuse chaque objet de la série. Une réorganisation
+ * refusée ou avertie est annulée, son message écrit, et l'aperçu redemandé sans elle. Sans objet à demander, rien
+ * n'est demandé (le serveur refuse une série vide) : rien n'arrive.
  */
-async function previewSeries() {
+async function previewSeries(): Promise<void> {
+  const settled = [...rearranged.value.values()]
   const series = inPlacingOrder(included.value)
   const accepted = new Map<string, MovePreview>()
   const refused = new Map<string, string>()
-  if (series.length > 0) {
+  const placed = new Map<string, MovePreview>()
+  if (settled.length + series.length > 0) {
     try {
-      const res = await api.previewItemMoveSeries(
-        destination(),
-        series.map((r) => ({ itemId: r.id, ...chosen.value.get(r.id) })),
-      )
-      res.items.forEach((e, i) => {
+      const res = await api.previewItemMoveSeries(destination(), [
+        ...settled.map(({ item, at }) => ({ itemId: item.id, ...at })),
+        ...series.map((r) => ({ itemId: r.id, ...chosen.value.get(r.id) })),
+      ])
+      let cancelled = false
+      settled.forEach(({ item }, i) => {
+        const { preview, error } = res.items[i]
+        if (preview?.warnings.length === 0) placed.set(item.id, preview)
+        else {
+          const message = error?.message ?? preview!.warnings.map((w) => w.message).join(', ')
+          rearrangeErrors.value.push(t('itemMove.refused', { name: item.item.name, message }))
+          rearranged.value.delete(item.id)
+          cancelled = true
+        }
+      })
+      if (cancelled) return previewSeries()
+      res.items.slice(settled.length).forEach((e, i) => {
         if (e.preview) accepted.set(series[i].id, e.preview)
         else refused.set(series[i].id, e.error!.message)
       })
@@ -194,6 +219,7 @@ async function previewSeries() {
   }
   previews.value = accepted
   refusals.value = refused
+  moved.value = placed
 }
 
 watch(place, async () => {
@@ -201,6 +227,9 @@ watch(place, async () => {
   refusals.value = new Map()
   stopped.value = null
   chosen.value = new Map()
+  rearranged.value = new Map()
+  moved.value = new Map()
+  rearrangeErrors.value = []
   ownerItems.value = []
   ownerHidden.value = []
   layoutError.value = null
@@ -208,9 +237,13 @@ watch(place, async () => {
   await Promise.all([readOwner(), previewSeries()])
 })
 
-/** inclut ou exclut l'objet (qui perd alors sa place choisie), puis redemande l'aperçu de la série */
+/**
+ * inclut ou exclut l'objet (qui perd alors sa place choisie), puis redemande l'aperçu de la série ; un objet réinclus
+ * n'est plus une réorganisation : il arrive avec la série
+ */
 async function toggle(r: ItemRecord) {
-  if (!excluded.value.delete(r.id)) {
+  if (excluded.value.delete(r.id)) rearranged.value.delete(r.id)
+  else {
     excluded.value.add(r.id)
     chosen.value.delete(r.id)
   }
@@ -255,9 +288,16 @@ const arriving = computed(() =>
     return p ? [{ ...r, location: p.location, x: p.x, y: p.y }] : []
   }),
 )
-/** objets déjà à cette place (les objets inclus n'y sont dessinés qu'à leur arrivée), puis les arrivants */
+/** objets déjà à cette place (les objets inclus n'y sont dessinés qu'à leur arrivée), à leur place d'origine */
+const settledItems = computed(() =>
+  ownerItems.value.filter((r) => r.location === place.value && !included.value.some((p) => p.id === r.id)),
+)
+/** objets déjà à cette place, les réorganisés à leur nouvelle place, puis les arrivants */
 const layoutItems = computed(() => [
-  ...ownerItems.value.filter((r) => r.location === place.value && !included.value.some((p) => p.id === r.id)),
+  ...settledItems.value.map((r) => {
+    const p = moved.value.get(r.id)
+    return p ? { ...r, x: p.x, y: p.y } : r
+  }),
   ...arriving.value,
 ])
 /** un objet qui arrive dans une main du second jeu d'armes (11, 12) montre le jeu II */
@@ -265,16 +305,25 @@ const weaponSet = computed(() => (arriving.value.some((r) => r.x > 10) ? 1 : 0))
 const arrivingIds = computed(() => arriving.value.map((r) => r.id))
 const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location === place.value))
 
-/** seul un objet arrivant se déplace dans l'aperçu */
+/** objet saisi dans l'aperçu : un arrivant, ou un objet déjà à la place */
 function drag(r: ItemRecord) {
-  dragged.value = arrivingIds.value.includes(r.id) ? r.id : null
+  dragged.value = r
 }
-/** dépôt de l'objet saisi : sa place choisie, puis l'aperçu de la série redemandé ; rien sur sa propre place */
+/**
+ * dépôt de l'objet saisi, rien sur sa place dessinée : un arrivant y prend sa place choisie ; un objet déjà à la place
+ * y devient une réorganisation, la dernière, annulée s'il est redéposé à sa place d'origine. L'aperçu est redemandé.
+ */
 async function drop(choice: Omit<MoveSeriesItem, 'itemId'>) {
-  const id = dragged.value
+  const r = dragged.value
   dragged.value = null
-  if (id === null || isOwnSpot(choice, previews.value.get(id)!)) return
-  chosen.value.set(id, choice)
+  if (r === null || isOwnSpot(choice, r)) return
+  if (arrivingIds.value.includes(r.id)) chosen.value.set(r.id, choice)
+  else {
+    const origin = settledItems.value.find((o) => o.id === r.id)!
+    rearranged.value.delete(r.id)
+    if (!isOwnSpot(choice, origin)) rearranged.value.set(r.id, { item: origin, at: choice })
+  }
+  rearrangeErrors.value = []
   await previewSeries()
 }
 
@@ -301,15 +350,24 @@ async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRec
   return found
 }
 
+/**
+ * exécute les réorganisations, dans l'ordre des dépôts, puis les objets déplaçables de la série, dans l'ordre de pose,
+ * chacun à la place de son aperçu ; le premier refus arrête tout. Seuls les objets arrivants quittent la sélection et
+ * sont comptés par le toast.
+ */
 async function move() {
   running.value = true
   const done: MovePreview[] = []
   const series = inPlacingOrder(movable.value)
-  for (const picked of series) {
+  const steps = [
+    ...[...moved.value].map(([id, at]) => ({ picked: rearranged.value.get(id)!.item, at, arrives: false })),
+    ...series.map((picked) => ({ picked, at: previews.value.get(picked.id)!, arrives: true })),
+  ]
+  for (const { picked, at, arrives } of steps) {
     try {
       const r = done.length === 0 ? picked : await current(picked, done)
-      done.push(await api.moveItem(r.id, r.contentHash, arrivalOf(previews.value.get(picked.id)!)))
-      unpick(picked.id)
+      done.push(await api.moveItem(r.id, r.contentHash, arrivalOf(at)))
+      if (arrives) unpick(picked.id)
     } catch (e) {
       if (isGameRunning(e)) void warnGameRunning()
       else stopped.value = t('itemMove.stopped', { refusal: refusal(picked, e) })
@@ -318,15 +376,16 @@ async function move() {
   }
   running.value = false
   if (done.length > 0) changed()
-  if (done.length === series.length) {
+  if (done.length === steps.length) {
     const to = (character.value ?? stash.value)!.name
     const total = included.value.length
+    const n = series.length
     toast(
-      done.length < total
-        ? t('itemMove.donePartial', { n: done.length, total, owner: to })
-        : done.length === 1
+      n < total
+        ? t('itemMove.donePartial', { n, total, owner: to })
+        : n === 1
           ? t('itemMove.doneOne', { name: series[0].item.name, owner: to })
-          : t('itemMove.done', { n: done.length, owner: to }),
+          : t('itemMove.done', { n, owner: to }),
     )
     emit('close')
   }
@@ -373,6 +432,7 @@ async function move() {
           <option v-for="o in places" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
       </div>
+      <p v-for="(m, i) in rearrangeErrors" :key="i" class="rearrange-error error-text">{{ m }}</p>
       <p v-if="layoutError" class="layout-error error-text">{{ layoutError }}</p>
       <div
         v-else-if="place !== ''"
@@ -405,6 +465,7 @@ async function move() {
           @drop="drop({ cell: $event })"
         />
       </div>
+      <p v-if="rearranged.size > 0" class="rearrange-note muted">{{ t('itemMove.rearrangeNote') }}</p>
       <div v-if="partial" class="partial">
         <p>{{ partialMoved }}</p>
         <p>{{ t('itemMove.partialNotMoved') }}</p>
