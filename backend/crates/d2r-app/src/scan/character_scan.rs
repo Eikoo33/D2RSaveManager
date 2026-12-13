@@ -9,13 +9,15 @@ use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::skills_and_classes::class_name;
-use d2r_core::statistics::{character_statistics, mercenary_statistics};
+use d2r_core::statistics::{
+    character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
+};
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
-use crate::models::statistics::{CharacterStats, MercenaryStats};
+use crate::models::statistics::{CharacterStats, MercenaryStats, SourceNames, StatBreakdown};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
@@ -146,6 +148,7 @@ fn readable(
             )
         })
         .collect();
+    let (stats, mercenary_stats) = statistics(describer, character, &items, languages);
     let hidden_cells = items
         .iter()
         .filter(|record| {
@@ -202,9 +205,42 @@ fn readable(
         items,
         hidden_cells,
         inventory_carry_conflicts,
-        stats: character_statistics(describer.codec, character).into(),
-        mercenary_stats: mercenary_statistics(describer.codec, character).map(MercenaryStats::from),
+        stats,
+        mercenary_stats,
     }
+}
+
+/// The statistics of `character` and of its mercenary, their sources named by `records`, the
+/// records of all its items (those of the character, then those of the mercenary).
+fn statistics(
+    describer: &ItemDescriber<'_>,
+    character: &Character,
+    records: &[ItemRecord],
+    languages: Languages,
+) -> (CharacterStats, Option<MercenaryStats>) {
+    let tables = describer.codec;
+    let set = |set_key: &str| describer.set_name(set_key, languages.items);
+    let character_item = |index: usize| records[index].item.name.clone();
+    let character_names = SourceNames {
+        item: &character_item,
+        set: &set,
+    };
+    let stats = CharacterStats::new(
+        character_statistics(tables, character),
+        character_breakdown(tables, character)
+            .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
+    );
+    let mercenary_item = |index: usize| records[character.items.len() + index].item.name.clone();
+    let mercenary_names = SourceNames {
+        item: &mercenary_item,
+        set: &set,
+    };
+    let mercenary_stats = mercenary_statistics(tables, character)
+        .zip(mercenary_breakdown(tables, character))
+        .map(|(statistics, breakdown)| {
+            MercenaryStats::new(statistics, StatBreakdown::new(breakdown, &mercenary_names))
+        });
+    (stats, mercenary_stats)
 }
 
 /// The items of a list that all lie at `location`.
@@ -228,7 +264,7 @@ mod tests {
     use super::{Source, readable, scan_character};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
-    use crate::models::statistics::{CharacterStats, MercenaryStats};
+    use crate::models::statistics::{CharacterStats, MercenaryStats, SourceKind, SourceLine};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
@@ -430,13 +466,56 @@ mod tests {
         let detail = eikar("", ENGLISH);
         assert_eq!(
             detail.stats,
-            CharacterStats::from(character_statistics(tables, &character))
+            CharacterStats::new(
+                character_statistics(tables, &character),
+                detail.stats.equipped_sources.clone()
+            )
         );
         let mercenary = detail.mercenary_stats.expect("a known mercenary");
         assert_eq!(mercenary.level, 94);
         assert_eq!(
-            Some(mercenary),
-            mercenary_statistics(tables, &character).map(MercenaryStats::from)
+            Some(&mercenary),
+            mercenary_statistics(tables, &character)
+                .map(|statistics| MercenaryStats::new(
+                    statistics,
+                    mercenary.equipped_sources.clone()
+                ))
+                .as_ref()
+        );
+    }
+
+    #[test]
+    fn the_sources_of_the_statistics_name_the_items_in_the_item_language() {
+        let detail = eikar(
+            "",
+            Languages {
+                ui: Language::En,
+                items: Language::Fr,
+            },
+        );
+        let line = |kind, name: Option<&str>, value| SourceLine {
+            kind,
+            name: name.map(str::to_owned),
+            pieces: None,
+            value,
+        };
+        let [first, second] = &detail.stats.equipped_sources;
+        assert_eq!(
+            first.strength,
+            [
+                line(SourceKind::Base, None, 47),
+                line(SourceKind::Item, Some("Cimier arlequin"), 2),
+                line(SourceKind::Item, Some("Kaléidoscope de Mara"), 5),
+                line(SourceKind::Item, Some("Chemin des sables"), 14),
+            ]
+        );
+        assert_eq!(
+            first.strength.iter().map(|line| line.value).sum::<i64>(),
+            detail.stats.equipped[0].strength
+        );
+        assert_eq!(
+            second.strength.iter().map(|line| line.value).sum::<i64>(),
+            detail.stats.equipped[1].strength
         );
     }
 
@@ -830,6 +909,68 @@ mod tests {
             byte_range: 0..ITEM_BYTES.len(),
             ..Item::new(0)
         }
+    }
+
+    #[test]
+    fn a_whole_set_is_named_in_the_item_language_with_its_pieces() {
+        // Isenhart's Armory: +10 strength with 2 pieces
+        let piece = |code, row, body_location| Item {
+            quality: QualityData::Set { row },
+            ..item(code, Mode::Equipped, body_location, 0, 0, None)
+        };
+        let character = Character {
+            items: vec![piece("fhl", 16, 1), piece("brs", 15, 3)],
+            ..Character::default()
+        };
+        let languages = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        assert_eq!(
+            azula(character, languages).stats.equipped_sources[0].strength,
+            [SourceLine {
+                kind: SourceKind::SetBonus,
+                name: Some("Arsenal d’Isenhart".to_owned()),
+                pieces: Some(2),
+                value: 10,
+            }]
+        );
+    }
+
+    #[test]
+    fn the_sources_of_the_mercenary_are_its_own_items() {
+        // `*ID` of the strength in `itemstatcost.txt`.
+        const STRENGTH: i32 = 0;
+        let strong = |code, body_location, value| Item {
+            stats: vec![ItemStat {
+                id: STRENGTH,
+                layer: 0,
+                value,
+            }],
+            ..item(code, Mode::Equipped, body_location, 0, 0, None)
+        };
+        // A desert mercenary of act 2 in Hell, of level 94.
+        let character = Character {
+            items: vec![strong("amu", 2, 50)],
+            merc_items: vec![strong("cap", 1, 5), strong("brs", 3, 7)],
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            ..Character::default()
+        };
+        let mercenary = azula(character, ENGLISH)
+            .mercenary_stats
+            .expect("a known mercenary");
+        let item = |name: &str, value| SourceLine {
+            kind: SourceKind::Item,
+            name: Some(name.to_owned()),
+            pieces: None,
+            value,
+        };
+        assert_eq!(
+            mercenary.equipped_sources.strength[1..],
+            [item("Cap", 5), item("Breast Plate", 7)]
+        );
     }
 
     #[test]

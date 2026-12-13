@@ -2573,6 +2573,1067 @@
             "damageReducedPercent": 0,
             "magicDamageReduced": 0
           }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 29
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Strength",
+                "pieces": null,
+                "value": 1
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Strength",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 123
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 19
+              },
+              {
+                "kind": "item",
+                "name": "Razortail",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Cobalt Small Charm of Dexterity",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 393
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1415
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Vita",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 154
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 40
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 550
+              },
+              {
+                "kind": "item",
+                "name": "Death Hold",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [
+              {
+                "kind": "item",
+                "name": "Highlord's Wrath",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Ice",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Archer's War Gauntlets of Alacrity",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Raven Stalker",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 36
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Ice",
+                "pieces": null,
+                "value": 293
+              },
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 29
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Strength",
+                "pieces": null,
+                "value": 1
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Strength",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 123
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 19
+              },
+              {
+                "kind": "item",
+                "name": "Razortail",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Cobalt Small Charm of Dexterity",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 393
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Lidless Wall",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1415
+              },
+              {
+                "kind": "item",
+                "name": "Sapphire Small Charm of Vita",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Ruby Small Charm of Vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 154
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "pieces": null,
+                "value": 40
+              },
+              {
+                "kind": "item",
+                "name": "Wizardspike",
+                "pieces": null,
+                "value": 188
+              },
+              {
+                "kind": "item",
+                "name": "Lidless Wall",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "percent",
+                "name": null,
+                "pieces": null,
+                "value": 38
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 550
+              },
+              {
+                "kind": "item",
+                "name": "Death Hold",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -21
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Ruby Small Charm of Strength",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -8
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cobalt Small Charm of Dexterity",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Cold Rupture",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Sapphire Small Charm of Strength",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -62
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -22
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Highlord's Wrath",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Death Hold",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -38
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Raven Stalker",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Wizardspike",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Emerald Small Charm of Storms",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [
+              {
+                "kind": "item",
+                "name": "Highlord's Wrath",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Archer's War Gauntlets of Alacrity",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Wizardspike",
+                "pieces": null,
+                "value": 50
+              },
+              {
+                "kind": "item",
+                "name": "Lidless Wall",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "hitRecovery": [],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Raven Stalker",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 36
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Gheed's Fortune",
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
         ]
       },
       "mercenaryStats": {
@@ -2670,6 +3731,248 @@
           "damageReduced": 0,
           "damageReducedPercent": 0,
           "magicDamageReduced": 0
+        },
+        "equippedSources": {
+          "strength": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 206
+            }
+          ],
+          "dexterity": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 167
+            }
+          ],
+          "vitality": [],
+          "energy": [],
+          "life": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 2190
+            }
+          ],
+          "mana": [],
+          "stamina": [],
+          "resistances": {
+            "fire": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "cold": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "lightning": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "poison": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ]
+          },
+          "attackSpeed": [],
+          "castRate": [],
+          "hitRecovery": [],
+          "runWalk": [],
+          "blockRate": [],
+          "magicFind": [],
+          "goldFind": [],
+          "damageReduced": [],
+          "damageReducedPercent": [],
+          "magicDamageReduced": []
         }
       }
     }

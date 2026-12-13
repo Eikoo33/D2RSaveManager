@@ -2015,6 +2015,300 @@
             "damageReducedPercent": 0,
             "magicDamageReduced": 0
           }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 30
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 55
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [],
+            "goldFind": [],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 30
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 55
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [],
+            "goldFind": [],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
         ]
       },
       "mercenaryStats": null

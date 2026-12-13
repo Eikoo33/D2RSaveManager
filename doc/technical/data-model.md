@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `StatValues`, `Elements`, made from the values of `d2r_core::statistics`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, made from the values and the breakdowns of `d2r_core::statistics`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -81,15 +81,19 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
                   // inventoryCarryConflicts: always present, empty when the inventory holds at most one unique of
                   // each carry1 group of the game (RG-DEP-02); one entry per group held more than once
                   // stats: statistics of the character (EF-PERS-08); all 0 (vitality, energy, mana, stamina null,
-                  // resistances [0, 0, 0], maxResistances 0) when its save could not be read
+                  // resistances [0, 0, 0], maxResistances 0, every list of equippedSources empty) when its save could
+                  // not be read
                   // mercenaryStats: statistics of its mercenary (EF-PERS-09), null without a mercenary of known type
                   // (hireling.txt) and experience
-CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[] }
+CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
+                  equippedSources: StatBreakdown[] }
                   // base: the values of the save, without the items; equipped: two values with the active items
-                  // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12)
-MercenaryStats  { level, base: StatValues, equipped: StatValues }
+                  // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12);
+                  // equippedSources: the detail by source of each, parallel to equipped
+MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown }
                   // level: from its experience (hireling.txt), for the requirements of its items; base: the values of
-                  // its type at its level; equipped: with the items it wears (no weapon swap)
+                  // its type at its level; equipped: with the items it wears (no weapon swap); equippedSources: its
+                  // detail by source
 StatValues      { strength, dexterity, vitality: number | null, energy: number | null, life, mana: number | null,
                   stamina: number | null,
                   resistances: { fire, cold, lightning, poison: [normal, nightmare, hell] },
@@ -101,6 +105,22 @@ StatValues      { strength, dexterity, vitality: number | null, energy: number |
                   // maxResistances: 75 + the maximum resistance of the items, at most 95; speeds, find and the
                   // percent reduction in percent, damageReduced and magicDamageReduced in points
                   // (rules: business-rules.md, "Statistics of a wearer"; d2r-core statistics)
+StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: SourceLine[],
+                  resistances: { fire, cold, lightning, poison: SourceLine[][] },   // [normal, nightmare, hell]
+                  attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
+                  damageReduced, damageReducedPercent, magicDamageReduced: SourceLine[] }
+                  // the parts of each value of StatValues (but maxResistances, not detailed), adding up to it;
+                  // [] for a null value (vitality, energy, mana, stamina of a mercenary); made from
+                  // d2r-core statistics::character_breakdown / mercenary_breakdown at scan time
+SourceLine      { kind: "base"|"item"|"ownSetBonus"|"setBonus"|"percent"|"rounding"|"penalty"|"cap",
+                  name: string | null, pieces: number | null, value }
+                  // kind: base value; an active item (its own stats, runeword, socketed items); the own set bonuses
+                  // of an active set item; the bonuses of a whole set; the percent bonuses of life / mana; the
+                  // rounding; the penalty of the difficulty; the bound of a resistance (its maximum, or -100)
+                  // name: the item (item, ownSetBonus) as the describer names it, or the set (setBonus), in the item
+                  // language (itemLanguage); null otherwise. pieces: setBonus only, the active pieces of the set
+                  // order: base, the items (worn by slot, then the charms) each followed by its own set bonuses, the
+                  // whole sets, then percent / rounding, or rounding / penalty / cap; a part at 0 is left out
 OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions
 CarryConflict   { itemIds: string[] }   // ItemRecord.id of the items of the inventory sharing a carry1 group (2 or more),
                   // in their order in the save; groups in the order of their first item

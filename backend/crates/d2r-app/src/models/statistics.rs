@@ -1,8 +1,10 @@
 //! Statistics of a character and of its mercenary, as the API answers them: the base values
-//! and the values with the active items (`d2r_core::statistics`).
+//! and the values with the active items (`d2r_core::statistics`), and the detail of these
+//! values by source.
 
 use d2r_core::statistics::{
-    CharacterStatistics, Elements as CoreElements, MercenaryStatistics, StatValues as CoreValues,
+    Breakdown, CharacterStatistics, Contribution, Detail, Elements as CoreElements,
+    MercenaryStatistics, Source, StatValues as CoreValues,
 };
 use serde::Serialize;
 
@@ -101,6 +103,159 @@ impl From<CoreValues> for StatValues {
     }
 }
 
+/// The kind of a source of a statistic.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SourceKind {
+    /// The base value, without the items.
+    Base,
+    /// An active item: its own stats, its runeword and its socketed items.
+    Item,
+    /// The own set bonuses of an active set item.
+    OwnSetBonus,
+    /// The bonuses of a whole set.
+    SetBonus,
+    /// The percent bonuses of the maximum life or mana.
+    Percent,
+    /// The difference the rounding makes.
+    Rounding,
+    /// The penalty of the difficulty of a resistance.
+    Penalty,
+    /// The bound of a resistance.
+    Cap,
+}
+
+/// A part of a statistic: what a source gives to it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SourceLine {
+    /// The kind of the source.
+    pub kind: SourceKind,
+    /// The name of the item (`item`, `ownSetBonus`) or of the set (`setBonus`), in the item
+    /// language; null otherwise.
+    pub name: Option<String>,
+    /// The number of active pieces of the set (`setBonus` only); null otherwise.
+    pub pieces: Option<usize>,
+    /// The part, the lines of a statistic adding up to its value.
+    pub value: i64,
+}
+
+/// The names of the sources of a breakdown, in the item language.
+pub struct SourceNames<'a> {
+    /// Name of the item at an index in the items of the wearer.
+    pub item: &'a dyn Fn(usize) -> String,
+    /// Name of a set (index in `sets.txt`).
+    pub set: &'a dyn Fn(&str) -> String,
+}
+
+/// The parts of each statistic of a wearer with its items (the fields of [`StatValues`] but
+/// the maximum resistances); a statistic that is null has no part.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StatBreakdown {
+    /// Strength.
+    pub strength: Vec<SourceLine>,
+    /// Dexterity.
+    pub dexterity: Vec<SourceLine>,
+    /// Vitality.
+    pub vitality: Vec<SourceLine>,
+    /// Energy.
+    pub energy: Vec<SourceLine>,
+    /// Maximum life.
+    pub life: Vec<SourceLine>,
+    /// Maximum mana.
+    pub mana: Vec<SourceLine>,
+    /// Maximum stamina.
+    pub stamina: Vec<SourceLine>,
+    /// Resistances in Normal, Nightmare and Hell.
+    pub resistances: Elements<[Vec<SourceLine>; 3]>,
+    /// Increased attack speed.
+    pub attack_speed: Vec<SourceLine>,
+    /// Faster cast rate.
+    pub cast_rate: Vec<SourceLine>,
+    /// Faster hit recovery.
+    pub hit_recovery: Vec<SourceLine>,
+    /// Faster run/walk.
+    pub run_walk: Vec<SourceLine>,
+    /// Faster block rate.
+    pub block_rate: Vec<SourceLine>,
+    /// Magic find.
+    pub magic_find: Vec<SourceLine>,
+    /// Gold find.
+    pub gold_find: Vec<SourceLine>,
+    /// Damage reduced.
+    pub damage_reduced: Vec<SourceLine>,
+    /// Damage reduced, in percent.
+    pub damage_reduced_percent: Vec<SourceLine>,
+    /// Magic damage reduced.
+    pub magic_damage_reduced: Vec<SourceLine>,
+}
+
+impl StatBreakdown {
+    /// The breakdown of the API, its sources named by `names`.
+    pub fn new(breakdown: Breakdown, names: &SourceNames<'_>) -> Self {
+        let lines = |detail: Detail| names.lines(detail);
+        let optional = |detail: Option<Detail>| detail.map(lines).unwrap_or_default();
+        StatBreakdown {
+            strength: lines(breakdown.strength),
+            dexterity: lines(breakdown.dexterity),
+            vitality: optional(breakdown.vitality),
+            energy: optional(breakdown.energy),
+            life: lines(breakdown.life),
+            mana: optional(breakdown.mana),
+            stamina: optional(breakdown.stamina),
+            resistances: Elements::from(
+                breakdown
+                    .resistances
+                    .map(|difficulties| difficulties.map(lines)),
+            ),
+            attack_speed: lines(breakdown.attack_speed),
+            cast_rate: lines(breakdown.cast_rate),
+            hit_recovery: lines(breakdown.hit_recovery),
+            run_walk: lines(breakdown.run_walk),
+            block_rate: lines(breakdown.block_rate),
+            magic_find: lines(breakdown.magic_find),
+            gold_find: lines(breakdown.gold_find),
+            damage_reduced: lines(breakdown.damage_reduced),
+            damage_reduced_percent: lines(breakdown.damage_reduced_percent),
+            magic_damage_reduced: lines(breakdown.magic_damage_reduced),
+        }
+    }
+}
+
+impl SourceNames<'_> {
+    /// The lines of the parts of a statistic.
+    fn lines(&self, detail: Detail) -> Vec<SourceLine> {
+        detail
+            .into_iter()
+            .map(|Contribution { source, value }| {
+                let (kind, name, pieces) = match source {
+                    Source::Base => (SourceKind::Base, None, None),
+                    Source::Item { index } => (SourceKind::Item, Some((self.item)(index)), None),
+                    Source::OwnSetBonus { index } => {
+                        (SourceKind::OwnSetBonus, Some((self.item)(index)), None)
+                    }
+                    Source::SetBonus { set_key, pieces } => (
+                        SourceKind::SetBonus,
+                        Some((self.set)(&set_key)),
+                        Some(pieces),
+                    ),
+                    Source::Percent => (SourceKind::Percent, None, None),
+                    Source::Rounding => (SourceKind::Rounding, None, None),
+                    Source::Penalty => (SourceKind::Penalty, None, None),
+                    Source::Cap => (SourceKind::Cap, None, None),
+                };
+                SourceLine {
+                    kind,
+                    name,
+                    pieces,
+                    value,
+                }
+            })
+            .collect()
+    }
+}
+
 /// The statistics of a character.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -113,15 +268,20 @@ pub struct CharacterStats {
     pub base: StatValues,
     /// Values with the active items, with the weapon set I then the weapon set II.
     pub equipped: [StatValues; 2],
+    /// Parts of the values with the active items, parallel to `equipped`.
+    pub equipped_sources: [StatBreakdown; 2],
 }
 
-impl From<CharacterStatistics> for CharacterStats {
-    fn from(statistics: CharacterStatistics) -> Self {
+impl CharacterStats {
+    /// The statistics of the API, `equipped_sources` being the parts of the values with the
+    /// items of each weapon set.
+    pub fn new(statistics: CharacterStatistics, equipped_sources: [StatBreakdown; 2]) -> Self {
         CharacterStats {
             unused_stat_points: statistics.unused_stat_points,
             unused_skill_points: statistics.unused_skill_points,
             base: statistics.base.into(),
             equipped: statistics.equipped.map(StatValues::from),
+            equipped_sources,
         }
     }
 }
@@ -136,14 +296,19 @@ pub struct MercenaryStats {
     pub base: StatValues,
     /// Values with the items it wears.
     pub equipped: StatValues,
+    /// Parts of the values with the items it wears.
+    pub equipped_sources: StatBreakdown,
 }
 
-impl From<MercenaryStatistics> for MercenaryStats {
-    fn from(statistics: MercenaryStatistics) -> Self {
+impl MercenaryStats {
+    /// The statistics of the API, `equipped_sources` being the parts of the values with the
+    /// items.
+    pub fn new(statistics: MercenaryStatistics, equipped_sources: StatBreakdown) -> Self {
         MercenaryStats {
             level: statistics.level,
             base: statistics.base.into(),
             equipped: statistics.equipped.into(),
+            equipped_sources,
         }
     }
 }
@@ -151,10 +316,130 @@ impl From<MercenaryStatistics> for MercenaryStats {
 #[cfg(test)]
 mod tests {
     use d2r_core::statistics::{
-        CharacterStatistics, Elements, MercenaryStatistics, StatValues as CoreValues,
+        Breakdown, CharacterStatistics, Contribution, Detail, Elements, MercenaryStatistics,
+        Source, StatValues as CoreValues,
     };
 
-    use super::{CharacterStats, MercenaryStats};
+    use super::{
+        CharacterStats, MercenaryStats, SourceKind, SourceLine, SourceNames, StatBreakdown,
+    };
+
+    /// A single part of `value`, from the base.
+    fn base(value: i64) -> Detail {
+        vec![Contribution {
+            source: Source::Base,
+            value,
+        }]
+    }
+
+    /// [`base`] in JSON.
+    fn base_json(value: i64) -> String {
+        format!(r#"[{{"kind":"base","name":null,"pieces":null,"value":{value}}}]"#)
+    }
+
+    /// Names of the items and of the sets, from their index.
+    const NAMES: SourceNames<'static> = SourceNames {
+        item: &|index| format!("Item {index}"),
+        set: &|set_key| format!("Set {set_key}"),
+    };
+
+    #[test]
+    fn a_breakdown_names_its_items_and_its_sets_and_leaves_out_the_maximum_resistances() {
+        let part = |source, value| Contribution { source, value };
+        let breakdown = Breakdown {
+            strength: vec![
+                part(Source::Base, 30),
+                part(Source::Item { index: 3 }, 5),
+                part(Source::OwnSetBonus { index: 3 }, 2),
+                part(
+                    Source::SetBonus {
+                        set_key: "Sigon".to_owned(),
+                        pieces: 4,
+                    },
+                    1,
+                ),
+            ],
+            dexterity: base(2),
+            vitality: None,
+            energy: Some(base(4)),
+            life: vec![
+                part(Source::Base, 50),
+                part(Source::Percent, 7),
+                part(Source::Rounding, -1),
+            ],
+            mana: None,
+            stamina: Some(base(7)),
+            resistances: Elements {
+                fire: [
+                    base(8),
+                    vec![part(Source::Base, 9), part(Source::Penalty, -40)],
+                    vec![part(Source::Item { index: 0 }, 120), part(Source::Cap, -45)],
+                ],
+                cold: [base(11), base(12), base(13)],
+                lightning: [base(14), base(15), base(16)],
+                poison: [base(17), base(18), Vec::new()],
+            },
+            max_resistances: Elements {
+                fire: base(76),
+                cold: base(77),
+                lightning: base(78),
+                poison: base(79),
+            },
+            attack_speed: base(20),
+            cast_rate: base(21),
+            hit_recovery: base(22),
+            run_walk: base(23),
+            block_rate: base(24),
+            magic_find: base(25),
+            gold_find: base(26),
+            damage_reduced: base(27),
+            damage_reduced_percent: base(28),
+            magic_damage_reduced: base(29),
+        };
+        let line = |kind: &str, name: &str, pieces: &str, value: i64| {
+            format!(r#"{{"kind":"{kind}","name":{name},"pieces":{pieces},"value":{value}}}"#)
+        };
+        let expected = format!(
+            r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
+            line("base", "null", "null", 30),
+            line("item", r#""Item 3""#, "null", 5),
+            line("ownSetBonus", r#""Item 3""#, "null", 2),
+            line("setBonus", r#""Set Sigon""#, "4", 1),
+            base_json(2),
+            base_json(4),
+            line("base", "null", "null", 50),
+            line("percent", "null", "null", 7),
+            line("rounding", "null", "null", -1),
+            base_json(7),
+            base_json(8),
+            line("base", "null", "null", 9),
+            line("penalty", "null", "null", -40),
+            line("item", r#""Item 0""#, "null", 120),
+            line("cap", "null", "null", -45),
+            base_json(11),
+            base_json(12),
+            base_json(13),
+            base_json(14),
+            base_json(15),
+            base_json(16),
+            base_json(17),
+            base_json(18),
+            base_json(20),
+            base_json(21),
+            base_json(22),
+            base_json(23),
+            base_json(24),
+            base_json(25),
+            base_json(26),
+            base_json(27),
+            base_json(28),
+            base_json(29),
+        );
+        assert_eq!(
+            serde_json::to_string(&StatBreakdown::new(breakdown, &NAMES)).expect("serializable"),
+            expected
+        );
+    }
 
     /// Values of a character, all different.
     fn character_values(strength: i64) -> CoreValues {
@@ -198,6 +483,24 @@ mod tests {
         )
     }
 
+    /// A breakdown with only a strength of `strength`.
+    fn sources(strength: i64) -> StatBreakdown {
+        StatBreakdown {
+            strength: vec![SourceLine {
+                kind: SourceKind::Base,
+                name: None,
+                pieces: None,
+                value: strength,
+            }],
+            ..StatBreakdown::default()
+        }
+    }
+
+    /// [`sources`] in JSON.
+    fn sources_json(strength: i64) -> String {
+        serde_json::to_string(&sources(strength)).expect("serializable")
+    }
+
     #[test]
     fn character_statistics_are_written_with_the_names_of_the_api() {
         let statistics = CharacterStatistics {
@@ -207,12 +510,15 @@ mod tests {
             equipped: [character_values(101), character_values(201)],
         };
         assert_eq!(
-            serde_json::to_string(&CharacterStats::from(statistics)).expect("serializable"),
+            serde_json::to_string(&CharacterStats::new(statistics, [sources(1), sources(2)]))
+                .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}]}}"#,
                 character_json(1),
                 character_json(101),
-                character_json(201)
+                character_json(201),
+                sources_json(1),
+                sources_json(2)
             )
         );
     }
@@ -240,11 +546,13 @@ mod tests {
                 .replace(r#""mana":6,"stamina":7"#, r#""mana":null,"stamina":null"#)
         };
         assert_eq!(
-            serde_json::to_string(&MercenaryStats::from(statistics)).expect("serializable"),
+            serde_json::to_string(&MercenaryStats::new(statistics, sources(3)))
+                .expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{}}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{}}}"#,
                 json(206),
-                json(211)
+                json(211),
+                sources_json(3)
             )
         );
     }

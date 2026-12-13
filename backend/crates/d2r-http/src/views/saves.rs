@@ -206,7 +206,7 @@ mod tests {
     use d2r_app::models::saves::{
         CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
     };
-    use d2r_app::models::statistics::{CharacterStats, MercenaryStats, StatValues};
+    use d2r_app::models::statistics::{CharacterStats, MercenaryStats, StatBreakdown, StatValues};
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
@@ -285,6 +285,7 @@ mod tests {
                 level: 94,
                 base: StatValues::default(),
                 equipped: StatValues::default(),
+                equipped_sources: StatBreakdown::default(),
             }),
         };
         let character = CharacterView::of(&detail.character, Language::En);

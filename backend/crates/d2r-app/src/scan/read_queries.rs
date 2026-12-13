@@ -227,7 +227,7 @@ mod tests {
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
     use crate::models::sets_and_uniques::SetOwner;
-    use crate::models::statistics::{CharacterStats, MercenaryStats, StatValues};
+    use crate::models::statistics::{CharacterStats, MercenaryStats, StatBreakdown, StatValues};
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
@@ -315,6 +315,7 @@ mod tests {
             level: 94,
             base: StatValues::default(),
             equipped: StatValues::default(),
+            equipped_sources: StatBreakdown::default(),
         }
     }
 

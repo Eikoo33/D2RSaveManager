@@ -2574,6 +2574,1067 @@
             "damageReducedPercent": 0,
             "magicDamageReduced": 0
           }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 29
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de force",
+                "pieces": null,
+                "value": 1
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur saphir de force",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 123
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "pieces": null,
+                "value": 19
+              },
+              {
+                "kind": "item",
+                "name": "Tranchant du rasoir",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur de cobalt de dextérité",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 393
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1415
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur saphir de vita",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 154
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "pieces": null,
+                "value": 40
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 550
+              },
+              {
+                "kind": "item",
+                "name": "Prise de la Mort",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de force",
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de force",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de force",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur de cobalt de dextérité",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Rupture glaciale",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de force",
+                    "pieces": null,
+                    "value": 11
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur de cobalt de dextérité",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Rupture glaciale",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de force",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur de cobalt de dextérité",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Rupture glaciale",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de force",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "pieces": null,
+                    "value": 27
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [
+              {
+                "kind": "item",
+                "name": "Courroux du Seigneur",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Glace",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Gantelets de guerre d’archer d’alacrité",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "castRate": [],
+            "hitRecovery": [],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Rôdeur du Corbeau",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 36
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Glace",
+                "pieces": null,
+                "value": 293
+              },
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 29
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de force",
+                "pieces": null,
+                "value": 1
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur saphir de force",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 123
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "pieces": null,
+                "value": 19
+              },
+              {
+                "kind": "item",
+                "name": "Tranchant du rasoir",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur de cobalt de dextérité",
+                "pieces": null,
+                "value": 2
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 393
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Le Mur vigilant",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1415
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur saphir de vita",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 154
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "pieces": null,
+                "value": 40
+              },
+              {
+                "kind": "item",
+                "name": "Dague-sorcière",
+                "pieces": null,
+                "value": 188
+              },
+              {
+                "kind": "item",
+                "name": "Le Mur vigilant",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "percent",
+                "name": null,
+                "pieces": null,
+                "value": 38
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 550
+              },
+              {
+                "kind": "item",
+                "name": "Prise de la Mort",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de force",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -21
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de force",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de force",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur de cobalt de dextérité",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Rupture glaciale",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de force",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -8
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur de cobalt de dextérité",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Rupture glaciale",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de force",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 37
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de vita",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur de cobalt de dextérité",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Rupture glaciale",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir de force",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -62
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -22
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "pieces": null,
+                    "value": 35
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "pieces": null,
+                    "value": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -38
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Rôdeur du Corbeau",
+                    "pieces": null,
+                    "value": 28
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Dague-sorcière",
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [
+              {
+                "kind": "item",
+                "name": "Courroux du Seigneur",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Gantelets de guerre d’archer d’alacrité",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Dague-sorcière",
+                "pieces": null,
+                "value": 50
+              },
+              {
+                "kind": "item",
+                "name": "Le Mur vigilant",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "hitRecovery": [],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Rôdeur du Corbeau",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 36
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 92
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
         ]
       },
       "mercenaryStats": {
@@ -2671,6 +3732,248 @@
           "damageReduced": 0,
           "damageReducedPercent": 0,
           "magicDamageReduced": 0
+        },
+        "equippedSources": {
+          "strength": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 206
+            }
+          ],
+          "dexterity": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 167
+            }
+          ],
+          "vitality": [],
+          "energy": [],
+          "life": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 2190
+            }
+          ],
+          "mana": [],
+          "stamina": [],
+          "resistances": {
+            "fire": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "cold": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "lightning": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "poison": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ]
+          },
+          "attackSpeed": [],
+          "castRate": [],
+          "hitRecovery": [],
+          "runWalk": [],
+          "blockRate": [],
+          "magicFind": [],
+          "goldFind": [],
+          "damageReduced": [],
+          "damageReducedPercent": [],
+          "magicDamageReduced": []
         }
       }
     }

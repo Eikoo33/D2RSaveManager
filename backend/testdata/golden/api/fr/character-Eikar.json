@@ -1881,6 +1881,1666 @@
             "damageReducedPercent": 10,
             "magicDamageReduced": 2
           }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 47
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 14
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 478
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Colère mesurée",
+                "pieces": null,
+                "value": 18
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Sagesse d’Ondal",
+                "pieces": null,
+                "value": 49
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1662
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 148
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Colère mesurée",
+                "pieces": null,
+                "value": 54
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 161
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 146
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Sagesse d’Ondal",
+                "pieces": null,
+                "value": 98
+              },
+              {
+                "kind": "percent",
+                "name": null,
+                "pieces": null,
+                "value": 8
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 633
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Colère mesurée",
+                "pieces": null,
+                "value": 18
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 105
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne de pierre",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Faille ardente",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de réussite",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne de pierre",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Faille ardente",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de réussite",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne de pierre",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Faille ardente",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de réussite",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tour inéluctable",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -41
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tour inéluctable",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -1
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tour inéluctable",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -27
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chemin des sables",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -52
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chemin des sables",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -12
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Colère mesurée",
+                    "pieces": null,
+                    "value": 41
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chemin des sables",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Sagesse d’Ondal",
+                "pieces": null,
+                "value": 45
+              },
+              {
+                "kind": "item",
+                "name": "Colère mesurée",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "item",
+                "name": "Poigne de pierre",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Tour inéluctable",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Maillon de l’araignée",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Poings du mage",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "hitRecovery": [
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 74
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur de baraka",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 26
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de réussite",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 156
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "magicDamageReduced": [
+              {
+                "kind": "item",
+                "name": "Sagesse d’Ondal",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Tour inéluctable",
+                "pieces": null,
+                "value": 2
+              }
+            ]
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 47
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 14
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 478
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 1662
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 148
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 15
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de vita",
+                "pieces": null,
+                "value": 18
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 161
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 146
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "percent",
+                "name": null,
+                "pieces": null,
+                "value": 8
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "value": 633
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 2
+              },
+              {
+                "kind": "item",
+                "name": "Kaléidoscope de Mara",
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 105
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne de pierre",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Faille ardente",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de réussite",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne de pierre",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Faille ardente",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de réussite",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne de pierre",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "La Faille ardente",
+                    "pieces": null,
+                    "value": -70
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de vita",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur rubescent de réussite",
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tour inéluctable",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tour inéluctable",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tour inéluctable",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur saphir",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur d’ambre",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chemin des sables",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "pieces": null,
+                    "value": -11
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chemin des sables",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "item",
+                    "name": "Kaléidoscope de Mara",
+                    "pieces": null,
+                    "value": 21
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Chemin des sables",
+                    "pieces": null,
+                    "value": 47
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant",
+                    "pieces": null,
+                    "value": 14
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur miroitant",
+                    "pieces": null,
+                    "value": 4
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Poigne de pierre",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Tour inéluctable",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Maillon de l’araignée",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Poings du mage",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "hitRecovery": [
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "runWalk": [
+              {
+                "kind": "item",
+                "name": "Chemin des sables",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 74
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur de baraka",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 26
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur rubescent de réussite",
+                "pieces": null,
+                "value": 5
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "pieces": null,
+                "value": 156
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "magicDamageReduced": [
+              {
+                "kind": "item",
+                "name": "Tour inéluctable",
+                "pieces": null,
+                "value": 2
+              }
+            ]
+          }
         ]
       },
       "mercenaryStats": {
@@ -1978,6 +3638,248 @@
           "damageReduced": 0,
           "damageReducedPercent": 0,
           "magicDamageReduced": 0
+        },
+        "equippedSources": {
+          "strength": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 206
+            }
+          ],
+          "dexterity": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 167
+            }
+          ],
+          "vitality": [],
+          "energy": [],
+          "life": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 2190
+            }
+          ],
+          "mana": [],
+          "stamina": [],
+          "resistances": {
+            "fire": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "cold": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "lightning": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "poison": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -86
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "pieces": null,
+                  "value": -46
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "pieces": null,
+                  "value": 161
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ]
+          },
+          "attackSpeed": [],
+          "castRate": [],
+          "hitRecovery": [],
+          "runWalk": [],
+          "blockRate": [],
+          "magicFind": [],
+          "goldFind": [],
+          "damageReduced": [],
+          "damageReducedPercent": [],
+          "magicDamageReduced": []
         }
       }
     }

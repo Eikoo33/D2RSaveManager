@@ -1207,7 +1207,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -1217,15 +1217,21 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/StatValues' }
+        equippedSources:
+          description: 'detail by source of the values with the active items, parallel to equipped (weapon set I, then II); every list empty when the save could not be read'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/StatBreakdown' }
     MercenaryStats:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped]
+      required: [level, base, equipped, equippedSources]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
         equipped: { $ref: '#/components/schemas/StatValues', description: 'values with the items it wears' }
+        equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
     StatValues:
       description: statistics of a wearer; vitality, energy, mana and stamina are null for a mercenary (RG-PERS-02, RG-PERS-04)
       type: object
@@ -1276,6 +1282,69 @@ components:
       type: array
       minItems: 3
       items: { type: integer, format: int32, minimum: -100, maximum: 95 }
+    StatBreakdown:
+      description: 'detail by source of the values of a wearer with its items (the fields of StatValues but maxResistances): for each statistic, its parts, adding up to its value in StatValues; empty when the value is null'
+      type: object
+      additionalProperties: false
+      required: [strength, dexterity, vitality, energy, life, mana, stamina, resistances,
+                 attackSpeed, castRate, hitRecovery, runWalk, blockRate, magicFind, goldFind,
+                 damageReduced, damageReducedPercent, magicDamageReduced]
+      properties:
+        strength: { $ref: '#/components/schemas/SourceLines' }
+        dexterity: { $ref: '#/components/schemas/SourceLines' }
+        vitality: { $ref: '#/components/schemas/SourceLines' }
+        energy: { $ref: '#/components/schemas/SourceLines' }
+        life: { $ref: '#/components/schemas/SourceLines' }
+        mana: { $ref: '#/components/schemas/SourceLines' }
+        stamina: { $ref: '#/components/schemas/SourceLines' }
+        resistances:
+          description: parts of the resistances in Normal, Nightmare and Hell
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { $ref: '#/components/schemas/DifficultySources' }
+            cold: { $ref: '#/components/schemas/DifficultySources' }
+            lightning: { $ref: '#/components/schemas/DifficultySources' }
+            poison: { $ref: '#/components/schemas/DifficultySources' }
+        attackSpeed: { $ref: '#/components/schemas/SourceLines' }
+        castRate: { $ref: '#/components/schemas/SourceLines' }
+        hitRecovery: { $ref: '#/components/schemas/SourceLines' }
+        runWalk: { $ref: '#/components/schemas/SourceLines' }
+        blockRate: { $ref: '#/components/schemas/SourceLines' }
+        magicFind: { $ref: '#/components/schemas/SourceLines' }
+        goldFind: { $ref: '#/components/schemas/SourceLines' }
+        damageReduced: { $ref: '#/components/schemas/SourceLines' }
+        damageReducedPercent: { $ref: '#/components/schemas/SourceLines' }
+        magicDamageReduced: { $ref: '#/components/schemas/SourceLines' }
+    DifficultySources:
+      description: 'the parts of a resistance in Normal, Nightmare and Hell: three lists'
+      type: array
+      minItems: 3
+      items: { $ref: '#/components/schemas/SourceLines' }
+    SourceLines:
+      description: 'the parts of a statistic, in order: the base, the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, then percent and rounding, or rounding, penalty and cap for a resistance; a part at 0 is left out'
+      type: array
+      items: { $ref: '#/components/schemas/SourceLine' }
+    SourceLine:
+      description: a part of a statistic, what a source gives to it
+      type: object
+      additionalProperties: false
+      required: [kind, name, pieces, value]
+      properties:
+        kind:
+          description: 'base: the value without the items; item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          type: string
+          enum: [base, item, ownSetBonus, setBonus, percent, rounding, penalty, cap]
+        name:
+          description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          type: [string, 'null']
+        pieces:
+          description: 'setBonus only: number of active pieces of the set; null otherwise'
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+        value: { type: integer, format: int64, description: 'the part, never 0' }
     CarryConflict:
       description: items of the inventory of a character that share a carry1 group of the game (Gheed's Fortune, Annihilus, Hellfire Torch, sunder charms)
       type: object
