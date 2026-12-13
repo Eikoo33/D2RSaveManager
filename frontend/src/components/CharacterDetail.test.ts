@@ -304,6 +304,14 @@ describe('fiche du personnage', () => {
   const groupButton = (w: W, label: string) => w.findAll('.list .group-title').find((b) => text(b.text()).startsWith(label))!
   const tooltipItem = (w: W) => w.findComponent({ name: 'ItemTooltip' })
 
+  it("défile en entier quand elle dépasse la hauteur de la fenêtre, la liste gardant son propre défilement", async () => {
+    const w = await sheet()
+    expect(w.get('section.detail').classes()).toContain('scroll')
+    expect(w.get('.body > .list').classes()).toContain('scroll')
+    // la fiche de l'objet colle en haut de la fiche défilée, dans sa colonne
+    expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
+  })
+
   describe('en-tête', () => {
     it('affiche le portrait de la classe, le niveau et la version du jeu', async () => {
       const w = await sheet()

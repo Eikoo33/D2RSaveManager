@@ -128,6 +128,10 @@ describe('barre latérale des dossiers', () => {
     expect(entries(w).map(([label]) => label)).toEqual(['Active characters', 'Shared stash', 'Archives', 'Vide'])
   })
 
+  it('défile quand ses entrées dépassent la hauteur de la fenêtre', () => {
+    expect(sidebar().get('aside.sidebar').classes()).toContain('scroll')
+  })
+
   it('met en évidence la vue sélectionnée', () => {
     expect(entries(sidebar({ selected: PLAYED_VIEW })).map(([, , c]) => c)).toEqual(['', 'active', '', '', '', ''])
     expect(entries(sidebar({ selected: MULES_VIEW })).map(([, , c]) => c)).toEqual(['', '', 'active', '', '', ''])

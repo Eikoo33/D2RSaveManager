@@ -33,6 +33,9 @@
   --radius: 8px;
   /* largeur prise par le cadre d'un panneau (.panel) : 2 × 12 px de marge intérieure + 2 × 1 px de bordure */
   --panel-frame: 26px;
+  /* hauteur minimale de la liste des objets d'une fiche (personnage, coffre partagé) : dans une fenêtre trop basse,
+     la liste garde cette hauteur et la fiche entière défile (.detail.scroll) pour l'atteindre */
+  --list-min-height: 200px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;

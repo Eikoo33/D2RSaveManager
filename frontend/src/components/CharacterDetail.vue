@@ -211,7 +211,7 @@ async function restore() {
 </script>
 
 <template>
-  <section class="detail" @keydown="onKey">
+  <section class="detail scroll" @keydown="onKey">
     <header>
       <img
         v-if="CLASS_IMAGE[character.classId]"
@@ -372,18 +372,22 @@ async function restore() {
           </div>
         </div>
       </div>
-      <div class="preview">
-        <ItemTooltip v-if="selected" :item="selected.item" :wearer="wearer" />
-        <ItemSize v-if="selected" :item="selected.item" />
-        <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+      <div class="preview-column">
+        <div class="preview">
+          <ItemTooltip v-if="selected" :item="selected.item" :wearer="wearer" />
+          <ItemSize v-if="selected" :item="selected.item" />
+          <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
+/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête (cqh) : la fiche de
+   l'objet, collée en haut, ne dépasse jamais la partie visible */
 .detail {
   display: flex;
   flex-direction: column;
@@ -391,6 +395,7 @@ async function restore() {
   height: 100%;
   min-height: 0;
   padding: 16px 18px;
+  container-type: size;
 }
 header {
   display: flex;
@@ -459,15 +464,16 @@ h2 {
 .body {
   --preview-width: 360px;
   --column-gap: 32px;
-  flex: 1;
-  min-height: 0;
+  /* toute la hauteur libre de la fiche, jamais moins que son contenu (la liste comptant pour --list-min-height) :
+     dans une fenêtre trop basse, c'est la fiche entière qui défile */
+  flex: 1 0 auto;
   display: grid;
   /* à gauche, la largeur du layout (au moins 600 px si la place le permet, et jamais plus que la place) ;
      la fiche de l'objet juste à côté, de largeur bornée comme l'aperçu de l'onglet Objets */
   grid-template-columns:
     minmax(min(600px, 100% - var(--preview-width) - var(--column-gap)), max-content)
     var(--preview-width);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(var(--list-min-height), 1fr);
   justify-content: start;
   column-gap: var(--column-gap);
 }
@@ -485,7 +491,7 @@ h2 {
   grid-row: 3;
 }
 /* la fiche de l'objet commence au niveau du layout */
-.body > .preview {
+.body > .preview-column {
   grid-column: 2;
   grid-row: 2 / -1;
 }
@@ -499,8 +505,10 @@ h2 {
 .layout :deep(.move-selection) {
   margin-bottom: 10px;
 }
-/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon */
+/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est celle de sa rangée,
+   jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute la liste */
 .list {
+  contain: size;
   min-height: 0;
   padding-right: 12px;
 }
@@ -593,11 +601,16 @@ h2 {
 .small {
   font-size: 12px;
 }
+/* la colonne de la fiche de l'objet prend la hauteur de ses rangées sans les agrandir (contain: size) ; la fiche y
+   colle en haut de la partie visible quand la fiche entière défile, et défile en elle-même si elle est plus longue */
+.preview-column {
+  contain: size;
+  min-height: 0;
+}
 .preview {
   position: sticky;
   top: 0;
-  align-self: start;
-  max-height: 100%;
+  max-height: min(100%, 100cqh);
   overflow: auto;
 }
 .stats-block {

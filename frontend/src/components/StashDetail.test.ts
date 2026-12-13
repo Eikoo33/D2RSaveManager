@@ -135,6 +135,14 @@ describe('fiche du coffre partagé', () => {
   const layoutTitles = (w: W) => w.findAll('.layout-tab-title').map((b) => text(b.text()))
   const tooltip = (w: W) => w.findComponent({ name: 'ItemTooltip' })
 
+  it("défile en entier quand elle dépasse la hauteur de la fenêtre, la liste gardant son propre défilement", async () => {
+    const w = await sheet()
+    expect(w.get('section.detail').classes()).toContain('scroll')
+    expect(w.get('.body > .list').classes()).toContain('scroll')
+    // la fiche de l'objet colle en haut de la fiche défilée, dans sa colonne
+    expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
+  })
+
   describe('en-tête', () => {
     it('affiche le nom, le résumé, le fichier et la date de modification', async () => {
       const w = await sheet()

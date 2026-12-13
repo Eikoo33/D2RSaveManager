@@ -222,7 +222,7 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <section class="detail">
+  <section class="detail scroll">
     <header>
       <div class="title">
         <h2>{{ stash.name }}</h2>
@@ -329,18 +329,22 @@ const groups = computed(() => {
           </div>
         </div>
       </div>
-      <div v-if="!specialOnly" class="preview">
-        <ItemTooltip v-if="selected" :item="selected.item" />
-        <ItemSize v-if="selected" :item="selected.item" />
-        <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-        <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+      <div v-if="!specialOnly" class="preview-column">
+        <div class="preview">
+          <ItemTooltip v-if="selected" :item="selected.item" />
+          <ItemSize v-if="selected" :item="selected.item" />
+          <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
+/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête (cqh) : la fiche de
+   l'objet, collée en haut, ne dépasse jamais la partie visible */
 .detail {
   display: flex;
   flex-direction: column;
@@ -348,6 +352,7 @@ const groups = computed(() => {
   height: 100%;
   min-height: 0;
   padding: 16px 18px;
+  container-type: size;
 }
 header {
   display: flex;
@@ -458,11 +463,11 @@ h2 {
   grid-column: 1;
   grid-row: 2;
 }
-.body > .preview {
+.body > .preview-column {
   grid-column: 2;
   grid-row: 2;
 }
-.body.single-tab > .preview {
+.body.single-tab > .preview-column {
   grid-row: 1 / -1;
 }
 .layout-tab-title {
@@ -482,18 +487,21 @@ h2 {
   color: var(--gold);
 }
 .body {
-  flex: 1;
-  min-height: 0;
+  /* toute la hauteur libre de la fiche, jamais moins que son contenu (la liste comptant pour --list-min-height) :
+     dans une fenêtre trop basse, c'est la fiche entière qui défile */
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--list-min-height), 1fr);
   column-gap: 14px;
 }
 .body.full {
   grid-template-columns: minmax(0, 1fr);
 }
-/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon */
+/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est celle de sa rangée,
+   jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute la liste */
 .list {
+  contain: size;
   min-height: 0;
   padding-right: 12px;
 }
@@ -609,11 +617,16 @@ h2 {
   color: var(--gold);
   font-variant-numeric: tabular-nums;
 }
+/* la colonne de la fiche de l'objet prend la hauteur de ses rangées sans les agrandir (contain: size) ; la fiche y
+   colle en haut de la partie visible quand la fiche entière défile, et défile en elle-même si elle est plus longue */
+.preview-column {
+  contain: size;
+  min-height: 0;
+}
 .preview {
   position: sticky;
   top: 0;
-  align-self: start;
-  max-height: 100%;
+  max-height: min(100%, 100cqh);
   overflow: auto;
 }
 </style>
