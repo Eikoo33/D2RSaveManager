@@ -159,6 +159,7 @@ fn readable(
                 )
         })
         .map(|record| OccupiedCells {
+            code: record.item.code.clone(),
             location: record.location,
             x: record.x,
             y: record.y,
@@ -1061,6 +1062,7 @@ mod tests {
             detail.hidden_cells,
             [
                 OccupiedCells {
+                    code: "hp1".to_owned(),
                     location: Location::Inventory,
                     x: 1,
                     y: 2,
@@ -1068,6 +1070,7 @@ mod tests {
                     height: 1,
                 },
                 OccupiedCells {
+                    code: "hp3".to_owned(),
                     location: Location::Cube,
                     x: 2,
                     y: 1,
@@ -1075,6 +1078,7 @@ mod tests {
                     height: 1,
                 },
                 OccupiedCells {
+                    code: "rvl".to_owned(),
                     location: Location::Stash,
                     x: 9,
                     y: 8,

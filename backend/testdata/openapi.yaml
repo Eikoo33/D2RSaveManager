@@ -1360,8 +1360,9 @@ components:
       description: rectangle of cells taken by an item that is never listed (potion)
       type: object
       additionalProperties: false
-      required: [location, x, y, width, height]
+      required: [code, location, x, y, width, height]
       properties:
+        code: { type: string, description: 'code of the base of the potion (hp5, rvl…), to draw its image' }
         location: { type: string, enum: [inventory, stash, cube] }
         x: { type: integer, format: int32, minimum: 0 }
         y: { type: integer, format: int32, minimum: 0 }

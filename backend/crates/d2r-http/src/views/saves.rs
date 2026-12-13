@@ -268,6 +268,7 @@ mod tests {
             character: character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 }))),
             items: Vec::new(),
             hidden_cells: vec![OccupiedCells {
+                code: "hp5".to_owned(),
                 location: Location::Inventory,
                 x: 1,
                 y: 2,
@@ -293,7 +294,7 @@ mod tests {
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"location":"inventory","x":1,"y":2,"width":1,"height":3}}],"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),
                 serde_json::to_string(&detail.mercenary_stats).expect("serializable")

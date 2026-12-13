@@ -125,7 +125,7 @@ SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"
                   // language (itemLanguage); null otherwise. pieces: setBonus only, the active pieces of the set
                   // order: base, quest, the items (worn by slot, then the charms) each followed by its own set bonuses, the
                   // whole sets, then percent / rounding, or rounding / penalty / cap; a part at 0 is left out
-OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions
+OccupiedCells   { code, location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions; code: base code of the potion (hp5, rvl…), to draw its image
 CarryConflict   { itemIds: string[] }   // ItemRecord.id of the items of the inventory sharing a carry1 group (2 or more),
                   // in their order in the save; groups in the order of their first item
                   // (d2r-core placement::limited_charms::inventory_conflicts)

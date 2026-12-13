@@ -312,6 +312,7 @@ mod tests {
 
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
+            code: "hp1".to_owned(),
             location: Location::Inventory,
             x,
             y: 0,

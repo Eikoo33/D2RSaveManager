@@ -132,9 +132,11 @@ pub struct CarryConflict {
     pub item_ids: Vec<String>,
 }
 
-/// Rectangle of cells taken in a grid (`location`: inventory, stash, cube).
+/// Rectangle of cells taken in a grid (`location`: inventory, stash, cube) by a hidden item.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct OccupiedCells {
+    /// Code of the base of the item that takes the cells (`hp5`, `rvl`…).
+    pub code: String,
     /// The grid, written as its key.
     pub location: Location,
     /// Column of the top left cell.
@@ -257,6 +259,7 @@ mod tests {
     #[test]
     fn occupied_cells_are_written_with_the_names_of_the_api() {
         let cells = OccupiedCells {
+            code: "rvl".to_owned(),
             location: Location::Stash,
             x: 9,
             y: 8,
@@ -265,7 +268,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&cells).expect("serializable"),
-            r#"{"location":"stash","x":9,"y":8,"width":1,"height":2}"#
+            r#"{"code":"rvl","location":"stash","x":9,"y":8,"width":1,"height":2}"#
         );
     }
 

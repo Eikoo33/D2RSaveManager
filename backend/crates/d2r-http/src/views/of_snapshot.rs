@@ -219,6 +219,7 @@ mod tests {
             character: character("", "Lydia"),
             items: vec![item("/Lydia", 1)],
             hidden_cells: vec![OccupiedCells {
+                code: "hp5".to_owned(),
                 location: Location::Inventory,
                 x: 1,
                 y: 2,
