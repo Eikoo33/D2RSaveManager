@@ -44,14 +44,16 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Cards:** class portrait and colour, level, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played, gold carried and gold in the personal stash.
 - **Filters and sorting:** filter by class and by name, sort by name, level or date.
 - **Character sheet:** items grouped by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem).
-- **In-game layout:** equipment doll with both weapon sets, mercenary, 10 × 4 inventory with the Horadric Cube right below it (when the character owns one), and 10 × 10 personal stash. Each item is shown at its real size and position.
-- **Statistics:** at the top of the sheet, the character's attributes, life, mana and stamina, unused points, resistances for Normal, Nightmare and Hell, and speeds, magic and gold find and damage reductions, each **base** and **with its items** (the weapon set displayed, set bonuses, runewords and socketed items included); the same for its mercenary. Hovering a value shows where it comes from, item by item.
+- **Equipment and statistics, by wearer:** at the top of the sheet, a **Character** block (its equipment doll with both weapon sets, then its statistics) and a **Mercenary** block (its identity card, its equipment, then its statistics), side by side on a wide window, one under the other otherwise.
+- **Mercenary card:** its name, its kind and act (Desert Mercenary · Act 2), its variant and the difficulty it was hired in (Holy Freeze · Hell), a **Dead** badge when it must be resurrected, its level and an experience bar towards the next level.
+- **In-game layout:** 10 × 4 inventory with the Horadric Cube right below it (when the character owns one), and 10 × 10 personal stash. Each item is shown at its real size and position.
+- **Statistics:** the character's attributes, life, mana and stamina, unused points, resistances for Normal, Nightmare and Hell, and speeds, magic and gold find and damage reductions, each **base** and **with its items** (the weapon set displayed, set bonuses, runewords and socketed items included); the same for its mercenary. Hovering a value shows where it comes from, item by item.
 - **Mules:** a character whose name matches a configurable pattern (`^(Mule|Toto)` by default) is a mule. It is listed separately, and its sheet shows its free space: the free cells, and how many items of each size (1×1 to 2×4) still fit. The **Room for** filter finds the mules where an item of a given size still fits.
 
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The sheet of a character: its header (class, level, gold), the archive menu, then its statistics, base and with its items, for the three difficulties; its mercenary below its own statistics.*
+*The sheet of a character: its header (class, level, gold), the archive menu, then its equipment and statistics, base and with its items, for the three difficulties; below, its mercenary: name, kind, variant, level and experience, equipment and statistics.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
@@ -59,7 +61,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
-*The layout as in the game: equipment, mercenary, inventory, Horadric Cube and personal stash. Clicking an item shows its card on the right: a requirement the character does not meet is red.*
+*The equipment above, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item shows its card on the right: a requirement the character does not meet is red.*
 
 ![The sheet of a mule](images/user-guide/mule-space.png)
 
