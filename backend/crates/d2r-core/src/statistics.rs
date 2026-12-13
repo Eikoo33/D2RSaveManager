@@ -608,6 +608,7 @@ mod tests {
     const CAST_RATE: i32 = 105;
     const STRENGTH_PER_LEVEL: i32 = 220;
     const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
+    const STAMINA_PER_LEVEL: i32 = 242;
 
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
     #[test]
@@ -643,6 +644,7 @@ mod tests {
             (CAST_RATE, "item_fastercastrate"),
             (STRENGTH_PER_LEVEL, "item_strength_perlevel"),
             (FIRE_RESISTANCE_PER_LEVEL, "item_resist_fire_perlevel"),
+            (STAMINA_PER_LEVEL, "item_stamina_perlevel"),
         ];
         for (id, name) in names {
             assert_eq!(tables.stat_id(name), Some(id), "{name}");
@@ -1035,7 +1037,8 @@ mod tests {
                 energy: Some(76),
                 life: 1927,
                 mana: Some(423),
-                stamina: Some(763),
+                // 633 + 35 vitality, its stamina per level not added
+                stamina: Some(668),
                 resistances: resistances([52, 12, -48], [75, 75, 16], [75, 62, 2], [75, 75, 27]),
                 cast_rate: 130,
                 hit_recovery: 20,
@@ -1056,7 +1059,7 @@ mod tests {
                 energy: Some(27),
                 life: 1873,
                 mana: Some(325),
-                stamina: Some(745),
+                stamina: Some(650),
                 resistances: resistances(
                     [11, -29, -89],
                     [75, 35, -25],
@@ -1137,6 +1140,38 @@ mod tests {
                 gold_find: 92,
                 ..base
             }
+        );
+    }
+
+    /// Ilda, Sorceress of level 91, as the game shows her in Hell with the weapon set I
+    /// (`charstats.txt`: 2 life, 1 stamina and 2 mana per point). Her Sandstorm Trek gives
+    /// "+91 Maximum Stamina (Based on Character Level)" (`item_stamina_perlevel`), which the
+    /// game does not add: 515 is her 483 of the save and her 32 points of vitality of items.
+    #[test]
+    fn statistics_of_the_reference_sorceress_as_the_game_shows_them() {
+        let ilda = reference(include_bytes!("../../../testdata/saves/Ilda.d2s"));
+        let [first, _] = of(&ilda).equipped;
+        let shown = |values: &StatValues| {
+            (
+                (
+                    values.strength,
+                    values.dexterity,
+                    values.vitality,
+                    values.energy,
+                ),
+                (values.life, values.mana, values.stamina),
+                (values.cast_rate, values.hit_recovery, values.run_walk),
+                (values.magic_find, values.magic_damage_reduced),
+            )
+        };
+        assert_eq!(
+            shown(&first),
+            (
+                (167, 45, Some(361), Some(45)),
+                (1229, Some(525), Some(515)),
+                (106, 105, 20),
+                (220, 15),
+            )
         );
     }
 
@@ -1236,6 +1271,25 @@ mod tests {
                 (Source::Base, 300),
                 (Source::Item { index: 0 }, 10),
                 (Source::Item { index: 1 }, 15),
+            ]))
+        );
+    }
+
+    #[test]
+    fn the_stamina_per_level_raises_neither_the_stamina_nor_its_parts() {
+        // at level 50, 8/8 stamina per level would be 50
+        let character = amazon(vec![worn(
+            "lbt",
+            9,
+            &[(VITALITY, 10), (STAMINA_PER_LEVEL, 8)],
+        )]);
+        let [first, _] = of(&character).equipped;
+        assert_eq!(first.stamina, Some(310));
+        assert_eq!(
+            first_breakdown(&character).stamina,
+            Some(detail(&[
+                (Source::Base, 300),
+                (Source::Item { index: 0 }, 10)
             ]))
         );
     }
@@ -1592,8 +1646,9 @@ mod tests {
 
     #[test]
     fn the_parts_add_up_to_every_statistic_of_the_reference_saves() {
-        let saves: [&[u8]; 7] = [
+        let saves: [&[u8]; 8] = [
             include_bytes!("../../../testdata/saves/Eikar.d2s"),
+            include_bytes!("../../../testdata/saves/Ilda.d2s"),
             include_bytes!("../../../testdata/saves/Lydia.d2s"),
             include_bytes!("../../../testdata/saves/Mule-OneHand.d2s"),
             include_bytes!("../../../testdata/saves/MuleItemIII.d2s"),
