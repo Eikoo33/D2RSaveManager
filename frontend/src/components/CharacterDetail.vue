@@ -685,6 +685,11 @@ h2 {
   flex: 1 1 230px;
   min-width: 0;
 }
+/* statistiques du mercenaire (une colonne, trois tableaux empilés) : au plus deux sous-colonnes de large, pour que
+   les colonnes « Base » / « Avec objets » et des difficultés restent près de leurs libellés dans un bloc empilé */
+.mercenary .wearer-body > .stats-columns {
+  max-width: 460px;
+}
 /* colonnes égales côte à côte, passant à la ligne sous 230 px chacune : largeur minimale du tableau des résistances
    en français (226 px, « -110 (-100) ») */
 .stats-columns {

@@ -355,7 +355,6 @@ const messages: Record<Key, string> = {
   'stats.main': 'Statistiques',
   'stats.resistances': 'Résistances',
   'stats.others': 'Autres',
-  'stats.mercenary': 'Mercenaire (niveau {n})',
   'stats.base': 'Base',
   'stats.equipped': 'Avec objets',
   'stats.strength': 'Force',
