@@ -334,6 +334,8 @@ export interface CharacterStats {
   base: StatValues
   /** [jeu d'armes I, jeu d'armes II] */
   equipped: StatValues[]
+  /** détail des valeurs avec objets, parallèle à `equipped` */
+  equippedSources: StatBreakdown[]
 }
 
 /** `level` : pour les conditions de ses objets */
@@ -341,6 +343,43 @@ export interface MercenaryStats {
   level: number
   base: StatValues
   equipped: StatValues
+  equippedSources: StatBreakdown
+}
+
+/** nature d'une ligne du détail d'une valeur */
+export type SourceKind = 'base' | 'item' | 'ownSetBonus' | 'setBonus' | 'percent' | 'rounding' | 'penalty' | 'cap'
+
+/** part d'une source dans une valeur ; les lignes d'une statistique s'additionnent en sa valeur avec objets */
+export interface SourceLine {
+  kind: SourceKind
+  /** nom de l'objet (item, ownSetBonus) ou du set (setBonus), dans la langue des objets ; null sinon */
+  name: string | null
+  /** setBonus seulement : nombre de pièces portées */
+  pieces: number | null
+  value: number
+}
+
+/** détail par source de chaque valeur avec objets ; [] pour une valeur absente */
+export interface StatBreakdown {
+  strength: SourceLine[]
+  dexterity: SourceLine[]
+  vitality: SourceLine[]
+  energy: SourceLine[]
+  life: SourceLine[]
+  mana: SourceLine[]
+  stamina: SourceLine[]
+  /** [normal, cauchemar, enfer] */
+  resistances: { fire: SourceLine[][]; cold: SourceLine[][]; lightning: SourceLine[][]; poison: SourceLine[][] }
+  attackSpeed: SourceLine[]
+  castRate: SourceLine[]
+  hitRecovery: SourceLine[]
+  runWalk: SourceLine[]
+  blockRate: SourceLine[]
+  magicFind: SourceLine[]
+  goldFind: SourceLine[]
+  damageReduced: SourceLine[]
+  damageReducedPercent: SourceLine[]
+  magicDamageReduced: SourceLine[]
 }
 
 export interface Facet {

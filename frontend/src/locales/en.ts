@@ -383,6 +383,15 @@ const messages = {
   'stats.damageReduced': 'Damage reduced',
   'stats.damageReducedPercent': 'Damage reduced (%)',
   'stats.magicDamageReduced': 'Magic damage reduced',
+  'stats.source.base': 'Base',
+  'stats.source.item': '{name}',
+  'stats.source.ownSetBonus': '{name} (set bonus)',
+  'stats.source.setBonus': '{name} ({pieces} pieces)',
+  'stats.source.percent': '% of the maximum',
+  'stats.source.rounding': 'Rounding',
+  'stats.source.penalty': 'Difficulty penalty',
+  'stats.source.cap': 'Cap',
+  'stats.source.total': 'Total',
 
   // objets
   'items.search': 'Search an item, a property…',

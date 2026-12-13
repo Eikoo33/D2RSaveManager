@@ -290,12 +290,17 @@ async function restore() {
               :only="part"
               :base="stats.base"
               :equipped="stats.equipped[weaponSet]"
+              :sources="stats.equippedSources[weaponSet]"
               :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
             />
           </div>
           <div v-if="mercenaryStats" class="stats-column">
             <h4 class="stats-subtitle">{{ t('stats.mercenary', { n: mercenaryStats.level }) }}</h4>
-            <StatsPanel :base="mercenaryStats.base" :equipped="mercenaryStats.equipped" />
+            <StatsPanel
+              :base="mercenaryStats.base"
+              :equipped="mercenaryStats.equipped"
+              :sources="mercenaryStats.equippedSources"
+            />
           </div>
         </div>
       </section>
