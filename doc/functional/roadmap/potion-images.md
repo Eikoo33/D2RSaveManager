@@ -22,5 +22,5 @@ The potions of a character's inventory, personal stash and Horadric Cube, today 
 | # | Content | Where | State |
 |---|---|---|---|
 | P1 | `OccupiedCells.code` in `CharacterDetail.hiddenCells` (DTO, contract, golden files) | `d2r-app`, `d2r-http` | **done** (2026-12-13): `OccupiedCells.code` (base code of the potion, first field); golden files unchanged (no reference character has a potion in its grids, `hiddenCells` empty); the shared stash has no hidden cells, its potions are dropped from the answer (open question to the user) |
-| P2 | `hpf`, `mpf`, `rps`, `rpl`, `bps`, `bpl` mapped to existing images in `assets/bases/index.json` (README of the folder), `elx` left without image | `frontend` | to do |
+| P2 | `hpf`, `mpf`, `rps`, `rpl`, `bps`, `bpl` mapped to existing images in `assets/bases/index.json` (README of the folder), `elx` left without image | `frontend` | **done** (2026-12-13): six entries in `assets/bases/index.json` (`rps` → `healing`, `bps` → `mana`, `hpf` / `rpl` → `superhealing`, `mpf` / `bpl` → `supermana`), no file added; README of `assets/bases` updated; `elx` keeps its pictogram |
 | P3 | A hidden cell is drawn with the image of its potion (fallback: the hatched cell when no image) | `frontend` | to do |
