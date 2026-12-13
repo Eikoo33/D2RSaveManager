@@ -184,6 +184,8 @@ frontend/src/
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
+frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
+frontend/public/user-guide.pdf   the user guide as a PDF, generated and committed, served at /user-guide.pdf
 
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 ```

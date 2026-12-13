@@ -100,6 +100,17 @@ The screenshots of the [user guide](../functional/user-guide.md) (`doc/functiona
 4. Take each screenshot with headless Edge: `msedge.exe --headless=new --disable-gpu --hide-scrollbars --window-size=1440,900 --virtual-time-budget=14000 --screenshot=<file> "http://127.0.0.1:<port>/zz-shot.html?s=<scenario>&t=<tab>"` (a taller window for the sheets: 1000 to 1500 px), one Edge profile per screenshot, the former file deleted first.
 5. Look at every screenshot before copying it into `doc/functional/images/user-guide/`, then stop the server (`--quit`) and delete the copies (the `C:\Users\Public` folders included).
 
+## User guide as a PDF
+
+`frontend/public/user-guide.pdf` (served at `/user-guide.pdf`) is the [user guide](../functional/user-guide.md) as an A4 PDF. Regenerate it, then commit it, **whenever `doc/functional/user-guide.md` or its screenshots change** (and at a release, for the version on its title page):
+
+```bash
+export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"
+cd frontend && npm run user-guide:pdf
+```
+
+`scripts/user-guide-pdf.mjs` turns the Markdown into HTML with `marked` (devDependency, MIT), embeds the screenshots (`images/user-guide/*.png`) as `data:` URIs, turns the relative links to other documents into GitHub links (`https://github.com/Eikoo33/D2RSaveManager/blob/main/doc/…`; anchors of the guide stay internal), drops the "← Index" line, adds a title page (name and version of `package.json`) and a print stylesheet (A4, light background, images at the page width, no page break inside an image, a table or a code block). The HTML, in a temporary folder of the OS (deleted afterwards), is printed by headless Edge (`--headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf`, own temporary profile); from WSL, the paths given to Edge go through `wslpath -w`. Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL); the `EDGE` variable gives another path. The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate; check the PDF by opening it (about 19 pages, 2.5 MB on 2026-12-13).
+
 ## Updating the game data after a D2R patch
 
 The game tables are embedded in the binary (`backend/crates/d2r-save/donnees/`, `backend/crates/d2r-core/donnees/`); their origins are listed in the README ("Sources and licences"). After a D2R patch, update them from these sources (user rule, 2026-12-12: keep this list as the place to look):

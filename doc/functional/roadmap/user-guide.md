@@ -22,5 +22,5 @@ A complete user guide with screenshots (user's request, 2026-12-13), built on [u
 | # | Increment | Parts | State |
 |---|---|---|---|
 | G1 | 15 screenshots (characters, sheet, statistics and their detail, layout and item card, mule, shared stash, archive, Items tab, search, export, Move to…, Transfer tab and buffer, backups, scans, settings); contents, "The interface at a glance", "Troubleshooting" | `doc/` | done (2026-12-13) |
-| G2 | Script that turns `user-guide.md` and its screenshots into `frontend/public/user-guide.pdf` (Markdown → HTML → PDF with headless Edge), the PDF generated and committed | `frontend` (script, `public/`) | to do |
+| G2 | Script that turns `user-guide.md` and its screenshots into `frontend/public/user-guide.pdf` (Markdown → HTML → PDF with headless Edge), the PDF generated and committed | `frontend` (script, `public/`) | **done** (2026-12-13): `frontend/scripts/user-guide-pdf.mjs` (`npm run user-guide:pdf`): `user-guide.md` → HTML (`marked`, MIT, screenshots embedded, links to other documents as GitHub links, title page with the version) → A4 PDF with headless Edge; `frontend/public/user-guide.pdf` (19 pages, 2.5 MB); the script is outside the coverage gate (`src/` only), no test |
 | G3 | "?" button of the header: downloads the PDF of the user guide (`/user-guide.pdf`), title and label en / fr | `frontend` | to do |
