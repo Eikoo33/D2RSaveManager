@@ -600,11 +600,12 @@ h2 {
   /* sa largeur ne compte pas dans celle des colonnes de la fiche : il prend celle qu'elles lui laissent */
   contain: inline-size;
 }
-/* colonnes égales côte à côte, qui passent à la ligne quand la fenêtre est étroite */
+/* colonnes égales côte à côte : les quatre tiennent sur une ligne jusqu'à un bloc de 968 px (4 × 230 + 3 × 16), puis
+   passent à la ligne. 230 px : largeur minimale du tableau des résistances en français (226 px, « -110 (-100) ») */
 .stats-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px 16px;
 }
 .stats-column {
   min-width: 0;

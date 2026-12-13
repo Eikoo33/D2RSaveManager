@@ -195,7 +195,7 @@ td {
   text-align: right;
   white-space: nowrap;
 }
-/* colonne étroite (300 à 360 px) : maximum sous le libellé, base entre parenthèses plus petite */
+/* colonne étroite (230 px au moins) : maximum sous le libellé, base entre parenthèses plus petite, marges de 2 px */
 .resistances tbody th {
   line-height: 1.2;
 }
@@ -203,8 +203,9 @@ td {
   display: block;
   font-size: 11px;
 }
+.resistances th,
 .resistances td {
-  padding: 2px 3px;
+  padding: 2px;
 }
 .resistances td .base {
   font-size: 11px;
