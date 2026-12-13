@@ -36,6 +36,32 @@
         "hasMercenary": true
       },
       {
+        "id": "/Ilda",
+        "name": "Ilda",
+        "folder": "",
+        "archived": false,
+        "classId": 1,
+        "className": "Sorceress",
+        "level": 91,
+        "hardcore": false,
+        "dead": true,
+        "ladder": false,
+        "expansion": true,
+        "gameVersion": 3,
+        "gameVersionLabel": "Reign of the Warlock",
+        "saveVersion": 105,
+        "lastModified": 1767225600000,
+        "gold": 72822,
+        "stashGold": 1998446,
+        "itemCount": 33,
+        "files": [
+          "Ilda.d2s"
+        ],
+        "error": null,
+        "hasCube": true,
+        "hasMercenary": true
+      },
+      {
         "id": "/Lydia",
         "name": "Lydia",
         "folder": "",

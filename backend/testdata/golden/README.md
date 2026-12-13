@@ -45,7 +45,7 @@ Each file is one exchange with the complete application, started once in `en` an
 
 ### Server conditions
 
-- **Saves**: the 8 reference saves at the root, plus a copy of `Lydia.d2s` in the archive folder `Archive/` (archived character, namesake of an active one). All have the modification date `2026-01-01T00:00:00Z` (`lastModified`: `1767225600000`).
+- **Saves**: the 9 reference saves at the root, plus a copy of `Lydia.d2s` in the archive folder `Archive/` (archived character, namesake of an active one). All have the modification date `2026-01-01T00:00:00Z` (`lastModified`: `1767225600000`).
 - **Settings**: saves folder as above, empty history, no `settings.json`, default values except: automatic and live scans disabled (`scanIntervalMinutes` and `liveScanSeconds` at 0), backup of the saves and git disabled. The other values (`muleRegex` `^(Mule|Toto)`, `dailyTime` `22:00`, etc.) are set explicitly, so as not to depend on the `D2R_*` environment variables.
 - **Game stopped**: the game probe is a fake that always answers "stopped" (`gameRunning` and `liveScan` at `false`).
 - **A single scan before the last request**: the startup scan (`STARTUP`), done before the first request. The history therefore contains a single scan, every save counted as rewritten, until the last request (`POST /api/rescan`), which adds a second one (`MANUAL`).

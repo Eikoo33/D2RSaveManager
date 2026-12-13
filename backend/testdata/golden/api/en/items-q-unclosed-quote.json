@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 17,
+      "total": 18,
       "entryTotal": 15,
       "page": 0,
       "size": 100,
@@ -735,6 +735,65 @@
               "x": 9,
               "y": 0,
               "contentHash": "9cde89f6b330586b"
+            },
+            {
+              "id": "/Ilda#9",
+              "item": {
+                "name": "Sandstorm Trek",
+                "baseName": "Scarabshell Boots",
+                "code": "uvb",
+                "category": "boot",
+                "categoryLabel": "Boots",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 64,
+                "strengthReq": 91,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 66,
+                "durability": 14,
+                "maxDurability": 14,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% Faster Run/Walk",
+                  "+20% Faster Hit Recovery",
+                  "+154% Enhanced Defense",
+                  "+11 to Strength",
+                  "+10 to Vitality",
+                  "+91 Maximum Stamina (Based on Character Level)",
+                  "50% Slower Stamina Drain",
+                  "Poison Resist +50%",
+                  "Repairs 1 durability in 20 seconds"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 369,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Feet",
+              "x": 9,
+              "y": 0,
+              "contentHash": "bf8bc5f5e4adf2f4"
             }
           ]
         },
@@ -1063,7 +1122,7 @@
         {
           "key": "boot",
           "label": "Boots",
-          "count": 11
+          "count": 12
         },
         {
           "key": "belt",
@@ -1075,7 +1134,7 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 7
+          "count": 8
         },
         {
           "key": "set",
@@ -1123,6 +1182,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 2
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 1
         }
       ],
       "codes": []

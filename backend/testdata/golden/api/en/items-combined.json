@@ -14,8 +14,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 7,
-      "entryTotal": 7,
+      "total": 8,
+      "entryTotal": 8,
       "page": 0,
       "size": 100,
       "entries": [
@@ -447,6 +447,68 @@
               "contentHash": "7bd593c89040b7d3"
             }
           ]
+        },
+        {
+          "key": "item:/Ilda#7",
+          "items": [
+            {
+              "id": "/Ilda#7",
+              "item": {
+                "name": "Stone Circle",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "Replenish Life +3",
+                  "+5 to Mana",
+                  "Cold Resist +26%",
+                  "Fire Resist +16%",
+                  "8% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 4
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "15b4643d4daaf119"
+            }
+          ]
         }
       ],
       "categories": [
@@ -458,7 +520,12 @@
         {
           "key": "ring",
           "label": "Rings",
-          "count": 7
+          "count": 8
+        },
+        {
+          "key": "amul",
+          "label": "Amulets",
+          "count": 2
         },
         {
           "key": "boot",
@@ -475,7 +542,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 7
+          "count": 8
         }
       ],
       "owners": [
@@ -495,6 +562,11 @@
           "count": 2
         },
         {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 1
+        },
+        {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 1
@@ -504,7 +576,7 @@
         {
           "key": "rin",
           "label": "Ring",
-          "count": 7
+          "count": 8
         }
       ]
     }

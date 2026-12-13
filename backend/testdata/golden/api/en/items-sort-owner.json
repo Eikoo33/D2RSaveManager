@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 439,
-      "entryTotal": 380,
+      "total": 472,
+      "entryTotal": 405,
       "page": 0,
       "size": 10,
       "entries": [
@@ -983,89 +983,89 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -1075,7 +1075,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -1093,6 +1093,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 40
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 33
         },
         {
           "key": "/MuleItemV",

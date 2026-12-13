@@ -14,8 +14,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 7,
-      "entryTotal": 7,
+      "total": 8,
+      "entryTotal": 8,
       "page": 0,
       "size": 100,
       "entries": [
@@ -388,6 +388,68 @@
           ]
         },
         {
+          "key": "item:/Ilda#7",
+          "items": [
+            {
+              "id": "/Ilda#7",
+              "item": {
+                "name": "Cercle de pierre",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Vitesse de sort très rapide : +10%",
+                  "Rend +3 PV",
+                  "+5 au Mana",
+                  "Résistance au Froid : +26%",
+                  "Résistance au Feu : +16%",
+                  "8% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 4
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "15b4643d4daaf119"
+            }
+          ]
+        },
+        {
           "key": "item:/Eikar#21",
           "items": [
             {
@@ -458,7 +520,12 @@
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 7
+          "count": 8
+        },
+        {
+          "key": "amul",
+          "label": "Amulettes",
+          "count": 2
         },
         {
           "key": "boot",
@@ -475,7 +542,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 7
+          "count": 8
         }
       ],
       "owners": [
@@ -495,6 +562,11 @@
           "count": 2
         },
         {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 1
+        },
+        {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 1
@@ -504,7 +576,7 @@
         {
           "key": "rin",
           "label": "Anneau",
-          "count": 7
+          "count": 8
         }
       ]
     }

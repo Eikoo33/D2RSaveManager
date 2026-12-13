@@ -66,6 +66,7 @@ fn reads_a_mule_without_mercenary() {
 fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
     for (file, mercenary_type) in [
         ("Eikar.d2s", Some(34)),
+        ("Ilda.d2s", Some(12)),
         ("Lydia.d2s", Some(11)),
         ("Mule-OneHand.d2s", None),
         ("MuleItemIII.d2s", None),
@@ -81,6 +82,7 @@ fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
 fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
     for (file, mercenary_experience) in [
         ("Eikar.d2s", Some(110_609_912)),
+        ("Ilda.d2s", Some(96_746_406)),
         ("Lydia.d2s", Some(100_734_770)),
         ("Mule-OneHand.d2s", None),
         ("MuleItemIII.d2s", None),
@@ -93,6 +95,23 @@ fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
             mercenary_experience,
             "{file}"
         );
+    }
+}
+
+#[test]
+fn reads_anya_s_scrolls_of_the_reference_characters() {
+    // Ilda: the game shows her resistances with the three scrolls read
+    for (file, anya_scrolls) in [
+        ("Ilda.d2s", [true; 3]),
+        ("Eikar.d2s", [true; 3]),
+        ("Lydia.d2s", [true; 3]),
+        ("Mule-OneHand.d2s", [false; 3]),
+        ("MuleItemIII.d2s", [false; 3]),
+        ("MuleItemV.d2s", [false; 3]),
+        ("MuleItemVI.d2s", [false; 3]),
+        ("TotoI.d2s", [false; 3]),
+    ] {
+        assert_eq!(read(file).anya_scrolls, anya_scrolls, "{file}");
     }
 }
 

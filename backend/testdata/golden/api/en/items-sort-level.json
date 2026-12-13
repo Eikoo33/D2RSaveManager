@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 439,
-      "entryTotal": 380,
+      "total": 472,
+      "entryTotal": 405,
       "page": 0,
       "size": 10,
       "entries": [
@@ -268,6 +268,71 @@
               "x": 2,
               "y": 7,
               "contentHash": "b9fa60667f9afdf6"
+            }
+          ]
+        },
+        {
+          "key": "unique:345",
+          "items": [
+            {
+              "id": "/Ilda#43",
+              "item": {
+                "name": "Andariel's Visage",
+                "baseName": "Demonhead",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 83,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 155,
+                "durability": 19,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "15% Chance to cast level 15 Poison Nova when struck",
+                  "+2 to All Skills",
+                  "+20% Increased Attack Speed",
+                  "9% Life stolen per hit",
+                  "+132% Enhanced Defense",
+                  "+26 to Strength",
+                  "+10% to Maximum Poison Resist",
+                  "Fire Resist -30%",
+                  "Poison Resist +70%",
+                  "Level 3 Venom (6/20 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 345,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenary",
+              "x": 1,
+              "y": 0,
+              "contentHash": "3888d1d6ce70bf1b"
             }
           ]
         },
@@ -727,173 +792,6 @@
               "contentHash": "c4ba2642a64b0708"
             }
           ]
-        },
-        {
-          "key": "unique:400",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#38",
-              "item": {
-                "name": "Hellfire Torch",
-                "baseName": "Large Charm",
-                "code": "cm2",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "5% Chance to cast level 10 Firestorm on striking",
-                  "+3 to Necromancer Skill Levels",
-                  "+18 to all Attributes",
-                  "All Resistances +10",
-                  "+8 to Light Radius",
-                  "Level 30 Hydra (10/10 Charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 400,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 9,
-              "y": 0,
-              "contentHash": "97c851cad8cb09f1"
-            },
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#39",
-              "item": {
-                "name": "Hellfire Torch",
-                "baseName": "Large Charm",
-                "code": "cm2",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "5% Chance to cast level 10 Firestorm on striking",
-                  "+3 to Barbarian Skill Levels",
-                  "+16 to all Attributes",
-                  "All Resistances +11",
-                  "+8 to Light Radius",
-                  "Level 30 Hydra (10/10 Charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 400,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 8,
-              "y": 0,
-              "contentHash": "bc668d061304d13f"
-            },
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#40",
-              "item": {
-                "name": "Hellfire Torch",
-                "baseName": "Large Charm",
-                "code": "cm2",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "5% Chance to cast level 10 Firestorm on striking",
-                  "+3 to Assassin Skill Levels",
-                  "+14 to all Attributes",
-                  "All Resistances +11",
-                  "+8 to Light Radius",
-                  "Level 30 Hydra (10/10 Charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 400,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 7,
-              "y": 0,
-              "contentHash": "8114d2b4ef1138d2"
-            }
-          ]
         }
       ],
       "categories": [
@@ -915,89 +813,89 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -1007,7 +905,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -1025,6 +923,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 40
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 33
         },
         {
           "key": "/MuleItemV",

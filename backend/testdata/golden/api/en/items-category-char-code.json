@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 19,
-      "entryTotal": 14,
+      "total": 20,
+      "entryTotal": 15,
       "page": 0,
       "size": 100,
       "entries": [
@@ -1039,6 +1039,61 @@
               "contentHash": "dd8630ca4ec24008"
             }
           ]
+        },
+        {
+          "key": "item:/Ilda#15",
+          "items": [
+            {
+              "id": "/Ilda#15",
+              "item": {
+                "name": "Shimmering Grand Charm of Storms",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Adds 1-27 lightning damage",
+                  "All Resistances +13"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 1,
+              "contentHash": "7ecedfb0a9618b1d"
+            }
+          ]
         }
       ],
       "categories": [
@@ -1060,57 +1115,57 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
@@ -1122,7 +1177,7 @@
         {
           "key": "magic",
           "label": "Magic",
-          "count": 48
+          "count": 54
         }
       ],
       "owners": [
@@ -1147,6 +1202,11 @@
           "count": 3
         },
         {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 1
+        },
+        {
           "key": "/MuleItemV",
           "label": "MuleItemV",
           "count": 1
@@ -1156,7 +1216,7 @@
         {
           "key": "cm1",
           "label": "Small Charm",
-          "count": 39
+          "count": 44
         },
         {
           "key": "cm2",
@@ -1166,7 +1226,7 @@
         {
           "key": "cm3,cs2",
           "label": "Grand Charm",
-          "count": 19
+          "count": 20
         }
       ]
     }

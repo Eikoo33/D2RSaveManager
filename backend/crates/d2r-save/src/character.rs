@@ -22,6 +22,15 @@ const FLAG_LADDER: u32 = 0x40;
 
 /// Marker of the quests section, `Woo!`.
 const QUESTS_MARKER: u32 = 0x216F_6F57;
+/// Bytes of the quests section after its marker and before the quest data: version and size.
+const QUESTS_HEADER_SIZE: usize = 6;
+/// Bytes of the quest data of a difficulty (Normal, Nightmare, Hell, in this order).
+const QUESTS_PER_DIFFICULTY: usize = 96;
+/// Offset of the "Prison of Ice" quest word (Anya, act 5 quest 3) in the quest data of a
+/// difficulty.
+const PRISON_OF_ICE_OFFSET: usize = 74;
+/// Bit of the "Prison of Ice" quest word set once the scroll of resistance is read.
+const SCROLL_OF_RESISTANCE_READ: u16 = 1 << 7;
 /// Marker of the waypoints section, `WS`.
 const WAYPOINTS_MARKER: u32 = 0x5357;
 /// Marker of the NPCs section.
@@ -118,6 +127,9 @@ pub struct Character {
     /// Experience of the mercenary (its level follows from it and from its type); none
     /// without a mercenary.
     pub mercenary_experience: Option<u32>,
+    /// Anya's scroll of resistance read, in Normal, Nightmare and Hell (quest "Prison of
+    /// Ice", act 5).
+    pub anya_scrolls: [bool; 3],
     /// Items of the character.
     pub items: Vec<Item>,
     /// Where the item list of the character lies; none if it could not be read entirely.
@@ -155,7 +167,8 @@ pub fn read_d2s(bytes: &[u8]) -> Result<Character, ReadError> {
         ..Character::default()
     };
     let skill_count = read_character_section(&mut reader, &mut character, version)?;
-    skip_quests_waypoints_npcs(&mut reader)?;
+    read_quests(&mut reader, &mut character)?;
+    skip_waypoints_npcs(&mut reader)?;
     read_stats(&mut reader, &mut character, tables)?;
     expect_marker(&mut reader, 16, SKILLS_MARKER, Section::Skills)?;
     reader.skip_bytes(skill_count);
@@ -285,10 +298,21 @@ fn read_character_section(
     Ok(usize::from(skill_count))
 }
 
-/// Skips the quests, waypoints and NPCs sections, after checking their markers.
-fn skip_quests_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadError> {
+/// Quests section (`Woo!`): keeps, for each difficulty, whether Anya's scroll of resistance
+/// was read.
+fn read_quests(reader: &mut BitReader<'_>, character: &mut Character) -> Result<(), ReadError> {
     expect_marker(reader, 32, QUESTS_MARKER, Section::Quests)?;
-    reader.skip_bytes(298 - 4);
+    reader.skip_bytes(QUESTS_HEADER_SIZE);
+    for scroll_read in &mut character.anya_scrolls {
+        reader.skip_bytes(PRISON_OF_ICE_OFFSET);
+        *scroll_read = reader.read_u16()? & SCROLL_OF_RESISTANCE_READ != 0;
+        reader.skip_bytes(QUESTS_PER_DIFFICULTY - PRISON_OF_ICE_OFFSET - 2);
+    }
+    Ok(())
+}
+
+/// Skips the waypoints and NPCs sections, after checking their markers.
+fn skip_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadError> {
     expect_marker(reader, 16, WAYPOINTS_MARKER, Section::Waypoints)?;
     reader.skip_bytes(80 - 2);
     expect_marker(reader, 16, NPCS_MARKER, Section::Npcs)?;
@@ -377,6 +401,9 @@ mod tests {
         legacy_name: &'static str,
         preview_name: &'static str,
         quests_marker: u64,
+        /// Words of the quests section: offset in the quest data (after the marker, the
+        /// version and the size), value.
+        quest_words: Vec<(usize, u16)>,
         waypoints_marker: u64,
         npc_marker: u64,
         stats_marker: u64,
@@ -405,6 +432,7 @@ mod tests {
                 legacy_name: "Legacy",
                 preview_name: "Synthe",
                 quests_marker: 0x216F_6F57,
+                quest_words: Vec::new(),
                 waypoints_marker: 0x5357,
                 npc_marker: 0x7701,
                 stats_marker: 0x6667,
@@ -466,7 +494,7 @@ mod tests {
             writer
                 .write(0, 64)
                 .write(self.quests_marker, 32)
-                .write_bytes(&[0; 298 - 4])
+                .write_bytes(&self.quest_data())
                 .write(self.waypoints_marker, 16)
                 .write_bytes(&[0; 80 - 2])
                 .write(self.npc_marker, 16)
@@ -478,6 +506,20 @@ mod tests {
                 .write_bytes(&self.items)
                 .write_bytes(&self.tail)
                 .bytes
+        }
+
+        /// Quests section after its marker: version 6, size 298, then the quest data.
+        fn quest_data(&self) -> Vec<u8> {
+            let mut data = [
+                &6_u32.to_le_bytes()[..],
+                &298_u16.to_le_bytes(),
+                &[0; 3 * 96],
+            ]
+            .concat();
+            for &(offset, word) in &self.quest_words {
+                data[6 + offset..8 + offset].copy_from_slice(&word.to_le_bytes());
+            }
+            data
         }
 
         /// Position of the tail in the file.
@@ -524,6 +566,7 @@ mod tests {
             has_mercenary: false,
             mercenary_type: None,
             mercenary_experience: None,
+            anya_scrolls: [false; 3],
             items: vec![expected_rune(0, d2s.first_item_start())],
             item_list: Some(rune_list_span(d2s.first_item_start() - 2, 1)),
             corpse_items: Vec::new(),
@@ -626,6 +669,51 @@ mod tests {
         };
         let character = read_d2s(&d2s.bytes()).unwrap();
         assert_eq!((character.strength, character.dexterity), (0, 0));
+    }
+
+    /// Offset of the "Prison of Ice" quest word in the quest data of a difficulty.
+    fn prison_of_ice(difficulty: usize) -> usize {
+        96 * difficulty + 74
+    }
+
+    #[test]
+    fn reads_whether_anya_s_scroll_was_read_in_each_difficulty() {
+        // bit 7 of the "Prison of Ice" word; the other bits of the quest (completed,
+        // started...) do not count
+        for (words, anya_scrolls) in [
+            ([0x0080, 0x0000, 0x0000], [true, false, false]),
+            ([0x0000, 0x0080, 0x0000], [false, true, false]),
+            ([0x0000, 0x0000, 0x0080], [false, false, true]),
+            ([0x178D, 0xFF7F, 0x1789], [true, false, true]),
+        ] {
+            let d2s = D2s {
+                quest_words: (0..3).map(|d| (prison_of_ice(d), words[d])).collect(),
+                ..D2s::default()
+            };
+            assert_eq!(
+                read_d2s(&d2s.bytes()),
+                Ok(Character {
+                    anya_scrolls,
+                    ..expected()
+                }),
+                "words {words:x?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_words_around_the_prison_of_ice_do_not_count() {
+        // every word of the quest data set, but those of the "Prison of Ice"
+        let quest_words = (0..3 * 96)
+            .step_by(2)
+            .filter(|offset| !(0..3).any(|d| prison_of_ice(d) == *offset))
+            .map(|offset| (offset, 0xFFFF))
+            .collect();
+        let d2s = D2s {
+            quest_words,
+            ..D2s::default()
+        };
+        assert_eq!(read_d2s(&d2s.bytes()), Ok(expected()));
     }
 
     #[test]

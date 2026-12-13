@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 164,
-      "entryTotal": 117,
+      "total": 170,
+      "entryTotal": 119,
       "page": 0,
       "size": 20,
       "entries": [
@@ -868,6 +868,65 @@
               "x": 9,
               "y": 0,
               "contentHash": "9cde89f6b330586b"
+            },
+            {
+              "id": "/Ilda#9",
+              "item": {
+                "name": "Chemin des sables",
+                "baseName": "Bottes caparaçonnées",
+                "code": "uvb",
+                "category": "boot",
+                "categoryLabel": "Bottes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 64,
+                "strengthReq": 91,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 66,
+                "durability": 14,
+                "maxDurability": 14,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la Marche/Course",
+                  "Récupération très rapide après un coup : +20%",
+                  "Défense augmentée de +154%",
+                  "+11 à la Force",
+                  "+10 à la Vitalité",
+                  "+91 d’Endurance maximale (Selon niv. du perso.)",
+                  "Drain d’Endurance ralenti de 50%",
+                  "Résistance au Poison : +50%",
+                  "Répare 1 pts de durabilité en 20 s"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 369,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Pieds",
+              "x": 9,
+              "y": 0,
+              "contentHash": "bf8bc5f5e4adf2f4"
             }
           ]
         },
@@ -2239,7 +2298,7 @@
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 21
+          "count": 23
         },
         {
           "key": "amul",
@@ -2249,7 +2308,7 @@
         {
           "key": "helm",
           "label": "Casques",
-          "count": 9
+          "count": 10
         },
         {
           "key": "tors",
@@ -2264,12 +2323,12 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 5
+          "count": 7
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 7
+          "count": 8
         },
         {
           "key": "belt",
@@ -2286,32 +2345,32 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -2321,7 +2380,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -2369,6 +2428,11 @@
           "key": "/Eikar",
           "label": "Eikar",
           "count": 10
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 6
         }
       ],
       "codes": []

@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 30,
-      "entryTotal": 16,
+      "total": 33,
+      "entryTotal": 17,
       "page": 0,
       "size": 100,
       "entries": [
@@ -183,6 +183,68 @@
               "x": 9,
               "y": 9,
               "contentHash": "c0a1e99f56212c56"
+            }
+          ]
+        },
+        {
+          "key": "item:/Ilda#7",
+          "items": [
+            {
+              "id": "/Ilda#7",
+              "item": {
+                "name": "Cercle de pierre",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Vitesse de sort très rapide : +10%",
+                  "Rend +3 PV",
+                  "+5 au Mana",
+                  "Résistance au Froid : +26%",
+                  "Résistance au Feu : +16%",
+                  "8% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 4
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "15b4643d4daaf119"
             }
           ]
         },
@@ -943,6 +1005,116 @@
               "x": 8,
               "y": 7,
               "contentHash": "c2d115e2bf54338b"
+            },
+            {
+              "id": "/Ilda#22",
+              "item": {
+                "name": "Guérison de Manald",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 81,
+                "levelReq": 15,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "6% de mana volé à chaque coup",
+                  "+20 aux points de vie",
+                  "Rend +6 PV",
+                  "Rend 20% de mana"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 121,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 3,
+              "contentHash": "f71a0f6a00bd5f23"
+            },
+            {
+              "id": "/Ilda#5",
+              "item": {
+                "name": "Guérison de Manald",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 15,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "6% de mana volé à chaque coup",
+                  "+20 aux points de vie",
+                  "Rend +6 PV",
+                  "Rend 20% de mana"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 121,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "b9bf98388019d96c"
             },
             {
               "id": "/MuleItemV#33",
@@ -1805,69 +1977,69 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 21
+          "count": 23
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 9
+          "count": 10
         }
       ],
       "owners": [
@@ -1887,6 +2059,11 @@
           "count": 4
         },
         {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 3
+        },
+        {
           "key": "/Eikar",
           "label": "Eikar",
           "count": 2
@@ -1901,7 +2078,7 @@
         {
           "key": "rin",
           "label": "Anneau",
-          "count": 30
+          "count": 33
         }
       ]
     }

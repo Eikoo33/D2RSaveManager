@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 439,
-      "entryTotal": 380,
+      "total": 472,
+      "entryTotal": 405,
       "page": 0,
       "size": 10,
       "entries": [
@@ -805,89 +805,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 164
+          "count": 170
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 55
+          "count": 60
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 11
+          "count": 14
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 22
+          "count": 25
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 79
+          "count": 88
         },
         {
           "key": "superior",
@@ -897,7 +897,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 103
+          "count": 109
         }
       ],
       "owners": [
@@ -915,6 +915,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 40
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 33
         },
         {
           "key": "/MuleItemV",

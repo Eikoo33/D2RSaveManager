@@ -12,11 +12,134 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 399,
-      "entryTotal": 358,
+      "total": 432,
+      "entryTotal": 383,
       "page": 0,
       "size": 5,
       "entries": [
+        {
+          "key": "item:/Ilda#26",
+          "items": [
+            {
+              "id": "/Ilda#26",
+              "item": {
+                "name": "Aile de pierre",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 67,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "12% de chances de lancer Trait de Foudre - niv. 4 quand touché",
+                  "+2 aux compétences de Foudre (Sorcière uniquement)",
+                  "Vitesse de sort très rapide : +8%",
+                  "Ajoute 1 à 14 pts de dégâts de Foudre",
+                  "5% de vie volée à chaque coup",
+                  "+11 au Mana",
+                  "Rend 4% de mana"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 3,
+              "y": 4,
+              "contentHash": "a2ce0a9e59e5d646"
+            }
+          ]
+        },
+        {
+          "key": "item:/Ilda#25",
+          "items": [
+            {
+              "id": "/Ilda#25",
+              "item": {
+                "name": "Aile Wraithra",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux compétences de Foudre (Sorcière uniquement)",
+                  "+1 aux dégâts max.",
+                  "5% de vie volée à chaque coup",
+                  "+4 à l’Énergie",
+                  "Résistance au Feu : +23%",
+                  "7% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 4,
+              "contentHash": "2c6fa36813c41bd8"
+            }
+          ]
+        },
         {
           "key": "set:65",
           "items": [
@@ -180,110 +303,6 @@
               "contentHash": "51226c48578cb83f"
             }
           ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#161",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#161",
-              "item": {
-                "name": "Améthyste imparfaite",
-                "baseName": "Améthyste imparfaite",
-                "code": "gfv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 5,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 99,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "074f1a5d2b1c7085"
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#126",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#126",
-              "item": {
-                "name": "Améthyste parfaite",
-                "baseName": "Améthyste parfaite",
-                "code": "gpv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 18,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 40,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "fe658d7ec6db17bc"
-            }
-          ]
         }
       ],
       "categories": [
@@ -305,89 +324,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 48
+          "count": 54
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 26
+          "count": 29
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 15
+          "count": 22
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 18
+          "count": 20
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 15
+          "count": 16
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 12
+          "count": 14
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 13
+          "count": 14
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 12
+          "count": 13
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 96
+          "count": 98
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 25
+          "count": 31
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 153
+          "count": 159
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 49
+          "count": 54
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 10
+          "count": 13
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 17
+          "count": 20
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 4
+          "count": 5
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 67
+          "count": 76
         },
         {
           "key": "superior",
@@ -397,7 +416,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 98
+          "count": 104
         }
       ],
       "owners": [
@@ -410,6 +429,11 @@
           "key": "/Lydia",
           "label": "Lydia",
           "count": 40
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 33
         },
         {
           "key": "/MuleItemV",

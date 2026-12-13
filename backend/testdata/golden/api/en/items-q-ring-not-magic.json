@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 22,
+      "total": 24,
       "entryTotal": 13,
       "page": 0,
       "size": 100,
@@ -390,6 +390,116 @@
         {
           "key": "unique:121",
           "items": [
+            {
+              "id": "/Ilda#5",
+              "item": {
+                "name": "Manald Heal",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 15,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "6% Mana stolen per hit",
+                  "+20 to Life",
+                  "Replenish Life +6",
+                  "Regenerate Mana 20%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 121,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "b9bf98388019d96c"
+            },
+            {
+              "id": "/Ilda#22",
+              "item": {
+                "name": "Manald Heal",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 81,
+                "levelReq": 15,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "6% Mana stolen per hit",
+                  "+20 to Life",
+                  "Replenish Life +6",
+                  "Regenerate Mana 20%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 121,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 3,
+              "contentHash": "f71a0f6a00bd5f23"
+            },
             {
               "id": "/MuleItemV#32",
               "item": {
@@ -1371,7 +1481,7 @@
         {
           "key": "ring",
           "label": "Rings",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
@@ -1388,7 +1498,7 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 15
+          "count": 17
         },
         {
           "key": "set",
@@ -1420,6 +1530,11 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
+          "count": 2
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
           "count": 2
         },
         {

@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 45,
-      "entryTotal": 41,
+      "total": 50,
+      "entryTotal": 46,
       "page": 0,
       "size": 100,
       "entries": [
@@ -79,6 +79,71 @@
               "x": 8,
               "y": 2,
               "contentHash": "f429f29d55033309"
+            }
+          ]
+        },
+        {
+          "key": "unique:345",
+          "items": [
+            {
+              "id": "/Ilda#43",
+              "item": {
+                "name": "Andariel's Visage",
+                "baseName": "Demonhead",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 83,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 155,
+                "durability": 19,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "15% Chance to cast level 15 Poison Nova when struck",
+                  "+2 to All Skills",
+                  "+20% Increased Attack Speed",
+                  "9% Life stolen per hit",
+                  "+132% Enhanced Defense",
+                  "+26 to Strength",
+                  "+10% to Maximum Poison Resist",
+                  "Fire Resist -30%",
+                  "Poison Resist +70%",
+                  "Level 3 Venom (6/20 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 345,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenary",
+              "x": 1,
+              "y": 0,
+              "contentHash": "3888d1d6ce70bf1b"
             }
           ]
         },
@@ -2593,6 +2658,68 @@
           ]
         },
         {
+          "key": "item:/Ilda#7",
+          "items": [
+            {
+              "id": "/Ilda#7",
+              "item": {
+                "name": "Stone Circle",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "Replenish Life +3",
+                  "+5 to Mana",
+                  "Cold Resist +26%",
+                  "Fire Resist +16%",
+                  "8% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 4
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "15b4643d4daaf119"
+            }
+          ]
+        },
+        {
           "key": "item:/Eikar#20",
           "items": [
             {
@@ -2651,6 +2778,177 @@
               "x": 6,
               "y": 0,
               "contentHash": "dd10691bc5a6b2ca"
+            }
+          ]
+        },
+        {
+          "key": "set:79",
+          "items": [
+            {
+              "id": "/Ilda#40",
+              "item": {
+                "name": "Tal Rasha's Guardianship",
+                "baseName": "Lacquered Plate",
+                "code": "uth",
+                "category": "tors",
+                "categoryLabel": "Body armor",
+                "quality": "set",
+                "qualityLabel": "Set",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 71,
+                "strengthReq": 84,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 527,
+                "durability": 45,
+                "maxDurability": 55,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+400 Defense",
+                  "Cold Resist +40%",
+                  "Lightning Resist +40%",
+                  "Fire Resist +40%",
+                  "Magic Damage Reduced by 15",
+                  "88% Better Chance of Getting Magic Items",
+                  "Requirements -60%"
+                ],
+                "setBonuses": [
+                  "+10% Faster Cast Rate"
+                ],
+                "socketed": [
+                  {
+                    "name": "Perfect Topaz",
+                    "baseName": "Perfect Topaz",
+                    "code": "gpy",
+                    "category": "gem",
+                    "categoryLabel": "Gems",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": "Tal Rasha's Wrappings",
+                "setItemId": 79,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Torso",
+              "x": 3,
+              "y": 0,
+              "contentHash": "ec7f8b2f251b6bfa"
+            }
+          ]
+        },
+        {
+          "key": "set:78",
+          "items": [
+            {
+              "id": "/Ilda#41",
+              "item": {
+                "name": "Tal Rasha's Lidless Eye",
+                "baseName": "Swirling Crystal",
+                "code": "oba",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "set",
+                "qualityLabel": "Set",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 65,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": {
+                  "id": 1,
+                  "name": "Sorceress"
+                },
+                "defense": null,
+                "durability": 50,
+                "maxDurability": 50,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% Faster Cast Rate",
+                  "+2 to Fire Mastery (Sorceress Only)",
+                  "+1 to Lightning Mastery (Sorceress Only)",
+                  "+2 to Cold Mastery (Sorceress Only)",
+                  "+10 to Energy",
+                  "+57 to Life",
+                  "+77 to Mana"
+                ],
+                "setBonuses": [
+                  "+1 to Sorceress Skill Levels",
+                  "-15% to Enemy Fire Resistance",
+                  "-15% to Enemy Lightning Resistance",
+                  "+15% to Cold Skill Damage"
+                ],
+                "socketed": [],
+                "setKey": "Tal Rasha's Wrappings",
+                "setItemId": 78,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right hand",
+              "x": 4,
+              "y": 0,
+              "contentHash": "1266208a92dd3df0"
             }
           ]
         },
@@ -2843,6 +3141,67 @@
               "contentHash": "f66a74234e0e0cda"
             }
           ]
+        },
+        {
+          "key": "item:/Ilda#25",
+          "items": [
+            {
+              "id": "/Ilda#25",
+              "item": {
+                "name": "Wraithra Wing",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Lightning Skills (Sorceress Only)",
+                  "+1 to Maximum Damage",
+                  "5% Life stolen per hit",
+                  "+4 to Energy",
+                  "Fire Resist +23%",
+                  "7% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 4,
+              "contentHash": "2c6fa36813c41bd8"
+            }
+          ]
         }
       ],
       "categories": [
@@ -2859,22 +3218,22 @@
         {
           "key": "ring",
           "label": "Rings",
-          "count": 3
+          "count": 4
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 3
+          "count": 4
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 1
+          "count": 2
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 4
+          "count": 5
         },
         {
           "key": "shld",
@@ -2899,19 +3258,19 @@
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 9
+          "count": 10
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 19
+          "count": 20
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 8
+          "count": 10
         },
         {
           "key": "runeword",
@@ -2921,7 +3280,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 3
+          "count": 5
         },
         {
           "key": "crafted",
@@ -2949,6 +3308,11 @@
           "key": "/MuleItemV",
           "label": "MuleItemV",
           "count": 6
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 5
         },
         {
           "key": "/MuleItemVI",

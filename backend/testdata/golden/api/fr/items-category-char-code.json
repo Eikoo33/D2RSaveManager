@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 19,
-      "entryTotal": 14,
+      "total": 20,
+      "entryTotal": 15,
       "page": 0,
       "size": 100,
       "entries": [
@@ -502,6 +502,61 @@
               "x": 5,
               "y": 1,
               "contentHash": "dd8630ca4ec24008"
+            }
+          ]
+        },
+        {
+          "key": "item:/Ilda#15",
+          "items": [
+            {
+              "id": "/Ilda#15",
+              "item": {
+                "name": "Charme majeur miroitant des tempêtes",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Ajoute 1 à 27 pts de dégâts de Foudre",
+                  "+13 à toutes les résistances"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 3,
+              "y": 1,
+              "contentHash": "7ecedfb0a9618b1d"
             }
           ]
         },
@@ -1060,57 +1115,57 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 61
+          "count": 67
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 30
+          "count": 33
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 17
+          "count": 24
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 19
+          "count": 21
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 21
+          "count": 23
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 16
+          "count": 17
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 17
+          "count": 19
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 15
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 14
+          "count": 15
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 100
+          "count": 102
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 30
+          "count": 36
         }
       ],
       "qualities": [
@@ -1122,7 +1177,7 @@
         {
           "key": "magic",
           "label": "Magique",
-          "count": 48
+          "count": 54
         }
       ],
       "owners": [
@@ -1147,6 +1202,11 @@
           "count": 3
         },
         {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 1
+        },
+        {
           "key": "/MuleItemV",
           "label": "MuleItemV",
           "count": 1
@@ -1156,7 +1216,7 @@
         {
           "key": "cm1",
           "label": "Charme mineur",
-          "count": 39
+          "count": 44
         },
         {
           "key": "cm2",
@@ -1166,7 +1226,7 @@
         {
           "key": "cm3,cs2",
           "label": "Charme majeur",
-          "count": 19
+          "count": 20
         }
       ]
     }
