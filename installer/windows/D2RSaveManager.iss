@@ -1,5 +1,5 @@
 ; Windows setup of D2R Save Manager (Rust backend): installs d2r-save-manager.exe (the backend without a console),
-; the compiled front end, MinGit and the licences for the current user only (no administrator rights), and starts
+; the compiled front end and the licences for the current user only (no administrator rights), and starts
 ; the backend when the user's session opens (Run key of HKCU). Built by installer/windows/build.sh, which prepares installer/build/stage.
 ;
 ; Command-line parameters (silent installation: /VERYSILENT), all optional:
@@ -29,6 +29,9 @@ AppVerName={#AppName} {#AppVersion}
 AppPublisher=D2R Save Manager
 ; per user: {autopf} is %LOCALAPPDATA%\Programs without administrator rights
 DefaultDirName={autopf}\{#AppName}
+; the folder page is shown on every installation, updates included (Inno's default "auto" hides it when a
+; previous installation exists)
+DisableDirPage=no
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -71,9 +74,14 @@ french.BadInterval=L'intervalle doit être un nombre entre 0 et 1440.
 french.BadLive=Le scan en continu doit être un nombre de secondes entre 0 et 3600.
 french.MissingSaves=Ce dossier n'existe pas :%n%1%n%nContinuer quand même ?
 french.StoppingApp=Arrêt de D2R Save Manager…
+french.UninstallingPrevious=Désinstallation de l'installation précédente…
+french.UninstallFailed=L'installation précédente dans %1 n'a pas pu être désinstallée (code %2). Désinstallez-la depuis les paramètres de Windows, puis relancez cette installation.
 french.LaunchNow=Lancer D2R Save Manager maintenant (il se lance aussi à chaque ouverture de session)
 french.ShortcutComment=Ouvre l'interface de D2R Save Manager (et le lance s'il ne tourne pas)
 french.DeleteData=Supprimer aussi les données de l'application (réglages, historiques, journaux) ?%n%1
+french.GitPageTitle=Git
+french.GitPageDesc=Facultatif, pour versionner les sauvegardes avec git.
+french.GitPageMsg=Le commit et le push du dossier des sauvegardes vers un dépôt git après chaque sauvegarde nécessitent Git for Windows installé sur cet ordinateur (git dans le PATH) : https://git-scm.com/download/win%n%nL'installation ne l'inclut plus. Toutes les autres fonctionnalités de D2R Save Manager fonctionnent sans Git ; si Git manque alors que cette option est activée, l'application le signale dans son onglet Sauvegardes.
 english.AppPageTitle=Application
 english.AppPageDesc=Game save folder and application port.
 english.SavesDir=Diablo II: Resurrected save folder:
@@ -93,23 +101,27 @@ english.BadInterval=The interval must be a number between 0 and 1440.
 english.BadLive=The continuous scan must be a number of seconds between 0 and 3600.
 english.MissingSaves=This folder does not exist:%n%1%n%nContinue anyway?
 english.StoppingApp=Stopping D2R Save Manager…
+english.UninstallingPrevious=Uninstalling the previous installation…
+english.UninstallFailed=The previous installation in %1 could not be uninstalled (code %2). Uninstall it from Windows settings, then run this setup again.
 english.LaunchNow=Start D2R Save Manager now (it also starts each time the session opens)
 english.ShortcutComment=Opens the interface of D2R Save Manager (and starts it if it is not running)
 english.DeleteData=Also delete the application data (settings, histories, logs)?%n%1
+english.GitPageTitle=Git
+english.GitPageDesc=Optional, for backing up the saves with git.
+english.GitPageMsg=Committing and pushing the save folder to a git repository after each backup needs Git for Windows installed on this computer (git on the PATH): https://git-scm.com/download/win%n%nThe setup no longer includes it. Every other feature of D2R Save Manager works without Git; if Git is missing when this option is enabled, the application says so in its Backups tab.
 
 [Files]
 Source: "{#StageDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\web\*"; DestDir: "{app}\web"; Flags: ignoreversion recursesubdirs createallsubdirs
-; MinGit (Git for Windows portable): commit / push of the saves folder (d2r.git)
-Source: "{#StageDir}\git\*"; DestDir: "{app}\git"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; licences: the project (Apache-2.0), the game data, the crates embedded in the executable (cargo about)
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE-*.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\THIRD-PARTY-LICENSES.html"; DestDir: "{app}"; Flags: ignoreversion
 
 [InstallDelete]
-; old files of the front end (their names change with each version) and of MinGit
+; old files of the front end (their names change with each version)
 Type: filesandordirs; Name: "{app}\web"
+; MinGit of a previous installation (setups up to 1.2 embedded it; git is now taken from the PATH)
 Type: filesandordirs; Name: "{app}\git"
 ; files of the first test setups (console executable, separate icon), replaced by d2r-save-manager.exe
 Type: files; Name: "{app}\d2r-server.exe"
@@ -132,8 +144,13 @@ Filename: "{app}\{#AppExe}"; Parameters: "{code:ServerArgs} --open"; WorkingDir:
   Flags: postinstall nowait skipifsilent
 
 [Code]
+const
+  // uninstall key written by the setups of this AppId (per user: HKCU only, PrivilegesRequired=lowest)
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{B12FCB64-6C26-48E7-B8B8-E4FC6ACA4894}_is1';
+
 var
   AppPage, LangPage, ScanPage: TWizardPage;
+  GitPage: TOutputMsgWizardPage;
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
   NextTop: Integer;
@@ -176,9 +193,10 @@ begin
   if Combo.ItemIndex = 1 then Result := 'fr' else Result := 'en';
 end;
 
-// arguments of d2r-server.exe (Run key, shortcut, launch at the end of the setup): its port, the compiled front
-// end and the embedded git. The front-end folder is written with "/" and its trailing "/" so that no backslash
-// precedes a closing quote (\" would escape it when Windows splits the command line).
+// arguments of d2r-server.exe (Run key, shortcut, launch at the end of the setup): its port and the compiled
+// front end (git is the one of the PATH, the default of d2r.git). The front-end folder is written with "/" and
+// its trailing "/" so that no backslash precedes a closing quote (\" would escape it when Windows splits the
+// command line).
 function ServerArgs(Param: String): String;
 var
   Web: String;
@@ -186,8 +204,7 @@ begin
   Web := ExpandConstant('{app}\web\');
   StringChangeEx(Web, '\', '/', True);
   Result := '--d2r.port=' + Trim(PortEdit.Text)
-    + ' "--d2r.web-dir=' + Web + '"'
-    + ' "--d2r.git=' + ExpandConstant('{app}\git\cmd\git.exe') + '"';
+    + ' "--d2r.web-dir=' + Web + '"';
 end;
 
 // ------------------------------------------------------------------ pages
@@ -303,11 +320,19 @@ begin
   MuleEdit := AddEdit(ScanPage, Initial('MuleRegex', '^(Mule|Toto)'), 0, W);
 end;
 
+// information only: the commit / push of the saves needs Git for Windows, no longer embedded in the setup
+procedure CreateGitPage();
+begin
+  GitPage := CreateOutputMsgPage(ScanPage.ID, CustomMessage('GitPageTitle'), CustomMessage('GitPageDesc'),
+    CustomMessage('GitPageMsg'));
+end;
+
 procedure InitializeWizard();
 begin
   CreateAppPage();
   CreateLangPage();
   CreateScanPage();
+  CreateGitPage();
 end;
 
 procedure RegisterPreviousData(PreviousDataKey: Integer);
@@ -444,10 +469,49 @@ begin
     + '| Stop-Process -Force -ErrorAction SilentlyContinue; exit 0"');
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+// folder and uninstaller of the previous installation, read from its uninstall key; False when there is none
+// or when its uninstaller no longer exists
+function PreviousDir(var Dir, Uninstaller: String): Boolean;
+begin
+  Result := RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', Dir)
+    and RegQueryStringValue(HKCU, UninstallKey, 'UninstallString', Uninstaller);
+  if Result then
+  begin
+    Dir := RemoveBackslashUnlessRoot(Dir);
+    Uninstaller := RemoveQuotes(Uninstaller);
+    Result := (Dir <> '') and FileExists(Uninstaller);
+  end;
+end;
+
+// silent uninstallation of the previous installation: its uninstaller stops its own backend, removes its Run
+// value and shortcuts (written again by this setup) and keeps the data folder (its question is skipped when
+// silent). Returns an error message for PrepareToInstall when it fails, else ''.
+function UninstallPrevious(Dir, Uninstaller: String): String;
+var
+  Code: Integer;
 begin
   Result := '';
-  // an update (a version without d2r-save-manager.exe included)
+  if not Exec(Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code)
+    or (Code <> 0) then
+    Result := FmtMessage(CustomMessage('UninstallFailed'), [Dir, IntToStr(Code)]);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Dir, Uninstaller: String;
+begin
+  Result := '';
+  // a previous installation in another folder than the one chosen: uninstalled first, the setup stops if
+  // that fails
+  if PreviousDir(Dir, Uninstaller)
+    and (CompareText(Dir, RemoveBackslashUnlessRoot(WizardDirValue)) <> 0) then
+  begin
+    WizardForm.PreparingLabel.Caption := CustomMessage('UninstallingPrevious');
+    Result := UninstallPrevious(Dir, Uninstaller);
+    if Result <> '' then
+      Exit;
+  end;
+  // an update in the same folder (a version without d2r-save-manager.exe included)
   if DirExists(ExpandConstant('{app}')) then
   begin
     WizardForm.PreparingLabel.Caption := CustomMessage('StoppingApp');

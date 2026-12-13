@@ -124,7 +124,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ### Windows: the installer
 
-The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) installs the application for the current user, without administrator rights, starts it at session logon with a notification-area icon, and bundles git (MinGit): there is nothing else to install. The Start menu shortcut opens the interface; installing an update or uninstalling stops the running application first. It is published with each release on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) since 1.0 (the releases up to 0.17 install the former Java backend, as a Windows service). To build it yourself: `installer/windows/build.sh`. Details: [windows-installer.md](../installation/windows-installer.md).
+The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) installs the application for the current user, without administrator rights, starts it at session logon with a notification-area icon. You choose the installation folder (by default `%LOCALAPPDATA%\Programs\D2R Save Manager`, or the folder of the installed version); if you pick another folder, the installed version is uninstalled first, your settings and histories are kept. Git is not included: to commit / push the saves after a backup, install [Git for Windows](https://git-scm.com/download/win) (`git` on the `PATH`); everything else works without it. The Start menu shortcut opens the interface; installing an update or uninstalling stops the running application first. It is published with each release on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) since 1.0 (the releases up to 0.17 install the former Java backend, as a Windows service). To build it yourself: `installer/windows/build.sh`. Details: [windows-installer.md](../installation/windows-installer.md).
 
 ### From source
 
@@ -213,7 +213,7 @@ Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day upd
 
 *The Backups tab: automatic backup, backup folder, when to back up, and the git options.*
 
-The saves folder can be a git repository. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
+The saves folder can be a git repository. This needs [Git for Windows](https://git-scm.com/download/win) installed (`git` on the `PATH`, or the executable named by `D2R_GIT`): the installer does not include it, and the tab says so when git is missing. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it. The default message follows the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French); a message you wrote yourself is never changed.
 - **SSH:** git runs with your account, your configuration and your SSH keys. If your key needs a passphrase that no agent provides, the push fails at once instead of waiting; you can then set an **SSH key** without a passphrase in the tab.
 

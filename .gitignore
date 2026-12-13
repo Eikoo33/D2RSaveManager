@@ -12,7 +12,6 @@ frontend/dist/
 frontend/coverage/
 .run/
 frontend/*.tsbuildinfo
-installer/.cache/
 installer/build/
 installer/dist/
 

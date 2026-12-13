@@ -5,29 +5,21 @@
 #   1. builds the backend (backend/target/release/d2r-save-manager.exe, without a console), the front end
 #      (frontend/dist) and the licence notice of the embedded crates (backend/THIRD-PARTY-LICENSES.html, cargo about,
 #      not versioned);
-#   2. downloads MinGit (Git for Windows portable, for the commit / push of the saves: d2r.git);
-#   3. prepares installer/build/stage: d2r-save-manager.exe, web/, git/ and the licences (LICENSE of the project,
+#   2. prepares installer/build/stage: d2r-save-manager.exe, web/ and the licences (LICENSE of the project,
 #      LICENSE-*.txt of the game data, THIRD-PARTY-LICENSES.html), then checks it;
-#   4. compiles installer/windows/D2RSaveManager.iss with ISCC.exe (Inno Setup 6).
+#   3. compiles installer/windows/D2RSaveManager.iss with ISCC.exe (Inno Setup 6).
 # The setup version is the one of the Rust workspace (backend/Cargo.toml, [workspace.package]).
-# Downloads (MinGit) are kept in installer/.cache.
 # Variables: ISCC (path of ISCC.exe, else looked for in the Windows profiles), SKIP_BUILD=1 (keeps the
 # executable, the front end and the notice already built).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 INST="$ROOT/installer"
-CACHE="$INST/.cache"
 STAGE="$INST/build/stage"
 DIST="$INST/dist"
 BACKEND="$ROOT/backend"
 # the icon of the setup and the one embedded in the executables: two copies written by make_icon.py
 ICON="$INST/windows/d2r-save-manager.ico"
 EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
-# MinGit: Git for Windows portable, made to be embedded (git.exe, ssh.exe, sh). Version and SHA-256 of the
-# official release (notes of https://github.com/git-for-windows/git/releases); change them together.
-MINGIT_VERSION="2.56.1.2"
-MINGIT_URL="https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-$MINGIT_VERSION-64-bit.zip"
-MINGIT_SHA256="e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28"
 # licences of the game data (d2r-core holds them all: those of d2r-save, which embeds game data
 # too, and LICENSE-d2data.txt for gems.txt and properties.txt)
 GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
@@ -35,10 +27,8 @@ GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
 # Windows paths: wslpath under WSL, cygpath under Git Bash
 if command -v wslpath >/dev/null; then
   winpath() { wslpath -w "$1"; }
-  NATIVE=0
 elif command -v cygpath >/dev/null; then
   winpath() { cygpath -w "$1"; }
-  NATIVE=1
 else
   echo "Neither wslpath nor cygpath: run this script under WSL or Git Bash (Windows)"; exit 1
 fi
@@ -76,13 +66,7 @@ if [ "${SKIP_BUILD:-0}" != 1 ]; then
   (cd "$ROOT/frontend" && npm run build >/dev/null)
 fi
 
-# ---------------------------------------------------------------- 2. MinGit
-mkdir -p "$CACHE"
-MINGIT_ZIP="$CACHE/MinGit-$MINGIT_VERSION-64-bit.zip"
-[ -f "$MINGIT_ZIP" ] || { echo "▸ Downloading MinGit $MINGIT_VERSION…"; curl -fSL -o "$MINGIT_ZIP.part" "$MINGIT_URL" && mv "$MINGIT_ZIP.part" "$MINGIT_ZIP"; }
-echo "$MINGIT_SHA256  $MINGIT_ZIP" | sha256sum -c --quiet - || { echo "MinGit: unexpected SHA-256" >&2; rm -f "$MINGIT_ZIP"; exit 1; }
-
-# ---------------------------------------------------------------- 3. files to install
+# ---------------------------------------------------------------- 2. files to install
 echo "▸ Preparing the files…"
 rm -rf "$STAGE"
 mkdir -p "$STAGE" "$DIST"
@@ -90,19 +74,13 @@ cp "$BACKEND/target/release/d2r-save-manager.exe" "$STAGE/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
 cp "$ROOT/LICENSE" "$BACKEND/THIRD-PARTY-LICENSES.html" \
   "$GAME_LICENSES"/LICENSE-*.txt "$STAGE/"
-# MinGit in git/: python under WSL, Expand-Archive under Git Bash (no python on the Windows runner)
-if command -v python3 >/dev/null && [ "$NATIVE" = 0 ]; then
-  python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$MINGIT_ZIP" "$STAGE/git"
-else
-  powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '$(winpath "$MINGIT_ZIP")' -DestinationPath '$(winpath "$STAGE/git")'"
-fi
 # what the setup installs and the backend needs: a missing file stops the build here
-for f in d2r-save-manager.exe web/index.html git/cmd/git.exe LICENSE THIRD-PARTY-LICENSES.html \
+for f in d2r-save-manager.exe web/index.html LICENSE THIRD-PARTY-LICENSES.html \
   LICENSE-d2s-rs.txt LICENSE-D2ItemToolkit.txt LICENSE-d2data.txt; do
   [ -s "$STAGE/$f" ] || { echo "Missing from the stage: $f" >&2; exit 1; }
 done
 
-# ---------------------------------------------------------------- 4. setup
+# ---------------------------------------------------------------- 3. setup
 echo "▸ Compiling the setup…"
 # Git Bash would turn the "/Q", "/D…" options into paths: MSYS_NO_PATHCONV for ISCC only
 MSYS_NO_PATHCONV=1 "$ISCC" /Q "/DAppVersion=$VERSION" "/DStageDir=$(winpath "$STAGE")" "/DOutputDir=$(winpath "$DIST")" \
