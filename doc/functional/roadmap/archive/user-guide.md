@@ -1,19 +1,21 @@
 # User guide
 
-> Working file of the feature (branch `feature/user-guide`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
+> **Archived** on 2026-12-13: merged into `main` by the commit 8dc15ac. No longer maintained.
 
-**State (2026-12-13): G1, G2 and G3 done; waiting for the user's review.**
+> Working file of the feature (branch `feature/user-guide`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to this archive folder.
+
+**State (2026-12-13): G1, G2 and G3 done; merged.**
 
 ## Goal
 
-A complete user guide with screenshots (user's request, 2026-12-13), built on [user-guide.md](../user-guide.md), which holds the former user guide of the README since 2026-12-13.
+A complete user guide with screenshots (user's request, 2026-12-13), built on [user-guide.md](../../user-guide.md), which holds the former user guide of the README since 2026-12-13.
 
 ## Decisions taken
 
 - **Language of the screenshots** (user decision, 2026-12-13): the interface and the items in English, like the text of the guide.
 - **Data shown** (user decision, 2026-12-13): the reference saves of the project (`backend/testdata/saves/`, already public), never the real saves.
 - **Paths shown** (orchestrator choice, 2026-12-13): neutral paths (`C:\Users\Public\…`), never a path holding the user's name.
-- **Place of the images** (orchestrator choice, 2026-12-13): `doc/functional/images/user-guide/`, PNG, 1440 px wide; the procedure to retake them is in [development.md](../../development/development.md#screenshots-of-the-user-guide).
+- **Place of the images** (orchestrator choice, 2026-12-13): `doc/functional/images/user-guide/`, PNG, 1440 px wide; the procedure to retake them is in [development.md](../../../development/development.md#screenshots-of-the-user-guide).
 
 - **PDF from the interface** (user decisions, 2026-12-13): the guide can be downloaded as a PDF from the interface, through an icon-only button "?" in the header (next to ⚙). The PDF is generated from `doc/functional/user-guide.md` and its screenshots by a script (Markdown → HTML → PDF with headless Edge), committed, and served with the front end (`frontend/public/`); it is generated again whenever the guide changes.
 
