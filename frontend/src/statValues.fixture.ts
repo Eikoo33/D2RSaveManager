@@ -1,5 +1,5 @@
 // Données de test partagées : statistiques d'un porteur (fiches de personnage des tests). Hors application.
-import type { CharacterStats, StatValues } from './api'
+import type { CharacterStats, StatBreakdown, StatValues } from './api'
 
 /** statistiques d'un porteur ; `over` remplace les champs donnés */
 export const statValues = (over: Partial<StatValues> = {}): StatValues => ({
@@ -25,10 +25,34 @@ export const statValues = (over: Partial<StatValues> = {}): StatValues => ({
   ...over,
 })
 
+/** détail par source sans aucune ligne ; `over` remplace les champs donnés */
+export const breakdown = (over: Partial<StatBreakdown> = {}): StatBreakdown => ({
+  strength: [],
+  dexterity: [],
+  vitality: [],
+  energy: [],
+  life: [],
+  mana: [],
+  stamina: [],
+  resistances: { fire: [[], [], []], cold: [[], [], []], lightning: [[], [], []], poison: [[], [], []] },
+  attackSpeed: [],
+  castRate: [],
+  hitRecovery: [],
+  runWalk: [],
+  blockRate: [],
+  magicFind: [],
+  goldFind: [],
+  damageReduced: [],
+  damageReducedPercent: [],
+  magicDamageReduced: [],
+  ...over,
+})
+
 /** statistiques d'un personnage sans points à dépenser, mêmes valeurs pour la base et les deux jeux d'armes */
 export const characterStats = (): CharacterStats => ({
   unusedStatPoints: 0,
   unusedSkillPoints: 0,
   base: statValues(),
   equipped: [statValues(), statValues()],
+  equippedSources: [breakdown(), breakdown()],
 })

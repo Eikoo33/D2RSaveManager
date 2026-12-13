@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { StatValues } from '../api'
+import { computed, ref } from 'vue'
+import type { SourceLine, StatBreakdown, StatValues } from '../api'
 import { formatNumber, t } from '../i18n'
+import StatSources from './StatSources.vue'
 
 /**
  * Statistiques d'un porteur (personnage ou mercenaire), dans l'ordre de l'écran du jeu : base (sauvegarde, sans
@@ -17,7 +18,12 @@ const props = defineProps<{
   points?: { stat: number; skill: number }
   /** partie seule : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
   only?: 'main' | 'resistances' | 'others'
+  /** détail par source des valeurs avec objets, montré au survol d'une valeur */
+  sources?: StatBreakdown
 }>()
+
+/** valeur survolée, dont le détail est montré */
+const hovered = ref<string | null>(null)
 
 /** partie montrée : toutes sans `only` */
 const shows = (part: 'main' | 'resistances' | 'others') => !props.only || props.only === part
@@ -27,9 +33,11 @@ const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 
 /** valeur sans et avec objets */
 type Values = { base: number; equipped: number }
-type Row = Values & { key: string; label: string; percent?: boolean }
+/** valeur d'une cellule de résistance, avec son détail */
+type Cell = Values & { sources: SourceLine[] }
+type Row = Values & { key: string; label: string; percent?: boolean; sources: SourceLine[] }
 /** résistance : son maximum, montré sous le libellé, et ses valeurs par difficulté (normal, cauchemar, enfer) */
-type Resistance = { key: string; label: string; max: number; cells: Values[] }
+type Resistance = { key: string; label: string; max: number; cells: Cell[] }
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
 type Bonus =
   | 'attackSpeed'
@@ -48,7 +56,9 @@ type Element = 'fire' | 'cold' | 'lightning' | 'poison'
 const simple = (key: Simple): Row[] => {
   const base = props.base[key]
   const equipped = props.equipped[key]
-  return base === null || equipped === null ? [] : [{ key, label: t(`stats.${key}`), base, equipped }]
+  return base === null || equipped === null
+    ? []
+    : [{ key, label: t(`stats.${key}`), base, equipped, sources: props.sources?.[key] ?? [] }]
 }
 /** points non dépensés : les objets n'y changent rien */
 const points = (key: 'statPoints' | 'skillPoints', n: number): Row => ({
@@ -56,6 +66,7 @@ const points = (key: 'statPoints' | 'skillPoints', n: number): Row => ({
   label: t(`stats.${key}`),
   base: n,
   equipped: n,
+  sources: [],
 })
 const resistance = (key: Element): Resistance => ({
   key,
@@ -64,12 +75,22 @@ const resistance = (key: Element): Resistance => ({
   cells: DIFFICULTIES.map((_, i) => ({
     base: props.base.resistances[key][i],
     equipped: props.equipped.resistances[key][i],
+    sources: props.sources?.resistances[key][i] ?? [],
   })),
 })
 /** vitesses, découvertes et réductions : une ligne nulle avec et sans objets est cachée */
 const bonus = (key: Bonus, percent: boolean): Row[] =>
   props.base[key] || props.equipped[key]
-    ? [{ key, label: t(`stats.${key}`), base: props.base[key], equipped: props.equipped[key], percent }]
+    ? [
+        {
+          key,
+          label: t(`stats.${key}`),
+          base: props.base[key],
+          equipped: props.equipped[key],
+          percent,
+          sources: props.sources?.[key] ?? [],
+        },
+      ]
     : []
 
 const head = computed(() => [
@@ -116,7 +137,20 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       <tr v-for="r in head" :key="r.key">
         <th>{{ r.label }}</th>
         <td class="base">{{ show(r, r.base) }}</td>
-        <td class="equipped" :class="change(r)">{{ show(r, r.equipped) }}</td>
+        <td
+          class="equipped"
+          :class="[change(r), { detailed: r.sources.length }]"
+          @mouseenter="hovered = r.key"
+          @mouseleave="hovered = null"
+        >
+          {{ show(r, r.equipped) }}
+          <StatSources
+            v-if="hovered === r.key && r.sources.length"
+            :lines="r.sources"
+            :total="r.equipped"
+            :percent="r.percent"
+          />
+        </td>
       </tr>
     </tbody>
   </table>
@@ -134,9 +168,16 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
           <span class="label">{{ r.label }}</span>
           <span class="max faint">{{ maxLabel(r) }}</span>
         </th>
-        <td v-for="(c, i) in r.cells" :key="i">
+        <td
+          v-for="(c, i) in r.cells"
+          :key="i"
+          :class="{ detailed: c.sources.length }"
+          @mouseenter="hovered = `${r.key}.${i}`"
+          @mouseleave="hovered = null"
+        >
           <span class="equipped" :class="[change(c), capped(r, c.equipped)]">{{ formatNumber(c.equipped) }}</span
           >{{ ' ' }}<span class="base">({{ formatNumber(c.base) }})</span>
+          <StatSources v-if="hovered === `${r.key}.${i}` && c.sources.length" :lines="c.sources" :total="c.equipped" />
         </td>
       </tr>
     </tbody>
@@ -154,7 +195,20 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       <tr v-for="r in bonuses" :key="r.key">
         <th>{{ r.label }}</th>
         <td class="base">{{ show(r, r.base) }}</td>
-        <td class="equipped" :class="change(r)">{{ show(r, r.equipped) }}</td>
+        <td
+          class="equipped"
+          :class="[change(r), { detailed: r.sources.length }]"
+          @mouseenter="hovered = r.key"
+          @mouseleave="hovered = null"
+        >
+          {{ show(r, r.equipped) }}
+          <StatSources
+            v-if="hovered === r.key && r.sources.length"
+            :lines="r.sources"
+            :total="r.equipped"
+            :percent="r.percent"
+          />
+        </td>
       </tr>
     </tbody>
   </table>
@@ -222,6 +276,11 @@ td {
 }
 .lowered {
   color: var(--red);
+}
+/* valeur dont le détail par source s'ouvre au survol */
+.detailed {
+  position: relative;
+  cursor: help;
 }
 /* résistance à son maximum : or, prime sur le bleu */
 .capped {

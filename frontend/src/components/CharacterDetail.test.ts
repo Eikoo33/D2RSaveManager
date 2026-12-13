@@ -11,7 +11,7 @@ import {
   type MercenaryStats,
   type Status,
 } from '../api'
-import { characterStats, statValues } from '../statValues.fixture'
+import { breakdown, characterStats, statValues } from '../statValues.fixture'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks } from '../selection'
@@ -520,6 +520,7 @@ describe('fiche du personnage', () => {
       level: 75,
       base: statValues(),
       equipped: statValues({ strength: 90, dexterity: 40 }),
+      equippedSources: breakdown(),
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
@@ -653,6 +654,7 @@ describe('fiche du personnage', () => {
   })
 
   describe('statistiques', () => {
+    const line = (value: number) => ({ kind: 'item' as const, name: 'Shako', pieces: null, value })
     const SET_I = statValues({ strength: 45 })
     const SET_II = statValues({ strength: 60 })
     const STATS: CharacterStats = {
@@ -660,11 +662,13 @@ describe('fiche du personnage', () => {
       unusedSkillPoints: 1,
       base: statValues(),
       equipped: [SET_I, SET_II],
+      equippedSources: [breakdown({ strength: [line(45)] }), breakdown({ strength: [line(60)] })],
     }
     const MERC: MercenaryStats = {
       level: 72,
       base: statValues({ strength: 100 }),
       equipped: statValues({ strength: 130 }),
+      equippedSources: breakdown({ strength: [line(130)] }),
     }
     const answer = (mercenaryStats: MercenaryStats | null) =>
       vi.spyOn(api, 'character').mockResolvedValue({
@@ -712,6 +716,16 @@ describe('fiche du personnage', () => {
       await flushPromises()
       expect(w.findComponent({ name: 'CharacterLayout' }).props('weaponSet')).toBe(1)
       expect(strength(w, 'Statistics')).toEqual(['30', '60'])
+    })
+
+    it('donne à chaque colonne le détail par source de ses valeurs, celui du jeu d’armes affiché', async () => {
+      answer(MERC)
+      const w = await sheet()
+      const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
+      expect(sources()).toEqual([...Array(3).fill(STATS.equippedSources[0]), MERC.equippedSources])
+      w.findComponent({ name: 'CharacterLayout' }).vm.$emit('update:weaponSet', 1)
+      await flushPromises()
+      expect(sources()).toEqual([...Array(3).fill(STATS.equippedSources[1]), MERC.equippedSources])
     })
 
     it('ajoute une quatrième colonne pour le mercenaire, avec son niveau, sans points ni bouton à part', async () => {

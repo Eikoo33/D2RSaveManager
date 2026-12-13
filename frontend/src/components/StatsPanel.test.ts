@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Status } from '../api'
-import { statValues } from '../statValues.fixture'
+import type { SourceKind, Status } from '../api'
+import { breakdown, statValues } from '../statValues.fixture'
 import { store } from '../store'
 import StatsPanel from './StatsPanel.vue'
 
@@ -195,6 +195,137 @@ describe('statistiques d’un porteur', () => {
       const w = mount(StatsPanel, { props: { base: BASE, equipped: BASE, only: 'others' } })
       expect(w.find('table').exists()).toBe(false)
       expect(w.get('.none').text()).toBe('—')
+    })
+  })
+
+  describe('détail d’une valeur avec objets, au survol', () => {
+    const line = (kind: SourceKind, value: number, name: string | null = null, pieces: number | null = null) => ({
+      kind,
+      name,
+      pieces,
+      value,
+    })
+    /** lignes de l'infobulle montrée : [libellé, valeur] */
+    const tip = (w: ReturnType<typeof mount>) =>
+      w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+
+    it('montre au survol la base, chaque objet et le total, puis disparaît', async () => {
+      const sources = breakdown({ strength: [line('base', 30), line('item', 10, 'Shako'), line('item', 5, 'Ring')] })
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources } })
+      expect(w.find('.sources').exists()).toBe(false)
+      const cell = row(w, 'Strength').get('td.equipped')
+      await cell.trigger('mouseenter')
+      expect(tip(w)).toEqual([
+        ['Base', '30'],
+        ['Shako', '+10'],
+        ['Ring', '+5'],
+        ['Total', '45'],
+      ])
+      await cell.trigger('mouseleave')
+      expect(w.find('.sources').exists()).toBe(false)
+    })
+
+    const ALL_KINDS = [
+      line('base', 50),
+      line('item', 300, 'Shako'),
+      line('ownSetBonus', 25, 'Tal Rasha’s Fire-Spun Cloth'),
+      line('setBonus', 50, 'Tal Rasha’s Wrappings', 3),
+      line('percent', 813),
+      line('rounding', -1),
+      line('penalty', -100),
+      line('cap', -3),
+    ]
+
+    const life = () =>
+      mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources: breakdown({ life: ALL_KINDS }) } })
+
+    it('nomme chaque sorte de ligne et signe les parts, bonus de set en vert de set', async () => {
+      const w = life()
+      await row(w, 'Life').get('td.equipped').trigger('mouseenter')
+      expect(tip(w)).toEqual([
+        ['Base', '50'],
+        ['Shako', '+300'],
+        ['Tal Rasha’s Fire-Spun Cloth (set bonus)', '+25'],
+        ['Tal Rasha’s Wrappings (3 pieces)', '+50'],
+        ['% of the maximum', '+813'],
+        ['Rounding', '-1'],
+        ['Difficulty penalty', '-100'],
+        ['Cap', '-3'],
+        ['Total', '1,234'],
+      ])
+      const classes = w.findAll('.sources tr').map((tr) => tr.classes())
+      expect(classes).toEqual([[], [], ['q-set'], ['q-set'], [], [], [], [], ['total']])
+    })
+
+    it('détaille chaque cellule d’une résistance avec sa difficulté', async () => {
+      const fire = [
+        [line('item', 75, 'Ring')],
+        [line('item', 75, 'Ring')],
+        [line('item', 165, 'Ring'), line('penalty', -100)],
+      ]
+      const sources = breakdown({ resistances: { ...breakdown().resistances, fire } })
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'resistances' } })
+      const cells = row(w, 'Fire').findAll('td')
+      await cells[2].trigger('mouseenter')
+      expect(tip(w)).toEqual([
+        ['Ring', '+165'],
+        ['Difficulty penalty', '-100'],
+        ['Total', '15'],
+      ])
+      await cells[2].trigger('mouseleave')
+      await cells[0].trigger('mouseenter')
+      expect(tip(w)).toEqual([
+        ['Ring', '+75'],
+        ['Total', '75'],
+      ])
+      // une seule infobulle à la fois
+      expect(w.findAll('.sources')).toHaveLength(1)
+    })
+
+    it('ne montre rien pour une valeur sans détail, et un curseur d’aide sur celles qui en ont', async () => {
+      const sources = breakdown({
+        strength: [line('item', 15, 'Shako')],
+        resistances: { ...breakdown().resistances, cold: [[line('item', 30, 'Ring')], [], []] },
+      })
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, points: { stat: 1, skill: 0 } } })
+      expect(row(w, 'Strength').get('td.equipped').classes()).toContain('detailed')
+      expect(row(w, 'Cold').findAll('td').map((c) => c.classes('detailed'))).toEqual([true, false, false])
+      const dexterity = row(w, 'Dexterity').get('td.equipped')
+      expect(dexterity.classes()).not.toContain('detailed')
+      await dexterity.trigger('mouseenter')
+      await row(w, 'Cold').findAll('td')[1].trigger('mouseenter')
+      await row(w, 'Stat points').get('td.equipped').trigger('mouseenter')
+      expect(w.find('.sources').exists()).toBe(false)
+    })
+
+    it('garde le signe pour cent d’une statistique en pour cent', async () => {
+      const sources = breakdown({ castRate: [line('item', 20, 'Spirit')] })
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'others' } })
+      const cell = row(w, 'Faster cast rate').get('td.equipped')
+      await cell.trigger('mouseenter')
+      expect(tip(w)).toEqual([
+        ['Spirit', '+20%'],
+        ['Total', '20%'],
+      ])
+      await cell.trigger('mouseleave')
+      expect(w.find('.sources').exists()).toBe(false)
+    })
+
+    it('en français', async () => {
+      store.status = { language: 'fr' } as Status
+      const w = life()
+      await row(w, 'Vie').get('td.equipped').trigger('mouseenter')
+      expect(tip(w).map((r) => r[0])).toEqual([
+        'Base',
+        'Shako',
+        'Tal Rasha’s Fire-Spun Cloth (bonus de set)',
+        'Tal Rasha’s Wrappings (3 pièces)',
+        '% du maximum',
+        'Arrondi',
+        'Pénalité de difficulté',
+        'Plafond',
+        'Total',
+      ])
     })
   })
 
