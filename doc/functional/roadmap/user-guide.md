@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/user-guide`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
 
-**State (2026-12-13): G1 done, waiting for the user's review.**
+**State (2026-12-13): G1 done; G2 and G3 (the guide as a PDF from the interface) in progress.**
 
 ## Goal
 
@@ -15,8 +15,12 @@ A complete user guide with screenshots (user's request, 2026-12-13), built on [u
 - **Paths shown** (orchestrator choice, 2026-12-13): neutral paths (`C:\Users\Public\…`), never a path holding the user's name.
 - **Place of the images** (orchestrator choice, 2026-12-13): `doc/functional/images/user-guide/`, PNG, 1440 px wide; the procedure to retake them is in [development.md](../../development/development.md#screenshots-of-the-user-guide).
 
+- **PDF from the interface** (user decisions, 2026-12-13): the guide can be downloaded as a PDF from the interface, through an icon-only button "?" in the header (next to ⚙). The PDF is generated from `doc/functional/user-guide.md` and its screenshots by a script (Markdown → HTML → PDF with headless Edge), committed, and served with the front end (`frontend/public/`); it is generated again whenever the guide changes.
+
 ## Increments
 
 | # | Increment | Parts | State |
 |---|---|---|---|
 | G1 | 15 screenshots (characters, sheet, statistics and their detail, layout and item card, mule, shared stash, archive, Items tab, search, export, Move to…, Transfer tab and buffer, backups, scans, settings); contents, "The interface at a glance", "Troubleshooting" | `doc/` | done (2026-12-13) |
+| G2 | Script that turns `user-guide.md` and its screenshots into `frontend/public/user-guide.pdf` (Markdown → HTML → PDF with headless Edge), the PDF generated and committed | `frontend` (script, `public/`) | to do |
+| G3 | "?" button of the header: downloads the PDF of the user guide (`/user-guide.pdf`), title and label en / fr | `frontend` | to do |
