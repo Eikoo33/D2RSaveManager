@@ -61,6 +61,8 @@ const experience = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* largeur des statistiques du mercenaire : la barre d'expérience ne traverse pas tout un bloc empilé */
+  max-width: 460px;
   margin-bottom: 10px;
   font-size: 13px;
 }

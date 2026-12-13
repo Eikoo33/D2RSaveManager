@@ -359,7 +359,6 @@ const messages = {
   'stats.main': 'Statistics',
   'stats.resistances': 'Resistances',
   'stats.others': 'Other',
-  'stats.mercenary': 'Mercenary (level {n})',
   'stats.base': 'Base',
   'stats.equipped': 'With items',
   'stats.strength': 'Strength',
