@@ -16,6 +16,7 @@ const messages: Record<Key, string> = {
   'scan.off': 'scan automatique désactivé',
   'scan.live': 'scan en continu : le jeu est lancé, les sauvegardes sont prises en compte aussitôt',
   'settings': 'Réglages',
+  'userGuide': 'Guide utilisateur (PDF, en anglais)',
   'banner.offline': 'Le backend ne répond pas. Lancez-le puis rechargez la page.',
   'banner.noSaves': 'Dossier des sauvegardes introuvable :',
   'change': 'Changer',

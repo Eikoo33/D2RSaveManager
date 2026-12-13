@@ -23,4 +23,4 @@ A complete user guide with screenshots (user's request, 2026-12-13), built on [u
 |---|---|---|---|
 | G1 | 15 screenshots (characters, sheet, statistics and their detail, layout and item card, mule, shared stash, archive, Items tab, search, export, Move to…, Transfer tab and buffer, backups, scans, settings); contents, "The interface at a glance", "Troubleshooting" | `doc/` | done (2026-12-13) |
 | G2 | Script that turns `user-guide.md` and its screenshots into `frontend/public/user-guide.pdf` (Markdown → HTML → PDF with headless Edge), the PDF generated and committed | `frontend` (script, `public/`) | to do |
-| G3 | "?" button of the header: downloads the PDF of the user guide (`/user-guide.pdf`), title and label en / fr | `frontend` | to do |
+| G3 | "?" button of the header: downloads the PDF of the user guide (`/user-guide.pdf`), title and label en / fr | `frontend` | **done** (2026-12-13): an `a.ghost` link before ⚙ (styled as the icon buttons) downloads `/user-guide.pdf` as `D2R-Save-Manager-user-guide.pdf`; title and aria-label `userGuide`, "User guide (PDF)" / "Guide utilisateur (PDF, en anglais)" (EF-ETAT-02); 2 tests in `App.test.ts` |

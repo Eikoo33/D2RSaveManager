@@ -76,7 +76,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 ## 5. Buttons and controls
 
 - **A button that carries text is framed** (`button` of `style.css`: `--panel-3` background, `--border-strong` border, gold-dim border on hover); `small` for the compact version (3×8 px, 12.5 px); `white-space: nowrap` for a short label next to a field. The tests check that a text button never has the `ghost` class.
-- **`ghost`** (transparent, muted, framed on hover) is reserved for **icon-only buttons**: ✎ and 🗑 of the folders, ✕ to close, ⟳ and ⚙ of the header, the I / II weapon-set toggle.
+- **`ghost`** (transparent, muted, framed on hover) is reserved for **icon-only buttons**: ✎ and 🗑 of the folders, ✕ to close, ⟳, ? and ⚙ of the header, the I / II weapon-set toggle.
 - **Exception** *(item move, user decision 2026-12-11)*: the buffer button (`BufferToggle`) is icon-only but **framed** (`small buffer-toggle`), with an 18 px inbox icon, about 28 px high; grey when the item is not in the buffer, icon and border cyan (`--buffer`) when it is, kept on hover.
 - `primary`: brown-gold gradient, light text, for the main action of a form or dialog. `danger`: dark red border, pink text, for an action that removes something.
 - A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists ("Select all" / "Unselect all", ticked and empty box).
@@ -102,7 +102,7 @@ What follows describes the disposition of each screen and recurring block as the
   - brand: 32 px logo, then the gold title (19 px), gap 10;
   - tabs (12 px from the brand, gap 4): Characters, Items, *(item move)* Transfer, Backups, Scans; each tab is a button padded 6 × 14, muted and unframed; the active one gold, framed (`--border-strong`), `--panel-3` background;
   - a spacer pushes the rest to the right;
-  - statistics (12.5 px, muted), then the yellow "game running" badge while the game runs, then ⟳ (rescan, its `title` gives the last and next scans) and ⚙ (settings), both `ghost`.
+  - statistics (12.5 px, muted), then the yellow "game running" badge while the game runs, then ⟳ (rescan, its `title` gives the last and next scans), ? (downloads the user guide as a PDF: a link `a.ghost`, drawn exactly like the ghost buttons, because it leads to a file rather than acting in the page) and ⚙ (settings), all three `ghost`.
   - On a narrow window the header wraps (`flex-wrap`) instead of overflowing: the tabs, the statistics and the buttons go to the next line, and the tabs themselves wrap if needed.
 - **Banner**, full width under the header, one line (padding 8 × 18, 13 px, gap 10): red (`#3a1714`) when the backend is unreachable; yellow (`#33280f`) when the saves folder is missing, with the path in `code` and a small "Change" button that opens the settings.
 - **Content**: the five tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left. The active tab is remembered (`localStorage`); a click on an owner name anywhere switches to Characters.
