@@ -1,8 +1,10 @@
 # Update of the Windows installer
 
+> **Archived** on 2026-12-13: merged into `main` by the commit cb10652. No longer maintained.
+
 > Working file of the feature (branch `feature/update-installer`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-13): in progress.**
+**State (2026-12-13): I1 to I3 done; feature finished, merged.**
 
 ## Goal
 
