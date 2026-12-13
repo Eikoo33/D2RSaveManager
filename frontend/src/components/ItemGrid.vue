@@ -10,7 +10,8 @@ import BufferMark from './BufferMark.vue'
 
 /**
  * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
- * taille réelle (invWidth × invHeight) à sa position (x, y). Les cases cachées (potions non listées) sont hachurées.
+ * taille réelle (invWidth × invHeight) à sa position (x, y). Les cases cachées (potions non servies comme objets)
+ * sont hachurées.
  */
 const props = defineProps<{
   items: ItemRecord[]

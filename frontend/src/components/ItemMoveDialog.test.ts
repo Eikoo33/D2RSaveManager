@@ -82,6 +82,7 @@ const sheet = (...items: ItemRecord[]) =>
     character: CHARACTERS[0],
     items,
     hiddenCells: [] as OccupiedCells[],
+    potions: [] as ItemRecord[],
     inventoryCarryConflicts: [],
     stats: characterStats(),
     mercenaryStats: null,
@@ -402,6 +403,28 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     expect(tiles(w)).toEqual([
       ['Grand Charm', 'grid-column: 6 / span 1; grid-row: 2 / span 3;', false],
       ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
+    ])
+  })
+
+  it('dessine les potions de la place avec leur image, sans hachurer leurs cases', async () => {
+    const potion = rec('/Azula#9', 'Super Healing Potion', { x: 9, y: 3 })
+    potion.item.code = 'hp5'
+    const hidden: OccupiedCells[] = [
+      { location: 'inventory', x: 9, y: 3, width: 1, height: 1 },
+      { location: 'inventory', x: 8, y: 3, width: 1, height: 1 },
+    ]
+    characterSheet.mockResolvedValue({ ...sheet(SHAKO), hiddenCells: hidden, potions: [potion] })
+    const w = await open([SHAKO])
+    await choose(w, '/Azula', 'inventory')
+
+    expect(tiles(w)).toEqual([
+      ['Super Healing Potion', 'grid-column: 10 / span 1; grid-row: 4 / span 1;', false],
+      ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
+    ])
+    expect(w.get('.preview-layout button.tile img').attributes('src')).toMatch(/\/bases\/superhealing\.png$/)
+    // seule reste hachurée la case cachée sans potion servie
+    expect(w.findAll('.preview-layout .hidden-cell').map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 9 / span 1; grid-row: 4 / span 1;',
     ])
   })
 
@@ -900,6 +923,18 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     expect(characterSheet).toHaveBeenCalledOnce()
     expect(characterSheet).toHaveBeenCalledWith('', 'Azula')
     expect(characterSheet.mock.invocationCallOrder[0]).toBeGreaterThan(move.mock.invocationCallOrder[0])
+  })
+
+  it("retrouve une potion choisie parmi les potions de la fiche relue", async () => {
+    const potion = (id: string) => rec(id, 'Super Healing Potion', { contentHash: 'hash-potion' })
+    // après le départ de Shako, la potion devient le premier objet d'Azula
+    characterSheet.mockResolvedValue({ ...sheet(), potions: [potion('/Azula#1')] })
+    const { move } = await run([SHAKO, potion('/Azula#2')])
+
+    expect(move.mock.calls.map((c) => c.slice(0, 2))).toEqual([
+      ['/Azula#1', 'hash-/Azula#1'],
+      ['/Azula#1', 'hash-potion'],
+    ])
   })
 
   it("relit la fiche d'un personnage archivé dans son dossier", async () => {

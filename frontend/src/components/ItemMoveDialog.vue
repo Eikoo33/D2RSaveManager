@@ -15,6 +15,7 @@ import { alertDialog } from '../dialogs'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import { t } from '../i18n'
 import { isOwnSpot } from '../itemDrag'
+import { unservedCells } from '../potions'
 import { unpick } from '../selection'
 import { changed, isMule, toast } from '../store'
 import EquipmentDoll from './EquipmentDoll.vue'
@@ -60,7 +61,7 @@ const running = ref(false)
 const stopped = ref<string | null>(null)
 /** les propriétaires n'ont pas pu être lus : aucune destination n'est proposée */
 const loadError = ref<string | null>(null)
-/** objets et cases cachées du propriétaire choisi, ou l'erreur de leur lecture */
+/** objets (potions comprises) et cases cachées du propriétaire choisi, ou l'erreur de leur lecture */
 const ownerItems = ref<ItemRecord[]>([])
 const ownerHidden = ref<OccupiedCells[]>([])
 const layoutError = ref<string | null>(null)
@@ -148,8 +149,8 @@ async function readOwner() {
   try {
     if (character.value) {
       const res = await api.character(character.value.folder, character.value.name)
-      ownerItems.value = res.items
-      ownerHidden.value = res.hiddenCells
+      ownerItems.value = [...res.items, ...res.potions]
+      ownerHidden.value = unservedCells(res.hiddenCells, res.potions)
     } else ownerItems.value = await api.stash(owner.value)
   } catch (e) {
     layoutError.value = (e as Error).message
@@ -333,16 +334,20 @@ function arrivalOf(p: MovePreview): MoveDestination {
   return isDoll.value ? { owner, place, slot: p.x } : { owner, place, cell: { x: p.x, y: p.y } }
 }
 
+/** objets actuels du propriétaire de l'objet choisi, potions d'un personnage comprises */
+async function itemsOfOwner(picked: ItemRecord): Promise<ItemRecord[]> {
+  if (picked.ownerType === 'stash') return api.stash(picked.ownerId)
+  const sheet = await api.character(picked.folder, picked.ownerName)
+  return [...sheet.items, ...sheet.potions]
+}
+
 /**
  * L'objet choisi tel qu'il est maintenant chez son propriétaire : les ids sont des numéros d'ordre, qu'un
  * déplacement précédent a pu décaler. Il est retrouvé par son empreinte ; parmi des objets identiques, on écarte ceux
  * que la série vient de poser chez ce propriétaire (`done` : places d'arrivée).
  */
 async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRecord> {
-  const items =
-    picked.ownerType === 'stash'
-      ? await api.stash(picked.ownerId)
-      : (await api.character(picked.folder, picked.ownerName)).items
+  const items = await itemsOfOwner(picked)
   const justMoved = (r: ItemRecord) =>
     r.ownerId === owner.value && done.some((p) => p.location === r.location && p.x === r.x && p.y === r.y)
   const found = items.find((r) => r.contentHash === picked.contentHash && !justMoved(r))

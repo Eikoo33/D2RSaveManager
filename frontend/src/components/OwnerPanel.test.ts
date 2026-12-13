@@ -52,13 +52,26 @@ const AZULA = [
 const SHARED = [rec('/Shared.d2i', 1, 'stash-tab-1', 0, 0), rec('/Shared.d2i', 2, 'stash-tab-3', 9, 9)]
 
 /** fiche d'un personnage telle que l'API la renvoie */
-const sheet = (character: CharacterInfo, items: ItemRecord[], inventoryCarryConflicts: CarryConflict[] = []) =>
+const sheet = (
+  character: CharacterInfo,
+  items: ItemRecord[],
+  inventoryCarryConflicts: CarryConflict[] = [],
+  potions: ItemRecord[] = [],
+) =>
   ({
     character,
     items,
-    hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }],
+    hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }, ...potions.map(cellOf)],
+    potions,
     inventoryCarryConflicts,
   }) as Awaited<ReturnType<typeof api.character>>
+/** cases cachées d'une potion, telles que l'API les renvoie aussi */
+const cellOf = (r: ItemRecord) => ({ location: r.location, x: r.x, y: r.y, width: 1, height: 1 })
+/** potion d'Azula dans son inventaire */
+const POTION = {
+  ...rec('/Azula', 5, 'inventory', 5, 2, 'hp5'),
+  item: { ...rec('/Azula', 5, 'inventory', 5, 2, 'hp5').item, name: 'Super Healing Potion', category: 'poti' },
+} as ItemRecord
 
 let characterSheet: ReturnType<typeof vi.spyOn>
 let stashItems: ReturnType<typeof vi.spyOn>
@@ -398,6 +411,25 @@ describe("panneau d'un propriétaire : relecture", () => {
 })
 
 describe("panneau d'un propriétaire : sélection et glisser-déposer", () => {
+  it("dessine les potions d'un personnage, les choisit, les saisit et les envoie avec les objets lus", async () => {
+    characterSheet.mockResolvedValue(sheet(CHARACTERS[0], AZULA, [], [POTION]))
+    const w = open()
+    await choose(w, '/Azula')
+    expect(titles(w)[2]).toBe('Inventory (1)')
+    const tile = w.findAll('.tile').find((b) => b.attributes('title') === 'Super Healing Potion')!
+    expect(tile.get('img').attributes('src')).toMatch(/\/bases\/superhealing\.png$/)
+    // seule reste hachurée la case cachée sans potion servie (dans le cube)
+    expect(w.findAll('.hidden-cell')).toHaveLength(1)
+    expect(w.emitted('items')).toEqual([[[...AZULA, POTION]]])
+    await tile.trigger('click')
+    await tile.trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(w.emitted('drag')).toEqual([[POTION]])
+    // la potion choisie reste choisie à la relecture
+    store.revision++
+    await flushPromises()
+    expect(isPicked(POTION.id)).toBe(true)
+  })
+
   it("choisit ou retire de la sélection l'objet cliqué, d'un personnage comme d'un coffre", async () => {
     const w = open()
     await choose(w, '/Azula')
