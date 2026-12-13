@@ -60,6 +60,31 @@ interface CharacterStats {
 interface MercenaryStats { level: number; base: StatValues; equipped: StatValues }  // level: for its item requirements
 ```
 
+### Detail by source (S9 / S10, proposal of the orchestrator, 2026-12-13)
+
+`CharacterStats` gains `equippedSources: StatBreakdown[]` (`[weapon set I, weapon set II]`, parallel to `equipped`), `MercenaryStats` gains `equippedSources: StatBreakdown`:
+
+```ts
+type SourceKind = 'base' | 'item' | 'ownSetBonus' | 'setBonus' | 'percent' | 'rounding' | 'penalty' | 'cap'
+interface SourceLine {
+  kind: SourceKind
+  name: string | null      // item (item / ownSetBonus) or set (setBonus) name, in the item language; null otherwise
+  pieces: number | null    // setBonus only: number of pieces worn
+  value: number            // the lines of a statistic add up to its value in `equipped`
+}
+interface StatBreakdown {
+  strength: SourceLine[]; dexterity: SourceLine[]
+  vitality: SourceLine[]; energy: SourceLine[]           // [] when the value is null
+  life: SourceLine[]; mana: SourceLine[]; stamina: SourceLine[]
+  resistances: {                                         // [normal, nightmare, hell]
+    fire: SourceLine[][]; cold: SourceLine[][]; lightning: SourceLine[][]; poison: SourceLine[][]
+  }
+  attackSpeed: SourceLine[]; castRate: SourceLine[]; hitRecovery: SourceLine[]; runWalk: SourceLine[]; blockRate: SourceLine[]
+  magicFind: SourceLine[]; goldFind: SourceLine[]
+  damageReduced: SourceLine[]; damageReducedPercent: SourceLine[]; magicDamageReduced: SourceLine[]
+}
+```
+
 ## Increments
 
 | # | Content | Where | State |
