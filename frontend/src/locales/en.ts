@@ -384,6 +384,7 @@ const messages = {
   'stats.damageReducedPercent': 'Damage reduced (%)',
   'stats.magicDamageReduced': 'Magic damage reduced',
   'stats.source.base': 'Base',
+  'stats.source.quest': 'Anya’s quest',
   'stats.source.item': '{name}',
   'stats.source.ownSetBonus': '{name} (set bonus)',
   'stats.source.setBonus': '{name} ({pieces} pieces)',

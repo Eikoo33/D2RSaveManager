@@ -282,6 +282,25 @@ describe('statistiques d’un porteur', () => {
       expect(w.findAll('.sources')).toHaveLength(1)
     })
 
+    it('nomme et signe la ligne des parchemins de la quête d’Anya, en anglais et en français', async () => {
+      const fire = [[], [], [line('base', 0), line('quest', 30), line('item', 85, 'Ring'), line('penalty', -100)]]
+      const sources = breakdown({ resistances: { ...breakdown().resistances, fire } })
+      const hover = async () => {
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'resistances' } })
+        await w.findAll('table.resistances tbody tr')[0].findAll('td')[2].trigger('mouseenter')
+        return tip(w)
+      }
+      expect(await hover()).toEqual([
+        ['Base', '0'],
+        ['Anya’s quest', '+30'],
+        ['Ring', '+85'],
+        ['Difficulty penalty', '-100'],
+        ['Total', '15'],
+      ])
+      store.status = { language: 'fr' } as Status
+      expect((await hover())[1]).toEqual(['Quête d’Anya', '+30'])
+    })
+
     it('ne montre rien pour une valeur sans détail, et un curseur d’aide sur celles qui en ont', async () => {
       const sources = breakdown({
         strength: [line('item', 15, 'Shako')],
