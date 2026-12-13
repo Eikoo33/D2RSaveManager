@@ -13,6 +13,7 @@ How a version of D2R Save Manager is published, from the request to the GitHub r
 
   The version is the `version` of `[workspace.package]` in `backend/Cargo.toml`. `release.yml` refuses a tag that does not match it.
 - **The tagged commit must be on `main`**: `release.yml` checks it and stops otherwise.
+- **Between two releases** (user rule, 2026-12-13): `main` carries the next version as a beta, `X.(Y+1).0-beta` after the release `X.Y` or `X.Y.Z` (for example `1.3.0-beta` after `1.2`), or `(X+1).0.0-beta` when the request of the release asks to move to the next major version afterwards. The release bumps it to `X.Y.0` (step 2), then sets the next beta once pushed (step 7). The beta is never tagged: `release.yml` only accepts a tag that matches the version.
 - **History**: versions `0.1` to `0.17` belong to the Java backend. `1.0` is the first release of the Rust backend.
 
 ## Procedure
@@ -42,7 +43,7 @@ The new version goes everywhere:
 
 | File | Field |
 |---|---|
-| `backend/Cargo.toml` | `version` of `[workspace.package]` (`X.Y.0`) |
+| `backend/Cargo.toml` | `version` of `[workspace.package]` (`X.Y.0`, replacing the beta `X.Y.0-beta`) |
 | `backend/Cargo.lock` | refreshed by `cargo.exe update --workspace --offline` (only the lines of the workspace crates change) |
 | `frontend/package.json` | `version` |
 | `frontend/package-lock.json` | `version`, twice (root and `packages[""]`) |
@@ -90,7 +91,16 @@ gh run watch <id> --exit-status
 gh release view X.Y
 ```
 
-Then report to the user, with the release link and the documents modified.
+### 7. Next beta version
+
+Once the push of `main` and of the tag is done (user rule, 2026-12-13), `main` moves to the beta of the next version: `X.(Y+1).0-beta` (after `1.2` or `1.2.1`: `1.3.0-beta`), or `(X+1).0.0-beta` if the release request asked to move to the next major version afterwards (after `1.2`: `2.0.0-beta`).
+
+1. the files of the table of step 2, with the version `X.(Y+1).0-beta`, written the same way in each one (`Cargo.lock` refreshed by `cargo.exe update --workspace --offline`; the two `openapi.yaml` identical);
+2. not changed: the README title, the version history, the release notes and the PDF of the user guide, which keep the last released version;
+3. the runners check it (`cargo xtask verify --without-mutants`, then `npm run test:coverage` and `npm run build`);
+4. commit on `main`: `update: version X.(Y+1)-beta`. It is pushed only on an explicit request, like any other commit; the next release request starts from it.
+
+Then report to the user, with the release link, the new beta version and the documents modified.
 
 ### 6. If the workflow fails
 
