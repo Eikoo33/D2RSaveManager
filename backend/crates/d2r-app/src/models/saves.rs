@@ -1,5 +1,6 @@
 //! Saves as listed and detailed: characters, shared stashes, their occupied cells, folders.
 
+use d2r_core::mercenaries::MercenaryIdentity;
 use d2r_core::scan_labels::Location;
 use serde::Serialize;
 
@@ -125,6 +126,52 @@ pub struct CharacterDetail {
     /// The statistics of its mercenary, none without a mercenary of known type and
     /// experience.
     pub mercenary_stats: Option<MercenaryStats>,
+    /// Its mercenary as the game names it, in the interface language; none without a
+    /// mercenary or with a type unknown to the game.
+    pub mercenary: Option<MercenaryInfo>,
+}
+
+/// The mercenary of a character: name, type and experience.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MercenaryInfo {
+    /// Its name, `?` if its name number is past the names of its type.
+    pub name: String,
+    /// Its kind: Rogue Scout, Desert Mercenary, Iron Wolf or Barbarian.
+    pub kind: String,
+    /// Act where it is hired, 1 to 5.
+    pub act: u8,
+    /// Difficulty where it is hired: 1 Normal, 2 Nightmare, 3 Hell.
+    pub difficulty: u8,
+    /// Name of the skill that sets its variant apart, empty if its type has none.
+    pub variant: String,
+    /// It is dead.
+    pub dead: bool,
+    /// Its level.
+    pub level: u8,
+    /// Its experience.
+    pub experience: u32,
+    /// Experience that reaches its level.
+    pub level_experience: u64,
+    /// Experience that reaches its next level, none at the highest level.
+    pub next_level_experience: Option<u64>,
+}
+
+impl From<MercenaryIdentity> for MercenaryInfo {
+    fn from(identity: MercenaryIdentity) -> Self {
+        MercenaryInfo {
+            name: identity.name,
+            kind: identity.kind,
+            act: identity.act,
+            difficulty: identity.difficulty,
+            variant: identity.variant,
+            dead: identity.dead,
+            level: identity.level,
+            experience: identity.experience,
+            level_experience: identity.level_experience,
+            next_level_experience: identity.next_level_experience,
+        }
+    }
 }
 
 /// Items of the inventory of a character that share a `carry1` group of the game (Gheed's
@@ -175,7 +222,8 @@ mod tests {
     use d2r_save::error::ReadError;
 
     use super::{
-        CarryConflict, CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
+        CarryConflict, CharacterDetail, CharacterInfo, FolderInfo, MercenaryInfo, OccupiedCells,
+        StashInfo,
     };
     use crate::models::items::tests::rune;
     use crate::models::statistics::CharacterStats;
@@ -252,12 +300,33 @@ mod tests {
             }],
             stats: CharacterStats::default(),
             mercenary_stats: None,
+            mercenary: None,
         };
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"potions":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"potions":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null,"mercenary":null}}"#
             )
+        );
+    }
+
+    #[test]
+    fn a_mercenary_is_written_with_the_names_of_the_api() {
+        let mercenary = MercenaryInfo {
+            name: "Alhizeer".to_owned(),
+            kind: "Desert Mercenary".to_owned(),
+            act: 2,
+            difficulty: 3,
+            variant: "Holy Freeze".to_owned(),
+            dead: false,
+            level: 94,
+            experience: 110_609_912,
+            level_experience: 109_124_600,
+            next_level_experience: None,
+        };
+        assert_eq!(
+            serde_json::to_string(&mercenary).expect("serializable"),
+            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
         );
     }
 

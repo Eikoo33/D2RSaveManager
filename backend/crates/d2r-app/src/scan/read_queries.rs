@@ -77,6 +77,7 @@ pub fn character(
             .unwrap_or_default(),
         stats: snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
         mercenary_stats: snapshot.mercenary_stats.get(&info.id).cloned(),
+        mercenary: snapshot.mercenaries.get(&info.id).cloned(),
     })
 }
 
@@ -217,7 +218,9 @@ mod tests {
         unique_info,
     };
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::saves::{
+        CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
+    };
     use crate::models::sets_and_uniques::SetOwner;
     use crate::models::statistics::{CharacterStats, MercenaryStats, StatBreakdown, StatValues};
     use crate::scan::Languages;
@@ -311,6 +314,22 @@ mod tests {
         }
     }
 
+    /// The mercenary of Azula.
+    fn mercenary() -> MercenaryInfo {
+        MercenaryInfo {
+            name: "Alhizeer".to_owned(),
+            kind: "Desert Mercenary".to_owned(),
+            act: 2,
+            difficulty: 3,
+            variant: "Holy Freeze".to_owned(),
+            dead: true,
+            level: 94,
+            experience: 110_609_912,
+            level_experience: 109_124_600,
+            next_level_experience: Some(112_632_000),
+        }
+    }
+
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
             code: "hp1".to_owned(),
@@ -342,6 +361,7 @@ mod tests {
             inventory_carry_conflicts: HashMap::from([("/Azula".to_owned(), vec![conflict()])]),
             stats: HashMap::from([("/Azula".to_owned(), stats())]),
             mercenary_stats: HashMap::from([("/Azula".to_owned(), mercenary_stats())]),
+            mercenaries: HashMap::from([("/Azula".to_owned(), mercenary())]),
             signatures: Vec::new(),
         }
     }
@@ -450,6 +470,7 @@ mod tests {
                 inventory_carry_conflicts: vec![conflict()],
                 stats: stats(),
                 mercenary_stats: Some(mercenary_stats()),
+                mercenary: Some(mercenary()),
             }
         );
         let lydia = character(&library, "mULES", "lydia").expect("found");
@@ -459,8 +480,8 @@ mod tests {
         assert!(lydia.potions.is_empty());
         assert!(lydia.inventory_carry_conflicts.is_empty());
         assert_eq!(
-            (lydia.stats, lydia.mercenary_stats),
-            (CharacterStats::default(), None)
+            (lydia.stats, lydia.mercenary_stats, lydia.mercenary),
+            (CharacterStats::default(), None, None)
         );
         assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
     }

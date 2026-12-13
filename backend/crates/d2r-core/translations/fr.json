@@ -206,6 +206,8 @@
   "location.stashMaterials": "Matériaux",
   "location.stashRunes": "Runes",
   "location.stashTab": "Onglet {number}",
+  "mercenary.kind.ironWolf": "Loup de fer",
+  "mercenary.kind.rogueScout": "Éclaireuse rogue",
   "monster.returned": "Ranimé",
   "quality.crafted": "Artisanal",
   "quality.inferior": "Inférieur",
