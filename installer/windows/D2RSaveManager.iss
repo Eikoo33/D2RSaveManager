@@ -76,6 +76,7 @@ french.MissingSaves=Ce dossier n'existe pas :%n%1%n%nContinuer quand même ?
 french.StoppingApp=Arrêt de D2R Save Manager…
 french.UninstallingPrevious=Désinstallation de l'installation précédente…
 french.UninstallFailed=L'installation précédente dans %1 n'a pas pu être désinstallée (code %2). Désinstallez-la depuis les paramètres de Windows, puis relancez cette installation.
+french.PreviousElsewhere=Une installation précédente de D2R Save Manager existe dans un autre dossier :%n%1%n%nElle sera désinstallée avant l'installation dans :%n%2%n%nVos réglages, historiques et journaux sont conservés. Continuer ?
 french.LaunchNow=Lancer D2R Save Manager maintenant (il se lance aussi à chaque ouverture de session)
 french.ShortcutComment=Ouvre l'interface de D2R Save Manager (et le lance s'il ne tourne pas)
 french.DeleteData=Supprimer aussi les données de l'application (réglages, historiques, journaux) ?%n%1
@@ -103,6 +104,7 @@ english.MissingSaves=This folder does not exist:%n%1%n%nContinue anyway?
 english.StoppingApp=Stopping D2R Save Manager…
 english.UninstallingPrevious=Uninstalling the previous installation…
 english.UninstallFailed=The previous installation in %1 could not be uninstalled (code %2). Uninstall it from Windows settings, then run this setup again.
+english.PreviousElsewhere=A previous installation of D2R Save Manager exists in another folder:%n%1%n%nIt will be uninstalled before the installation in:%n%2%n%nYour settings, histories and logs are kept. Continue?
 english.LaunchNow=Start D2R Save Manager now (it also starts each time the session opens)
 english.ShortcutComment=Opens the interface of D2R Save Manager (and starts it if it is not running)
 english.DeleteData=Also delete the application data (settings, histories, logs)?%n%1
@@ -356,10 +358,38 @@ begin
   Result := (Trim(S) <> '') and (N >= Min) and (N <= Max);
 end;
 
+// folder and uninstaller of the previous installation, read from its uninstall key; False when there is none
+// or when its uninstaller no longer exists
+function PreviousDir(var Dir, Uninstaller: String): Boolean;
+begin
+  Result := RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', Dir)
+    and RegQueryStringValue(HKCU, UninstallKey, 'UninstallString', Uninstaller);
+  if Result then
+  begin
+    Dir := RemoveBackslashUnlessRoot(Dir);
+    Uninstaller := RemoveQuotes(Uninstaller);
+    Result := (Dir <> '') and FileExists(Uninstaller);
+  end;
+end;
+
+// a previous installation exists in another folder than the one chosen on the folder page: it is uninstalled
+// before this installation (PrepareToInstall), after the user's confirmation (NextButtonClick)
+function PreviousElsewhere(var Dir, Uninstaller: String): Boolean;
+begin
+  Result := PreviousDir(Dir, Uninstaller)
+    and (CompareText(Dir, RemoveBackslashUnlessRoot(WizardDirValue)) <> 0);
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Dir, Uninstaller: String;
 begin
   Result := True;
-  if CurPageID = AppPage.ID then
+  // a silent installation goes on without asking
+  if (CurPageID = wpSelectDir) and not WizardSilent and PreviousElsewhere(Dir, Uninstaller) then
+    Result := MsgBox(FmtMessage(CustomMessage('PreviousElsewhere'), [Dir, RemoveBackslashUnlessRoot(WizardDirValue)]),
+      mbConfirmation, MB_YESNO) = IDYES
+  else if CurPageID = AppPage.ID then
   begin
     if not InRange(PortEdit.Text, 1, 65535) then
     begin
@@ -469,20 +499,6 @@ begin
     + '| Stop-Process -Force -ErrorAction SilentlyContinue; exit 0"');
 end;
 
-// folder and uninstaller of the previous installation, read from its uninstall key; False when there is none
-// or when its uninstaller no longer exists
-function PreviousDir(var Dir, Uninstaller: String): Boolean;
-begin
-  Result := RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', Dir)
-    and RegQueryStringValue(HKCU, UninstallKey, 'UninstallString', Uninstaller);
-  if Result then
-  begin
-    Dir := RemoveBackslashUnlessRoot(Dir);
-    Uninstaller := RemoveQuotes(Uninstaller);
-    Result := (Dir <> '') and FileExists(Uninstaller);
-  end;
-end;
-
 // silent uninstallation of the previous installation: its uninstaller stops its own backend, removes its Run
 // value and shortcuts (written again by this setup) and keeps the data folder (its question is skipped when
 // silent). Returns an error message for PrepareToInstall when it fails, else ''.
@@ -503,8 +519,7 @@ begin
   Result := '';
   // a previous installation in another folder than the one chosen: uninstalled first, the setup stops if
   // that fails
-  if PreviousDir(Dir, Uninstaller)
-    and (CompareText(Dir, RemoveBackslashUnlessRoot(WizardDirValue)) <> 0) then
+  if PreviousElsewhere(Dir, Uninstaller) then
   begin
     WizardForm.PreparingLabel.Caption := CustomMessage('UninstallingPrevious');
     Result := UninstallPrevious(Dir, Uninstaller);
