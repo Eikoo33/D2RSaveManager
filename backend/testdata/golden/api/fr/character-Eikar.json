@@ -1794,7 +1794,7 @@
             "energy": 76,
             "life": 1927,
             "mana": 423,
-            "stamina": 763,
+            "stamina": 668,
             "resistances": {
               "fire": [
                 75,
@@ -1841,7 +1841,7 @@
             "energy": 27,
             "life": 1873,
             "mana": 325,
-            "stamina": 745,
+            "stamina": 650,
             "resistances": {
               "fire": [
                 41,
@@ -2087,7 +2087,7 @@
                 "kind": "item",
                 "name": "Chemin des sables",
                 "pieces": null,
-                "value": 105
+                "value": 10
               }
             ],
             "resistances": {
@@ -3042,7 +3042,7 @@
                 "kind": "item",
                 "name": "Chemin des sables",
                 "pieces": null,
-                "value": 105
+                "value": 10
               }
             ],
             "resistances": {

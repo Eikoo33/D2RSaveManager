@@ -55,7 +55,8 @@ pub enum WeaponSet {
 
 /// The bonuses of the active items of a wearer, summed by stat identifier
 /// (`itemstatcost.txt`), the "per character level" stats already resolved into the stat
-/// they change.
+/// they change (`item_stamina_perlevel` excepted: the game does not add it to the maximum
+/// stamina).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StatTotals(HashMap<i32, i64>);
 
@@ -182,6 +183,11 @@ const DEXTERITY: i32 = 2;
 /// value × the level / 2^`op param`, added to the stat named by `op stat1` (`item_hp_perlevel`,
 /// `item_strength_perlevel`, `item_resist_fire_perlevel`, `item_find_magic_perlevel`...).
 const PER_LEVEL_OP: i32 = 2;
+/// Identifier of `item_stamina_perlevel`: a per level stat the game does not add to the
+/// maximum stamina (deduced from the game: Ilda's Sandstorm Trek, "+91 Maximum Stamina
+/// (Based on Character Level)", leaves her maximum stamina at its value without it), so it
+/// stays unresolved.
+const STAMINA_PER_LEVEL: i32 = 242;
 
 /// The base strength and dexterity `(strength, dexterity)` of a wearer raised by the bonuses
 /// `totals` of its active items, never below zero.
@@ -255,7 +261,7 @@ fn property_stats<'a>(
 
 /// The sum of `stats` by stat for a wearer of `level`, their stats read in `tables`. A stat
 /// per character level (`op` 2) is summed over the stats, then resolved into its stat,
-/// rounded down.
+/// rounded down, except `item_stamina_perlevel`, kept as it is.
 fn resolve<'a>(
     tables: &CodecTables,
     stats: impl Iterator<Item = &'a ItemStat>,
@@ -268,7 +274,7 @@ fn resolve<'a>(
     let mut totals: HashMap<i32, i64> = HashMap::new();
     for (id, value) in sums {
         let (id, value) = match tables.stat(id) {
-            Some(definition) if definition.op == PER_LEVEL_OP => (
+            Some(definition) if definition.op == PER_LEVEL_OP && id != STAMINA_PER_LEVEL => (
                 tables
                     .stat_id(&definition.op_stat1)
                     .expect("the game names the stat of a per level stat"),
