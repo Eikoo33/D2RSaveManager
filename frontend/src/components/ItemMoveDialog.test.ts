@@ -36,7 +36,10 @@ const rec = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
   }) as ItemRecord
 
 /** le même objet, à cette taille d'inventaire */
-const sized = (r: ItemRecord, w: number, h: number) => ({ ...r, item: { ...r.item, invWidth: w, invHeight: h } })
+const sized = (r: ItemRecord, w: number | null, h: number | null) => ({
+  ...r,
+  item: { ...r.item, invWidth: w, invHeight: h },
+})
 
 const SHAKO = sized(rec('/Azula#1', 'Shako'), 2, 2)
 const RING = rec('/Azula#2', 'Ring')
@@ -1231,5 +1234,69 @@ describe('fenêtre de déplacement : infobulles des boutons', () => {
     store.status = { language: 'fr' } as Status
     await flushPromises()
     expect(moveButton(w).attributes('title')).toBe("Le déplacement s'est arrêté : voir la raison au-dessus")
+  })
+})
+
+describe('fenêtre de déplacement : ordre de la série', () => {
+  const ARMOR = sized(rec('/Azula#4', 'Armor'), 2, 3)
+  const POLEARM = sized(rec('/Azula#5', 'Polearm'), 2, 4)
+  const BOOTS = sized(rec('/Azula#6', 'Boots'), 2, 2)
+  const WAND = sized(rec('/Azula#7', 'Wand'), 1, 2)
+  const UNKNOWN = sized(rec('/Azula#8', 'Unknown'), null, null)
+  const FLAT = sized(rec('/Azula#9', 'Flat'), 2, 0)
+
+  it("demande l'aperçu des plus grands d'abord, rend à chaque tuile sa place ; l'affichage ne change pas", async () => {
+    const w = await open([ARMOR, POLEARM])
+    await choose(w, '/Azula', 'inventory')
+
+    expect(lastSeries()).toEqual([{ itemId: '/Azula#5' }, { itemId: '/Azula#4' }])
+    expect(tile(w, 'Polearm').attributes('style')).toBe('grid-column: 1 / span 2; grid-row: 3 / span 4;')
+    expect(tile(w, 'Armor').attributes('style')).toBe('grid-column: 3 / span 2; grid-row: 3 / span 3;')
+    expect(w.findAll('.series .member').map((m) => m.text())).toEqual([
+      expect.stringContaining('Armor'),
+      expect.stringContaining('Polearm'),
+    ])
+  })
+
+  it("range par hauteur, puis surface, puis dans l'ordre de la série ; les objets sans taille en dernier", async () => {
+    const w = await open([UNKNOWN, RING, WAND, FLAT, BOOTS, AMULET, ARMOR])
+    await choose(w, '/Shared.d2i', 'stash-tab-1')
+    expect(lastSeries().map((it: MoveSeriesItem) => it.itemId)).toEqual([
+      '/Azula#4',
+      '/Azula#6',
+      '/Azula#7',
+      '/Azula#2',
+      '/Azula#3',
+      '/Azula#8',
+      '/Azula#9',
+    ])
+  })
+
+  it("met d'abord les objets dont la place est choisie, dans l'ordre de la série", async () => {
+    const w = await open([POLEARM, RING, AMULET])
+    await choose(w, '/Shared.d2i', 'stash-tab-1')
+    await dragTo(w, 'Amulet', cell(w, 9, 9))
+    await dragTo(w, 'Ring', cell(w, 8, 9))
+    expect(lastSeries()).toEqual([
+      { itemId: '/Azula#2', cell: { x: 8, y: 9 } },
+      { itemId: '/Azula#3', cell: { x: 9, y: 9 } },
+      { itemId: '/Azula#5' },
+    ])
+  })
+
+  it("déplace les objets dans l'ordre de l'aperçu, chacun à sa case", async () => {
+    const move = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
+    characterSheet.mockResolvedValue(sheet(RING, ARMOR, POLEARM))
+    const w = await open([RING, ARMOR, POLEARM])
+    await choose(w, '/Shared.d2i', 'stash-tab-1')
+    await moveButton(w).trigger('click')
+    await flushPromises()
+
+    expect(move.mock.calls.map(([id, , destination]) => [id, destination])).toEqual([
+      ['/Azula#5', { owner: '/Shared.d2i', place: 'stash-tab-1', cell: { x: 0, y: 2 } }],
+      ['/Azula#4', { owner: '/Shared.d2i', place: 'stash-tab-1', cell: { x: 2, y: 2 } }],
+      ['/Azula#2', { owner: '/Shared.d2i', place: 'stash-tab-1', cell: { x: 4, y: 2 } }],
+    ])
+    expect(toasts()).toEqual([['ok', '3 items moved to Shared stash']])
   })
 })

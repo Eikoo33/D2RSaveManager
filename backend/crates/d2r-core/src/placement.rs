@@ -7,6 +7,7 @@ pub mod attributes;
 pub mod equipment;
 pub mod limited_charms;
 pub mod occupancy;
+pub mod packing;
 
 use std::num::NonZeroU32;
 

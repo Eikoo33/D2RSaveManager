@@ -537,3 +537,83 @@ fn a_charm_that_leaves_the_inventory_no_longer_raises_the_next_items_of_the_seri
         })
     );
 }
+
+// TotoI's inventory, ten columns by four rows, is full: with some of its items put in its
+// personal stash, the cells they took are free.
+
+#[test]
+fn a_larger_item_left_without_room_by_the_series_order_takes_the_larger_room() {
+    // TotoI's items 30, two columns by four rows, and 17, two by three, out of the inventory:
+    // Lydia's armour (13), two by three, first in the series, would take the larger room on
+    // the first free cell, leaving none to her javelin (42), two by four
+    let toto = with_page(&with_page(TOTO, 30, 4), 17, 4);
+    let moves = [
+        to_grid(item("Lydia", 13), StoragePage::Inventory, None),
+        to_grid(item("Lydia", 42), StoragePage::Inventory, None),
+    ];
+    assert_eq!(
+        series(
+            store(&[("TotoI.d2s", Ok(toto))]),
+            &character("TotoI"),
+            &moves
+        ),
+        Ok(vec![
+            Ok(stored(hash(LYDIA, 13), StoragePage::Inventory, 2, 0)),
+            Ok(stored(hash(LYDIA, 42), StoragePage::Inventory, 0, 0)),
+        ])
+    );
+}
+
+#[test]
+fn the_search_fits_the_most_items_the_first_free_cells_left_out() {
+    // TotoI's items 17, two columns by three rows, and 22, one by three, out of the
+    // inventory: Eikar's grand charm (0), one by three, on the first free cell would leave no
+    // room to Lydia's belt (6), two by one; her javelin (42), two by four, never fits; her
+    // ring (22) and Eikar's cube (17) take no cell of the inventory
+    let toto = with_page(&with_page(TOTO, 17, 4), 22, 4);
+    let moves = [
+        to_slot(item("Lydia", 22), Wearer::Character, Slot::RightRing),
+        to_grid(item("Eikar", 0), StoragePage::Inventory, None),
+        to_grid(item("Eikar", 17), StoragePage::Inventory, None),
+        to_grid(item("Lydia", 6), StoragePage::Inventory, None),
+        to_grid(item("Lydia", 42), StoragePage::Inventory, None),
+    ];
+    let store = || store(&[("TotoI.d2s", Ok(toto.clone()))]);
+    assert_eq!(
+        series(store(), &character("TotoI"), &moves),
+        Ok(vec![
+            preview(
+                store(),
+                &item("Lydia", 22),
+                &equip("TotoI", Wearer::Character, Slot::RightRing)
+            ),
+            Ok(stored(hash(EIKAR, 0), StoragePage::Inventory, 8, 0)),
+            Err(ItemMoveError::CubeLeavesCharacter),
+            Ok(stored(hash(LYDIA, 6), StoragePage::Inventory, 2, 0)),
+            Err(ItemMoveError::NoRoom),
+        ])
+    );
+}
+
+#[test]
+fn an_item_moved_inside_the_destination_keeps_its_cell_and_its_former_cells_stay_taken() {
+    // TotoI's items 30, two columns by four rows, and 17, two by three, out of the inventory:
+    // its own item 22, one by three, goes to the first free cell (0, 0) and stays there, so
+    // that Lydia's javelin (42), two by four, finds no room
+    let toto = with_page(&with_page(TOTO, 30, 4), 17, 4);
+    let moves = [
+        to_grid(item("TotoI", 22), StoragePage::Inventory, None),
+        to_grid(item("Lydia", 42), StoragePage::Inventory, None),
+    ];
+    assert_eq!(
+        series(
+            store(&[("TotoI.d2s", Ok(toto))]),
+            &character("TotoI"),
+            &moves
+        ),
+        Ok(vec![
+            Ok(stored(hash(TOTO, 22), StoragePage::Inventory, 0, 0)),
+            Err(ItemMoveError::NoRoom),
+        ])
+    );
+}

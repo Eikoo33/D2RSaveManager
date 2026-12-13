@@ -252,32 +252,6 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             .map(|plan| plan.preview)
     }
 
-    /// Whether each move of `moves` to the save of `owner`, in the saves folder `saves_dir`,
-    /// is possible, and with which warnings, each accepted move placed after the previous
-    /// ones as the series of moves would place it; nothing is written. Refused as a whole
-    /// while the game runs or when the save of `owner` cannot be read.
-    pub fn preview_series(
-        &self,
-        saves_dir: &Path,
-        owner: &OwnerId,
-        moves: &[SeriesMove],
-    ) -> Result<SeriesPreview, ItemMoveError> {
-        if self.game.is_running() {
-            return Err(ItemMoveError::GameRunning);
-        }
-        let destination_file = self.save_file(saves_dir, owner)?;
-        let (_, mut receiver) = self.read(&destination_file)?;
-        Ok(moves
-            .iter()
-            .map(|series_move| {
-                let (preview, after) =
-                    self.preview_after(saves_dir, series_move, &destination_file, &receiver)?;
-                receiver = after;
-                Ok(preview)
-            })
-            .collect())
-    }
-
     /// The preview of `series_move` to the save `receiver`, read from `destination_file` and
     /// changed by the moves of the series before it, and that save once the item is placed.
     fn preview_after(
@@ -949,5 +923,6 @@ fn place(
     Ok((coordinate(cell.x), coordinate(cell.y)))
 }
 
+mod series;
 #[cfg(test)]
 mod tests;

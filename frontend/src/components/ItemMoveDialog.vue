@@ -147,11 +147,34 @@ async function readOwner() {
 }
 
 /**
- * aperçu de la série des objets inclus, avec les places choisies en glissant ; une erreur de la requête refuse chaque
- * objet. Sans objet inclus, rien n'est demandé (le serveur refuse une série vide) : rien n'arrive.
+ * clé de pose d'un objet : sa place est choisie, sinon sa hauteur et sa surface (les plus grands d'abord), sinon il est
+ * sans taille
+ */
+function placingKey(r: ItemRecord): number[] {
+  const { invWidth: w, invHeight: h } = r.item
+  if (chosen.value.has(r.id)) return [0, 0, 0]
+  return w && h ? [1, -h, -w * h] : [2, 0, 0]
+}
+
+/**
+ * ordre de pose de la série, celui de l'aperçu et du déplacement (le serveur pose chaque objet sans place choisie sur
+ * la première case libre) : les places choisies, puis les plus grands, puis les objets sans taille ; à égalité, l'ordre
+ * de la série (tri stable)
+ */
+function inPlacingOrder(items: ItemRecord[]): ItemRecord[] {
+  return [...items].sort((a, b) => {
+    const [ka, kb] = [placingKey(a), placingKey(b)]
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2]
+  })
+}
+
+/**
+ * aperçu de la série des objets inclus, dans l'ordre de pose, avec les places choisies en glissant ; une erreur de la
+ * requête refuse chaque objet. Sans objet inclus, rien n'est demandé (le serveur refuse une série vide) : rien
+ * n'arrive.
  */
 async function previewSeries() {
-  const series = included.value
+  const series = inPlacingOrder(included.value)
   const accepted = new Map<string, MovePreview>()
   const refused = new Map<string, string>()
   if (series.length > 0) {
@@ -281,7 +304,7 @@ async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRec
 async function move() {
   running.value = true
   const done: MovePreview[] = []
-  const series = movable.value
+  const series = inPlacingOrder(movable.value)
   for (const picked of series) {
     try {
       const r = done.length === 0 ? picked : await current(picked, done)
