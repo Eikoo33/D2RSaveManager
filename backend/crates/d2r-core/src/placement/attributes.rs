@@ -66,17 +66,59 @@ impl StatTotals {
     }
 }
 
+/// Where a part of the bonuses of the active items of a wearer comes from.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum ItemSource {
+    /// The item at `index` in the items of its owner (`Character.items`, or `merc_items`
+    /// for the mercenary): its own stats, those of its runeword and of the items in its
+    /// sockets, and the properties of the runes and gems there.
+    Item { index: usize },
+    /// The own set bonuses of the set item at `index` that are active.
+    OwnSetBonus { index: usize },
+    /// The bonuses of the whole set `set_key` (`sets.txt`) with its `pieces` active pieces.
+    SetBonus { set_key: String, pieces: usize },
+}
+
+/// The bonuses of one source, the "per character level" stats resolved on its own values.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SourceTotals {
+    /// The source.
+    pub(crate) source: ItemSource,
+    /// Its bonuses.
+    pub(crate) totals: StatTotals,
+}
+
+/// The bonuses of the active items of a wearer, in total and by source.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct DetailedTotals {
+    /// The total: the stats of every source summed, then the per level stats resolved.
+    pub(crate) total: StatTotals,
+    /// The sources: the active items (the worn items by their slot, then the charms of the
+    /// inventory), each followed by its own set bonuses, then the whole sets.
+    pub(crate) sources: Vec<SourceTotals>,
+}
+
+/// The bonuses of the items active on `character` with the weapon set `weapon_set`, in total
+/// and by source.
+pub(crate) fn character_detailed_totals(
+    tables: &CodecTables,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> DetailedTotals {
+    let active =
+        character.items.iter().enumerate().filter(|(_, item)| {
+            worn_in_use(item, weapon_set) || charm_of_the_inventory(tables, item)
+        });
+    detailed_totals(tables, active, character.level)
+}
+
 /// The bonuses of the items active on `character` when it uses the weapon set `weapon_set`.
 pub fn character_totals(
     tables: &CodecTables,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> StatTotals {
-    let active = character
-        .items
-        .iter()
-        .filter(|item| worn_in_use(item, weapon_set) || charm_of_the_inventory(tables, item));
-    totals(tables, active, character.level)
+    character_detailed_totals(tables, character, weapon_set).total
 }
 
 /// The bonuses of the items the mercenary of `character` wears; `None` without a mercenary,
@@ -119,7 +161,17 @@ pub(crate) fn mercenary_items_totals(
     character: &Character,
     level: u8,
 ) -> StatTotals {
-    totals(tables, character.merc_items.iter(), level)
+    mercenary_items_detailed_totals(tables, character, level).total
+}
+
+/// The bonuses of the items the mercenary of `character`, of `level`, wears, in total and by
+/// source.
+pub(crate) fn mercenary_items_detailed_totals(
+    tables: &CodecTables,
+    character: &Character,
+    level: u8,
+) -> DetailedTotals {
+    detailed_totals(tables, character.merc_items.iter().enumerate(), level)
 }
 
 /// Identifier of the strength stat (`itemstatcost.txt`).
@@ -147,27 +199,68 @@ fn raise((strength, dexterity): (u32, u32), totals: &StatTotals) -> Attributes {
     }
 }
 
-/// The bonuses of `active` items for a wearer of `level`: their stats, the properties of the
-/// runes and gems in their sockets and the bonuses of the whole sets they make, their stats
-/// read in `tables`. A stat per character level (`op` 2) is summed over the items, then
-/// resolved into its stat, rounded down.
-fn totals<'a>(
+/// The bonuses of `active` items (with their index in the items of their owner) for a wearer
+/// of `level`, in total and by source: their stats, the properties of the runes and gems in
+/// their sockets, their own set bonuses and the bonuses of the whole sets they make, their
+/// stats read in `tables`.
+fn detailed_totals<'a>(
     tables: &CodecTables,
-    active: impl Iterator<Item = &'a Item>,
+    active: impl Iterator<Item = (usize, &'a Item)>,
+    level: u8,
+) -> DetailedTotals {
+    let mut active: Vec<(usize, &Item)> = active.collect();
+    active.sort_by_key(|(_, item)| match item.mode {
+        Mode::Equipped => item.body_location,
+        _ => u8::MAX,
+    });
+    let items: Vec<&Item> = active.iter().map(|&(_, item)| item).collect();
+    let worn_pieces = set_pieces(&items);
+    let mut raw: Vec<(ItemSource, Vec<ItemStat>)> = Vec::new();
+    for &(index, item) in &active {
+        let socketed = property_stats(tables, socketed_properties(tables, item));
+        raw.push((
+            ItemSource::Item { index },
+            stats_of(item).cloned().chain(socketed).collect(),
+        ));
+        let bonuses: Vec<ItemStat> = own_set_bonuses(item, &worn_pieces).cloned().collect();
+        if !bonuses.is_empty() {
+            raw.push((ItemSource::OwnSetBonus { index }, bonuses));
+        }
+    }
+    for (set_key, pieces, properties) in whole_set_bonuses(&items, &worn_pieces) {
+        let bonuses = property_stats(tables, properties).collect();
+        raw.push((ItemSource::SetBonus { set_key, pieces }, bonuses));
+    }
+    DetailedTotals {
+        total: resolve(tables, raw.iter().flat_map(|(_, stats)| stats), level),
+        sources: raw
+            .iter()
+            .map(|(source, stats)| SourceTotals {
+                source: source.clone(),
+                totals: resolve(tables, stats.iter(), level),
+            })
+            .collect(),
+    }
+}
+
+/// The stats `properties` give, read in `tables`.
+fn property_stats<'a>(
+    tables: &'a CodecTables,
+    properties: impl IntoIterator<Item = &'static Property> + 'a,
+) -> impl Iterator<Item = ItemStat> + 'a {
+    properties
+        .into_iter()
+        .flat_map(|property| Properties::game().stats(tables, property))
+}
+
+/// The sum of `stats` by stat for a wearer of `level`, their stats read in `tables`. A stat
+/// per character level (`op` 2) is summed over the stats, then resolved into its stat,
+/// rounded down.
+fn resolve<'a>(
+    tables: &CodecTables,
+    stats: impl Iterator<Item = &'a ItemStat>,
     level: u8,
 ) -> StatTotals {
-    let active: Vec<&Item> = active.collect();
-    let worn_pieces = set_pieces(&active);
-    let mut stats: Vec<ItemStat> = active
-        .iter()
-        .flat_map(|item| stats_of(item).chain(own_set_bonuses(item, &worn_pieces)))
-        .cloned()
-        .collect();
-    let properties = active
-        .iter()
-        .flat_map(|item| socketed_properties(tables, item))
-        .chain(whole_set_bonuses(&active, &worn_pieces));
-    stats.extend(properties.flat_map(|property| Properties::game().stats(tables, property)));
     let mut sums: HashMap<i32, i64> = HashMap::new();
     for stat in stats {
         *sums.entry(stat.id).or_default() += i64::from(stat.value);
@@ -205,17 +298,25 @@ fn socketed_properties<'a>(
 }
 
 /// The bonuses of the whole sets of the set items of `active` (`sets.txt`) that the pieces
-/// `worn_pieces` make active: a partial bonus with its number of pieces worn, the full set
+/// `worn_pieces` make active, each set by its first piece in `active`, with its key and its
+/// number of pieces worn: a partial bonus with its number of pieces worn, the full set
 /// bonuses with every piece of the set.
-fn whole_set_bonuses(active: &[&Item], worn_pieces: &HashSet<i32>) -> Vec<&'static Property> {
+fn whole_set_bonuses(
+    active: &[&Item],
+    worn_pieces: &HashSet<i32>,
+) -> Vec<(String, usize, Vec<&'static Property>)> {
     let tables = UniquesAndSets::game();
-    let sets: HashSet<&str> = active
+    let mut sets: Vec<&str> = Vec::new();
+    for definition in active
         .iter()
         .filter_map(|item| set_row(item).and_then(|row| tables.set_item(row)))
-        .map(|definition| definition.set_key.as_str())
-        .collect();
+    {
+        if !sets.contains(&definition.set_key.as_str()) {
+            sets.push(&definition.set_key);
+        }
+    }
     sets.into_iter()
-        .flat_map(|set_key| {
+        .map(|set_key| {
             let members = tables.set_members(set_key);
             let count = members
                 .iter()
@@ -225,13 +326,13 @@ fn whole_set_bonuses(active: &[&Item], worn_pieces: &HashSet<i32>) -> Vec<&'stat
             let partial = bonuses
                 .into_iter()
                 .flat_map(|bonuses| &bonuses.partial)
-                .filter(move |(pieces, _)| count >= *pieces)
+                .filter(|(pieces, _)| count >= *pieces)
                 .map(|(_, property)| property);
             let full = bonuses
                 .into_iter()
-                .filter(move |_| count == members.len())
+                .filter(|_| count == members.len())
                 .flat_map(|bonuses| &bonuses.full);
-            partial.chain(full)
+            (set_key.to_owned(), count, partial.chain(full).collect())
         })
         .collect()
 }
@@ -328,8 +429,9 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{
-        Attribute, Attributes, WeaponSet, character_attributes, character_totals,
-        mercenary_attributes, mercenary_totals, socketed_properties,
+        Attribute, Attributes, ItemSource, WeaponSet, character_attributes,
+        character_detailed_totals, character_totals, mercenary_attributes, mercenary_totals,
+        socketed_properties,
     };
     use crate::codec_tables::CodecTables;
 
@@ -941,6 +1043,76 @@ mod tests {
         assert_eq!(
             mercenary_totals(CodecTables::game(), &character(vec![])),
             None
+        );
+    }
+
+    /// The strength each source of the active items of `character` (weapon set I) gives.
+    fn strength_by_source(character: &Character) -> Vec<(ItemSource, i64)> {
+        character_detailed_totals(CodecTables::game(), character, WeaponSet::First)
+            .sources
+            .into_iter()
+            .map(|source| (source.source, source.totals.get(STRENGTH)))
+            .collect()
+    }
+
+    #[test]
+    fn the_sources_are_the_worn_items_by_slot_then_the_charms_each_with_its_own_rounding() {
+        // at level 50: 3/8 per level, 18.75 by source, 37.5 for the two
+        let items = vec![
+            stored("cm1", 0, &[(STRENGTH, 4)]),
+            worn("amu", 2, &[(STRENGTH_PER_LEVEL, 3)]),
+            Item {
+                socketed: vec![item("r19", &[])],
+                ..worn("cap", 1, &[(STRENGTH, 2), (STRENGTH_PER_LEVEL, 3)])
+            },
+            stored("cm1", 4, &[(STRENGTH, 7)]),
+        ];
+        let hired = character(items);
+        assert_eq!(
+            strength_by_source(&hired),
+            [
+                (ItemSource::Item { index: 2 }, 30),
+                (ItemSource::Item { index: 1 }, 18),
+                (ItemSource::Item { index: 0 }, 4),
+            ]
+        );
+        let detailed = character_detailed_totals(CodecTables::game(), &hired, WeaponSet::First);
+        assert_eq!(detailed.total.get(STRENGTH), 53);
+    }
+
+    #[test]
+    fn the_own_set_bonuses_follow_their_item_and_the_whole_sets_come_last() {
+        let items = vec![
+            cathans_seal(),
+            set_piece("amu", 28, 2, &[]),
+            set_piece("fhl", 16, 1, &[]),
+            set_piece("brs", 15, 3, &[]),
+            stored("cm1", 0, &[(STRENGTH, 4)]),
+        ];
+        assert_eq!(
+            strength_by_source(&character(items)),
+            [
+                (ItemSource::Item { index: 2 }, 0),
+                (ItemSource::Item { index: 1 }, 0),
+                (ItemSource::Item { index: 3 }, 0),
+                (ItemSource::Item { index: 0 }, 0),
+                (ItemSource::OwnSetBonus { index: 0 }, 10),
+                (ItemSource::Item { index: 4 }, 4),
+                (
+                    ItemSource::SetBonus {
+                        set_key: "Isenhart's Armory".to_owned(),
+                        pieces: 2
+                    },
+                    10
+                ),
+                (
+                    ItemSource::SetBonus {
+                        set_key: "Cathan's Traps".to_owned(),
+                        pieces: 2
+                    },
+                    0
+                ),
+            ]
         );
     }
 }

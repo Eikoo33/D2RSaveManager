@@ -1,13 +1,16 @@
 //! Statistics of a wearer, as the character sheet of the game shows them: the base values
 //! (the save for the character, `hireling.txt` for its mercenary) and the values with the
-//! bonuses of its active items (`placement::attributes`).
+//! bonuses of its active items (`placement::attributes`), and the detail of these values by
+//! source (`Breakdown`): the base value, each item, each set bonus, the percent, the
+//! rounding, the penalty and the cap, adding up to the value.
 
 use d2r_save::character::Character;
 
 use crate::codec_tables::CodecTables;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
-    StatTotals, WeaponSet, character_totals, mercenary_items_totals, mercenary_level,
+    DetailedTotals, ItemSource, StatTotals, WeaponSet, character_detailed_totals, character_totals,
+    mercenary_items_detailed_totals, mercenary_items_totals, mercenary_level,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
@@ -114,10 +117,142 @@ pub struct MercenaryStatistics {
     pub equipped: StatValues,
 }
 
+/// Where a part of a statistic comes from.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Source {
+    /// The base value, without the items.
+    Base,
+    /// The item at `index` in the items of its owner (`Character.items`, or `merc_items` for
+    /// the mercenary): its own stats, those of its runeword and of the items in its sockets,
+    /// and the properties of the runes and gems there.
+    Item {
+        /// Index in the items of the owner.
+        index: usize,
+    },
+    /// The own set bonuses of the set item at `index` that are active.
+    OwnSetBonus {
+        /// Index in the items of the owner.
+        index: usize,
+    },
+    /// The bonuses of the whole set `set_key` (`sets.txt`) with its `pieces` active pieces.
+    SetBonus {
+        /// Index of the set in `sets.txt`.
+        set_key: String,
+        /// Number of its pieces that are active.
+        pieces: usize,
+    },
+    /// The percent bonuses of the maximum life or mana.
+    Percent,
+    /// The difference the rounding makes, so the parts add up to the value.
+    Rounding,
+    /// The penalty of the difficulty of a resistance.
+    Penalty,
+    /// The bound of a resistance (its maximum, or −100) or of a maximum resistance (95).
+    Cap,
+}
+
+/// A part of a statistic: what `source` gives to it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Contribution {
+    /// Where the part comes from.
+    pub source: Source,
+    /// The part, never 0.
+    pub value: i64,
+}
+
+/// The parts of a statistic, adding up to its value.
+pub type Detail = Vec<Contribution>;
+
+/// The parts of each statistic of a wearer with its items (the fields of [`StatValues`]);
+/// `None` where the statistic is `None`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Breakdown {
+    /// Strength.
+    pub strength: Detail,
+    /// Dexterity.
+    pub dexterity: Detail,
+    /// Vitality.
+    pub vitality: Option<Detail>,
+    /// Energy.
+    pub energy: Option<Detail>,
+    /// Maximum life.
+    pub life: Detail,
+    /// Maximum mana.
+    pub mana: Option<Detail>,
+    /// Maximum stamina.
+    pub stamina: Option<Detail>,
+    /// Resistances in Normal, Nightmare and Hell.
+    pub resistances: Elements<[Detail; 3]>,
+    /// Maximum resistances.
+    pub max_resistances: Elements<Detail>,
+    /// Increased attack speed.
+    pub attack_speed: Detail,
+    /// Faster cast rate.
+    pub cast_rate: Detail,
+    /// Faster hit recovery.
+    pub hit_recovery: Detail,
+    /// Faster run/walk.
+    pub run_walk: Detail,
+    /// Faster block rate.
+    pub block_rate: Detail,
+    /// Magic find.
+    pub magic_find: Detail,
+    /// Gold find.
+    pub gold_find: Detail,
+    /// Damage reduced.
+    pub damage_reduced: Detail,
+    /// Damage reduced, in percent.
+    pub damage_reduced_percent: Detail,
+    /// Magic damage reduced.
+    pub magic_damage_reduced: Detail,
+}
+
+/// The parts of the statistics of `character` with its items, with the weapon set I then
+/// the weapon set II.
+pub fn character_breakdown(tables: &CodecTables, character: &Character) -> [Breakdown; 2] {
+    let base = character_base(character);
+    [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+        base.breakdown(
+            tables,
+            &character_detailed_totals(tables, character, weapon_set),
+        )
+    })
+}
+
+/// The parts of the statistics of the mercenary of `character` with the items it wears;
+/// `None` without a mercenary, or when its type or its experience is unknown.
+pub fn mercenary_breakdown(tables: &CodecTables, character: &Character) -> Option<Breakdown> {
+    let (level, base) = mercenary_base(character)?;
+    let detailed = mercenary_items_detailed_totals(tables, character, level);
+    Some(base.breakdown(tables, &detailed))
+}
+
+impl From<ItemSource> for Source {
+    fn from(source: ItemSource) -> Self {
+        match source {
+            ItemSource::Item { index } => Source::Item { index },
+            ItemSource::OwnSetBonus { index } => Source::OwnSetBonus { index },
+            ItemSource::SetBonus { set_key, pieces } => Source::SetBonus { set_key, pieces },
+        }
+    }
+}
+
 /// The statistics of `character`.
 pub fn character_statistics(tables: &CodecTables, character: &Character) -> CharacterStatistics {
+    let base = character_base(character);
+    let equipped = |weapon_set| base.with(tables, &character_totals(tables, character, weapon_set));
+    CharacterStatistics {
+        unused_stat_points: character.unused_stat_points,
+        unused_skill_points: character.unused_skill_points,
+        base: base.with(tables, &StatTotals::default()),
+        equipped: [equipped(WeaponSet::First), equipped(WeaponSet::Second)],
+    }
+}
+
+/// The base values of `character`: those of its save, and the rates of its class.
+fn character_base(character: &Character) -> Base {
     let class = SkillsAndClasses::game().class_def(i32::from(character.class_id));
-    let base = Base {
+    Base {
         strength: i64::from(character.strength),
         dexterity: i64::from(character.dexterity),
         energy: Some(i64::from(character.energy)),
@@ -131,13 +266,6 @@ pub fn character_statistics(tables: &CodecTables, character: &Character) -> Char
             stamina_per_vitality: i64::from(class.stamina_per_vitality),
             mana_per_energy: i64::from(class.mana_per_energy),
         }),
-    };
-    let equipped = |weapon_set| base.with(tables, &character_totals(tables, character, weapon_set));
-    CharacterStatistics {
-        unused_stat_points: character.unused_stat_points,
-        unused_skill_points: character.unused_skill_points,
-        base: base.with(tables, &StatTotals::default()),
-        equipped: [equipped(WeaponSet::First), equipped(WeaponSet::Second)],
     }
 }
 
@@ -147,6 +275,17 @@ pub fn mercenary_statistics(
     tables: &CodecTables,
     character: &Character,
 ) -> Option<MercenaryStatistics> {
+    let (level, base) = mercenary_base(character)?;
+    Some(MercenaryStatistics {
+        level,
+        base: base.with(tables, &StatTotals::default()),
+        equipped: base.with(tables, &mercenary_items_totals(tables, character, level)),
+    })
+}
+
+/// The level of the mercenary of `character` and its base values: those of its type at its
+/// level; `None` without a mercenary, or when its type or its experience is unknown.
+fn mercenary_base(character: &Character) -> Option<(u8, Base)> {
     let (mercenary_type, level) = mercenary_level(character)?;
     let attributes = Mercenaries::game()
         .attributes(mercenary_type, level)
@@ -163,11 +302,7 @@ pub fn mercenary_statistics(
         // the vitality and the energy of its items give it nothing
         rates: Rates::default(),
     };
-    Some(MercenaryStatistics {
-        level,
-        base: base.with(tables, &StatTotals::default()),
-        equipped: base.with(tables, &mercenary_items_totals(tables, character, level)),
-    })
+    Some((level, base))
 }
 
 /// The base values of a wearer, without its items.
@@ -259,6 +394,144 @@ impl Base {
     }
 }
 
+impl Base {
+    /// The parts of the values of the wearer with the bonuses `detailed` of its active items.
+    fn breakdown(&self, tables: &CodecTables, detailed: &DetailedTotals) -> Breakdown {
+        let value = self.with(tables, &detailed.total);
+        let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+        // the base value, then what each source gives by `part`
+        let parts = |base: i64, part: &dyn Fn(&StatTotals) -> i64| {
+            let sources = detailed
+                .sources
+                .iter()
+                .map(|source| (Source::from(source.source.clone()), part(&source.totals)));
+            std::iter::once((Source::Base, base))
+                .chain(sources)
+                .collect::<Vec<_>>()
+        };
+        // the base value, then what each source gives to the stat `name`, then the rounding
+        let simple = |base: i64, name: &str, value: i64| {
+            let id = id(name);
+            closed(parts(base, &|totals| totals.get(id)), value)
+        };
+        let bonus = |name: &str, value: i64| simple(0, name, value);
+        // a maximum: the base value, then for each source its flat bonus `flat` and its
+        // `attribute` turned by `rate` quarters, then the percent `percent` of the base value
+        // (rounded down on their own), then the rounding
+        let maximum = |base: i64, flat: &str, attribute: &str, rate: i64, percent: i64, value| {
+            let (flat, attribute) = (id(flat), id(attribute));
+            let part = |totals: &StatTotals| {
+                totals.get(flat) + (totals.get(attribute) * rate).div_euclid(4)
+            };
+            let mut lines = parts(base, &part);
+            lines.push((Source::Percent, (base * percent).div_euclid(100)));
+            closed(lines, value)
+        };
+        let rates = self.rates;
+        let total = |name: &str| detailed.total.get(id(name));
+        Breakdown {
+            strength: simple(self.strength, "strength", value.strength),
+            dexterity: simple(self.dexterity, "dexterity", value.dexterity),
+            vitality: self
+                .vitality
+                .zip(value.vitality)
+                .map(|(base, value)| simple(base, "vitality", value)),
+            energy: self
+                .energy
+                .zip(value.energy)
+                .map(|(base, value)| simple(base, "energy", value)),
+            life: maximum(
+                self.life,
+                "maxhp",
+                "vitality",
+                rates.life_per_vitality,
+                total("item_maxhp_percent"),
+                value.life,
+            ),
+            mana: self.mana.zip(value.mana).map(|(base, value)| {
+                maximum(
+                    base,
+                    "maxmana",
+                    "energy",
+                    rates.mana_per_energy,
+                    total("item_maxmana_percent"),
+                    value,
+                )
+            }),
+            stamina: self.stamina.zip(value.stamina).map(|(base, value)| {
+                maximum(
+                    base,
+                    "maxstamina",
+                    "vitality",
+                    rates.stamina_per_vitality,
+                    0,
+                    value,
+                )
+            }),
+            resistances: self
+                .resistances
+                .zip(RESISTANCES)
+                .zip(value.resistances)
+                .map(|((base, name), values)| {
+                    let id = id(name);
+                    let raw = base + total(name);
+                    std::array::from_fn(|difficulty| {
+                        let mut lines = parts(base, &|totals| totals.get(id));
+                        close(&mut lines, Source::Rounding, raw);
+                        lines.push((Source::Penalty, -PENALTIES[difficulty]));
+                        close(&mut lines, Source::Cap, i64::from(values[difficulty]));
+                        detail(lines)
+                    })
+                }),
+            max_resistances: MAX_RESISTANCES
+                .zip(value.max_resistances)
+                .map(|(name, value)| {
+                    let id = id(name);
+                    let mut lines = parts(BASE_MAX_RESISTANCE, &|totals| totals.get(id));
+                    close(
+                        &mut lines,
+                        Source::Rounding,
+                        BASE_MAX_RESISTANCE + total(name),
+                    );
+                    close(&mut lines, Source::Cap, value);
+                    detail(lines)
+                }),
+            attack_speed: bonus("item_fasterattackrate", value.attack_speed),
+            cast_rate: bonus("item_fastercastrate", value.cast_rate),
+            hit_recovery: bonus("item_fastergethitrate", value.hit_recovery),
+            run_walk: bonus("item_fastermovevelocity", value.run_walk),
+            block_rate: bonus("item_fasterblockrate", value.block_rate),
+            magic_find: bonus("item_magicbonus", value.magic_find),
+            gold_find: bonus("item_goldbonus", value.gold_find),
+            damage_reduced: bonus("normal_damage_reduction", value.damage_reduced),
+            damage_reduced_percent: bonus("damageresist", value.damage_reduced_percent),
+            magic_damage_reduced: bonus("magic_damage_reduction", value.magic_damage_reduced),
+        }
+    }
+}
+
+/// The parts `lines` of a statistic of `value`, closed by the rounding (the difference
+/// between `value` and their sum), the parts at 0 left out.
+fn closed(mut lines: Vec<(Source, i64)>, value: i64) -> Detail {
+    close(&mut lines, Source::Rounding, value);
+    detail(lines)
+}
+
+/// Adds to `lines` the part of `source` that makes their sum `value`.
+fn close(lines: &mut Vec<(Source, i64)>, source: Source, value: i64) {
+    let sum: i64 = lines.iter().map(|(_, part)| part).sum();
+    lines.push((source, value - sum));
+}
+
+/// The parts `lines`, those at 0 left out.
+fn detail(lines: Vec<(Source, i64)>) -> Detail {
+    lines
+        .into_iter()
+        .filter(|(_, part)| *part != 0)
+        .map(|(source, value)| Contribution { source, value })
+        .collect()
+}
+
 /// A maximum life, mana or stamina: the base value `base` raised by the points `flat`, the
 /// quarters `quarters` (of the vitality or the energy of the items) and `percent` % of the
 /// base value alone (`itemstatcost.txt` `op` 11: a percentage of the base stat of the
@@ -298,10 +571,11 @@ const LOWEST_RESISTANCE: i64 = -100;
 #[cfg(test)]
 mod tests {
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{
-        CharacterStatistics, Elements, StatValues, character_statistics, mercenary_statistics,
+        Breakdown, CharacterStatistics, Contribution, Detail, Elements, Source, StatValues,
+        character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     };
     use crate::codec_tables::CodecTables;
 
@@ -332,6 +606,8 @@ mod tests {
     const HIT_RECOVERY: i32 = 99;
     const BLOCK_RATE: i32 = 102;
     const CAST_RATE: i32 = 105;
+    const STRENGTH_PER_LEVEL: i32 = 220;
+    const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
 
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
     #[test]
@@ -365,6 +641,8 @@ mod tests {
             (HIT_RECOVERY, "item_fastergethitrate"),
             (BLOCK_RATE, "item_fasterblockrate"),
             (CAST_RATE, "item_fastercastrate"),
+            (STRENGTH_PER_LEVEL, "item_strength_perlevel"),
+            (FIRE_RESISTANCE_PER_LEVEL, "item_resist_fire_perlevel"),
         ];
         for (id, name) in names {
             assert_eq!(tables.stat_id(name), Some(id), "{name}");
@@ -883,5 +1161,469 @@ mod tests {
             mercenary_statistics(CodecTables::game(), &amazon(vec![])),
             None
         );
+    }
+
+    /// The parts `lines` of a statistic.
+    fn detail(lines: &[(Source, i64)]) -> Detail {
+        lines
+            .iter()
+            .map(|(source, value)| Contribution {
+                source: source.clone(),
+                value: *value,
+            })
+            .collect()
+    }
+
+    /// The parts of the statistics of `character` with the weapon set I.
+    fn first_breakdown(character: &Character) -> Breakdown {
+        let [first, _] = character_breakdown(CodecTables::game(), character);
+        first
+    }
+
+    #[test]
+    fn an_attribute_or_a_bonus_is_its_base_then_each_item_then_the_rounding() {
+        // at level 50: 3/8 strength per level, 18.75 by item, 37.5 for the two
+        let items = vec![
+            worn("amu", 2, &[(STRENGTH_PER_LEVEL, 3), (MAGIC_FIND, 30)]),
+            worn("cap", 1, &[(STRENGTH, 10), (STRENGTH_PER_LEVEL, 3)]),
+        ];
+        let breakdown = first_breakdown(&amazon(items));
+        assert_eq!(
+            breakdown.strength,
+            detail(&[
+                (Source::Base, 82),
+                (Source::Item { index: 1 }, 28),
+                (Source::Item { index: 0 }, 18),
+                (Source::Rounding, 1),
+            ])
+        );
+        assert_eq!(breakdown.dexterity, detail(&[(Source::Base, 40)]));
+        assert_eq!(breakdown.vitality, Some(detail(&[(Source::Base, 60)])));
+        assert_eq!(
+            breakdown.magic_find,
+            detail(&[(Source::Item { index: 0 }, 30)])
+        );
+        assert_eq!(breakdown.attack_speed, detail(&[]));
+    }
+
+    #[test]
+    fn life_mana_and_stamina_are_the_base_then_each_item_with_its_attribute_then_the_percent() {
+        // an Amazon: 12 / 4 life and 4 / 4 stamina per vitality, 6 / 4 mana per energy
+        let items = vec![
+            worn("cap", 1, &[(VITALITY, 10), (LIFE, 25), (LIFE_PERCENT, 10)]),
+            worn("amu", 2, &[(MANA, 20), (MANA_PERCENT, 10), (STAMINA, 15)]),
+        ];
+        let breakdown = first_breakdown(&amazon(items));
+        assert_eq!(
+            breakdown.life,
+            detail(&[
+                (Source::Base, 500),
+                (Source::Item { index: 0 }, 55),
+                (Source::Percent, 50),
+            ])
+        );
+        assert_eq!(
+            breakdown.mana,
+            Some(detail(&[
+                (Source::Base, 120),
+                (Source::Item { index: 1 }, 20),
+                (Source::Percent, 12),
+            ]))
+        );
+        assert_eq!(
+            breakdown.stamina,
+            Some(detail(&[
+                (Source::Base, 300),
+                (Source::Item { index: 0 }, 10),
+                (Source::Item { index: 1 }, 15),
+            ]))
+        );
+    }
+
+    #[test]
+    fn the_quarters_and_the_percent_rounded_down_on_their_own_leave_a_rounding_line() {
+        // an Assassin: 7 / 4 mana per energy, 5 / 4 stamina per vitality
+        let assassin = Character {
+            class_id: 6,
+            max_mana: 125,
+            ..amazon(vec![worn(
+                "cap",
+                1,
+                &[(VITALITY, 3), (ENERGY, 1), (MANA_PERCENT, 2)],
+            )])
+        };
+        let breakdown = first_breakdown(&assassin);
+        // 125 + 1.75 + 2.5: 129.25
+        assert_eq!(
+            breakdown.mana,
+            Some(detail(&[
+                (Source::Base, 125),
+                (Source::Item { index: 0 }, 1),
+                (Source::Percent, 2),
+                (Source::Rounding, 1),
+            ]))
+        );
+        // 300 + 3.75
+        assert_eq!(
+            breakdown.stamina,
+            Some(detail(&[
+                (Source::Base, 300),
+                (Source::Item { index: 0 }, 3)
+            ]))
+        );
+    }
+
+    #[test]
+    fn a_resistance_is_each_item_then_the_penalty_then_the_cap() {
+        let items = vec![
+            worn(
+                "cap",
+                1,
+                &[
+                    (FIRE_RESISTANCE, 30),
+                    (COLD_RESISTANCE, 100),
+                    (MAX_COLD_RESISTANCE, 10),
+                ],
+            ),
+            worn(
+                "amu",
+                2,
+                &[
+                    (COLD_RESISTANCE, 20),
+                    (LIGHTNING_RESISTANCE, 200),
+                    (MAX_LIGHTNING_RESISTANCE, 30),
+                    (POISON_RESISTANCE, -50),
+                    (MAX_POISON_RESISTANCE, 3),
+                ],
+            ),
+        ];
+        let breakdown = first_breakdown(&amazon(items));
+        let (cap, amulet) = (Source::Item { index: 0 }, Source::Item { index: 1 });
+        assert_eq!(
+            breakdown.resistances,
+            Elements {
+                fire: [
+                    detail(&[(cap.clone(), 30)]),
+                    detail(&[(cap.clone(), 30), (Source::Penalty, -40)]),
+                    detail(&[(cap.clone(), 30), (Source::Penalty, -100)]),
+                ],
+                // capped at 75 + 10
+                cold: [
+                    detail(&[(cap.clone(), 100), (amulet.clone(), 20), (Source::Cap, -35)]),
+                    detail(&[
+                        (cap.clone(), 100),
+                        (amulet.clone(), 20),
+                        (Source::Penalty, -40)
+                    ]),
+                    detail(&[
+                        (cap.clone(), 100),
+                        (amulet.clone(), 20),
+                        (Source::Penalty, -100)
+                    ]),
+                ],
+                // capped at 95
+                lightning: [
+                    detail(&[(amulet.clone(), 200), (Source::Cap, -105)]),
+                    detail(&[
+                        (amulet.clone(), 200),
+                        (Source::Penalty, -40),
+                        (Source::Cap, -65),
+                    ]),
+                    detail(&[
+                        (amulet.clone(), 200),
+                        (Source::Penalty, -100),
+                        (Source::Cap, -5),
+                    ]),
+                ],
+                // never below −100
+                poison: [
+                    detail(&[(amulet.clone(), -50)]),
+                    detail(&[(amulet.clone(), -50), (Source::Penalty, -40)]),
+                    detail(&[
+                        (amulet.clone(), -50),
+                        (Source::Penalty, -100),
+                        (Source::Cap, 50),
+                    ]),
+                ],
+            }
+        );
+        assert_eq!(
+            breakdown.max_resistances,
+            Elements {
+                fire: detail(&[(Source::Base, 75)]),
+                cold: detail(&[(Source::Base, 75), (cap, 10)]),
+                lightning: detail(&[(Source::Base, 75), (amulet.clone(), 30), (Source::Cap, -10)]),
+                poison: detail(&[(Source::Base, 75), (amulet, 3)]),
+            }
+        );
+    }
+
+    #[test]
+    fn the_rounding_of_a_resistance_comes_before_its_penalty() {
+        // at level 50: 3/8 fire resistance per level, 18.75 by item, 37.5 for the two
+        let items = vec![
+            worn("cap", 1, &[(FIRE_RESISTANCE_PER_LEVEL, 3)]),
+            worn("amu", 2, &[(FIRE_RESISTANCE_PER_LEVEL, 3)]),
+        ];
+        let breakdown = first_breakdown(&amazon(items));
+        let items = [
+            (Source::Item { index: 0 }, 18),
+            (Source::Item { index: 1 }, 18),
+        ];
+        assert_eq!(
+            breakdown.resistances.fire[1],
+            detail(&[
+                items[0].clone(),
+                items[1].clone(),
+                (Source::Rounding, 1),
+                (Source::Penalty, -40),
+            ])
+        );
+    }
+
+    #[test]
+    fn the_parts_of_a_mercenary_are_its_base_then_its_items() {
+        let merc_items = vec![worn(
+            "cap",
+            1,
+            &[
+                (STRENGTH, 5),
+                (VITALITY, 10),
+                (ENERGY, 10),
+                (LIFE, 20),
+                (LIFE_PERCENT, 10),
+                (MANA, 10),
+                (FIRE_RESISTANCE, 10),
+                (MAGIC_FIND, 25),
+            ],
+        )];
+        let items = vec![worn("amu", 2, &[(STRENGTH, 50)])];
+        let breakdown = mercenary_breakdown(CodecTables::game(), &hiring(merc_items, items))
+            .expect("a known mercenary");
+        let cap = Source::Item { index: 0 };
+        assert_eq!(
+            breakdown.strength,
+            detail(&[(Source::Base, 206), (cap.clone(), 5)])
+        );
+        assert_eq!(
+            (
+                breakdown.vitality,
+                breakdown.energy,
+                breakdown.mana,
+                breakdown.stamina
+            ),
+            (None, None, None, None)
+        );
+        // the vitality gives no life to a mercenary
+        assert_eq!(
+            breakdown.life,
+            detail(&[
+                (Source::Base, 2190),
+                (cap.clone(), 20),
+                (Source::Percent, 219)
+            ])
+        );
+        assert_eq!(
+            breakdown.resistances.fire,
+            [
+                detail(&[(Source::Base, 161), (cap.clone(), 10), (Source::Cap, -96)]),
+                detail(&[
+                    (Source::Base, 161),
+                    (cap.clone(), 10),
+                    (Source::Penalty, -40),
+                    (Source::Cap, -56),
+                ]),
+                detail(&[
+                    (Source::Base, 161),
+                    (cap.clone(), 10),
+                    (Source::Penalty, -100)
+                ]),
+            ]
+        );
+        assert_eq!(breakdown.magic_find, detail(&[(cap, 25)]));
+    }
+
+    #[test]
+    fn a_character_without_a_mercenary_has_no_mercenary_parts() {
+        assert_eq!(
+            mercenary_breakdown(CodecTables::game(), &amazon(vec![])),
+            None
+        );
+    }
+
+    /// Set item of row `row` of `setitems.txt` and of base `code`, worn on `slot`, with
+    /// `stats` in its own set bonus list 1.
+    fn set_piece(code: &str, row: u16, slot: u8, stats: &[(i32, i32)]) -> Item {
+        let own = worn(code, slot, stats).stats;
+        Item {
+            quality: QualityData::Set { row },
+            set_bonus_mask: u8::from(!own.is_empty()),
+            set_bonus_stats: vec![own],
+            ..worn(code, slot, &[])
+        }
+    }
+
+    #[test]
+    fn the_own_set_bonuses_and_the_whole_sets_have_their_parts() {
+        let items = vec![
+            // Cathan's Seal, +10 strength with 2 pieces of Cathan's Traps
+            set_piece("rin", 29, 6, &[(STRENGTH, 10)]),
+            set_piece("amu", 28, 2, &[]),
+            // Isenhart's Armory: +10 strength with 2 pieces
+            set_piece("fhl", 16, 1, &[]),
+            set_piece("brs", 15, 3, &[]),
+        ];
+        assert_eq!(
+            first_breakdown(&amazon(items)).strength,
+            detail(&[
+                (Source::Base, 82),
+                (Source::OwnSetBonus { index: 0 }, 10),
+                (
+                    Source::SetBonus {
+                        set_key: "Isenhart's Armory".to_owned(),
+                        pieces: 2
+                    },
+                    10
+                ),
+            ])
+        );
+    }
+
+    #[test]
+    fn each_weapon_set_has_its_own_parts() {
+        let items = vec![
+            worn("hax", 4, &[(ATTACK_SPEED, 20)]),
+            worn("hax", 11, &[(ATTACK_SPEED, 30)]),
+        ];
+        let [first, second] = character_breakdown(CodecTables::game(), &amazon(items));
+        assert_eq!(
+            first.attack_speed,
+            detail(&[(Source::Item { index: 0 }, 20)])
+        );
+        assert_eq!(
+            second.attack_speed,
+            detail(&[(Source::Item { index: 1 }, 30)])
+        );
+    }
+
+    /// The sum of the parts `detail`, after checking that none is 0.
+    fn sum(detail: &Detail) -> i64 {
+        assert!(detail.iter().all(|part| part.value != 0), "{detail:?}");
+        detail.iter().map(|part| part.value).sum()
+    }
+
+    /// Each statistic of `values` with the sum of its parts in `breakdown`, by name.
+    fn sums_and_values(breakdown: &Breakdown, values: &StatValues) -> Vec<(String, i64, i64)> {
+        let optional = |detail: &Option<Detail>| detail.as_ref().map(sum);
+        let mut pairs = vec![
+            (
+                "strength",
+                Some(sum(&breakdown.strength)),
+                Some(values.strength),
+            ),
+            (
+                "dexterity",
+                Some(sum(&breakdown.dexterity)),
+                Some(values.dexterity),
+            ),
+            ("vitality", optional(&breakdown.vitality), values.vitality),
+            ("energy", optional(&breakdown.energy), values.energy),
+            ("life", Some(sum(&breakdown.life)), Some(values.life)),
+            ("mana", optional(&breakdown.mana), values.mana),
+            ("stamina", optional(&breakdown.stamina), values.stamina),
+        ]
+        .into_iter()
+        .map(|(name, sum, value)| (name.to_owned(), sum.unwrap_or(-1), value.unwrap_or(-1)))
+        .collect::<Vec<_>>();
+        let elements = |name: &str, detail: Elements<i64>, value: Elements<i64>| {
+            let pairs = detail.zip(value);
+            [
+                (format!("{name} fire"), pairs.fire),
+                (format!("{name} cold"), pairs.cold),
+                (format!("{name} lightning"), pairs.lightning),
+                (format!("{name} poison"), pairs.poison),
+            ]
+            .map(|(name, (sum, value))| (name, sum, value))
+        };
+        for difficulty in 0..3 {
+            pairs.extend(elements(
+                &format!("resistance {difficulty}"),
+                breakdown
+                    .resistances
+                    .clone()
+                    .map(|details| sum(&details[difficulty])),
+                values
+                    .resistances
+                    .map(|values| i64::from(values[difficulty])),
+            ));
+        }
+        pairs.extend(elements(
+            "maximum resistance",
+            breakdown.max_resistances.clone().map(|detail| sum(&detail)),
+            values.max_resistances,
+        ));
+        let bonuses = [
+            ("attack speed", &breakdown.attack_speed, values.attack_speed),
+            ("cast rate", &breakdown.cast_rate, values.cast_rate),
+            ("hit recovery", &breakdown.hit_recovery, values.hit_recovery),
+            ("run/walk", &breakdown.run_walk, values.run_walk),
+            ("block rate", &breakdown.block_rate, values.block_rate),
+            ("magic find", &breakdown.magic_find, values.magic_find),
+            ("gold find", &breakdown.gold_find, values.gold_find),
+            (
+                "damage reduced",
+                &breakdown.damage_reduced,
+                values.damage_reduced,
+            ),
+            (
+                "damage reduced percent",
+                &breakdown.damage_reduced_percent,
+                values.damage_reduced_percent,
+            ),
+            (
+                "magic damage reduced",
+                &breakdown.magic_damage_reduced,
+                values.magic_damage_reduced,
+            ),
+        ];
+        pairs.extend(bonuses.map(|(name, detail, value)| (name.to_owned(), sum(detail), value)));
+        pairs
+    }
+
+    #[test]
+    fn the_parts_add_up_to_every_statistic_of_the_reference_saves() {
+        let saves: [&[u8]; 7] = [
+            include_bytes!("../../../testdata/saves/Eikar.d2s"),
+            include_bytes!("../../../testdata/saves/Lydia.d2s"),
+            include_bytes!("../../../testdata/saves/Mule-OneHand.d2s"),
+            include_bytes!("../../../testdata/saves/MuleItemIII.d2s"),
+            include_bytes!("../../../testdata/saves/MuleItemV.d2s"),
+            include_bytes!("../../../testdata/saves/MuleItemVI.d2s"),
+            include_bytes!("../../../testdata/saves/TotoI.d2s"),
+        ];
+        let tables = CodecTables::game();
+        for bytes in saves {
+            let character = reference(bytes);
+            let statistics = character_statistics(tables, &character);
+            let breakdowns = character_breakdown(tables, &character);
+            for (breakdown, values) in breakdowns.iter().zip(&statistics.equipped) {
+                for (name, sum, value) in sums_and_values(breakdown, values) {
+                    assert_eq!(sum, value, "{} {name}", character.name);
+                }
+            }
+            let mercenary = mercenary_statistics(tables, &character).map(|stats| stats.equipped);
+            let breakdown = mercenary_breakdown(tables, &character);
+            assert_eq!(
+                mercenary.is_some(),
+                breakdown.is_some(),
+                "{}",
+                character.name
+            );
+            for (breakdown, values) in breakdown.iter().zip(&mercenary) {
+                for (name, sum, value) in sums_and_values(breakdown, values) {
+                    assert_eq!(sum, value, "mercenary of {} {name}", character.name);
+                }
+            }
+        }
     }
 }
