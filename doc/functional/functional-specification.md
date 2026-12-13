@@ -70,7 +70,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   - attributes: strength, dexterity, vitality, energy, unused stat points and unused skill points;
   - maximum life, mana and stamina (`RG-PERS-04`);
   - fire, cold, lightning and poison resistances, for the three difficulties side by side (one column each for Normal, Nightmare and Hell, each value "with its items (base)"), with the maximum resistance by each label (`RG-PERS-02`);
-  - speeds and find: increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced.
+  - speeds and find: increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced. Their base is always 0: in the "Others" sub-column of the character, they show only the "with its items" column (user decision 2026-12-13); the mercenary's keep both columns (`EF-PERS-09`).
 
   The "with its items" column follows the weapon set displayed (toggle I / II of the equipment doll, `EF-PERS-05`): switching the set switches the values. Hovering a value of this column shows its detail by source (`RG-PERS-05`).
 

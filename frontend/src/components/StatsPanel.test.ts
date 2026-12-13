@@ -180,15 +180,17 @@ describe('statistiques d’un porteur', () => {
       expect(resistances(w)[0]).toEqual(['Fire resistance', 'max 80%', '75 (0)', '75 (-40)', '15 (-100)'])
     })
 
-    it('ne montre que les autres statistiques, avec les titres de leurs colonnes', () => {
+    it('ne montre que les autres statistiques, sans colonne de base (toujours 0), avec objets en bleu', () => {
       const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'others' } })
       expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
-      expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'With items'])
+      expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'With items'])
+      expect(w.find('td.base').exists()).toBe(false)
       expect(rows(w)).toEqual([
-        ['Faster cast rate', '0%', '20%'],
-        ['Magic find', '0%', '150%'],
-        ['Damage reduced', '0', '7'],
+        ['Faster cast rate', '20%'],
+        ['Magic find', '150%'],
+        ['Damage reduced', '7'],
       ])
+      expect(row(w, 'Magic find').get('td.equipped').classes()).toContain('raised')
     })
 
     it('montre un tiret quand aucune autre statistique n’a de valeur', () => {

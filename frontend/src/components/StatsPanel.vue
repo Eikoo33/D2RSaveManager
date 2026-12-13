@@ -9,7 +9,8 @@ import StatSources from './StatSources.vue'
  * objets) et avec ses objets. Une valeur montée par les objets ressort en bleu, baissée en rouge, comme dans le jeu ;
  * une résistance à son maximum en or. Les résistances, dans leur propre tableau, montrent les trois difficultés côte à
  * côte : « avec objets (base) ». `only` ne montre qu'une des trois parties (une colonne du bloc des statistiques de la
- * fiche) ; sans lui, les trois tableaux s'empilent (mercenaire).
+ * fiche) ; sans lui, les trois tableaux s'empilent (mercenaire). Seules, les autres statistiques n'ont pas de colonne
+ * de base, toujours 0.
  */
 const props = defineProps<{
   base: StatValues
@@ -182,19 +183,19 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       </tr>
     </tbody>
   </table>
-  <!-- autres statistiques : seules, elles ont leurs propres titres de colonnes, ou un tiret si aucune n'a de valeur -->
+  <!-- autres statistiques : seules (colonne du personnage), leur base, toujours 0, n'est pas montrée et elles ont leur
+       propre titre de colonne, ou un tiret si aucune n'a de valeur ; empilées (mercenaire), elles gardent leur base -->
   <table v-if="shows('others') && bonuses.length" class="stats">
     <thead v-if="only">
       <tr>
         <th />
-        <th>{{ t('stats.base') }}</th>
         <th>{{ t('stats.equipped') }}</th>
       </tr>
     </thead>
     <tbody>
       <tr v-for="r in bonuses" :key="r.key">
         <th>{{ r.label }}</th>
-        <td class="base">{{ show(r, r.base) }}</td>
+        <td v-if="!only" class="base">{{ show(r, r.base) }}</td>
         <td
           class="equipped"
           :class="[change(r), { detailed: r.sources.length }]"
