@@ -48,6 +48,8 @@ All versions of D2R Save Manager, from the most recent to the oldest. Each entry
 
 First release of the **Rust backend**, which replaces the Java / Spring Boot backend (164 commits since 0.17). The Vue interface is the same.
 
+The migration (merged into `main` on 2026-12-10) went through these steps: reference frozen, gates, reading, description, search, writes, HTTP API, parallel running, then the switch-over and the Windows delivery, and step 9 (refactoring, giving the Rust code its own shape). The API kept its contract during the rewrite. The Java backend was removed on 2026-12-10, after the exhaustive comparison gave identical answers; it remains on the `legacy` branch. A Tauri desktop client is a long-term idea of the [roadmap](../functional/roadmap.md#long-term-not-decided).
+
 - **New backend in Rust.**
   - A single native Windows executable without a runtime.
   - Hexagonal architecture: `d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http` and `d2r-server`.

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. Detailed documentation for humans is in [README.md](README.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
+Instructions for Claude Code in this repository. A summary of the project for humans is in [README.md](README.md), the user guide in [doc/functional/user-guide.md](doc/functional/user-guide.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
 
 ## Project
 
@@ -52,7 +52,8 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
   Serve a **copy** of `frontend/dist/` (and run a copy of a built executable rather than `target/` itself when a rebuild may happen), so that a rebuild does not disturb the process.
 - **Only kill processes you started.** Note their PIDs; the user may have the application open on 8080/5173.
 - **Update the documentation at the end of every task, without waiting to be asked**, as soon as the change makes it incomplete or wrong. Reread the relevant passages and fix them in the same task:
-  - `README.md`: user guide (visible features, installation, getting started, usage, settings and variables, limitations), status of the migration, links to `doc/`; the last three versions of the history, updated at each release. File structure, architecture, storage and API belong in `doc/`, not in the README;
+  - `README.md`: a **summary** of the project (user decision, 2026-12-13): what it does in a few bullets, installation, getting started and limitations in a few lines each, development in one paragraph, links to `doc/`, the sources and licences, and the last three versions of the history, each one the text of its release note (`doc/versions/release-notes/X.Y.md`), updated at each release. The detail goes into `doc/`, never into the README;
+  - `doc/functional/user-guide.md`: user guide (visible features, installation, getting started, usage, settings and variables, limitations);
   - `doc/`: the file of the topic touched, according to the [llm.md](llm.md) index (a new document goes into the subfolder of its nature, and relative links start from that subfolder):
     - `api.md` and `openapi.yaml` for a route, a parameter or an error code (the contract is validated against the golden files: a new route or field requires up-to-date golden files and contract, see `backend/testdata/golden/README.md`);
     - `data-model.md` and `openapi.yaml` for a DTO or a field;
@@ -80,7 +81,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
 - **Release** (request "release X.Y"), always from `main`, in this order (details, version files and failure handling: [doc/development/release.md](doc/development/release.md)):
   1. check and update `README.md`, `doc/`, `llm.md` and `CLAUDE.md`:
      - README title at the new version;
-     - version history entry, summarizing every commit since the previous tag: added at the top of `doc/versions/version-history.md` (full history) and of the README, which only keeps the last three versions;
+     - version history entry, summarizing every commit since the previous tag: added at the top of `doc/versions/version-history.md` (full history); the README gets the release note of the version at the top of its history, which only keeps the last three versions;
      - release note `doc/versions/release-notes/X.Y.md` (named after the tag): the new features then the bug fixes, in the words of a user; it becomes the note of the GitHub release, and `release.yml` refuses to create a release without it (user decision, 2026-12-11);
      - delivered items of `doc/functional/roadmap.md` ticked, then removed;
   2. only finished tasks (final green confirmed by the runner) go into the release. Work in progress stays out and is reported to the user;

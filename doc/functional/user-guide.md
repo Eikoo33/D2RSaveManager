@@ -1,0 +1,187 @@
+# User guide
+
+[← Index](../../llm.md)
+
+What D2R Save Manager does, how to install it, get started and use it, its settings and its limits, for a user of the application. The [README](../../README.md) gives a summary of it.
+
+## What the application does
+
+The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md).
+
+**Characters**
+- **Cards:** class portrait and colour, level, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played, gold carried and gold in the personal stash.
+- **Filters and sorting:** filter by class and by name, sort by name, level or date.
+- **Character sheet:** items grouped by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem).
+- **In-game layout:** equipment doll with both weapon sets, mercenary, 10 × 4 inventory with the Horadric Cube right below it (when the character owns one), and 10 × 10 personal stash. Each item is shown at its real size and position.
+- **Statistics:** at the top of the sheet, the character's attributes, life, mana and stamina, unused points, resistances for Normal, Nightmare and Hell, and speeds, magic and gold find and damage reductions, each **base** and **with its items** (the weapon set displayed, set bonuses, runewords and socketed items included); the same for its mercenary. Hovering a value shows where it comes from, item by item.
+- **Mules:** a character whose name matches a configurable pattern (`^(Mule|Toto)` by default) is a mule. It is listed separately, and its sheet shows its free space: the free cells, and how many items of each size (1×1 to 2×4) still fit. The **Room for** filter finds the mules where an item of a given size still fits.
+
+**Shared stashes**
+- **Cards:** every `.d2i`, including those in archive folders, with the number of runes, gems, materials, uniques, set items and runewords, and the gold.
+- **Content:** tabs numbered as in the game, with their grid. The Reign of the Warlock materials tab is shown as three tabs, **Runes** (El to Zod), **Gems** and **Materials**, with the quantity of each stack.
+
+**Items**
+- **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. Potions are never listed or counted. Those of the inventory, personal stash and cube are drawn with their image in the layouts, show their card when selected and can be moved like any item (never to a shared stash nor into the buffer); those of the belt stay hatched cells.
+- **Description as in the game:**
+  - name, base type and tier;
+  - defence, durability, quantity, and the requirements as the game computes them: class, dexterity, strength and level (on a character's sheet, in red when the character or its mercenary does not meet them);
+  - properties and set bonuses;
+  - socketed items, ethereal, sockets;
+  - runes of a runeword;
+  - inventory size.
+- **Real images:**
+  - runes, gems, materials, weapons, armour, charms, rings, amulets and jewels, in the variant the game gave each copy;
+  - own image of the uniques and set items that have one;
+  - otherwise, a pictogram tinted by quality.
+- **Full-text search** with facets (quality, type, base type, location, ethereal, in the move buffer, sockets, owner), sorting and pagination. Copies of the same unique, set item or runeword are grouped on one row.
+- **Full export of the inventory** from the Items tab, as CSV files (in a zip), JSON or an Excel workbook: every item of every character and stash, archived ones included, sorted into sheets by type.
+- **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card.
+- **Sets and uniques:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are.
+- **Navigation:** a character or stash name is clickable everywhere and opens its sheet on the item concerned. Selection also works with the keyboard (↑ ↓).
+
+**Moving items**
+- **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
+- **Three ways:** pick items with their checkbox and use **Move to…**, which previews where they will land; drag and drop in the **Transfer** tab, two owners side by side; or the **move buffer**, which keeps items aside to drop them later.
+- **Safeguards:** refused while the game is running (cannot be forced); a safety copy (`.bak`) of each rewritten save, all or nothing; warnings (class, level, strength, dexterity) and the game's rules (free room, equipment slots, one Annihilus / Torch / Gheed's per inventory…) checked before anything is written.
+
+**Archiving**
+- **Archive folders:** these are the subfolders of the saves folder. The game does not see the characters they contain.
+- **Moving:** by drag and drop or through the "Move to…" menu. All the files of a character move together.
+- **Safeguards:**
+  - refused while the game is running, with an option to force;
+  - no file is ever overwritten;
+  - every check is made before the first move;
+  - rollback to the initial state on error.
+
+**Backups and scans**
+- **Dated backups (`YYYYMMDD`):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
+- **Scans:** at startup, every 10 minutes (configurable) and continuously while the game is running. A saved game shows up within 2 to 4 seconds, and the interface reloads by itself.
+- **History:** backups and scans each have their own history, viewable in the interface.
+
+**Languages**
+- **Two independent settings, in French or English:** the interface language (French by default) and the item language (English by default, as in the game). Item texts come from the game's language files.
+
+## Installation
+
+### Windows: the installer
+
+The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) installs the application for the current user, without administrator rights, starts it at session logon with a notification-area icon, and bundles git (MinGit): there is nothing else to install. The Start menu shortcut opens the interface; installing an update or uninstalling stops the running application first. It is published with each release on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) since 1.0 (the releases up to 0.17 install the former Java backend, as a Windows service). To build it yourself: `installer/windows/build.sh`. Details: [windows-installer.md](../installation/windows-installer.md).
+
+### From source
+
+Requirements, on Windows: the Rust toolchain (rustup; the version is pinned in `backend/rust-toolchain.toml`), Visual Studio Build Tools (C++), and **Node.js 20+**.
+
+```bat
+start.cmd
+```
+or, from WSL, `./start.sh`. The script builds what is missing or out of date (the Rust release build, the front-end dependencies and `npm run build`), then starts the server in the console on your real data, on port 8080. Variables: `D2R_SAVES_DIR` (saves folder), `D2R_PORT`, `REBUILD=1` (rebuild the front end); extra arguments are passed to the server. `node_modules` is specific to the system that installed it: if you switch between `start.cmd` and `start.sh`, delete it first.
+
+Then open http://127.0.0.1:8080/. The backend serves the interface and the API on a single port, listening on `127.0.0.1` only, shows an icon in the notification area and stops with Ctrl+C or Quit in the icon menu. `d2r-save-manager.exe`, built alongside, is the same program without a console, for the launch at logon. A second launch only opens the interface of the running one.
+
+## Getting started
+
+1. **Saves folder.** It is found automatically (`%USERPROFILE%\Saved Games\Diablo II Resurrected`). Otherwise, choose it in ⚙ Settings.
+2. **Languages.** Also in ⚙ Settings: interface language and item language. Search uses the item language: search for `"all resistances"` in English, `"toutes les résistances"` in French.
+3. **Mules.** If your mules are named neither "Mule…" nor "Toto…", adjust the mule pattern in ⚙ Settings. An empty pattern turns the separation off.
+4. **Backups.** In the **Backups** tab, enable backups and choose a backup folder **outside** the saves folder.
+
+## Usage
+
+### Searching for an item
+
+| Example | Meaning |
+|---|---|
+| `harlequin` | items with a word starting with "harlequin" (accents and case ignored) |
+| `fire resist` | both terms (AND) |
+| `ber \| jah` | either one (OR) |
+| `ring -magic` | excludes "magic" |
+| `"faster run/walk"` | exact phrase |
+
+Search covers:
+- the name, base type and quality;
+- the properties, set bonuses included;
+- socketed items;
+- the owner, its location, its class and its archive folder.
+
+The facets, on the left, narrow the result and give the number of items for each value. When the **Charms** type is selected, a row of sub-filters separates small, large and grand charms.
+
+### Exporting the inventory
+
+In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters: choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. Potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out.
+
+### Moving items
+
+- **Move to…**: tick the items in the list of a character or shared stash sheet, then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
+- **Transfer tab**: choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
+- **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. **In the buffer only**, in the options of the Items tab, lists what it holds.
+- **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
+
+### Archiving a character
+
+Drag one or more cards (Shift+click for a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted.
+
+A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… These are the files that move. Loot filters (`.fltr`), shared by all characters, stay in place.
+
+### Backing up the saves, with git
+
+Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day update the same folder, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
+
+The saves folder can be a git repository. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
+- **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it. The default message follows the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French); a message you wrote yourself is never changed.
+- **SSH:** git runs with your account, your configuration and your SSH keys. If your key needs a passphrase that no agent provides, the push fails at once instead of waiting; you can then set an **SSH key** without a passphrase in the tab.
+
+Details: [windows-installer.md](../installation/windows-installer.md#commit--push-of-the-saves-git) and [business-rules.md](business-rules.md).
+
+### Scans
+
+The **Scans** tab sets the interval (0 to 1,440 minutes, 0 = off) and continuous scanning while playing (0 to 3,600 seconds). It also shows the scan history, and each row expands to the characters and stashes added, modified or unreadable. The ⟳ button rereads the saves on demand.
+
+## Settings and data
+
+Settings made in the interface are saved in `settings.json` and take precedence over environment variables and `--name=value` arguments, which only provide the default values.
+
+The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.json`):
+
+| File | Content |
+|---|---|
+| `settings.json` | the settings |
+| `history/scans.json`, `history/backups.json` | scan history and backup history |
+| `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 files kept) |
+| `d2r-save-manager.lock` | lock of the running instance |
+| `known_hosts` | fingerprints of the git servers, with an SSH key |
+| `move-buffer.json` | the move buffer (references to the items, never their content) |
+
+There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
+
+The saves folder is chosen in this order:
+1. `D2R_SAVES_DIR`;
+2. the setting in ⚙ Settings;
+3. automatic detection.
+
+| Variable | Role | Default |
+|---|---|---|
+| `D2R_SAVES_DIR` | saves folder | detected |
+| `D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` | interface / item language (`en` or `fr`) | `fr` / `en` |
+| `D2R_SCAN_INTERVAL` | scan interval, in minutes (`0` = off) | `10` |
+| `D2R_LIVE_SCAN_SECONDS` | continuous scanning while playing, in seconds (`0` = off) | `2` |
+| `D2R_MULE_REGEX` | mule pattern (case-insensitive; empty = no mules) | `^(Mule\|Toto)` |
+| `D2R_BACKUP_ENABLED`, `D2R_BACKUP_DIR` | automatic backup, backup folder | `false`, empty |
+| `D2R_BACKUP_ON_STARTUP` | backup at startup | `true` |
+| `D2R_BACKUP_GAME_INTERVAL` | backup while playing, every N minutes (`0` = none) | `30` |
+| `D2R_BACKUP_DAILY_TIME` | time of the daily backup (`HH:mm`, empty = none) | `22:00` |
+| `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push after the backup, message template, git executable | `false`, see [configuration.md](../technical/configuration.md), `git` |
+| `D2R_SETTINGS_FILE` | settings file, whose folder is the data folder | `%USERPROFILE%\.d2r-save-manager\settings.json` |
+| `D2R_LOG_MAX_SIZE_MB` | size of the log file before it rolls | `10` |
+| `D2R_TRAY` | notification-area icon | `true` |
+| `D2R_PORT` / `D2R_ADDRESS` | port and listening address | `8080` / `127.0.0.1` |
+| `D2R_WEB_DIR` | folder of the compiled front end served by the backend | none (API only) |
+
+Full list and details: [configuration.md](../technical/configuration.md). Storage: [storage.md](../technical/storage.md).
+
+## Known limitations
+
+- `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
+- The bonuses of socketed gems and runes are not added to the parent item's properties. Socketed items are listed separately, and runewords do show their own properties.
+- The statistics of a character and of its mercenary leave out passive skills and auras.
+- Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
+- The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.

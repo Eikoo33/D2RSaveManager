@@ -11,6 +11,7 @@ This file is the index of the technical documentation, to be read first by an LL
 What the application does and what it will do.
 
 - [Functional specification](doc/functional/functional-specification.md): what the application does from the user's point of view, as numbered requirements (`EF-…`, `RG-…`, `ENF-…`): scan, characters and their statistics, mules, stashes, items and their requirements, search, archiving, backups and git, settings, languages, scan history, inventory export, item move, limits.
+- [User guide](doc/functional/user-guide.md): what the application does, installation, getting started, usage (search syntax, export, item move, archiving, backups and git, scans), settings, data folder and variables, known limitations; summarised by the README.
 - [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits, item move (invariants, refusals and their API codes), required level, strength, dexterity and class, statistics of a wearer; game rules about items with their source (game tables and columns, save format, outside sources).
 - [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work, long-term ideas (Tauri desktop client) (roadmap, checkboxes).
 - [Moving items between save files, archived working file](doc/functional/roadmap/archive/item-move.md): graft of the bytes of an item, increments, the user's decisions (2026-12-11 to 2026-12-13); merged into `main` (896d339).
@@ -58,6 +59,6 @@ What changed from one version to the next.
 
 ## Other documents
 
-- [README.md](README.md): presentation and user guide for humans, last three versions.
+- [README.md](README.md): summary of the project for humans, sources and licences, last three versions (their release notes).
 - [CLAUDE.md](CLAUDE.md): working instructions for Claude Code (mandatory rules, conventions, pitfalls).
 - [backend/testdata/golden/README.md](backend/testdata/golden/README.md): the reference outputs (golden files) read by the Rust tests, their format, normalisations and update mode (`D2R_GOLDEN_UPDATE=1`).

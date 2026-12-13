@@ -27,7 +27,7 @@ Before starting:
 1. **README title**: `# D2R Save Manager — vX.Y`.
 2. **Version history**:
    - an entry `## X.Y` is added at the top of [version-history.md](../versions/version-history.md). It summarises every commit since the previous tag (`git log --oneline <previous tag>..HEAD`): visible changes, API, configuration, fixes, CI, tests (counts);
-   - the same entry, as `### X.Y`, is added at the top of the "Version history" section of the README, which keeps only the last three versions: the oldest one is removed from it.
+   - the README gets, as `### X.Y` at the top of its "Version history" section, the text of the release note of the version (step 3; its `## New features` and `## Bug fixes` headings written in bold), not the full entry (user decision, 2026-12-13); it keeps only the last three versions: the oldest one is removed from it.
 3. **Release note**: a file `doc/versions/release-notes/X.Y.md` (named after the tag) is written. It becomes the note of the GitHub release, read by its users (user decision, 2026-12-11):
    - a summary of what the version brings, in two sections: `## New features` then `## Bug fixes`, one bullet per feature or fix, in the words of a user of the application (no crate, test count, CI or documentation change). A section with nothing to say is left out;
    - it is written from the entry of the version history, which stays the complete summary;
