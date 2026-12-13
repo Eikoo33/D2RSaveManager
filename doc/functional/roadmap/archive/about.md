@@ -1,8 +1,10 @@
 # About
 
-> Working file of the feature (branch `feature/about`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
+> **Archived** on 2026-12-13: merged into `main` by the commit 557f763. No longer maintained.
 
-**State (2026-12-13): A1 and A2 done; feature finished, waiting for the user's merge request.**
+> Working file of the feature (branch `feature/about`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to this archive folder.
+
+**State (2026-12-13): A1 and A2 done; feature finished, merged.**
 
 ## Goal
 
