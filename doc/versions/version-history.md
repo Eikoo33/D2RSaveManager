@@ -4,6 +4,24 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.2
+
+- **Moving items between save files.** An item moves from a character or a shared stash to another one, never copied ([§ 4.14 of the functional specification](../functional/functional-specification.md#414-item-move), [business-rules.md](../functional/business-rules.md) "Item move"):
+  - **"Move to…"** on the selected items: a flat list of places (active characters, mules, shared stashes; equipment, inventory, personal stash, cube, each tab of a shared stash), a preview of the destination layout where the items can be dragged to another cell, the items already there rearranged, and a partial move of the items that fit;
+  - **Transfer tab**: two owner panels side by side, drag and drop between their layouts, items picked with a checkbox;
+  - **move buffer**: items put aside then moved together (kept in `move-buffer.json`), a "buffered" filter in the item search, the size of each buffered item;
+  - a series is placed largest items first, with a search when an item finds no room;
+  - checks of the game: slot, type and hands of the equipment (mercenary included), one item per `carry1` group (Annihilus, torches…) in an inventory, a cube only for a character that has one; warnings for an unmet level, strength or dexterity, against the complete requirements of the item (affixes, sockets and set bonuses included), the mercenary's included;
+  - the bytes of the item are grafted unchanged, all or nothing, after a safety copy, one write at a time, refused while D2R runs; safety copies and temporary files are left out of the backups and of git.
+- **Character statistics.** The sheet of a character and of its mercenary shows their statistics, base and with their items (attributes, life, mana, stamina, resistances in the three difficulties with Anya's scrolls, speeds, magic find, reductions…), with the detail by source on hover (each item, set bonuses, quest, rounding, penalty, cap) ([EF-PERS-08](../functional/functional-specification.md)).
+- **Item requirements.** The card of an item shows its required strength, dexterity and class, and its required level counts the magic and rare affixes; an unmet requirement is red on the character sheet ([EF-OBJ-05](../functional/functional-specification.md)).
+- **Horadric Cube** in the layout of a character who owns it.
+- **Potions in the layouts.** The potions of the inventory, personal stash and cube are drawn with their image, show their card when selected and can be moved (never to a shared stash nor into the buffer); they stay out of the lists, counts and exports.
+- **Interface**: every screen reachable in a small window (the sheets scroll as a whole), the shared stash sheet laid out like the character sheet, the item list of a sheet keeps 200 px, no blink of the layouts after a move, interface design guide ([ui-design.md](../technical/ui-design.md)).
+- **API**: routes of the move preview and execution and of the buffer, `CharacterDetail.stats`, `mercenaryStats`, `potions`, content hash of each item, new error codes (see [api.md](../technical/api.md)).
+- **Code**: dead code removed after review (backend and front end).
+- **Tests**: backend 2,014 Rust tests, front end 947 tests.
+
 ## 1.1
 
 - **Inventory export.** In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters, as CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`) ([EF-EXP-01](../functional/functional-specification.md#413-inventory-export)):

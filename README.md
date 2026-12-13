@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.1
+# D2R Save Manager — v1.2
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -268,6 +268,24 @@ The index of the technical documentation is [llm.md](llm.md). The main documents
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.2
+
+- **Moving items between save files.** An item moves from a character or a shared stash to another one, never copied ([§ 4.14 of the functional specification](doc/functional/functional-specification.md#414-item-move), [business-rules.md](doc/functional/business-rules.md) "Item move"):
+  - **"Move to…"** on the selected items: a flat list of places (active characters, mules, shared stashes; equipment, inventory, personal stash, cube, each tab of a shared stash), a preview of the destination layout where the items can be dragged to another cell, the items already there rearranged, and a partial move of the items that fit;
+  - **Transfer tab**: two owner panels side by side, drag and drop between their layouts, items picked with a checkbox;
+  - **move buffer**: items put aside then moved together (kept in `move-buffer.json`), a "buffered" filter in the item search, the size of each buffered item;
+  - a series is placed largest items first, with a search when an item finds no room;
+  - checks of the game: slot, type and hands of the equipment (mercenary included), one item per `carry1` group (Annihilus, torches…) in an inventory, a cube only for a character that has one; warnings for an unmet level, strength or dexterity, against the complete requirements of the item (affixes, sockets and set bonuses included), the mercenary's included;
+  - the bytes of the item are grafted unchanged, all or nothing, after a safety copy, one write at a time, refused while D2R runs; safety copies and temporary files are left out of the backups and of git.
+- **Character statistics.** The sheet of a character and of its mercenary shows their statistics, base and with their items (attributes, life, mana, stamina, resistances in the three difficulties with Anya's scrolls, speeds, magic find, reductions…), with the detail by source on hover (each item, set bonuses, quest, rounding, penalty, cap) ([EF-PERS-08](doc/functional/functional-specification.md)).
+- **Item requirements.** The card of an item shows its required strength, dexterity and class, and its required level counts the magic and rare affixes; an unmet requirement is red on the character sheet ([EF-OBJ-05](doc/functional/functional-specification.md)).
+- **Horadric Cube** in the layout of a character who owns it.
+- **Potions in the layouts.** The potions of the inventory, personal stash and cube are drawn with their image, show their card when selected and can be moved (never to a shared stash nor into the buffer); they stay out of the lists, counts and exports.
+- **Interface**: every screen reachable in a small window (the sheets scroll as a whole), the shared stash sheet laid out like the character sheet, the item list of a sheet keeps 200 px, no blink of the layouts after a move, interface design guide ([ui-design.md](doc/technical/ui-design.md)).
+- **API**: routes of the move preview and execution and of the buffer, `CharacterDetail.stats`, `mercenaryStats`, `potions`, content hash of each item, new error codes (see [api.md](doc/technical/api.md)).
+- **Code**: dead code removed after review (backend and front end).
+- **Tests**: backend 2,014 Rust tests, front end 947 tests.
+
 ### 1.1
 
 - **Inventory export.** In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters, as CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`) ([EF-EXP-01](doc/functional/functional-specification.md#413-inventory-export)):
@@ -289,60 +307,6 @@ The last three versions. The full history is in [version-history.md](doc/version
   - the API answers and the missing files get no cache rule.
 - **Documentation**: release procedure ([release.md](doc/development/release.md)).
 - **Tests**: backend 1,266 Rust tests (four new tests of the front-end server), front end 534 tests.
-
-### 1.0
-
-First release of the **Rust backend**, which replaces the Java / Spring Boot backend (164 commits since 0.17). The Vue interface is the same.
-
-- **New backend in Rust.**
-  - A single native Windows executable without a runtime.
-  - Hexagonal architecture: `d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http` and `d2r-server`.
-  - Proved equivalent to the Java before the switch:
-    - reference outputs (golden files) identical character for character, in English and French;
-    - 4,528 identical requests on a copy of the real saves.
-  - Faster and lighter: start-up in about 0.2 s, scans about 3 times faster, about 30 MiB of memory.
-- **No more database.** The application works on an in-memory snapshot. Only the scan and backup histories are kept, in `history/scans.json` and `history/backups.json` of the data folder.
-- **Windows delivery.**
-  - Two executables:
-    - `d2r-server.exe` in a console;
-    - `d2r-save-manager.exe` without a console, launched at logon instead of the former Windows service.
-  - Notification-area icon: open, back up now, rescan, quit.
-  - Single instance per data folder, and a clean stop through `--quit`. `--open` opens the interface at launch.
-  - Logs in a file rolled by size.
-  - New setup of the Rust binary, with the project icon embedded in the executables. It bundles portable git.
-  - The Linux delivery is removed.
-- **Visible changes.**
-  - Every backend message is in the interface language, the save reading errors included.
-  - Invalid search parameters are refused with a clear message instead of being guessed.
-  - No-break spaces are trimmed from what you type.
-  - The default commit message is given in each language. The field follows it until you edit it.
-  - Character badges are translated, and the search example is now *harlequin*.
-  - New application icon (chest, gem and flames).
-- **API.**
-  - Every error now has one format, `{ code, message, timestamp }`, with a translated message. This covers the unknown route, the method not allowed, an unreadable body, an unsupported content type, a missing parameter and a body over 2 MB.
-  - Dates are in RFC 3339 UTC with milliseconds.
-  - `defaultGitMessage` is added to the backup view.
-- **Configuration.** The launch properties are renamed, with no compatibility kept for the former names:
-
-  | Before | Now | Variable |
-  |---|---|---|
-  | `server.port` | `d2r.port` | `D2R_PORT` |
-  | `server.address` | `d2r.address` | `D2R_ADDRESS` |
-  | `spring.web.resources.static-locations` | `d2r.web-dir` | `D2R_WEB_DIR` |
-
-  `PORT`, `SERVER_PORT`… are no longer read. Reinstalling with the new setup rewrites the launch at logon and the shortcuts.
-- **Fixes**:
-  - the monster name of "Reanimate as";
-  - interface texts that described the former backend;
-  - temporary folders no longer left behind by the tests.
-- **Licence**: Apache-2.0. The notices of the shipped crates are generated by `cargo about`.
-- **CI**:
-  - runs only on `main`, and a release is always made from `main`;
-  - Rust gates on Windows (`cargo xtask verify --without-mutants`);
-  - the full mutation run is disabled for releases for now.
-- **Tests**:
-  - backend: 1,262 Rust tests, 100% of lines and branches, and the mutations of each increment;
-  - front end: 534 tests, 100% of lines and branches.
 
 ## Sources and licences
 
