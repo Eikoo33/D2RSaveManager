@@ -40,7 +40,7 @@ The full, numbered list of requirements is in the [functional specification](doc
 - **Content:** tabs numbered as in the game, with their grid. The Reign of the Warlock materials tab is shown as three tabs, **Runes** (El to Zod), **Gems** and **Materials**, with the quantity of each stack.
 
 **Items**
-- **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. Potions are never listed or counted, but their cells stay occupied in the layouts.
+- **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. Potions are never listed or counted. Those of the inventory, personal stash and cube are drawn with their image in the layouts, show their card when selected and can be moved like any item (never to a shared stash nor into the buffer); those of the belt stay hatched cells.
 - **Description as in the game:**
   - name, base type and tier;
   - defence, durability, quantity, and the requirements as the game computes them: class, dexterity, strength and level (on a character's sheet, in red when the character or its mercenary does not meet them);

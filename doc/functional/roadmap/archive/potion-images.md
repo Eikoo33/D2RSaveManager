@@ -1,8 +1,10 @@
 # Potion images
 
-> Working file of the feature (branch `feature/potion-images`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
+> **Archived** on 2026-12-13: merged into `main` by the commit 439e786. No longer maintained.
 
-**State (2026-12-13): P1, P2, P4 and P5 done; feature finished, waiting for the user's merge request.**
+> Working file of the feature (branch `feature/potion-images`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to this archive folder.
+
+**State (2026-12-13): P1, P2, P4 and P5 done; feature finished and merged.**
 
 ## Goal
 
