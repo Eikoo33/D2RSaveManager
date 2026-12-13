@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { MercenaryInfo } from '../api'
+import { formatNumber, t } from '../i18n'
+
+/**
+ * Carte d'identité du mercenaire, en tête de son bloc sur la fiche du personnage : nom, type et acte, variante et
+ * difficulté d'embauche, pastille « mort », niveau, et barre de progression de l'expérience vers le niveau suivant
+ * (pleine au niveau maximum).
+ */
+const props = defineProps<{ mercenary: MercenaryInfo }>()
+
+/** noms des difficultés (ceux des colonnes de résistances), dans l'ordre du jeu : 1 normal, 2 cauchemar, 3 enfer */
+const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
+
+/** variante (omise si vide) et difficulté d'embauche */
+const hire = computed(() =>
+  [props.mercenary.variant, t(`stats.${DIFFICULTIES[props.mercenary.difficulty - 1]}`)].filter(Boolean).join(' · '),
+)
+
+/** progression dans le niveau, en pour cent arrondis à l'inférieur ; 100 au niveau maximum */
+const percent = computed(() => {
+  const { experience, levelExperience, nextLevelExperience } = props.mercenary
+  if (nextLevelExperience === null) return 100
+  return Math.floor(((experience - levelExperience) * 100) / (nextLevelExperience - levelExperience))
+})
+
+const experience = computed(() => {
+  const xp = formatNumber(props.mercenary.experience)
+  return props.mercenary.nextLevelExperience === null
+    ? t('mercenary.experienceMax', { xp })
+    : t('mercenary.experience', { xp, percent: t('stats.percent', { n: formatNumber(percent.value) }) })
+})
+</script>
+
+<template>
+  <div class="merc-card">
+    <div class="merc-head">
+      <h3 class="merc-name">{{ mercenary.name }}</h3>
+      <span v-if="mercenary.dead" class="badge dead">{{ t('dead') }}</span>
+    </div>
+    <div class="merc-kind muted">{{ t('mercenary.kindLine', { kind: mercenary.kind, act: mercenary.act }) }}</div>
+    <div class="merc-hire muted">{{ hire }}</div>
+    <div class="merc-level">{{ t('mercenary.level', { n: mercenary.level }) }}</div>
+    <div
+      class="xp-bar"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      :aria-valuenow="percent"
+      :aria-label="t('mercenary.experienceBar')"
+    >
+      <div class="xp-fill" :style="{ width: `${percent}%` }" />
+    </div>
+    <div class="xp-text faint">{{ experience }}</div>
+  </div>
+</template>
+
+<style scoped>
+.merc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.merc-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* nom : titre de la carte, en or comme celui de la fiche, plus petit */
+.merc-name {
+  margin: 0;
+  font-size: 17px;
+  color: var(--gold);
+}
+.merc-level {
+  margin-top: 4px;
+}
+/* barre d'expérience : fond des pastilles, remplie en or-sombre jusqu'à la progression */
+.xp-bar {
+  height: 6px;
+  margin-top: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.xp-fill {
+  height: 100%;
+  background: var(--gold-dim);
+}
+.xp-text {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+</style>
