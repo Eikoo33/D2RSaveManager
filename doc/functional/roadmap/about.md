@@ -1,0 +1,22 @@
+# About
+
+> Working file of the feature (branch `feature/about`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
+
+**State (2026-12-13): decided, A1 to do.**
+
+## Goal
+
+The roadmap item "About in the interface" (user's idea, 2026-12-11): a window that gives the name and the version of the application, its licence and the links to its GitHub repository and releases.
+
+## Decisions taken
+
+- **Place** (user decision, 2026-12-13): an icon-only button ⓘ in the header, next to ⚙, opens an "About" window, in the style of the settings window (`SettingsDialog`).
+- **Content** (user decision, 2026-12-13): the name of the application, its version, its licence (Apache-2.0), a link to the GitHub repository (`https://github.com/Eikoo33/D2RSaveManager`) and a link to its releases (`…/releases`). The third-party components are only mentioned by a sentence and the link to the repository: no notice is served nor listed in the window.
+- **Version** (orchestrator choice, 2026-12-13): the API status has no version today; the backend adds `version` to `GET /api/status`, the version of the workspace (`CARGO_PKG_VERSION`, for example `1.2.0`), shown by the window.
+
+## Increments
+
+| # | Increment | Crates / parts | State |
+|---|---|---|---|
+| A1 | `version` field of the status (`GET /api/status`), the version of the workspace; golden files, contract, api.md, data-model.md | `d2r-app` / `d2r-http` | to do |
+| A2 | ⓘ button of the header and "About" window: name, version, licence, links to the repository and its releases, sentence on the third-party components; en / fr | `frontend` | to do |
