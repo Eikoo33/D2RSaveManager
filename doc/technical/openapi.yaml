@@ -1248,7 +1248,7 @@ components:
         mana: { type: [integer, 'null'], format: int64, description: 'maximum mana' }
         stamina: { type: [integer, 'null'], format: int64, description: 'maximum stamina' }
         resistances:
-          description: resistances in Normal, Nightmare and Hell, with +10 per scroll of Anya's quest the character read (any difficulty; never for a mercenary), the penalty of the difficulty applied, between -100 and the maximum resistance
+          description: resistances in Normal, Nightmare and Hell, with +10 per scroll of Anya's quest the character read in that difficulty or a previous one (never for a mercenary), the penalty of the difficulty applied, between -100 and the maximum resistance
           type: object
           additionalProperties: false
           required: [fire, cold, lightning, poison]
@@ -1333,7 +1333,7 @@ components:
       required: [kind, name, pieces, value]
       properties:
         kind:
-          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll, any difficulty); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
           type: string
           enum: [base, quest, item, ownSetBonus, setBonus, percent, rounding, penalty, cap]
         name:

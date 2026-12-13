@@ -2441,23 +2441,23 @@
           "stamina": 550,
           "resistances": {
             "fire": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ],
             "cold": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ],
             "lightning": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ],
             "poison": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ]
           },
@@ -2489,23 +2489,23 @@
             "stamina": 555,
             "resistances": {
               "fire": [
-                51,
-                11,
+                31,
+                1,
                 -49
               ],
               "cold": [
-                38,
-                -2,
+                18,
+                -12,
                 -62
               ],
               "lightning": [
-                75,
-                52,
+                72,
+                42,
                 -8
               ],
               "poison": [
-                68,
-                28,
+                48,
+                18,
                 -32
               ]
             },
@@ -2542,7 +2542,7 @@
               ],
               "cold": [
                 75,
-                73,
+                63,
                 13
               ],
               "lightning": [
@@ -2693,7 +2693,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -2713,7 +2713,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -2767,7 +2767,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -2811,7 +2811,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -2913,7 +2913,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -2926,12 +2926,6 @@
                     "name": "Death Hold",
                     "pieces": null,
                     "value": 27
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -17
                   }
                 ],
                 [
@@ -2939,7 +2933,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -2993,7 +2987,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3013,7 +3007,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3261,7 +3255,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3285,7 +3279,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -51
+                    "value": -31
                   }
                 ],
                 [
@@ -3293,7 +3287,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3323,7 +3317,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -11
+                    "value": -1
                   }
                 ],
                 [
@@ -3365,7 +3359,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3413,7 +3407,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -38
+                    "value": -18
                   }
                 ],
                 [
@@ -3421,7 +3415,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3535,7 +3529,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3559,7 +3553,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -92
+                    "value": -72
                   }
                 ],
                 [
@@ -3567,7 +3561,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3597,7 +3591,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -52
+                    "value": -42
                   }
                 ],
                 [
@@ -3639,7 +3633,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3663,7 +3657,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -68
+                    "value": -48
                   }
                 ],
                 [
@@ -3671,7 +3665,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3701,7 +3695,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -28
+                    "value": -18
                   }
                 ],
                 [

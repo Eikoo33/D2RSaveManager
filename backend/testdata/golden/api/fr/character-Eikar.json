@@ -1749,23 +1749,23 @@
           "stamina": 633,
           "resistances": {
             "fire": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ],
             "cold": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ],
             "lightning": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ],
             "poison": [
-              30,
-              -10,
+              10,
+              -20,
               -70
             ]
           },
@@ -1797,8 +1797,8 @@
             "stamina": 668,
             "resistances": {
               "fire": [
-                75,
-                42,
+                62,
+                32,
                 -18
               ],
               "cold": [
@@ -1844,23 +1844,23 @@
             "stamina": 650,
             "resistances": {
               "fire": [
-                41,
-                1,
+                21,
+                -9,
                 -59
               ],
               "cold": [
                 75,
-                65,
+                55,
                 5
               ],
               "lightning": [
-                75,
-                51,
+                71,
+                41,
                 -9
               ],
               "poison": [
                 75,
-                75,
+                66,
                 16
               ]
             },
@@ -2097,7 +2097,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -2152,12 +2152,6 @@
                     "name": "Charme mineur miroitant",
                     "pieces": null,
                     "value": 4
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -7
                   }
                 ],
                 [
@@ -2165,7 +2159,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -2303,7 +2297,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -2345,7 +2339,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -71
+                    "value": -51
                   }
                 ],
                 [
@@ -2353,7 +2347,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -2401,7 +2395,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -31
+                    "value": -21
                   }
                 ],
                 [
@@ -2461,7 +2455,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -2503,7 +2497,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -57
+                    "value": -37
                   }
                 ],
                 [
@@ -2511,7 +2505,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -2559,7 +2553,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -17
+                    "value": -7
                   }
                 ],
                 [
@@ -2619,7 +2613,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -2655,7 +2649,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -82
+                    "value": -62
                   }
                 ],
                 [
@@ -2663,7 +2657,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -2705,7 +2699,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -42
+                    "value": -32
                   }
                 ],
                 [
@@ -3052,7 +3046,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3108,7 +3102,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3234,7 +3228,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3270,7 +3264,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -30
+                    "value": -10
                   }
                 ],
                 [
@@ -3278,7 +3272,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3368,7 +3362,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3399,12 +3393,6 @@
                     "name": "Charme mineur miroitant",
                     "pieces": null,
                     "value": 4
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -16
                   }
                 ],
                 [
@@ -3412,7 +3400,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3502,7 +3490,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 10
                   },
                   {
                     "kind": "item",
@@ -3532,7 +3520,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -41
+                    "value": -21
                   }
                 ],
                 [
@@ -3540,7 +3528,7 @@
                     "kind": "quest",
                     "name": null,
                     "pieces": null,
-                    "value": 30
+                    "value": 20
                   },
                   {
                     "kind": "item",
@@ -3571,12 +3559,6 @@
                     "name": null,
                     "pieces": null,
                     "value": -40
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -1
                   }
                 ],
                 [

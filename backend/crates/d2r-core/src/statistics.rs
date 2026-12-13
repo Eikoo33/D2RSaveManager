@@ -253,7 +253,7 @@ pub fn character_statistics(tables: &CodecTables, character: &Character) -> Char
 }
 
 /// The base values of `character`: those of its save, the resistances of the scrolls of
-/// Anya's quest it read (any difficulty), and the rates of its class.
+/// Anya's quest it read, and the rates of its class.
 fn character_base(character: &Character) -> Base {
     let class = SkillsAndClasses::game().class_def(i32::from(character.class_id));
     Base {
@@ -265,12 +265,7 @@ fn character_base(character: &Character) -> Base {
         mana: Some(i64::from(character.max_mana)),
         stamina: Some(i64::from(character.max_stamina)),
         resistances: Elements::default(),
-        quest_resistance: ANYA_SCROLL_RESISTANCE
-            * character
-                .anya_scrolls
-                .iter()
-                .map(|&read| i64::from(read))
-                .sum::<i64>(),
+        quest_resistance: anya_resistance(character.anya_scrolls),
         rates: class.map_or(Rates::default(), |class| Rates {
             life_per_vitality: i64::from(class.life_per_vitality),
             stamina_per_vitality: i64::from(class.stamina_per_vitality),
@@ -293,6 +288,16 @@ pub fn mercenary_statistics(
     })
 }
 
+/// What the scrolls of Anya's quest read (`scrolls`: Normal, Nightmare, Hell) add to every
+/// resistance in each difficulty: the scrolls read in that difficulty and the ones before it.
+fn anya_resistance(scrolls: [bool; 3]) -> [i64; 3] {
+    let mut total = 0;
+    scrolls.map(|read| {
+        total += ANYA_SCROLL_RESISTANCE * i64::from(read);
+        total
+    })
+}
+
 /// The level of the mercenary of `character` and its base values: those of its type at its
 /// level; `None` without a mercenary, or when its type or its experience is unknown.
 fn mercenary_base(character: &Character) -> Option<(u8, Base)> {
@@ -309,7 +314,7 @@ fn mercenary_base(character: &Character) -> Option<(u8, Base)> {
         mana: None,
         stamina: None,
         resistances: attributes.resistances.map(i64::from),
-        quest_resistance: 0,
+        quest_resistance: [0; 3],
         // the vitality and the energy of its items give it nothing
         rates: Rates::default(),
     };
@@ -327,8 +332,8 @@ struct Base {
     stamina: Option<i64>,
     /// Resistances, before the penalty of the difficulty.
     resistances: Elements<i64>,
-    /// What the quests add to every resistance, in every difficulty.
-    quest_resistance: i64,
+    /// What the quests add to every resistance, by difficulty.
+    quest_resistance: [i64; 3],
     /// What a point of vitality and of energy of the items gives.
     rates: Rates,
 }
@@ -384,11 +389,13 @@ impl Base {
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
-                .map(|(base, name)| base + self.quest_resistance + stat(name))
+                .map(|(base, name)| base + stat(name))
                 .zip(max_resistances)
                 .map(|(resistance, max)| {
-                    PENALTIES.map(|penalty| {
-                        let value = (resistance - penalty).min(max).max(LOWEST_RESISTANCE);
+                    std::array::from_fn(|difficulty| {
+                        let value =
+                            resistance + self.quest_resistance[difficulty] - PENALTIES[difficulty];
+                        let value = value.min(max).max(LOWEST_RESISTANCE);
                         i32::try_from(value).expect("a resistance between -100 and 95")
                     })
                 }),
@@ -487,12 +494,12 @@ impl Base {
                 .zip(value.resistances)
                 .map(|((base, name), values)| {
                     let id = id(name);
-                    let raw = base + self.quest_resistance + total(name);
                     std::array::from_fn(|difficulty| {
+                        let quest = self.quest_resistance[difficulty];
                         let mut lines = parts(base, &|totals| totals.get(id));
                         // the quests right after the base value, before the items
-                        lines.insert(1, (Source::Quest, self.quest_resistance));
-                        close(&mut lines, Source::Rounding, raw);
+                        lines.insert(1, (Source::Quest, quest));
+                        close(&mut lines, Source::Rounding, base + quest + total(name));
                         lines.push((Source::Penalty, -PENALTIES[difficulty]));
                         close(&mut lines, Source::Cap, i64::from(values[difficulty]));
                         detail(lines)
@@ -574,7 +581,7 @@ const MAX_RESISTANCES: Elements<&str> = Elements {
 /// Penalty of the resistances in Normal, Nightmare and Hell.
 const PENALTIES: [i64; 3] = [0, 40, 100];
 
-/// Resistance each scroll of Anya's quest read gives, in every difficulty.
+/// Resistance each scroll of Anya's quest read gives, in its difficulty and the next ones.
 const ANYA_SCROLL_RESISTANCE: i64 = 10;
 
 /// Maximum resistance without the bonuses of the items.
@@ -1022,18 +1029,19 @@ mod tests {
         }
     }
 
-    /// The base resistances of a character who read the three scrolls of Anya's quest.
+    /// The base resistances of a character who read the three scrolls of Anya's quest: +10
+    /// in Normal, +20 in Nightmare, +30 in Hell.
     fn three_scrolls() -> Elements<[i32; 3]> {
         resistances(
-            [30, -10, -70],
-            [30, -10, -70],
-            [30, -10, -70],
-            [30, -10, -70],
+            [10, -20, -70],
+            [10, -20, -70],
+            [10, -20, -70],
+            [10, -20, -70],
         )
     }
 
     #[test]
-    fn each_anya_scroll_read_raises_the_resistances_by_10_in_every_difficulty() {
+    fn each_anya_scroll_read_raises_the_resistances_by_10_in_its_difficulty_and_the_next_ones() {
         let character = Character {
             anya_scrolls: [true, false, true],
             ..amazon(vec![worn(
@@ -1043,11 +1051,12 @@ mod tests {
             )])
         };
         let statistics = of(&character);
+        // +10 in Normal and Nightmare (Normal's scroll), +20 in Hell (Normal's and Hell's)
         let two_scrolls = resistances(
-            [20, -20, -80],
-            [20, -20, -80],
-            [20, -20, -80],
-            [20, -20, -80],
+            [10, -30, -80],
+            [10, -30, -80],
+            [10, -30, -80],
+            [10, -30, -80],
         );
         assert_eq!(
             statistics.base,
@@ -1062,8 +1071,8 @@ mod tests {
             StatValues {
                 // still capped at 75: the scrolls do not raise the maximum
                 resistances: Elements {
-                    fire: [50, 10, -50],
-                    cold: [75, 75, 20],
+                    fire: [40, 0, -50],
+                    cold: [75, 70, 20],
                     ..two_scrolls
                 },
                 ..naked()
@@ -1143,7 +1152,7 @@ mod tests {
                 mana: Some(423),
                 // 633 + 35 vitality, its stamina per level not added
                 stamina: Some(668),
-                resistances: resistances([75, 42, -18], [75, 75, 46], [75, 75, 32], [75, 75, 57]),
+                resistances: resistances([62, 32, -18], [75, 75, 46], [75, 75, 32], [75, 75, 57]),
                 cast_rate: 130,
                 hit_recovery: 20,
                 run_walk: 20,
@@ -1164,7 +1173,7 @@ mod tests {
                 life: 1873,
                 mana: Some(325),
                 stamina: Some(650),
-                resistances: resistances([41, 1, -59], [75, 65, 5], [75, 51, -9], [75, 75, 16]),
+                resistances: resistances([21, -9, -59], [75, 55, 5], [71, 41, -9], [75, 66, 16]),
                 cast_rate: 60,
                 hit_recovery: 20,
                 run_walk: 20,
@@ -1210,7 +1219,7 @@ mod tests {
                 life: 1450,
                 mana: Some(194),
                 stamina: Some(555),
-                resistances: resistances([51, 11, -49], [38, -2, -62], [75, 52, -8], [68, 28, -32]),
+                resistances: resistances([31, 1, -49], [18, -12, -62], [72, 42, -8], [48, 18, -32]),
                 attack_speed: 60,
                 run_walk: 20,
                 magic_find: 36,
@@ -1227,7 +1236,7 @@ mod tests {
                 life: 1450,
                 mana: Some(435),
                 stamina: Some(555),
-                resistances: resistances([75, 75, 26], [75, 73, 13], [75, 75, 67], [75, 75, 43]),
+                resistances: resistances([75, 75, 26], [75, 63, 13], [75, 75, 67], [75, 75, 43]),
                 attack_speed: 40,
                 cast_rate: 70,
                 run_walk: 20,
@@ -1545,9 +1554,10 @@ mod tests {
         assert_eq!(
             breakdown.resistances.fire,
             [
-                detail(&[(Source::Quest, 20), (cap.clone(), 30)]),
+                // no scroll read in Normal
+                detail(&[(cap.clone(), 30)]),
                 detail(&[
-                    (Source::Quest, 20),
+                    (Source::Quest, 10),
                     (cap.clone(), 30),
                     (Source::Penalty, -40)
                 ]),
@@ -1559,8 +1569,8 @@ mod tests {
             ]
         );
         assert_eq!(
-            breakdown.resistances.cold[0],
-            detail(&[(Source::Quest, 20)])
+            breakdown.resistances.cold[2],
+            detail(&[(Source::Quest, 20), (Source::Penalty, -100)])
         );
         // the scrolls do not raise the maximum resistances
         assert_eq!(
