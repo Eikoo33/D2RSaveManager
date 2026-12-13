@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::mercenaries::Mercenaries;
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
@@ -16,7 +17,9 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
-use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
+use crate::models::saves::{
+    CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
+};
 use crate::models::statistics::{CharacterStats, MercenaryStats, SourceNames, StatBreakdown};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
@@ -108,6 +111,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         inventory_carry_conflicts: Vec::new(),
         stats: CharacterStats::default(),
         mercenary_stats: None,
+        mercenary: None,
     }
 }
 
@@ -215,6 +219,14 @@ fn readable(
         inventory_carry_conflicts,
         stats,
         mercenary_stats,
+        mercenary: Mercenaries::game()
+            .identity(
+                character,
+                describer.strings,
+                describer.skills_and_classes,
+                languages.ui,
+            )
+            .map(MercenaryInfo::from),
     }
 }
 
@@ -271,7 +283,9 @@ mod tests {
 
     use super::{Source, readable, scan_character};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
+    use crate::models::saves::{
+        CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
+    };
     use crate::models::statistics::{CharacterStats, MercenaryStats, SourceKind, SourceLine};
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
@@ -354,6 +368,7 @@ mod tests {
                 inventory_carry_conflicts: Vec::new(),
                 stats: CharacterStats::default(),
                 mercenary_stats: None,
+                mercenary: None,
             }
         );
     }
@@ -435,6 +450,29 @@ mod tests {
         id.rsplit_once('#')
             .and_then(|(_, number)| number.parse().ok())
             .expect("numbered record")
+    }
+
+    #[test]
+    fn the_mercenary_is_named_in_the_interface_language() {
+        let french_interface = Languages {
+            ui: Language::Fr,
+            items: Language::En,
+        };
+        assert_eq!(
+            eikar("", french_interface).mercenary,
+            Some(MercenaryInfo {
+                name: "Alhizir".to_owned(),
+                kind: "Mercenaire du désert".to_owned(),
+                act: 2,
+                difficulty: 3,
+                variant: "Immobilisation sacrée".to_owned(),
+                dead: false,
+                level: 94,
+                experience: 110_609_912,
+                level_experience: 109_124_600,
+                next_level_experience: Some(112_632_000),
+            })
+        );
     }
 
     #[test]

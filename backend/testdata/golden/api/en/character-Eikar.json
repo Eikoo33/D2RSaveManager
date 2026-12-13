@@ -4038,6 +4038,18 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         }
+      },
+      "mercenary": {
+        "name": "Alhizeer",
+        "kind": "Desert Mercenary",
+        "act": 2,
+        "difficulty": 3,
+        "variant": "Holy Freeze",
+        "dead": false,
+        "level": 94,
+        "experience": 110609912,
+        "levelExperience": 109124600,
+        "nextLevelExperience": 112632000
       }
     }
   }

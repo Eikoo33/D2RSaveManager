@@ -230,6 +230,7 @@ mod tests {
             inventory_carry_conflicts: Vec::new(),
             stats: CharacterStats::default(),
             mercenary_stats: None,
+            mercenary: None,
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {

@@ -1,13 +1,19 @@
-//! Mercenaries of the game (`hireling.txt`): kind and equivalent class of each mercenary type
-//! of an expansion character.
+//! Mercenaries of the game (`hireling.txt`): kind, equivalent class, act, difficulty, names,
+//! variant, level, experience and base attributes of each mercenary type of an expansion
+//! character, and the identity of the mercenary of a character (its name from
+//! `mercenaries.json`).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
+use d2r_save::character::Character;
 use d2r_save::txt_table::TxtTable;
 
-use crate::skills_and_classes::CLASS_CODES;
+use crate::language::Language;
+use crate::skills_and_classes::{CLASS_CODES, SkillsAndClasses};
 use crate::statistics::Elements;
+use crate::string_table::StringTable;
+use crate::translations::text;
 
 /// Table of the game, parsed on first use.
 static GAME_TABLE: LazyLock<Mercenaries> =
@@ -34,6 +40,36 @@ pub struct MercenaryDef {
     /// Identifier of its equivalent character class (`equivalentcharclass`, an index of the
     /// class codes, like `Character.class_id`), `None` if empty or unknown.
     pub class_id: Option<u8>,
+    /// Act where it is hired (`Act`).
+    pub act: u8,
+    /// Difficulty where it is hired (`Difficulty`: 1 Normal, 2 Nightmare, 3 Hell).
+    pub difficulty: u8,
+    /// Key of the first of its names in the strings of the game (`NameFirst`).
+    pub name_first: String,
+    /// Key of the last of its names (`NameLast`).
+    pub name_last: String,
+    /// Name (`skill` of `skills.txt`) of the skill that sets its variant apart (`Skill2`),
+    /// empty if none.
+    pub variant_skill: String,
+}
+
+impl MercenaryDef {
+    /// Key of the name number `number` (`Character.mercenary_name`) in the strings of the
+    /// game: the key of [`MercenaryDef::name_first`] whose number is raised by `number`, at
+    /// most [`MercenaryDef::name_last`]; `None` past the last name.
+    pub fn name_key(&self, number: u16) -> Option<String> {
+        let (prefix, width, first) = numbered_key(&self.name_first)?;
+        let (_, _, last) = numbered_key(&self.name_last)?;
+        let key = first + u32::from(number);
+        (key <= last).then(|| format!("{prefix}{key:0width$}"))
+    }
+}
+
+/// The prefix of `key`, the number of digits that end it and their value; `None` if it does
+/// not end with digits.
+fn numbered_key(key: &str) -> Option<(&str, usize, u32)> {
+    let (prefix, digits) = key.split_at(key.trim_end_matches(|c: char| c.is_ascii_digit()).len());
+    Some((prefix, digits.len(), digits.parse().ok()?))
 }
 
 /// Mercenary types of an expansion character.
@@ -77,6 +113,17 @@ impl LevelStep {
             .rfind(|step| step.level <= level)
             .unwrap_or(&steps[0])
     }
+
+    /// Experience needed to reach `level`: `Exp/Lvl × level² × (level + 1)`, `Exp/Lvl` read in
+    /// the row of the level before; 0 up to level 1.
+    fn experience_of(steps: &[LevelStep], level: u8) -> u64 {
+        if level <= 1 {
+            return 0;
+        }
+        let step = LevelStep::at(steps, level - 1);
+        let level = u64::from(level);
+        step.experience_per_level * level * level * (level + 1)
+    }
 }
 
 impl Mercenaries {
@@ -104,6 +151,11 @@ impl Mercenaries {
             by_id.entry(id).or_insert_with(|| MercenaryDef {
                 kind,
                 class_id: class_id(code),
+                act: table.get_number(row, "Act"),
+                difficulty: table.get_number(row, "Difficulty"),
+                name_first: table.get(row, "NameFirst").to_owned(),
+                name_last: table.get(row, "NameLast").to_owned(),
+                variant_skill: table.get(row, "Skill2").to_owned(),
             });
             steps_by_id.entry(id).or_default().push(LevelStep {
                 level: table.get_number(row, "Level"),
@@ -142,13 +194,51 @@ impl Mercenaries {
         let experience = u64::from(experience);
         // the first level whose next level is out of reach: a bounded search, never endless
         let level = (1..MAX_LEVEL)
-            .find(|&level| {
-                let step = LevelStep::at(steps, level);
-                let next = u64::from(level) + 1;
-                experience < step.experience_per_level * next * next * (next + 1)
-            })
+            .find(|&level| experience < LevelStep::experience_of(steps, level + 1))
             .unwrap_or(MAX_LEVEL);
         Some(level)
+    }
+
+    /// Experience a mercenary of type `mercenary_type` needs to reach `level`, 0 up to level 1;
+    /// `None` if the type is unknown or above [`MAX_LEVEL`]. See [`Mercenaries::level`].
+    pub fn level_experience(&self, mercenary_type: u16, level: u8) -> Option<u64> {
+        let steps = self.steps_by_id.get(&i32::from(mercenary_type))?;
+        (level <= MAX_LEVEL).then(|| LevelStep::experience_of(steps, level))
+    }
+
+    /// The mercenary of `character` named in `language` by the strings `strings` and the
+    /// skills `skills`; `None` without a mercenary or if its type is unknown.
+    pub fn identity(
+        &self,
+        character: &Character,
+        strings: &StringTable,
+        skills: &SkillsAndClasses,
+        language: Language,
+    ) -> Option<MercenaryIdentity> {
+        let mercenary_type = character.mercenary_type?;
+        let mercenary = self.mercenary(mercenary_type)?;
+        let experience = character.mercenary_experience?;
+        let level = self.level(mercenary_type, experience)?;
+        let name = mercenary.name_key(character.mercenary_name?).map_or_else(
+            || "?".to_owned(),
+            |key| strings.get(&key, language).to_owned(),
+        );
+        let variant = skills
+            .skill_named(&mercenary.variant_skill)
+            .map_or("", |skill| strings.get(&skill.name_key, language))
+            .to_owned();
+        Some(MercenaryIdentity {
+            name,
+            kind: kind_name(mercenary.kind, strings, language).to_owned(),
+            act: mercenary.act,
+            difficulty: mercenary.difficulty,
+            variant,
+            dead: character.mercenary_dead?,
+            level,
+            experience,
+            level_experience: self.level_experience(mercenary_type, level)?,
+            next_level_experience: self.level_experience(mercenary_type, level + 1),
+        })
     }
 
     /// Base strength, dexterity, life and resistances of a mercenary of type
@@ -175,6 +265,32 @@ impl Mercenaries {
                 .map(|(resistance, per_level)| resistance + per_level * levels / 4),
         })
     }
+}
+
+/// The mercenary of a character as the game names it, in a language.
+#[derive(Debug, PartialEq)]
+pub struct MercenaryIdentity {
+    /// Its name, `?` if its name number is past the names of its type.
+    pub name: String,
+    /// Its kind: Rogue Scout, Desert Mercenary, Iron Wolf or Barbarian.
+    pub kind: String,
+    /// Act where it is hired, 1 to 5.
+    pub act: u8,
+    /// Difficulty where it is hired: 1 Normal, 2 Nightmare, 3 Hell.
+    pub difficulty: u8,
+    /// Name of the skill that sets its variant apart (Fire Arrow, Holy Freeze, Fire Ball…),
+    /// empty if its type has none.
+    pub variant: String,
+    /// It is dead.
+    pub dead: bool,
+    /// Its level.
+    pub level: u8,
+    /// Its experience.
+    pub experience: u32,
+    /// Experience that reaches its level.
+    pub level_experience: u64,
+    /// Experience that reaches its next level, `None` at the highest level.
+    pub next_level_experience: Option<u64>,
 }
 
 /// Base strength, dexterity, life and resistances of a mercenary.
@@ -215,6 +331,18 @@ fn kind(class: &str) -> Option<MercenaryKind> {
     }
 }
 
+/// Name of the kind `kind` in `language`: the string of the game when the embedded strings
+/// have it (`DesertMerc`, `Barbarian` of `ui.json`), otherwise a text of the application
+/// (the game names the rogue and the iron wolf in `monsters.json`, not embedded).
+fn kind_name(kind: MercenaryKind, strings: &StringTable, language: Language) -> &str {
+    match kind {
+        MercenaryKind::Rogue => text(language, "mercenary.kind.rogueScout"),
+        MercenaryKind::Desert => strings.get("DesertMerc", language),
+        MercenaryKind::IronWolf => text(language, "mercenary.kind.ironWolf"),
+        MercenaryKind::Barbarian => strings.get("Barbarian", language),
+    }
+}
+
 /// Identifier of the class of code `code` (an index of the class codes), `None` if unknown.
 fn class_id(code: &str) -> Option<u8> {
     (0..)
@@ -225,8 +353,197 @@ fn class_id(code: &str) -> Option<u8> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryKind};
+    use d2r_save::character::Character;
+
+    use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryIdentity, MercenaryKind};
+    use crate::language::Language::{En, Fr};
+    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Elements;
+    use crate::string_table::StringTable;
+
+    /// Header of the identity tests.
+    const IDENTITY_HEADER: &str = "Hireling\tVersion\tId\tClass\tAct\tDifficulty\tLevel\t\
+                                   Exp/Lvl\tNameFirst\tNameLast\tSkill1\tSkill2\n";
+
+    /// A rogue (0), a desert mercenary (34), an iron wolf (15) and a barbarian (24), of
+    /// `Exp/Lvl` 100, whose names go from `n01` to `n03`.
+    fn identities() -> Mercenaries {
+        Mercenaries::parse(&format!(
+            "{IDENTITY_HEADER}\
+             Rogue Scout\t100\t0\t271\t1\t1\t1\t100\tn01\tn03\tInner Sight\tFire Arrow\n\
+             Desert Mercenary\t100\t34\t338\t2\t3\t1\t100\tn01\tn03\tJab\tHoly Freeze\n\
+             Eastern Sorceror\t100\t15\t359\t3\t1\t1\t100\tn01\tn03\tFire Bolt\tFire Ball\n\
+             Barbarian\t100\t24\t561\t5\t2\t1\t100\tn01\tn03\tBash\t\n"
+        ))
+    }
+
+    /// Strings of the identity tests: the names `n01` to `n03`, the kinds of the game and the
+    /// skill names.
+    fn identity_strings() -> StringTable {
+        StringTable::parse(&[r#"[
+            {"id":1,"Key":"n01","enUS":"Aliza","frFR":"Aliza FR"},
+            {"id":2,"Key":"n02","enUS":"Bianca","frFR":"Bianca FR"},
+            {"id":3,"Key":"n03","enUS":"Kyoko","frFR":"Kyoko FR"},
+            {"id":4,"Key":"DesertMerc","enUS":"Desert Mercenary","frFR":"Mercenaire du désert"},
+            {"id":5,"Key":"Barbarian","enUS":"Barbarian","frFR":"Barbare"},
+            {"id":6,"Key":"skillname7","enUS":"Fire Arrow","frFR":"Flèche de Feu"},
+            {"id":7,"Key":"skillname114","enUS":"Holy Freeze","frFR":"Immobilisation sacrée"}
+        ]"#])
+    }
+
+    /// Skills of the identity tests (Fire Ball has no description: its name is its key).
+    fn identity_skills() -> SkillsAndClasses {
+        SkillsAndClasses::parse(
+            "skill\t*Id\tcharclass\tskilldesc\n\
+             Fire Arrow\t7\tama\tfire arrow\n\
+             Holy Freeze\t114\tpal\tholy freeze\n\
+             Fire Ball\t47\tsor\t\n",
+            "skilldesc\tstr name\n\
+             fire arrow\tskillname7\n\
+             holy freeze\tskillname114\n",
+            "",
+        )
+    }
+
+    /// A character whose mercenary has type `mercenary_type`, name number `name`, experience
+    /// `experience` and is dead or not.
+    fn hiring(mercenary_type: u16, name: u16, experience: u32, dead: bool) -> Character {
+        Character {
+            has_mercenary: true,
+            mercenary_type: Some(mercenary_type),
+            mercenary_name: Some(name),
+            mercenary_experience: Some(experience),
+            mercenary_dead: Some(dead),
+            ..Character::default()
+        }
+    }
+
+    #[test]
+    fn the_identity_of_a_mercenary_in_the_language() {
+        let identity = |character: &Character, language| {
+            identities().identity(character, &identity_strings(), &identity_skills(), language)
+        };
+        // level 3: 100 × 3² × 4 = 3600; level 4: 100 × 4² × 5 = 8000
+        let desert = hiring(34, 1, 5000, true);
+        assert_eq!(
+            identity(&desert, Fr),
+            Some(MercenaryIdentity {
+                name: "Bianca FR".to_owned(),
+                kind: "Mercenaire du désert".to_owned(),
+                act: 2,
+                difficulty: 3,
+                variant: "Immobilisation sacrée".to_owned(),
+                dead: true,
+                level: 3,
+                experience: 5000,
+                level_experience: 3600,
+                next_level_experience: Some(8000),
+            })
+        );
+        assert_eq!(
+            identity(&hiring(0, 2, 0, false), En),
+            Some(MercenaryIdentity {
+                name: "Kyoko".to_owned(),
+                kind: "Rogue Scout".to_owned(),
+                act: 1,
+                difficulty: 1,
+                variant: "Fire Arrow".to_owned(),
+                dead: false,
+                level: 1,
+                experience: 0,
+                level_experience: 0,
+                next_level_experience: Some(1200),
+            })
+        );
+    }
+
+    #[test]
+    fn the_kinds_of_mercenaries_in_both_languages() {
+        let kind = |mercenary_type, language| {
+            identities()
+                .identity(
+                    &hiring(mercenary_type, 0, 0, false),
+                    &identity_strings(),
+                    &identity_skills(),
+                    language,
+                )
+                .map(|identity| identity.kind)
+        };
+        let kinds: Vec<_> = [0, 34, 15, 24]
+            .into_iter()
+            .map(|mercenary_type| (kind(mercenary_type, En), kind(mercenary_type, Fr)))
+            .collect();
+        let both = |en: &str, fr: &str| (Some(en.to_owned()), Some(fr.to_owned()));
+        assert_eq!(
+            kinds,
+            [
+                both("Rogue Scout", "Éclaireuse rogue"),
+                both("Desert Mercenary", "Mercenaire du désert"),
+                both("Iron Wolf", "Loup de fer"),
+                both("Barbarian", "Barbare"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_variant_is_the_name_of_its_skill_and_empty_without_one() {
+        let variant = |mercenary_type| {
+            identities()
+                .identity(
+                    &hiring(mercenary_type, 0, 0, false),
+                    &identity_strings(),
+                    &identity_skills(),
+                    En,
+                )
+                .map(|identity| identity.variant)
+        };
+        // Fire Ball has no description: its key, its name in the table, is not in the strings
+        assert_eq!(variant(15).as_deref(), Some("Fire Ball"));
+        assert_eq!(variant(24).as_deref(), Some(""));
+    }
+
+    #[test]
+    fn a_name_past_the_names_of_the_type_is_a_question_mark() {
+        let name = identities()
+            .identity(
+                &hiring(0, 3, 0, false),
+                &identity_strings(),
+                &identity_skills(),
+                En,
+            )
+            .map(|identity| identity.name);
+        assert_eq!(name.as_deref(), Some("?"));
+    }
+
+    #[test]
+    fn at_the_highest_level_there_is_no_next_level() {
+        let identity = identities()
+            .identity(
+                &hiring(0, 0, u32::MAX, false),
+                &identity_strings(),
+                &identity_skills(),
+                En,
+            )
+            .unwrap();
+        // 100 × 98² × 99
+        assert_eq!(
+            (
+                identity.level,
+                identity.level_experience,
+                identity.next_level_experience
+            ),
+            (98, 95_079_600, None)
+        );
+    }
+
+    #[test]
+    fn no_identity_without_a_mercenary_or_of_an_unknown_type() {
+        let identity = |character: &Character| {
+            identities().identity(character, &identity_strings(), &identity_skills(), En)
+        };
+        assert_eq!(identity(&Character::default()), None);
+        assert_eq!(identity(&hiring(1, 0, 0, false)), None);
+    }
 
     const HEADER: &str = "Hireling\tVersion\tId\tClass\tequivalentcharclass\n";
 
@@ -235,7 +552,47 @@ mod tests {
     }
 
     fn definition(kind: MercenaryKind, class_id: Option<u8>) -> MercenaryDef {
-        MercenaryDef { kind, class_id }
+        MercenaryDef {
+            kind,
+            class_id,
+            act: 0,
+            difficulty: 0,
+            name_first: String::new(),
+            name_last: String::new(),
+            variant_skill: String::new(),
+        }
+    }
+
+    #[test]
+    fn the_act_the_difficulty_the_names_and_the_variant_come_from_the_first_row() {
+        let mercenaries = Mercenaries::parse(
+            "Hireling\tVersion\tId\tClass\tAct\tDifficulty\tNameFirst\tNameLast\t\
+             Skill1\tSkill2\n\
+             Desert Mercenary\t100\t34\t338\t2\t3\tmerca201\tmerca221\tJab\tHoly Freeze\n\
+             Desert Mercenary\t100\t34\t338\t1\t1\tmerc01\tmerc41\tJab\tMight\n\
+             Barbarian\t100\t24\t561\t5\t1\tMercX101\tMercX167\tBash\t\n",
+        );
+        assert_eq!(
+            mercenaries.mercenary(34),
+            Some(&MercenaryDef {
+                act: 2,
+                difficulty: 3,
+                name_first: "merca201".to_owned(),
+                name_last: "merca221".to_owned(),
+                variant_skill: "Holy Freeze".to_owned(),
+                ..definition(MercenaryKind::Desert, None)
+            })
+        );
+        assert_eq!(
+            mercenaries.mercenary(24),
+            Some(&MercenaryDef {
+                act: 5,
+                difficulty: 1,
+                name_first: "MercX101".to_owned(),
+                name_last: "MercX167".to_owned(),
+                ..definition(MercenaryKind::Barbarian, None)
+            })
+        );
     }
 
     #[test]
@@ -268,6 +625,42 @@ mod tests {
             Some(&definition(MercenaryKind::Barbarian, Some(4)))
         );
         assert_eq!(mercenaries.mercenary(1), None);
+    }
+
+    /// A mercenary whose names go from `first` to `last`.
+    fn named(first: &str, last: &str) -> MercenaryDef {
+        MercenaryDef {
+            name_first: first.to_owned(),
+            name_last: last.to_owned(),
+            ..definition(MercenaryKind::Rogue, None)
+        }
+    }
+
+    #[test]
+    fn the_name_number_counts_from_the_first_name_up_to_the_last() {
+        let desert = named("merca201", "merca221");
+        assert_eq!(desert.name_key(0).as_deref(), Some("merca201"));
+        assert_eq!(desert.name_key(1).as_deref(), Some("merca202"));
+        assert_eq!(desert.name_key(20).as_deref(), Some("merca221"));
+        assert_eq!(desert.name_key(21), None);
+        assert_eq!(desert.name_key(u16::MAX), None);
+        // the digits keep their width
+        let rogue = named("merc01", "merc41");
+        assert_eq!(rogue.name_key(8).as_deref(), Some("merc09"));
+        assert_eq!(rogue.name_key(9).as_deref(), Some("merc10"));
+        assert_eq!(rogue.name_key(40).as_deref(), Some("merc41"));
+        assert_eq!(rogue.name_key(41), None);
+        assert_eq!(
+            named("MercX101", "MercX167").name_key(66).as_deref(),
+            Some("MercX167")
+        );
+    }
+
+    #[test]
+    fn names_without_a_number_give_no_key() {
+        assert_eq!(named("", "").name_key(0), None);
+        assert_eq!(named("merca", "merca221").name_key(0), None);
+        assert_eq!(named("merca201", "mercz").name_key(0), None);
     }
 
     #[test]
@@ -377,6 +770,22 @@ mod tests {
         // 120 × 99² × 100 would give level 99
         assert_eq!(rogue.level(0, 117_612_000), Some(98));
         assert_eq!(rogue.level(0, u32::MAX), Some(98));
+    }
+
+    #[test]
+    fn the_experience_of_a_level_is_the_one_that_reaches_it() {
+        let rogue = rogue();
+        assert_eq!(rogue.level_experience(0, 0), Some(0));
+        assert_eq!(rogue.level_experience(0, 1), Some(0));
+        // 100 × 2² × 3, with the first row below it
+        assert_eq!(rogue.level_experience(0, 2), Some(1200));
+        // the row of the level before: 100 × 36² × 37, then 110 × 37² × 38
+        assert_eq!(rogue.level_experience(0, 36), Some(4_795_200));
+        assert_eq!(rogue.level_experience(0, 37), Some(5_722_420));
+        // 120 × 98² × 99; no level above 98
+        assert_eq!(rogue.level_experience(0, 98), Some(114_095_520));
+        assert_eq!(rogue.level_experience(0, 99), None);
+        assert_eq!(rogue.level_experience(1, 2), None);
     }
 
     #[test]

@@ -40,6 +40,7 @@ static GAME_STRINGS: LazyLock<StringTable> = LazyLock::new(|| {
         include_str!("../donnees/strings/item-runes.json"),
         include_str!("../donnees/strings/skills.json"),
         include_str!("../donnees/strings/ui.json"),
+        include_str!("../donnees/strings/mercenaries.json"),
     ])
 });
 
@@ -237,6 +238,31 @@ mod tests {
         assert_eq!(
             strings.get("StrSkillRequiredHealth", Language::Fr),
             "[PH]Health required to attempt: %d%%"
+        );
+    }
+
+    #[test]
+    fn names_of_the_mercenaries_of_the_game() {
+        // mercenaries.json: the first and last names of the rogues, of the act 2 and act 3
+        // mercenaries and of the barbarians
+        let strings = StringTable::game();
+        let names: Vec<_> = ["merc01", "merc41", "merca202", "merca241", "MercX167"]
+            .map(|key| {
+                (
+                    strings.get(key, Language::En),
+                    strings.get(key, Language::Fr),
+                )
+            })
+            .into();
+        assert_eq!(
+            names,
+            [
+                ("Aliza", "Aliza"),
+                ("Wendy", "Wendy"),
+                ("Alhizeer", "Alhizir"),
+                ("Scorch", "Cram"),
+                ("Theodoric", "Théodoric"),
+            ]
         );
     }
 

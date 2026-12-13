@@ -4038,6 +4038,18 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         }
+      },
+      "mercenary": {
+        "name": "Alhizir",
+        "kind": "Mercenaire du désert",
+        "act": 2,
+        "difficulty": 3,
+        "variant": "Immobilisation sacrée",
+        "dead": false,
+        "level": 94,
+        "experience": 110609912,
+        "levelExperience": 109124600,
+        "nextLevelExperience": 112632000
       }
     }
   }

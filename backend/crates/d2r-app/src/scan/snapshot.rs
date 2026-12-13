@@ -9,7 +9,9 @@ use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
 
 use crate::models::items::ItemRecord;
-use crate::models::saves::{CarryConflict, CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
+use crate::models::saves::{
+    CarryConflict, CharacterInfo, FolderInfo, MercenaryInfo, OccupiedCells, StashInfo,
+};
 use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
@@ -57,6 +59,9 @@ pub struct Snapshot {
     /// Statistics of the mercenary of each character that has a known one, by the identifier
     /// of the character.
     pub mercenary_stats: HashMap<String, MercenaryStats>,
+    /// The mercenary of each character that has a known one, by the identifier of the
+    /// character.
+    pub mercenaries: HashMap<String, MercenaryInfo>,
     /// Signature of each character and shared stash, in the order of the walk.
     pub signatures: Vec<Signature>,
 }
@@ -109,6 +114,7 @@ pub fn scan_saves(
             inventory_carry_conflicts: HashMap::new(),
             stats: HashMap::new(),
             mercenary_stats: HashMap::new(),
+            mercenaries: HashMap::new(),
             signatures: Vec::new(),
         },
     };
@@ -254,6 +260,11 @@ impl Walk<'_> {
             snapshot
                 .mercenary_stats
                 .insert(detail.character.id.clone(), mercenary_stats);
+        }
+        if let Some(mercenary) = detail.mercenary {
+            snapshot
+                .mercenaries
+                .insert(detail.character.id.clone(), mercenary);
         }
         snapshot.characters.push(detail.character);
     }
@@ -467,6 +478,7 @@ mod tests {
                 inventory_carry_conflicts: HashMap::new(),
                 stats: HashMap::new(),
                 mercenary_stats: HashMap::new(),
+                mercenaries: HashMap::new(),
                 signatures: Vec::new(),
             }
         );
@@ -653,6 +665,13 @@ mod tests {
             HashMap::from([(
                 "Archive/Eikar".to_owned(),
                 eikar.mercenary_stats.expect("a known mercenary")
+            )])
+        );
+        assert_eq!(
+            snapshot.mercenaries,
+            HashMap::from([(
+                "Archive/Eikar".to_owned(),
+                eikar.mercenary.expect("a known mercenary")
             )])
         );
         assert_eq!(

@@ -188,6 +188,7 @@ mod tests {
             inventory_carry_conflicts: HashMap::new(),
             stats: HashMap::new(),
             mercenary_stats: HashMap::new(),
+            mercenaries: HashMap::new(),
             signatures: Vec::new(),
         }
     }

@@ -206,6 +206,8 @@
   "location.stashMaterials": "Materials",
   "location.stashRunes": "Runes",
   "location.stashTab": "Tab {number}",
+  "mercenary.kind.ironWolf": "Iron Wolf",
+  "mercenary.kind.rogueScout": "Rogue Scout",
   "monster.returned": "Returned",
   "quality.crafted": "Crafted",
   "quality.inferior": "Low quality",

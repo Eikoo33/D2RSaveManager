@@ -487,3 +487,24 @@ fn every_reference_item_moves_by_its_position_bits_alone() {
         check_moves(file, &bytes, tab.version, &tab.items);
     }
 }
+
+#[test]
+fn keeps_the_name_number_and_the_state_of_the_mercenary_of_the_reference_characters() {
+    for (file, name, dead) in [
+        ("Eikar.d2s", Some(1), Some(false)),
+        ("Ilda.d2s", Some(18), Some(false)),
+        ("Lydia.d2s", Some(9), Some(false)),
+        ("Mule-OneHand.d2s", None, None),
+        ("MuleItemIII.d2s", None, None),
+        ("MuleItemV.d2s", None, None),
+        ("MuleItemVI.d2s", None, None),
+        ("TotoI.d2s", None, None),
+    ] {
+        let character = read(file);
+        assert_eq!(
+            (character.mercenary_name, character.mercenary_dead),
+            (name, dead),
+            "{file}"
+        );
+    }
+}

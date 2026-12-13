@@ -5,7 +5,7 @@
 use d2r_app::error_messages::save_error_message;
 use d2r_app::models::items::ItemRecord;
 use d2r_app::models::saves::{
-    CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
+    CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells, StashInfo,
 };
 use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
 use d2r_app::scan::SaveError;
@@ -111,6 +111,8 @@ pub(super) struct CharacterDetailView<'a> {
     pub stats: &'a CharacterStats,
     /// The statistics of its mercenary, if known.
     pub mercenary_stats: Option<&'a MercenaryStats>,
+    /// Its mercenary, if known.
+    pub mercenary: Option<&'a MercenaryInfo>,
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -124,6 +126,7 @@ impl<'a> CharacterDetailView<'a> {
             inventory_carry_conflicts: &detail.inventory_carry_conflicts,
             stats: &detail.stats,
             mercenary_stats: detail.mercenary_stats.as_ref(),
+            mercenary: detail.mercenary.as_ref(),
         }
     }
 }
@@ -208,7 +211,7 @@ mod tests {
 
     use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::models::saves::{
-        CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
+        CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells, StashInfo,
     };
     use d2r_app::models::statistics::{CharacterStats, MercenaryStats, StatBreakdown, StatValues};
     use d2r_app::save_store::SaveStoreError;
@@ -321,17 +324,30 @@ mod tests {
                 equipped: StatValues::default(),
                 equipped_sources: StatBreakdown::default(),
             }),
+            mercenary: Some(MercenaryInfo {
+                name: "Alhizeer".to_owned(),
+                kind: "Desert Mercenary".to_owned(),
+                act: 2,
+                difficulty: 3,
+                variant: "Holy Freeze".to_owned(),
+                dead: true,
+                level: 94,
+                experience: 110_609_912,
+                level_experience: 109_124_600,
+                next_level_experience: None,
+            }),
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"potions":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"potions":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{},"mercenary":{}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.potions).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),
-                serde_json::to_string(&detail.mercenary_stats).expect("serializable")
+                serde_json::to_string(&detail.mercenary_stats).expect("serializable"),
+                serde_json::to_string(&detail.mercenary).expect("serializable")
             )
         );
         assert!(

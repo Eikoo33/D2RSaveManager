@@ -1193,7 +1193,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, potions, inventoryCarryConflicts, stats, mercenaryStats]
+      required: [character, items, hiddenCells, potions, inventoryCarryConflicts, stats, mercenaryStats, mercenary]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1214,6 +1214,11 @@ components:
           oneOf:
             - $ref: '#/components/schemas/MercenaryStats'
             - type: 'null'
+        mercenary:
+          description: its mercenary as the game names it, in the interface language; null without a mercenary or with a type unknown to hireling.txt
+          oneOf:
+            - $ref: '#/components/schemas/MercenaryInfo'
+            - type: 'null'
     CharacterStats:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
@@ -1233,6 +1238,22 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
+    MercenaryInfo:
+      description: 'the mercenary of a character: name, type (kind, act, difficulty, variant), alive or dead, level and experience (hireling.txt)'
+      type: object
+      additionalProperties: false
+      required: [name, kind, act, difficulty, variant, dead, level, experience, levelExperience, nextLevelExperience]
+      properties:
+        name: { type: string, description: 'its name (strings of mercenaries.json, from NameFirst and the name number of the save), "?" past the names of its type' }
+        kind: { type: string, description: 'Rogue Scout, Desert Mercenary, Iron Wolf or Barbarian' }
+        act: { type: integer, format: int32, minimum: 1, maximum: 5, description: 'act where it is hired (Act)' }
+        difficulty: { type: integer, format: int32, minimum: 1, maximum: 3, description: 'difficulty where it is hired (Difficulty): 1 Normal, 2 Nightmare, 3 Hell' }
+        variant: { type: string, description: 'name of the skill that sets its variant apart (Skill2: Fire Arrow, Holy Freeze, Fire Ball...), empty if none' }
+        dead: { type: boolean }
+        level: { type: integer, format: int32, minimum: 1, maximum: 98 }
+        experience: { type: integer, format: int64, minimum: 0 }
+        levelExperience: { type: integer, format: int64, minimum: 0, description: 'experience that reaches its level' }
+        nextLevelExperience: { type: [integer, 'null'], format: int64, minimum: 0, description: 'experience that reaches its next level, null at the highest level (98)' }
     MercenaryStats:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object

@@ -4132,6 +4132,18 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         }
+      },
+      "mercenary": {
+        "name": "Fazel",
+        "kind": "Desert Mercenary",
+        "act": 2,
+        "difficulty": 2,
+        "variant": "Might",
+        "dead": false,
+        "level": 94,
+        "experience": 100734770,
+        "levelExperience": 100730400,
+        "nextLevelExperience": 103968000
       }
     }
   }
