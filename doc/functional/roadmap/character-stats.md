@@ -111,4 +111,4 @@ interface StatBreakdown {
 | S12 | Anya's scrolls read from the quests section of the save, per difficulty | `d2r-save` | to do |
 | S13 | Base resistances raised by 10 per scroll read, `Quest` line of the detail; `item_stamina_perlevel` not counted in the maximum stamina | `d2r-core` | to do |
 | S14 | `SourceKind` `quest` in the API (contract, golden files) | `d2r-app`, `d2r-http` | to do |
-| S15 | Label "Anya's quest" / "Quête d'Anya" of the `quest` line in the tooltip | `frontend` | to do |
+| S15 | Label of the `quest` line in the tooltip, an i18n key in every language of `LANGUAGES` (en "Anya's quest", fr "Quête d'Anya"; user reminder, 2026-12-13: multilingual), never a text sent by the backend | `frontend` | to do |
