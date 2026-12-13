@@ -93,7 +93,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
 ## Architecture (landmarks)
 
 Details: [doc/technical/architecture.md](doc/technical/architecture.md).
-- `backend/crates/d2r-save`: save format without I/O (`read_d2s` v97–v105, `read_d2i`, items, Huffman); writing designed but not implemented.
+- `backend/crates/d2r-save`: save format without I/O (`read_d2s` v97–v105, `read_d2i`, items, Huffman); a full writer is designed but not implemented: the item move only grafts item bytes (`item_position`, `graft`, `stash_graft`).
 - `backend/crates/d2r-core`: pure domain: game tables, `describe/` (a parsed item becomes a `DescribedItem`: name, properties, set, unique, inventory size… in a given language), search, labels, `translations` (the backend texts, one embedded JSON file per language: `translations/en.json`, `fr.json`), `text` (UTF-16 lengths).
 - `backend/crates/d2r-app`: use cases and ports (traits), one folder per domain (`scan/`, `backup/`, `history/`, `settings/`, `time/`): scan (`SaveLibrary`, immutable snapshot, in-memory parse cache), reads (`models.rs` + `models/` hold the API DTOs, one file per domain, search index, grouping of copies), archive, backup, git sync, settings; `testing` module (hand-written fakes of the ports and `log_capture`), exposed to the tests of the other crates by the `testing` feature.
 - `backend/crates/d2r-infra`: outbound adapters (file system, JSON settings and histories, git process, D2R process detection through `sysinfo`, clock, rolling log file).

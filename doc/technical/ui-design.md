@@ -4,7 +4,7 @@
 
 This document gathers the visual and interaction design of the web interface (`frontend/src/`) as it stands: palette, typography, buttons, panels, grids and their outlines, dialogs, messages and the recurring interaction patterns. It is the reference to keep a new screen consistent with the others. The behaviour of each view and component is in [frontend.md](frontend.md); what the user must be able to do is in the [functional specification](../functional/functional-specification.md). The choices listed here were made by the user or validated with them; the date of the decision is given when it is known.
 
-Elements marked *(item move)* belong to the feature in development on the `feature/item-move` branch: they are not in a release yet.
+Elements marked *(item move)* belong to the item move (Transfer tab, buffer, "Move to…", pick checkboxes), delivered on 2026-12-13; those marked *(character statistics)* or with an increment `S…` to the character statistics, delivered with it. The marks only locate them.
 
 ## 1. Principles
 

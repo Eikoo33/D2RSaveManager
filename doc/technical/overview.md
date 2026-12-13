@@ -4,7 +4,7 @@
 
 The detail of what the application does, from the user's point of view, is in the [functional specification](../functional/functional-specification.md).
 
-> Local save manager for **Diablo II: Resurrected**, on Windows. A Rust backend reads the game files, `.d2s` (characters) and `.d2i` (shared stashes), describes each item as the game does, in English or French, and indexes it for search. It also puts characters away in archive folders, invisible to the game, and backs up the saves. A Vue web application, served by the backend, shows the characters, their items and their layout, the shared stashes, and lets you search for items.
+> Local save manager for **Diablo II: Resurrected**, on Windows. A Rust backend reads the game files, `.d2s` (characters) and `.d2i` (shared stashes), describes each item as the game does, in English or French, and indexes it for search. It also puts characters away in archive folders, invisible to the game, moves items between saves (grafting their bytes unchanged) and backs up the saves. A Vue web application, served by the backend, shows the characters, their statistics, their items and their layout, the shared stashes, lets you search for items and move them.
 
 | Element | Value |
 |---|---|

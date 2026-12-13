@@ -7,7 +7,7 @@ It reads your characters and your shared stashes, and lets you:
 - put away the characters you no longer play, with no risk to your saves;
 - back up your saves automatically, with an optional push to a git repository.
 
-The application runs entirely on your machine, in your browser, and only listens on `127.0.0.1`. **It never modifies the content of a save**: it reads, moves and copies them, nothing more.
+The application runs entirely on your machine, in your browser, and only listens on `127.0.0.1`. **It never modifies the content of a save**, with one exception you trigger yourself, the **item move**: it only changes where an item lies, after a safety copy, never while the game is running. Otherwise it reads, moves (archiving) and copies (backup) the saves, nothing more.
 
 ## Contents
 
@@ -18,7 +18,7 @@ The application runs entirely on your machine, in your browser, and only listens
 - [Settings and data](#settings-and-data)
 - [Known limitations](#known-limitations)
 - [Development](#development)
-- [Migration to Rust (in progress)](#migration-to-rust-in-progress)
+- [Migration to Rust](#migration-to-rust)
 - [Documentation](#documentation)
 - [Version history](#version-history)
 - [Sources and licences](#sources-and-licences)
@@ -31,7 +31,8 @@ The full, numbered list of requirements is in the [functional specification](doc
 - **Cards:** class portrait and colour, level, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played, gold carried and gold in the personal stash.
 - **Filters and sorting:** filter by class and by name, sort by name, level or date.
 - **Character sheet:** items grouped by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem).
-- **In-game layout:** equipment doll with both weapon sets, mercenary, 10 × 4 inventory and 10 × 10 personal stash. Each item is shown at its real size and position.
+- **In-game layout:** equipment doll with both weapon sets, mercenary, 10 × 4 inventory with the Horadric Cube right below it (when the character owns one), and 10 × 10 personal stash. Each item is shown at its real size and position.
+- **Statistics:** at the top of the sheet, the character's attributes, life, mana and stamina, unused points, resistances for Normal, Nightmare and Hell, and speeds, magic and gold find and damage reductions, each **base** and **with its items** (the weapon set displayed, set bonuses, runewords and socketed items included); the same for its mercenary. Hovering a value shows where it comes from, item by item.
 - **Mules:** a character whose name matches a configurable pattern (`^(Mule|Toto)` by default) is a mule. It is listed separately, and its sheet shows its free space: the free cells, and how many items of each size (1×1 to 2×4) still fit. The **Room for** filter finds the mules where an item of a given size still fits.
 
 **Shared stashes**
@@ -42,7 +43,7 @@ The full, numbered list of requirements is in the [functional specification](doc
 - **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. Potions are never listed or counted, but their cells stay occupied in the layouts.
 - **Description as in the game:**
   - name, base type and tier;
-  - defence, durability, quantity and required level;
+  - defence, durability, quantity, and the requirements as the game computes them: class, dexterity, strength and level (on a character's sheet, in red when the character or its mercenary does not meet them);
   - properties and set bonuses;
   - socketed items, ethereal, sockets;
   - runes of a runeword;
@@ -56,6 +57,11 @@ The full, numbered list of requirements is in the [functional specification](doc
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card.
 - **Sets and uniques:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are.
 - **Navigation:** a character or stash name is clickable everywhere and opens its sheet on the item concerned. Selection also works with the keyboard (↑ ↓).
+
+**Moving items**
+- **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
+- **Three ways:** pick items with their checkbox and use **Move to…**, which previews where they will land; drag and drop in the **Transfer** tab, two owners side by side; or the **move buffer**, which keeps items aside to drop them later.
+- **Safeguards:** refused while the game is running (cannot be forced); a safety copy (`.bak`) of each rewritten save, all or nothing; warnings (class, level, strength, dexterity) and the game's rules (free room, equipment slots, one Annihilus / Torch / Gheed's per inventory…) checked before anything is written.
 
 **Archiving**
 - **Archive folders:** these are the subfolders of the saves folder. The game does not see the characters they contain.
@@ -122,6 +128,13 @@ The facets, on the left, narrow the result and give the number of items for each
 
 In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters: choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. Potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out.
 
+### Moving items
+
+- **Move to…**: tick the items in the list of a character or shared stash sheet, then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
+- **Transfer tab**: choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
+- **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. **In the buffer only**, in the options of the Items tab, lists what it holds.
+- **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
+
 ### Archiving a character
 
 Drag one or more cards (Shift+click for a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted.
@@ -155,6 +168,7 @@ The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.j
 | `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 files kept) |
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
+| `move-buffer.json` | the move buffer (references to the items, never their content) |
 
 There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
@@ -187,6 +201,7 @@ Full list and details: [configuration.md](doc/technical/configuration.md). Stora
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
 - The bonuses of socketed gems and runes are not added to the parent item's properties. Socketed items are listed separately, and runewords do show their own properties.
+- The statistics of a character and of its mercenary leave out passive skills and auras.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.
 
