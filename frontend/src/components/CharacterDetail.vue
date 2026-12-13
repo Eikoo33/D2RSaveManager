@@ -44,6 +44,8 @@ const emit = defineEmits<{ close: [] }>()
 const items = ref<ItemRecord[]>([])
 /** cases prises par des objets non listés (potions) */
 const hiddenCells = ref<OccupiedCells[]>([])
+/** potions des grilles : dans le layout seulement, jamais dans la liste */
+const potions = ref<ItemRecord[]>([])
 /** groupes « un seul par inventaire » que l'inventaire contient plusieurs fois */
 const carryConflicts = ref<CarryConflict[]>([])
 /**
@@ -71,11 +73,12 @@ async function load() {
     const res = await api.character(props.character.folder, props.character.name)
     items.value = res.items
     hiddenCells.value = res.hiddenCells
+    potions.value = res.potions
     carryConflicts.value = res.inventoryCarryConflicts
     stats.value = res.stats
     mercenaryStats.value = res.mercenaryStats
     selected.value = null
-    prunePicks(props.character.id, res.items)
+    prunePicks(props.character.id, [...res.items, ...res.potions])
   } catch (e) {
     toastError(e)
   } finally {
@@ -293,6 +296,7 @@ async function restore() {
           :name="character.name"
           :items="items"
           :hidden="hiddenCells"
+          :potions="potions"
           :hide-equipment="mule"
           :has-mercenary="character.hasMercenary"
           v-model:weapon-set="weaponSet"

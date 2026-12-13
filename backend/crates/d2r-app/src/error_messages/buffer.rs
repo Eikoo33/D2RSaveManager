@@ -27,6 +27,10 @@ impl ToErrorReport for BufferError {
             }
             BufferError::NoSuchItem => not_found(message("error.itemMove.itemNotFound")),
             BufferError::NotInBuffer => not_found(message("error.buffer.notInBuffer")),
+            BufferError::PotionNotBufferable => error(
+                ErrorCode::PotionNotBufferable,
+                message("error.buffer.potion"),
+            ),
             BufferError::SourceNotAllowed(source) => {
                 error(ErrorCode::SourceNotAllowed, message(source_key(*source)))
             }
@@ -141,6 +145,20 @@ mod tests {
         assert_eq!(
             both(&BufferError::SourceNotAllowed(RefusedSource::MaterialsTab))[0].message,
             "A stack of the materials tab cannot be moved."
+        );
+    }
+
+    #[test]
+    fn a_potion_is_refused_with_its_own_code() {
+        assert_eq!(
+            both(&BufferError::PotionNotBufferable),
+            expected(
+                ErrorCode::PotionNotBufferable,
+                "A potion does not go into the buffer: move it from the layout of its \
+                 character.",
+                "Une potion ne va pas dans le tampon : déplacez-la depuis la disposition de \
+                 son personnage.",
+            )
         );
     }
 

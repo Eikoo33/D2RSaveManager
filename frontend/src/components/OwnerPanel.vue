@@ -28,7 +28,7 @@ const emit = defineEmits<{
   drag: [item: ItemRecord]
   /** objet survolé */
   hover: [item: ItemRecord]
-  /** objets lus, à chaque lecture : aucun sans propriétaire ou si la lecture échoue */
+  /** objets lus, potions comprises, à chaque lecture : aucun sans propriétaire ou si la lecture échoue */
   items: [items: ItemRecord[]]
   /** destination complète du dépôt */
   drop: [destination: MoveDestination]
@@ -40,13 +40,16 @@ const STASH_ROWS = 10
 const owner = ref('')
 const items = ref<ItemRecord[]>([])
 const hidden = ref<OccupiedCells[]>([])
+/** potions des grilles du personnage : dessinées, choisies et saisies comme des objets */
+const potions = ref<ItemRecord[]>([])
 /** groupes « un seul par inventaire » que l'inventaire du personnage contient plusieurs fois */
 const carryConflicts = ref<CarryConflict[]>([])
 const loadError = ref<string | null>(null)
-/** résultat d'une lecture : objets, cases des potions, objets en double, ou message d'échec */
+/** résultat d'une lecture : objets, cases des potions, potions, objets en double, ou message d'échec */
 interface Reading {
   items: ItemRecord[]
   hidden: OccupiedCells[]
+  potions: ItemRecord[]
   conflicts: CarryConflict[]
   error: string | null
 }
@@ -96,27 +99,35 @@ async function load() {
     shownOwner = id
     items.value = []
     hidden.value = []
+    potions.value = []
     carryConflicts.value = []
     loadError.value = null
   }
   // sans propriétaire : aucun objet
-  let next: Reading = { items: [], hidden: [], conflicts: [], error: null }
+  let next: Reading = { items: [], hidden: [], potions: [], conflicts: [], error: null }
   if (id !== '')
     try {
       if (character.value) {
         const res = await api.character(character.value.folder, character.value.name)
-        next = { items: res.items, hidden: res.hiddenCells, conflicts: res.inventoryCarryConflicts, error: null }
-      } else next = { items: await api.stash(id), hidden: [], conflicts: [], error: null }
+        next = {
+          items: res.items,
+          hidden: res.hiddenCells,
+          potions: res.potions,
+          conflicts: res.inventoryCarryConflicts,
+          error: null,
+        }
+      } else next = { items: await api.stash(id), hidden: [], potions: [], conflicts: [], error: null }
     } catch (e) {
-      next = { items: [], hidden: [], conflicts: [], error: (e as Error).message }
+      next = { items: [], hidden: [], potions: [], conflicts: [], error: (e as Error).message }
     }
   if (read !== lastRead) return
-  if (next.error === null) prunePicks(id, next.items)
+  if (next.error === null) prunePicks(id, [...next.items, ...next.potions])
   items.value = next.items
   hidden.value = next.hidden
+  potions.value = next.potions
   carryConflicts.value = next.conflicts
   loadError.value = next.error
-  emit('items', items.value)
+  emit('items', [...items.value, ...potions.value])
 }
 
 watch([owner, () => store.revision], load)
@@ -147,6 +158,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       :name="character.name"
       :items="items"
       :hidden="hidden"
+      :potions="potions"
       :has-mercenary="character.hasMercenary"
       movable
       @select="togglePick"

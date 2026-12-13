@@ -112,13 +112,15 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::UnknownSize
         | ErrorCode::CubeLeavesCharacter
         | ErrorCode::CubeIntoItself
+        | ErrorCode::PotionToSharedStash
         | ErrorCode::NoCube
         | ErrorCode::UniqueCharmAlreadyInInventory
         | ErrorCode::NoRoom
         | ErrorCode::CellRefused
         | ErrorCode::EquipRefused
         | ErrorCode::ItemChanged
-        | ErrorCode::AlreadyInBuffer => StatusCode::CONFLICT,
+        | ErrorCode::AlreadyInBuffer
+        | ErrorCode::PotionNotBufferable => StatusCode::CONFLICT,
     }
 }
 
@@ -140,7 +142,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 22] = [
+    const STATUSES: [(ErrorCode, u16); 24] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -155,6 +157,7 @@ mod tests {
         (ErrorCode::UnknownSize, 409),
         (ErrorCode::CubeLeavesCharacter, 409),
         (ErrorCode::CubeIntoItself, 409),
+        (ErrorCode::PotionToSharedStash, 409),
         (ErrorCode::NoCube, 409),
         (ErrorCode::UniqueCharmAlreadyInInventory, 409),
         (ErrorCode::NoRoom, 409),
@@ -162,6 +165,7 @@ mod tests {
         (ErrorCode::EquipRefused, 409),
         (ErrorCode::ItemChanged, 409),
         (ErrorCode::AlreadyInBuffer, 409),
+        (ErrorCode::PotionNotBufferable, 409),
         (ErrorCode::MoveFailed, 500),
     ];
 

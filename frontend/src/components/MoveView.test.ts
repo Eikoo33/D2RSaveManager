@@ -133,6 +133,7 @@ beforeEach(() => {
       character: CHARACTERS[0],
       items: [SHAKO, RING],
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
       stats: characterStats(),
       mercenaryStats: null,
@@ -564,6 +565,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
     })
     const w = await open()
@@ -611,6 +613,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
     })
     const w = await open()
@@ -691,6 +694,14 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(cardName(w).text()).toBe('Amulet')
   })
 
+  it("montre la fiche d'une potion survolée dans la disposition d'un personnage", async () => {
+    const potion = rec(7, 'Super Healing Potion', 'inventory', 5, 2)
+    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO], hiddenCells: [], potions: [potion] })
+    const w = await open()
+    await tile(w, 'Super Healing Potion').trigger('mouseenter')
+    expect(cardName(w).text()).toBe('Super Healing Potion')
+  })
+
   it('garde le clic pour choisir la tuile survolée', async () => {
     const w = await open()
     await tile(w, 'Ring').trigger('mouseenter')
@@ -719,6 +730,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
       character: CHARACTERS[0],
       items: [SHAKO],
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
     })
     store.revision++
@@ -729,6 +741,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
       character: CHARACTERS[0],
       items: [SHAKO, RING],
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
     })
     store.revision++

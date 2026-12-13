@@ -27,6 +27,16 @@ describe("image réelle d'un objet", () => {
     expect(file(itemImage('hp1'))).toBe('bases/minorhealing.png')
   })
 
+  it("prête aux anciennes potions et aux potions complètes l'image d'une potion du jeu ; l'Elixir n'en a pas", () => {
+    expect(file(itemImage('rps'))).toBe('bases/healing.png')
+    expect(file(itemImage('bps'))).toBe('bases/mana.png')
+    expect(file(itemImage('hpf'))).toBe('bases/superhealing.png')
+    expect(file(itemImage('rpl'))).toBe('bases/superhealing.png')
+    expect(file(itemImage('mpf'))).toBe('bases/supermana.png')
+    expect(file(itemImage('bpl'))).toBe('bases/supermana.png')
+    expect(itemImage('elx')).toBeUndefined()
+  })
+
   it("n'a pas d'image pour un code inconnu", () => {
     expect(itemImage('zzz')).toBeUndefined()
     expect(itemImage('zzz', { uniqueId: 999, setItemId: 999 })).toBeUndefined()

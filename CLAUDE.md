@@ -116,7 +116,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Item positions** (`ItemRecord.x/y`):
   - for an equipped item (`location: 'equipped'`), `x` is the slot number: 1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons;
   - elsewhere, `x/y` are the column and row in the grid: inventory 10×4, personal stash 10×10, cube 3×4.
-- **Potions** (category `poti`): they are never listed or counted. Their occupied cells are returned separately, in `CharacterDetail.hiddenCells`.
+- **Potions** (category `poti`): they are never listed, searched, counted or exported. Their occupied cells are returned separately, in `CharacterDetail.hiddenCells`, and the potions of the inventory, personal stash and cube as full records in `CharacterDetail.potions`, for the layouts only (selectable, movable by their `id` like any item, never to a shared stash nor into the buffer: `POTION_TO_SHARED_STASH`, `POTION_NOT_BUFFERABLE`); those of the belt and of a shared stash are not served.
 - **Mules**: a name matching `muleRegex` (setting, case-insensitive, `^(Mule|Toto)` by default; `regex` crate, so no lookaround or back-reference). On the front end, use `isMule(name)` / `muleRegex()` from `store.ts`.
 - **Result grouping keys**: `unique:<id>`, `set:<id>`, `runeword:<name>`, `item:<id>`.
 - **Icons**:

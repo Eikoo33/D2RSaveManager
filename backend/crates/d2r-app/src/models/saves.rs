@@ -101,7 +101,9 @@ pub struct StashInfo {
 }
 
 /// Detail of a character. `hidden_cells`: cells of the grids taken by items that are never
-/// listed (potions), so that the free space stays right. `inventory_carry_conflicts`: the
+/// listed (potions), so that the free space stays right. `potions`: those potions, the ones of
+/// its inventory, personal stash and cube, served for the layouts only (never listed nor
+/// counted). `inventory_carry_conflicts`: the
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
 /// EF-PERS-09).
@@ -114,6 +116,8 @@ pub struct CharacterDetail {
     pub items: Vec<ItemRecord>,
     /// Cells taken by its hidden items.
     pub hidden_cells: Vec<OccupiedCells>,
+    /// The potions of its inventory, personal stash and cube, for the layouts.
+    pub potions: Vec<ItemRecord>,
     /// Groups of limited uniques held more than than once in its inventory, empty if none.
     pub inventory_carry_conflicts: Vec<CarryConflict>,
     /// Its statistics, all 0 when its save could not be read.
@@ -132,9 +136,11 @@ pub struct CarryConflict {
     pub item_ids: Vec<String>,
 }
 
-/// Rectangle of cells taken in a grid (`location`: inventory, stash, cube).
+/// Rectangle of cells taken in a grid (`location`: inventory, stash, cube) by a hidden item.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct OccupiedCells {
+    /// Code of the base of the item that takes the cells (`hp5`, `rvl`…).
+    pub code: String,
     /// The grid, written as its key.
     pub location: Location,
     /// Column of the top left cell.
@@ -240,6 +246,7 @@ mod tests {
             character: info(None),
             items: vec![record],
             hidden_cells: Vec::new(),
+            potions: vec![rune()],
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Mules/Azula#2".to_owned(), "Mules/Azula#5".to_owned()],
             }],
@@ -249,7 +256,7 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"potions":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null}}"#
             )
         );
     }
@@ -257,6 +264,7 @@ mod tests {
     #[test]
     fn occupied_cells_are_written_with_the_names_of_the_api() {
         let cells = OccupiedCells {
+            code: "rvl".to_owned(),
             location: Location::Stash,
             x: 9,
             y: 8,
@@ -265,7 +273,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&cells).expect("serializable"),
-            r#"{"location":"stash","x":9,"y":8,"width":1,"height":2}"#
+            r#"{"code":"rvl","location":"stash","x":9,"y":8,"width":1,"height":2}"#
         );
     }
 

@@ -5,6 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
+use d2r_core::codec_tables::{Category, CodecTables};
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemList;
@@ -26,6 +27,14 @@ const STASH_EXTENSION: &str = "d2i";
 /// Whether the file `name` is a shared stash (`.d2i`, regardless of case).
 pub(crate) fn is_stash(name: &str) -> bool {
     eq_ignore_case(extension(name), STASH_EXTENSION)
+}
+
+/// Whether `item` is a potion (category `poti`): served for the layouts of its character
+/// only, it never goes to a shared stash nor into the move buffer.
+pub(crate) fn is_potion(item: &Item) -> bool {
+    CodecTables::game()
+        .item(&item.code)
+        .is_some_and(|base| base.category == Category::Potion)
 }
 
 /// Why the save of an owner was not found.

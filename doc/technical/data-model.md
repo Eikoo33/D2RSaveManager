@@ -76,8 +76,12 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
                   itemCount, files: string[], error?, hasCube, hasMercenary }   // unreadable file: classId -1, className "?", level 0, error set
                   // hasCube: a Horadric Cube (code box) in the inventory or the personal stash, the rule of the
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
-CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[],
+CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], potions: ItemRecord[],
                   inventoryCarryConflicts: CarryConflict[], stats: CharacterStats, mercenaryStats: MercenaryStats | null }
+                  // potions: the potions of the inventory, personal stash and cube (not those of the belt), as full
+                  // records (id, contentHash, location, x / y, item in the item language), for the layouts only:
+                  // never in items, searched, counted (itemCount) nor exported; their cells are also in hiddenCells;
+                  // a potion moves by its id like any item, never to a shared stash nor into the buffer (RG-DEP-18)
                   // inventoryCarryConflicts: always present, empty when the inventory holds at most one unique of
                   // each carry1 group of the game (RG-DEP-02); one entry per group held more than once
                   // stats: statistics of the character (EF-PERS-08); all 0 (vitality, energy, mana, stamina null,
@@ -125,7 +129,7 @@ SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"
                   // language (itemLanguage); null otherwise. pieces: setBonus only, the active pieces of the set
                   // order: base, quest, the items (worn by slot, then the charms) each followed by its own set bonuses, the
                   // whole sets, then percent / rounding, or rounding / penalty / cap; a part at 0 is left out
-OccupiedCells   { location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions
+OccupiedCells   { code, location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions; code: base code of the potion (hp5, rvl…), to draw its image
 CarryConflict   { itemIds: string[] }   // ItemRecord.id of the items of the inventory sharing a carry1 group (2 or more),
                   // in their order in the save; groups in the order of their first item
                   // (d2r-core placement::limited_charms::inventory_conflicts)

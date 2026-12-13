@@ -14,7 +14,7 @@ import {
 import { breakdown, characterStats, statValues } from '../statValues.fixture'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
-import { clearPicks } from '../selection'
+import { clearPicks, togglePick } from '../selection'
 import { CLASS_IMAGE } from '../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
 
@@ -50,7 +50,14 @@ const stats = (...sets: [number, number][]): CharacterStats => ({
 })
 const STATS = stats([100, 50], [120, 60])
 /** fiche sans objet renvoyée par l'API */
-const EMPTY_SHEET = { items: [], hiddenCells: [], inventoryCarryConflicts: [], stats: STATS, mercenaryStats: null }
+const EMPTY_SHEET = {
+  items: [],
+  hiddenCells: [],
+  potions: [],
+  inventoryCarryConflicts: [],
+  stats: STATS,
+  mercenaryStats: null,
+}
 
 /** vue du tampon renvoyée par l'API */
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
@@ -156,6 +163,7 @@ describe('navigation au clavier dans la liste des objets', () => {
         record('anneau', 'inventory'),
       ],
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
       stats: STATS,
       mercenaryStats: null,
@@ -281,6 +289,7 @@ describe('fiche du personnage', () => {
     vi.spyOn(api, 'character').mockResolvedValue({
       items: ITEMS,
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
       stats: STATS,
       mercenaryStats: null,
@@ -388,6 +397,7 @@ describe('fiche du personnage', () => {
         vi.spyOn(api, 'character').mockResolvedValue({
           items: ITEMS,
           hiddenCells: [],
+          potions: [],
           inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
           stats: STATS,
           mercenaryStats: null,
@@ -471,12 +481,30 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockResolvedValue({
         items: ITEMS,
         hiddenCells: hidden,
+        potions: [],
         inventoryCarryConflicts: [],
         stats: STATS,
         mercenaryStats: null,
       } as never)
       const w = await sheet()
       expect(w.findComponent({ name: 'CharacterLayout' }).props('hidden')).toEqual(hidden)
+    })
+
+    it('transmet au layout ses potions, sans ligne dans la liste ; une potion cliquée montre sa fiche', async () => {
+      const potion = full('Super Healing Potion', 'inventory', { categoryLabel: 'Potion' })
+      vi.spyOn(api, 'character').mockResolvedValue({
+        ...EMPTY_SHEET,
+        items: ITEMS,
+        potions: [potion],
+      } as never)
+      const w = await sheet()
+      const layout = w.findComponent({ name: 'CharacterLayout' })
+      expect(layout.props('potions')).toEqual([potion])
+      expect(listed(w)).not.toContain('Super Healing Potion')
+      expect(groupTitles(w)).toContain('Inventory (2)')
+      layout.vm.$emit('select', potion)
+      await flushPromises()
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Super Healing Potion' })
     })
 
     it('transmet au layout le nom du personnage (jamais de cube horadrique pour une mule)', async () => {
@@ -682,6 +710,7 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockResolvedValue({
         items: ITEMS,
         hiddenCells: [],
+        potions: [],
         inventoryCarryConflicts: [],
         stats: STATS,
         mercenaryStats,
@@ -1003,6 +1032,16 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
   })
 
+  it('garde la sélection après un rechargement où la potion choisie (onglet Transfert) est toujours là', async () => {
+    const potion = owned('/Azula#7', 'Super Healing Potion', 'inventory')
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: AZULA_ITEMS, potions: [potion] } as never)
+    togglePick(potion)
+
+    const w = await sheet()
+
+    expect(bar(w).find('.count').text()).toBe('1 item selected')
+  })
+
   it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
@@ -1012,6 +1051,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     vi.mocked(api.character).mockResolvedValue({
       items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
       hiddenCells: [],
+      potions: [],
       inventoryCarryConflicts: [],
       stats: STATS,
       mercenaryStats: null,

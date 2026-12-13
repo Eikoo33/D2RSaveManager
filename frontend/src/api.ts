@@ -297,6 +297,11 @@ export interface CharacterDetail {
   character: CharacterInfo
   items: ItemRecord[]
   hiddenCells: OccupiedCells[]
+  /**
+   * potions de l'inventaire, du coffre personnel et du cube : pour les layouts seulement (dessinées, choisies,
+   * déplacées), jamais listées ni comptées ; leurs cases sont aussi dans `hiddenCells`
+   */
+  potions: ItemRecord[]
   inventoryCarryConflicts: CarryConflict[]
   stats: CharacterStats
   /** absent sans mercenaire de type et d'expérience connus */

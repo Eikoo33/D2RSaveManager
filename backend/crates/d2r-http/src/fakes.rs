@@ -182,6 +182,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         stashes: Vec::new(),
         items: Vec::new(),
         hidden_cells: Default::default(),
+        potions: Default::default(),
         inventory_carry_conflicts: Default::default(),
         stats: Default::default(),
         mercenary_stats: Default::default(),

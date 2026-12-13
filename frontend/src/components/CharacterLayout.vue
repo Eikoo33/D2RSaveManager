@@ -7,18 +7,21 @@ import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll from './EquipmentDoll.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
+import { unservedCells } from '../potions'
 
 /**
  * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), équipement du mercenaire,
  * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (10 × 10). Les panneaux
  * sont rangés en colonnes ; en glisser-déposer (onglet Transfert), le mercenaire passe sous l'équipement. Un clic sur
- * un objet le sélectionne.
+ * un objet le sélectionne. Les potions des grilles y sont dessinées comme des objets, hors du compte de leur panneau.
  */
 const props = defineProps<{
   /** nom du personnage : jamais de cube pour une mule, ni d'équipement en glisser-déposer */
   name: string
   items: ItemRecord[]
   hidden?: OccupiedCells[]
+  /** potions des grilles : dessinées et déplaçables comme des objets, jamais comptées */
+  potions?: ItemRecord[]
   selectedId?: string | null
   /** masque les poupées d'équipement, personnage et mercenaire (mules : seuls l'inventaire et le coffre comptent) */
   hideEquipment?: boolean
@@ -73,7 +76,9 @@ const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))
 const merc = computed(() => inLocation('mercenary'))
-const hiddenIn = (loc: string) => (props.hidden ?? []).filter((c) => c.location === loc)
+const potionsIn = (loc: string) => (props.potions ?? []).filter((r) => r.location === loc)
+/** cases cachées de la grille, sauf celles d'une potion dessinée */
+const hiddenIn = (loc: string) => unservedCells(props.hidden ?? [], potionsIn(loc)).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
 const hasSwap = computed(() => equipped.value.some((r) => r.x === 11 || r.x === 12))
 
@@ -173,7 +178,7 @@ const columns = computed(() => {
         <template v-else>
           <div class="panel-title">{{ p.title }} <span class="faint">({{ p.list.length }})</span></div>
           <ItemGrid
-            :items="p.list"
+            :items="[...p.list, ...potionsIn(p.key)]"
             :cols="p.cols"
             :rows="p.rows"
             :hidden="hiddenIn(p.key)"

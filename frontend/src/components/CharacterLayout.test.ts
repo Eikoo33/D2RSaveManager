@@ -26,6 +26,7 @@ type Props = {
   weaponSet?: number
   items: ItemRecord[]
   hidden?: OccupiedCells[]
+  potions?: ItemRecord[]
   selectedId?: string | null
   hideEquipment?: boolean
   hasMercenary?: boolean
@@ -198,6 +199,41 @@ describe('disposition des objets du personnage', () => {
     ])
     expect(stash.findAll('.spot').map((c) => c.attributes('style'))).toEqual([
       'grid-column: 1 / span 2; grid-row: 1 / span 3;',
+    ])
+  })
+
+  it("dessine chaque potion à sa place avec son image, sans la compter ni hachurer sa case", () => {
+    const potion = (id: string, location: string, x: number, y: number, code: string) => ({
+      ...rec(id, location, x, y, code),
+      item: { ...rec(id, location, x, y, code).item, name: `Potion ${id}`, category: 'poti' },
+    })
+    const potions = [potion('p1', 'inventory', 1, 2, 'hp5'), potion('p2', 'stash', 3, 4, 'elx')]
+    const w = layout({
+      items: [rec('i', 'inventory', 0)],
+      potions,
+      hidden: [
+        { location: 'inventory', x: 1, y: 2, width: 1, height: 1 },
+        { location: 'stash', x: 3, y: 4, width: 1, height: 1 },
+        // case cachée sans potion servie : reste hachurée
+        { location: 'stash', x: 7, y: 7, width: 1, height: 1 },
+      ],
+    })
+    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (1)', 'Personal stash (0)'])
+    const [inv, stash] = w.findAll('section.panel').slice(1)
+    const p1 = inv.findAll('.tile')[1]
+    expect([p1.attributes('title'), p1.attributes('style')]).toEqual([
+      'Potion p1',
+      'grid-column: 2 / span 1; grid-row: 3 / span 1;',
+    ])
+    expect(p1.get('img').attributes('src')).toMatch(/\/bases\/superhealing\.png$/)
+    // élixir sans image : le pictogramme des potions
+    const p2 = stash.get('.tile')
+    expect(p2.attributes('title')).toBe('Potion p2')
+    expect(p2.find('img').exists()).toBe(false)
+    expect(p2.findAll('svg path')).toHaveLength(2)
+    expect(inv.findAll('.hidden-cell')).toHaveLength(0)
+    expect(stash.findAll('.hidden-cell').map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 8 / span 1; grid-row: 8 / span 1;',
     ])
   })
 

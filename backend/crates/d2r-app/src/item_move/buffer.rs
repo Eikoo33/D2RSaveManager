@@ -25,7 +25,7 @@ use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::RefusedSource;
 use crate::item_move::save_items::{
-    NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
+    NumberedItem, OwnerFileError, character_items, is_potion, is_stash, owner_file, stash_items,
 };
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::character_scan::description_level;
@@ -62,6 +62,9 @@ pub enum BufferError {
     /// The item lies where the move would not take it from.
     #[error("the item cannot be moved from where it lies: {0:?}")]
     SourceNotAllowed(RefusedSource),
+    /// The item is a potion, which is moved only from the layouts of its character.
+    #[error("a potion does not go into the buffer")]
+    PotionNotBufferable,
 }
 
 /// Where the item of a reference lies now, as the scan lists it (`ItemRecord`).
@@ -158,8 +161,8 @@ pub struct BufferService<'a> {
 
 impl BufferService<'_> {
     /// Adds the item named `item` by the API, read from its file, named in `language`;
-    /// refused if the move would not take it from where it lies, or if the buffer already
-    /// holds it. An unreadable buffer is logged and starts empty.
+    /// refused if the move would not take it from where it lies, if it is a potion, or if the
+    /// buffer already holds it. An unreadable buffer is logged and starts empty.
     pub fn add_item(
         &self,
         item: &ItemId,
@@ -180,6 +183,9 @@ impl BufferService<'_> {
         let numbered = save.numbered();
         let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
         found.movable().map_err(BufferError::SourceNotAllowed)?;
+        if is_potion(found.item) {
+            return Err(BufferError::PotionNotBufferable);
+        }
         let list = found.origin.list().expect("a movable item lies in a list");
         // the name of an item does not depend on the level of its owner
         let name = ItemDescriber::game()
@@ -443,8 +449,9 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::character::read_d2s;
     use d2r_save::error::ReadError;
-    use d2r_save::graft::{ListKind, insert_item};
+    use d2r_save::graft::{ListKind, insert_item, move_item};
     use d2r_save::item::Mode;
+    use d2r_save::item_position::{Placement, StoragePage};
     use d2r_save::stash::read_d2i;
     use tracing::Level;
 
@@ -821,6 +828,27 @@ mod tests {
                 "{id}"
             );
         }
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn a_potion_of_a_grid_is_refused_from_the_buffer() {
+        // Lydia's item 21, a potion of her belt, moved to a free cell of her personal stash
+        let potion = read_d2s(LYDIA).expect("character").items[21]
+            .byte_range
+            .clone();
+        let placement = Placement::Stored {
+            page: StoragePage::Stash,
+            x: 5,
+            y: 5,
+        };
+        let lydia = move_item(LYDIA, ListKind::Character, potion, placement).expect("moved");
+        let saves = store(&[], &[("Lydia.d2s", &lydia)]);
+        let buffer = FakeMoveBufferStore::default();
+        assert_eq!(
+            service(&saves, &buffer).add_item(&item_id("/Lydia#21"), Language::En),
+            Err(BufferError::PotionNotBufferable)
+        );
         assert_eq!(buffer.writes(), 0);
     }
 
@@ -1367,6 +1395,10 @@ mod tests {
             (
                 BufferError::SourceNotAllowed(RefusedSource::Corpse),
                 "the item cannot be moved from where it lies: Corpse",
+            ),
+            (
+                BufferError::PotionNotBufferable,
+                "a potion does not go into the buffer",
             ),
         ];
         for (error, text) in texts {

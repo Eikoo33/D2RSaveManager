@@ -44,7 +44,7 @@ pub fn characters<'a>(snapshot: &'a Snapshot, folder: Option<&str>) -> Vec<&'a C
 }
 
 /// The character `name` of `folder` (the root if empty), the identifier compared regardless
-/// of case, with its items, the cells of its hidden items and its carry conflicts.
+/// of case, with its items, the cells of its hidden items, its potions and its carry conflicts.
 pub fn character(
     snapshot: &Snapshot,
     folder: &str,
@@ -69,6 +69,7 @@ pub fn character(
             .get(&info.id)
             .cloned()
             .unwrap_or_default(),
+        potions: snapshot.potions.get(&info.id).cloned().unwrap_or_default(),
         inventory_carry_conflicts: snapshot
             .inventory_carry_conflicts
             .get(&info.id)
@@ -312,6 +313,7 @@ mod tests {
 
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
+            code: "hp1".to_owned(),
             location: Location::Inventory,
             x,
             y: 0,
@@ -336,6 +338,7 @@ mod tests {
             stashes: Vec::new(),
             items,
             hidden_cells: HashMap::from([("/Azula".to_owned(), vec![cells(3)])]),
+            potions: HashMap::from([("/Azula".to_owned(), vec![plain("/Azula", 2).record])]),
             inventory_carry_conflicts: HashMap::from([("/Azula".to_owned(), vec![conflict()])]),
             stats: HashMap::from([("/Azula".to_owned(), stats())]),
             mercenary_stats: HashMap::from([("/Azula".to_owned(), mercenary_stats())]),
@@ -443,6 +446,7 @@ mod tests {
                 character: info("", "Azula"),
                 items: vec![plain("/Azula", 0).record, plain("/Azula", 1).record],
                 hidden_cells: vec![cells(3)],
+                potions: vec![plain("/Azula", 2).record],
                 inventory_carry_conflicts: vec![conflict()],
                 stats: stats(),
                 mercenary_stats: Some(mercenary_stats()),
@@ -452,6 +456,7 @@ mod tests {
         assert_eq!(lydia.character.id, "Mules/Lydia");
         assert_eq!(lydia.items.len(), 1);
         assert!(lydia.hidden_cells.is_empty());
+        assert!(lydia.potions.is_empty());
         assert!(lydia.inventory_carry_conflicts.is_empty());
         assert_eq!(
             (lydia.stats, lydia.mercenary_stats),

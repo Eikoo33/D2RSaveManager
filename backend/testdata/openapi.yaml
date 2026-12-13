@@ -545,6 +545,8 @@ paths:
       description: |
         Refused while the game is running, with no way to force it. The saves are read again: the answer does not
         depend on the last scan. The warnings (class, level, strength, dexterity) do not block the move.
+        A potion of a grid of a character (`CharacterDetail.potions`) moves like any item to the inventory, the
+        personal stash or the cube of a character; a shared stash refuses it (`POTION_TO_SHARED_STASH`).
       requestBody:
         required: true
         content:
@@ -566,7 +568,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, UNKNOWN_SIZE, NO_CUBE,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, POTION_TO_SHARED_STASH,
+                                                 UNKNOWN_SIZE, NO_CUBE,
                                                  UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
@@ -644,7 +647,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, UNKNOWN_SIZE, NO_CUBE,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, POTION_TO_SHARED_STASH,
+                                                 UNKNOWN_SIZE, NO_CUBE,
                                                  UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED,
                                                  ITEM_CHANGED] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
@@ -691,13 +695,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: The item is already in the buffer, lies where the move would not take it from, or its save cannot be read
+          description: The item is already in the buffer, lies where the move would not take it from, is a potion, or its save cannot be read
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, POTION_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -868,6 +872,7 @@ components:
         - UNKNOWN_SIZE       # 409: size of the item to move unknown
         - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)
         - CUBE_INTO_ITSELF   # 409: the Horadric Cube would go into the cube
+        - POTION_TO_SHARED_STASH # 409: a potion would go to a shared stash (a potion goes only to the inventory, the personal stash or the cube of a character)
         - NO_CUBE            # 409: the destination is the cube of a character without a cube
         - UNIQUE_CHARM_ALREADY_IN_INVENTORY # 409: the inventory of the destination already holds a unique of the same carry1 group (Gheed's Fortune, Annihilus, Hellfire Torch, the renewed sunder charms)
         - NO_ROOM            # 409: no room for the item
@@ -875,6 +880,7 @@ components:
         - EQUIP_REFUSED      # 409: the slot does not take the item
         - ITEM_CHANGED       # 409: the item changed since it was seen
         - ALREADY_IN_BUFFER  # 409: the item is already in the move buffer
+        - POTION_NOT_BUFFERABLE # 409: a potion does not go into the move buffer
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
@@ -1186,11 +1192,15 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, inventoryCarryConflicts, stats, mercenaryStats]
+      required: [character, items, hiddenCells, potions, inventoryCarryConflicts, stats, mercenaryStats]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
         hiddenCells: { type: array, items: { $ref: '#/components/schemas/OccupiedCells' } }
+        potions:
+          description: 'the potions of the inventory, personal stash and cube of the character, as items, for the layouts only: selectable and movable there, never listed in items, searched, counted nor exported (their cells are also in hiddenCells); those of the belt are not served'
+          type: array
+          items: { $ref: '#/components/schemas/ItemRecord' }
         inventoryCarryConflicts:
           description: limited uniques (one per carry1 group of the game) held more than once in the inventory of the character, empty if none (RG-DEP-02)
           type: array
@@ -1360,8 +1370,9 @@ components:
       description: rectangle of cells taken by an item that is never listed (potion)
       type: object
       additionalProperties: false
-      required: [location, x, y, width, height]
+      required: [code, location, x, y, width, height]
       properties:
+        code: { type: string, description: 'code of the base of the potion (hp5, rvl…), to draw its image' }
         location: { type: string, enum: [inventory, stash, cube] }
         x: { type: integer, format: int32, minimum: 0 }
         y: { type: integer, format: int32, minimum: 0 }

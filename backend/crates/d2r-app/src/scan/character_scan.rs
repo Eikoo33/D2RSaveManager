@@ -104,6 +104,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         },
         items: Vec::new(),
         hidden_cells: Vec::new(),
+        potions: Vec::new(),
         inventory_carry_conflicts: Vec::new(),
         stats: CharacterStats::default(),
         mercenary_stats: None,
@@ -149,7 +150,8 @@ fn readable(
         })
         .collect();
     let (stats, mercenary_stats) = statistics(describer, character, &items, languages);
-    let hidden_cells = items
+    // the potions of the grids are served for the layouts, never listed nor counted
+    let potions: Vec<ItemRecord> = items
         .iter()
         .filter(|record| {
             is_hidden(record)
@@ -158,7 +160,12 @@ fn readable(
                     Location::Inventory | Location::Stash | Location::Cube
                 )
         })
+        .cloned()
+        .collect();
+    let hidden_cells = potions
+        .iter()
         .map(|record| OccupiedCells {
+            code: record.item.code.clone(),
             location: record.location,
             x: record.x,
             y: record.y,
@@ -204,6 +211,7 @@ fn readable(
         character: info,
         items,
         hidden_cells,
+        potions,
         inventory_carry_conflicts,
         stats,
         mercenary_stats,
@@ -250,7 +258,7 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::CodecTables;
+    use d2r_core::codec_tables::{Category, CodecTables};
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
@@ -342,6 +350,7 @@ mod tests {
                 },
                 items: Vec::new(),
                 hidden_cells: Vec::new(),
+                potions: Vec::new(),
                 inventory_carry_conflicts: Vec::new(),
                 stats: CharacterStats::default(),
                 mercenary_stats: None,
@@ -1061,6 +1070,7 @@ mod tests {
             detail.hidden_cells,
             [
                 OccupiedCells {
+                    code: "hp1".to_owned(),
                     location: Location::Inventory,
                     x: 1,
                     y: 2,
@@ -1068,6 +1078,7 @@ mod tests {
                     height: 1,
                 },
                 OccupiedCells {
+                    code: "hp3".to_owned(),
                     location: Location::Cube,
                     x: 2,
                     y: 1,
@@ -1075,6 +1086,7 @@ mod tests {
                     height: 1,
                 },
                 OccupiedCells {
+                    code: "rvl".to_owned(),
                     location: Location::Stash,
                     x: 9,
                     y: 8,
@@ -1083,6 +1095,65 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn the_potions_of_the_grids_are_served_for_the_layouts_with_their_identifier_and_hash() {
+        let character = Character {
+            items: vec![
+                item("hp1", Mode::Stored, 0, 1, 2, Some(0)),
+                item("mp2", Mode::Belt, 0, 3, 0, Some(0)),
+                item("r08", Mode::Stored, 0, 4, 0, Some(3)),
+                item("hp3", Mode::Stored, 0, 2, 1, Some(3)),
+                item("rvl", Mode::Stored, 0, 9, 8, Some(4)),
+                item("yps", Mode::Stored, 0, 0, 0, Some(5)),
+                item("vps", Mode::Cursor, 0, 0, 0, Some(0)),
+            ],
+            ..Character::default()
+        };
+        let french = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        let detail = azula(character, french);
+        // the potions of the belt, of the cursor and stored elsewhere are not served
+        assert_eq!(
+            places(&detail.potions),
+            [
+                (
+                    "/Azula#0",
+                    Location::Inventory,
+                    "Inventory",
+                    1,
+                    2,
+                    "Potion de vie mineure"
+                ),
+                (
+                    "/Azula#3",
+                    Location::Cube,
+                    "Horadric Cube",
+                    2,
+                    1,
+                    "Potion de vie"
+                ),
+                (
+                    "/Azula#4",
+                    Location::Stash,
+                    "Personal stash",
+                    9,
+                    8,
+                    "Potion purement rajeunissante"
+                ),
+            ]
+        );
+        let hash = ContentHash(content_hash(&ITEM_BYTES));
+        let kinds: Vec<_> = detail
+            .potions
+            .iter()
+            .map(|potion| (potion.content_hash, potion.item.category))
+            .collect();
+        assert_eq!(kinds, [(hash, Category::Potion); 3]);
+        assert_eq!(detail.character.item_count, 1);
     }
 
     #[test]
