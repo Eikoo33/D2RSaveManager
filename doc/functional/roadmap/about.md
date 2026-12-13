@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/about`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
 
-**State (2026-12-13): A1 done, A2 to do.**
+**State (2026-12-13): A1 and A2 done; feature finished, waiting for the user's merge request.**
 
 ## Goal
 
@@ -19,4 +19,4 @@ The roadmap item "About in the interface" (user's idea, 2026-12-11): a window th
 | # | Increment | Crates / parts | State |
 |---|---|---|---|
 | A1 | `version` field of the status (`GET /api/status`), the version of the workspace; golden files, contract, api.md, data-model.md | `d2r-http` / `d2r-replay` | **done** (2026-12-13): `CARGO_PKG_VERSION` of the workspace, set by `d2r-http`; recorded `dev` by the golden replay (`d2r-replay` normalises `version` and `build` from the application version); contract, golden files, api.md, data-model.md, release.md, development.md |
-| A2 | ⓘ button of the header and "About" window: name, version, licence, links to the repository and its releases, sentence on the third-party components; en / fr | `frontend` | to do |
+| A2 | ⓘ button of the header and "About" window: name, version, licence, links to the repository and its releases, sentence on the third-party components; en / fr | `frontend` | **done** (2026-12-13): `Status.version` in `api.ts`; ⓘ `ghost` button after ⚙ (`title` / `aria-label` `about`) opening `AboutDialog` (name, version of the status, absent without a status; licence Apache-2.0; links to the repository and its releases in a new tab, `rel="noopener"`; sentence on the third-party components; framed Close button focused on opening, Escape and backdrop close); `about.*` keys en / fr, texts approved by the user; 6 tests; EF-ETAT-03 |

@@ -2,6 +2,8 @@ import { t, type Lang } from './i18n'
 // Client de l'API du backend (relayée par Vite sur /api).
 
 export interface Status {
+  /** version de l'application (version du workspace Cargo, ex. 1.2.0) */
+  version: string
   savesDir: string
   savesDirExists: boolean
   /** langue de l'interface */

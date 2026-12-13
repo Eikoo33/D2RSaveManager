@@ -76,7 +76,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 ## 5. Buttons and controls
 
 - **A button that carries text is framed** (`button` of `style.css`: `--panel-3` background, `--border-strong` border, gold-dim border on hover); `small` for the compact version (3×8 px, 12.5 px); `white-space: nowrap` for a short label next to a field. The tests check that a text button never has the `ghost` class.
-- **`ghost`** (transparent, muted, framed on hover) is reserved for **icon-only buttons**: ✎ and 🗑 of the folders, ✕ to close, ⟳ and ⚙ of the header, the I / II weapon-set toggle.
+- **`ghost`** (transparent, muted, framed on hover) is reserved for **icon-only buttons**: ✎ and 🗑 of the folders, ✕ to close, ⟳, ⚙ and ⓘ of the header, the I / II weapon-set toggle.
 - **Exception** *(item move, user decision 2026-12-11)*: the buffer button (`BufferToggle`) is icon-only but **framed** (`small buffer-toggle`), with an 18 px inbox icon, about 28 px high; grey when the item is not in the buffer, icon and border cyan (`--buffer`) when it is, kept on hover.
 - `primary`: brown-gold gradient, light text, for the main action of a form or dialog. `danger`: dark red border, pink text, for an action that removes something.
 - A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists ("Select all" / "Unselect all", ticked and empty box).
@@ -102,12 +102,12 @@ What follows describes the disposition of each screen and recurring block as the
   - brand: 32 px logo, then the gold title (19 px), gap 10;
   - tabs (12 px from the brand, gap 4): Characters, Items, *(item move)* Transfer, Backups, Scans; each tab is a button padded 6 × 14, muted and unframed; the active one gold, framed (`--border-strong`), `--panel-3` background;
   - a spacer pushes the rest to the right;
-  - statistics (12.5 px, muted), then the yellow "game running" badge while the game runs, then ⟳ (rescan, its `title` gives the last and next scans) and ⚙ (settings), both `ghost`.
+  - statistics (12.5 px, muted), then the yellow "game running" badge while the game runs, then ⟳ (rescan, its `title` gives the last and next scans), ⚙ (settings) and ⓘ (about, user decision 2026-12-13), all `ghost`.
   - On a narrow window the header wraps (`flex-wrap`) instead of overflowing: the tabs, the statistics and the buttons go to the next line, and the tabs themselves wrap if needed.
 - **Banner**, full width under the header, one line (padding 8 × 18, 13 px, gap 10): red (`#3a1714`) when the backend is unreachable; yellow (`#33280f`) when the saves folder is missing, with the path in `code` and a small "Change" button that opens the settings.
 - **Content**: the five tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left. The active tab is remembered (`localStorage`); a click on an owner name anywhere switches to Characters.
 - **Toasts**: fixed at the bottom right (18 px from both edges), stacked in a column (gap 8), 440 px wide at most, `z-index: 200`; each toast padded 10 × 14, radius 8, shadow; they slide up 8 px and fade in 0.2 s.
-- **Dialogs**: the Settings dialog and `DialogHost` are mounted at the end of the frame, above everything but the toasts (section 7.6).
+- **Dialogs**: the Settings dialog, the About window and `DialogHost` are mounted at the end of the frame, above everything but the toasts (section 7.6).
 
 ### 7.2 Characters tab (`CharactersView`, `FolderSidebar`)
 
@@ -212,11 +212,12 @@ Block titles: 11 px, upper case, faint.
 
 **Card column** (right): a framed block (radius 8, padding 16, margin 12) that takes the height of its content, at most the column height (`calc(100% − 24px)`), and then scrolls. Top → bottom: `ItemTooltip`, the "where" block (13 px, gap 4, 12 px above: owner link and class, location, size, archive badge), `SetPanel`, `UniquePanel`; before a choice, the invitation.
 
-### 7.6 Dialogs (`SettingsDialog`, `DialogHost`, `ItemMoveDialog`)
+### 7.6 Dialogs (`SettingsDialog`, `AboutDialog`, `DialogHost`, `ItemMoveDialog`)
 
-All three: a fixed backdrop over the whole window (60 % black), the dialog centred (`place-items: center`), `--panel-2` background, `--border-strong` border, radius 10, padding 20, shadow, content in one column; the buttons on the last line, **aligned right** (gap 8), Cancel (framed) first and the main button (`primary`, or `danger`) last. Escape or a click on the backdrop closes.
+All four: a fixed backdrop over the whole window (60 % black), the dialog centred (`place-items: center`), `--panel-2` background, `--border-strong` border, radius 10, padding 20, shadow, content in one column; the buttons on the last line, **aligned right** (gap 8), Cancel (framed) first and the main button (`primary`, or `danger`) last. Escape or a click on the backdrop closes.
 
 - **Settings** (`SettingsDialog`, `z-index: 90`): width `min(620px, 100vw − 32px)`, gap 16. Top → bottom: title; saves folder (label, field, hint with the Windows and WSL paths in `code`); interface language; item language and its hint; the note that the scan settings moved to the Scans tab; the mule pattern (field red-bordered when invalid, then the error or the hint); Cancel / Save.
+- **About** (`AboutDialog`, `z-index: 90`): width `min(460px, 100vw − 32px)`, gap 12. Top → bottom: title; the name of the application (17 px, gold); "Version x.y.z"; the licence; the two links (GitHub repository, releases) on one line, gap 16, opened in a new tab; the sentence on the third-party components (muted); a single framed "Close" button, aligned right, which has the focus on opening (choice of the developer, 2026-12-13: the window has no field, so Escape closes it at once).
 - **Confirmation, alert, prompt** (`DialogHost`, `z-index: 100`, backdrop blurred 2 px, fade 0.15 s): width `min(440px, 100vw − 32px)`, gap 12. Title; message (muted); the text field of a prompt; Cancel (not for an alert) / OK (`primary` or `danger`).
 - *(item move)* **"Move to…"** (`ItemMoveDialog`, `z-index: 90`, under `DialogHost` so that the alert of a running game shows above it): width `min(560px, 100vw − 32px)`, height `100vh − 32px` at most, scrolls inside; gap 14. Top → bottom:
   1. title;

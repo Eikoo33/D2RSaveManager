@@ -9,6 +9,7 @@ import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
 import MoveView from './components/MoveView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
+import AboutDialog from './components/AboutDialog.vue'
 import DialogHost from './components/DialogHost.vue'
 
 type Tab = 'characters' | 'items' | 'transfer' | 'backup' | 'scans'
@@ -16,6 +17,7 @@ const TABS: Tab[] = ['characters', 'items', 'transfer', 'backup', 'scans']
 const savedTab = localStorage.getItem('tab') as Tab | null
 const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
 const showSettings = ref(false)
+const showAbout = ref(false)
 const refreshing = ref(false)
 let poll: number | undefined
 /** rafraîchissement du statut : toutes les 2 s pendant que le jeu tourne (scan en continu), sinon toutes les 10 s */
@@ -111,6 +113,7 @@ onUnmounted(() => clearTimeout(poll))
       </span>
       <button class="ghost" :disabled="refreshing" :title="scanTitle" @click="rescan">⟳</button>
       <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
+      <button class="ghost" :title="t('about')" :aria-label="t('about')" @click="showAbout = true">ⓘ</button>
     </header>
 
     <div v-if="store.offline" class="banner error" v-html="t('banner.offline')" />
@@ -130,6 +133,7 @@ onUnmounted(() => clearTimeout(poll))
     </div>
 
     <SettingsDialog v-if="showSettings" @close="showSettings = false" />
+    <AboutDialog v-if="showAbout" @close="showAbout = false" />
     <DialogHost />
 
     <div class="toasts" aria-live="polite">
