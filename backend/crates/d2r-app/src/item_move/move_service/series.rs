@@ -1,8 +1,9 @@
 //! The preview of a series of moves to one owner: each move placed after the previous ones,
 //! in the order of the series. When an item finds no room in a grid, a bounded search
 //! ([`pack`]) looks for cells where more of the items of the series fit in that grid; it only
-//! moves the items that come from another save than the destination, so that the moves stay
-//! possible in any order.
+//! moves the items that come from another save than the destination. The cells an item of the
+//! destination leaves are free to the search only when it moves before every item the search
+//! moves, so that the moves stay possible in the order of the series.
 
 use std::path::{Path, PathBuf};
 
@@ -110,8 +111,9 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     /// `series` that go to its first free cell and come from another save fit than the
     /// `previews` of the series placed, the destination being `after` once they are placed;
     /// if it finds some, changes their targets in `planned`, none for those it leaves out, and
-    /// says so. The cells the other items of the series take, and those the items of the
-    /// destination leave, count as taken.
+    /// says so. The cells the other items of the series take count as taken, and so do those
+    /// the items of the destination leave, unless they leave them before every item the search
+    /// moves.
     fn repack(
         &self,
         series: &Series<'_>,
@@ -146,7 +148,17 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             .into_iter()
             .filter(|rect| !left.contains(rect))
             .collect();
-        taken.extend(grid_occupancy(series.receiver, grid).occupied);
+        // the items of the destination moved before every mobile item leave their cells first
+        let first = movable
+            .first()
+            .map_or(series.moves.len(), |&(index, _)| index);
+        let before = Series {
+            moves: &series.moves[..first],
+            ..*series
+        };
+        let targets: Vec<Option<Target>> =
+            before.moves.iter().map(|each| Some(each.target)).collect();
+        taken.extend(grid_occupancy(&self.run(&before, &targets).1, grid).occupied);
         let sizes: Vec<Size> = movable.iter().map(|&(_, size)| size).collect();
         let found = pack(cells, &taken, &sizes);
         if found.iter().flatten().count() <= left.len() {

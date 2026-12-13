@@ -617,3 +617,60 @@ fn an_item_moved_inside_the_destination_keeps_its_cell_and_its_former_cells_stay
         ])
     );
 }
+
+#[test]
+fn the_cells_an_item_of_the_destination_leaves_before_the_arriving_items_are_free_to_the_search() {
+    // TotoI's items 30, two columns by four rows, and 17, two by three, out of the inventory:
+    // its own grand charm 22, one by three, moves first from column 8 to (2, 0); Eikar's grand
+    // charms Flame Rift (0) and Shimmering (8), one by three, on the first free cells, would
+    // leave no room to Lydia's armour (13), two by three, but the column 8 the grand charm 22
+    // left is free to the search
+    let toto = with_page(&with_page(TOTO, 30, 4), 17, 4);
+    let moves = [
+        to_grid(item("TotoI", 22), StoragePage::Inventory, Some((2, 0))),
+        to_grid(item("Eikar", 0), StoragePage::Inventory, None),
+        to_grid(item("Eikar", 8), StoragePage::Inventory, None),
+        to_grid(item("Lydia", 13), StoragePage::Inventory, None),
+    ];
+    let previews = series(
+        store(&[("TotoI.d2s", Ok(toto))]),
+        &character("TotoI"),
+        &moves,
+    );
+    assert_eq!(
+        previews,
+        Ok(vec![
+            Ok(stored(hash(TOTO, 22), StoragePage::Inventory, 2, 0)),
+            Ok(stored(hash(EIKAR, 0), StoragePage::Inventory, 3, 0)),
+            Ok(stored(hash(EIKAR, 8), StoragePage::Inventory, 8, 0)),
+            Ok(stored(hash(LYDIA, 13), StoragePage::Inventory, 0, 0)),
+        ])
+    );
+}
+
+#[test]
+fn the_cells_an_item_of_the_destination_leaves_after_an_arriving_item_stay_taken_to_the_search() {
+    // the same series, the grand charm 22 moving after Eikar's Flame Rift: the column 8 it
+    // leaves stays taken, and Lydia's armour finds no room
+    let toto = with_page(&with_page(TOTO, 30, 4), 17, 4);
+    let moves = [
+        to_grid(item("Eikar", 0), StoragePage::Inventory, None),
+        to_grid(item("TotoI", 22), StoragePage::Inventory, Some((2, 0))),
+        to_grid(item("Eikar", 8), StoragePage::Inventory, None),
+        to_grid(item("Lydia", 13), StoragePage::Inventory, None),
+    ];
+    let previews = series(
+        store(&[("TotoI.d2s", Ok(toto))]),
+        &character("TotoI"),
+        &moves,
+    );
+    assert_eq!(
+        previews,
+        Ok(vec![
+            Ok(stored(hash(EIKAR, 0), StoragePage::Inventory, 0, 0)),
+            Ok(stored(hash(TOTO, 22), StoragePage::Inventory, 2, 0)),
+            Ok(stored(hash(EIKAR, 8), StoragePage::Inventory, 1, 0)),
+            Err(ItemMoveError::NoRoom),
+        ])
+    );
+}
