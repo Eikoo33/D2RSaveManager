@@ -90,6 +90,16 @@ The crate `d2r-server` builds **two executables** with the same code (`startup::
   `cargo deny` needs `git` to download the security advisory database, and the golden replay needs `git` in the `PATH`;
 - the files in `backend/` use `\n` line endings (`rustfmt.toml`, `backend/.gitattributes`), except the game data (`crates/*/donnees/**`) and the test files (`testdata/**`), kept as `-text`.
 
+## Screenshots of the user guide
+
+The screenshots of the [user guide](../functional/user-guide.md) (`doc/functional/images/user-guide/`, PNG, 1440 px wide) are taken on the reference saves, in English (user decisions, 2026-12-13), never on the real saves: their names and items become public in the repository.
+
+1. Copy `backend/testdata/saves/` to a neutral path, for example `C:\Users\Public\Saved Games\Diablo II Resurrected` (the paths show in the Settings window and the Backups tab: never a path holding the user's name), with `Lydia.d2s` copied into an `Archive` subfolder; a backup folder such as `C:\Users\Public\D2R backups`.
+2. Start a copy of the built server on that copy (see [Running without touching the real saves](#running-without-touching-the-real-saves)), port other than 8080, `--d2r.language=en --d2r.item-language=en`, serving a copy of `frontend/dist/`.
+3. Add to that copy of `dist/` a page `zz-shot.html` that loads the application in a full-size iframe, presets the tab through `localStorage` (`tab`: `characters`, `items`, `transfer`, `backup`, `scans`; a tab clicked in headless mode keeps the highlight of the former one, the CSS transitions being frozen), then runs the clicks of one scenario (open a card, type a search, tick items and open **Move to…**, choose owners in the Transfer tab, hover a statistic or a tile).
+4. Take each screenshot with headless Edge: `msedge.exe --headless=new --disable-gpu --hide-scrollbars --window-size=1440,900 --virtual-time-budget=14000 --screenshot=<file> "http://127.0.0.1:<port>/zz-shot.html?s=<scenario>&t=<tab>"` (a taller window for the sheets: 1000 to 1500 px), one Edge profile per screenshot, the former file deleted first.
+5. Look at every screenshot before copying it into `doc/functional/images/user-guide/`, then stop the server (`--quit`) and delete the copies (the `C:\Users\Public` folders included).
+
 ## Updating the game data after a D2R patch
 
 The game tables are embedded in the binary (`backend/crates/d2r-save/donnees/`, `backend/crates/d2r-core/donnees/`); their origins are listed in the README ("Sources and licences"). After a D2R patch, update them from these sources (user rule, 2026-12-12: keep this list as the place to look):

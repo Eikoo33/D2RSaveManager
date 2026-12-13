@@ -11,7 +11,8 @@ This file is the index of the technical documentation, to be read first by an LL
 What the application does and what it will do.
 
 - [Functional specification](doc/functional/functional-specification.md): what the application does from the user's point of view, as numbered requirements (`EF-…`, `RG-…`, `ENF-…`): scan, characters and their statistics, mules, stashes, items and their requirements, search, archiving, backups and git, settings, languages, scan history, inventory export, item move, limits.
-- [User guide](doc/functional/user-guide.md): what the application does, installation, getting started, usage (search syntax, export, item move, archiving, backups and git, scans), settings, data folder and variables, known limitations; summarised by the README.
+- [User guide](doc/functional/user-guide.md): with screenshots (`doc/functional/images/user-guide/`): the interface at a glance, what the application does, installation, getting started, usage (search syntax, export, item move, archiving, backups and git, scans), settings, data folder and variables, troubleshooting, known limitations; summarised by the README.
+- [User guide, working file](doc/functional/roadmap/user-guide.md): decisions and state of the complete user guide with screenshots, developed on `feature/user-guide`.
 - [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits, item move (invariants, refusals and their API codes), required level, strength, dexterity and class, statistics of a wearer; game rules about items with their source (game tables and columns, save format, outside sources).
 - [Improvement ideas](doc/functional/roadmap.md): planned features, interface and quality work, long-term ideas (Tauri desktop client) (roadmap, checkboxes).
 - [Moving items between save files, archived working file](doc/functional/roadmap/archive/item-move.md): graft of the bytes of an item, increments, the user's decisions (2026-12-11 to 2026-12-13); merged into `main` (896d339).
@@ -40,7 +41,7 @@ How the application is built.
 
 Build, run and test.
 
-- [Development](doc/development/development.md): Rust on Windows through `cargo.exe` from WSL, commands, running on a copy of the saves, `cargo xtask measure` / `compare`, CI and release.
+- [Development](doc/development/development.md): Rust on Windows through `cargo.exe` from WSL, commands, running on a copy of the saves, screenshots of the user guide, `cargo xtask measure` / `compare`, CI and release.
 - [Test strategy](doc/development/testing.md): TDD, coverage gates (`cargo llvm-cov`, Vitest) and mutation gates (`cargo-mutants`), `cargo xtask verify`, gap ledgers (empty), test conventions, orchestrated agents (Opus developers, Haiku 5.5 runners).
 - [Release procedure](doc/development/release.md): versions and tags, documentation, version bump, full check by the runners, commit / tag / push, following `release.yml`, what to do if it fails, after the release.
 
