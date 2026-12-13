@@ -1,0 +1,26 @@
+# Mercenary information
+
+> Working file of the feature (branch `feature/mercenary-info`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
+
+**State (2026-12-13): in progress.**
+
+## Goal
+
+The roadmap item "Mercenary information on the character sheet" (user's idea, 2026-12-12): the sheet of a character shows its mercenary's name, type, alive or dead state and experience, next to its level, equipment and statistics already shown.
+
+## Decisions taken
+
+- **Data** (user decision, 2026-12-13): name, type (kind, act, variant), alive or dead, experience (with the progress towards the next level).
+- **Layout** (user decision, 2026-12-13, among three proposals): the sheet groups by wearer. A **Character** block (its equipment, its statistics, resistances and other) and a **Mercenary** block (identity card, its equipment, its statistics and resistances), side by side on a wide window, stacked on a narrow one. The Layout section keeps the inventory, the personal stash and the cube. Drag and drop to and from both equipments works as before.
+- **Name** (orchestrator choice, 2026-12-13): from the game's string table `mercenaries.json` (D2ItemToolkit, `data/d2r/strings/mercenaries.json`, MIT, like the other string tables), `enUS` / `frFR`, key found from `NameFirst` of the mercenary's row of `hireling.txt` and the name number read in the save, in the interface language (`ui`), like the class names.
+- **Type** (orchestrator choice, 2026-12-13): the kind (column `Hireling` of `hireling.txt`: Rogue Scout, Desert Mercenary, Iron Wolf, Barbarian…), in the interface language (game string if one exists, otherwise a backend translation), its act (`Act`), the difficulty it was hired in (`Difficulty`: 1 Normal, 2 Nightmare, 3 Hell) and its variant: the name of its first skill (`Skill1`, game string of `skills.json`: Fire Arrow, Prayer, Holy Freeze, Fire Ball…).
+- **Experience** (orchestrator choice, 2026-12-13): the experience points, the experience at the start of the current level and the one of the next level (`Exp/Lvl` of `hireling.txt`, the formula the level already uses), `null` at the maximum level.
+- **API** (orchestrator choice, 2026-12-13): `CharacterDetail.mercenary: MercenaryInfo | null` (null without a mercenary or with a type unknown to `hireling.txt`):
+  `MercenaryInfo { name, kind, act, difficulty, variant, dead, level, experience, levelExperience, nextLevelExperience }` (`name`, `kind`, `variant`: strings, `variant` empty if the row has no skill; `act`: 1–5; `difficulty`: 1–3; `dead`: boolean; `nextLevelExperience`: number or null).
+
+## Increments
+
+| # | Increment | Parts | State |
+|---|---|---|---|
+| M1 | Backend: dead flag and name number kept by the reader; `mercenaries.json` embedded; `MercenaryInfo` (name, kind, act, difficulty, variant, dead, level, experience bounds) in `CharacterDetail`; golden files, contract, api.md, data-model.md | `d2r-save`, `d2r-core`, `d2r-app`, `d2r-http` | in progress |
+| M2 | Front: sheet grouped by wearer (Character block, Mercenary block with its identity card: name, kind, act, difficulty, variant, dead badge, level, experience bar); Layout keeps inventory, stash and cube; en / fr | `frontend` | in progress |
