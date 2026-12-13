@@ -380,6 +380,7 @@ const messages: Record<Key, string> = {
   'stats.damageReducedPercent': 'Dégâts réduits (%)',
   'stats.magicDamageReduced': 'Dégâts magiques réduits',
   'stats.source.base': 'Base',
+  'stats.source.quest': 'Quête d’Anya',
   'stats.source.item': '{name}',
   'stats.source.ownSetBonus': '{name} (bonus de set)',
   'stats.source.setBonus': '{name} ({pieces} pièces)',

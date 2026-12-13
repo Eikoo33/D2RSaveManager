@@ -347,7 +347,16 @@ export interface MercenaryStats {
 }
 
 /** nature d'une ligne du détail d'une valeur */
-export type SourceKind = 'base' | 'item' | 'ownSetBonus' | 'setBonus' | 'percent' | 'rounding' | 'penalty' | 'cap'
+export type SourceKind =
+  | 'base'
+  | 'quest'
+  | 'item'
+  | 'ownSetBonus'
+  | 'setBonus'
+  | 'percent'
+  | 'rounding'
+  | 'penalty'
+  | 'cap'
 
 /** part d'une source dans une valeur ; les lignes d'une statistique s'additionnent en sa valeur avec objets */
 export interface SourceLine {
