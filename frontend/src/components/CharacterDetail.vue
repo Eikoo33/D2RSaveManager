@@ -88,8 +88,11 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
+/** colonnes du personnage dans le bloc des statistiques, avant celle du mercenaire */
+const STAT_PARTS = ['main', 'resistances', 'others'] as const
+
 // groupes repliés (titre et nombre d'objets seulement), choix mémorisé dans le navigateur, à part pour les mules :
-// par défaut la ceinture et les statistiques du mercenaire, et aussi l'équipement et les statistiques pour une mule
+// par défaut la ceinture, et aussi l'équipement et les statistiques pour une mule
 const collapsedKey = (isMuleSheet: boolean) => (isMuleSheet ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups')
 function loadCollapsed(isMuleSheet: boolean): string[] {
   try {
@@ -98,7 +101,7 @@ function loadCollapsed(isMuleSheet: boolean): string[] {
   } catch {
     // valeur illisible : défaut
   }
-  return isMuleSheet ? ['belt', 'equipped', 'stats', 'mercenaryStats'] : ['belt', 'mercenaryStats']
+  return isMuleSheet ? ['belt', 'equipped', 'stats'] : ['belt']
 }
 const collapsed = ref(new Set(loadCollapsed(mule.value)))
 watch(mule, (m) => (collapsed.value = new Set(loadCollapsed(m))))
@@ -267,6 +270,35 @@ async function restore() {
 
     <!-- deux colonnes de haut en bas : layout puis liste à gauche, fiche de l'objet à droite -->
     <div class="body">
+      <!-- statistiques repliables, sur toute la largeur au-dessus du layout : une colonne par partie, puis le mercenaire
+           s'il y en a un (sinon les trois autres prennent toute la largeur) -->
+      <section v-if="stats" class="stats-block">
+        <button
+          type="button"
+          class="group-title"
+          :class="{ folded: isCollapsed('stats') }"
+          :aria-expanded="!isCollapsed('stats')"
+          @click="toggleGroup('stats')"
+        >
+          <span class="chevron">▾</span>
+          {{ t('stats.title') }}
+        </button>
+        <div v-if="!isCollapsed('stats')" class="stats-columns">
+          <div v-for="part in STAT_PARTS" :key="part" class="stats-column">
+            <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
+            <StatsPanel
+              :only="part"
+              :base="stats.base"
+              :equipped="stats.equipped[weaponSet]"
+              :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+            />
+          </div>
+          <div v-if="mercenaryStats" class="stats-column">
+            <h4 class="stats-subtitle">{{ t('stats.mercenary', { n: mercenaryStats.level }) }}</h4>
+            <StatsPanel :base="mercenaryStats.base" :equipped="mercenaryStats.equipped" />
+          </div>
+        </div>
+      </section>
       <div v-if="!loading" class="layout">
         <button
           type="button"
@@ -336,42 +368,6 @@ async function restore() {
         </div>
       </div>
       <div class="preview">
-        <!-- statistiques repliables au-dessus de la fiche de l'objet : la liste garde toute sa hauteur -->
-        <section v-if="stats" class="stats-block">
-          <button
-            type="button"
-            class="group-title"
-            :class="{ folded: isCollapsed('stats') }"
-            :aria-expanded="!isCollapsed('stats')"
-            @click="toggleGroup('stats')"
-          >
-            <span class="chevron">▾</span>
-            {{ t('stats.title') }}
-          </button>
-          <StatsPanel
-            v-if="!isCollapsed('stats')"
-            :base="stats.base"
-            :equipped="stats.equipped[weaponSet]"
-            :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-          />
-        </section>
-        <section v-if="mercenaryStats" class="stats-block">
-          <button
-            type="button"
-            class="group-title"
-            :class="{ folded: isCollapsed('mercenaryStats') }"
-            :aria-expanded="!isCollapsed('mercenaryStats')"
-            @click="toggleGroup('mercenaryStats')"
-          >
-            <span class="chevron">▾</span>
-            {{ t('stats.mercenary', { n: mercenaryStats.level }) }}
-          </button>
-          <StatsPanel
-            v-if="!isCollapsed('mercenaryStats')"
-            :base="mercenaryStats.base"
-            :equipped="mercenaryStats.equipped"
-          />
-        </section>
         <ItemTooltip v-if="selected" :item="selected.item" :wearer="wearer" />
         <ItemSize v-if="selected" :item="selected.item" />
         <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
@@ -466,22 +462,27 @@ h2 {
   grid-template-columns:
     minmax(min(600px, 100% - var(--preview-width) - var(--column-gap)), max-content)
     var(--preview-width);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   justify-content: start;
   column-gap: var(--column-gap);
 }
+/* statistiques sur toute la largeur de la fiche, au-dessus du layout et de la fiche de l'objet */
+.body > .stats-block {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
 .body > .layout {
   grid-column: 1;
-  grid-row: 1;
+  grid-row: 2;
 }
 .body > .list {
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 3;
 }
 /* la fiche de l'objet commence au niveau du layout */
 .body > .preview {
   grid-column: 2;
-  grid-row: 1 / -1;
+  grid-row: 2 / -1;
 }
 /* largeur idéale du layout : chaque colonne de panneaux à sa largeur maximale (cases de 34 px, plus le cadre du
    panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc cette largeur ne
@@ -596,6 +597,26 @@ h2 {
 }
 .stats-block {
   margin-bottom: 12px;
+  /* sa largeur ne compte pas dans celle des colonnes de la fiche : il prend celle qu'elles lui laissent */
+  contain: inline-size;
+}
+/* colonnes égales côte à côte, qui passent à la ligne quand la fenêtre est étroite */
+.stats-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 24px;
+}
+.stats-column {
+  min-width: 0;
+}
+/* sous-titre de colonne : comme le titre d'un groupe, plus petit et plus discret */
+.stats-subtitle {
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--faint);
 }
 @media (max-width: 1200px) {
   .body {

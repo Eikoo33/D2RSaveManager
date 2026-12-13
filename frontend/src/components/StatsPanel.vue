@@ -7,14 +7,20 @@ import { formatNumber, t } from '../i18n'
  * Statistiques d'un porteur (personnage ou mercenaire), dans l'ordre de l'écran du jeu : base (sauvegarde, sans
  * objets) et avec ses objets. Une valeur montée par les objets ressort en bleu, baissée en rouge, comme dans le jeu ;
  * une résistance à son maximum en or. Les résistances, dans leur propre tableau, montrent les trois difficultés côte à
- * côte : « avec objets (base) ».
+ * côte : « avec objets (base) ». `only` ne montre qu'une des trois parties (une colonne du bloc des statistiques de la
+ * fiche) ; sans lui, les trois tableaux s'empilent (mercenaire).
  */
 const props = defineProps<{
   base: StatValues
   equipped: StatValues
   /** points non dépensés, personnage seulement */
   points?: { stat: number; skill: number }
+  /** partie seule : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
+  only?: 'main' | 'resistances' | 'others'
 }>()
+
+/** partie montrée : toutes sans `only` */
+const shows = (part: 'main' | 'resistances' | 'others') => !props.only || props.only === part
 
 /** colonnes des résistances, dans l'ordre de leurs valeurs : normal, cauchemar, enfer */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
@@ -98,7 +104,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
 </script>
 
 <template>
-  <table class="stats">
+  <table v-if="shows('main')" class="stats">
     <thead>
       <tr>
         <th />
@@ -115,7 +121,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     </tbody>
   </table>
   <!-- résistances : une colonne par difficulté, chaque cellule « avec objets (base) » -->
-  <table class="resistances">
+  <table v-if="shows('resistances')" class="resistances">
     <thead>
       <tr>
         <th />
@@ -135,7 +141,15 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       </tr>
     </tbody>
   </table>
-  <table class="stats">
+  <!-- autres statistiques : seules, elles ont leurs propres titres de colonnes, ou un tiret si aucune n'a de valeur -->
+  <table v-if="shows('others') && bonuses.length" class="stats">
+    <thead v-if="only">
+      <tr>
+        <th />
+        <th>{{ t('stats.base') }}</th>
+        <th>{{ t('stats.equipped') }}</th>
+      </tr>
+    </thead>
     <tbody>
       <tr v-for="r in bonuses" :key="r.key">
         <th>{{ r.label }}</th>
@@ -144,6 +158,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       </tr>
     </tbody>
   </table>
+  <p v-else-if="only === 'others'" class="none faint">—</p>
 </template>
 
 <style scoped>
@@ -193,6 +208,9 @@ td {
 }
 .resistances td .base {
   font-size: 11px;
+}
+.none {
+  margin: 2px 4px;
 }
 .base {
   color: var(--muted);

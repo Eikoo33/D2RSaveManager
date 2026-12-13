@@ -154,4 +154,53 @@ describe('statistiques d’un porteur', () => {
       ['Dégâts magiques réduits', '0', '10'],
     ])
   })
+
+  describe('une seule partie, pour une colonne du bloc des statistiques', () => {
+    it('ne montre que les statistiques principales, avec les points', () => {
+      const w = mount(StatsPanel, {
+        props: { base: BASE, equipped: EQUIPPED, points: { stat: 5, skill: 2 }, only: 'main' },
+      })
+      expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
+      expect(rows(w).map((r) => r[0])).toEqual([
+        'Strength',
+        'Dexterity',
+        'Vitality',
+        'Energy',
+        'Stat points remaining',
+        'Skill points remaining',
+        'Stamina',
+        'Life',
+        'Mana',
+      ])
+    })
+
+    it('ne montre que les résistances', () => {
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'resistances' } })
+      expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['resistances'])
+      expect(resistances(w)[0]).toEqual(['Fire resistance', 'max 80%', '75 (0)', '75 (-40)', '15 (-100)'])
+    })
+
+    it('ne montre que les autres statistiques, avec les titres de leurs colonnes', () => {
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'others' } })
+      expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
+      expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'With items'])
+      expect(rows(w)).toEqual([
+        ['Faster cast rate', '0%', '20%'],
+        ['Magic find', '0%', '150%'],
+        ['Damage reduced', '0', '7'],
+      ])
+    })
+
+    it('montre un tiret quand aucune autre statistique n’a de valeur', () => {
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: BASE, only: 'others' } })
+      expect(w.find('table').exists()).toBe(false)
+      expect(w.get('.none').text()).toBe('—')
+    })
+  })
+
+  it('sans partie choisie, ne montre ni tiret ni tableau vide pour les autres statistiques', () => {
+    const w = mount(StatsPanel, { props: { base: BASE, equipped: BASE } })
+    expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats', 'resistances'])
+    expect(w.find('.none').exists()).toBe(false)
+  })
 })

@@ -343,7 +343,10 @@ const messages: Record<Key, string> = {
   'group.other': 'Autre',
 
   'stats.title': 'Statistiques',
-  'stats.mercenary': 'Statistiques du mercenaire (niveau {n})',
+  'stats.main': 'Statistiques',
+  'stats.resistances': 'Résistances',
+  'stats.others': 'Autres',
+  'stats.mercenary': 'Mercenaire (niveau {n})',
   'stats.base': 'Base',
   'stats.equipped': 'Avec objets',
   'stats.strength': 'Force',

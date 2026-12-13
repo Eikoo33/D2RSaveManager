@@ -348,7 +348,10 @@ const messages = {
 
   // statistiques d'un porteur (fiche du personnage)
   'stats.title': 'Statistics',
-  'stats.mercenary': 'Mercenary statistics (level {n})',
+  'stats.main': 'Statistics',
+  'stats.resistances': 'Resistances',
+  'stats.others': 'Other',
+  'stats.mercenary': 'Mercenary (level {n})',
   'stats.base': 'Base',
   'stats.equipped': 'With items',
   'stats.strength': 'Strength',

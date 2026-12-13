@@ -597,10 +597,10 @@ describe('fiche du personnage', () => {
       expect(groupButton(w, 'Inventory').classes()).toContain('folded')
       expect(groupButton(w, 'Inventory').attributes('aria-expanded')).toBe('false')
       expect(listed(w)).toEqual(['Shako', 'Jah'])
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'mercenaryStats', 'inventory'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'inventory'])
       await groupButton(w, 'Belt').trigger('click')
       expect(listed(w)).toEqual(['Shako', 'potion', 'Jah'])
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['mercenaryStats', 'inventory'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['inventory'])
     })
 
     it('replie et déplie le layout', async () => {
@@ -638,7 +638,6 @@ describe('fiche du personnage', () => {
         'belt',
         'equipped',
         'stats',
-        'mercenaryStats',
         'cube',
       ])
       expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
@@ -675,59 +674,84 @@ describe('fiche du personnage', () => {
         stats: STATS,
         mercenaryStats,
       } as never)
-    const block = (w: W, title: string) => w.findAll('.preview .stats-block').find((b) => b.text().includes(title))!
-    /** force de base et avec objets d'un bloc */
+    const block = (w: W) => w.get('.stats-block')
+    /** sous-titres des colonnes du bloc */
+    const columns = (w: W) => block(w).findAll('.stats-column').map((c) => c.get('.stats-subtitle').text())
+    const column = (w: W, title: string) =>
+      block(w)
+        .findAll('.stats-column')
+        .find((c) => c.get('.stats-subtitle').text().startsWith(title))!
+    /** force de base et avec objets d'une colonne */
     const strength = (w: W, title: string) =>
-      block(w, title)
+      column(w, title)
         .findAll('tbody tr')[0]
         .findAll('td')
         .map((c) => c.text())
 
-    it('montre les statistiques du personnage avec le jeu d’armes affiché, et ses points non dépensés', async () => {
+    it('place le bloc au-dessus du layout, sur toute la largeur, hors de la fiche de l’objet', async () => {
+      answer(MERC)
+      const w = await sheet()
+      const body = w.get('.body')
+      expect(body.element.firstElementChild).toBe(block(w).element)
+      expect(body.element.children[1]).toBe(w.get('.layout').element)
+      expect(w.find('.preview .stats-block').exists()).toBe(false)
+      expect(w.findAll('.stats-block')).toHaveLength(1)
+    })
+
+    it('montre trois colonnes pour le personnage, avec le jeu d’armes affiché et ses points non dépensés', async () => {
       answer(null)
       const w = await sheet()
-      expect(text(block(w, 'Statistics').get('.group-title').text())).toBe('Statistics')
+      expect(text(block(w).get('.group-title').text())).toBe('Statistics')
+      expect(block(w).get('.group-title').attributes('aria-expanded')).toBe('true')
+      expect(columns(w)).toEqual(['Statistics', 'Resistances', 'Other'])
       expect(strength(w, 'Statistics')).toEqual(['30', '45'])
-      expect(block(w, 'Statistics').text()).toContain('Stat points remaining55')
+      expect(column(w, 'Statistics').text()).toContain('Stat points remaining55')
+      expect(column(w, 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
+      expect(column(w, 'Other').get('.none').text()).toBe('—')
       w.findComponent({ name: 'CharacterLayout' }).vm.$emit('update:weaponSet', 1)
       await flushPromises()
       expect(w.findComponent({ name: 'CharacterLayout' }).props('weaponSet')).toBe(1)
       expect(strength(w, 'Statistics')).toEqual(['30', '60'])
-      expect(w.findAll('.preview .stats-block')).toHaveLength(1)
     })
 
-    it('montre les statistiques du mercenaire avec son niveau, repliées par défaut, sans points', async () => {
+    it('ajoute une quatrième colonne pour le mercenaire, avec son niveau, sans points ni bouton à part', async () => {
       answer(MERC)
       const w = await sheet()
-      const merc = () => block(w, 'Mercenary')
-      expect(text(merc().get('.group-title').text())).toBe('Mercenary statistics (level 72)')
-      expect(merc().get('.group-title').attributes('aria-expanded')).toBe('false')
-      expect(merc().find('table').exists()).toBe(false)
-      await merc().get('.group-title').trigger('click')
+      expect(columns(w)).toEqual(['Statistics', 'Resistances', 'Other', 'Mercenary (level 72)'])
       expect(strength(w, 'Mercenary')).toEqual(['100', '130'])
-      expect(merc().text()).not.toContain('points')
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt'])
+      expect(column(w, 'Mercenary').findAll('table').map((t) => t.classes()[0])).toEqual(['stats', 'resistances'])
+      expect(column(w, 'Mercenary').text()).not.toContain('points')
+      expect(block(w).findAll('.group-title')).toHaveLength(1)
     })
 
-    it('replie les statistiques du personnage et retient le choix', async () => {
-      answer(null)
+    it('en français', async () => {
+      store.status = { language: 'fr' } as Status
+      answer(MERC)
       const w = await sheet()
-      await block(w, 'Statistics').get('.group-title').trigger('click')
-      expect(block(w, 'Statistics').find('table').exists()).toBe(false)
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'mercenaryStats', 'stats'])
+      expect(text(block(w).get('.group-title').text())).toBe('Statistiques')
+      expect(columns(w)).toEqual(['Statistiques', 'Résistances', 'Autres', 'Mercenaire (niveau 72)'])
     })
 
-    it('replie aussi les statistiques d’une mule', async () => {
+    it('replie le bloc entier et retient le choix', async () => {
+      answer(MERC)
+      const w = await sheet()
+      await block(w).get('.group-title').trigger('click')
+      expect(block(w).get('.group-title').attributes('aria-expanded')).toBe('false')
+      expect(block(w).find('.stats-column').exists()).toBe(false)
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'stats'])
+    })
+
+    it('replie les statistiques d’une mule par défaut', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       answer(MERC)
       const w = await sheet({ ...CHARACTER, name: 'MuleA' })
-      expect(w.findAll('.preview .stats-block table')).toHaveLength(0)
+      expect(block(w).find('.stats-column').exists()).toBe(false)
     })
 
     it('n’en montre aucune pendant la lecture', async () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
       const w = await sheet()
-      expect(w.find('.preview .stats-block').exists()).toBe(false)
+      expect(w.find('.stats-block').exists()).toBe(false)
     })
   })
 
@@ -804,7 +828,7 @@ describe('fiche du personnage', () => {
       await w.setProps({ focus: { itemId: 'Jah', seq: 1 } })
       await groupButton(w, 'Horadric Cube').trigger('click')
       expect(listed(w)).not.toContain('Jah')
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'mercenaryStats', 'cube'])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'cube'])
     })
 
     it("oublie les groupes ouverts de force en changeant de personnage", async () => {
