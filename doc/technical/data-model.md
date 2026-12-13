@@ -77,7 +77,8 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
                   // hasCube: a Horadric Cube (code box) in the inventory or the personal stash, the rule of the
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], potions: ItemRecord[],
-                  inventoryCarryConflicts: CarryConflict[], stats: CharacterStats, mercenaryStats: MercenaryStats | null }
+                  inventoryCarryConflicts: CarryConflict[], stats: CharacterStats, mercenaryStats: MercenaryStats | null,
+                  mercenary: MercenaryInfo | null }
                   // potions: the potions of the inventory, personal stash and cube (not those of the belt), as full
                   // records (id, contentHash, location, x / y, item in the item language), for the layouts only:
                   // never in items, searched, counted (itemCount) nor exported; their cells are also in hiddenCells;
@@ -89,12 +90,19 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
                   // not be read
                   // mercenaryStats: statistics of its mercenary (EF-PERS-09), null without a mercenary of known type
                   // (hireling.txt) and experience
+                  // mercenary: identity of its mercenary (mercenary information, EF-PERS-10), null without a mercenary
+                  // or with a type unknown to hireling.txt
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
                   equippedSources: StatBreakdown[] }
                   // base: the values of the save, without the items; equipped: two values with the active items
                   // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12);
                   // equippedSources: the detail by source of each, parallel to equipped
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown }
+MercenaryInfo   { name, kind, act, difficulty, variant, dead, level, experience, levelExperience,
+                  nextLevelExperience }
+                  // name, kind, variant in the interface language; name "?" for a name number outside its list;
+                  // variant "" when the row has no Skill2; act 1–5; difficulty 1–3 (hired in Normal, Nightmare, Hell);
+                  // levelExperience / nextLevelExperience: experience of the current / next level, next null at 98
                   // level: from its experience (hireling.txt), for the requirements of its items; base: the values of
                   // its type at its level; equipped: with the items it wears (no weapon swap); equippedSources: its
                   // detail by source
