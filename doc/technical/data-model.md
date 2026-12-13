@@ -76,8 +76,12 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
                   itemCount, files: string[], error?, hasCube, hasMercenary }   // unreadable file: classId -1, className "?", level 0, error set
                   // hasCube: a Horadric Cube (code box) in the inventory or the personal stash, the rule of the
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
-CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[],
+CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], potions: ItemRecord[],
                   inventoryCarryConflicts: CarryConflict[], stats: CharacterStats, mercenaryStats: MercenaryStats | null }
+                  // potions: the potions of the inventory, personal stash and cube (not those of the belt), as full
+                  // records (id, contentHash, location, x / y, item in the item language), for the layouts only:
+                  // never in items, searched, counted (itemCount) nor exported; their cells are also in hiddenCells;
+                  // a potion moves by its id like any item, never to a shared stash nor into the buffer (RG-DEP-18)
                   // inventoryCarryConflicts: always present, empty when the inventory holds at most one unique of
                   // each carry1 group of the game (RG-DEP-02); one entry per group held more than once
                   // stats: statistics of the character (EF-PERS-08); all 0 (vitality, energy, mana, stamina null,

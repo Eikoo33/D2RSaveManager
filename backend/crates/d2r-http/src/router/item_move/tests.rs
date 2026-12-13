@@ -397,7 +397,7 @@ type MakeRefusal = fn() -> ItemMoveError;
 
 #[tokio::test]
 async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal() {
-    let cases: [(MakeRefusal, u16, &str); 17] = [
+    let cases: [(MakeRefusal, u16, &str); 18] = [
         (|| ItemMoveError::GameRunning, 409, "GAME_RUNNING"),
         (
             || ItemMoveError::ItemNotFound(item("", "Eikar", 99)),
@@ -443,6 +443,11 @@ async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal(
             "CUBE_LEAVES_CHARACTER",
         ),
         (|| ItemMoveError::CubeIntoItself, 409, "CUBE_INTO_ITSELF"),
+        (
+            || ItemMoveError::PotionToSharedStash,
+            409,
+            "POTION_TO_SHARED_STASH",
+        ),
         (|| ItemMoveError::NoCube, 409, "NO_CUBE"),
         (
             || ItemMoveError::UniqueCharmAlreadyInInventory(359),

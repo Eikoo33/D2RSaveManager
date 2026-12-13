@@ -8,6 +8,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
 
+use crate::models::items::ItemRecord;
 use crate::models::saves::{CarryConflict, CharacterInfo, FolderInfo, OccupiedCells, StashInfo};
 use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
@@ -45,6 +46,9 @@ pub struct Snapshot {
     pub items: Vec<IndexedItem>,
     /// Cells taken by the hidden items (potions) of each character, by its identifier.
     pub hidden_cells: HashMap<String, Vec<OccupiedCells>>,
+    /// The potions of the grids of each character, served for its layouts only, by its
+    /// identifier.
+    pub potions: HashMap<String, Vec<ItemRecord>>,
     /// Limited uniques held more than once in the inventory of each character, by its
     /// identifier.
     pub inventory_carry_conflicts: HashMap<String, Vec<CarryConflict>>,
@@ -101,6 +105,7 @@ pub fn scan_saves(
             stashes: Vec::new(),
             items: Vec::new(),
             hidden_cells: HashMap::new(),
+            potions: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
             stats: HashMap::new(),
             mercenary_stats: HashMap::new(),
@@ -235,6 +240,9 @@ impl Walk<'_> {
         snapshot
             .hidden_cells
             .insert(detail.character.id.clone(), detail.hidden_cells);
+        snapshot
+            .potions
+            .insert(detail.character.id.clone(), detail.potions);
         snapshot.inventory_carry_conflicts.insert(
             detail.character.id.clone(),
             detail.inventory_carry_conflicts,
@@ -455,6 +463,7 @@ mod tests {
                 stashes: Vec::new(),
                 items: Vec::new(),
                 hidden_cells: HashMap::new(),
+                potions: HashMap::new(),
                 inventory_carry_conflicts: HashMap::new(),
                 stats: HashMap::new(),
                 mercenary_stats: HashMap::new(),
@@ -626,6 +635,10 @@ mod tests {
         assert_eq!(
             snapshot.hidden_cells,
             HashMap::from([("Archive/Eikar".to_owned(), eikar.hidden_cells)])
+        );
+        assert_eq!(
+            snapshot.potions,
+            HashMap::from([("Archive/Eikar".to_owned(), eikar.potions)])
         );
         assert_eq!(
             snapshot.inventory_carry_conflicts,

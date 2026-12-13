@@ -90,6 +90,10 @@ impl ToErrorReport for ItemMoveError {
                 ErrorCode::CubeIntoItself,
                 message("error.itemMove.cube.intoItself"),
             ),
+            ItemMoveError::PotionToSharedStash => error(
+                ErrorCode::PotionToSharedStash,
+                message("error.itemMove.potion.toSharedStash"),
+            ),
             ItemMoveError::NoCube => error(ErrorCode::NoCube, message("error.itemMove.noCube")),
             ItemMoveError::UniqueCharmAlreadyInInventory(unique) => error(
                 ErrorCode::UniqueCharmAlreadyInInventory,
@@ -476,6 +480,14 @@ mod tests {
                 ErrorCode::CubeIntoItself,
                 "The Horadric Cube cannot be put into itself.",
                 "Le Cube horadrique ne peut pas être placé dans lui-même.",
+            ),
+            (
+                ItemMoveError::PotionToSharedStash,
+                ErrorCode::PotionToSharedStash,
+                "A potion cannot go to a shared stash: only to the inventory, the personal stash \
+                 or the cube of a character.",
+                "Une potion ne peut pas aller dans un coffre partagé : seulement dans \
+                 l'inventaire, le coffre personnel ou le cube d'un personnage.",
             ),
             (
                 ItemMoveError::NoCube,

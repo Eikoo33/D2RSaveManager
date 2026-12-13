@@ -184,6 +184,7 @@ mod tests {
             stashes: Vec::new(),
             items: items.iter().cloned().map(IndexedItem::new).collect(),
             hidden_cells: HashMap::new(),
+            potions: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
             stats: HashMap::new(),
             mercenary_stats: HashMap::new(),

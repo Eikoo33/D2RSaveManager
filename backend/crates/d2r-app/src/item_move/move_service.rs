@@ -34,7 +34,7 @@ use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::save_items::{
-    OwnerFileError, character_items, is_stash, owner_file, stash_items,
+    OwnerFileError, character_items, is_potion, is_stash, owner_file, stash_items,
 };
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
@@ -177,6 +177,10 @@ pub enum ItemMoveError {
     /// between the inventory and the personal stash of its character.
     #[error("the Horadric Cube cannot leave its character")]
     CubeLeavesCharacter,
+    /// The item is a potion and the destination is a shared stash, where its potions are not
+    /// shown.
+    #[error("a potion cannot go to a shared stash")]
+    PotionToSharedStash,
     /// The item is a Horadric Cube and the destination is the cube.
     #[error("the Horadric Cube cannot go into itself")]
     CubeIntoItself,
@@ -266,6 +270,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let (_, moved, version) = source.item(&series_move.item)?;
         let same_save = source_file == destination_file;
         check_cube(&moved, same_save, series_move.target)?;
+        check_potion(&moved, destination_file)?;
         let mut after = receiver.clone();
         if same_save {
             // inside its file, the item leaves its own cells and slot
@@ -299,6 +304,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
         let same_save = destination_file == source_file;
         check_cube(&moved, same_save, destination.target)?;
+        check_potion(&moved, &destination_file)?;
         let (destination_bytes, receiver) = if same_save {
             // inside its file, the item leaves its own cells and slot
             let mut receiver = source;
@@ -759,6 +765,16 @@ fn check_cube(moved: &Item, same_save: bool, target: Target) -> Result<(), ItemM
     } = target
     {
         Err(ItemMoveError::CubeIntoItself)
+    } else {
+        Ok(())
+    }
+}
+
+/// Refuses to move `moved`, if it is a potion, to the save `destination_file` if it is a
+/// shared stash: the potions of a shared stash are not shown.
+fn check_potion(moved: &Item, destination_file: &Path) -> Result<(), ItemMoveError> {
+    if is_potion(moved) && is_stash(&file_name(destination_file)) {
+        Err(ItemMoveError::PotionToSharedStash)
     } else {
         Ok(())
     }

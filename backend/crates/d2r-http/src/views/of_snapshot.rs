@@ -226,6 +226,7 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
+            potions: Vec::new(),
             inventory_carry_conflicts: Vec::new(),
             stats: CharacterStats::default(),
             mercenary_stats: None,

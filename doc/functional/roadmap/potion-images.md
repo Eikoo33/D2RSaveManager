@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/potion-images`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to [archive/](archive/).
 
-**State (2026-12-13): P1 and P2 done; potions movable (P4, P5) decided.**
+**State (2026-12-13): P1, P2 and P4 done; P5 (front end) to do.**
 
 ## Goal
 
@@ -27,5 +27,5 @@ The potions of a character's inventory, personal stash and Horadric Cube, today 
 | P1 | `OccupiedCells.code` in `CharacterDetail.hiddenCells` (DTO, contract, golden files) | `d2r-app`, `d2r-http` | **done** (2026-12-13): `OccupiedCells.code` (base code of the potion, first field); golden files unchanged (no reference character has a potion in its grids, `hiddenCells` empty); the shared stash has no hidden cells, its potions are dropped from the answer (open question to the user) |
 | P2 | `hpf`, `mpf`, `rps`, `rpl`, `bps`, `bpl` mapped to existing images in `assets/bases/index.json` (README of the folder), `elx` left without image | `frontend` | **done** (2026-12-13): six entries in `assets/bases/index.json` (`rps` → `healing`, `bps` → `mana`, `hpf` / `rpl` → `superhealing`, `mpf` / `bpl` → `supermana`), no file added; README of `assets/bases` updated; `elx` keeps its pictogram |
 | P3 | ~~A hidden cell drawn with the image of its potion, inert~~ replaced by P4 and P5 (potions movable) | `frontend` | dropped |
-| P4 | Potions of a character served as items of the layouts (identifier, content hash, described item: name and type), not listed nor counted; the move (preview, series, move) accepts a potion, refused toward a shared stash and the buffer | `d2r-app`, `d2r-http` | to do |
+| P4 | Potions of a character served as items of the layouts (identifier, content hash, described item: name and type), not listed nor counted; the move (preview, series, move) accepts a potion, refused toward a shared stash and the buffer | `d2r-app`, `d2r-http` | **done** (2026-12-13): `CharacterDetail.potions` (`ItemRecord[]`, inventory, personal stash and cube; belt and shared stashes not served), movable like any item; `POTION_TO_SHARED_STASH` and `POTION_NOT_BUFFERABLE` (409); no golden case for the two refusals |
 | P5 | Potions in the layouts: image, selection with their card, drag and drop and "Move to…", no row, no buffer | `frontend` | to do |

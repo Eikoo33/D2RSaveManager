@@ -315,7 +315,7 @@ fn locked() -> BufferError {
 async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let remove = format!(r#"{{"reference":"{SHAKO_KEY}"}}"#);
     let add = Some(r#"{"itemId":"/Lydia#4"}"#);
-    let cases: [RefusedCase<'_>; 10] = [
+    let cases: [RefusedCase<'_>; 11] = [
         (
             "POST",
             BUFFER,
@@ -370,6 +370,16 @@ async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refus
             409,
             "SOURCE_NOT_ALLOWED",
             "Un objet d'un cadavre ne peut pas être déplacé.",
+        ),
+        (
+            "POST",
+            BUFFER,
+            add,
+            || BufferError::PotionNotBufferable,
+            409,
+            "POTION_NOT_BUFFERABLE",
+            "Une potion ne va pas dans le tampon : déplacez-la depuis la disposition de son \
+             personnage.",
         ),
         (
             "POST",

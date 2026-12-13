@@ -101,7 +101,9 @@ pub struct StashInfo {
 }
 
 /// Detail of a character. `hidden_cells`: cells of the grids taken by items that are never
-/// listed (potions), so that the free space stays right. `inventory_carry_conflicts`: the
+/// listed (potions), so that the free space stays right. `potions`: those potions, the ones of
+/// its inventory, personal stash and cube, served for the layouts only (never listed nor
+/// counted). `inventory_carry_conflicts`: the
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
 /// EF-PERS-09).
@@ -114,6 +116,8 @@ pub struct CharacterDetail {
     pub items: Vec<ItemRecord>,
     /// Cells taken by its hidden items.
     pub hidden_cells: Vec<OccupiedCells>,
+    /// The potions of its inventory, personal stash and cube, for the layouts.
+    pub potions: Vec<ItemRecord>,
     /// Groups of limited uniques held more than than once in its inventory, empty if none.
     pub inventory_carry_conflicts: Vec<CarryConflict>,
     /// Its statistics, all 0 when its save could not be read.
@@ -242,6 +246,7 @@ mod tests {
             character: info(None),
             items: vec![record],
             hidden_cells: Vec::new(),
+            potions: vec![rune()],
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Mules/Azula#2".to_owned(), "Mules/Azula#5".to_owned()],
             }],
@@ -251,7 +256,7 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"potions":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null}}"#
             )
         );
     }

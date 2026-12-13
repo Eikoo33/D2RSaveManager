@@ -103,6 +103,8 @@ pub(super) struct CharacterDetailView<'a> {
     pub items: &'a [ItemRecord],
     /// Cells taken by its hidden items.
     pub hidden_cells: &'a [OccupiedCells],
+    /// The potions of its grids, for the layouts.
+    pub potions: &'a [ItemRecord],
     /// Limited uniques held more than once in its inventory.
     pub inventory_carry_conflicts: &'a [CarryConflict],
     /// Its statistics.
@@ -118,6 +120,7 @@ impl<'a> CharacterDetailView<'a> {
             character: CharacterView::of(&detail.character, language),
             items: &detail.items,
             hidden_cells: &detail.hidden_cells,
+            potions: &detail.potions,
             inventory_carry_conflicts: &detail.inventory_carry_conflicts,
             stats: &detail.stats,
             mercenary_stats: detail.mercenary_stats.as_ref(),
@@ -203,6 +206,7 @@ fn error_text(error: Option<&SaveError>, language: Language) -> Option<String> {
 mod tests {
     use std::path::PathBuf;
 
+    use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::models::saves::{
         CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells, StashInfo,
     };
@@ -210,9 +214,11 @@ mod tests {
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
+    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
+    use d2r_save::item::Item;
 
     use super::{CharacterDetailView, CharacterView, StashView};
 
@@ -262,6 +268,32 @@ mod tests {
         );
     }
 
+    /// A Super Healing Potion of the inventory of Eikar.
+    fn potion() -> ItemRecord {
+        ItemRecord {
+            id: "Old/Eikar#3".to_owned(),
+            item: ItemDescriber::game().describe_item(
+                &Item {
+                    code: "hp5".to_owned(),
+                    ..Item::new(0)
+                },
+                1,
+                Language::En,
+            ),
+            owner_type: OwnerKind::Character,
+            owner_id: "Old/Eikar".to_owned(),
+            owner_name: "Eikar".to_owned(),
+            owner_class: Some("Barbarian".to_owned()),
+            folder: "Old".to_owned(),
+            archived: true,
+            location: Location::Inventory,
+            location_label: "Inventory".to_owned(),
+            x: 1,
+            y: 2,
+            content_hash: ContentHash(7),
+        }
+    }
+
     #[test]
     fn the_detail_of_a_character_is_written_with_the_error_of_its_character_as_a_message() {
         let detail = CharacterDetail {
@@ -275,6 +307,7 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
+            potions: vec![potion()],
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Old/Eikar#0".to_owned(), "Old/Eikar#4".to_owned()],
             }],
@@ -294,8 +327,9 @@ mod tests {
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"potions":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
+                serde_json::to_string(&detail.potions).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),
                 serde_json::to_string(&detail.mercenary_stats).expect("serializable")
             )
