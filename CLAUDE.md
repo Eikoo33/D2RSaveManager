@@ -138,6 +138,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Vue templates**: whitespace condensing removes the space between two inline elements on separate lines. Put `{{ ' ' }}` where a space is needed.
 - **Windows installer** (see `doc/installation/windows-installer.md`):
   - in the `.iss`, a `{ … }` comment ends at the first closing brace; use `//`;
+  - in the `[Code]` of the `.iss`, a line that starts with `[` (a wrapped argument list) is read as a section header ("Invalid section tag"): never begin a continuation line with `[`;
   - in a command line of the `.iss`, a `\` just before a closing quote escapes it: write folder arguments with `/`;
   - the icon exists twice (`installer/windows/` and `backend/crates/d2r-server/icons/`): regenerate both with `installer/windows/make_icon.py`, `build.sh` refuses different copies;
   - do not run the setup on the user's machine without their consent: it installs the real application, launched at logon, on port 8080 by default;
