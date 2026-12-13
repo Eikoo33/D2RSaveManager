@@ -137,6 +137,7 @@ beforeEach(() => {
       inventoryCarryConflicts: [],
       stats: characterStats(),
       mercenaryStats: null,
+      mercenary: null,
     })
   stashItems = vi.spyOn(api, 'stash').mockResolvedValue([])
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())

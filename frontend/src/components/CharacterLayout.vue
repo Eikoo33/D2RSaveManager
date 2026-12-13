@@ -14,6 +14,8 @@ import { unservedCells } from '../potions'
  * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (10 × 10). Les panneaux
  * sont rangés en colonnes ; en glisser-déposer (onglet Transfert), le mercenaire passe sous l'équipement. Un clic sur
  * un objet le sélectionne. Les potions des grilles y sont dessinées comme des objets, hors du compte de leur panneau.
+ * `part` n'en montre qu'une partie : la fiche du personnage place chaque poupée dans le bloc de son porteur et les
+ * grilles dans sa section Layout.
  */
 const props = defineProps<{
   /** nom du personnage : jamais de cube pour une mule, ni d'équipement en glisser-déposer */
@@ -23,8 +25,8 @@ const props = defineProps<{
   /** potions des grilles : dessinées et déplaçables comme des objets, jamais comptées */
   potions?: ItemRecord[]
   selectedId?: string | null
-  /** masque les poupées d'équipement, personnage et mercenaire (mules : seuls l'inventaire et le coffre comptent) */
-  hideEquipment?: boolean
+  /** partie seule : poupée du personnage, poupée du mercenaire, ou grilles (inventaire, cube, coffre personnel) */
+  part?: 'equipment' | 'mercenary' | 'grids'
   /** affiche la poupée du mercenaire, même vide (le personnage a un mercenaire) */
   hasMercenary?: boolean
   /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
@@ -108,20 +110,18 @@ const grid = (key: GridKey, title: string, cols: number, rows: number): Panel =>
 })
 /**
  * panneaux, colonne par colonne : équipement, mercenaire (sous l'équipement en glisser-déposer, sinon à côté),
- * inventaire puis cube, coffre personnel. En glisser-déposer, une mule n'a ni équipement ni cube où déposer : seul son
- * mercenaire, s'il en a un, reste
+ * inventaire puis cube, coffre personnel ; ceux de la partie demandée seulement. En glisser-déposer, une mule n'a ni
+ * équipement ni cube où déposer : seul son mercenaire, s'il en a un, reste
  */
 const columns = computed(() => {
   const equipment: Panel = { key: 'equipped', cols: DOLL_COLS }
   const mercenary: Panel[] = showMerc.value ? [{ key: 'mercenary', cols: mercDoll.value.cols }] : []
   const dropDolls = isMule(props.name) ? mercenary : [equipment, ...mercenary]
-  const dolls = props.hideEquipment ? [] : props.movable ? [dropDolls] : [[equipment], mercenary]
   const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
-  return [
-    ...dolls,
-    [grid('inventory', t('layout.inventory'), 10, 4), ...cube],
-    [grid('stash', t('layout.stash'), 10, 10)],
-  ].filter((col) => col.length > 0)
+  const grids = [[grid('inventory', t('layout.inventory'), 10, 4), ...cube], [grid('stash', t('layout.stash'), 10, 10)]]
+  const parts = { equipment: [[equipment]], mercenary: [mercenary], grids }
+  const all = props.movable ? [dropDolls, ...grids] : [[equipment], mercenary, ...grids]
+  return (props.part ? parts[props.part] : all).filter((col) => col.length > 0)
 })
 </script>
 
@@ -161,7 +161,11 @@ const columns = computed(() => {
           />
         </template>
         <template v-else-if="p.key === 'mercenary'">
-          <div class="panel-title">{{ t('group.mercenary') }} <span class="faint">({{ merc.length }})</span></div>
+          <!-- dans le bloc du mercenaire, sa poupée est son équipement -->
+          <div class="panel-title">
+            {{ part === 'mercenary' ? t('layout.equipment') : t('group.mercenary') }}
+            <span class="faint">({{ merc.length }})</span>
+          </div>
           <EquipmentDoll
             :items="merc"
             :slots="mercDoll.slots"

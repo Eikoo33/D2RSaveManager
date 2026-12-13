@@ -308,6 +308,28 @@ export interface CharacterDetail {
   stats: CharacterStats
   /** absent sans mercenaire de type et d'expérience connus */
   mercenaryStats: MercenaryStats | null
+  /** identité du mercenaire ; absente sans mercenaire ou pour un type inconnu de `hireling.txt` */
+  mercenary: MercenaryInfo | null
+}
+
+/** identité et expérience du mercenaire, textes dans la langue de l'interface */
+export interface MercenaryInfo {
+  name: string
+  /** type : Rogue Scout, Desert Mercenary, Iron Wolf, Barbarian… */
+  kind: string
+  /** acte d'embauche, 1 à 5 */
+  act: number
+  /** difficulté d'embauche : 1 normal, 2 cauchemar, 3 enfer */
+  difficulty: number
+  /** variante : nom de sa première compétence (Prayer, Holy Freeze…), vide si aucune */
+  variant: string
+  dead: boolean
+  level: number
+  experience: number
+  /** expérience au début du niveau actuel */
+  levelExperience: number
+  /** expérience du niveau suivant ; null au niveau maximum */
+  nextLevelExperience: number | null
 }
 
 /** statistiques d'un porteur, de base ou avec ses objets */

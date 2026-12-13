@@ -396,6 +396,13 @@ const messages: Record<Key, string> = {
   'stats.source.penalty': 'Pénalité de difficulté',
   'stats.source.cap': 'Plafond',
   'stats.source.total': 'Total',
+  'wearers.title': 'Équipement et statistiques',
+  'wearers.character': 'Personnage',
+  'mercenary.kindLine': '{kind} · Acte {act}',
+  'mercenary.level': 'Niveau {n}',
+  'mercenary.experienceBar': 'Expérience vers le niveau suivant',
+  'mercenary.experience': 'Expérience : {xp} ({percent})',
+  'mercenary.experienceMax': 'Expérience : {xp} (niveau maximum)',
 
   'items.search': 'Rechercher un objet, une propriété…',
   'items.searchLabel': 'Recherche',

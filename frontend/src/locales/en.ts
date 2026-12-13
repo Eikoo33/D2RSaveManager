@@ -400,6 +400,13 @@ const messages = {
   'stats.source.penalty': 'Difficulty penalty',
   'stats.source.cap': 'Cap',
   'stats.source.total': 'Total',
+  'wearers.title': 'Equipment and statistics',
+  'wearers.character': 'Character',
+  'mercenary.kindLine': '{kind} · Act {act}',
+  'mercenary.level': 'Level {n}',
+  'mercenary.experienceBar': 'Experience towards the next level',
+  'mercenary.experience': 'Experience: {xp} ({percent})',
+  'mercenary.experienceMax': 'Experience: {xp} (max level)',
 
   // objets
   'items.search': 'Search an item, a property…',
