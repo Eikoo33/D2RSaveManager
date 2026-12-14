@@ -185,7 +185,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ### Moving items
 
-- **Move to…**: tick the items in the list of a character sheet (its **Items** tab) or of a shared stash sheet, then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
+- **Move to…**: tick the items in the list of a character sheet (its **Items** tab) or of a shared stash sheet (the box of a row appears when you hover it; **Ctrl+click** a row to tick it), then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
 - **Transfer tab**: choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
 - **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. **In the buffer only**, in the options of the Items tab, lists what it holds.
 - **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
@@ -200,7 +200,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ### Archiving a character
 
-Drag one or more cards (Shift+click for a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted.
+Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted.
 
 ![An archive folder](images/user-guide/archive.png)
 
