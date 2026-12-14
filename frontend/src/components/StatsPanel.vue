@@ -12,20 +12,23 @@ import StatSources from './StatSources.vue'
  * fiche) ; sans lui, les trois tableaux s'empilent (mercenaire). Seules, les autres statistiques n'ont pas de colonne
  * de base, toujours 0.
  */
-const props = defineProps<{
-  base: StatValues
-  equipped: StatValues
-  /** points non dépensés, personnage seulement */
-  points?: { stat: number; skill: number }
-  /** partie seule : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
-  only?: 'main' | 'resistances' | 'others'
-  /** détail par source des valeurs avec objets, montré au survol d'une valeur */
-  sources?: StatBreakdown
-  /** défense du mercenaire, dans un tableau entre les statistiques principales et les résistances */
-  defense?: MercenaryStats['defense']
-  /** dégâts du mercenaire, sous sa défense */
-  damage?: DamageLine[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    base: StatValues
+    equipped: StatValues
+    /** points non dépensés, personnage seulement */
+    points?: { stat: number; skill: number }
+    /** partie seule : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
+    only?: 'main' | 'resistances' | 'others'
+    /** détail par source des valeurs avec objets, montré au survol d'une valeur */
+    sources?: StatBreakdown
+    /** défense du mercenaire, dans un tableau entre les statistiques principales et les résistances */
+    defense?: MercenaryStats['defense']
+    /** dégâts du mercenaire, sous sa défense ; aucun pour un personnage */
+    damage?: DamageLine[]
+  }>(),
+  { damage: () => [] },
+)
 
 /** valeur survolée, dont le détail est montré */
 const hovered = ref<string | null>(null)
@@ -136,13 +139,13 @@ const bonuses = computed(() => [
   ...bonus('magicDamageReduced', false),
 ])
 
-/** dégâts d'un type : « min–max », la durée du poison en plus, comme la fiche d'un objet */
-const range = (d: DamageLine) => {
-  const n = { min: formatNumber(d.min), max: formatNumber(d.max) }
-  return d.seconds === null
-    ? t('stats.damage.range', n)
-    : t('stats.damage.poisonRange', { ...n, seconds: formatNumber(d.seconds) })
-}
+/** dégâts de tous les types additionnés, le poison pour son total sur sa durée */
+const damageTotal = computed(() =>
+  props.damage.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
+)
+const damageRange = computed(() =>
+  t('stats.damage.range', { min: formatNumber(damageTotal.value.min), max: formatNumber(damageTotal.value.max) }),
+)
 
 const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
@@ -202,23 +205,13 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
           />
         </td>
       </tr>
-      <!-- dégâts : pas de base, la valeur prend les deux colonnes, dans la couleur de son type comme dans le jeu -->
-      <tr v-for="d in damage" :key="d.kind">
-        <th>{{ t(`stats.damage.${d.kind}`) }}</th>
-        <td
-          colspan="2"
-          class="damage"
-          :class="[d.kind, { detailed: d.sources.length }]"
-          @mouseenter="hovered = `damage.${d.kind}`"
-          @mouseleave="hovered = null"
-        >
-          {{ range(d) }}
-          <StatSources
-            v-if="hovered === `damage.${d.kind}` && d.sources.length"
-            :lines="d.sources"
-            :total="d"
-            enhanced="damage"
-          />
+      <!-- dégâts : une seule ligne, sans base, la valeur (somme de tous les types) prend les deux colonnes ; son détail
+           montre chaque type dans sa couleur, comme dans le jeu -->
+      <tr v-if="damage.length">
+        <th>{{ t('stats.damage.physical') }}</th>
+        <td colspan="2" class="detailed" @mouseenter="hovered = 'damage'" @mouseleave="hovered = null">
+          {{ damageRange }}
+          <StatSources v-if="hovered === 'damage'" :damage="damage" :total="damageTotal" enhanced="damage" />
         </td>
       </tr>
     </tbody>
@@ -345,22 +338,6 @@ td {
 }
 .lowered {
   color: var(--red);
-}
-/* dégâts : couleurs du jeu par type ; les physiques dans la couleur du texte */
-.damage.fire {
-  color: var(--dmg-fire);
-}
-.damage.cold {
-  color: var(--dmg-cold);
-}
-.damage.lightning {
-  color: var(--dmg-lightning);
-}
-.damage.poison {
-  color: var(--dmg-poison);
-}
-.damage.magic {
-  color: var(--dmg-magic);
 }
 /* valeur dont le détail par source s'ouvre au survol */
 .detailed {

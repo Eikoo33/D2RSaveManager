@@ -1,22 +1,40 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DamageSourceLine, SourceLine } from '../api'
+import type { DamageLine, DamageSourceLine, SourceLine } from '../api'
 import { formatNumber, t } from '../i18n'
 
 /**
  * Infobulle du détail d'une valeur avec objets : une ligne par source, dans l'ordre reçu (libellé puis part signée ;
  * la base sans signe), puis le total, égal à la valeur. Les noms d'objets et de sets arrivent dans la langue des
- * objets. Pour des dégâts, deux colonnes de parts, le minimum et le maximum, sous leur en-tête.
+ * objets. Pour des dégâts, deux colonnes de parts, le minimum et le maximum, sous leur en-tête ; avec `damage`, une
+ * section par type : son titre (nom et « min–max » dans la couleur du type), ses sources, puis le total de tous.
  */
-const props = defineProps<{
-  lines: (SourceLine | DamageSourceLine)[]
-  /** valeur, ou minimum et maximum de dégâts */
-  total: number | { min: number; max: number }
-  /** statistique en pour cent : chaque part et le total suivis de « % » */
-  percent?: boolean
-  /** défense ou dégâts : la ligne `percent` est la défense ou les dégâts améliorés, pas un pourcentage du maximum */
-  enhanced?: 'defense' | 'damage'
-}>()
+const props = withDefaults(
+  defineProps<{
+    lines?: (SourceLine | DamageSourceLine)[]
+    /** dégâts du mercenaire, par type : remplacent `lines` */
+    damage?: DamageLine[]
+    /** valeur, ou minimum et maximum de dégâts */
+    total: number | { min: number; max: number }
+    /** statistique en pour cent : chaque part et le total suivis de « % » */
+    percent?: boolean
+    /** défense ou dégâts : la ligne `percent` est la défense ou les dégâts améliorés, pas un pourcentage du maximum */
+    enhanced?: 'defense' | 'damage'
+  }>(),
+  { lines: () => [] },
+)
+
+/** sections du détail : une par type de dégâts, avec son titre ; sinon une seule, sans titre */
+const sections = computed(
+  () => props.damage?.map((d) => ({ head: d, lines: d.sources })) ?? [{ head: null, lines: props.lines }],
+)
+/** dégâts d'un type : « min–max », la durée du poison en plus, comme la fiche d'un objet */
+const range = (d: DamageLine) => {
+  const n = { min: formatNumber(d.min), max: formatNumber(d.max) }
+  return d.seconds === null
+    ? t('stats.damage.range', n)
+    : t('stats.damage.poisonRange', { ...n, seconds: formatNumber(d.seconds) })
+}
 
 /** deux colonnes de parts (minimum, maximum) pour des dégâts */
 const ranged = computed(() => typeof props.total !== 'number')
@@ -45,10 +63,16 @@ const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSet
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(l, i) in lines" :key="i" :class="set(l)">
-          <th>{{ label(l) }}</th>
-          <td v-for="(n, j) in parts(l)" :key="j">{{ signed(l, n) }}</td>
-        </tr>
+        <template v-for="(s, k) in sections" :key="k">
+          <tr v-if="s.head" class="section">
+            <th>{{ t(`stats.damage.${s.head.kind}`) }}</th>
+            <td colspan="2" class="damage" :class="s.head.kind">{{ range(s.head) }}</td>
+          </tr>
+          <tr v-for="(l, i) in s.lines" :key="i" :class="set(l)">
+            <th>{{ label(l) }}</th>
+            <td v-for="(n, j) in parts(l)" :key="j">{{ signed(l, n) }}</td>
+          </tr>
+        </template>
         <tr class="total">
           <th>{{ t('stats.source.total') }}</th>
           <td v-for="(n, j) in totals" :key="j">{{ show(n) }}</td>
@@ -103,6 +127,22 @@ thead th {
 td + td,
 thead th + th + th {
   padding-left: 12px;
+}
+/* titre d'un type de dégâts : valeur dans les couleurs du jeu par type, les physiques dans la couleur du texte */
+.damage.fire {
+  color: var(--dmg-fire);
+}
+.damage.cold {
+  color: var(--dmg-cold);
+}
+.damage.lightning {
+  color: var(--dmg-lightning);
+}
+.damage.poison {
+  color: var(--dmg-poison);
+}
+.damage.magic {
+  color: var(--dmg-magic);
 }
 /* total : sous un filet, en gras */
 .total > * {
