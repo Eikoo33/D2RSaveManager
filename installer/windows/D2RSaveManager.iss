@@ -76,7 +76,10 @@ french.MissingSaves=Ce dossier n'existe pas :%n%1%n%nContinuer quand même ?
 french.StoppingApp=Arrêt de D2R Save Manager…
 french.UninstallingPrevious=Désinstallation de l'installation précédente…
 french.UninstallFailed=L'installation précédente dans %1 n'a pas pu être désinstallée (code %2). Désinstallez-la depuis les paramètres de Windows, puis relancez cette installation.
-french.PreviousElsewhere=Une installation précédente de D2R Save Manager existe dans un autre dossier :%n%1%n%nElle sera désinstallée avant l'installation dans :%n%2%n%nVos réglages, historiques et journaux sont conservés. Continuer ?
+french.PreviousSame=La version %1 de D2R Save Manager est installée dans :%n%2%n%nElle sera désinstallée, puis la version %3 sera installée dans ce même dossier.%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
+french.PreviousSameNoVersion=Une version précédente de D2R Save Manager est installée dans :%n%1%n%nElle sera désinstallée, puis la version %2 sera installée dans ce même dossier.%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
+french.PreviousElsewhere=La version %1 de D2R Save Manager est installée dans un autre dossier :%n%2%n%nElle sera désinstallée et ce dossier supprimé, puis la version %3 sera installée dans :%n%4%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
+french.PreviousElsewhereNoVersion=Une version précédente de D2R Save Manager est installée dans un autre dossier :%n%1%n%nElle sera désinstallée et ce dossier supprimé, puis la version %2 sera installée dans :%n%3%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
 french.LaunchNow=Lancer D2R Save Manager maintenant (il se lance aussi à chaque ouverture de session)
 french.ShortcutComment=Ouvre l'interface de D2R Save Manager (et le lance s'il ne tourne pas)
 french.DeleteData=Supprimer aussi les données de l'application (réglages, historiques, journaux) ?%n%1
@@ -104,7 +107,10 @@ english.MissingSaves=This folder does not exist:%n%1%n%nContinue anyway?
 english.StoppingApp=Stopping D2R Save Manager…
 english.UninstallingPrevious=Uninstalling the previous installation…
 english.UninstallFailed=The previous installation in %1 could not be uninstalled (code %2). Uninstall it from Windows settings, then run this setup again.
-english.PreviousElsewhere=A previous installation of D2R Save Manager exists in another folder:%n%1%n%nIt will be uninstalled before the installation in:%n%2%n%nYour settings, histories and logs are kept. Continue?
+english.PreviousSame=Version %1 of D2R Save Manager is installed in:%n%2%n%nIt will be uninstalled, then version %3 will be installed in the same folder.%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
+english.PreviousSameNoVersion=A previous version of D2R Save Manager is installed in:%n%1%n%nIt will be uninstalled, then version %2 will be installed in the same folder.%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
+english.PreviousElsewhere=Version %1 of D2R Save Manager is installed in another folder:%n%2%n%nIt will be uninstalled and that folder deleted, then version %3 will be installed in:%n%4%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
+english.PreviousElsewhereNoVersion=A previous version of D2R Save Manager is installed in another folder:%n%1%n%nIt will be uninstalled and that folder deleted, then version %2 will be installed in:%n%3%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
 english.LaunchNow=Start D2R Save Manager now (it also starts each time the session opens)
 english.ShortcutComment=Opens the interface of D2R Save Manager (and starts it if it is not running)
 english.DeleteData=Also delete the application data (settings, histories, logs)?%n%1
@@ -156,6 +162,9 @@ var
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
   NextTop: Integer;
+  // set when the user cancels the installation from the previous-installation box: the wizard closes without
+  // Inno's "Exit Setup?" confirmation (see CancelButtonClick)
+  CancelledByUser: Boolean;
 
 // ------------------------------------------------------------------ values
 
@@ -372,12 +381,48 @@ begin
   end;
 end;
 
-// a previous installation exists in another folder than the one chosen on the folder page: it is uninstalled
-// before this installation (PrepareToInstall), after the user's confirmation (NextButtonClick)
-function PreviousElsewhere(var Dir, Uninstaller: String): Boolean;
+// folder chosen on the folder page, without its trailing backslash
+function ChosenDir(): String;
 begin
-  Result := PreviousDir(Dir, Uninstaller)
-    and (CompareText(Dir, RemoveBackslashUnlessRoot(WizardDirValue)) <> 0);
+  Result := RemoveBackslashUnlessRoot(WizardDirValue);
+end;
+
+// confirmation asked on Next of the folder page when a previous installation exists, in the chosen folder or in
+// another one: it is uninstalled (and, in another folder, that folder deleted) by PrepareToInstall. The installed
+// version is DisplayVersion of the uninstall key; without it, the message does not name a version. There is no
+// going back: OK goes on, Cancel ends the setup at once, before anything is touched (False is returned so that
+// the wizard does not move on while it closes).
+function ConfirmPrevious(Dir: String): Boolean;
+var
+  Version, Msg: String;
+  Known: Boolean;
+begin
+  Known := RegQueryStringValue(HKCU, UninstallKey, 'DisplayVersion', Version) and (Trim(Version) <> '');
+  if CompareText(Dir, ChosenDir()) = 0 then
+  begin
+    if Known then
+      Msg := FmtMessage(CustomMessage('PreviousSame'), [Version, Dir, '{#AppVersion}'])
+    else
+      Msg := FmtMessage(CustomMessage('PreviousSameNoVersion'), [Dir, '{#AppVersion}']);
+  end
+  else if Known then
+    Msg := FmtMessage(CustomMessage('PreviousElsewhere'), [Version, Dir, '{#AppVersion}', ChosenDir()])
+  else
+    Msg := FmtMessage(CustomMessage('PreviousElsewhereNoVersion'), [Dir, '{#AppVersion}', ChosenDir()]);
+  Result := MsgBox(Msg, mbConfirmation, MB_OKCANCEL) = IDOK;
+  if not Result then
+  begin
+    CancelledByUser := True;
+    WizardForm.Close;
+  end;
+end;
+
+// Cancel button or window close: after a Cancel in the previous-installation box, the setup ends without asking
+// again; otherwise Inno's usual "Exit Setup?" confirmation
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if CancelledByUser then
+    Confirm := False;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -385,10 +430,10 @@ var
   Dir, Uninstaller: String;
 begin
   Result := True;
-  // a silent installation goes on without asking
-  if (CurPageID = wpSelectDir) and not WizardSilent and PreviousElsewhere(Dir, Uninstaller) then
-    Result := MsgBox(FmtMessage(CustomMessage('PreviousElsewhere'), [Dir, RemoveBackslashUnlessRoot(WizardDirValue)]),
-      mbConfirmation, MB_YESNO) = IDYES
+  // a previous installation, in the chosen folder or elsewhere: the user confirms before anything is touched
+  // (OK goes on, Cancel ends the setup); a silent installation goes on without asking
+  if (CurPageID = wpSelectDir) and not WizardSilent and PreviousDir(Dir, Uninstaller) then
+    Result := ConfirmPrevious(Dir)
   else if CurPageID = AppPage.ID then
   begin
     if not InRange(PortEdit.Text, 1, 65535) then
@@ -512,21 +557,67 @@ begin
     Result := FmtMessage(CustomMessage('UninstallFailed'), [Dir, IntToStr(Code)]);
 end;
 
+// True when Child is Parent or a folder inside it (paths without trailing backslash, case-insensitive)
+function IsSameOrInside(Child, Parent: String): Boolean;
+begin
+  Result := (CompareText(Child, Parent) = 0)
+    or (Pos(Lowercase(AddBackslash(Parent)), Lowercase(AddBackslash(Child))) = 1);
+end;
+
+// whether the folder of a previous installation in another folder may be deleted after its uninstallation,
+// checked BEFORE it (its executable is removed by it). The folder comes from InstallLocation of the registry:
+// a wrong value must never make the setup delete a folder that is not an installation of this application.
+// So it must hold the executable of the application, not be a drive root, and contain neither the user profile
+// (the data folder is in it), nor the data folder, nor the folder chosen for this installation.
+function OldDirDeletable(Dir: String): Boolean;
+begin
+  Result := FileExists(AddBackslash(Dir) + '{#AppExe}')
+    and (Length(Dir) > 3)
+    and (CompareText(Dir, RemoveBackslashUnlessRoot(ExtractFileDrive(Dir))) <> 0)
+    and not IsSameOrInside(ExpandConstant('{%USERPROFILE}'), Dir)
+    and not IsSameOrInside(DataDir(), Dir)
+    and not IsSameOrInside(ChosenDir(), Dir);
+end;
+
+// deletes what the uninstaller left in the old folder. The uninstaller removes its own executable once its
+// process has ended, possibly just after Exec returns: a few attempts, half a second apart. A failure is not
+// an error of the setup (the new installation does not need this folder).
+procedure DeleteOldDir(Dir: String);
+var
+  I: Integer;
+begin
+  for I := 1 to 10 do
+  begin
+    if not DirExists(Dir) then
+      Exit;
+    DelTree(Dir, True, True, True);
+    if DirExists(Dir) then
+      Sleep(500);
+  end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Dir, Uninstaller: String;
+  Deletable: Boolean;
 begin
   Result := '';
-  // a previous installation in another folder than the one chosen: uninstalled first, the setup stops if
-  // that fails
-  if PreviousElsewhere(Dir, Uninstaller) then
+  // a previous installation, in the chosen folder or in another one (confirmed on the folder page): uninstalled
+  // first with its own uninstaller, the setup stops if that fails; in another folder, that folder is then deleted
+  if PreviousDir(Dir, Uninstaller) then
   begin
+    // checked before the uninstallation, which removes the executable that the guard looks for
+    Deletable := (CompareText(Dir, ChosenDir()) <> 0) and OldDirDeletable(Dir);
     WizardForm.PreparingLabel.Caption := CustomMessage('UninstallingPrevious');
     Result := UninstallPrevious(Dir, Uninstaller);
     if Result <> '' then
       Exit;
+    if Deletable then
+      DeleteOldDir(Dir);
   end;
-  // an update in the same folder (a version without d2r-save-manager.exe included)
+  // a folder still holding files of an installation without uninstall key (or left by its uninstaller): its
+  // backend is stopped before the files are replaced. After the uninstallation of the same folder, the folder
+  // may no longer exist: nothing to stop, and [InstallDelete] ignores missing entries.
   if DirExists(ExpandConstant('{app}')) then
   begin
     WizardForm.PreparingLabel.Caption := CustomMessage('StoppingApp');

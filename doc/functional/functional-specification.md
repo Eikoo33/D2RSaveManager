@@ -299,7 +299,7 @@ The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per pag
   - the backend starts with the user's session and runs as a single instance per data folder; it stops cleanly on Quit, Ctrl+C or the console closing (until 2026-12-10: "the Windows service restarts after a crash", removed with the service);
   - a reinstallation keeps the settings made in the interface;
   - the uninstaller asks whether to keep the data.
-  - the installer lets the user choose the installation folder, updates included; if it differs from the folder of the installed version, the installer warns the user and asks for a confirmation, then that version is uninstalled first, its data kept (2026-12-13);
+  - the installer lets the user choose the installation folder, updates included (2026-12-13); when a version is installed, in that folder or another one, the installer names it, its folder and the new version, says that the data and preferences are kept, and asks for a confirmation before any action (OK goes on, Cancel cancels the installation; 2026-12-14); then that version is uninstalled first, its data kept, and, in another folder, its old folder deleted (2026-12-14);
   - the installer no longer includes git: an information page says that the commit / push of the saves needs Git for Windows installed (2026-12-13).
 - **ENF-06 Accessibility**:
   - keyboard navigation in the lists;
