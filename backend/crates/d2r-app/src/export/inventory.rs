@@ -302,19 +302,10 @@ mod tests {
     }
 
     #[test]
-    fn with_the_miscellaneous_items_listed_they_are_all_exported() {
+    fn with_the_miscellaneous_items_listed_they_are_all_exported_but_the_potions() {
         assert_eq!(
             exported_misc_items(&scanned(MiscItems::Listed)),
-            [
-                "Arrows",
-                "Full Rejuvenation Potion",
-                "Key",
-                "Rejuvenation Potion",
-                "Super Healing Potion",
-                "Super Mana Potion",
-                "Tome of Identify",
-                "Tome of Town Portal",
-            ]
+            ["Arrows", "Key", "Tome of Identify", "Tome of Town Portal",]
         );
     }
 

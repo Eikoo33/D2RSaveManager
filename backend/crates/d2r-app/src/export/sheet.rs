@@ -1,6 +1,6 @@
 //! Sheets of the export: the kind of an item, one sheet (an `.xlsx` tab, a CSV file) per kind.
 
-use d2r_core::codec_tables::Category;
+use d2r_core::codec_tables::{Category, CodecTables};
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;
 use d2r_core::translations;
@@ -78,18 +78,24 @@ impl Sheet {
         translations::text(language, key)
     }
 
-    /// Sheet of `item`: every item has one, the miscellaneous items too (the scan leaves
-    /// them out of the snapshot while they are hidden). A runeword is in the runewords
-    /// whatever the quality of its base, and a charm in the charms whatever its quality;
-    /// runes, gems and the normal misc items (scrolls, tomes, keys, arrows and bolts, the
-    /// Horadric Cube, ears, quest items, essences, tokens, organs, worldstone shards…) are
-    /// materials; any other item is in the sheet of its quality, the superior, inferior and
-    /// unknown qualities with the normal one (potions and throwing potions among them).
-    pub fn of(item: &DescribedItem) -> Sheet {
-        if item.runeword {
-            return Sheet::Runewords;
+    /// Sheet of `item`, `None` for a potion or a throwing potion, never exported. The other
+    /// miscellaneous items have one (the scan leaves them out of the snapshot while they are
+    /// hidden). A runeword is in the runewords whatever the quality of its base, and a charm
+    /// in the charms whatever its quality; runes, gems and the normal misc items (scrolls,
+    /// tomes, keys, arrows and bolts, the Horadric Cube, ears, quest items, essences, tokens,
+    /// organs, worldstone shards…) are materials; any other item is in the sheet of its
+    /// quality, the superior, inferior and unknown qualities with the normal one.
+    pub fn of(item: &DescribedItem) -> Option<Sheet> {
+        let throwing_potion = CodecTables::game()
+            .item(&item.code)
+            .is_some_and(|base| base.throwing_potion);
+        if item.category == Category::Potion || throwing_potion {
+            return None;
         }
-        match (item.category, item.quality) {
+        if item.runeword {
+            return Some(Sheet::Runewords);
+        }
+        Some(match (item.category, item.quality) {
             (Category::Charm, _) => Sheet::Charms,
             (Category::Rune | Category::Gem, _) | (Category::Misc, "normal") => {
                 Sheet::RunesGemsMaterials
@@ -101,7 +107,7 @@ impl Sheet {
             (_, "crafted") => Sheet::Crafted,
             (_, "magic") => Sheet::Magic,
             _ => Sheet::Normal,
-        }
+        })
     }
 }
 
@@ -163,12 +169,12 @@ mod tests {
         )
     }
 
-    fn sheet(code: &str, quality: QualityData) -> Sheet {
+    fn sheet(code: &str, quality: QualityData) -> Option<Sheet> {
         Sheet::of(&described(code, quality, 0))
     }
 
     /// Name and sheet of every item of `items`, socketed ones excluded.
-    fn sheets(items: &[Item]) -> Vec<(String, Sheet)> {
+    fn sheets(items: &[Item]) -> Vec<(String, Option<Sheet>)> {
         items
             .iter()
             .map(|item| {
@@ -179,7 +185,7 @@ mod tests {
     }
 
     /// Sheet of the first item named `name` in `sheets`.
-    fn of_named(sheets: &[(String, Sheet)], name: &str) -> Sheet {
+    fn of_named(sheets: &[(String, Option<Sheet>)], name: &str) -> Option<Sheet> {
         sheets
             .iter()
             .find(|(item, _)| item == name)
@@ -187,7 +193,7 @@ mod tests {
             .1
     }
 
-    fn character(bytes: &[u8]) -> Vec<(String, Sheet)> {
+    fn character(bytes: &[u8]) -> Vec<(String, Option<Sheet>)> {
         sheets(&read_d2s(bytes).expect("reference save").items)
     }
 
@@ -253,24 +259,42 @@ mod tests {
             "tsc", "isc", "0sc", "tbk", "ibk", "key", "luv", "aqv", "cqv", "box", "ear", "bks",
             "tr1", "mss",
         ] {
-            assert_eq!(sheet(code, NORMAL), Sheet::RunesGemsMaterials, "{code}");
+            assert_eq!(
+                sheet(code, NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
         }
     }
 
     #[test]
-    fn potions_and_throwing_potions_are_normal_items() {
-        // Super Healing Potion, Full Rejuvenation Potion, Rancid Gas Potion, Oil Potion: a
-        // potion is no misc item, a throwing potion is a weapon
-        for code in ["hp5", "rvl", "gps", "opl"] {
-            assert_eq!(sheet(code, NORMAL), Sheet::Normal, "{code}");
+    fn potions_and_throwing_potions_are_never_exported() {
+        // Super Healing Potion, Full Rejuvenation Potion, Stamina Potion, Antidote Potion,
+        // Thawing Potion, Rancid Gas Potion, Oil Potion, Choking Gas Potion
+        for code in ["hp5", "rvl", "vps", "yps", "wms", "gps", "ops", "gpm"] {
+            for quality in [NORMAL, MAGIC] {
+                assert_eq!(sheet(code, quality), None, "{code} {quality:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_quest_potions_and_the_elixirs_are_materials() {
+        // Potion of Life, Malah's Potion, Elixir
+        for code in ["xyz", "ice", "elx"] {
+            assert_eq!(
+                sheet(code, NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
         }
     }
 
     #[test]
     fn magic_and_rare_quivers_are_in_the_sheet_of_their_quality() {
         for code in ["aqv", "cqv"] {
-            assert_eq!(sheet(code, MAGIC), Sheet::Magic, "{code}");
-            assert_eq!(sheet(code, RARE), Sheet::Rares, "{code}");
+            assert_eq!(sheet(code, MAGIC), Some(Sheet::Magic), "{code}");
+            assert_eq!(sheet(code, RARE), Some(Sheet::Rares), "{code}");
         }
     }
 
@@ -279,7 +303,7 @@ mod tests {
         for quality in [NORMAL, SUPERIOR] {
             assert_eq!(
                 Sheet::of(&described("crs", quality, FLAG_RUNEWORD)),
-                Sheet::Runewords,
+                Some(Sheet::Runewords),
                 "{quality:?}"
             );
         }
@@ -290,7 +314,11 @@ mod tests {
         // El rune, Perfect Topaz, Twisted Essence of Suffering, Token of Absolution,
         // Diablo's Horn, Western Worldstone Shard, Horn (body part)
         for code in ["r01", "gpy", "tes", "toa", "dhn", "xa1", "hrn"] {
-            assert_eq!(sheet(code, NORMAL), Sheet::RunesGemsMaterials, "{code}");
+            assert_eq!(
+                sheet(code, NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
         }
     }
 
@@ -298,15 +326,19 @@ mod tests {
     fn the_keys_of_the_pandemonium_are_materials() {
         // Key of Terror, Key of Hate, Key of Destruction
         for code in ["pk1", "pk2", "pk3"] {
-            assert_eq!(sheet(code, NORMAL), Sheet::RunesGemsMaterials, "{code}");
+            assert_eq!(
+                sheet(code, NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
         }
     }
 
     #[test]
     fn a_misc_item_of_another_quality_is_in_the_sheet_of_its_quality() {
         // built: the game makes no magic nor rare essence
-        assert_eq!(sheet("tes", MAGIC), Sheet::Magic);
-        assert_eq!(sheet("tes", RARE), Sheet::Rares);
+        assert_eq!(sheet("tes", MAGIC), Some(Sheet::Magic));
+        assert_eq!(sheet("tes", RARE), Some(Sheet::Rares));
     }
 
     #[test]
@@ -314,7 +346,11 @@ mod tests {
         // Small, Large and Grand Charms
         for code in ["cm1", "cm2", "cm3"] {
             for quality in [NORMAL, MAGIC, UNIQUE] {
-                assert_eq!(sheet(code, quality), Sheet::Charms, "{code} {quality:?}");
+                assert_eq!(
+                    sheet(code, quality),
+                    Some(Sheet::Charms),
+                    "{code} {quality:?}"
+                );
             }
         }
     }
@@ -337,7 +373,7 @@ mod tests {
             (QualityData::Unknown(42), Sheet::Normal),
         ];
         for (quality, expected) in cases {
-            assert_eq!(sheet("hax", quality), expected, "{quality:?}");
+            assert_eq!(sheet("hax", quality), Some(expected), "{quality:?}");
         }
     }
 
@@ -351,28 +387,36 @@ mod tests {
             .collect();
         let stash = sheets(&stash);
         let cases = [
-            (&lydia, "Lycander's Aim", Sheet::Uniques),
-            (&lydia, "M'avina's Caster", Sheet::Sets),
-            (&lydia, "Ice", Sheet::Runewords),
-            (&lydia, "Death Hold", Sheet::Rares),
-            (&eikar, "Raven Noose", Sheet::Crafted),
-            (&lydia, "Archer's War Gauntlets of Alacrity", Sheet::Magic),
-            (&eikar, "Superior Dark Tome", Sheet::Normal),
-            (&stash, "Bone Visage", Sheet::Normal),
-            (&stash, "Perfect Topaz", Sheet::RunesGemsMaterials),
-            (&eikar, "Flame Rift", Sheet::Charms),
-            (&eikar, "Gheed's Fortune", Sheet::Charms),
-            (&stash, "Hellfire Torch", Sheet::Charms),
-            (&eikar, "Small Charm of Good Luck", Sheet::Charms),
-            (&stash, "Key of Terror", Sheet::RunesGemsMaterials),
-            (&lydia, "Key", Sheet::RunesGemsMaterials),
-            (&lydia, "Arrows", Sheet::RunesGemsMaterials),
-            (&lydia, "Horadric Cube", Sheet::RunesGemsMaterials),
-            (&eikar, "Horadric Cube", Sheet::RunesGemsMaterials),
-            (&lydia, "Tome of Town Portal", Sheet::RunesGemsMaterials),
-            (&eikar, "Tome of Identify", Sheet::RunesGemsMaterials),
-            (&lydia, "Super Healing Potion", Sheet::Normal),
-            (&eikar, "Full Rejuvenation Potion", Sheet::Normal),
+            (&lydia, "Lycander's Aim", Some(Sheet::Uniques)),
+            (&lydia, "M'avina's Caster", Some(Sheet::Sets)),
+            (&lydia, "Ice", Some(Sheet::Runewords)),
+            (&lydia, "Death Hold", Some(Sheet::Rares)),
+            (&eikar, "Raven Noose", Some(Sheet::Crafted)),
+            (
+                &lydia,
+                "Archer's War Gauntlets of Alacrity",
+                Some(Sheet::Magic),
+            ),
+            (&eikar, "Superior Dark Tome", Some(Sheet::Normal)),
+            (&stash, "Bone Visage", Some(Sheet::Normal)),
+            (&stash, "Perfect Topaz", Some(Sheet::RunesGemsMaterials)),
+            (&eikar, "Flame Rift", Some(Sheet::Charms)),
+            (&eikar, "Gheed's Fortune", Some(Sheet::Charms)),
+            (&stash, "Hellfire Torch", Some(Sheet::Charms)),
+            (&eikar, "Small Charm of Good Luck", Some(Sheet::Charms)),
+            (&stash, "Key of Terror", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Key", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Arrows", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Horadric Cube", Some(Sheet::RunesGemsMaterials)),
+            (&eikar, "Horadric Cube", Some(Sheet::RunesGemsMaterials)),
+            (
+                &lydia,
+                "Tome of Town Portal",
+                Some(Sheet::RunesGemsMaterials),
+            ),
+            (&eikar, "Tome of Identify", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Super Healing Potion", None),
+            (&eikar, "Full Rejuvenation Potion", None),
         ];
         for (items, name, expected) in cases {
             assert_eq!(of_named(items, name), expected, "{name}");
