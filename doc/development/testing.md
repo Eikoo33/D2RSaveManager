@@ -367,6 +367,7 @@ The justifications that start with **`DEBT`** count what is left to do (the inve
 | 2026-12-14 (character sheet in tabs, T2: Overview in three columns) | +4: `CharacterLayout.test.ts` (on the sheet, the mercenary under the equipment and the cube under the inventory; no doll for a mule; mercenary panel at 6/8 of the doll column), `CharacterDetail.test.ts` block "Vue globale en trois colonnes" (with mercenary and cube, without, mule) with the real `CharacterLayout`, overview tests through `overviewLayout`. 1005 tests in 48 files, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
 | 2026-12-14 (character sheet in tabs, T3: Character tab in two rows) | unchanged count: `CharacterDetail.test.ts` row grouping through `rows(w)` (character, French, mule). 1001 tests in 48 files, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
 | 2026-12-14 (character sheet in tabs, T4: fixed stat columns) | +1: `CharacterDetail.test.ts` (the Character stat columns carry `stats-main`, `stats-resistances`, `stats-others`, the mercenary column none). 1006 tests in 48 files, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
+| 2026-12-14 (character sheet in tabs, T5: framed statistics) | +1: `CharacterDetail.test.ts` (every stat column of the Character and Mercenary tabs is a `.panel` with its `.panel-title` inside); helpers read `.panel-title`. 1007 tests in 48 files, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
 
 ### Order of paydown
 

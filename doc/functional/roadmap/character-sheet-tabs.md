@@ -37,4 +37,4 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 | T2 | Overview in three columns as the Transfer tab (dolls stacked, inventory + cube, stash) | `frontend` | **done** (2026-12-14): one `CharacterLayout` without `part`, whose columns are `[dolls, ...grids]` on the sheet too; runner green (1005 tests) |
 | T3 | Character tab: doll and main statistics on a first row, resistances and others side by side below | `frontend` | **done** (2026-12-14): `STAT_ROW`, `.stats-row`; runner green (1001 tests) |
 | T4 | Character tab: fixed widths of the stat columns (340 / 440 / 340 px), no stretching | `frontend` | **done** (2026-12-14): runner green (1006 tests) |
-| T5 | Character and Mercenary tabs: the stat columns framed like the Equipment panel | `frontend` | in progress |
+| T5 | Character and Mercenary tabs: the stat columns framed like the Equipment panel | `frontend` | **done** (2026-12-14): global `.panel-title` rule (copies of `CharacterLayout`, `OwnerPanel`, `BufferPanel` trimmed); runner green (1007 tests) |
