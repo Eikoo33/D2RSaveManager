@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import {
   api,
   type CarryConflict,
+  type CharacterExperience,
   type CharacterInfo,
   type CharacterStats,
   type FolderInfo,
@@ -32,6 +33,7 @@ import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
+import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 
@@ -58,6 +60,8 @@ const stats = ref<CharacterStats | null>(null)
 const mercenaryStats = ref<MercenaryStats | null>(null)
 /** identité du mercenaire (nom, type, expérience) : la carte en tête de son bloc */
 const mercenary = ref<MercenaryInfo | null>(null)
+/** expérience du personnage : son niveau et sa barre en tête de l'onglet Personnage */
+const experience = ref<CharacterExperience | null>(null)
 /** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
 const weaponSet = ref(0)
 const loading = ref(false)
@@ -82,6 +86,7 @@ async function load() {
     stats.value = res.stats
     mercenaryStats.value = res.mercenaryStats
     mercenary.value = res.mercenary
+    experience.value = res.experience
     selected.value = null
     prunePicks(props.character.id, [...res.items, ...res.potions])
   } catch (e) {
@@ -364,9 +369,17 @@ async function restore() {
             @select="selected = $event"
           />
         </div>
-        <!-- Personnage : sa poupée (aucune pour une mule) et ses statistiques, puis dessous ses résistances et les
-             autres côte à côte -->
+        <!-- Personnage : son niveau et sa barre d'expérience, puis sa poupée (aucune pour une mule) et ses
+             statistiques, puis dessous ses résistances et les autres côte à côte -->
         <div v-else-if="shownTab === 'character'" class="tab-panel" role="tabpanel">
+          <div v-if="experience" class="character-xp">
+            <ExperienceBar
+              :level="character.level"
+              :experience="experience.experience"
+              :level-experience="experience.levelExperience"
+              :next-level-experience="experience.nextLevelExperience"
+            />
+          </div>
           <section v-if="stats" class="wearer character">
             <div class="wearer-body">
               <CharacterLayout
@@ -702,6 +715,16 @@ h2 {
    les colonnes « Base » / « Avec objets » et des difficultés restent près de leurs libellés dans un bloc empilé */
 .mercenary .wearer-body > .stats-columns {
   max-width: 460px;
+}
+/* niveau et barre d'expérience du personnage, en tête de son onglet : à la largeur et dans la police de la carte du
+   mercenaire */
+.character-xp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 460px;
+  margin-bottom: 10px;
+  font-size: 13px;
 }
 /* colonnes égales côte à côte, passant à la ligne sous 230 px chacune : largeur minimale du tableau des résistances
    en français (226 px, « -110 (-100) ») */

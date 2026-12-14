@@ -310,6 +310,17 @@ export interface CharacterDetail {
   mercenaryStats: MercenaryStats | null
   /** identité du mercenaire ; absente sans mercenaire ou pour un type inconnu de `hireling.txt` */
   mercenary: MercenaryInfo | null
+  /** expérience du personnage ; son niveau est `character.level` */
+  experience: CharacterExperience | null
+}
+
+/** expérience du personnage : barre de progression vers le niveau suivant de l'onglet Personnage */
+export interface CharacterExperience {
+  experience: number
+  /** expérience au début du niveau actuel */
+  levelExperience: number
+  /** expérience du niveau suivant ; null au niveau maximum (99) */
+  nextLevelExperience: number | null
 }
 
 /** identité et expérience du mercenaire, textes dans la langue de l'interface */

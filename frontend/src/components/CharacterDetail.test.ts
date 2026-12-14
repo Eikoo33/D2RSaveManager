@@ -5,6 +5,7 @@ import {
   ApiError,
   type BufferedItem,
   type BufferView,
+  type CharacterExperience,
   type CharacterInfo,
   type CharacterStats,
   type ItemRecord,
@@ -59,6 +60,7 @@ const EMPTY_SHEET = {
   stats: STATS,
   mercenaryStats: null,
   mercenary: null,
+  experience: null,
 }
 
 /** vue du tampon renvoyée par l'API */
@@ -875,7 +877,12 @@ describe('fiche du personnage', () => {
     }
     const MERC_ITEM = full('Insight', 'mercenary')
     const WITH_MERC = { ...CHARACTER, hasMercenary: true }
-    type Answer = { mercenaryStats?: MercenaryStats | null; mercenary?: MercenaryInfo | null; items?: ItemRecord[] }
+    type Answer = {
+      mercenaryStats?: MercenaryStats | null
+      mercenary?: MercenaryInfo | null
+      items?: ItemRecord[]
+      experience?: CharacterExperience | null
+    }
     const answer = (over: Answer = {}) =>
       vi.spyOn(api, 'character').mockResolvedValue({
         ...EMPTY_SHEET,
@@ -938,6 +945,28 @@ describe('fiche du personnage', () => {
       await flushPromises()
       expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
+    })
+
+    it('Personnage : son niveau et sa barre d’expérience en tête, au-dessus de sa poupée et de ses stats', async () => {
+      answer({ experience: { experience: 150, levelExperience: 100, nextLevelExperience: 300 } })
+      const w = await sheet(CHARACTER, {}, 'Character')
+      const xp = tabPanel(w).get('.character-xp')
+      expect(tabPanel(w).element.firstElementChild).toBe(xp.element)
+      expect(xp.findComponent({ name: 'ExperienceBar' }).props()).toEqual({
+        level: 80,
+        experience: 150,
+        levelExperience: 100,
+        nextLevelExperience: 300,
+      })
+      expect(xp.get('.xp-level').text()).toBe('Level 80')
+      expect(xp.get('.xp-text').text()).toBe('Experience: 150 (25%)')
+    })
+
+    it('Personnage : ni niveau ni barre d’expérience sans expérience connue', async () => {
+      answer()
+      const w = await sheet(CHARACTER, {}, 'Character')
+      expect(tabPanel(w).find('.character-xp').exists()).toBe(false)
+      expect(tabPanel(w).find('[role="progressbar"]').exists()).toBe(false)
     })
 
     it('Personnage : chaque colonne de statistiques porte la classe de sa partie (sa largeur fixe), pas celle du mercenaire', async () => {
