@@ -206,10 +206,8 @@ pub struct ItemBase {
     pub dexterity_bonus: u32,
     /// Type descending from `char`.
     pub charm: bool,
-    /// Type descending from `scro` or from `book`.
-    pub scroll_or_book: bool,
-    /// Type descending from `misl`: arrows and bolts.
-    pub missile: bool,
+    /// Type descending from `tpot`: gas and oil potions.
+    pub throwing_potion: bool,
     /// Miscellaneous item, hidden from the item lists by default: type descending from
     /// `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`, or one of the real
     /// quest items (`REAL_QUEST_ITEMS`).
@@ -328,8 +326,7 @@ const REAL_QUEST_ITEMS: [&str; 14] = [
 /// ignored. The families come from the descendants of the root types.
 fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
     let types = ItemTypes::parse(sources.itemtypes);
-    let [charms, scrolls, books, missiles] =
-        ["char", "scro", "book", "misl"].map(|root| types.descendants(root));
+    let [charms, throwing_potions] = ["char", "tpot"].map(|root| types.descendants(root));
     let misc_types: Vec<_> = MISC_ITEM_TYPES
         .iter()
         .map(|root| types.descendants(root))
@@ -368,8 +365,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 strength_bonus: number("StrBonus"),
                 dexterity_bonus: number("DexBonus"),
                 charm: charms.contains(item_type),
-                scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
-                missile: missiles.contains(item_type),
+                throwing_potion: throwing_potions.contains(item_type),
                 misc_item: REAL_QUEST_ITEMS.contains(&code)
                     || misc_types.iter().any(|types| types.contains(item_type)),
                 inv_width: table.get_number(row, "invwidth"),
@@ -489,8 +485,7 @@ mod tests {
             strength_bonus: 0,
             dexterity_bonus: 0,
             charm: false,
-            scroll_or_book: false,
-            missile: false,
+            throwing_potion: false,
             misc_item: false,
             inv_width: 0,
             inv_height: 0,
@@ -610,8 +605,7 @@ mod tests {
         let item = tables.item(code).unwrap();
         [
             ("charm", item.charm),
-            ("scroll_or_book", item.scroll_or_book),
-            ("missile", item.missile),
+            ("throwing_potion", item.throwing_potion),
         ]
         .into_iter()
         .filter_map(|(name, set)| set.then_some(name))
@@ -622,22 +616,24 @@ mod tests {
     fn the_families_come_from_the_descendants_of_their_root_types() {
         let types = "Code\tEquiv1\tEquiv2\n\
                      scha\tchar\t\n\
-                     tome\tbook\t\n\
-                     bowq\tmisl\tseco\n";
+                     thro\tweap\t\n\
+                     tpot\tthro\t\n\
+                     poti\tmisc\t\n\
+                     gas\ttpot\t\n";
         let tables = items(
             types,
-            "code\ttype\nc\tmisc\n",
+            "code\ttype\nc\tmisc\nk\tthro\nl\ttpot\n",
             NO_ITEMS,
-            "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\nl\tbowq\nm\tmisl\n",
+            "code\ttype\ne\t\nf\tscha\nm\tgas\np\tpoti\n",
         );
         let none: [&str; 0] = [];
         assert_eq!(families(&tables, "c"), none);
         assert_eq!(families(&tables, "e"), none);
         assert_eq!(families(&tables, "f"), ["charm"]);
-        assert_eq!(families(&tables, "g"), ["scroll_or_book"]);
-        assert_eq!(families(&tables, "h"), ["scroll_or_book"]);
-        assert_eq!(families(&tables, "l"), ["missile"]);
-        assert_eq!(families(&tables, "m"), ["missile"]);
+        assert_eq!(families(&tables, "k"), none);
+        assert_eq!(families(&tables, "l"), ["throwing_potion"]);
+        assert_eq!(families(&tables, "m"), ["throwing_potion"]);
+        assert_eq!(families(&tables, "p"), none);
     }
 
     #[test]
