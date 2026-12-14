@@ -93,6 +93,15 @@ watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
 
 // onglets spéciaux de l'onglet matériaux (Reign of the Warlock), après les onglets classiques
+/** vrai si un objet de ce coffre est choisi : toutes les cases de la liste restent alors visibles */
+const checking = computed(() => items.value.some((r) => isPicked(r.id)))
+
+/** Ctrl+clic sur un objet de la liste (tous déplaçables) : le choisit ou le retire sans l'afficher ; sinon l'affiche */
+function clickItem(e: MouseEvent, r: ItemRecord) {
+  if (e.ctrlKey) togglePick(r)
+  else selected.value = r
+}
+
 const SPECIAL_TABS = ['stash-runes', 'stash-gems', 'stash-materials']
 const SPECIAL_KEYS = ['stash.runes', 'stash.gems', 'stash.materials'] as const
 const isSpecial = (location: string) => SPECIAL_TABS.includes(location)
@@ -288,7 +297,7 @@ const groups = computed(() => {
           </section>
         </div>
       </div>
-      <div class="list scroll">
+      <div class="list scroll" :class="{ checking }">
         <div v-if="loading && !items.length" class="empty">{{ t('loading') }}</div>
         <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
         <div v-for="g in groups" :key="g.key" class="group">
@@ -322,19 +331,19 @@ const groups = computed(() => {
           <div
             v-for="r in g.special || isCollapsed(g.key) ? [] : g.items"
             :key="r.id"
-            class="row"
+            class="row hover-check-host"
             :class="{ picked: isPicked(r.id) }"
           >
             <!-- tous les objets des onglets normaux peuvent être déplacés -->
             <input
               type="checkbox"
-              class="pick"
+              class="pick hover-check"
               :checked="isPicked(r.id)"
               :aria-label="t('pick.toggle')"
               :title="t('pick.toggle')"
               @click="togglePick(r)"
             />
-            <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
+            <button class="item" :class="{ sel: selected?.id === r.id }" @click="clickItem($event, r)">
               <ItemTypeIcon :item="r.item" small />
               <span class="item-text">
                 <span :class="qualityClass(r.item.quality, r.item.runeword)">
