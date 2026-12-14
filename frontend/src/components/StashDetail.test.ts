@@ -1,9 +1,18 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BufferedItem, type BufferView, type ItemRecord, type StashInfo, type Status } from '../api'
+import {
+  api,
+  ApiError,
+  type BufferedItem,
+  type BufferView,
+  type ItemRecord,
+  type StashDetail as StashContent,
+  type StashInfo,
+  type Status,
+} from '../api'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
-import { clearPicks, togglePick } from '../selection'
+import { clearPicks, isPicked, togglePick } from '../selection'
 import FolderBadge from './FolderBadge.vue'
 import StashDetail from './StashDetail.vue'
 
@@ -28,6 +37,9 @@ const STASH: StashInfo = {
   runewords: 0,
 }
 
+/** détail du coffre renvoyé par l'API : ses objets listés, sans objet caché */
+const stashOf = (items: ItemRecord[]): StashContent => ({ items, hiddenCells: [], hiddenItems: [] })
+
 /** vue du tampon renvoyée par l'API */
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
 /** objet du tampon qui a cet id */
@@ -37,7 +49,7 @@ beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
   store.toasts.splice(0)
   moveBuffer.entries = []
-  vi.spyOn(api, 'stash').mockResolvedValue([])
+  vi.spyOn(api, 'stash').mockResolvedValue(stashOf([]))
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
 })
 
@@ -118,7 +130,7 @@ describe('fiche du coffre partagé', () => {
     Element.prototype.scrollIntoView = function (this: Element) {
       scrolled.push(this)
     }
-    vi.spyOn(api, 'stash').mockResolvedValue(ITEMS)
+    vi.spyOn(api, 'stash').mockResolvedValue(stashOf(ITEMS))
   })
 
   async function sheet(stash: StashInfo = MODERN, attachTo?: HTMLElement) {
@@ -183,7 +195,7 @@ describe('fiche du coffre partagé', () => {
     })
 
     it('affiche « No items » pour un coffre vide', async () => {
-      vi.spyOn(api, 'stash').mockResolvedValue([])
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf([]))
       const w = await sheet()
       expect(w.get('.list .empty').text()).toBe('No items')
     })
@@ -197,11 +209,11 @@ describe('fiche du coffre partagé', () => {
     it("garde la liste pendant une relecture, et l'objet sélectionné s'il est toujours là", async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
-      let resolve!: (v: ItemRecord[]) => void
+      let resolve!: (v: StashContent) => void
       vi.spyOn(api, 'stash').mockReturnValue(new Promise((r) => (resolve = r)))
       await w.setProps({ stash: { ...MODERN } })
       expect(w.find('.list .empty').exists()).toBe(false)
-      resolve([...ITEMS])
+      resolve(stashOf([...ITEMS]))
       await flushPromises()
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Épée' })
     })
@@ -209,7 +221,7 @@ describe('fiche du coffre partagé', () => {
     it("désélectionne l'objet qui n'est plus dans le coffre", async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
-      vi.spyOn(api, 'stash').mockResolvedValue(ITEMS.filter((r) => r.id !== 'Épée'))
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf(ITEMS.filter((r) => r.id !== 'Épée')))
       await w.setProps({ stash: { ...MODERN } })
       await flushPromises()
       expect(tooltip(w).exists()).toBe(false)
@@ -236,7 +248,7 @@ describe('fiche du coffre partagé', () => {
     })
 
     it("n'a pas d'onglets Runes / Gems / Materials dans un ancien coffre", async () => {
-      vi.spyOn(api, 'stash').mockResolvedValue(ITEMS.slice(0, 3))
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf(ITEMS.slice(0, 3)))
       const w = await sheet({ ...STASH, normalTabs: 1 })
       expect(chips(w)).toEqual(['All tabs 3', 'Tab 1 3'])
     })
@@ -270,7 +282,7 @@ describe('fiche du coffre partagé', () => {
     })
 
     it("n'indique pas la quantité d'une pile d'un seul objet", async () => {
-      vi.spyOn(api, 'stash').mockResolvedValue([rec('Clé', 'stash-tab-1', { quantity: 1 })])
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf([rec('Clé', 'stash-tab-1', { quantity: 1 })]))
       const w = await sheet()
       expect(listed(w)).toEqual(['Clé'])
     })
@@ -360,6 +372,31 @@ describe('fiche du coffre partagé', () => {
       ])
       expect(grids[0].props('cols')).toBe(10)
       expect(grids[0].props('rows')).toBe(10)
+    })
+
+    it("dessine les objets cachés dans la grille de leur onglet, hors de la liste et des comptes", async () => {
+      const tome = { ...rec('Tome of Town Portal', 'stash-tab-2', { categoryLabel: 'Tome' }), x: 4, y: 5 }
+      const tomeCell = { location: 'stash-tab-2', x: 4, y: 5, width: 1, height: 2 }
+      // case cachée sans objet servi : passée à la grille, qui la hachure et la compte comme prise
+      const unserved = { location: 'stash-tab-1', x: 0, y: 9, width: 1, height: 1 }
+      vi.spyOn(api, 'stash').mockResolvedValue({ items: ITEMS, hiddenCells: [tomeCell, unserved], hiddenItems: [tome] })
+      const w = await sheet()
+      expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
+      expect(chip(w, 'Tab 2').text()).not.toContain('1')
+      expect(listed(w)).not.toContain('Tome of Town Portal')
+      const grids = w.findAllComponents({ name: 'ItemGrid' })
+      expect(grids.map((g) => (g.props('items') as ItemRecord[]).map((r) => r.id))).toEqual([
+        ['Shako', 'Épée', 'Clé'],
+        ['Tome of Town Portal'],
+      ])
+      expect(grids.map((g) => g.props('hidden'))).toEqual([[unserved], []])
+      // un clic sur l'objet caché montre sa fiche, gardée à la relecture tant qu'il est là
+      grids[1].vm.$emit('select', tome)
+      await flushPromises()
+      expect(tooltip(w).props('item')).toMatchObject({ name: 'Tome of Town Portal' })
+      await w.setProps({ stash: { ...MODERN } })
+      await flushPromises()
+      expect(tooltip(w).props('item')).toMatchObject({ name: 'Tome of Town Portal' })
     })
 
     it("ne montre que la grille de l'onglet choisi, en colonne de gauche", async () => {
@@ -515,11 +552,11 @@ describe('fiche du coffre partagé', () => {
 
     it("attend la lecture d'un autre coffre pour le sélectionner", async () => {
       const w = await sheet()
-      let resolve!: (v: ItemRecord[]) => void
+      let resolve!: (v: StashContent) => void
       vi.spyOn(api, 'stash').mockReturnValue(new Promise((r) => (resolve = r)))
       await w.setProps({ stash: { ...MODERN, id: '/Autre.d2i' }, focus: { itemId: 'Épée', seq: 1 } })
       expect(w.find('.item.sel').exists()).toBe(false)
-      resolve([...ITEMS])
+      resolve(stashOf([...ITEMS]))
       await flushPromises()
       expect(w.get('.list .item.sel').text()).toContain('Épée')
     })
@@ -552,7 +589,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
 
   beforeEach(() => {
     localStorage.clear()
-    vi.spyOn(api, 'stash').mockResolvedValue(STASH_ITEMS)
+    vi.spyOn(api, 'stash').mockResolvedValue(stashOf(STASH_ITEMS))
   })
   afterEach(clearPicks)
 
@@ -660,12 +697,22 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect((box(w, 'Shako')!.element as HTMLInputElement).checked).toBe(true)
   })
 
+  it("garde après un rechargement l'objet caché choisi dans l'onglet Transfert", async () => {
+    const tome = owned('/Shared#5', 'Tome of Town Portal', 'stash-tab-2', 'Tab 2')
+    vi.mocked(api.stash).mockResolvedValue({ items: STASH_ITEMS, hiddenCells: [], hiddenItems: [tome] })
+    togglePick(tome)
+
+    await sheet()
+
+    expect(isPicked(tome.id)).toBe(true)
+  })
+
   it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
     const w = await sheet()
     expect(box(w, 'Lance')?.exists()).toBe(true)
     await box(w, 'Lance')!.trigger('click')
 
-    vi.mocked(api.stash).mockResolvedValue(STASH_ITEMS.filter((r) => r.id !== '/Shared#3'))
+    vi.mocked(api.stash).mockResolvedValue(stashOf(STASH_ITEMS.filter((r) => r.id !== '/Shared#3')))
     await w.setProps({ stash: { ...MODERN } })
     await flushPromises()
 

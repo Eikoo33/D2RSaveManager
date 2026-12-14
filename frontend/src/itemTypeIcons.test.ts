@@ -32,4 +32,36 @@ describe("icône du type d'objet", () => {
       paths: ['M6 5 h11 a2 2 0 0 1 0 4 h-1 v10 h-10 a2 2 0 0 1 0 -4 h1 Z', 'M9 10 h4', 'M9 13 h4'],
     })
   })
+
+  it("prend l'image réelle des objets cachés : tomes, parchemins, clés, carquois, potions de lancer, quête…", () => {
+    const images = Object.fromEntries(
+      ['tbk', 'isc', 'key', 'aqv', 'cqv', 'gpl', 'ops', 'ear', 'bks', 'tr1', 'xyz', 'j34', 'bbb', 'mss', 'qey'].map(
+        (code) => {
+          const icon = itemTypeIcon(code, 'misc')
+          return [code, icon.kind === 'image' && icon.src.replace(/^.*\/bases\//, '')]
+        },
+      ),
+    )
+    expect(images).toEqual({
+      tbk: 'tome-blue.png',
+      isc: 'scroll-red.png',
+      key: 'key.png',
+      aqv: 'arrows.png',
+      cqv: 'bolts.png',
+      gpl: 'strangling2.png',
+      ops: 'oil.png',
+      ear: 'ear.png',
+      bks: 'scroll.png',
+      tr1: 'horadricscroll.png',
+      xyz: 'questpotion.png',
+      j34: 'jadefigurine.png',
+      bbb: 'lamesenstome.png',
+      mss: 'bluecharm.png',
+      qey: 'eye.png',
+    })
+  })
+
+  it('dessine le pictogramme de leur catégorie pour les objets cachés sans image du jeu', () => {
+    for (const code of ['bkd', 'g34', 'luv', '0sc']) expect(itemTypeIcon(code, 'misc').kind).toBe('svg')
+  })
 })

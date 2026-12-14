@@ -47,10 +47,10 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
-/** cases prises par des objets non listés (potions) */
+/** cases des grilles prises par des objets cachés (objets divers non listés) */
 const hiddenCells = ref<OccupiedCells[]>([])
-/** potions des grilles : dans le layout seulement, jamais dans la liste */
-const potions = ref<ItemRecord[]>([])
+/** objets cachés des grilles et de l'équipement : dans les layouts seulement, jamais dans la liste */
+const hiddenItems = ref<ItemRecord[]>([])
 /** groupes « un seul par inventaire » que l'inventaire contient plusieurs fois */
 const carryConflicts = ref<CarryConflict[]>([])
 /**
@@ -82,14 +82,14 @@ async function load() {
     const res = await api.character(props.character.folder, props.character.name)
     items.value = res.items
     hiddenCells.value = res.hiddenCells
-    potions.value = res.potions
+    hiddenItems.value = res.hiddenItems
     carryConflicts.value = res.inventoryCarryConflicts
     stats.value = res.stats
     mercenaryStats.value = res.mercenaryStats
     mercenary.value = res.mercenary
     experience.value = res.experience
     selected.value = null
-    prunePicks(props.character.id, [...res.items, ...res.potions])
+    prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
   } catch (e) {
     toastError(e)
   } finally {
@@ -371,7 +371,7 @@ async function restore() {
             :name="character.name"
             :items="items"
             :hidden="hiddenCells"
-            :potions="potions"
+            :hidden-items="hiddenItems"
             :has-mercenary="character.hasMercenary"
             :highlight="highlight"
             v-model:weapon-set="weaponSet"
@@ -400,6 +400,7 @@ async function restore() {
                 part="equipment"
                 :name="character.name"
                 :items="items"
+                :hidden-items="hiddenItems"
                 v-model:weapon-set="weaponSet"
                 :selected-id="selected?.id"
                 :unusable="stats.unusableItems"

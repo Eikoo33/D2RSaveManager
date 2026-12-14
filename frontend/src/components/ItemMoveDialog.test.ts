@@ -82,7 +82,7 @@ const sheet = (...items: ItemRecord[]) =>
     character: CHARACTERS[0],
     items,
     hiddenCells: [] as OccupiedCells[],
-    potions: [] as ItemRecord[],
+    hiddenItems: [] as ItemRecord[],
     inventoryCarryConflicts: [],
     stats: characterStats(),
     mercenaryStats: null,
@@ -99,7 +99,7 @@ beforeEach(() => {
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
   vi.spyOn(api, 'characters').mockResolvedValue(CHARACTERS)
   vi.spyOn(api, 'stashes').mockResolvedValue(STASHES)
-  vi.spyOn(api, 'stash').mockResolvedValue([])
+  vi.spyOn(api, 'stash').mockResolvedValue({ items: [], hiddenCells: [], hiddenItems: [] })
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())
   // par défaut, chaque objet est accepté, deux colonnes après le précédent, sur la troisième ligne
   seriesPreview = vi
@@ -408,14 +408,14 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     ])
   })
 
-  it('dessine les potions de la place avec leur image, sans hachurer leurs cases', async () => {
+  it('dessine les objets cachés de la place avec leur image, sans hachurer leurs cases', async () => {
     const potion = rec('/Azula#9', 'Super Healing Potion', { x: 9, y: 3 })
     potion.item.code = 'hp5'
     const hidden: OccupiedCells[] = [
       { location: 'inventory', x: 9, y: 3, width: 1, height: 1 },
       { location: 'inventory', x: 8, y: 3, width: 1, height: 1 },
     ]
-    characterSheet.mockResolvedValue({ ...sheet(SHAKO), hiddenCells: hidden, potions: [potion] })
+    characterSheet.mockResolvedValue({ ...sheet(SHAKO), hiddenCells: hidden, hiddenItems: [potion] })
     const w = await open([SHAKO])
     await choose(w, '/Azula', 'inventory')
 
@@ -424,7 +424,7 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
       ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
     ])
     expect(w.get('.preview-layout button.tile img').attributes('src')).toMatch(/\/bases\/superhealing\.png$/)
-    // seule reste hachurée la case cachée sans potion servie
+    // seule reste hachurée la case cachée sans objet caché servi
     expect(w.findAll('.preview-layout .hidden-cell').map((c) => c.attributes('style'))).toEqual([
       'grid-column: 9 / span 1; grid-row: 4 / span 1;',
     ])
@@ -439,15 +439,21 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     expect(characterSheet).toHaveBeenCalledWith('Mules', 'Bob')
   })
 
-  it("montre l'onglet choisi d'un coffre partagé (10 × 10), avec ses objets", async () => {
+  it("montre l'onglet choisi d'un coffre partagé (10 × 10), avec ses objets et ses objets cachés", async () => {
     const own = (id: string, name: string, over: Partial<ItemRecord>) =>
       rec(id, name, { ownerType: 'stash', ownerId: '/Shared.d2i', ...over })
-    const stash = vi
-      .spyOn(api, 'stash')
-      .mockResolvedValue([
+    const key = own('/Shared.d2i#3', 'Key', { location: 'stash-tab-2', x: 7, y: 8 })
+    const stash = vi.spyOn(api, 'stash').mockResolvedValue({
+      items: [
         own('/Shared.d2i#1', 'Ber', { location: 'stash-tab-1' }),
         own('/Shared.d2i#2', 'Jah', { location: 'stash-tab-2', x: 3, y: 4 }),
-      ])
+      ],
+      hiddenCells: [
+        { location: 'stash-tab-2', x: 7, y: 8, width: 1, height: 1 },
+        { location: 'stash-tab-2', x: 9, y: 9, width: 1, height: 1 },
+      ],
+      hiddenItems: [key],
+    })
     const w = await open()
     await choose(w, '/Shared.d2i', 'stash-tab-2')
 
@@ -456,7 +462,11 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(100)
     expect(tiles(w)).toEqual([
       ['Jah', 'grid-column: 4 / span 1; grid-row: 5 / span 1;', false],
+      ['Key', 'grid-column: 8 / span 1; grid-row: 9 / span 1;', false],
       ['Shako', 'grid-column: 1 / span 2; grid-row: 3 / span 2;', true],
+    ])
+    expect(w.findAll('.preview-layout .hidden-cell').map((c) => c.attributes('style'))).toEqual([
+      'grid-column: 10 / span 1; grid-row: 10 / span 1;',
     ])
   })
 
@@ -927,10 +937,10 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     expect(characterSheet.mock.invocationCallOrder[0]).toBeGreaterThan(move.mock.invocationCallOrder[0])
   })
 
-  it("retrouve une potion choisie parmi les potions de la fiche relue", async () => {
+  it("retrouve un objet caché choisi parmi les objets cachés de la fiche relue", async () => {
     const potion = (id: string) => rec(id, 'Super Healing Potion', { contentHash: 'hash-potion' })
     // après le départ de Shako, la potion devient le premier objet d'Azula
-    characterSheet.mockResolvedValue({ ...sheet(), potions: [potion('/Azula#1')] })
+    characterSheet.mockResolvedValue({ ...sheet(), hiddenItems: [potion('/Azula#1')] })
     const { move } = await run([SHAKO, potion('/Azula#2')])
 
     expect(move.mock.calls.map((c) => c.slice(0, 2))).toEqual([
@@ -954,16 +964,25 @@ describe('fenêtre de déplacement : série, objet retrouvé après chaque dépl
     ])
   })
 
-  it("relit les objets d'un coffre partagé source", async () => {
+  it("relit les objets d'un coffre partagé source, objets cachés compris", async () => {
     const own = (id: string, name: string, hash: string) =>
       rec(id, name, { ownerType: 'stash', ownerId: '/Shared.d2i', ownerName: 'Shared stash', contentHash: hash })
-    const stash = vi.spyOn(api, 'stash').mockResolvedValue([own('/Shared.d2i#4', 'Ring', 'r')])
-    const { move } = await run([own('/Shared.d2i#2', 'Shako', 's'), own('/Shared.d2i#5', 'Ring', 'r')])
+    const stash = vi.spyOn(api, 'stash').mockResolvedValue({
+      items: [own('/Shared.d2i#4', 'Ring', 'r')],
+      hiddenCells: [],
+      hiddenItems: [own('/Shared.d2i#5', 'Tome', 't')],
+    })
+    const { move } = await run([
+      own('/Shared.d2i#2', 'Shako', 's'),
+      own('/Shared.d2i#5', 'Ring', 'r'),
+      own('/Shared.d2i#6', 'Tome', 't'),
+    ])
     expect(stash).toHaveBeenCalledWith('/Shared.d2i')
     expect(characterSheet).not.toHaveBeenCalled()
     expect(move.mock.calls.map(([id, hash]) => [id, hash])).toEqual([
       ['/Shared.d2i#2', 's'],
       ['/Shared.d2i#4', 'r'],
+      ['/Shared.d2i#5', 't'],
     ])
   })
 

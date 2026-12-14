@@ -277,7 +277,7 @@ const messages: Record<Key, string> = {
   'mule.fitTitle': "{n} objets de plus de {w} × {h} cases (chaque taille comptée seule)",
   'layout.title': 'Disposition',
   'layout.equipment': 'Équipement',
-  'layout.hidden': 'Potion (non listée)',
+  'layout.hidden': 'Objet divers (non listé)',
   'layout.inventory': 'Inventaire',
   'layout.stash': 'Coffre personnel',
   'layout.weaponSet': "Jeu d'armes {n}",

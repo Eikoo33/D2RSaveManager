@@ -133,14 +133,14 @@ beforeEach(() => {
       character: CHARACTERS[0],
       items: [SHAKO, RING],
       hiddenCells: [],
-      potions: [],
+      hiddenItems: [],
       inventoryCarryConflicts: [],
       stats: characterStats(),
       mercenaryStats: null,
       mercenary: null,
       experience: null,
     })
-  stashItems = vi.spyOn(api, 'stash').mockResolvedValue([])
+  stashItems = vi.spyOn(api, 'stash').mockResolvedValue({ items: [], hiddenCells: [], hiddenItems: [] })
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())
   moveItem = vi.spyOn(api, 'moveItem').mockResolvedValue(preview())
   bufferRead = vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
@@ -567,7 +567,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
       hiddenCells: [],
-      potions: [],
+      hiddenItems: [],
       inventoryCarryConflicts: [],
     })
     const w = await open()
@@ -615,7 +615,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
       hiddenCells: [],
-      potions: [],
+      hiddenItems: [],
       inventoryCarryConflicts: [],
     })
     const w = await open()
@@ -685,7 +685,11 @@ describe('onglet Transfert : fiche des objets survolés', () => {
   })
 
   it("montre la fiche de l'objet survolé et la garde quand le pointeur le quitte, jusqu'au suivant", async () => {
-    stashItems.mockResolvedValue([{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1' }])
+    stashItems.mockResolvedValue({
+      items: [{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1' }],
+      hiddenCells: [],
+      hiddenItems: [],
+    })
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Shako')
@@ -696,9 +700,14 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(cardName(w).text()).toBe('Amulet')
   })
 
-  it("montre la fiche d'une potion survolée dans la disposition d'un personnage", async () => {
+  it("montre la fiche d'un objet caché survolé dans la disposition d'un personnage", async () => {
     const potion = rec(7, 'Super Healing Potion', 'inventory', 5, 2)
-    characterSheet.mockResolvedValue({ character: CHARACTERS[0], items: [SHAKO], hiddenCells: [], potions: [potion] })
+    characterSheet.mockResolvedValue({
+      character: CHARACTERS[0],
+      items: [SHAKO],
+      hiddenCells: [],
+      hiddenItems: [potion],
+    })
     const w = await open()
     await tile(w, 'Super Healing Potion').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Super Healing Potion')
@@ -732,7 +741,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
       character: CHARACTERS[0],
       items: [SHAKO],
       hiddenCells: [],
-      potions: [],
+      hiddenItems: [],
       inventoryCarryConflicts: [],
     })
     store.revision++
@@ -743,7 +752,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
       character: CHARACTERS[0],
       items: [SHAKO, RING],
       hiddenCells: [],
-      potions: [],
+      hiddenItems: [],
       inventoryCarryConflicts: [],
     })
     store.revision++

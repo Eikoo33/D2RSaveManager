@@ -15,7 +15,7 @@ import { alertDialog } from '../dialogs'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import { t } from '../i18n'
 import { isOwnSpot } from '../itemDrag'
-import { unservedCells } from '../potions'
+import { unservedCells } from '../hiddenItems'
 import { unpick } from '../selection'
 import { changed, isMule, toast } from '../store'
 import EquipmentDoll from './EquipmentDoll.vue'
@@ -61,7 +61,7 @@ const running = ref(false)
 const stopped = ref<string | null>(null)
 /** les propriétaires n'ont pas pu être lus : aucune destination n'est proposée */
 const loadError = ref<string | null>(null)
-/** objets (potions comprises) et cases cachées du propriétaire choisi, ou l'erreur de leur lecture */
+/** objets (objets cachés compris) et cases cachées du propriétaire choisi, ou l'erreur de leur lecture */
 const ownerItems = ref<ItemRecord[]>([])
 const ownerHidden = ref<OccupiedCells[]>([])
 const layoutError = ref<string | null>(null)
@@ -147,11 +147,11 @@ watch(owner, () => {
 /** lit les objets du propriétaire choisi, pour dessiner la place */
 async function readOwner() {
   try {
-    if (character.value) {
-      const res = await api.character(character.value.folder, character.value.name)
-      ownerItems.value = [...res.items, ...res.potions]
-      ownerHidden.value = unservedCells(res.hiddenCells, res.potions)
-    } else ownerItems.value = await api.stash(owner.value)
+    const res = character.value
+      ? await api.character(character.value.folder, character.value.name)
+      : await api.stash(owner.value)
+    ownerItems.value = [...res.items, ...res.hiddenItems]
+    ownerHidden.value = unservedCells(res.hiddenCells, res.hiddenItems)
   } catch (e) {
     layoutError.value = (e as Error).message
   }
@@ -334,11 +334,13 @@ function arrivalOf(p: MovePreview): MoveDestination {
   return isDoll.value ? { owner, place, slot: p.x } : { owner, place, cell: { x: p.x, y: p.y } }
 }
 
-/** objets actuels du propriétaire de l'objet choisi, potions d'un personnage comprises */
+/** objets actuels du propriétaire de l'objet choisi, objets cachés compris */
 async function itemsOfOwner(picked: ItemRecord): Promise<ItemRecord[]> {
-  if (picked.ownerType === 'stash') return api.stash(picked.ownerId)
-  const sheet = await api.character(picked.folder, picked.ownerName)
-  return [...sheet.items, ...sheet.potions]
+  const res =
+    picked.ownerType === 'stash'
+      ? await api.stash(picked.ownerId)
+      : await api.character(picked.folder, picked.ownerName)
+  return [...res.items, ...res.hiddenItems]
 }
 
 /**

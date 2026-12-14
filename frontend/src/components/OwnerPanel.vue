@@ -15,6 +15,7 @@ import { isMule, store } from '../store'
 import CarryConflicts from './CarryConflicts.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import ItemGrid from './ItemGrid.vue'
+import { unservedCells } from '../hiddenItems'
 
 /**
  * Panneau d'un propriétaire de l'onglet Transfert : on choisit un personnage ou un coffre partagé, et ses grilles
@@ -28,7 +29,7 @@ const emit = defineEmits<{
   drag: [item: ItemRecord]
   /** objet survolé */
   hover: [item: ItemRecord]
-  /** objets lus, potions comprises, à chaque lecture : aucun sans propriétaire ou si la lecture échoue */
+  /** objets lus, objets cachés compris, à chaque lecture : aucun sans propriétaire ou si la lecture échoue */
   items: [items: ItemRecord[]]
   /** destination complète du dépôt */
   drop: [destination: MoveDestination]
@@ -40,16 +41,16 @@ const STASH_ROWS = 10
 const owner = ref('')
 const items = ref<ItemRecord[]>([])
 const hidden = ref<OccupiedCells[]>([])
-/** potions des grilles du personnage : dessinées, choisies et saisies comme des objets */
-const potions = ref<ItemRecord[]>([])
+/** objets cachés du personnage ou du coffre : dessinés, choisis et saisis comme des objets, jamais comptés */
+const hiddenItems = ref<ItemRecord[]>([])
 /** groupes « un seul par inventaire » que l'inventaire du personnage contient plusieurs fois */
 const carryConflicts = ref<CarryConflict[]>([])
 const loadError = ref<string | null>(null)
-/** résultat d'une lecture : objets, cases des potions, potions, objets en double, ou message d'échec */
+/** résultat d'une lecture : objets, cases et objets cachés, objets en double, ou message d'échec */
 interface Reading {
   items: ItemRecord[]
   hidden: OccupiedCells[]
-  potions: ItemRecord[]
+  hiddenItems: ItemRecord[]
   conflicts: CarryConflict[]
   error: string | null
 }
@@ -74,11 +75,18 @@ const lists = computed(() =>
     .map((l) => ({ ...l, value: l.owners.some((o) => o.id === owner.value) ? owner.value : '' })),
 )
 
-/** onglets normaux du coffre, vides compris */
+/** onglets normaux du coffre, vides compris, avec leurs objets cachés et les cases cachées sans objet servi */
 const tabs = computed(() =>
   Array.from({ length: stash.value?.normalTabs ?? 0 }, (_, i) => {
     const key = `stash-tab-${i + 1}`
-    return { key, label: t('stash.tabN', { n: i + 1 }), items: items.value.filter((r) => r.location === key) }
+    const inTab = (r: { location: string }) => r.location === key
+    return {
+      key,
+      label: t('stash.tabN', { n: i + 1 }),
+      items: items.value.filter(inTab),
+      hiddenItems: hiddenItems.value.filter(inTab),
+      hidden: unservedCells(hidden.value, hiddenItems.value).filter(inTab),
+    }
   }),
 )
 
@@ -99,35 +107,35 @@ async function load() {
     shownOwner = id
     items.value = []
     hidden.value = []
-    potions.value = []
+    hiddenItems.value = []
     carryConflicts.value = []
     loadError.value = null
   }
   // sans propriétaire : aucun objet
-  let next: Reading = { items: [], hidden: [], potions: [], conflicts: [], error: null }
+  let next: Reading = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: null }
   if (id !== '')
     try {
-      if (character.value) {
-        const res = await api.character(character.value.folder, character.value.name)
-        next = {
-          items: res.items,
-          hidden: res.hiddenCells,
-          potions: res.potions,
-          conflicts: res.inventoryCarryConflicts,
-          error: null,
-        }
-      } else next = { items: await api.stash(id), hidden: [], potions: [], conflicts: [], error: null }
+      const res = character.value
+        ? await api.character(character.value.folder, character.value.name)
+        : { ...(await api.stash(id)), inventoryCarryConflicts: [] }
+      next = {
+        items: res.items,
+        hidden: res.hiddenCells,
+        hiddenItems: res.hiddenItems,
+        conflicts: res.inventoryCarryConflicts,
+        error: null,
+      }
     } catch (e) {
-      next = { items: [], hidden: [], potions: [], conflicts: [], error: (e as Error).message }
+      next = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: (e as Error).message }
     }
   if (read !== lastRead) return
-  if (next.error === null) prunePicks(id, [...next.items, ...next.potions])
+  if (next.error === null) prunePicks(id, [...next.items, ...next.hiddenItems])
   items.value = next.items
   hidden.value = next.hidden
-  potions.value = next.potions
+  hiddenItems.value = next.hiddenItems
   carryConflicts.value = next.conflicts
   loadError.value = next.error
-  emit('items', [...items.value, ...potions.value])
+  emit('items', [...items.value, ...hiddenItems.value])
 }
 
 watch([owner, () => store.revision], load)
@@ -158,7 +166,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       :name="character.name"
       :items="items"
       :hidden="hidden"
-      :potions="potions"
+      :hidden-items="hiddenItems"
       :has-mercenary="character.hasMercenary"
       movable
       @select="togglePick"
@@ -170,9 +178,10 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       <section v-for="g in tabs" :key="g.key" class="panel">
         <div class="panel-title">{{ g.label }} <span class="faint">({{ g.items.length }})</span></div>
         <ItemGrid
-          :items="g.items"
+          :items="[...g.items, ...g.hiddenItems]"
           :cols="STASH_COLS"
           :rows="STASH_ROWS"
+          :hidden="g.hidden"
           movable
           @select="togglePick"
           @drag="emit('drag', $event)"
