@@ -184,6 +184,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         hidden_cells: Default::default(),
         potions: Default::default(),
         inventory_carry_conflicts: Default::default(),
+        experiences: Default::default(),
         stats: Default::default(),
         mercenary_stats: Default::default(),
         mercenaries: Default::default(),

@@ -1193,7 +1193,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, potions, inventoryCarryConflicts, stats, mercenaryStats, mercenary]
+      required: [character, items, hiddenCells, potions, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1206,6 +1206,11 @@ components:
           description: limited uniques (one per carry1 group of the game) held more than once in the inventory of the character, empty if none (RG-DEP-02)
           type: array
           items: { $ref: '#/components/schemas/CarryConflict' }
+        experience:
+          description: experience of the character, null when its save could not be read
+          oneOf:
+            - $ref: '#/components/schemas/CharacterExperience'
+            - type: 'null'
         stats:
           description: statistics of the character, all 0 (vitality, energy, mana and stamina null) when its save could not be read (EF-PERS-08)
           $ref: '#/components/schemas/CharacterStats'
@@ -1219,6 +1224,15 @@ components:
           oneOf:
             - $ref: '#/components/schemas/MercenaryInfo'
             - type: 'null'
+    CharacterExperience:
+      description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
+      type: object
+      additionalProperties: false
+      required: [experience, levelExperience, nextLevelExperience]
+      properties:
+        experience: { type: integer, format: int64, minimum: 0, description: 'its experience, as saved' }
+        levelExperience: { type: integer, format: int64, minimum: 0, description: 'experience that reaches its level (CharacterInfo.level)' }
+        nextLevelExperience: { type: [integer, 'null'], format: int64, minimum: 0, description: 'experience that reaches its next level, null at the highest level (99)' }
     CharacterStats:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object

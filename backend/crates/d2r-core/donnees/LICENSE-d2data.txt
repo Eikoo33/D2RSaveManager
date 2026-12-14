@@ -27,7 +27,8 @@ The MIT licence above covers the repository blizzhackers/d2data
 
 `excel/gems.txt` and `excel/properties.txt` are converted from its `json/gems.json` and
 `json/properties.json` at commit 85b25c0608acd1b88cc88f0a76a24eeb1fa9a5c5 (2026-11-14), keeping
-only the columns D2R Save Manager reads. Those tables come from Diablo II: Resurrected; they are
+only the columns D2R Save Manager reads. `excel/experience.txt` is converted from its
+`json/experience.json` at the same commit, keeping every column. Those tables come from Diablo II: Resurrected; they are
 the property of Blizzard Entertainment, are not covered by the licence above, and are
 redistributed here on the understanding that they are data tables consumed for interoperability.
 Diablo II is a trademark of Blizzard Entertainment, Inc. This project is not affiliated with,
