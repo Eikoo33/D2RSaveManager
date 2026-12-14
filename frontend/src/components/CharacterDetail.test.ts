@@ -852,6 +852,16 @@ describe('fiche du personnage', () => {
       wearer(w, who)
         .findAll('.stats-column')
         .map((c) => c.findAll('.stats-subtitle').map((h) => h.text()))
+    /** rangées de l'onglet Personnage, chacune la suite de ses cases : la poupée (« doll ») ou les sous-titres d'une
+     * colonne de statistiques */
+    const rows = (w: W) =>
+      [...wearer(w, 'character').element.children].map((row) =>
+        [...row.querySelectorAll('.wearer-doll, .stats-column')].map((c) =>
+          c.classList.contains('wearer-doll')
+            ? 'doll'
+            : [...c.querySelectorAll('.stats-subtitle')].map((h) => h.textContent).join(' + '),
+        ),
+      )
     /** partie des statistiques sous un sous-titre : le sous-titre et son tableau */
     const column = (w: W, who: 'character' | 'mercenary', title: string) =>
       new DOMWrapper(
@@ -866,7 +876,7 @@ describe('fiche du personnage', () => {
         .findAll('td')
         .map((c) => c.text())
 
-    it('Personnage : sa poupée, puis ses deux colonnes avec le jeu d’armes affiché, sans titre repliable', async () => {
+    it('Personnage : sa poupée et ses statistiques, puis dessous ses résistances et les autres côte à côte', async () => {
       answer()
       const w = await sheet(CHARACTER, {}, 'Character')
       expect(tabPanel(w).find('.group-title').exists()).toBe(false)
@@ -877,7 +887,10 @@ describe('fiche du personnage', () => {
       expect(doll.props()).toMatchObject({ name: 'Azula', items: ITEMS, weaponSet: 0 })
       expect(layoutPart(w, 'mercenary')).toBeUndefined()
       expect(layoutPart(w, 'grids')).toBeUndefined()
-      expect(columns(w, 'character')).toEqual([['Statistics', 'Resistances'], ['Other']])
+      expect(rows(w)).toEqual([
+        ['doll', 'Statistics'],
+        ['Resistances', 'Other'],
+      ])
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
       expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining55')
       expect(column(w, 'character', 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
@@ -992,7 +1005,7 @@ describe('fiche du personnage', () => {
       store.status = { language: 'fr' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Personnage')
-      expect(columns(w, 'character')).toEqual([['Statistiques', 'Résistances'], ['Autres']])
+      expect(rows(w)).toEqual([['doll', 'Statistiques'], ['Résistances', 'Autres']])
       await openTab(w, 'Mercenaire')
       expect(columns(w, 'mercenary')).toEqual([['Statistiques']])
     })
@@ -1001,7 +1014,7 @@ describe('fiche du personnage', () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet({ ...WITH_MERC, name: 'MuleA' }, {}, 'Character')
-      expect(columns(w, 'character')).toEqual([['Statistics', 'Resistances'], ['Other']])
+      expect(rows(w)).toEqual([['Statistics'], ['Resistances', 'Other']])
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
       await openTab(w, 'Mercenary')
       expect(wearer(w, 'mercenary').findComponent({ name: 'MercenaryCard' }).exists()).toBe(true)
