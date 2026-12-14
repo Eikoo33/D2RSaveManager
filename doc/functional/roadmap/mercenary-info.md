@@ -46,5 +46,5 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 | M11 | Layout grids never smaller than 34 px per cell while they fit the column (seen at 1440 px: inventory and stash side by side at ~20 px cells in the narrower left column): they wrap one under the other first | `frontend` | **done** (2026-12-14): `min-width: min(cols × 34 px + frame, 100%)` for `part="grids"`; runner green, 975 tests; checked at 1440 px (cells ~44 px, inventory, cube and stash stacked) |
 | M12 | Difficulty at the end of the kind line | `frontend` | **done** (2026-12-14): `mercenary.kindLine` `{kind} · Act {act} · {difficulty}`, the line below hidden when empty; runner green, 976 tests |
 | M13 | Layout grids back to 18–34 px per cell (64 px maximum and 34 px minimum of `part="grids"` removed) | `frontend` | **done** (2026-12-14): every part sized from 18 to 34 px again, no CSS rule needed for the Layout columns (the left column has a width of its own); runner green, 975 tests |
-| M14 | Character block: Resistances under Statistics, Others beside them | `frontend` | in progress |
+| M14 | Character block: Resistances under Statistics, Others beside them | `frontend` | **done** (2026-12-14): `STAT_COLUMNS`, `div.stats-part` 12 px apart; runner green, 975 tests |
 | M6 | User guide screenshots of the sheet retaken, PDF | `doc/` | to do |
