@@ -516,12 +516,12 @@ describe('statistiques d’un porteur', () => {
         return { w, cell }
       }
 
-      it('montre chaque type sous son titre, dans sa couleur, avec ses sources, puis le total de tous', async () => {
+      it('montre chaque type sous son titre, dans sa couleur, les sources du physique seul, puis le total', async () => {
         const { w, cell } = await hover()
         expect(w.findAll('.sources')).toHaveLength(1)
         expect(tip(w)).toEqual([
           ['', 'Min', 'Max'],
-          ['Damage', '60–151'],
+          ['Physical damage', '60', '151'],
           ['Base', '10', '20'],
           ['Insight', '+15', '+45'],
           ['Sigon’s Gage (set bonus)', '+2', '+2'],
@@ -530,44 +530,55 @@ describe('statistiques d’un porteur', () => {
           ['Strength', '+6', '+18'],
           ['Dexterity', '+4', '+12'],
           ['Rounding', '0', '+1'],
-          ['Fire damage', '5–15'],
-          ['Hellfire Torch', '+5', '+15'],
-          ['Cold damage', '1–3'],
-          ['Lightning damage', '1–1,530'],
-          ['Poison damage', '30–60 over 3 s'],
-          ['Magic damage', '2–4'],
+          ['Fire damage', '5', '15'],
+          ['Cold damage', '1', '3'],
+          ['Lightning damage', '1', '1,530'],
+          ['Poison damage (3 s)', '30', '60'],
+          ['Magic damage', '2', '4'],
           ['Total', '99', '1,763'],
         ])
-        // titre de chaque type : sa valeur dans la couleur du type
-        expect(w.findAll('.sources tr.section').map((tr) => tr.get('td').classes().join(' '))).toEqual([
-          'damage physical',
-          'damage fire',
-          'damage cold',
-          'damage lightning',
-          'damage poison',
-          'damage magic',
-        ])
+        // titre de chaque type : son minimum et son maximum, chacun dans sa colonne et dans la couleur du type
+        expect(
+          w.findAll('.sources tr.section').map((tr) => tr.findAll('td').map((td) => td.classes().join(' '))),
+        ).toEqual(
+          ['physical', 'fire', 'cold', 'lightning', 'poison', 'magic'].map((k) => [`damage ${k}`, `damage ${k}`]),
+        )
         expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(2)
         expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
         await cell.trigger('mouseleave')
         expect(w.find('.sources').exists()).toBe(false)
       })
 
+      it('ne détaille les sources d\'aucun type élémentaire ni magique, seulement son titre', async () => {
+        const { w } = await hover([
+          FIRE,
+          { ...damage('poison', 30, 60, 3), sources: [part('item', 30, 60, 'Venom')] },
+          { ...damage('magic', 2, 4), sources: [part('item', 2, 4, 'Ribcracker')] },
+        ])
+        expect(tip(w)).toEqual([
+          ['', 'Min', 'Max'],
+          ['Fire damage', '5', '15'],
+          ['Poison damage (3 s)', '30', '60'],
+          ['Magic damage', '2', '4'],
+          ['Total', '37', '79'],
+        ])
+      })
+
       it('détaille aussi des dégâts sans source : leur titre puis le total', async () => {
         const { w } = await hover([damage('cold', 1, 3)])
         expect(tip(w)).toEqual([
           ['', 'Min', 'Max'],
-          ['Cold damage', '1–3'],
+          ['Cold damage', '1', '3'],
           ['Total', '1', '3'],
         ])
       })
 
-      it('écrit une seule valeur pour un type dont le minimum égale le maximum, poison compris', async () => {
+      it('écrit le minimum et le maximum d\'un type même égaux, la durée du poison dans son libellé', async () => {
         const { w } = await hover([damage('physical', 12, 12), damage('poison', 75, 75, 5), damage('fire', 1, 3)])
         expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
-          ['Damage', '12'],
-          ['Poison damage', '75 over 5 s'],
-          ['Fire damage', '1–3'],
+          ['Physical damage', '12', '12'],
+          ['Poison damage (5 s)', '75', '75'],
+          ['Fire damage', '1', '3'],
         ])
       })
 
@@ -577,16 +588,16 @@ describe('statistiques d’un porteur', () => {
         expect(damageRow(w).get('th').text()).toBe('Dégâts')
         expect(damageRow(w).get('td').text()).toMatch(/^99–1 763/)
         expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
-          ['Dégâts', '60–151'],
-          ['Dégâts de feu', '5–15'],
-          ['Dégâts de froid', '1–3'],
-          ['Dégâts de foudre', '1–1 530'],
-          ['Dégâts de poison', '30–60 en 3 s'],
-          ['Dégâts magiques', '2–4'],
+          ['Dégâts physiques', '60', '151'],
+          ['Dégâts de feu', '5', '15'],
+          ['Dégâts de froid', '1', '3'],
+          ['Dégâts de foudre', '1', '1 530'],
+          ['Dégâts de poison (3 s)', '30', '60'],
+          ['Dégâts magiques', '2', '4'],
         ])
         expect(tip(w).map((r) => r[0])).toEqual([
           '',
-          'Dégâts',
+          'Dégâts physiques',
           'Base',
           'Insight',
           'Sigon’s Gage (bonus de set)',
@@ -596,19 +607,22 @@ describe('statistiques d’un porteur', () => {
           'Dextérité',
           'Arrondi',
           'Dégâts de feu',
-          'Hellfire Torch',
           'Dégâts de froid',
           'Dégâts de foudre',
-          'Dégâts de poison',
+          'Dégâts de poison (3 s)',
           'Dégâts magiques',
           'Total',
         ])
       })
 
-      it('en français, une seule valeur de poison', async () => {
+      it('en français, la durée du poison dans son libellé', async () => {
         store.status = { language: 'fr' } as Status
         const { w } = await hover([damage('poison', 75, 75, 5)])
-        expect(w.get('.sources tr.section td').text()).toBe('75 en 5 s')
+        expect(w.get('.sources tr.section').findAll('th, td').map((c) => c.text())).toEqual([
+          'Dégâts de poison (5 s)',
+          '75',
+          '75',
+        ])
       })
     })
   })

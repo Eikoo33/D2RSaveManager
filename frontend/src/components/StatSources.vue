@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DamageLine, DamageSourceLine, SourceLine } from '../api'
-import { formatNumber, formatRange, t } from '../i18n'
+import { formatNumber, t } from '../i18n'
 
 /**
  * Infobulle du détail d'une valeur avec objets : une ligne par source, dans l'ordre reçu (libellé puis part signée ;
  * la base sans signe), puis le total, égal à la valeur. Les noms d'objets et de sets arrivent dans la langue des
  * objets. Pour des dégâts, deux colonnes de parts, le minimum et le maximum, sous leur en-tête ; avec `damage`, une
- * section par type : son titre (nom et « min–max », ou une seule valeur, dans la couleur du type), ses sources,
- * puis le total de tous.
+ * section par type : son titre (nom, avec la durée du poison, puis minimum et maximum dans leurs colonnes, dans la
+ * couleur du type), les sources du seul physique, puis le total de tous.
  */
 const props = withDefaults(
   defineProps<{
@@ -25,15 +25,15 @@ const props = withDefaults(
   { lines: () => [] },
 )
 
-/** sections du détail : une par type de dégâts, avec son titre ; sinon une seule, sans titre */
-const sections = computed(
-  () => props.damage?.map((d) => ({ head: d, lines: d.sources })) ?? [{ head: null, lines: props.lines }],
-)
-/** dégâts d'un type : « min–max » (une seule valeur si égaux), la durée du poison en plus, comme la fiche d'un objet */
-const range = (d: DamageLine) =>
+/** section d'un type de dégâts : son titre ; seul le physique détaille ses sources */
+const section = (d: DamageLine) => ({ head: d, lines: d.kind === 'physical' ? d.sources : [] })
+/** sections du détail : une par type de dégâts ; sinon une seule, sans titre */
+const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lines: props.lines }])
+/** titre d'un type de dégâts : son nom, avec la durée du poison */
+const heading = (d: DamageLine) =>
   d.seconds === null
-    ? formatRange(d.min, d.max)
-    : t('stats.damage.poisonRange', { range: formatRange(d.min, d.max), seconds: formatNumber(d.seconds) })
+    ? t(`stats.damage.${d.kind}`)
+    : t('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
 
 /** deux colonnes de parts (minimum, maximum) pour des dégâts */
 const ranged = computed(() => typeof props.total !== 'number')
@@ -64,8 +64,10 @@ const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSet
       <tbody>
         <template v-for="(s, k) in sections" :key="k">
           <tr v-if="s.head" class="section">
-            <th>{{ t(`stats.damage.${s.head.kind}`) }}</th>
-            <td colspan="2" class="damage" :class="s.head.kind">{{ range(s.head) }}</td>
+            <th>{{ heading(s.head) }}</th>
+            <td v-for="(n, j) in [s.head.min, s.head.max]" :key="j" class="damage" :class="s.head.kind">
+              {{ formatNumber(n) }}
+            </td>
           </tr>
           <tr v-for="(l, i) in s.lines" :key="i" :class="set(l)">
             <th>{{ label(l) }}</th>
