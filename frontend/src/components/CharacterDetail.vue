@@ -380,7 +380,7 @@ async function restore() {
                 @select="selected = $event"
               />
               <div class="stats-columns">
-                <div class="stats-column">
+                <div class="stats-column stats-main">
                   <h4 class="stats-subtitle">{{ t('stats.main') }}</h4>
                   <StatsPanel
                     only="main"
@@ -393,7 +393,7 @@ async function restore() {
               </div>
             </div>
             <div class="stats-columns stats-row">
-              <div v-for="part in STAT_ROW" :key="part" class="stats-column">
+              <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', `stats-${part}`]">
                 <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
                 <StatsPanel
                   :only="part"
@@ -712,6 +712,23 @@ h2 {
 }
 .stats-column {
   min-width: 0;
+}
+/* onglet Personnage : colonnes de largeur fixe, alignées à gauche et sans étirement, pour que les valeurs « Base » /
+   « Avec objets » restent près de leurs libellés sur une fenêtre large ; elles passent à la ligne l'une sous l'autre,
+   et ne rétrécissent que si l'onglet est plus étroit qu'elles (seules sur leur ligne) */
+.character .stats-columns {
+  display: flex;
+  flex-wrap: wrap;
+}
+.character .wearer-body > .stats-columns {
+  flex: 0 1 340px;
+}
+.stats-main,
+.stats-others {
+  flex: 0 1 340px;
+}
+.stats-resistances {
+  flex: 0 1 440px;
 }
 /* seconde rangée de l'onglet Personnage (résistances et autres), sur toute sa largeur : séparée de la première comme
    deux colonnes passées à la ligne (écart vertical de .stats-columns) */

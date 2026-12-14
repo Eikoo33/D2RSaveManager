@@ -940,6 +940,18 @@ describe('fiche du personnage', () => {
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     })
 
+    it('Personnage : chaque colonne de statistiques porte la classe de sa partie (sa largeur fixe), pas celle du mercenaire', async () => {
+      answer({ mercenaryStats: MERC, mercenary: INFO })
+      const w = await sheet(WITH_MERC, {}, 'Character')
+      const parts = (who: 'character' | 'mercenary') =>
+        wearer(w, who)
+          .findAll('.stats-column')
+          .map((c) => c.classes().filter((k) => k !== 'stats-column'))
+      expect(parts('character')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
+      await openTab(w, 'Mercenary')
+      expect(parts('mercenary')).toEqual([[]])
+    })
+
     it('le jeu d’armes choisi sur la Vue globale est celui de l’onglet Personnage', async () => {
       answer()
       const w = await overview()
