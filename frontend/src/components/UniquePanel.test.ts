@@ -2,6 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type DescribedItem, type SetOwner, type Status, type UniqueInfo } from '../api'
 import { store } from '../store'
+import FolderBadge from './FolderBadge.vue'
 import UniquePanel from './UniquePanel.vue'
 
 const item = (uniqueId: number | null) =>
@@ -73,7 +74,7 @@ describe("exemplaires d'un unique", () => {
       ['Azula · Inventory', []],
       ['MuleRing · StashMules', ['self']],
     ])
-    expect(rows[1].get('.badge.archived').text()).toBe('Mules')
+    expect(rows[1].getComponent(FolderBadge).text()).toBe('Mules')
     expect(rows[0].find('.badge').exists()).toBe(false)
   })
 

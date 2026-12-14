@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type CharacterRef, type FolderInfo, type MoveResult, type Status } from '../api'
 import { dialog } from '../dialogs'
 import { store } from '../store'
+import FolderIcon from './FolderIcon.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 
 const folder = (name: string, characterCount = 0, active = false) =>
@@ -85,9 +86,11 @@ describe('barre latérale des dossiers', () => {
     expect(active.get('.fold').classes('folded')).toBe(false)
     expect(active.find('.tools').exists()).toBe(false)
     expect(active.get('path').attributes('d')).toMatch(/^M4 16 L15 5/)
+    expect(active.findComponent(FolderIcon).exists()).toBe(false)
     expect(mules.attributes('aria-expanded')).toBeUndefined()
     expect(mules.find('.fold').exists()).toBe(false)
     expect(mules.get('path').attributes('d')).toMatch(/^M2\.5 5\.5/)
+    expect(mules.getComponent(FolderIcon).classes()).toEqual(['icon'])
     const tools = (l: typeof mules) =>
       l.findAll('.tools button').map((b) => [b.text(), b.attributes('title'), b.attributes('disabled')])
     expect(tools(mules)).toEqual([

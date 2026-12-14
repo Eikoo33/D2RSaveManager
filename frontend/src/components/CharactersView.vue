@@ -10,6 +10,7 @@ import StashDetail from './StashDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import { freeSpace } from '../freeSpace'
 import SizeSelect from './SizeSelect.vue'
+import FolderBadge from './FolderBadge.vue'
 
 const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
@@ -337,7 +338,7 @@ function onMoved() {
               <div class="name">{{ s.name }}</div>
               <div class="muted">{{ t('stash.summary', { tabs: s.tabCount, items: s.itemCount }) }}</div>
               <div class="tags">
-                <span v-if="s.archived" class="badge archived">{{ s.folder }}</span>
+                <FolderBadge v-if="s.archived">{{ s.folder }}</FolderBadge>
                 <span v-if="s.error" class="badge warn" :title="s.error">{{ t('partial') }}</span>
                 <span v-for="b in stashBadges(s)" :key="b.key" class="badge" :class="b.cls">{{ b.text }}</span>
               </div>
@@ -351,9 +352,9 @@ function onMoved() {
     <main v-else class="main">
       <div class="toolbar">
         <h2>{{ sidebarSelection === PLAYED_VIEW ? t('chars.played') : sidebarSelection === MULES_VIEW ? t('chars.mules') : (currentFolder?.label ?? t('chars.title')) }}</h2>
-        <span v-if="currentFolder && !currentFolder.active" class="badge archived" :title="t('chars.invisibleHint')">
+        <FolderBadge v-if="currentFolder && !currentFolder.active" :title="t('chars.invisibleHint')">
           {{ t('chars.invisible') }}
-        </span>
+        </FolderBadge>
         <div class="spacer" />
         <input v-model="filter" type="search" :placeholder="t('chars.filter')" />
         <select v-model="classFilter" :title="t('chars.classFilter')" :class="{ on: classFilter >= 0 }">

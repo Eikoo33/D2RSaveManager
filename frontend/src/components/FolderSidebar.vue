@@ -11,6 +11,7 @@ import { api, type CharacterRef, type FolderInfo } from '../api'
 import { confirmDialog, createFolderInteractive, moveCharacters, promptDialog } from '../dialogs'
 import { changed, toast, toastError } from '../store'
 import { t } from '../i18n'
+import FolderIcon from './FolderIcon.vue'
 
 const props = defineProps<{
   folders: FolderInfo[]
@@ -107,10 +108,10 @@ async function remove(f: FolderInfo) {
         @dragleave="onDragLeave"
         @drop.prevent="onDrop(f.name, $event)"
       >
-        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
-          <path v-if="f.active" d="M4 16 L15 5 M15 5 h-4 M15 5 v4 M16 16 L5 5 M5 5 h4 M5 5 v4" />
-          <path v-else d="M2.5 5.5 h5 l1.5 1.8 h8.5 v8.2 h-15 z" />
+        <svg v-if="f.active" class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 16 L15 5 M15 5 h-4 M15 5 v4 M16 16 L5 5 M5 5 h4 M5 5 v4" />
         </svg>
+        <FolderIcon v-else class="icon" />
         <span class="label">{{ f.label }}</span>
         <span v-if="f.active" class="fold" :class="{ folded }" :title="folded ? t('sidebar.expand') : t('sidebar.collapse')">▾</span>
         <span class="count">{{ f.characterCount }}</span>

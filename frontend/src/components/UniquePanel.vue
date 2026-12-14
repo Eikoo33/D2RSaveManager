@@ -5,6 +5,7 @@ import { store, toastError } from '../store'
 import { t } from '../i18n'
 import OwnerLink from './OwnerLink.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
+import FolderBadge from './FolderBadge.vue'
 
 /** Tous les exemplaires de l'objet unique affiché, et où ils se trouvent (personnages et coffres, actifs et archivés). */
 const props = defineProps<{ item: DescribedItem; itemId?: string }>()
@@ -51,7 +52,7 @@ watch(() => [props.item.uniqueId, store.revision], load, { immediate: true })
                 :item-id="o.itemId"
                 :detail="o.locationLabel"
               />
-          <span v-if="o.archived" class="badge archived">{{ o.folder }}</span>
+          <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
         </li>
       </ul>
     </template>
