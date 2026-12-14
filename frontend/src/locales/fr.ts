@@ -20,6 +20,7 @@ const messages: Record<Key, string> = {
   'about.license': 'Licence : Apache-2.0',
   'about.repository': 'Dépôt GitHub',
   'about.releases': 'Versions publiées',
+  'about.issues': 'Signaler un problème ou poser une question',
   'about.thirdParty': 'Les composants tiers utilisés et leurs licences sont listés dans le dépôt GitHub.',
   'settings': 'Réglages',
   'userGuide': 'Guide utilisateur (PDF, en anglais)',
