@@ -12,6 +12,7 @@ Branch `feature/hidden-consumables`, started on 2026-12-14, from the roadmap ite
   - with the setting on, the potions are listed like the other hidden items (searched, counted, exported);
   - while the setting hides them, **no hidden item goes to a shared stash nor into the buffer** (the two refusals of the potions, extended to every hidden item); with the setting on, they move like any item. The potions of the belt stay out of reach;
   - the **export follows the setting**: the hidden items are not exported; with the setting on, everything is exported, potions included. The export's own list of exclusions (potions, scrolls, tomes, arrows, bolts, Horadric Cube, chest Key) goes: the Horadric Cube is exported.
+- User decisions (2026-12-15): **potions and throwing potions are never exported**, whatever the setting (the other miscellaneous items follow it, in "Runes, gems and materials"); the fields `ItemBase::scroll_or_book` and `ItemBase::missile` of `d2r-core` `codec_tables`, without reader since H5, are removed (dead code approved).
 - Orchestrator's choices (2026-12-14):
   - setting `showMiscItems` (boolean, `false` by default) in `settings.json` and in the settings API;
   - the rule "is a miscellaneous item" is a pure function of `d2r-core`, from the game tables; no new field of `ItemRecord`;
@@ -27,6 +28,7 @@ Branch `feature/hidden-consumables`, started on 2026-12-14, from the roadmap ite
 | H2 | Rust: setting `showMiscItems` (store, settings API, contract, golden files) | | done (2026-12-14): stored and served, no effect on the scan yet; 2082 Rust tests, `GATES OK` |
 | F1 | Front: checkbox of the settings dialog (en / fr) | H2 (contract) | done (2026-12-14): checkbox and hint after the mule pattern, `Settings.showMiscItems` in `api.ts`; 1029 front tests, 100 % lines and branches, build OK |
 | H3 | Rust: the scan hides by the setting; `hiddenItems` / `hiddenCells` for characters (grids, equipment) and shared stashes; search and counters follow | H1, H2 | done (2026-12-14): `scan::MiscItems` in `ScanSettings`, the fingerprint and the freshness check; `/api/stash` returns `StashDetail`; the hidden stacks of the materials tab are not served; the export already leaves the hidden items out (it reads the snapshot); the front stays broken on this branch until F2; 2094 Rust tests, `GATES OK` |
-| H4 | Rust: move and buffer refusals extended to the hidden items, codes renamed | H3 | to do |
-| H5 | Rust: the export follows the setting | H3 | to do |
+| H4 | Rust: move and buffer refusals extended to the hidden items, codes renamed | H3 | done (2026-12-15): `MiscItems::of` / `hides`, the single rule of the scan, passed by the facade to the move and the buffer; `check_hidden`; `HIDDEN_ITEM_TO_SHARED_STASH` / `HIDDEN_ITEM_NOT_BUFFERABLE`, also within the same shared stash and in a series; a reference added while listed stays in the buffer; 2113 Rust tests, `GATES OK` |
+| H5 | Rust: the export follows the setting | H3 | done (2026-12-15): `Sheet::of` gives a sheet to every item; the Horadric Cube exported in "Runes, gems and materials"; 2110 Rust tests, `GATES OK` |
+| H6 | Rust: potions and throwing potions never exported; dead fields `scroll_or_book` / `missile` removed | H5 | in progress |
 | F2 | Front: layouts draw `hiddenItems` (character grids and doll, shared stash grids and their hidden cells); error codes renamed | H3 | to do |
