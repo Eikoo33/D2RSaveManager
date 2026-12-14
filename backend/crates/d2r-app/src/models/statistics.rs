@@ -124,7 +124,8 @@ pub enum SourceKind {
     Percent,
     /// The damage the strength gives with the weapon.
     Strength,
-    /// The damage the dexterity gives with the weapon.
+    /// The damage the dexterity gives with the weapon, or what the dexterity of the items
+    /// adds to the defense of a mercenary.
     Dexterity,
     /// The difference the rounding makes.
     Rounding,
@@ -429,12 +430,14 @@ impl MercenaryStats {
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MercenaryDefense {
-    /// The defense of its type at its level, without the items.
+    /// The defense of its type at its level and a quarter of its dexterity without the items,
+    /// rounded down.
     pub base: i64,
-    /// The defense with the items it wears.
+    /// The defense with the items it wears and a quarter of its dexterity with them, rounded
+    /// down.
     pub with_items: i64,
     /// Parts of the defense with the items: the base defense, then each item or set bonus
-    /// that adds defense, adding up to it.
+    /// that adds defense, then what the dexterity of the items adds, adding up to it.
     pub sources: Vec<SourceLine>,
 }
 

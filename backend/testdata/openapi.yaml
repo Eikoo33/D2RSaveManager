@@ -1277,15 +1277,15 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
     MercenaryDefense:
-      description: 'defense of the mercenary, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included; neither the dexterity, the auras nor the skills'
+      description: 'defense of the mercenary, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills'
       type: object
       additionalProperties: false
       required: [base, withItems, sources]
       properties:
-        base: { type: integer, format: int64, description: 'defense of its type at its level, without the items' }
-        withItems: { type: integer, format: int64, description: 'defense with the items it wears' }
+        base: { type: integer, format: int64, description: 'defense of its type at its level and floor(dexterity without the items / 4), without the items' }
+        withItems: { type: integer, format: int64, description: 'defense with the items it wears and floor(dexterity with the items / 4)' }
         sources:
-          description: 'parts of withItems: a base line first, then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds defense, adding up to withItems'
+          description: 'parts of withItems: a base line first (equal to base), then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds defense, then a dexterity line, floor(dexterity with the items / 4) - floor(dexterity without the items / 4), left out when 0, adding up to withItems'
           type: array
           items: { $ref: '#/components/schemas/SourceLine' }
     DamageLine:
@@ -1429,9 +1429,9 @@ components:
       required: [kind, name, pieces, value]
       properties:
         kind:
-          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; dexterity: what the dexterity of the items adds to the defense of a mercenary; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
           type: string
-          enum: [base, quest, item, ownSetBonus, setBonus, percent, rounding, penalty, cap]
+          enum: [base, quest, item, ownSetBonus, setBonus, percent, dexterity, rounding, penalty, cap]
         name:
           description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
           type: [string, 'null']

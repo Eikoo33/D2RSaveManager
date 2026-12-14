@@ -260,9 +260,15 @@ fn wearers(
     };
     let mercenary_stats = mercenary_statistics(tables, character)
         .zip(mercenary_breakdown(tables, character))
-        .zip(mercenary_defense(tables, character))
         .zip(mercenary_damage(tables, character))
-        .map(|(((statistics, breakdown), defense), damage)| {
+        .map(|((statistics, breakdown), damage)| {
+            let defense = mercenary_defense(
+                tables,
+                character,
+                statistics.base.dexterity,
+                statistics.equipped.dexterity,
+            )
+            .expect("a mercenary with statistics has a defense");
             MercenaryStats::new(
                 statistics,
                 StatBreakdown::new(breakdown, &mercenary_names),
@@ -534,16 +540,18 @@ mod tests {
             pieces: None,
             value,
         };
-        // its type in Hell at level 90, its Andariel's Visage and its armour of Treachery
+        // its type in Hell at level 90 and a quarter of its dexterity, its Andariel's Visage,
+        // its armour of Treachery and the quarter of the dexterity they add: 2,568 in the game
         assert_eq!(
             ilda_mercenary_in_french().defense,
             MercenaryDefense {
-                base: 1447,
-                with_items: 2527,
+                base: 1487,
+                with_items: 2568,
                 sources: vec![
-                    line(SourceKind::Base, None, 1447),
+                    line(SourceKind::Base, None, 1487),
                     line(SourceKind::Item, Some("Visage d’Andarielle"), 359),
                     line(SourceKind::Item, Some("Traîtrise"), 721),
+                    line(SourceKind::Dexterity, None, 1),
                 ],
             }
         );
