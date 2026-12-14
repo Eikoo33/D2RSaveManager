@@ -8,7 +8,7 @@ import { formatNumber, t } from '../i18n'
  * la base sans signe), puis le total, égal à la valeur. Les noms d'objets et de sets arrivent dans la langue des
  * objets. Pour des dégâts, deux colonnes de parts, le minimum et le maximum, sous leur en-tête ; avec `damage`, une
  * section par type : son titre (nom, avec la durée du poison, puis minimum et maximum dans leurs colonnes, dans la
- * couleur du type), les sources du seul physique, puis le total de tous.
+ * couleur du type), les sources du seul physique (classe `sub` : libellé en retrait, estompé), puis le total de tous.
  */
 const props = withDefaults(
   defineProps<{
@@ -69,7 +69,7 @@ const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSet
               {{ formatNumber(n) }}
             </td>
           </tr>
-          <tr v-for="(l, i) in s.lines" :key="i" :class="set(l)">
+          <tr v-for="(l, i) in s.lines" :key="i" :class="[set(l), { sub: s.head }]">
             <th>{{ label(l) }}</th>
             <td v-for="(n, j) in parts(l)" :key="j">{{ signed(l, n) }}</td>
           </tr>
@@ -128,6 +128,17 @@ thead th {
 td + td,
 thead th + th + th {
   padding-left: 12px;
+}
+/* dégâts : titre de chaque type en demi-gras ; les sources du physique en retrait sous lui, libellé estompé (un
+   bonus de set garde son vert) */
+.section > th {
+  font-weight: 600;
+}
+.sub > th {
+  padding-left: 14px;
+}
+.sub:not(.q-set) > th {
+  color: var(--muted);
 }
 /* total : sous un filet, en gras */
 .total > * {

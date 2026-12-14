@@ -545,6 +545,17 @@ describe('statistiques d’un porteur', () => {
         )
         expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(2)
         expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
+        // les sources du physique sont rattachées à sa section (en retrait) ; ni les titres ni le total
+        expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
+          ['section'],
+          ...[[], [], ['q-set'], ['q-set'], [], [], [], []].map((c) => [...c, 'sub']),
+          ['section'],
+          ['section'],
+          ['section'],
+          ['section'],
+          ['section'],
+          ['total'],
+        ])
         await cell.trigger('mouseleave')
         expect(w.find('.sources').exists()).toBe(false)
       })
