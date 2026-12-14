@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::experience::Experience;
 use d2r_core::mercenaries::Mercenaries;
+use d2r_core::placement::attributes::{WeaponSet, character_unusable, mercenary_unusable};
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
@@ -258,7 +259,8 @@ fn wearers(
 ) {
     let tables = describer.codec;
     let set = |set_key: &str| describer.set_name(set_key, languages.items);
-    let character_item = |index: usize| records[index].item.name.clone();
+    let character_records = &records[..character.items.len()];
+    let character_item = |index: usize| character_records[index].item.name.clone();
     let character_names = SourceNames {
         item: &character_item,
         set: &set,
@@ -267,6 +269,12 @@ fn wearers(
         character_statistics(tables, character),
         character_breakdown(tables, character)
             .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
+        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+            ids(
+                character_unusable(tables, character, weapon_set),
+                character_records,
+            )
+        }),
     );
     let mercenary_item = |index: usize| records[character.items.len() + index].item.name.clone();
     let mercenary_names = SourceNames {
@@ -292,6 +300,10 @@ fn wearers(
                     .into_iter()
                     .map(|damage| DamageLine::new(damage, &mercenary_names))
                     .collect(),
+                ids(
+                    mercenary_unusable(tables, character),
+                    &records[character.items.len()..],
+                ),
             )
         });
     let mercenary = Mercenaries::game()
@@ -307,6 +319,14 @@ fn wearers(
             MercenaryInfo::new(identity, skill_level.unwrap_or_default(), &mercenary_names)
         });
     (stats, mercenary_stats, mercenary)
+}
+
+/// The ids of the items at `indexes` in the records `records` of their owner.
+fn ids(indexes: Vec<usize>, records: &[ItemRecord]) -> Vec<String> {
+    indexes
+        .into_iter()
+        .map(|index| records[index].id.clone())
+        .collect()
 }
 
 /// The items of a list that all lie at `location`.
@@ -681,7 +701,8 @@ mod tests {
             detail.stats,
             CharacterStats::new(
                 character_statistics(tables, &character),
-                detail.stats.equipped_sources.clone()
+                detail.stats.equipped_sources.clone(),
+                detail.stats.unusable_items.clone()
             )
         );
         let mercenary = detail.mercenary_stats.expect("a known mercenary");
@@ -693,7 +714,8 @@ mod tests {
                     statistics,
                     mercenary.equipped_sources.clone(),
                     mercenary.defense.clone(),
-                    mercenary.damage.clone()
+                    mercenary.damage.clone(),
+                    mercenary.unusable_items.clone()
                 ))
                 .as_ref()
         );
@@ -736,7 +758,7 @@ mod tests {
                 line(SourceKind::Base, None, 47),
                 line(SourceKind::Item, Some("Cimier arlequin"), 2),
                 line(SourceKind::Item, Some("Kaléidoscope de Mara"), 5),
-                line(SourceKind::Item, Some("Chemin des sables"), 14),
+                // not Sandstorm Trek (+14), whose 81 strength he does not have
             ]
         );
         assert_eq!(
@@ -1155,13 +1177,56 @@ mod tests {
     }
 
     #[test]
+    fn the_unusable_items_are_listed_by_their_id_for_each_weapon_set_and_for_the_mercenary() {
+        // `item_levelreq` (stat 92): a cap above the level of the character, another one
+        // above the level of the mercenary; a Kriss requires 45 dexterity
+        let above = |level, body_location| Item {
+            stats: vec![ItemStat {
+                id: 92,
+                layer: 0,
+                value: level,
+            }],
+            ..item("cap", Mode::Equipped, body_location, 0, 0, None)
+        };
+        let character = Character {
+            level: 50,
+            strength: 82,
+            dexterity: 40,
+            items: vec![
+                above(51, 1),
+                item("kri", Mode::Equipped, 11, 0, 0, None),
+                item("amu", Mode::Equipped, 2, 0, 0, None),
+            ],
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            merc_items: vec![item("amu", Mode::Equipped, 2, 0, 0, None), above(95, 1)],
+            ..Character::default()
+        };
+        let detail = azula(character, ENGLISH);
+        assert_eq!(
+            detail.stats.unusable_items,
+            [vec!["/Azula#0"], vec!["/Azula#0", "/Azula#1"]]
+        );
+        assert_eq!(
+            detail
+                .mercenary_stats
+                .expect("a known mercenary")
+                .unusable_items,
+            ["/Azula#4"]
+        );
+    }
+
+    #[test]
     fn a_whole_set_is_named_in_the_item_language_with_its_pieces() {
-        // Isenhart's Armory: +10 strength with 2 pieces
+        // Isenhart's Armory: +10 strength with 2 pieces, worn by a character who can use them
         let piece = |code, row, body_location| Item {
             quality: QualityData::Set { row },
             ..item(code, Mode::Equipped, body_location, 0, 0, None)
         };
         let character = Character {
+            level: 99,
+            strength: 50,
             items: vec![piece("fhl", 16, 1), piece("brs", 15, 3)],
             ..Character::default()
         };
@@ -1171,12 +1236,20 @@ mod tests {
         };
         assert_eq!(
             azula(character, languages).stats.equipped_sources[0].strength,
-            [SourceLine {
-                kind: SourceKind::SetBonus,
-                name: Some("Arsenal d’Isenhart".to_owned()),
-                pieces: Some(2),
-                value: 10,
-            }]
+            [
+                SourceLine {
+                    kind: SourceKind::Base,
+                    name: None,
+                    pieces: None,
+                    value: 50,
+                },
+                SourceLine {
+                    kind: SourceKind::SetBonus,
+                    name: Some("Arsenal d’Isenhart".to_owned()),
+                    pieces: Some(2),
+                    value: 10,
+                },
+            ]
         );
     }
 

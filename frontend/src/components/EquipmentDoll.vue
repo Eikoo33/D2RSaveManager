@@ -34,6 +34,8 @@ const props = defineProps<{
   movable?: boolean
   /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
   arriving?: string[]
+  /** ids des objets inutilisables (conditions non remplies) : fond rouge, comme dans le jeu */
+  unusable?: string[]
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -116,7 +118,7 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         v-if="slotItem(slot)"
         type="button"
         class="tile"
-        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id) }]"
+        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
         :draggable="movable"
@@ -184,6 +186,10 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
   outline: 2px solid var(--red);
   outline-offset: -1px;
   background: rgba(90, 30, 26, 0.9);
+}
+/* objet inutilisable : fond rouge du jeu, gardé au survol ; sélectionné, il garde aussi le contour de .sel */
+.tile.unusable {
+  background: var(--unusable-bg);
 }
 /* objet choisi pour un déplacement : bord intérieur doré, distinct de l'objet affiché (sel) */
 .tile.picked {

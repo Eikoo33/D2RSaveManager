@@ -33,7 +33,10 @@ const SLOTS: DollSlot[] = [
   { key: 'neck', locations: [2], x: 5, y: 1, w: 1, h: 1 },
 ]
 
-const doll = (items: ItemRecord[], extra: { weaponSet?: number; selectedId?: string; arriving?: string[] } = {}) =>
+const doll = (
+  items: ItemRecord[],
+  extra: { weaponSet?: number; selectedId?: string; arriving?: string[]; unusable?: string[] } = {},
+) =>
   mount(EquipmentDoll, { props: { items, slots: SLOTS, cols: 8, rows: 7, ...extra } })
 
 beforeEach(() => {
@@ -208,6 +211,23 @@ describe('objets arrivants, sur la poupée (aperçu de « Déplacer vers… »)'
 
   it("sans objet arrivant, aucune tuile n'est distinguée", () => {
     expect(doll([equipped('h', 1)]).find('.tile.arriving').exists()).toBe(false)
+  })
+})
+
+describe('objets inutilisables, sur la poupée (conditions non remplies, fond rouge du jeu)', () => {
+  it("marque l'objet inutilisable dans son emplacement, et lui seul, sélectionné compris", () => {
+    const w = doll([equipped('h', 1), equipped('a', 4), equipped('n', 2)], { unusable: ['h', 'a'], selectedId: 'a' })
+    expect(w.findAll('button.tile').map((b) => [b.attributes('title'), b.classes('unusable'), b.classes('sel')])).toEqual(
+      [
+        ['Objet h', true, false],
+        ['Objet a', true, true],
+        ['Objet n', false, false],
+      ],
+    )
+  })
+
+  it("sans liste, aucune tuile n'est marquée", () => {
+    expect(doll([equipped('h', 1)]).find('.tile.unusable').exists()).toBe(false)
   })
 })
 

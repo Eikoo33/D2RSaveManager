@@ -1585,6 +1585,28 @@ mod tests {
     }
 
     #[test]
+    fn an_item_the_wearer_cannot_use_does_not_raise_its_strength() {
+        // xhb (War Boots): reqstr 125, which their own +10 strength does not make
+        let boots = Item {
+            stats: vec![stat(STRENGTH, 10)],
+            ..worn("xhb", Slot::Feet)
+        };
+        let booted = Character {
+            level: 99,
+            items: vec![boots],
+            ..with_stats(BARBARIAN, 30, 5)
+        };
+        assert_eq!(
+            check(&booted, "lax", Slot::RightHand),
+            Ok(vec![EquipWarning::Strength {
+                required: 35,
+                actual: 30,
+                base: 30
+            }])
+        );
+    }
+
+    #[test]
     fn only_a_worn_item_takes_a_slot() {
         let stored = Character {
             items: vec![Item {

@@ -55,4 +55,5 @@ export const characterStats = (): CharacterStats => ({
   base: statValues(),
   equipped: [statValues(), statValues()],
   equippedSources: [breakdown(), breakdown()],
+  unusableItems: [[], []],
 })
