@@ -65,11 +65,7 @@ impl ScanSettings {
                 ui: settings.language,
                 items: settings.item_language,
             },
-            misc_items: if settings.show_misc_items {
-                MiscItems::Listed
-            } else {
-                MiscItems::Hidden
-            },
+            misc_items: MiscItems::of(settings),
         }
     }
 }

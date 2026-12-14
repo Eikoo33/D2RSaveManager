@@ -51,8 +51,8 @@ pub enum ErrorCode {
     CubeLeavesCharacter,
     /// The Horadric Cube would go into itself.
     CubeIntoItself,
-    /// A potion would go to a shared stash.
-    PotionToSharedStash,
+    /// A hidden item would go to a shared stash.
+    HiddenItemToSharedStash,
     /// The destination is the cube of a character without a cube.
     NoCube,
     /// The inventory of the destination already holds a unique charm of the same `carry1`
@@ -68,8 +68,8 @@ pub enum ErrorCode {
     ItemChanged,
     /// The item is already in the move buffer.
     AlreadyInBuffer,
-    /// The item is a potion, which does not go into the move buffer.
-    PotionNotBufferable,
+    /// The item is hidden by the settings, and does not go into the move buffer.
+    HiddenItemNotBufferable,
     /// The move failed before any save was written.
     MoveFailed,
 }

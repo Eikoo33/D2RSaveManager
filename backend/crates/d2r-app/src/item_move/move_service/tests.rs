@@ -24,6 +24,7 @@ use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::save_rewrite::{RewriteError, RewriteStep};
 use crate::save_store::SaveStoreError;
+use crate::scan::MiscItems;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 
@@ -92,13 +93,27 @@ fn rewriter(changed: &[SaveFile<'_>]) -> FakeRewriter {
         })
 }
 
+/// The preview of the move of `item` to `destination` on the saves of `store`, the game
+/// stopped and the miscellaneous items hidden, as by default.
 fn preview(
+    store: FakeStore,
+    item: &ItemId,
+    destination: &Destination,
+) -> Result<MovePreview, ItemMoveError> {
+    preview_with(MiscItems::Hidden, store, item, destination)
+}
+
+/// The preview of the move of `item` to `destination` on the saves of `store`, the game
+/// stopped and the miscellaneous items `misc_items`.
+fn preview_with(
+    misc_items: MiscItems,
     store: FakeStore,
     item: &ItemId,
     destination: &Destination,
 ) -> Result<MovePreview, ItemMoveError> {
     MoveService::new(store, Game(false), FakeRewriter::default(), ()).preview(
         Path::new(SAVES),
+        misc_items,
         item,
         destination,
     )
@@ -134,7 +149,13 @@ fn execute_with(
 ) -> Executed {
     let library = Invalidations::default();
     let service = MoveService::new(store(changed), game, rewriter.clone(), &library);
-    let result = service.execute(Path::new(SAVES), item, item_hash, destination);
+    let result = service.execute(
+        Path::new(SAVES),
+        MiscItems::Hidden,
+        item,
+        item_hash,
+        destination,
+    );
     Executed {
         result,
         files: rewriter.bytes(),
@@ -274,6 +295,7 @@ fn a_move_is_refused_while_the_game_runs() {
     let service = MoveService::new(store(&[]), Game(true), FakeRewriter::default(), ());
     let refused = service.preview(
         Path::new(SAVES),
+        MiscItems::Hidden,
         &item("Eikar", 0),
         &grid("Lydia", StoragePage::Stash, None),
     );

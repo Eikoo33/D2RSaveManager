@@ -375,11 +375,11 @@ async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refus
             "POST",
             BUFFER,
             add,
-            || BufferError::PotionNotBufferable,
+            || BufferError::HiddenItemNotBufferable,
             409,
-            "POTION_NOT_BUFFERABLE",
-            "Une potion ne va pas dans le tampon : déplacez-la depuis la disposition de son \
-             personnage.",
+            "HIDDEN_ITEM_NOT_BUFFERABLE",
+            "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des \
+             listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.",
         ),
         (
             "POST",
