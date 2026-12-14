@@ -186,6 +186,7 @@ mod tests {
             hidden_cells: HashMap::new(),
             potions: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
+            experiences: HashMap::new(),
             stats: HashMap::new(),
             mercenary_stats: HashMap::new(),
             mercenaries: HashMap::new(),

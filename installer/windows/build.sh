@@ -21,7 +21,7 @@ BACKEND="$ROOT/backend"
 ICON="$INST/windows/d2r-save-manager.ico"
 EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
 # licences of the game data (d2r-core holds them all: those of d2r-save, which embeds game data
-# too, and LICENSE-d2data.txt for gems.txt and properties.txt)
+# too, and LICENSE-d2data.txt for gems.txt, properties.txt and experience.txt)
 GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
 
 # Windows paths: wslpath under WSL, cygpath under Git Bash

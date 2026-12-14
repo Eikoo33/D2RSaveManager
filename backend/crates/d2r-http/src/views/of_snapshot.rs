@@ -228,6 +228,7 @@ mod tests {
             }],
             potions: Vec::new(),
             inventory_carry_conflicts: Vec::new(),
+            experience: None,
             stats: CharacterStats::default(),
             mercenary_stats: None,
             mercenary: None,

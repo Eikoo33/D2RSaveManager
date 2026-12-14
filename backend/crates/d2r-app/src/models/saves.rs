@@ -107,6 +107,7 @@ pub struct StashInfo {
 /// its inventory, personal stash and cube, served for the layouts only (never listed nor
 /// counted). `inventory_carry_conflicts`: the
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
+/// `experience`: its experience and the experience of its level and of the next one.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
 /// EF-PERS-09).
 #[derive(Debug, PartialEq, Serialize)]
@@ -122,6 +123,8 @@ pub struct CharacterDetail {
     pub potions: Vec<ItemRecord>,
     /// Groups of limited uniques held more than than once in its inventory, empty if none.
     pub inventory_carry_conflicts: Vec<CarryConflict>,
+    /// Its experience, none when its save could not be read.
+    pub experience: Option<CharacterExperience>,
     /// Its statistics, all 0 when its save could not be read.
     pub stats: CharacterStats,
     /// The statistics of its mercenary, none without a mercenary of known type and
@@ -130,6 +133,19 @@ pub struct CharacterDetail {
     /// Its mercenary as the game names it, in the interface language; none without a
     /// mercenary or with a type unknown to the game.
     pub mercenary: Option<MercenaryInfo>,
+}
+
+/// The experience of a character, with the experience that reaches its level and the next one
+/// (`experience.txt`).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CharacterExperience {
+    /// Its experience.
+    pub experience: u32,
+    /// Experience that reaches its level.
+    pub level_experience: u64,
+    /// Experience that reaches its next level, none at the highest level.
+    pub next_level_experience: Option<u64>,
 }
 
 /// The mercenary of a character: name, type and experience.
@@ -245,8 +261,8 @@ mod tests {
     use d2r_save::error::ReadError;
 
     use super::{
-        CarryConflict, CharacterDetail, CharacterInfo, FolderInfo, MercenaryInfo, OccupiedCells,
-        StashInfo,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, FolderInfo,
+        MercenaryInfo, OccupiedCells, StashInfo,
     };
     use crate::models::items::tests::rune;
     use crate::models::statistics::{CharacterStats, SourceKind, SourceLine};
@@ -321,6 +337,11 @@ mod tests {
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Mules/Azula#2".to_owned(), "Mules/Azula#5".to_owned()],
             }],
+            experience: Some(CharacterExperience {
+                experience: 2_494_362_172,
+                level_experience: 2_492_671_933,
+                next_level_experience: None,
+            }),
             stats: CharacterStats::default(),
             mercenary_stats: None,
             mercenary: None,
@@ -328,7 +349,7 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"potions":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"stats":{stats},"mercenaryStats":null,"mercenary":null}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"potions":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null}}"#
             )
         );
     }

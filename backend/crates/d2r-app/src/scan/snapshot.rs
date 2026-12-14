@@ -10,7 +10,8 @@ use d2r_core::translations::text;
 
 use crate::models::items::ItemRecord;
 use crate::models::saves::{
-    CarryConflict, CharacterInfo, FolderInfo, MercenaryInfo, OccupiedCells, StashInfo,
+    CarryConflict, CharacterExperience, CharacterInfo, FolderInfo, MercenaryInfo, OccupiedCells,
+    StashInfo,
 };
 use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
@@ -54,6 +55,8 @@ pub struct Snapshot {
     /// Limited uniques held more than once in the inventory of each character, by its
     /// identifier.
     pub inventory_carry_conflicts: HashMap<String, Vec<CarryConflict>>,
+    /// Experience of each character whose save could be read, by its identifier.
+    pub experiences: HashMap<String, CharacterExperience>,
     /// Statistics of each character, by its identifier.
     pub stats: HashMap<String, CharacterStats>,
     /// Statistics of the mercenary of each character that has a known one, by the identifier
@@ -112,6 +115,7 @@ pub fn scan_saves(
             hidden_cells: HashMap::new(),
             potions: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
+            experiences: HashMap::new(),
             stats: HashMap::new(),
             mercenary_stats: HashMap::new(),
             mercenaries: HashMap::new(),
@@ -253,6 +257,11 @@ impl Walk<'_> {
             detail.character.id.clone(),
             detail.inventory_carry_conflicts,
         );
+        if let Some(experience) = detail.experience {
+            snapshot
+                .experiences
+                .insert(detail.character.id.clone(), experience);
+        }
         snapshot
             .stats
             .insert(detail.character.id.clone(), detail.stats);
@@ -476,6 +485,7 @@ mod tests {
                 hidden_cells: HashMap::new(),
                 potions: HashMap::new(),
                 inventory_carry_conflicts: HashMap::new(),
+                experiences: HashMap::new(),
                 stats: HashMap::new(),
                 mercenary_stats: HashMap::new(),
                 mercenaries: HashMap::new(),
@@ -655,6 +665,13 @@ mod tests {
         assert_eq!(
             snapshot.inventory_carry_conflicts,
             HashMap::from([("Archive/Eikar".to_owned(), eikar.inventory_carry_conflicts)])
+        );
+        assert_eq!(
+            snapshot.experiences,
+            HashMap::from([(
+                "Archive/Eikar".to_owned(),
+                eikar.experience.expect("a readable save")
+            )])
         );
         assert_eq!(
             snapshot.stats,

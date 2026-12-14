@@ -5,7 +5,8 @@
 use d2r_app::error_messages::save_error_message;
 use d2r_app::models::items::ItemRecord;
 use d2r_app::models::saves::{
-    CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells, StashInfo,
+    CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
+    OccupiedCells, StashInfo,
 };
 use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
 use d2r_app::scan::SaveError;
@@ -107,6 +108,8 @@ pub(super) struct CharacterDetailView<'a> {
     pub potions: &'a [ItemRecord],
     /// Limited uniques held more than once in its inventory.
     pub inventory_carry_conflicts: &'a [CarryConflict],
+    /// Its experience, if its save could be read.
+    pub experience: Option<&'a CharacterExperience>,
     /// Its statistics.
     pub stats: &'a CharacterStats,
     /// The statistics of its mercenary, if known.
@@ -124,6 +127,7 @@ impl<'a> CharacterDetailView<'a> {
             hidden_cells: &detail.hidden_cells,
             potions: &detail.potions,
             inventory_carry_conflicts: &detail.inventory_carry_conflicts,
+            experience: detail.experience.as_ref(),
             stats: &detail.stats,
             mercenary_stats: detail.mercenary_stats.as_ref(),
             mercenary: detail.mercenary.as_ref(),
@@ -211,7 +215,8 @@ mod tests {
 
     use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::models::saves::{
-        CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells, StashInfo,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
+        OccupiedCells, StashInfo,
     };
     use d2r_app::models::statistics::{
         CharacterStats, MercenaryDefense, MercenaryStats, StatBreakdown, StatValues,
@@ -316,6 +321,11 @@ mod tests {
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Old/Eikar#0".to_owned(), "Old/Eikar#4".to_owned()],
             }],
+            experience: Some(CharacterExperience {
+                experience: 2_494_362_172,
+                level_experience: 2_492_671_933,
+                next_level_experience: Some(2_717_422_497),
+            }),
             stats: CharacterStats {
                 unused_stat_points: 5,
                 ..CharacterStats::default()
@@ -350,7 +360,7 @@ mod tests {
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"potions":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"stats":{},"mercenaryStats":{},"mercenary":{}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"potions":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.potions).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),
