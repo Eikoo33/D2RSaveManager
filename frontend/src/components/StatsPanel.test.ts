@@ -453,9 +453,48 @@ describe('statistiques d’un porteur', () => {
       // 60 + 5 + 1 + 1 + 30 + 2, 151 + 15 + 3 + 1 530 + 60 + 4 ; le poison compte pour son total sur sa durée
       const cell = damageRow(w).get('td')
       expect(cell.text()).toBe('99–1,763')
-      // valeur dans la couleur du texte, sur les deux colonnes : les dégâts n'ont pas de base
-      expect(cell.classes()).toEqual(['detailed'])
+      // valeur sur les deux colonnes (les dégâts n'ont pas de base), dans la couleur de la foudre, la plus grande part
+      // élémentaire
+      expect(cell.classes()).toEqual(['detailed', 'damage', 'lightning'])
       expect(cell.attributes('colspan')).toBe('2')
+    })
+
+    describe('couleur de la ligne des dégâts : celle de sa plus grande part élémentaire, comme dans le jeu', () => {
+      const color = (lines: DamageLine[]) => damageRow(mountDamage(lines)).get('td').classes()
+
+      it('prend le vert du poison quand il dépasse le feu (Zanarhi)', () => {
+        const w = mountDamage([damage('physical', 511, 2943), damage('fire', 5, 30), damage('poison', 75, 75, 5)])
+        const cell = damageRow(w).get('td')
+        expect(cell.text()).toBe('591–3,048')
+        expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
+      })
+
+      it('compare les moyennes du minimum et du maximum : le feu l\'emporte sur un poison plus faible', () => {
+        // feu : (10 + 50) / 2 = 30 ; poison : (29 + 29) / 2 = 29
+        expect(color([damage('poison', 29, 29, 3), damage('fire', 10, 50)])).toEqual(['detailed', 'damage', 'fire'])
+      })
+
+      it('départage une égalité dans l\'ordre feu, froid, foudre, poison', () => {
+        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7), damage('cold', 2, 6)])).toEqual([
+          'detailed',
+          'damage',
+          'cold',
+        ])
+        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7)])).toEqual([
+          'detailed',
+          'damage',
+          'lightning',
+        ])
+        expect(color([damage('cold', 2, 6), damage('fire', 3, 5)])).toEqual(['detailed', 'damage', 'fire'])
+      })
+
+      it('ignore la magie, qui n\'est pas élémentaire', () => {
+        expect(color([damage('magic', 100, 200), damage('cold', 1, 2)])).toEqual(['detailed', 'damage', 'cold'])
+      })
+
+      it('garde la couleur du texte sans part élémentaire', () => {
+        expect(color([damage('physical', 10, 20), damage('magic', 5, 9)])).toEqual(['detailed'])
+      })
     })
 
     it('écrit une seule valeur quand le minimum égale le maximum', () => {
