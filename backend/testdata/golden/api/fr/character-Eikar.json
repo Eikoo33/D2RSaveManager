@@ -4037,7 +4037,59 @@
           "damageReduced": [],
           "damageReducedPercent": [],
           "magicDamageReduced": []
-        }
+        },
+        "defense": {
+          "base": 1600,
+          "withItems": 1600,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 1600
+            }
+          ]
+        },
+        "damage": [
+          {
+            "kind": "physical",
+            "min": 67,
+            "max": 74,
+            "seconds": null,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "min": 67,
+                "max": 74
+              }
+            ]
+          }
+        ]
+      },
+      "mercenary": {
+        "name": "Alhizir",
+        "kind": "Mercenaire du désert",
+        "act": 2,
+        "difficulty": 3,
+        "variant": "Immobilisation sacrée",
+        "variantSkill": "Holy Freeze",
+        "variantSkillLevel": 16,
+        "variantSkillLevelWithItems": 16,
+        "variantSkillLevelSources": [
+          {
+            "kind": "base",
+            "name": null,
+            "pieces": null,
+            "value": 16
+          }
+        ],
+        "dead": false,
+        "level": 94,
+        "experience": 110609912,
+        "levelExperience": 109124600,
+        "nextLevelExperience": 112632000
       }
     }
   }

@@ -75,6 +75,8 @@ pub struct ClassDef {
 pub struct SkillsAndClasses {
     /// Skills by identifier.
     skills: HashMap<i32, SkillDef>,
+    /// Identifiers of the skills by name (`skill`).
+    ids_by_name: HashMap<String, i32>,
     /// Classes by identifier.
     classes: Vec<ClassDef>,
 }
@@ -87,8 +89,10 @@ impl SkillsAndClasses {
 
     /// Parses the texts of `skills.txt`, `skilldesc.txt` and `charstats.txt`.
     pub fn parse(skills: &str, skilldesc: &str, charstats: &str) -> SkillsAndClasses {
+        let (skills, ids_by_name) = parse_skills(skills, skilldesc);
         SkillsAndClasses {
-            skills: parse_skills(skills, skilldesc),
+            skills,
+            ids_by_name,
             classes: parse_classes(charstats),
         }
     }
@@ -98,14 +102,19 @@ impl SkillsAndClasses {
         self.skills.get(&id)
     }
 
+    /// Skill named `name` (`skill`), `None` if unknown.
+    pub fn skill_named(&self, name: &str) -> Option<&SkillDef> {
+        self.skill(*self.ids_by_name.get(name)?)
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
     }
 }
 
-/// Skills by identifier, the last row of a duplicate winning.
-fn parse_skills(skills: &str, skilldesc: &str) -> HashMap<i32, SkillDef> {
+/// Skills by identifier and their identifiers by name, the last row of a duplicate winning.
+fn parse_skills(skills: &str, skilldesc: &str) -> (HashMap<i32, SkillDef>, HashMap<String, i32>) {
     let descriptions = TxtTable::parse(skilldesc);
     let names: HashMap<&str, &str> = (0..descriptions.size())
         .map(|row| {
@@ -116,7 +125,15 @@ fn parse_skills(skills: &str, skilldesc: &str) -> HashMap<i32, SkillDef> {
         })
         .collect();
     let table = TxtTable::parse(skills);
-    (0..table.size())
+    let ids_by_name = (0..table.size())
+        .map(|row| {
+            (
+                table.get(row, "skill").to_owned(),
+                table.get_int(row, "*Id"),
+            )
+        })
+        .collect();
+    let skills = (0..table.size())
         .map(|row| {
             let id = table.get_int(row, "*Id");
             let name_key = names
@@ -135,7 +152,8 @@ fn parse_skills(skills: &str, skilldesc: &str) -> HashMap<i32, SkillDef> {
             };
             (id, skill)
         })
-        .collect()
+        .collect();
+    (skills, ids_by_name)
 }
 
 /// Classes in the order of `charstats.txt`, without the `Expansion` separator.
@@ -190,6 +208,22 @@ mod tests {
                 level_req: 18,
             })
         );
+    }
+
+    #[test]
+    fn a_skill_is_found_by_its_name_in_the_table() {
+        let tables = skills(
+            "skill\t*Id\tcharclass\tskilldesc\n\
+             Fire Arrow\t7\tama\tfire arrow\n\
+             Holy Freeze\t114\tpal\t\n",
+            "skilldesc\tstr name\n\
+             fire arrow\tskillname7\n",
+        );
+        let id = |name| tables.skill_named(name).map(|skill| skill.id);
+        assert_eq!(id("Fire Arrow"), Some(7));
+        assert_eq!(id("Holy Freeze"), Some(114));
+        assert_eq!(id("fire arrow"), None);
+        assert_eq!(id(""), None);
     }
 
     #[test]

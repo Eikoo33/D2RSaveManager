@@ -1,27 +1,34 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { SourceLine, StatBreakdown, StatValues } from '../api'
-import { formatNumber, t } from '../i18n'
+import type { DamageKind, DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
+import { formatNumber, formatRange, t } from '../i18n'
 import StatSources from './StatSources.vue'
 
 /**
  * Statistiques d'un porteur (personnage ou mercenaire), dans l'ordre de l'écran du jeu : base (sauvegarde, sans
  * objets) et avec ses objets. Une valeur montée par les objets ressort en bleu, baissée en rouge, comme dans le jeu ;
  * une résistance à son maximum en or. Les résistances, dans leur propre tableau, montrent les trois difficultés côte à
- * côte : « avec objets (base) ». `only` ne montre qu'une des trois parties (une colonne du bloc des statistiques de la
+ * côte : « avec objets (base) ». `only` ne montre qu'une des trois parties (un sous-titre du bloc des statistiques de la
  * fiche) ; sans lui, les trois tableaux s'empilent (mercenaire). Seules, les autres statistiques n'ont pas de colonne
  * de base, toujours 0.
  */
-const props = defineProps<{
-  base: StatValues
-  equipped: StatValues
-  /** points non dépensés, personnage seulement */
-  points?: { stat: number; skill: number }
-  /** partie seule : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
-  only?: 'main' | 'resistances' | 'others'
-  /** détail par source des valeurs avec objets, montré au survol d'une valeur */
-  sources?: StatBreakdown
-}>()
+const props = withDefaults(
+  defineProps<{
+    base: StatValues
+    equipped: StatValues
+    /** points non dépensés, personnage seulement */
+    points?: { stat: number; skill: number }
+    /** partie seule : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
+    only?: 'main' | 'resistances' | 'others'
+    /** détail par source des valeurs avec objets, montré au survol d'une valeur */
+    sources?: StatBreakdown
+    /** défense du mercenaire, dans un tableau entre les statistiques principales et les résistances */
+    defense?: MercenaryStats['defense']
+    /** dégâts du mercenaire, sous sa défense ; aucun pour un personnage */
+    damage?: DamageLine[]
+  }>(),
+  { damage: () => [] },
+)
 
 /** valeur survolée, dont le détail est montré */
 const hovered = ref<string | null>(null)
@@ -104,6 +111,20 @@ const head = computed(() => [
   ...simple('life'),
   ...simple('mana'),
 ])
+/** défense du mercenaire, comme une statistique principale */
+const defense = computed((): Row[] =>
+  props.defense
+    ? [
+        {
+          key: 'defense',
+          label: t('stats.defense'),
+          base: props.defense.base,
+          equipped: props.defense.withItems,
+          sources: props.defense.sources,
+        },
+      ]
+    : [],
+)
 const resistances = computed(() => (['fire', 'cold', 'lightning', 'poison'] as const).map(resistance))
 const bonuses = computed(() => [
   ...bonus('attackSpeed', true),
@@ -117,6 +138,21 @@ const bonuses = computed(() => [
   ...bonus('damageReducedPercent', true),
   ...bonus('magicDamageReduced', false),
 ])
+
+/** dégâts de tous les types additionnés, le poison pour son total sur sa durée */
+const damageTotal = computed(() =>
+  props.damage.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
+)
+const damageRange = computed(() => formatRange(damageTotal.value.min, damageTotal.value.max))
+/** types élémentaires, dans l'ordre qui départage une égalité (ni les dégâts physiques, ni la magie) */
+const ELEMENTS: DamageKind[] = ['fire', 'cold', 'lightning', 'poison']
+/** couleur de la ligne des dégâts, comme dans le jeu : celle de la part élémentaire de plus grande moyenne (le poison
+ *  pour son total), aucune sans part élémentaire */
+const damageColor = computed(() => {
+  const parts = props.damage.filter((d) => ELEMENTS.includes(d.kind))
+  parts.sort((a, b) => b.min + b.max - (a.min + a.max) || ELEMENTS.indexOf(a.kind) - ELEMENTS.indexOf(b.kind))
+  return parts.length ? ['damage', parts[0].kind] : []
+})
 
 const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
@@ -151,6 +187,44 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
             :total="r.equipped"
             :percent="r.percent"
           />
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <!-- défense et dégâts du mercenaire : mêmes colonnes que les statistiques principales, sans en-tête -->
+  <table v-if="defense.length" class="stats combat">
+    <tbody>
+      <tr v-for="r in defense" :key="r.key">
+        <th>{{ r.label }}</th>
+        <td class="base">{{ show(r, r.base) }}</td>
+        <td
+          class="equipped"
+          :class="[change(r), { detailed: r.sources.length }]"
+          @mouseenter="hovered = r.key"
+          @mouseleave="hovered = null"
+        >
+          {{ show(r, r.equipped) }}
+          <StatSources
+            v-if="hovered === r.key && r.sources.length"
+            :lines="r.sources"
+            :total="r.equipped"
+            enhanced="defense"
+          />
+        </td>
+      </tr>
+      <!-- dégâts : une seule ligne, sans base, la valeur (somme de tous les types) prend les deux colonnes ; son détail
+           montre chaque type dans sa couleur, comme dans le jeu -->
+      <tr v-if="damage.length">
+        <th>{{ t('stats.damage.total') }}</th>
+        <td
+          colspan="2"
+          class="detailed"
+          :class="damageColor"
+          @mouseenter="hovered = 'damage'"
+          @mouseleave="hovered = null"
+        >
+          {{ damageRange }}
+          <StatSources v-if="hovered === 'damage'" :damage="damage" :total="damageTotal" enhanced="damage" />
         </td>
       </tr>
     </tbody>

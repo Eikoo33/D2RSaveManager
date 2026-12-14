@@ -86,6 +86,7 @@ const sheet = (...items: ItemRecord[]) =>
     inventoryCarryConflicts: [],
     stats: characterStats(),
     mercenaryStats: null,
+    mercenary: null,
   }) as Awaited<ReturnType<typeof api.character>>
 
 beforeEach(() => {

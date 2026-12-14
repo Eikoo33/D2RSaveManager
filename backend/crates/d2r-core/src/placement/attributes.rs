@@ -179,6 +179,10 @@ pub(crate) fn mercenary_items_detailed_totals(
 const STRENGTH: i32 = 0;
 /// Identifier of the dexterity stat.
 const DEXTERITY: i32 = 2;
+/// Identifier of `item_nonclassskill`, "+N to <skill>" of any class, the skill in its layer.
+const NON_CLASS_SKILL: i32 = 97;
+/// Identifier of `item_allskills`, "+N to all skills".
+const ALL_SKILLS: i32 = 127;
 /// `op` of `itemstatcost.txt` of a stat that gives another one per character level: the
 /// value × the level / 2^`op param`, added to the stat named by `op stat1` (`item_hp_perlevel`,
 /// `item_strength_perlevel`, `item_resist_fire_perlevel`, `item_find_magic_perlevel`...).
@@ -206,14 +210,32 @@ fn raise((strength, dexterity): (u32, u32), totals: &StatTotals) -> Attributes {
 }
 
 /// The bonuses of `active` items (with their index in the items of their owner) for a wearer
-/// of `level`, in total and by source: their stats, the properties of the runes and gems in
-/// their sockets, their own set bonuses and the bonuses of the whole sets they make, their
-/// stats read in `tables`.
+/// of `level`, in total and by source (see [`source_stats`]), their stats read in `tables`.
 fn detailed_totals<'a>(
     tables: &CodecTables,
     active: impl Iterator<Item = (usize, &'a Item)>,
     level: u8,
 ) -> DetailedTotals {
+    let raw = source_stats(tables, active);
+    DetailedTotals {
+        total: resolve(tables, raw.iter().flat_map(|(_, stats)| stats), level),
+        sources: raw
+            .iter()
+            .map(|(source, stats)| SourceTotals {
+                source: source.clone(),
+                totals: resolve(tables, stats.iter(), level),
+            })
+            .collect(),
+    }
+}
+
+/// The stats of `active` items (with their index in the items of their owner) by source:
+/// their stats, the properties of the runes and gems in their sockets, their own set bonuses
+/// and the bonuses of the whole sets they make, the properties read in `tables`.
+fn source_stats<'a>(
+    tables: &CodecTables,
+    active: impl Iterator<Item = (usize, &'a Item)>,
+) -> Vec<(ItemSource, Vec<ItemStat>)> {
     let mut active: Vec<(usize, &Item)> = active.collect();
     active.sort_by_key(|(_, item)| match item.mode {
         Mode::Equipped => item.body_location,
@@ -237,16 +259,41 @@ fn detailed_totals<'a>(
         let bonuses = property_stats(tables, properties).collect();
         raw.push((ItemSource::SetBonus { set_key, pieces }, bonuses));
     }
-    DetailedTotals {
-        total: resolve(tables, raw.iter().flat_map(|(_, stats)| stats), level),
-        sources: raw
-            .iter()
-            .map(|(source, stats)| SourceTotals {
-                source: source.clone(),
-                totals: resolve(tables, stats.iter(), level),
-            })
-            .collect(),
-    }
+    raw
+}
+
+/// The stats of the items the mercenary of `character` wears, by source (see
+/// [`source_stats`]).
+pub(crate) fn mercenary_source_stats(
+    tables: &CodecTables,
+    character: &Character,
+) -> Vec<(ItemSource, Vec<ItemStat>)> {
+    source_stats(tables, character.merc_items.iter().enumerate())
+}
+
+/// The levels each source of the items the mercenary of `character` wears adds to its skill
+/// `skill_id` (`skills.txt`): `item_allskills` and `item_nonclassskill` of that skill; the
+/// bonuses of a class (`item_addclassskills`), of a skill tree (`item_addskill_tab`) and of
+/// a skill of a class (`item_singleskill`) give nothing to a mercenary, which has no class
+/// (deduced from the game).
+pub(crate) fn mercenary_skill_bonuses(
+    tables: &CodecTables,
+    character: &Character,
+    skill_id: i32,
+) -> Vec<(ItemSource, i64)> {
+    mercenary_source_stats(tables, character)
+        .into_iter()
+        .map(|(source, stats)| {
+            let levels = stats
+                .iter()
+                .filter(|stat| {
+                    stat.id == ALL_SKILLS || (stat.id == NON_CLASS_SKILL && stat.layer == skill_id)
+                })
+                .map(|stat| i64::from(stat.value))
+                .sum();
+            (source, levels)
+        })
+        .collect()
 }
 
 /// The stats `properties` give, read in `tables`.

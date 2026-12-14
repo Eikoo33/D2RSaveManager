@@ -64,6 +64,11 @@ export function formatNumber(n: number): string {
   return n.toLocaleString(locale.value)
 }
 
+/** étendue « min–max », une seule valeur quand le minimum égale le maximum */
+export function formatRange(min: number, max: number): string {
+  return min === max ? formatNumber(min) : t('stats.damage.range', { min: formatNumber(min), max: formatNumber(max) })
+}
+
 export function formatDate(ms: number): string {
   if (!ms) return ''
   return new Date(ms).toLocaleString(locale.value, {

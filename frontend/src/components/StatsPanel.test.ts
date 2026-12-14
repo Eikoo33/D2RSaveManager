@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { SourceKind, Status } from '../api'
+import type { DamageKind, DamageLine, DamageSourceKind, SourceKind, SourceLine, Status } from '../api'
 import { breakdown, statValues } from '../statValues.fixture'
 import { store } from '../store'
 import StatsPanel from './StatsPanel.vue'
@@ -347,6 +347,294 @@ describe('statistiques d’un porteur', () => {
         'Plafond',
         'Total',
       ])
+    })
+  })
+
+  describe('défense et dégâts du mercenaire', () => {
+    const DEFENSE = { base: 120, withItems: 380, sources: [] }
+
+    it('montre la défense, base et avec objets, dans un tableau entre les statistiques et les résistances', () => {
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: [] } })
+      expect(w.findAll('table').map((t) => t.classes().join(' '))).toEqual([
+        'stats',
+        'stats combat',
+        'resistances',
+        'stats',
+      ])
+      expect(w.findAll('table.combat tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+        ['Defense', '120', '380'],
+      ])
+      expect(row(w, 'Defense').get('td.equipped').classes()).toContain('raised')
+    })
+
+    it('détaille la défense au survol : la part de la dextérité et le pourcentage de défense améliorée', async () => {
+      const sources: SourceLine[] = [
+        { kind: 'base', name: null, pieces: null, value: 120 },
+        { kind: 'item', name: 'Shako', pieces: null, value: 200 },
+        { kind: 'percent', name: null, pieces: null, value: 50 },
+        { kind: 'dexterity', name: null, pieces: null, value: 10 },
+      ]
+      const defense = { ...DEFENSE, sources }
+      const hover = async () => {
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense, damage: [] } })
+        expect(w.find('.sources').exists()).toBe(false)
+        const cell = w.get('table.combat td.equipped.detailed')
+        await cell.trigger('mouseenter')
+        const lines = w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+        await cell.trigger('mouseleave')
+        expect(w.find('.sources').exists()).toBe(false)
+        return lines
+      }
+      expect(await hover()).toEqual([
+        ['Base', '120'],
+        ['Shako', '+200'],
+        ['Enhanced defense', '+50'],
+        ['Dexterity', '+10'],
+        ['Total', '380'],
+      ])
+      store.status = { language: 'fr' } as Status
+      expect((await hover()).map((r) => r[0])).toEqual(['Base', 'Shako', 'Défense améliorée', 'Dextérité', 'Total'])
+    })
+
+    const damage = (kind: DamageKind, min: number, max: number, seconds: number | null = null): DamageLine => ({
+      kind,
+      min,
+      max,
+      seconds,
+      sources: [],
+    })
+    const part = (
+      kind: DamageSourceKind,
+      min: number,
+      max: number,
+      name: string | null = null,
+      pieces: number | null = null,
+    ) => ({
+      kind,
+      name,
+      pieces,
+      min,
+      max,
+    })
+    const PHYSICAL: DamageLine = {
+      ...damage('physical', 60, 151),
+      sources: [
+        part('base', 10, 20),
+        part('item', 15, 45, 'Insight'),
+        part('ownSetBonus', 2, 2, 'Sigon’s Gage'),
+        part('setBonus', 3, 3, 'Sigon’s Complete Steel', 4),
+        part('percent', 20, 50),
+        part('strength', 6, 18),
+        part('dexterity', 4, 12),
+        part('rounding', 0, 1),
+      ],
+    }
+    const FIRE: DamageLine = { ...damage('fire', 5, 15), sources: [part('item', 5, 15, 'Hellfire Torch')] }
+    const DAMAGE = [
+      PHYSICAL,
+      FIRE,
+      damage('cold', 1, 3),
+      damage('lightning', 1, 1530),
+      damage('poison', 30, 60, 3),
+      damage('magic', 2, 4),
+    ]
+    /** ligne des dégâts, sous la défense */
+    const damageRow = (w: ReturnType<typeof mount>) => w.get('table.combat tbody tr:nth-child(2)')
+    const mountDamage = (damage: DamageLine[]) =>
+      mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage } })
+    /** lignes de l'infobulle montrée : [libellé, valeurs…] */
+    const tip = (w: ReturnType<typeof mount>) =>
+      w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+
+    it('montre sous la défense une seule ligne de dégâts, somme des minimums et des maximums de tous les types', () => {
+      const w = mountDamage(DAMAGE)
+      expect(w.findAll('table.combat tbody tr')).toHaveLength(2)
+      expect(damageRow(w).get('th').text()).toBe('Damage')
+      // 60 + 5 + 1 + 1 + 30 + 2, 151 + 15 + 3 + 1 530 + 60 + 4 ; le poison compte pour son total sur sa durée
+      const cell = damageRow(w).get('td')
+      expect(cell.text()).toBe('99–1,763')
+      // valeur sur les deux colonnes (les dégâts n'ont pas de base), dans la couleur de la foudre, la plus grande part
+      // élémentaire
+      expect(cell.classes()).toEqual(['detailed', 'damage', 'lightning'])
+      expect(cell.attributes('colspan')).toBe('2')
+    })
+
+    describe('couleur de la ligne des dégâts : celle de sa plus grande part élémentaire, comme dans le jeu', () => {
+      const color = (lines: DamageLine[]) => damageRow(mountDamage(lines)).get('td').classes()
+
+      it('prend le vert du poison quand il dépasse le feu (Zanarhi)', () => {
+        const w = mountDamage([damage('physical', 511, 2943), damage('fire', 5, 30), damage('poison', 75, 75, 5)])
+        const cell = damageRow(w).get('td')
+        expect(cell.text()).toBe('591–3,048')
+        expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
+      })
+
+      it('compare les moyennes du minimum et du maximum : le feu l\'emporte sur un poison plus faible', () => {
+        // feu : (10 + 50) / 2 = 30 ; poison : (29 + 29) / 2 = 29
+        expect(color([damage('poison', 29, 29, 3), damage('fire', 10, 50)])).toEqual(['detailed', 'damage', 'fire'])
+      })
+
+      it('départage une égalité dans l\'ordre feu, froid, foudre, poison', () => {
+        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7), damage('cold', 2, 6)])).toEqual([
+          'detailed',
+          'damage',
+          'cold',
+        ])
+        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7)])).toEqual([
+          'detailed',
+          'damage',
+          'lightning',
+        ])
+        expect(color([damage('cold', 2, 6), damage('fire', 3, 5)])).toEqual(['detailed', 'damage', 'fire'])
+      })
+
+      it('ignore la magie, qui n\'est pas élémentaire', () => {
+        expect(color([damage('magic', 100, 200), damage('cold', 1, 2)])).toEqual(['detailed', 'damage', 'cold'])
+      })
+
+      it('garde la couleur du texte sans part élémentaire', () => {
+        expect(color([damage('physical', 10, 20), damage('magic', 5, 9)])).toEqual(['detailed'])
+      })
+    })
+
+    it('écrit une seule valeur quand le minimum égale le maximum', () => {
+      const w = mountDamage([damage('cold', 12, 12)])
+      expect(damageRow(w).get('td').text()).toBe('12')
+    })
+
+    it('ne montre aucune ligne de dégâts sans dégâts', () => {
+      const w = mountDamage([])
+      expect(w.findAll('table.combat tbody tr')).toHaveLength(1)
+    })
+
+    describe('détail des dégâts au survol', () => {
+      const hover = async (lines: DamageLine[] = DAMAGE) => {
+        const w = mountDamage(lines)
+        expect(w.find('.sources').exists()).toBe(false)
+        const cell = damageRow(w).get('td')
+        await cell.trigger('mouseenter')
+        return { w, cell }
+      }
+
+      it('montre chaque type sous son titre, dans sa couleur, les sources du physique seul, puis le total', async () => {
+        const { w, cell } = await hover()
+        expect(w.findAll('.sources')).toHaveLength(1)
+        expect(tip(w)).toEqual([
+          ['', 'Min', 'Max'],
+          ['Physical damage', '60', '151'],
+          ['Base', '10', '20'],
+          ['Insight', '+15', '+45'],
+          ['Sigon’s Gage (set bonus)', '+2', '+2'],
+          ['Sigon’s Complete Steel (4 pieces)', '+3', '+3'],
+          ['Enhanced damage', '+20', '+50'],
+          ['Strength', '+6', '+18'],
+          ['Dexterity', '+4', '+12'],
+          ['Rounding', '0', '+1'],
+          ['Fire damage', '5', '15'],
+          ['Cold damage', '1', '3'],
+          ['Lightning damage', '1', '1,530'],
+          ['Poison damage (3 s)', '30', '60'],
+          ['Magic damage', '2', '4'],
+          ['Total', '99', '1,763'],
+        ])
+        // titre de chaque type : son minimum et son maximum, chacun dans sa colonne et dans la couleur du type
+        expect(
+          w.findAll('.sources tr.section').map((tr) => tr.findAll('td').map((td) => td.classes().join(' '))),
+        ).toEqual(
+          ['physical', 'fire', 'cold', 'lightning', 'poison', 'magic'].map((k) => [`damage ${k}`, `damage ${k}`]),
+        )
+        expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(2)
+        expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
+        // les sources du physique sont rattachées à sa section (en retrait) ; ni les titres ni le total
+        expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
+          ['section'],
+          ...[[], [], ['q-set'], ['q-set'], [], [], [], []].map((c) => [...c, 'sub']),
+          ['section'],
+          ['section'],
+          ['section'],
+          ['section'],
+          ['section'],
+          ['total'],
+        ])
+        await cell.trigger('mouseleave')
+        expect(w.find('.sources').exists()).toBe(false)
+      })
+
+      it('ne détaille les sources d\'aucun type élémentaire ni magique, seulement son titre', async () => {
+        const { w } = await hover([
+          FIRE,
+          { ...damage('poison', 30, 60, 3), sources: [part('item', 30, 60, 'Venom')] },
+          { ...damage('magic', 2, 4), sources: [part('item', 2, 4, 'Ribcracker')] },
+        ])
+        expect(tip(w)).toEqual([
+          ['', 'Min', 'Max'],
+          ['Fire damage', '5', '15'],
+          ['Poison damage (3 s)', '30', '60'],
+          ['Magic damage', '2', '4'],
+          ['Total', '37', '79'],
+        ])
+      })
+
+      it('détaille aussi des dégâts sans source : leur titre puis le total', async () => {
+        const { w } = await hover([damage('cold', 1, 3)])
+        expect(tip(w)).toEqual([
+          ['', 'Min', 'Max'],
+          ['Cold damage', '1', '3'],
+          ['Total', '1', '3'],
+        ])
+      })
+
+      it('écrit le minimum et le maximum d\'un type même égaux, la durée du poison dans son libellé', async () => {
+        const { w } = await hover([damage('physical', 12, 12), damage('poison', 75, 75, 5), damage('fire', 1, 3)])
+        expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+          ['Physical damage', '12', '12'],
+          ['Poison damage (5 s)', '75', '75'],
+          ['Fire damage', '1', '3'],
+        ])
+      })
+
+      it('en français', async () => {
+        store.status = { language: 'fr' } as Status
+        const { w } = await hover()
+        expect(damageRow(w).get('th').text()).toBe('Dégâts')
+        expect(damageRow(w).get('td').text()).toMatch(/^99–1 763/)
+        expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+          ['Dégâts physiques', '60', '151'],
+          ['Dégâts de feu', '5', '15'],
+          ['Dégâts de froid', '1', '3'],
+          ['Dégâts de foudre', '1', '1 530'],
+          ['Dégâts de poison (3 s)', '30', '60'],
+          ['Dégâts magiques', '2', '4'],
+        ])
+        expect(tip(w).map((r) => r[0])).toEqual([
+          '',
+          'Dégâts physiques',
+          'Base',
+          'Insight',
+          'Sigon’s Gage (bonus de set)',
+          'Sigon’s Complete Steel (4 pièces)',
+          'Dégâts améliorés',
+          'Force',
+          'Dextérité',
+          'Arrondi',
+          'Dégâts de feu',
+          'Dégâts de froid',
+          'Dégâts de foudre',
+          'Dégâts de poison (3 s)',
+          'Dégâts magiques',
+          'Total',
+        ])
+      })
+
+      it('en français, la durée du poison dans son libellé', async () => {
+        store.status = { language: 'fr' } as Status
+        const { w } = await hover([damage('poison', 75, 75, 5)])
+        expect(w.get('.sources tr.section').findAll('th, td').map((c) => c.text())).toEqual([
+          'Dégâts de poison (5 s)',
+          '75',
+          '75',
+        ])
+      })
     })
   })
 

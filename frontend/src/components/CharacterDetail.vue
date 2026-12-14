@@ -7,6 +7,7 @@ import {
   type CharacterStats,
   type FolderInfo,
   type ItemRecord,
+  type MercenaryInfo,
   type MercenaryStats,
   type OccupiedCells,
 } from '../api'
@@ -30,6 +31,7 @@ import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
+import MercenaryCard from './MercenaryCard.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 
@@ -54,6 +56,8 @@ const carryConflicts = ref<CarryConflict[]>([])
  */
 const stats = ref<CharacterStats | null>(null)
 const mercenaryStats = ref<MercenaryStats | null>(null)
+/** identité du mercenaire (nom, type, expérience) : la carte en tête de son bloc */
+const mercenary = ref<MercenaryInfo | null>(null)
 /** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
 const weaponSet = ref(0)
 const loading = ref(false)
@@ -77,6 +81,7 @@ async function load() {
     carryConflicts.value = res.inventoryCarryConflicts
     stats.value = res.stats
     mercenaryStats.value = res.mercenaryStats
+    mercenary.value = res.mercenary
     selected.value = null
     prunePicks(props.character.id, [...res.items, ...res.potions])
   } catch (e) {
@@ -92,11 +97,21 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-/** colonnes du personnage dans le bloc des statistiques, avant celle du mercenaire */
-const STAT_PARTS = ['main', 'resistances', 'others'] as const
+/** colonnes des statistiques du personnage, dans son bloc : les statistiques puis, dessous, les résistances ; les autres
+ * à côté */
+const STAT_COLUMNS = [['main', 'resistances'], ['others']] as const
+
+/** bloc du mercenaire : le personnage en a un (identité, statistiques, poupée) ou des objets de mercenaire */
+const showMercenary = computed(
+  () =>
+    !!mercenary.value ||
+    !!mercenaryStats.value ||
+    props.character.hasMercenary ||
+    items.value.some((r) => r.location === 'mercenary'),
+)
 
 // groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement et les
-// statistiques pour une mule
+// blocs des porteurs (clé « stats ») pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
   () => (mule.value ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups'),
   () => (mule.value ? ['belt', 'equipped', 'stats'] : ['belt']),
@@ -244,11 +259,13 @@ async function restore() {
       @highlight="highlight = $event"
     />
 
-    <!-- deux colonnes de haut en bas : layout puis liste à gauche, fiche de l'objet à droite -->
+    <!-- deux colonnes : blocs des porteurs, layout puis liste à gauche ; fiche de l'objet à droite, sur toute la
+         hauteur -->
     <div class="body">
-      <!-- statistiques repliables, sur toute la largeur au-dessus du layout : une colonne par partie, puis le mercenaire
-           s'il y en a un (sinon les trois autres prennent toute la largeur) -->
-      <section v-if="stats" class="stats-block">
+      <!-- blocs des porteurs, repliables ensemble, au-dessus du layout : le personnage (son équipement, ses
+           statistiques) puis le mercenaire s'il en a un (sa carte, son équipement, ses statistiques), côte à côte quand
+           la place le permet -->
+      <section v-if="stats" class="wearers-block">
         <button
           type="button"
           class="group-title"
@@ -257,27 +274,66 @@ async function restore() {
           @click="toggleGroup('stats')"
         >
           <span class="chevron">▾</span>
-          {{ t('stats.title') }}
+          {{ t('wearers.title') }}
         </button>
-        <div v-if="!isCollapsed('stats')" class="stats-columns">
-          <div v-for="part in STAT_PARTS" :key="part" class="stats-column">
-            <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
-            <StatsPanel
-              :only="part"
-              :base="stats.base"
-              :equipped="stats.equipped[weaponSet]"
-              :sources="stats.equippedSources[weaponSet]"
-              :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-            />
-          </div>
-          <div v-if="mercenaryStats" class="stats-column">
-            <h4 class="stats-subtitle">{{ t('stats.mercenary', { n: mercenaryStats.level }) }}</h4>
-            <StatsPanel
-              :base="mercenaryStats.base"
-              :equipped="mercenaryStats.equipped"
-              :sources="mercenaryStats.equippedSources"
-            />
-          </div>
+        <div v-if="!isCollapsed('stats')" class="wearers">
+          <section class="wearer character">
+            <h3 class="wearer-title">{{ t('wearers.character') }}</h3>
+            <div class="wearer-body">
+              <CharacterLayout
+                v-if="!mule"
+                class="wearer-doll"
+                part="equipment"
+                :name="character.name"
+                :items="items"
+                v-model:weapon-set="weaponSet"
+                :selected-id="selected?.id"
+                @select="selected = $event"
+              />
+              <div class="stats-columns">
+                <div v-for="parts in STAT_COLUMNS" :key="parts[0]" class="stats-column">
+                  <div v-for="part in parts" :key="part" class="stats-part">
+                    <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
+                    <StatsPanel
+                      :only="part"
+                      :base="stats.base"
+                      :equipped="stats.equipped[weaponSet]"
+                      :sources="stats.equippedSources[weaponSet]"
+                      :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section v-if="showMercenary" class="wearer mercenary">
+            <h3 class="wearer-title">{{ t('group.mercenary') }}</h3>
+            <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
+            <div class="wearer-body">
+              <CharacterLayout
+                v-if="!mule"
+                class="wearer-doll"
+                part="mercenary"
+                :name="character.name"
+                :items="items"
+                :has-mercenary="character.hasMercenary"
+                :selected-id="selected?.id"
+                @select="selected = $event"
+              />
+              <div v-if="mercenaryStats" class="stats-columns">
+                <div class="stats-column">
+                  <h4 class="stats-subtitle">{{ t('stats.main') }}</h4>
+                  <StatsPanel
+                    :base="mercenaryStats.base"
+                    :equipped="mercenaryStats.equipped"
+                    :sources="mercenaryStats.equippedSources"
+                    :defense="mercenaryStats.defense"
+                    :damage="mercenaryStats.damage"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </section>
       <div v-if="!loading" class="layout">
@@ -297,9 +353,7 @@ async function restore() {
           :items="items"
           :hidden="hiddenCells"
           :potions="potions"
-          :hide-equipment="mule"
-          :has-mercenary="character.hasMercenary"
-          v-model:weapon-set="weaponSet"
+          part="grids"
           :highlight="highlight"
           :selected-id="selected?.id"
           @select="selected = $event"
@@ -445,18 +499,16 @@ h2 {
      dans une fenêtre trop basse, c'est la fiche entière qui défile */
   flex: 1 0 auto;
   display: grid;
-  /* à gauche, la largeur du layout (au moins 600 px si la place le permet, et jamais plus que la place) ;
-     la fiche de l'objet juste à côté, de largeur bornée comme l'aperçu de l'onglet Objets */
-  grid-template-columns:
-    minmax(min(600px, 100% - var(--preview-width) - var(--column-gap)), max-content)
-    var(--preview-width);
+  /* à gauche, les blocs des porteurs, le layout et la liste prennent toute la largeur que laisse la fiche de l'objet ;
+     celle-ci, à droite, de largeur bornée comme l'aperçu de l'onglet Objets */
+  grid-template-columns: minmax(0, 1fr) var(--preview-width);
   grid-template-rows: auto auto minmax(var(--list-min-height), 1fr);
-  justify-content: start;
   column-gap: var(--column-gap);
 }
-/* statistiques sur toute la largeur de la fiche, au-dessus du layout et de la fiche de l'objet */
-.body > .stats-block {
-  grid-column: 1 / -1;
+/* à gauche, de haut en bas : blocs des porteurs, layout, liste ; une rangée vide (blocs absents pendant le
+   chargement, layout absent) ne prend aucune hauteur */
+.body > .wearers-block {
+  grid-column: 1;
   grid-row: 1;
 }
 .body > .layout {
@@ -467,15 +519,16 @@ h2 {
   grid-column: 1;
   grid-row: 3;
 }
-/* la fiche de l'objet commence au niveau du layout */
+/* la fiche de l'objet occupe toute la hauteur de la fiche, des blocs des porteurs jusqu'au bas de la liste */
 .body > .preview-column {
   grid-column: 2;
-  grid-row: 2 / -1;
+  grid-row: 1 / -1;
 }
-/* largeur idéale du layout : chaque colonne de panneaux à sa largeur maximale (cases de 34 px, plus le cadre du
-   panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc cette largeur ne
-   compte que pour max-content ; sans elle, max-content serait la largeur minimale des colonnes (cases de 18 px) */
-.layout :deep(.column) {
+/* largeur idéale de la poupée de chaque porteur : chaque colonne de panneaux à sa largeur maximale (cases de 34 px,
+   plus le cadre du panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc
+   cette largeur ne compte que pour la largeur max-content de la poupée (flex-basis: auto dans .wearer-body) ; sans
+   elle, ce serait la largeur minimale des colonnes (cases de 18 px) */
+.wearer-doll :deep(.column) {
   width: 100vw;
 }
 /* barre de sélection sous les grilles (qui finissent déjà par 10 px de marge) : même écart avant la liste */
@@ -590,13 +643,57 @@ h2 {
   max-height: min(100%, 100cqh);
   overflow: auto;
 }
-.stats-block {
+.wearers-block {
   margin-bottom: 12px;
-  /* sa largeur ne compte pas dans celle des colonnes de la fiche : il prend celle qu'elles lui laissent */
-  contain: inline-size;
+  /* conteneur de requête des blocs des porteurs : sa largeur est celle de la colonne de gauche de la fiche */
+  container: wearers / inline-size;
 }
-/* colonnes égales côte à côte : les quatre tiennent sur une ligne jusqu'à un bloc de 968 px (4 × 230 + 3 × 16), puis
-   passent à la ligne. 230 px : largeur minimale du tableau des résistances en français (226 px, « -110 (-100) ») */
+/* blocs des porteurs empilés ; côte à côte dès 1000 px, le personnage (deux colonnes de statistiques) plus large que
+   le mercenaire (une seule) */
+.wearers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 32px;
+}
+@container wearers (min-width: 1000px) {
+  .wearers:has(> .mercenary) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+/* titre d'un porteur : comme le titre d'un groupe, souligné d'un filet */
+.wearer-title {
+  margin: 0 0 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+/* poupée puis statistiques, côte à côte quand le bloc le permet ; la poupée à sa largeur idéale (cases de 34 px),
+   réduite jusqu'à des cases de 18 px avant que les statistiques passent dessous */
+.wearer-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.wearer-doll {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.wearer-body > .stats-columns {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+/* statistiques du mercenaire (une colonne, trois tableaux empilés) : au plus deux sous-colonnes de large, pour que
+   les colonnes « Base » / « Avec objets » et des difficultés restent près de leurs libellés dans un bloc empilé */
+.mercenary .wearer-body > .stats-columns {
+  max-width: 460px;
+}
+/* colonnes égales côte à côte, passant à la ligne sous 230 px chacune : largeur minimale du tableau des résistances
+   en français (226 px, « -110 (-100) ») */
 .stats-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -604,6 +701,11 @@ h2 {
 }
 .stats-column {
   min-width: 0;
+}
+/* parties empilées d'une colonne du personnage (sous-titre et tableau) : séparées comme deux colonnes passées à la
+   ligne (écart vertical de .stats-columns) */
+.stats-part + .stats-part {
+  margin-top: 12px;
 }
 /* sous-titre de colonne : comme le titre d'un groupe, plus petit et plus discret */
 .stats-subtitle {

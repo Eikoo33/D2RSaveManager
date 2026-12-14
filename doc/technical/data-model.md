@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, made from the values and the breakdowns of `d2r_core::statistics`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -77,7 +77,8 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
                   // hasCube: a Horadric Cube (code box) in the inventory or the personal stash, the rule of the
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], potions: ItemRecord[],
-                  inventoryCarryConflicts: CarryConflict[], stats: CharacterStats, mercenaryStats: MercenaryStats | null }
+                  inventoryCarryConflicts: CarryConflict[], stats: CharacterStats, mercenaryStats: MercenaryStats | null,
+                  mercenary: MercenaryInfo | null }
                   // potions: the potions of the inventory, personal stash and cube (not those of the belt), as full
                   // records (id, contentHash, location, x / y, item in the item language), for the layouts only:
                   // never in items, searched, counted (itemCount) nor exported; their cells are also in hiddenCells;
@@ -89,15 +90,57 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
                   // not be read
                   // mercenaryStats: statistics of its mercenary (EF-PERS-09), null without a mercenary of known type
                   // (hireling.txt) and experience
+                  // mercenary: identity of its mercenary (mercenary information, EF-PERS-10), null without a mercenary
+                  // or with a type unknown to hireling.txt
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
                   equippedSources: StatBreakdown[] }
                   // base: the values of the save, without the items; equipped: two values with the active items
                   // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12);
                   // equippedSources: the detail by source of each, parallel to equipped
-MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown }
+MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
+                  defense: MercenaryDefense, damage: DamageLine[] }
+MercenaryDefense { base, withItems, sources: SourceLine[] }
+                  // the defense of the mercenary as the mercenary panel of the game shows it: base, that of its
+                  // type at its level (hireling.txt Defense, Def/Lvl) plus a quarter of its base dexterity (rounded
+                  // down, M19); withItems, with the items it wears (each armour with its own enhanced defense, the
+                  // defense and defense per level of every item and set bonus) and a quarter of its dexterity with
+                  // them; neither the auras nor the skills; sources: its detail, a base line (= base) then item /
+                  // ownSetBonus / setBonus lines, then a dexterity line (what the dexterity of the items adds), a
+                  // line at 0 left out, adding up to withItems (rules:
+                  // business-rules.md, "Defense of the mercenary"; d2r-core statistics::defense)
+MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSkillLevel,
+                  variantSkillLevelWithItems, variantSkillLevelSources: SourceLine[], dead, level, experience,
+                  levelExperience, nextLevelExperience }
+                  // name, kind, variant in the interface language; name "?" for a name number outside its list;
+                  // variant "" when the row has no Skill2; variantSkill: the same skill, language-independent
+                  // (its skill column of skills.txt, e.g. "Holy Freeze", "Fire Arrow", "Stun"), "" without Skill2; act 1–5; difficulty 1–3 (hired in Normal, Nightmare, Hell);
+                  // levelExperience / nextLevelExperience: experience of the current / next level, next null at 98
+                  // variantSkillLevel: base level of the variant skill (hireling.txt Level2, LvlPerLvl2);
+                  // variantSkillLevelWithItems: with the +all skills and +that skill of the items it wears and
+                  // of the set bonuses they make active; variantSkillLevelSources: its detail by source (base line,
+                  // then item / ownSetBonus / setBonus lines, a line at 0 left out), adding up to it; 0, 0 and []
+                  // without Skill2 (rules: business-rules.md, "Mercenary identity"; d2r-core
+                  // statistics::mercenary_variant_skill_level)
                   // level: from its experience (hireling.txt), for the requirements of its items; base: the values of
                   // its type at its level; equipped: with the items it wears (no weapon swap); equippedSources: its
                   // detail by source
+                  // damage (MercenaryStats): its damages with the items it wears, only the kinds that are not 0, in
+                  // the order physical, fire, cold, lightning, poison, magic; [] without any damage (auras and
+                  // skills not counted; rules: business-rules.md, "Damage of the mercenary"; d2r-core
+                  // statistics::damage)
+DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | "magic", min, max,
+                  seconds: number | null, sources: DamageSourceLine[] }
+                  // poison: min / max are the total damage over its length, seconds its length (the average of its
+                  // sources, 25 frames per second); seconds null for the other kinds
+DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent" | "strength" | "dexterity"
+                  | "rounding", name: string | null, pieces: number | null, min, max }
+                  // the lines of a DamageLine add up to its min and to its max (a line at 0 on both left out), in
+                  // order: base (the damage of its type, hireling.txt Dmg-Min / Dmg-Max / Dmg/Lvl; physical only),
+                  // item / ownSetBonus / setBonus as in SourceLine (the weapon's item line holds its base damage
+                  // raised by its own enhanced damage, plus its flat damage), then for the physical damage only:
+                  // strength / dexterity (the damage the attribute gives with the weapon, weapons.txt StrBonus /
+                  // DexBonus), percent (the damage the enhanced damage of the items other than the weapon gives),
+                  // rounding; name: the item or set name in the item language, null otherwise; pieces: setBonus only
 StatValues      { strength, dexterity, vitality: number | null, energy: number | null, life, mana: number | null,
                   stamina: number | null,
                   resistances: { fire, cold, lightning, poison: [normal, nightmare, hell] },

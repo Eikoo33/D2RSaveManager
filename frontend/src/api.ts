@@ -308,6 +308,42 @@ export interface CharacterDetail {
   stats: CharacterStats
   /** absent sans mercenaire de type et d'expérience connus */
   mercenaryStats: MercenaryStats | null
+  /** identité du mercenaire ; absente sans mercenaire ou pour un type inconnu de `hireling.txt` */
+  mercenary: MercenaryInfo | null
+}
+
+/** identité et expérience du mercenaire, textes dans la langue de l'interface */
+export interface MercenaryInfo {
+  name: string
+  /** type : Rogue Scout, Desert Mercenary, Iron Wolf, Barbarian… */
+  kind: string
+  /** acte d'embauche, 1 à 5 */
+  act: number
+  /** difficulté d'embauche : 1 normal, 2 cauchemar, 3 enfer */
+  difficulty: number
+  /** variante : nom de sa première compétence (Prayer, Holy Freeze…), vide si aucune */
+  variant: string
+  /**
+   * compétence de la variante, identifiant indépendant de la langue (colonne `skill` de skills.txt : Prayer,
+   * Holy Freeze, Cold Arrow…), vide si aucune ; donne son icône
+   */
+  variantSkill: string
+  /** niveau de base de la compétence de variante, sans objets ; 0 sans compétence de variante */
+  variantSkillLevel: number
+  /** niveau de la compétence de variante avec les objets du mercenaire (+ toutes compétences…) ; 0 sans compétence */
+  variantSkillLevelWithItems: number
+  /**
+   * détail par source du niveau avec objets : la base, puis les objets et bonus de sets, dont la somme donne
+   * `variantSkillLevelWithItems` ; [] sans compétence de variante
+   */
+  variantSkillLevelSources: SourceLine[]
+  dead: boolean
+  level: number
+  experience: number
+  /** expérience au début du niveau actuel */
+  levelExperience: number
+  /** expérience du niveau suivant ; null au niveau maximum */
+  nextLevelExperience: number | null
 }
 
 /** statistiques d'un porteur, de base ou avec ses objets */
@@ -351,6 +387,49 @@ export interface MercenaryStats {
   base: StatValues
   equipped: StatValues
   equippedSources: StatBreakdown
+  /** défense, sans et avec objets ; `sources` s'additionnent en `withItems` */
+  defense: { base: number; withItems: number; sources: SourceLine[] }
+  /**
+   * dégâts avec objets, un type par ligne et seulement ceux qui ne sont pas nuls, dans l'ordre physique, feu, froid,
+   * foudre, poison, magie ; [] sans dégâts
+   */
+  damage: DamageLine[]
+}
+
+/** type de dégâts, dans l'ordre de l'écran du jeu */
+export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
+
+/** dégâts d'un type : minimum, maximum et leur détail par source */
+export interface DamageLine {
+  kind: DamageKind
+  min: number
+  max: number
+  /** poison seulement : durée en secondes ; null sinon */
+  seconds: number | null
+  /** lignes dont les `min` et les `max` s'additionnent en `min` et `max` */
+  sources: DamageSourceLine[]
+}
+
+/** nature d'une ligne du détail des dégâts */
+export type DamageSourceKind =
+  | 'base'
+  | 'item'
+  | 'ownSetBonus'
+  | 'setBonus'
+  | 'percent'
+  | 'strength'
+  | 'dexterity'
+  | 'rounding'
+
+/** part d'une source dans les dégâts d'un type : son minimum et son maximum */
+export interface DamageSourceLine {
+  kind: DamageSourceKind
+  /** nom de l'objet (item, ownSetBonus) ou du set (setBonus), dans la langue des objets ; null sinon */
+  name: string | null
+  /** setBonus seulement : nombre de pièces portées */
+  pieces: number | null
+  min: number
+  max: number
 }
 
 /** nature d'une ligne du détail d'une valeur */
@@ -361,6 +440,7 @@ export type SourceKind =
   | 'ownSetBonus'
   | 'setBonus'
   | 'percent'
+  | 'dexterity'
   | 'rounding'
   | 'penalty'
   | 'cap'

@@ -4131,7 +4131,59 @@
           "damageReduced": [],
           "damageReducedPercent": [],
           "magicDamageReduced": []
-        }
+        },
+        "defense": {
+          "base": 1600,
+          "withItems": 1600,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 1600
+            }
+          ]
+        },
+        "damage": [
+          {
+            "kind": "physical",
+            "min": 67,
+            "max": 74,
+            "seconds": null,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "min": 67,
+                "max": 74
+              }
+            ]
+          }
+        ]
+      },
+      "mercenary": {
+        "name": "Fazel",
+        "kind": "Desert Mercenary",
+        "act": 2,
+        "difficulty": 2,
+        "variant": "Might",
+        "variantSkill": "Might",
+        "variantSkillLevel": 19,
+        "variantSkillLevelWithItems": 19,
+        "variantSkillLevelSources": [
+          {
+            "kind": "base",
+            "name": null,
+            "pieces": null,
+            "value": 19
+          }
+        ],
+        "dead": false,
+        "level": 94,
+        "experience": 100734770,
+        "levelExperience": 100730400,
+        "nextLevelExperience": 103968000
       }
     }
   }

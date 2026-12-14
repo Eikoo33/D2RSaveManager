@@ -634,6 +634,7 @@ describe('onglet Characters', () => {
         inventoryCarryConflicts: [],
         stats: characterStats(),
         mercenaryStats: null,
+        mercenary: null,
       }))
     })
     const size = async (w: P, value: string) => {

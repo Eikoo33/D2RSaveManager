@@ -4,20 +4,28 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::mercenaries::Mercenaries;
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::skills_and_classes::class_name;
+use d2r_core::statistics::damage::mercenary_damage;
+use d2r_core::statistics::defense::mercenary_defense;
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
+    mercenary_variant_skill_level,
 };
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
-use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
-use crate::models::statistics::{CharacterStats, MercenaryStats, SourceNames, StatBreakdown};
+use crate::models::saves::{
+    CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
+};
+use crate::models::statistics::{
+    CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
+};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
@@ -108,6 +116,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         inventory_carry_conflicts: Vec::new(),
         stats: CharacterStats::default(),
         mercenary_stats: None,
+        mercenary: None,
     }
 }
 
@@ -149,7 +158,7 @@ fn readable(
             )
         })
         .collect();
-    let (stats, mercenary_stats) = statistics(describer, character, &items, languages);
+    let (stats, mercenary_stats, mercenary) = wearers(describer, character, &items, languages);
     // the potions of the grids are served for the layouts, never listed nor counted
     let potions: Vec<ItemRecord> = items
         .iter()
@@ -215,17 +224,23 @@ fn readable(
         inventory_carry_conflicts,
         stats,
         mercenary_stats,
+        mercenary,
     }
 }
 
-/// The statistics of `character` and of its mercenary, their sources named by `records`, the
-/// records of all its items (those of the character, then those of the mercenary).
-fn statistics(
+/// The statistics of `character` and of its mercenary, and its mercenary, their sources named
+/// by `records`, the records of all its items (those of the character, then those of the
+/// mercenary).
+fn wearers(
     describer: &ItemDescriber<'_>,
     character: &Character,
     records: &[ItemRecord],
     languages: Languages,
-) -> (CharacterStats, Option<MercenaryStats>) {
+) -> (
+    CharacterStats,
+    Option<MercenaryStats>,
+    Option<MercenaryInfo>,
+) {
     let tables = describer.codec;
     let set = |set_key: &str| describer.set_name(set_key, languages.items);
     let character_item = |index: usize| records[index].item.name.clone();
@@ -245,10 +260,38 @@ fn statistics(
     };
     let mercenary_stats = mercenary_statistics(tables, character)
         .zip(mercenary_breakdown(tables, character))
-        .map(|(statistics, breakdown)| {
-            MercenaryStats::new(statistics, StatBreakdown::new(breakdown, &mercenary_names))
+        .zip(mercenary_damage(tables, character))
+        .map(|((statistics, breakdown), damage)| {
+            let defense = mercenary_defense(
+                tables,
+                character,
+                statistics.base.dexterity,
+                statistics.equipped.dexterity,
+            )
+            .expect("a mercenary with statistics has a defense");
+            MercenaryStats::new(
+                statistics,
+                StatBreakdown::new(breakdown, &mercenary_names),
+                MercenaryDefense::new(defense, &mercenary_names),
+                damage
+                    .into_iter()
+                    .map(|damage| DamageLine::new(damage, &mercenary_names))
+                    .collect(),
+            )
         });
-    (stats, mercenary_stats)
+    let mercenary = Mercenaries::game()
+        .identity(
+            character,
+            describer.strings,
+            describer.skills_and_classes,
+            languages.ui,
+        )
+        .map(|identity| {
+            let skill_level =
+                mercenary_variant_skill_level(tables, describer.skills_and_classes, character);
+            MercenaryInfo::new(identity, skill_level.unwrap_or_default(), &mercenary_names)
+        });
+    (stats, mercenary_stats, mercenary)
 }
 
 /// The items of a list that all lie at `location`.
@@ -271,8 +314,13 @@ mod tests {
 
     use super::{Source, readable, scan_character};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::saves::{CarryConflict, CharacterDetail, CharacterInfo, OccupiedCells};
-    use crate::models::statistics::{CharacterStats, MercenaryStats, SourceKind, SourceLine};
+    use crate::models::saves::{
+        CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
+    };
+    use crate::models::statistics::{
+        CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense, MercenaryStats, SourceKind,
+        SourceLine,
+    };
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
@@ -354,6 +402,7 @@ mod tests {
                 inventory_carry_conflicts: Vec::new(),
                 stats: CharacterStats::default(),
                 mercenary_stats: None,
+                mercenary: None,
             }
         );
     }
@@ -438,6 +487,144 @@ mod tests {
     }
 
     #[test]
+    fn the_mercenary_is_named_in_the_interface_language() {
+        let french_interface = Languages {
+            ui: Language::Fr,
+            items: Language::En,
+        };
+        assert_eq!(
+            eikar("", french_interface).mercenary,
+            Some(MercenaryInfo {
+                name: "Alhizir".to_owned(),
+                kind: "Mercenaire du désert".to_owned(),
+                act: 2,
+                difficulty: 3,
+                variant: "Immobilisation sacrée".to_owned(),
+                variant_skill: "Holy Freeze".to_owned(),
+                variant_skill_level: 16,
+                variant_skill_level_with_items: 16,
+                variant_skill_level_sources: vec![SourceLine {
+                    kind: SourceKind::Base,
+                    name: None,
+                    pieces: None,
+                    value: 16,
+                }],
+                dead: false,
+                level: 94,
+                experience: 110_609_912,
+                level_experience: 109_124_600,
+                next_level_experience: Some(112_632_000),
+            })
+        );
+    }
+
+    /// The statistics of Ilda's mercenary, its items named in French.
+    fn ilda_mercenary_in_french() -> MercenaryStats {
+        let file = "Ilda.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Ilda.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let french_items = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        scan(&store, file, "", french_items)
+            .mercenary_stats
+            .expect("a known mercenary")
+    }
+
+    #[test]
+    fn the_defense_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let line = |kind, name: Option<&str>, value| SourceLine {
+            kind,
+            name: name.map(str::to_owned),
+            pieces: None,
+            value,
+        };
+        // its type in Hell at level 90 and a quarter of its dexterity, its Andariel's Visage,
+        // its armour of Treachery and the quarter of the dexterity they add: 2,568 in the game
+        assert_eq!(
+            ilda_mercenary_in_french().defense,
+            MercenaryDefense {
+                base: 1487,
+                with_items: 2568,
+                sources: vec![
+                    line(SourceKind::Base, None, 1487),
+                    line(SourceKind::Item, Some("Visage d’Andarielle"), 359),
+                    line(SourceKind::Item, Some("Traîtrise"), 721),
+                    line(SourceKind::Dexterity, None, 1),
+                ],
+            }
+        );
+    }
+
+    #[test]
+    fn the_damage_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let damage = ilda_mercenary_in_french().damage;
+        // the physical, fire and poison damages of its Insight voulge
+        assert_eq!(
+            damage
+                .iter()
+                .map(|line| (line.kind, line.min, line.max))
+                .collect::<Vec<_>>(),
+            [
+                (DamageKind::Physical, 511, 2943),
+                (DamageKind::Fire, 5, 30),
+                (DamageKind::Poison, 75, 75),
+            ]
+        );
+        assert_eq!(
+            damage[1].sources,
+            [DamageSourceLine {
+                kind: SourceKind::Item,
+                name: Some("Spiritualité".to_owned()),
+                pieces: None,
+                min: 5,
+                max: 30,
+            }]
+        );
+    }
+
+    #[test]
+    fn the_variant_skill_level_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let file = "Ilda.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Ilda.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let french_items = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        let mercenary = scan(&store, file, "", french_items)
+            .mercenary
+            .expect("a known mercenary");
+        // Prayer in Hell at level 90, and +2 to all skills on Andariel's Visage
+        assert_eq!(
+            (
+                mercenary.variant_skill_level,
+                mercenary.variant_skill_level_with_items,
+                mercenary.variant_skill_level_sources
+            ),
+            (
+                18,
+                20,
+                vec![
+                    SourceLine {
+                        kind: SourceKind::Base,
+                        name: None,
+                        pieces: None,
+                        value: 18,
+                    },
+                    SourceLine {
+                        kind: SourceKind::Item,
+                        name: Some("Visage d’Andarielle".to_owned()),
+                        pieces: None,
+                        value: 2,
+                    },
+                ]
+            )
+        );
+    }
+
+    #[test]
     fn a_readable_save_gives_the_information_of_the_character() {
         assert_eq!(
             eikar("", ENGLISH).character,
@@ -487,7 +674,9 @@ mod tests {
             mercenary_statistics(tables, &character)
                 .map(|statistics| MercenaryStats::new(
                     statistics,
-                    mercenary.equipped_sources.clone()
+                    mercenary.equipped_sources.clone(),
+                    mercenary.defense.clone(),
+                    mercenary.damage.clone()
                 ))
                 .as_ref()
         );

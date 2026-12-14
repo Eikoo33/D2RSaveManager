@@ -186,6 +186,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         inventory_carry_conflicts: Default::default(),
         stats: Default::default(),
         mercenary_stats: Default::default(),
+        mercenaries: Default::default(),
         signatures: Vec::new(),
     }
 }

@@ -39,6 +39,9 @@ const NPCS_MARKER: u32 = 0x7701;
 const STATS_MARKER: u32 = 0x6667;
 /// Marker of the skills section, `if`.
 const SKILLS_MARKER: u32 = 0x6669;
+/// Bit of the mercenary flags set when it is dead.
+const MERCENARY_DEAD: u32 = 0x0001_0000;
+
 /// Marker of the mercenary section, `jf`.
 const MERCENARY_MARKER: u32 = 0x666A;
 /// Marker of the golem section, `kf`.
@@ -127,6 +130,11 @@ pub struct Character {
     /// Experience of the mercenary (its level follows from it and from its type); none
     /// without a mercenary.
     pub mercenary_experience: Option<u32>,
+    /// Name number of the mercenary, from the first name of its type (`NameFirst` of
+    /// `hireling.txt`); none without a mercenary.
+    pub mercenary_name: Option<u16>,
+    /// The mercenary is dead; none without a mercenary.
+    pub mercenary_dead: Option<bool>,
     /// Anya's scroll of resistance read, in Normal, Nightmare and Hell (quest "Prison of
     /// Ice", act 5).
     pub anya_scrolls: [bool; 3],
@@ -254,7 +262,7 @@ fn read_character_section(
     // hotkeys and active skills, appearance, town per difficulty, map seed
     reader.skip_bytes(16 * 4 + 4 * 4 + 16 + 16 + 3 + 4);
     // mercenary: dead flag, seed, name, type, experience
-    reader.read_u32()?;
+    let merc_flags = reader.read_u32()?;
     let merc_seed = reader.read_u32()?;
     let merc_name = reader.read_u16()?;
     let merc_type = reader.read_u16()?;
@@ -262,6 +270,10 @@ fn read_character_section(
     character.has_mercenary = merc_seed != 0 || merc_name != 0 || merc_xp != 0;
     character.mercenary_type = character.has_mercenary.then_some(merc_type);
     character.mercenary_experience = character.has_mercenary.then_some(merc_xp);
+    character.mercenary_name = character.has_mercenary.then_some(merc_name);
+    character.mercenary_dead = character
+        .has_mercenary
+        .then_some(merc_flags & MERCENARY_DEAD != 0);
     // preview (character selection)
     let preview_name = if version >= 104 {
         reader.skip_bytes(6 * 8 + 6 * 4);
@@ -393,6 +405,7 @@ mod tests {
         skill_count: usize,
         level: u64,
         last_save_time: u64,
+        merc_flags: u64,
         merc_seed: u64,
         merc_name: u64,
         merc_type: u64,
@@ -424,6 +437,7 @@ mod tests {
                 skill_count: 2,
                 level: 12,
                 last_save_time: 1_700_000_000,
+                merc_flags: 0,
                 merc_seed: 0,
                 merc_name: 0,
                 merc_type: 0,
@@ -465,7 +479,8 @@ mod tests {
                 .write(0, 32)
                 .write(self.last_save_time, 32)
                 .write(0, 32)
-                .write_bytes(&[0; 16 * 4 + 4 * 4 + 32 + 3 + 4 + 4])
+                .write_bytes(&[0; 16 * 4 + 4 * 4 + 32 + 3 + 4])
+                .write(self.merc_flags, 32)
                 .write(self.merc_seed, 32)
                 .write(self.merc_name, 16)
                 .write(self.merc_type, 16)
@@ -566,6 +581,8 @@ mod tests {
             has_mercenary: false,
             mercenary_type: None,
             mercenary_experience: None,
+            mercenary_name: None,
+            mercenary_dead: None,
             anya_scrolls: [false; 3],
             items: vec![expected_rune(0, d2s.first_item_start())],
             item_list: Some(rune_list_span(d2s.first_item_start() - 2, 1)),
@@ -868,6 +885,8 @@ mod tests {
                     has_mercenary,
                     mercenary_type: has_mercenary.then_some(0),
                     mercenary_experience: has_mercenary.then(|| u32::try_from(merc_xp).unwrap()),
+                    mercenary_name: has_mercenary.then(|| u16::try_from(merc_name).unwrap()),
+                    mercenary_dead: has_mercenary.then_some(false),
                     merc_items,
                     merc_item_list,
                     ..expected()
@@ -899,6 +918,53 @@ mod tests {
             assert_eq!(
                 character.mercenary_experience, mercenary_experience,
                 "mercenary {merc_seed}, type {merc_type}, experience {merc_xp}"
+            );
+        }
+    }
+
+    #[test]
+    fn keeps_the_name_number_of_the_mercenary_only_when_there_is_one() {
+        // name number 0 is the first name of the list; without a mercenary, it is ignored
+        for (merc_seed, merc_name, mercenary_name) in [
+            (0, 0, None),
+            (7, 0, Some(0)),
+            (0, 18, Some(18)),
+            (7, 0xFFFF, Some(0xFFFF)),
+        ] {
+            let d2s = D2s {
+                merc_seed,
+                merc_name,
+                tail: [corpses(&[]), b"jf".to_vec(), list(&[]), b"kf\0".to_vec()].concat(),
+                ..D2s::default()
+            };
+            let character = read_d2s(&d2s.bytes()).unwrap();
+            assert_eq!(
+                character.mercenary_name, mercenary_name,
+                "mercenary {merc_seed}, name {merc_name}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_mercenary_is_dead_when_bit_16_of_its_flags_is_set() {
+        // without a mercenary, the flags are ignored
+        for (merc_seed, merc_flags, mercenary_dead) in [
+            (0, 0x0001_0000, None),
+            (7, 0, Some(false)),
+            (7, 0x0001_0000, Some(true)),
+            (7, 0xFFFF_FFFF, Some(true)),
+            (7, 0xFFFE_FFFF, Some(false)),
+        ] {
+            let d2s = D2s {
+                merc_flags,
+                merc_seed,
+                tail: [corpses(&[]), b"jf".to_vec(), list(&[]), b"kf\0".to_vec()].concat(),
+                ..D2s::default()
+            };
+            let character = read_d2s(&d2s.bytes()).unwrap();
+            assert_eq!(
+                character.mercenary_dead, mercenary_dead,
+                "mercenary {merc_seed}, flags {merc_flags:#x}"
             );
         }
     }
@@ -960,6 +1026,8 @@ mod tests {
                 has_mercenary: true,
                 mercenary_type: Some(0),
                 mercenary_experience: Some(0),
+                mercenary_name: Some(0),
+                mercenary_dead: Some(false),
                 merc_item_list: Some(rune_list_span(count_offset, 0)),
                 ..expected()
             })
@@ -1135,6 +1203,8 @@ mod tests {
                 has_mercenary: true,
                 mercenary_type: Some(0),
                 mercenary_experience: Some(0),
+                mercenary_name: Some(0),
+                mercenary_dead: Some(false),
                 ..expected()
             })
         );
@@ -1197,6 +1267,8 @@ mod tests {
                 has_mercenary: true,
                 mercenary_type: Some(0),
                 mercenary_experience: Some(0),
+                mercenary_name: Some(0),
+                mercenary_dead: Some(false),
                 corpse_items: vec![expected_rune(1, first_corpse_item(&d2s))],
                 item_error: Some(ReadError::EndOfFile {
                     bit: (bytes.len() as u64 - 2) * 8
