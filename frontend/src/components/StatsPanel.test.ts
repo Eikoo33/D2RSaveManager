@@ -458,6 +458,11 @@ describe('statistiques d’un porteur', () => {
       expect(cell.attributes('colspan')).toBe('2')
     })
 
+    it('écrit une seule valeur quand le minimum égale le maximum', () => {
+      const w = mountDamage([damage('cold', 12, 12)])
+      expect(damageRow(w).get('td').text()).toBe('12')
+    })
+
     it('ne montre aucune ligne de dégâts sans dégâts', () => {
       const w = mountDamage([])
       expect(w.findAll('table.combat tbody tr')).toHaveLength(1)
@@ -518,6 +523,15 @@ describe('statistiques d’un porteur', () => {
         ])
       })
 
+      it('écrit une seule valeur pour un type dont le minimum égale le maximum, poison compris', async () => {
+        const { w } = await hover([damage('physical', 12, 12), damage('poison', 75, 75, 5), damage('fire', 1, 3)])
+        expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+          ['Damage', '12'],
+          ['Poison damage', '75 over 5 s'],
+          ['Fire damage', '1–3'],
+        ])
+      })
+
       it('en français', async () => {
         store.status = { language: 'fr' } as Status
         const { w } = await hover()
@@ -550,6 +564,12 @@ describe('statistiques d’un porteur', () => {
           'Dégâts magiques',
           'Total',
         ])
+      })
+
+      it('en français, une seule valeur de poison', async () => {
+        store.status = { language: 'fr' } as Status
+        const { w } = await hover([damage('poison', 75, 75, 5)])
+        expect(w.get('.sources tr.section td').text()).toBe('75 en 5 s')
       })
     })
   })

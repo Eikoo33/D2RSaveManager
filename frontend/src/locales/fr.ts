@@ -383,7 +383,7 @@ const messages: Record<Key, string> = {
   'stats.damage.poison': 'Dégâts de poison',
   'stats.damage.magic': 'Dégâts magiques',
   'stats.damage.range': '{min}–{max}',
-  'stats.damage.poisonRange': '{min}–{max} en {seconds} s',
+  'stats.damage.poisonRange': '{range} en {seconds} s',
   'stats.attackSpeed': "Vitesse d'attaque",
   'stats.castRate': 'Vitesse de sort',
   'stats.hitRecovery': 'Récupération après un coup',

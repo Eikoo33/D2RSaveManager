@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DamageLine, DamageSourceLine, SourceLine } from '../api'
-import { formatNumber, t } from '../i18n'
+import { formatNumber, formatRange, t } from '../i18n'
 
 /**
  * Infobulle du détail d'une valeur avec objets : une ligne par source, dans l'ordre reçu (libellé puis part signée ;
  * la base sans signe), puis le total, égal à la valeur. Les noms d'objets et de sets arrivent dans la langue des
  * objets. Pour des dégâts, deux colonnes de parts, le minimum et le maximum, sous leur en-tête ; avec `damage`, une
- * section par type : son titre (nom et « min–max » dans la couleur du type), ses sources, puis le total de tous.
+ * section par type : son titre (nom et « min–max », ou une seule valeur, dans la couleur du type), ses sources,
+ * puis le total de tous.
  */
 const props = withDefaults(
   defineProps<{
@@ -28,13 +29,11 @@ const props = withDefaults(
 const sections = computed(
   () => props.damage?.map((d) => ({ head: d, lines: d.sources })) ?? [{ head: null, lines: props.lines }],
 )
-/** dégâts d'un type : « min–max », la durée du poison en plus, comme la fiche d'un objet */
-const range = (d: DamageLine) => {
-  const n = { min: formatNumber(d.min), max: formatNumber(d.max) }
-  return d.seconds === null
-    ? t('stats.damage.range', n)
-    : t('stats.damage.poisonRange', { ...n, seconds: formatNumber(d.seconds) })
-}
+/** dégâts d'un type : « min–max » (une seule valeur si égaux), la durée du poison en plus, comme la fiche d'un objet */
+const range = (d: DamageLine) =>
+  d.seconds === null
+    ? formatRange(d.min, d.max)
+    : t('stats.damage.poisonRange', { range: formatRange(d.min, d.max), seconds: formatNumber(d.seconds) })
 
 /** deux colonnes de parts (minimum, maximum) pour des dégâts */
 const ranged = computed(() => typeof props.total !== 'number')

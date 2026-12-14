@@ -387,7 +387,7 @@ const messages = {
   'stats.damage.poison': 'Poison damage',
   'stats.damage.magic': 'Magic damage',
   'stats.damage.range': '{min}–{max}',
-  'stats.damage.poisonRange': '{min}–{max} over {seconds} s',
+  'stats.damage.poisonRange': '{range} over {seconds} s',
   'stats.attackSpeed': 'Increased attack speed',
   'stats.castRate': 'Faster cast rate',
   'stats.hitRecovery': 'Faster hit recovery',

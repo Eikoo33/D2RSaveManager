@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
-import { formatNumber, t } from '../i18n'
+import { formatNumber, formatRange, t } from '../i18n'
 import StatSources from './StatSources.vue'
 
 /**
@@ -143,9 +143,7 @@ const bonuses = computed(() => [
 const damageTotal = computed(() =>
   props.damage.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
 )
-const damageRange = computed(() =>
-  t('stats.damage.range', { min: formatNumber(damageTotal.value.min), max: formatNumber(damageTotal.value.max) }),
-)
+const damageRange = computed(() => formatRange(damageTotal.value.min, damageTotal.value.max))
 
 const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
