@@ -420,10 +420,10 @@ const messages = {
   'stats.source.cap': 'Cap',
   'stats.source.total': 'Total',
   'mercenary.kindLine': '{kind} · Act {act} · {difficulty}',
-  'mercenary.level': 'Level {n}',
-  'mercenary.experienceBar': 'Experience towards the next level',
-  'mercenary.experience': 'Experience: {xp} ({percent})',
-  'mercenary.experienceMax': 'Experience: {xp} (max level)',
+  'experience.level': 'Level {n}',
+  'experience.bar': 'Experience towards the next level',
+  'experience.text': 'Experience: {xp} ({percent})',
+  'experience.max': 'Experience: {xp} (max level)',
 
   // objets
   'items.search': 'Search an item, a property…',
