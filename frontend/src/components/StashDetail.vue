@@ -17,6 +17,7 @@ import { isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import FolderBadge from './FolderBadge.vue'
 
 const props = defineProps<{
   stash: StashInfo
@@ -238,7 +239,7 @@ const groups = computed(() => {
         <h2>{{ stash.name }}</h2>
         <div class="sub muted">{{ t('stash.summary', { tabs: stash.tabCount, items: stash.itemCount }) }}</div>
         <div class="badges">
-          <span v-if="stash.archived" class="badge archived">{{ t('detail.archived', { folder: stash.folder }) }}</span>
+          <FolderBadge v-if="stash.archived">{{ t('detail.archived', { folder: stash.folder }) }}</FolderBadge>
           <span class="badge">{{ stash.file }}</span>
           <span class="badge">{{ t('stash.gold', { gold: formatNumber(stash.gold) }) }}</span>
         </div>

@@ -10,6 +10,7 @@ import {
 } from '../api'
 import { store } from '../store'
 import CharactersView from './CharactersView.vue'
+import FolderBadge from './FolderBadge.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
 import MoveMenu from './MoveMenu.vue'
@@ -303,7 +304,7 @@ describe('onglet Characters', () => {
       const w = await page()
       await select(w, 'old')
       expect(w.get('.toolbar h2').text()).toBe('old')
-      const badge = w.get('.toolbar .badge.archived')
+      const badge = w.get('.toolbar').getComponent(FolderBadge)
       expect(badge.text()).toBe('hidden from the game')
       expect(badge.attributes('title')).toBe('The game does not see these characters')
       expect(empty(w)).toBe('No character in this folder. Drag characters here from “Active characters”.')
@@ -750,6 +751,7 @@ describe('onglet Characters', () => {
       expect(tags(w, 'Hardcore')).toEqual(['⚠ partial read'])
       expect(card(w, 'Hardcore').get('.badge.warn').attributes('title')).toBe('tronqué')
       expect(tags(w, 'Zeta')).toEqual(['b'])
+      expect(card(w, 'Zeta').getComponent(FolderBadge).text()).toBe('b')
       expect(text(card(w, 'Softcore').get('.muted').text())).toBe('3 tabs · 10 items')
       expect(card(w, 'Hardcore').get('.date').text()).not.toBe('')
       expect(w.find('.grid-wrap .empty').exists()).toBe(false)

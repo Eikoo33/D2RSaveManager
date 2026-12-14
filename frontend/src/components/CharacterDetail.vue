@@ -32,6 +32,7 @@ import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
+import FolderBadge from './FolderBadge.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 
@@ -227,7 +228,7 @@ async function restore() {
           <span v-if="character.hardcore" class="badge hc">{{ t('hardcore') }}</span>
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
           <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
-          <span v-if="character.archived" class="badge archived">{{ t('detail.archived', { folder: character.folder }) }}</span>
+          <FolderBadge v-if="character.archived">{{ t('detail.archived', { folder: character.folder }) }}</FolderBadge>
         </div>
         <div class="badges gold">
           <span class="badge">{{ t('detail.goldCharacter', { gold: formatNumber(character.gold) }) }}</span>

@@ -12,6 +12,7 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import FolderBadge from './FolderBadge.vue'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 
 const PAGE_SIZE = 150
@@ -327,7 +328,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
               <div class="col-owner">
                 <div>
                   <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
-                  <template v-if="r.archived">{{ ' ' }}<span class="badge archived">{{ r.folder }}</span></template>
+                  <template v-if="r.archived">{{ ' ' }}<FolderBadge>{{ r.folder }}</FolderBadge></template>
                 </div>
                 <div class="faint small">{{ r.locationLabel }}</div>
               </div>
@@ -363,7 +364,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             {{ t('items.sizeValue', { w: selected.item.invWidth, h: selected.item.invHeight }) }}
           </div>
           <div v-if="selected.archived">
-            <span class="badge archived">{{ t('items.archivedIn', { folder: selected.folder }) }}</span>
+            <FolderBadge>{{ t('items.archivedIn', { folder: selected.folder }) }}</FolderBadge>
           </div>
         </div>
         <SetPanel :item="selected.item" :item-id="selected.id" />

@@ -5,6 +5,7 @@ import { store, toastError } from '../store'
 import { t } from '../i18n'
 import OwnerLink from './OwnerLink.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
+import FolderBadge from './FolderBadge.vue'
 
 /** Objets du set de l'objet affiché, et qui les possède (personnages et coffres, actifs et archivés). */
 const props = defineProps<{ item: DescribedItem; itemId?: string }>()
@@ -78,7 +79,7 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
                 :item-id="o.itemId"
                 :detail="o.locationLabel"
               />
-              <span v-if="o.archived" class="badge archived">{{ o.folder }}</span>
+              <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
             </li>
           </ul>
           <div v-else class="none faint small">{{ t('set.none') }}</div>
