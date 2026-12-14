@@ -169,11 +169,13 @@ frontend/src/
   itemTypeIcons.ts  icon of an item type: real image (itemIcons.ts) or SVG category pictogram
   itemBadges.ts     status icons (ethereal, sockets, skill of a grand charm with the icon of its class, resistances, min and max damage, enhanced damage, attack speed, cast speed, mana per kill, life and mana steal, life, mana, run speed, poison damage, hit recovery, gold found and magic find of charms, jewels, rings and amulets): a list of rules; one rule can give several badges
   classIcons.ts     images, tints, abbreviations of the classes; classIndexFromName() recognises a class by its name (en / fr)
+  skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
+                    spaces), the variant icon of the mercenary card
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search; shared by CharacterDetail and StashDetail
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
-                    ItemTypeIcon, ItemSize, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
+                    ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
                     MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
                     ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move)
   selection.ts      items picked for the item move (ordered, kept across sheets)
