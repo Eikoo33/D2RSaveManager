@@ -401,7 +401,7 @@ const messages = {
   'stats.source.total': 'Total',
   'wearers.title': 'Equipment and statistics',
   'wearers.character': 'Character',
-  'mercenary.kindLine': '{kind} · Act {act}',
+  'mercenary.kindLine': '{kind} · Act {act} · {difficulty}',
   'mercenary.level': 'Level {n}',
   'mercenary.experienceBar': 'Experience towards the next level',
   'mercenary.experience': 'Experience: {xp} ({percent})',

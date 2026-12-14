@@ -44,32 +44,36 @@ beforeEach(() => {
 })
 
 describe('carte du mercenaire', () => {
-  it("montre son nom, son type, son acte, l'icône de sa variante, sa difficulté et son niveau", () => {
+  it("montre son nom, son type, son acte et sa difficulté, l'icône de sa variante et son niveau", () => {
     const w = card()
     expect(text(w, '.merc-name')).toBe('Hazade')
-    expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Act 2')
+    expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Act 2 · Nightmare')
     const icon = w.get('.merc-hire img.skill-icon')
     expect(icon.attributes('src')).toBe(prayer)
     expect(icon.attributes('alt')).toBe('Prayer')
     expect(icon.attributes('title')).toBe('Prayer')
-    expect(text(w, '.merc-hire')).toBe('lvl 20 · Nightmare')
+    expect(text(w, '.merc-hire')).toBe('lvl 20')
     expect(text(w, '.merc-level')).toBe('Level 94')
     expect(w.find('.badge').exists()).toBe(false)
   })
 
-  it('omet une variante vide, et nomme chaque difficulté', () => {
-    const none = { variant: '', variantSkill: '', ...NO_SKILL_LEVEL }
-    const w = card({ ...none, difficulty: 1 })
-    expect(text(w, '.merc-hire')).toBe('Normal')
+  it('nomme chaque difficulté sur la ligne du type', () => {
+    expect(text(card({ difficulty: 1 }), '.merc-kind')).toBe('Desert Mercenary · Act 2 · Normal')
+    expect(text(card({ difficulty: 3 }), '.merc-kind')).toBe('Desert Mercenary · Act 2 · Hell')
+  })
+
+  it("omet la ligne d'embauche sans variante ni niveau de compétence", () => {
+    const w = card({ variant: '', variantSkill: '', ...NO_SKILL_LEVEL })
+    expect(w.find('.merc-hire').exists()).toBe(false)
     expect(w.find('.skill-icon').exists()).toBe(false)
-    expect(text(card({ ...none, difficulty: 3 }), '.merc-hire')).toBe('Hell')
+    expect(text(card({ variant: '', variantSkill: '' }), '.merc-hire')).toBe('lvl 20')
   })
 
   it("écrit le nom de la variante quand sa compétence n'a pas d'icône", () => {
     const w = card({ variant: 'Jab', variantSkill: 'Jab' })
-    expect(text(w, '.merc-hire')).toBe('Jab lvl 20 · Nightmare')
+    expect(text(w, '.merc-hire')).toBe('Jab lvl 20')
     expect(w.find('.skill-icon').exists()).toBe(false)
-    expect(text(card({ variantSkill: '', ...NO_SKILL_LEVEL }), '.merc-hire')).toBe('Prayer · Nightmare')
+    expect(text(card({ variantSkill: '', ...NO_SKILL_LEVEL }), '.merc-hire')).toBe('Prayer')
   })
 
   it('montre le niveau de la compétence de variante, en bleu quand les objets le montent', () => {
@@ -128,8 +132,8 @@ describe('carte du mercenaire', () => {
   it('en français', () => {
     store.status = { language: 'fr' } as Status
     const w = card({ dead: true })
-    expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Acte 2')
-    expect(text(w, '.merc-hire')).toBe('niv. 20 · Cauchemar')
+    expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Acte 2 · Cauchemar')
+    expect(text(w, '.merc-hire')).toBe('niv. 20')
     expect(w.get('.skill-icon').attributes('title')).toBe('Prayer')
     expect(text(w, '.merc-level')).toBe('Niveau 94')
     expect(w.get('.badge').text()).toBe('Mort')

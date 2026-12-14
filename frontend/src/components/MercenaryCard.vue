@@ -6,11 +6,11 @@ import { skillIcon } from '../skillIcons'
 import StatSources from './StatSources.vue'
 
 /**
- * Carte d'identité du mercenaire, en tête de son bloc sur la fiche du personnage : nom, type et acte, variante
- * (icône de sa compétence, son nom en infobulle ; son nom écrit si la compétence n'a pas d'image), niveau de cette
- * compétence avec les objets (en bleu s'ils le montent, détail par source au survol, comme les statistiques) et
- * difficulté d'embauche, pastille « mort », niveau, et barre de progression de l'expérience vers le niveau suivant
- * (pleine au niveau maximum).
+ * Carte d'identité du mercenaire, en tête de son bloc sur la fiche du personnage : nom, type, acte et difficulté
+ * d'embauche sur une ligne, puis variante (icône de sa compétence, son nom en infobulle ; son nom écrit si la
+ * compétence n'a pas d'image) et niveau de cette compétence avec les objets (en bleu s'ils le montent, détail par
+ * source au survol, comme les statistiques), ligne omise s'il n'y a ni l'une ni l'autre ; pastille « mort », niveau,
+ * et barre de progression de l'expérience vers le niveau suivant (pleine au niveau maximum).
  */
 const props = defineProps<{ mercenary: MercenaryInfo }>()
 
@@ -20,10 +20,10 @@ const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 /** icône de la compétence de variante */
 const icon = computed(() => skillIcon(props.mercenary.variantSkill))
 
-/** difficulté d'embauche, précédée d'un séparateur après l'icône de la variante ou son nom (écrit sans icône) */
-const hire = computed(() => {
-  const difficulty = t(`stats.${DIFFICULTIES[props.mercenary.difficulty - 1]}`)
-  return icon.value || props.mercenary.variant ? `· ${difficulty}` : difficulty
+/** ligne du type : type, acte et difficulté d'embauche */
+const kindLine = computed(() => {
+  const { kind, act, difficulty } = props.mercenary
+  return t('mercenary.kindLine', { kind, act, difficulty: t(`stats.${DIFFICULTIES[difficulty - 1]}`) })
 })
 
 /** niveau de la compétence de variante survolé : son détail par source est montré */
@@ -50,8 +50,8 @@ const experience = computed(() => {
       <h3 class="merc-name">{{ mercenary.name }}</h3>
       <span v-if="mercenary.dead" class="badge dead">{{ t('dead') }}</span>
     </div>
-    <div class="merc-kind muted">{{ t('mercenary.kindLine', { kind: mercenary.kind, act: mercenary.act }) }}</div>
-    <div class="merc-hire muted">
+    <div class="merc-kind muted">{{ kindLine }}</div>
+    <div v-if="icon || mercenary.variant || mercenary.variantSkillLevelWithItems" class="merc-hire muted">
       <img
         v-if="icon"
         class="skill-icon"
@@ -76,7 +76,6 @@ const experience = computed(() => {
           :total="mercenary.variantSkillLevelWithItems"
         />
       </span>
-      {{ ' ' }}<span>{{ hire }}</span>
     </div>
     <div class="merc-level">{{ t('mercenary.level', { n: mercenary.level }) }}</div>
     <div
@@ -115,7 +114,7 @@ const experience = computed(() => {
   font-size: 17px;
   color: var(--gold);
 }
-/* ligne d'embauche : icône de la variante, puis la difficulté, alignées au centre */
+/* ligne de la variante : son icône (ou son nom), puis le niveau de sa compétence, alignés au centre */
 .merc-hire {
   display: flex;
   align-items: center;
