@@ -27,5 +27,7 @@ Ilda in the game (2026-12-14, weapon set I): strength 167, dexterity 45, vitalit
 | Id | Content | State |
 |---|---|---|
 | U1 | Backend rule in `placement::attributes`, golden files | done (2026-12-14): 2092 Rust tests, `GATES OK`, mutations of the diff 38 caught, 20 unviable, 0 missed; Eikar weapon set I equals the game, Ilda unchanged |
-| U2 | API: `unusableItems` of the character (per weapon set) and of the mercenary, contract and golden files | in progress |
+| U2 | API: `unusableItems` of the character (per weapon set) and of the mercenary, contract and golden files | done (2026-12-14): 2095 Rust tests, `GATES OK`, mutations of the diff 19 caught, 9 unviable, 0 missed |
 | U3 | Front: red background of the unusable items in the layouts of the character sheet | done (2026-12-14): 1037 front tests, 100 % lines and branches, build OK |
+
+Merged branch (2026-12-14): Rust 2095 tests (1 ignored), `GATES OK`, both `openapi.yaml` identical; front 1037 tests in 51 files, 100 % lines and branches, empty ledger, build OK. Visual check: Eikar's Ondal's Wisdom and Sandstorm Trek on a red background in the Overview and Character tabs, his statistics 54 / 27 / 503 / 27, life 1897, Hell resistances −18 / 46 / 32 / 10; screenshots `character-sheet`, `character-layout` and `stat-sources` of the guide retaken.
