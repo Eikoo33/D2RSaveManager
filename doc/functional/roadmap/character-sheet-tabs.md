@@ -27,7 +27,7 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 - **Character tab layout** (user decision 2026-12-14, among three proposals): the doll on the left and the main statistics next to it; below, the resistances and the others side by side across the width.
 - **Mercenary tab layout** (user decision 2026-12-14): kept as it is (card on top, then its doll and its statistics).
 - **Fixed statistics columns** (user remark 2026-12-14: "too stretched, make the column fixed for the stats"): the stat columns of the Character tab no longer stretch to the width: fixed widths (orchestrator choice: Statistics 340 px, Resistances 440 px, Others 340 px), left-aligned, wrapping when the tab is narrower.
-- **Framed statistics** (user request 2026-12-14: "as you framed Equipment, frame Statistics, Resistances and Others"): in the Character tab, each stat column is a framed panel like the equipment panel (`.panel` frame, its title inside in the panel-title style); orchestrator choice: Character tab only, widths unchanged (frame included).
+- **Framed statistics** (user request 2026-12-14: "as you framed Equipment, frame Statistics, Resistances and Others"): in the Character tab, each stat column is a framed panel like the equipment panel (`.panel` frame, its title inside in the panel-title style); then "the same for the mercenary" (user request, same day): the stat column of the Mercenary tab is framed too; widths unchanged (frame included, orchestrator choice).
 
 ## Increments
 
@@ -37,4 +37,4 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 | T2 | Overview in three columns as the Transfer tab (dolls stacked, inventory + cube, stash) | `frontend` | **done** (2026-12-14): one `CharacterLayout` without `part`, whose columns are `[dolls, ...grids]` on the sheet too; runner green (1005 tests) |
 | T3 | Character tab: doll and main statistics on a first row, resistances and others side by side below | `frontend` | **done** (2026-12-14): `STAT_ROW`, `.stats-row`; runner green (1001 tests) |
 | T4 | Character tab: fixed widths of the stat columns (340 / 440 / 340 px), no stretching | `frontend` | **done** (2026-12-14): runner green (1006 tests) |
-| T5 | Character tab: Statistics, Resistances and Others framed like the Equipment panel | `frontend` | in progress |
+| T5 | Character and Mercenary tabs: the stat columns framed like the Equipment panel | `frontend` | in progress |
