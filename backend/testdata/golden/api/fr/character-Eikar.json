@@ -4046,6 +4046,16 @@
         "difficulty": 3,
         "variant": "Immobilisation sacrée",
         "variantSkill": "Holy Freeze",
+        "variantSkillLevel": 16,
+        "variantSkillLevelWithItems": 16,
+        "variantSkillLevelSources": [
+          {
+            "kind": "base",
+            "name": null,
+            "pieces": null,
+            "value": 16
+          }
+        ],
         "dead": false,
         "level": 94,
         "experience": 110609912,

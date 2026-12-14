@@ -11,6 +11,7 @@ use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, StatTotals, WeaponSet, character_detailed_totals, character_totals,
     mercenary_items_detailed_totals, mercenary_items_totals, mercenary_level,
+    mercenary_skill_bonuses,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
@@ -593,16 +594,64 @@ const HIGHEST_RESISTANCE: i64 = 95;
 /// Lowest resistance.
 const LOWEST_RESISTANCE: i64 = -100;
 
+/// The level of the variant skill (`Skill2`) of a mercenary: its base level and its level with
+/// the items it wears, and the parts of the latter.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SkillLevel {
+    /// The level of its type at its level (`hireling.txt`), without the items.
+    pub base: i64,
+    /// The level with the items it wears.
+    pub with_items: i64,
+    /// The parts of the level with the items: the base level, then each source that adds
+    /// levels, adding up to it.
+    pub detail: Detail,
+}
+
+/// The level of the variant skill of the mercenary of `character`, its skills named in
+/// `skills`; `None` without a mercenary, when its type or its experience is unknown, or when
+/// its type has no variant skill.
+pub fn mercenary_variant_skill_level(
+    tables: &CodecTables,
+    skills: &SkillsAndClasses,
+    character: &Character,
+) -> Option<SkillLevel> {
+    let (mercenary_type, level) = mercenary_level(character)?;
+    let mercenaries = Mercenaries::game();
+    let skill = mercenaries
+        .mercenary(mercenary_type)
+        .and_then(|mercenary| skills.skill_named(&mercenary.variant_skill))?;
+    let base = i64::from(
+        mercenaries
+            .attributes(mercenary_type, level)
+            .expect("a type with a level has attributes")
+            .variant_skill_level,
+    );
+    let lines: Vec<(Source, i64)> = std::iter::once((Source::Base, base))
+        .chain(
+            mercenary_skill_bonuses(tables, character, skill.id)
+                .into_iter()
+                .map(|(source, value)| (Source::from(source), value)),
+        )
+        .collect();
+    Some(SkillLevel {
+        base,
+        with_items: lines.iter().map(|(_, value)| value).sum(),
+        detail: detail(lines),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{
-        Breakdown, CharacterStatistics, Contribution, Detail, Elements, Source, StatValues,
-        character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
+        Breakdown, CharacterStatistics, Contribution, Detail, Elements, SkillLevel, Source,
+        StatValues, character_breakdown, character_statistics, mercenary_breakdown,
+        mercenary_statistics, mercenary_variant_skill_level,
     };
     use crate::codec_tables::CodecTables;
+    use crate::skills_and_classes::SkillsAndClasses;
 
     const STRENGTH: i32 = 0;
     const ENERGY: i32 = 1;
@@ -634,6 +683,16 @@ mod tests {
     const STRENGTH_PER_LEVEL: i32 = 220;
     const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
     const STAMINA_PER_LEVEL: i32 = 242;
+    const CLASS_SKILLS: i32 = 83;
+    const SKILL: i32 = 97;
+    const SINGLE_SKILL: i32 = 107;
+    const ALL_SKILLS: i32 = 127;
+    const SKILL_TREE: i32 = 188;
+    /// Identifier of Holy Freeze (`skills.txt`), the variant skill of the mercenary of
+    /// [`hiring`].
+    const HOLY_FREEZE: i32 = 114;
+    /// Identifier of Might.
+    const MIGHT: i32 = 98;
 
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
     #[test]
@@ -670,6 +729,11 @@ mod tests {
             (STRENGTH_PER_LEVEL, "item_strength_perlevel"),
             (FIRE_RESISTANCE_PER_LEVEL, "item_resist_fire_perlevel"),
             (STAMINA_PER_LEVEL, "item_stamina_perlevel"),
+            (CLASS_SKILLS, "item_addclassskills"),
+            (SKILL, "item_nonclassskill"),
+            (SINGLE_SKILL, "item_singleskill"),
+            (ALL_SKILLS, "item_allskills"),
+            (SKILL_TREE, "item_addskill_tab"),
         ];
         for (id, name) in names {
             assert_eq!(tables.stat_id(name), Some(id), "{name}");
@@ -1832,5 +1896,148 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Item of base `code` worn on the slot `slot`, with `stats`: identifier, parameter
+    /// (layer) and value.
+    fn worn_with_parameters(code: &str, slot: u8, stats: &[(i32, i32, i32)]) -> Item {
+        Item {
+            stats: stats
+                .iter()
+                .map(|&(id, layer, value)| ItemStat { id, layer, value })
+                .collect(),
+            ..worn(code, slot, &[])
+        }
+    }
+
+    /// The level of the variant skill of the mercenary of `character`.
+    fn variant_skill_level(character: &Character) -> Option<SkillLevel> {
+        mercenary_variant_skill_level(CodecTables::game(), SkillsAndClasses::game(), character)
+    }
+
+    #[test]
+    fn the_skills_of_the_game_are_those_of_the_tests() {
+        let skills = SkillsAndClasses::game();
+        let id = |name| skills.skill_named(name).map(|skill| skill.id);
+        assert_eq!(id("Holy Freeze"), Some(HOLY_FREEZE));
+        assert_eq!(id("Might"), Some(MIGHT));
+    }
+
+    #[test]
+    fn a_naked_mercenary_has_the_base_level_of_its_variant_skill() {
+        assert_eq!(
+            variant_skill_level(&hiring(vec![], vec![])),
+            Some(SkillLevel {
+                base: 16,
+                with_items: 16,
+                detail: detail(&[(Source::Base, 16)]),
+            })
+        );
+    }
+
+    #[test]
+    fn all_skills_and_its_own_skill_raise_the_variant_skill_level_by_source() {
+        let merc_items = vec![
+            // +2 to all skills, +3 to Holy Freeze
+            worn_with_parameters("cap", 1, &[(ALL_SKILLS, 0, 2), (SKILL, HOLY_FREEZE, 3)]),
+            // +4 to Might, another skill: nothing
+            worn_with_parameters("brs", 3, &[(SKILL, MIGHT, 4)]),
+            // the bonuses of a class, of a tree and of a single class skill do not count for
+            // a mercenary
+            worn_with_parameters(
+                "spr",
+                4,
+                &[
+                    (CLASS_SKILLS, 3, 2),
+                    (SKILL_TREE, 25, 3),
+                    (SINGLE_SKILL, HOLY_FREEZE, 1),
+                ],
+            ),
+            // +1 to Holy Freeze
+            worn_with_parameters("lbt", 9, &[(SKILL, HOLY_FREEZE, 1)]),
+        ];
+        // the skills of the character do not count
+        let items = vec![worn_with_parameters("amu", 2, &[(ALL_SKILLS, 0, 2)])];
+        assert_eq!(
+            variant_skill_level(&hiring(merc_items, items)),
+            Some(SkillLevel {
+                base: 16,
+                with_items: 22,
+                detail: detail(&[
+                    (Source::Base, 16),
+                    (Source::Item { index: 0 }, 5),
+                    (Source::Item { index: 3 }, 1),
+                ]),
+            })
+        );
+    }
+
+    #[test]
+    fn the_set_bonuses_raise_the_variant_skill_level() {
+        let merc_items = vec![
+            // Cathan's Seal, +1 to all skills with 2 pieces of Cathan's Traps
+            set_piece("rin", 29, 6, &[(ALL_SKILLS, 1)]),
+            set_piece("amu", 28, 2, &[]),
+            // Hwanin's Majesty, +2 to all skills with its four pieces
+            set_piece("xrn", 108, 1, &[]),
+            set_piece("xcl", 109, 3, &[]),
+            set_piece("mbl", 110, 8, &[]),
+            set_piece("9vo", 111, 4, &[]),
+        ];
+        let level = variant_skill_level(&hiring(merc_items, vec![])).expect("a known mercenary");
+        assert_eq!(level.with_items, 19);
+        assert_eq!(
+            level.detail,
+            detail(&[
+                (Source::Base, 16),
+                (Source::OwnSetBonus { index: 0 }, 1),
+                (
+                    Source::SetBonus {
+                        set_key: "Hwanin's Majesty".to_owned(),
+                        pieces: 4
+                    },
+                    2
+                ),
+            ])
+        );
+        assert_eq!(sum(&level.detail), level.with_items);
+    }
+
+    #[test]
+    fn without_a_mercenary_or_a_variant_skill_there_is_no_variant_skill_level() {
+        assert_eq!(variant_skill_level(&amazon(vec![])), None);
+        // skills that do not know Holy Freeze
+        let skills = SkillsAndClasses::parse("skill\t*Id\tcharclass\nMight\t98\tpal\n", "", "");
+        assert_eq!(
+            mercenary_variant_skill_level(CodecTables::game(), &skills, &hiring(vec![], vec![])),
+            None
+        );
+    }
+
+    /// Eikar's mercenary (Holy Freeze in Hell, level 94: 16) and Lydia's (Might, level 94:
+    /// 15 + 19 × 8 / 32) wear nothing that raises it; Ilda's (Prayer in Hell, level 90: 18)
+    /// wears a helm with +2 to all skills.
+    #[test]
+    fn variant_skill_levels_of_the_reference_mercenaries() {
+        let level = |bytes: &[u8]| {
+            variant_skill_level(&reference(bytes))
+                .map(|level| (level.base, level.with_items, level.detail))
+        };
+        assert_eq!(
+            level(include_bytes!("../../../testdata/saves/Eikar.d2s")),
+            Some((16, 16, detail(&[(Source::Base, 16)])))
+        );
+        assert_eq!(
+            level(include_bytes!("../../../testdata/saves/Lydia.d2s")),
+            Some((19, 19, detail(&[(Source::Base, 19)])))
+        );
+        assert_eq!(
+            level(include_bytes!("../../../testdata/saves/Ilda.d2s")),
+            Some((
+                18,
+                20,
+                detail(&[(Source::Base, 18), (Source::Item { index: 0 }, 2)])
+            ))
+        );
     }
 }

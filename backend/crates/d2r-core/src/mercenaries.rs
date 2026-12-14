@@ -102,6 +102,9 @@ struct LevelStep {
     /// Resistances at the level of the row (`ResistFire`, `ResistCold`, `ResistLightning`,
     /// `ResistPoison`) and gained per level, in quarters (`ResistFire/Lvl`...).
     resistances: Elements<(u32, u32)>,
+    /// Level of the variant skill at the level of the row (`Level2`) and gained per level, in
+    /// thirty-seconds (`LvlPerLvl2`).
+    variant_skill_level: (u32, u32),
 }
 
 impl LevelStep {
@@ -172,6 +175,10 @@ impl Mercenaries {
                     lightning: growing(&table, row, "ResistLightning"),
                     poison: growing(&table, row, "ResistPoison"),
                 },
+                variant_skill_level: (
+                    table.get_number(row, "Level2"),
+                    table.get_number(row, "LvlPerLvl2"),
+                ),
             });
         }
         Mercenaries { by_id, steps_by_id }
@@ -242,17 +249,18 @@ impl Mercenaries {
         })
     }
 
-    /// Base strength, dexterity, life and resistances of a mercenary of type
-    /// `mercenary_type` (`Character.mercenary_type`) at `level`, without the bonuses of its items, `None` if the
-    /// type is unknown.
+    /// Base strength, dexterity, life, resistances and variant skill level of a mercenary of
+    /// type `mercenary_type` (`Character.mercenary_type`) at `level`, without the bonuses of
+    /// its items, `None` if the type is unknown.
     ///
     /// As in the game, the row of `level` (the last row whose `Level` is at most `level`,
     /// otherwise the first one) gives `Str` and `Dex` at its level, raised by `Str/Lvl` and
     /// `Dex/Lvl` eighths per level above it, rounded down; the life `HP`, raised by `HP/Lvl`
     /// per level; the resistances `ResistFire`... raised by `ResistFire/Lvl`... quarters per
     /// level, rounded down (the rows of the table follow from each other so: the desert
-    /// mercenary has 86 at level 43, 18 + 8 × 34 / 4); below its first row, a mercenary has
-    /// the values of that row.
+    /// mercenary has 86 at level 43, 18 + 8 × 34 / 4); the level of its variant skill
+    /// `Level2`, raised by `LvlPerLvl2` thirty-seconds per level, rounded down (deduced from
+    /// the game); below its first row, a mercenary has the values of that row.
     pub fn attributes(&self, mercenary_type: u16, level: u8) -> Option<MercenaryAttributes> {
         let steps = self.steps_by_id.get(&i32::from(mercenary_type))?;
         let step = LevelStep::at(steps, level);
@@ -264,6 +272,8 @@ impl Mercenaries {
             resistances: step
                 .resistances
                 .map(|(resistance, per_level)| resistance + per_level * levels / 4),
+            variant_skill_level: step.variant_skill_level.0
+                + step.variant_skill_level.1 * levels / 32,
         })
     }
 }
@@ -298,7 +308,7 @@ pub struct MercenaryIdentity {
     pub next_level_experience: Option<u64>,
 }
 
-/// Base strength, dexterity, life and resistances of a mercenary.
+/// Base strength, dexterity, life, resistances and variant skill level of a mercenary.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MercenaryAttributes {
     /// Base strength.
@@ -309,6 +319,8 @@ pub struct MercenaryAttributes {
     pub life: u32,
     /// Base resistances, before the penalty of the difficulty.
     pub resistances: Elements<u32>,
+    /// Base level of its variant skill (`Skill2`).
+    pub variant_skill_level: u32,
 }
 
 /// Highest level of a mercenary: the highest level of a character (99) minus one.
@@ -903,6 +915,30 @@ mod tests {
         assert_eq!(rogue.attributes(0, 46), attributes(89, 131));
     }
 
+    /// Base level of the variant skill of a mercenary of the game of type `mercenary_type` at
+    /// `level`.
+    fn variant_skill_level(mercenary_type: u16, level: u8) -> Option<u32> {
+        Mercenaries::game()
+            .attributes(mercenary_type, level)
+            .map(|base| base.variant_skill_level)
+    }
+
+    #[test]
+    fn the_variant_skill_level_grows_by_thirty_seconds_from_its_row() {
+        // Might (type 11): 7 + 8/32 per level from level 43, 15 + 8/32 from level 75
+        assert_eq!(variant_skill_level(11, 43), Some(7));
+        // 7 + 7 × 8 / 32 = 8.75, rounded down
+        assert_eq!(variant_skill_level(11, 50), Some(8));
+        // the last row at or below the level: 15 + 19 × 8 / 32 = 19.75 (Lydia's, level 94)
+        assert_eq!(variant_skill_level(11, 94), Some(19));
+        // below its first row, the level of that row
+        assert_eq!(variant_skill_level(11, 30), Some(7));
+        // Holy Freeze in Hell (type 34, Eikar's): 16, without gain per level
+        assert_eq!(variant_skill_level(34, 94), Some(16));
+        // Fire Arrow (type 0): 12 + 10/32 per level from level 36: 12 + 30 × 10 / 32 = 21.4
+        assert_eq!(variant_skill_level(0, 66), Some(21));
+    }
+
     #[test]
     fn below_its_first_row_a_mercenary_has_the_values_of_that_row() {
         assert_eq!(rogue_attributes().attributes(0, 1), attributes(35, 45));
@@ -916,18 +952,22 @@ mod tests {
     /// Base attributes of the act 2 mercenaries of the reference characters, level 94: from
     /// the row of level 75 of their type, Eikar's (34, Hell: strength 173 + 14 × 19 / 8,
     /// dexterity 139 + 12 × 19 / 8, life 1430 + 40 × 19, resistances 142 + 4 × 19 / 4) and
-    /// Lydia's (11, Nightmare: same row).
+    /// Lydia's (11, Nightmare: same row); their variant skills, Holy Freeze 16 and Might
+    /// 15 + 19 × 8 / 32.
     #[test]
     fn attributes_of_the_mercenaries_of_the_game() {
         let game = Mercenaries::game();
-        let expected = Some(MercenaryAttributes {
-            strength: 206,
-            dexterity: 167,
-            life: 2190,
-            resistances: elements(161, 161, 161, 161),
-        });
-        assert_eq!(game.attributes(34, 94), expected);
-        assert_eq!(game.attributes(11, 94), expected);
+        let expected = |variant_skill_level| {
+            Some(MercenaryAttributes {
+                strength: 206,
+                dexterity: 167,
+                life: 2190,
+                resistances: elements(161, 161, 161, 161),
+                variant_skill_level,
+            })
+        };
+        assert_eq!(game.attributes(34, 94), expected(16));
+        assert_eq!(game.attributes(11, 94), expected(19));
     }
 
     /// Levels of the act 2 mercenaries of the reference characters, from their type and

@@ -4139,6 +4139,16 @@
         "difficulty": 2,
         "variant": "Puissance",
         "variantSkill": "Might",
+        "variantSkillLevel": 19,
+        "variantSkillLevelWithItems": 19,
+        "variantSkillLevelSources": [
+          {
+            "kind": "base",
+            "name": null,
+            "pieces": null,
+            "value": 19
+          }
+        ],
         "dead": false,
         "level": 94,
         "experience": 100734770,

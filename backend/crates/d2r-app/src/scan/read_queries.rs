@@ -222,7 +222,9 @@ mod tests {
         CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
     };
     use crate::models::sets_and_uniques::SetOwner;
-    use crate::models::statistics::{CharacterStats, MercenaryStats, StatBreakdown, StatValues};
+    use crate::models::statistics::{
+        CharacterStats, MercenaryStats, SourceKind, SourceLine, StatBreakdown, StatValues,
+    };
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
@@ -323,6 +325,14 @@ mod tests {
             difficulty: 3,
             variant: "Holy Freeze".to_owned(),
             variant_skill: "Holy Freeze".to_owned(),
+            variant_skill_level: 16,
+            variant_skill_level_with_items: 16,
+            variant_skill_level_sources: vec![SourceLine {
+                kind: SourceKind::Base,
+                name: None,
+                pieces: None,
+                value: 16,
+            }],
             dead: true,
             level: 94,
             experience: 110_609_912,
