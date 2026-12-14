@@ -110,16 +110,34 @@ const showMercenary = computed(
     items.value.some((r) => r.location === 'mercenary'),
 )
 
-// groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement et les
-// blocs des porteurs (clé « stats ») pour une mule
+type Tab = 'overview' | 'character' | 'mercenary' | 'items'
+/** onglet choisi : la vue globale à l'ouverture de la fiche et à chaque changement de personnage (non retenu) */
+const tab = ref<Tab>('overview')
+/** onglets proposés : celui du mercenaire seulement quand il a un bloc */
+const tabs = computed<Tab[]>(() => [
+  'overview',
+  'character',
+  ...(showMercenary.value ? ['mercenary' as const] : []),
+  'items',
+])
+/** onglet affiché : la vue globale à la place de celui du mercenaire quand le personnage n'en a plus */
+const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'overview'))
+
+// groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
   () => (mule.value ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups'),
-  () => (mule.value ? ['belt', 'equipped', 'stats'] : ['belt']),
+  () => (mule.value ? ['belt', 'equipped'] : ['belt']),
   () => !!filter.value.trim(),
 )
-watch(() => props.character.id, clearForced)
+watch(
+  () => props.character.id,
+  () => {
+    clearForced()
+    tab.value = 'overview'
+  },
+)
 
-/** sélectionne l'objet demandé, déplie son groupe et l'amène à l'écran */
+/** sélectionne l'objet demandé, affiche l'onglet de la liste, déplie son groupe et l'amène à l'écran */
 let appliedFocus = 0
 function applyFocus() {
   const f = props.focus
@@ -128,6 +146,7 @@ function applyFocus() {
   if (!r) return
   appliedFocus = f.seq
   filter.value = ''
+  tab.value = 'items'
   forceOpen(r.location)
   selected.value = r
   void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
@@ -162,7 +181,8 @@ const listEl = ref<HTMLElement | null>(null)
 
 /**
  * flèches haut / bas : sélectionne l'objet précédent ou suivant et fait défiler la liste pour qu'il reste visible
- * (sans animation : la répétition de touche doit suivre). La liste « Déplacer vers… » garde ses flèches.
+ * (sans animation : la répétition de touche doit suivre). Écouté sur l'onglet Objets seul, filtre compris ; la liste
+ * « Déplacer vers… » garde ses flèches.
  */
 function onKey(e: KeyboardEvent) {
   const list = navigable.value
@@ -202,7 +222,7 @@ async function restore() {
 </script>
 
 <template>
-  <section class="detail scroll" @keydown="onKey">
+  <section class="detail scroll">
     <header>
       <img
         v-if="CLASS_IMAGE[character.classId]"
@@ -237,12 +257,6 @@ async function restore() {
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
     </header>
 
-    <div class="actions">
-      <button v-if="character.archived" class="primary" @click="restore">{{ t('detail.restore') }}</button>
-      <MoveMenu :refs="refs" :folders="folders" :label="character.archived ? t('move.to') : t('move.archiveTo')" @moved="emit('close')" />
-      <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
-    </div>
-
     <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
     <CarryConflicts :conflicts="carryConflicts" :items="items" />
 
@@ -250,35 +264,134 @@ async function restore() {
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
     </div>
 
-    <!-- place libre d'une mule : au-dessus des deux colonnes -->
-    <FreeSpacePanel
-      v-if="mule && !loading"
-      class="free-space"
-      :items="items"
-      :hidden="hiddenCells"
-      @highlight="highlight = $event"
-    />
-
-    <!-- deux colonnes : blocs des porteurs, layout puis liste à gauche ; fiche de l'objet à droite, sur toute la
-         hauteur -->
+    <!-- deux colonnes : les onglets à gauche ; fiche de l'objet à droite, sur toute la hauteur -->
     <div class="body">
-      <!-- blocs des porteurs, repliables ensemble, au-dessus du layout : le personnage (son équipement, ses
-           statistiques) puis le mercenaire s'il en a un (sa carte, son équipement, ses statistiques), côte à côte quand
-           la place le permet -->
-      <section v-if="stats" class="wearers-block">
-        <button
-          type="button"
-          class="group-title"
-          :class="{ folded: isCollapsed('stats') }"
-          :aria-expanded="!isCollapsed('stats')"
-          @click="toggleGroup('stats')"
-        >
-          <span class="chevron">▾</span>
-          {{ t('wearers.title') }}
-        </button>
-        <div v-if="!isCollapsed('stats')" class="wearers">
-          <section class="wearer character">
-            <h3 class="wearer-title">{{ t('wearers.character') }}</h3>
+      <div class="tabs-column">
+        <div class="tabs" role="tablist">
+          <button
+            v-for="k in tabs"
+            :key="k"
+            type="button"
+            role="tab"
+            :class="{ on: shownTab === k }"
+            :aria-selected="shownTab === k"
+            @click="tab = k"
+          >
+            {{ t(`detail.tab.${k}`) }}
+          </button>
+        </div>
+        <!-- barre de la sélection d'objets à déplacer : sous les onglets, quel que soit l'onglet -->
+        <MoveSelectionBar />
+        <!-- Objets : barre d'actions (restaurer, déplacer, filtre) puis la liste par groupe -->
+        <div v-if="shownTab === 'items'" class="tab-panel items" role="tabpanel" @keydown="onKey">
+          <div class="actions">
+            <button v-if="character.archived" class="primary" @click="restore">{{ t('detail.restore') }}</button>
+            <MoveMenu
+              :refs="refs"
+              :folders="folders"
+              :label="character.archived ? t('move.to') : t('move.archiveTo')"
+              @moved="emit('close')"
+            />
+            <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
+          </div>
+          <div ref="listEl" class="list scroll">
+            <div v-if="loading" class="empty">{{ t('loading') }}</div>
+            <div v-if="!loading && groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
+            <div v-for="g in groups" :key="g.key" class="group">
+              <button
+                type="button"
+                class="group-title"
+                :class="{ folded: isCollapsed(g.key) }"
+                :aria-expanded="!isCollapsed(g.key)"
+                @click="toggleGroup(g.key)"
+              >
+                <span class="chevron">▾</span>
+                {{ g.label }} <span class="faint">({{ g.items.length }})</span>
+              </button>
+              <div
+                v-for="r in isCollapsed(g.key) ? [] : g.items"
+                :key="r.id"
+                class="row"
+                :class="{ picked: isPicked(r.id) }"
+              >
+                <input
+                  v-if="isPickable(r)"
+                  type="checkbox"
+                  class="pick"
+                  :checked="isPicked(r.id)"
+                  :aria-label="t('pick.toggle')"
+                  :title="t('pick.toggle')"
+                  @click="togglePick(r)"
+                />
+                <span v-else class="pick" />
+                <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
+                  <ItemTypeIcon :item="r.item" small />
+                  <span class="item-text">
+                    <span :class="qualityClass(r.item.quality, r.item.runeword)"
+                      >{{ r.item.name }}{{ ' ' }}<BufferMark :item-id="r.id"
+                    /></span>
+                    <span class="faint small">
+                      {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
+                      <template v-if="r.location === 'equipped'">
+                        · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template
+                      >
+                    </span>
+                  </span>
+                  <ItemBadges class="item-badges" :item="r.item" />
+                </button>
+                <BufferToggle :item="r" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-else-if="loading" class="tab-panel" role="tabpanel">
+          <div class="empty">{{ t('loading') }}</div>
+        </div>
+        <!-- Vue globale : les poupées côte à côte (aucune pour une mule), la place libre d'une mule, puis les
+             grilles -->
+        <div v-else-if="shownTab === 'overview'" class="tab-panel overview" role="tabpanel">
+          <CharacterLayout
+            v-if="!mule"
+            class="wearer-doll"
+            part="equipment"
+            :name="character.name"
+            :items="items"
+            v-model:weapon-set="weaponSet"
+            :selected-id="selected?.id"
+            @select="selected = $event"
+          />
+          <CharacterLayout
+            v-if="showMercenary && !mule"
+            class="wearer-doll"
+            part="mercenary"
+            :name="character.name"
+            :items="items"
+            :has-mercenary="character.hasMercenary"
+            :selected-id="selected?.id"
+            @select="selected = $event"
+          />
+          <FreeSpacePanel
+            v-if="mule"
+            class="free-space"
+            :items="items"
+            :hidden="hiddenCells"
+            @highlight="highlight = $event"
+          />
+          <CharacterLayout
+            class="grids"
+            :name="character.name"
+            :items="items"
+            :hidden="hiddenCells"
+            :potions="potions"
+            part="grids"
+            :highlight="highlight"
+            :selected-id="selected?.id"
+            @select="selected = $event"
+          />
+        </div>
+        <!-- Personnage : sa poupée (aucune pour une mule) puis ses colonnes de statistiques -->
+        <div v-else-if="shownTab === 'character'" class="tab-panel" role="tabpanel">
+          <section v-if="stats" class="wearer character">
             <div class="wearer-body">
               <CharacterLayout
                 v-if="!mule"
@@ -306,8 +419,10 @@ async function restore() {
               </div>
             </div>
           </section>
-          <section v-if="showMercenary" class="wearer mercenary">
-            <h3 class="wearer-title">{{ t('group.mercenary') }}</h3>
+        </div>
+        <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques -->
+        <div v-else class="tab-panel" role="tabpanel">
+          <section class="wearer mercenary">
             <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
             <div class="wearer-body">
               <CharacterLayout
@@ -334,73 +449,6 @@ async function restore() {
               </div>
             </div>
           </section>
-        </div>
-      </section>
-      <div v-if="!loading" class="layout">
-        <button
-          type="button"
-          class="group-title"
-          :class="{ folded: isCollapsed('layout') }"
-          :aria-expanded="!isCollapsed('layout')"
-          @click="toggleGroup('layout')"
-        >
-          <span class="chevron">▾</span>
-          {{ t('layout.title') }}
-        </button>
-        <CharacterLayout
-          v-if="!isCollapsed('layout')"
-          :name="character.name"
-          :items="items"
-          :hidden="hiddenCells"
-          :potions="potions"
-          part="grids"
-          :highlight="highlight"
-          :selected-id="selected?.id"
-          @select="selected = $event"
-        />
-        <!-- barre de la sélection d'objets à déplacer : sous les grilles, et sous le titre si le layout est replié -->
-        <MoveSelectionBar />
-      </div>
-      <div ref="listEl" class="list scroll">
-        <div v-if="loading" class="empty">{{ t('loading') }}</div>
-        <div v-if="!loading && groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
-        <div v-for="g in groups" :key="g.key" class="group">
-          <button
-            type="button"
-            class="group-title"
-            :class="{ folded: isCollapsed(g.key) }"
-            :aria-expanded="!isCollapsed(g.key)"
-            @click="toggleGroup(g.key)"
-          >
-            <span class="chevron">▾</span>
-            {{ g.label }} <span class="faint">({{ g.items.length }})</span>
-          </button>
-          <div v-for="r in isCollapsed(g.key) ? [] : g.items" :key="r.id" class="row" :class="{ picked: isPicked(r.id) }">
-            <input
-              v-if="isPickable(r)"
-              type="checkbox"
-              class="pick"
-              :checked="isPicked(r.id)"
-              :aria-label="t('pick.toggle')"
-              :title="t('pick.toggle')"
-              @click="togglePick(r)"
-            />
-            <span v-else class="pick" />
-            <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
-              <ItemTypeIcon :item="r.item" small />
-              <span class="item-text">
-                <span :class="qualityClass(r.item.quality, r.item.runeword)"
-                  >{{ r.item.name }}{{ ' ' }}<BufferMark :item-id="r.id"
-                /></span>
-                <span class="faint small">
-                  {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
-                  <template v-if="r.location === 'equipped'"> · {{ r.locationLabel.replace(/^[^—]*— /, '') }}</template>
-                </span>
-              </span>
-              <ItemBadges class="item-badges" :item="r.item" />
-            </button>
-            <BufferToggle :item="r" />
-          </div>
         </div>
       </div>
       <div class="preview-column">
@@ -488,10 +536,6 @@ h2 {
 .partial {
   margin: 0;
 }
-.layout,
-.free-space {
-  flex: none;
-}
 .body {
   --preview-width: 360px;
   --column-gap: 32px;
@@ -499,45 +543,66 @@ h2 {
      dans une fenêtre trop basse, c'est la fiche entière qui défile */
   flex: 1 0 auto;
   display: grid;
-  /* à gauche, les blocs des porteurs, le layout et la liste prennent toute la largeur que laisse la fiche de l'objet ;
-     celle-ci, à droite, de largeur bornée comme l'aperçu de l'onglet Objets */
+  /* à gauche, les onglets prennent toute la largeur que laisse la fiche de l'objet ; celle-ci, à droite, sur toute
+     la hauteur, de largeur bornée comme l'aperçu de l'onglet Objets */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
-  grid-template-rows: auto auto minmax(var(--list-min-height), 1fr);
   column-gap: var(--column-gap);
 }
-/* à gauche, de haut en bas : blocs des porteurs, layout, liste ; une rangée vide (blocs absents pendant le
-   chargement, layout absent) ne prend aucune hauteur */
-.body > .wearers-block {
-  grid-column: 1;
-  grid-row: 1;
+/* de haut en bas : barre d'onglets, barre de sélection, panneau de l'onglet (qui prend le reste de la hauteur) */
+.tabs-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
-.body > .layout {
-  grid-column: 1;
-  grid-row: 2;
+/* barre d'onglets : le style des onglets de l'en-tête de l'application */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-.body > .list {
-  grid-column: 1;
-  grid-row: 3;
+.tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 14px;
+  color: var(--muted);
 }
-/* la fiche de l'objet occupe toute la hauteur de la fiche, des blocs des porteurs jusqu'au bas de la liste */
-.body > .preview-column {
-  grid-column: 2;
-  grid-row: 1 / -1;
+.tabs button.on {
+  color: var(--gold);
+  border-color: var(--border-strong);
+  background: var(--panel-3);
+}
+.tab-panel {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+/* vue globale : les poupées côte à côte, puis la place libre d'une mule et les grilles sur toute la largeur */
+.tab-panel.overview {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.overview > .free-space,
+.overview > .grids {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 /* largeur idéale de la poupée de chaque porteur : chaque colonne de panneaux à sa largeur maximale (cases de 34 px,
    plus le cadre du panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc
-   cette largeur ne compte que pour la largeur max-content de la poupée (flex-basis: auto dans .wearer-body) ; sans
-   elle, ce serait la largeur minimale des colonnes (cases de 18 px) */
+   cette largeur ne compte que pour la largeur max-content de la poupée (flex-basis: auto dans .wearer-body et la vue
+   globale) ; sans elle, ce serait la largeur minimale des colonnes (cases de 18 px) */
 .wearer-doll :deep(.column) {
   width: 100vw;
 }
-/* barre de sélection sous les grilles (qui finissent déjà par 10 px de marge) : même écart avant la liste */
-.layout :deep(.move-selection) {
-  margin-bottom: 10px;
-}
-/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est celle de sa rangée,
-   jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute la liste */
+/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est le reste de l'onglet
+   (--list-min-height au moins), jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute
+   la liste */
 .list {
+  flex: 1 0 var(--list-min-height);
   contain: size;
   min-height: 0;
   padding-right: 12px;
@@ -642,34 +707,6 @@ h2 {
   top: 0;
   max-height: min(100%, 100cqh);
   overflow: auto;
-}
-.wearers-block {
-  margin-bottom: 12px;
-  /* conteneur de requête des blocs des porteurs : sa largeur est celle de la colonne de gauche de la fiche */
-  container: wearers / inline-size;
-}
-/* blocs des porteurs empilés ; côte à côte dès 1000 px, le personnage (deux colonnes de statistiques) plus large que
-   le mercenaire (une seule) */
-.wearers {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px 32px;
-}
-@container wearers (min-width: 1000px) {
-  .wearers:has(> .mercenary) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-}
-/* titre d'un porteur : comme le titre d'un groupe, souligné d'un filet */
-.wearer-title {
-  margin: 0 0 8px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid var(--border);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
 }
 /* poupée puis statistiques, côte à côte quand le bloc le permet ; la poupée à sa largeur idéale (cases de 34 px),
    réduite jusqu'à des cases de 18 px avant que les statistiques passent dessous */

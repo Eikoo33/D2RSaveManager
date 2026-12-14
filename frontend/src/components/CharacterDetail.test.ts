@@ -142,9 +142,23 @@ describe("ligne des pastilles d'or", () => {
   })
 })
 
-/** layout d'une partie de la fiche : poupée du personnage, du mercenaire, ou grilles (section Layout) */
+/** layout d'une partie de la fiche : poupée du personnage, du mercenaire, ou grilles */
 const layoutPart = (w: VueWrapper, part: 'equipment' | 'mercenary' | 'grids') =>
   w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === part)!
+
+/** libellés des onglets de la fiche, dans l'ordre */
+const tabLabels = (w: VueWrapper) => w.findAll('[role="tablist"] [role="tab"]').map((b) => b.text())
+/** onglet de la fiche qui porte ce libellé */
+const tabButton = (w: VueWrapper, label: string) => w.findAll('[role="tab"]').find((b) => b.text() === label)!
+/** libellé de l'onglet affiché */
+const currentTab = (w: VueWrapper) => w.get('[role="tab"][aria-selected="true"]').text()
+/** affiche un onglet de la fiche */
+async function openTab(w: VueWrapper, label: string) {
+  await tabButton(w, label).trigger('click')
+  await flushPromises()
+}
+/** panneau de l'onglet affiché */
+const tabPanel = (w: VueWrapper) => w.get('[role="tabpanel"]')
 
 /** objet minimal : les composants d'affichage sont remplacés par des bouchons */
 const record = (id: string, location: string) =>
@@ -179,6 +193,7 @@ describe('navigation au clavier dans la liste des objets', () => {
   async function sheet() {
     const w = mount(CharacterDetail, { props: { character: CHARACTER, folders: [] }, global: { stubs: STUBS } })
     await flushPromises()
+    await openTab(w, 'Items')
     return w
   }
   const press = async (w: Awaited<ReturnType<typeof sheet>>, key: string, target = w.find('.list')) => {
@@ -252,6 +267,13 @@ describe('navigation au clavier dans la liste des objets', () => {
     expect(empty.find('.item.sel').exists()).toBe(false)
     expect(scrolled).toEqual([])
   })
+
+  it("ne réagit aux flèches que dans l'onglet Objets", async () => {
+    const w = await sheet()
+    await openTab(w, 'Overview')
+    await press(w, 'ArrowDown', w.find('[role="tabpanel"]'))
+    expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(false)
+  })
 })
 
 const STUBS = [
@@ -302,15 +324,19 @@ describe('fiche du personnage', () => {
     } as never)
   })
 
-  async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}) {
+  /** fiche ouverte puis l'onglet `tab` affiché (Objets par défaut, celui de la liste) */
+  async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}, tab = 'Items') {
     const w = mount(CharacterDetail, {
       props: { character, folders: [], ...extra },
       global: { stubs: STUBS },
       ...(extra.attach ? { attachTo: extra.attach as HTMLElement } : {}),
     })
     await flushPromises()
+    if (tab !== 'Overview') await openTab(w, tab)
     return w
   }
+  /** fiche ouverte sur l'onglet affiché par défaut */
+  const overview = (character: CharacterInfo = CHARACTER) => sheet(character, {}, 'Overview')
   type W = Awaited<ReturnType<typeof sheet>>
   /** texte affiché, espaces regroupés, sans le chevron des titres de groupe */
   const text = (s: string) => s.replace(/^▾\s*/, '').replace(/\s+/g, ' ')
@@ -322,9 +348,99 @@ describe('fiche du personnage', () => {
   it("défile en entier quand elle dépasse la hauteur de la fenêtre, la liste gardant son propre défilement", async () => {
     const w = await sheet()
     expect(w.get('section.detail').classes()).toContain('scroll')
-    expect(w.get('.body > .list').classes()).toContain('scroll')
+    expect(w.get('[role="tabpanel"] > .list').classes()).toContain('scroll')
     // la fiche de l'objet colle en haut de la fiche défilée, dans sa colonne
     expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
+  })
+
+  describe('onglets', () => {
+    const MERC_SHEET = { ...EMPTY_SHEET, items: [...ITEMS, full('Insight', 'mercenary')] }
+    const WITH_MERC = { ...CHARACTER, hasMercenary: true }
+
+    it('ouvre la fiche sur la Vue globale : poupée du personnage puis grilles, sans liste ni barre d’actions', async () => {
+      const w = await overview()
+      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Items'])
+      expect(currentTab(w)).toBe('Overview')
+      expect(w.findAll('[role="tab"]').map((b) => b.attributes('aria-selected'))).toEqual(['true', 'false', 'false'])
+      expect(w.findAll('[role="tab"]').map((b) => b.classes('on'))).toEqual([true, false, false])
+      const parts = w.findAllComponents({ name: 'CharacterLayout' }).map((c) => c.props('part'))
+      expect(parts).toEqual(['equipment', 'grids'])
+      expect(layoutPart(w, 'grids').props()).toMatchObject({ name: 'Azula', items: ITEMS })
+      expect(w.find('.list').exists()).toBe(false)
+      expect(w.find('.actions').exists()).toBe(false)
+      expect(w.find('input.filter').exists()).toBe(false)
+      expect(w.findComponent({ name: 'StatsPanel' }).exists()).toBe(false)
+    })
+
+    it('montre aussi la poupée du mercenaire, entre celle du personnage et les grilles, et son onglet', async () => {
+      vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
+      const w = await overview(WITH_MERC)
+      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Mercenary', 'Items'])
+      const parts = w.findAllComponents({ name: 'CharacterLayout' }).map((c) => c.props('part'))
+      expect(parts).toEqual(['equipment', 'mercenary', 'grids'])
+      expect(layoutPart(w, 'mercenary').props()).toMatchObject({ items: MERC_SHEET.items, hasMercenary: true })
+    })
+
+    it('affiche « Loading… » pendant la lecture, sans poupée ni grilles', async () => {
+      vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
+      const w = await overview()
+      expect(tabPanel(w).text()).toBe('Loading…')
+      expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+    })
+
+    it('ne place la barre d’actions et le filtre que dans l’onglet Objets, au-dessus de la liste', async () => {
+      const w = await overview()
+      for (const label of ['Overview', 'Character']) {
+        await openTab(w, label)
+        expect(w.find('.actions').exists(), label).toBe(false)
+      }
+      await openTab(w, 'Items')
+      expect(currentTab(w)).toBe('Items')
+      const panel = tabPanel(w).element
+      expect(panel.firstElementChild).toBe(w.get('.actions').element)
+      expect(w.get('.actions').element.nextElementSibling).toBe(w.get('.list').element)
+      expect(w.find('.actions input.filter').exists()).toBe(true)
+      expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+    })
+
+    it('garde l’objet sélectionné en changeant d’onglet', async () => {
+      const w = await sheet()
+      await w.findAll('.list .item')[2].trigger('click')
+      await openTab(w, 'Overview')
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Anneau' })
+      for (const part of ['equipment', 'grids'] as const) expect(layoutPart(w, part).props('selectedId')).toBe('Anneau')
+      await openTab(w, 'Items')
+      expect(w.get('.list .item.sel').text()).toContain('Anneau')
+    })
+
+    it('revient à la Vue globale quand un autre personnage est affiché, pas quand le même est relu', async () => {
+      const w = await sheet()
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(currentTab(w)).toBe('Items')
+      await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
+      await flushPromises()
+      expect(currentTab(w)).toBe('Overview')
+    })
+
+    it('cache l’onglet Mercenaire sans mercenaire, et revient à la Vue globale si on y était', async () => {
+      vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      expect(currentTab(w)).toBe('Mercenary')
+      vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS } as never)
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Items'])
+      expect(currentTab(w)).toBe('Overview')
+      expect(layoutPart(w, 'grids').exists()).toBe(true)
+    })
+
+    it('en français', async () => {
+      store.status = { language: 'fr', muleRegex: '' } as Status
+      vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
+      const w = await overview(WITH_MERC)
+      expect(tabLabels(w)).toEqual(['Vue globale', 'Personnage', 'Mercenaire', 'Objets'])
+    })
   })
 
   describe('en-tête', () => {
@@ -347,7 +463,7 @@ describe('fiche du personnage', () => {
       CLASS_IMAGE[7] = undefined
       try {
         store.status = { language: 'fr', muleRegex: '' } as Status
-        const w = await sheet({ ...CHARACTER, classId: 7, className: 'Démoniste' })
+        const w = await overview({ ...CHARACTER, classId: 7, className: 'Démoniste' })
         expect(w.find('header img').exists()).toBe(false)
         expect(w.get('header .portrait.abbr').text()).toBe('Dé')
       } finally {
@@ -413,7 +529,7 @@ describe('fiche du personnage', () => {
           'Inventory: the game allows only one of these, this character holds several: Jah, Shako.',
         ])
         store.status = { language: 'fr', muleRegex: '' } as Status
-        expect(conflicts(await sheet())[0]).toBe(
+        expect(conflicts(await overview())[0]).toBe(
           'Inventaire : un seul de ce type est permis par le jeu, ce personnage en a plusieurs : Épée, Anneau.',
         )
       })
@@ -463,7 +579,6 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
       const w = await sheet()
       expect(w.get('.list .empty').text()).toBe('Loading…')
-      expect(w.find('.layout').exists()).toBe(false)
     })
 
     it('lit les objets du personnage, rangés par groupe dans l’ordre du jeu', async () => {
@@ -492,7 +607,7 @@ describe('fiche du personnage', () => {
         stats: STATS,
         mercenaryStats: null,
       } as never)
-      const w = await sheet()
+      const w = await overview()
       expect(layoutPart(w, 'grids').props('hidden')).toEqual(hidden)
     })
 
@@ -504,25 +619,28 @@ describe('fiche du personnage', () => {
         potions: [potion],
       } as never)
       const w = await sheet()
-      const layout = layoutPart(w, 'grids')
-      expect(layout.props('potions')).toEqual([potion])
       expect(listed(w)).not.toContain('Super Healing Potion')
       expect(groupTitles(w)).toContain('Inventory (2)')
+      await openTab(w, 'Overview')
+      const layout = layoutPart(w, 'grids')
+      expect(layout.props('potions')).toEqual([potion])
       layout.vm.$emit('select', potion)
       await flushPromises()
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Super Healing Potion' })
     })
 
     it('transmet au layout le nom du personnage (jamais de cube horadrique pour une mule)', async () => {
-      const w = await sheet()
+      const w = await overview()
       expect(layoutPart(w, 'grids').props('name')).toBe('Azula')
     })
 
-    it("affiche l'erreur de lecture", async () => {
+    it("affiche l'erreur de lecture, sans statistiques dans l'onglet Personnage", async () => {
       vi.spyOn(api, 'character').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'introuvable'))
       const w = await sheet()
       expect(store.toasts.map((t) => t.text)).toEqual(['introuvable'])
       expect(w.get('.list .empty').text()).toBe('No items')
+      await openTab(w, 'Character')
+      expect(tabPanel(w).text()).toBe('')
     })
 
     it('relit les objets et efface la sélection quand le personnage est rechargé', async () => {
@@ -545,13 +663,13 @@ describe('fiche du personnage', () => {
         expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Anneau' })
       expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('Anneau')
       expect(w.find('.preview .empty').exists()).toBe(false)
-      for (const part of ['equipment', 'grids'] as const) expect(layoutPart(w, part).props('selectedId')).toBe('Anneau')
     })
 
     it('ou dans le layout', async () => {
-      const w = await sheet()
+      const w = await overview()
       layoutPart(w, 'grids').vm.$emit('select', ITEMS[4])
       await flushPromises()
+      await openTab(w, 'Items')
       expect(w.get('.list .item.sel').text()).toContain('Jah')
     })
   })
@@ -579,7 +697,7 @@ describe('fiche du personnage', () => {
       } as never)
 
     it('jugées pour le personnage, avec ses objets et le jeu d’armes affiché', async () => {
-      const w = await sheet()
+      const w = await overview()
       await pick(w, ITEMS[2])
       expect(wearer(w)).toEqual({ level: 80, strength: 100, dexterity: 50, classId: 1 })
       expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(0)
@@ -590,14 +708,14 @@ describe('fiche du personnage', () => {
 
     it('jugées pour le mercenaire pour ses objets, sans classe', async () => {
       withMerc(MERC_STATS)
-      const w = await sheet()
+      const w = await overview()
       await pick(w, MERC_ITEM)
       expect(wearer(w)).toEqual({ level: 75, strength: 90, dexterity: 40, classId: null })
     })
 
     it('jamais jugées pour un mercenaire sans statistiques', async () => {
       withMerc(null)
-      const w = await sheet()
+      const w = await overview()
       await pick(w, MERC_ITEM)
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
       expect(wearer(w)).toBeUndefined()
@@ -648,17 +766,6 @@ describe('fiche du personnage', () => {
       expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['inventory'])
     })
 
-    it('replie et déplie le layout', async () => {
-      const w = await sheet()
-      const layout = () => w.get('.layout .group-title')
-      expect(layout().text()).toContain('Layout')
-      await layout().trigger('click')
-      expect(layout().attributes('aria-expanded')).toBe('false')
-      expect(w.get('.layout').findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
-      await layout().trigger('click')
-      expect(w.get('.layout').findComponent({ name: 'CharacterLayout' }).exists()).toBe(true)
-    })
-
     it('reprend les groupes retenus, en ignorant les valeurs qui ne sont pas des noms', async () => {
       localStorage.setItem('d2r.collapsedGroups', JSON.stringify(['inventory', 3]))
       const w = await sheet()
@@ -679,12 +786,7 @@ describe('fiche du personnage', () => {
       const w = await sheet({ ...CHARACTER, name: 'MuleA' })
       expect(listed(w)).toEqual(['Épée', 'Anneau', 'Jah'])
       await groupButton(w, 'Horadric Cube').trigger('click')
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual([
-        'belt',
-        'equipped',
-        'stats',
-        'cube',
-      ])
+      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.mule')!)).toEqual(['belt', 'equipped', 'cube'])
       expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
     })
 
@@ -697,7 +799,7 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('blocs du personnage et du mercenaire', () => {
+  describe('onglets Personnage et Mercenaire', () => {
     const line = (value: number) => ({ kind: 'item' as const, name: 'Shako', pieces: null, value })
     const SET_I = statValues({ strength: 45 })
     const SET_II = statValues({ strength: 60 })
@@ -744,8 +846,7 @@ describe('fiche du personnage', () => {
         mercenary: null,
         ...over,
       } as never)
-    const block = (w: W) => w.get('.wearers-block')
-    const wearer = (w: W, who: 'character' | 'mercenary') => block(w).find(`.wearer.${who}`)
+    const wearer = (w: W, who: 'character' | 'mercenary') => tabPanel(w).find(`.wearer.${who}`)
     /** sous-titres des colonnes de statistiques d'un porteur, colonne par colonne */
     const columns = (w: W, who: 'character' | 'mercenary') =>
       wearer(w, who)
@@ -765,26 +866,17 @@ describe('fiche du personnage', () => {
         .findAll('td')
         .map((c) => c.text())
 
-    it('place le bloc au-dessus du layout, sur toute la largeur, hors de la fiche de l’objet', async () => {
-      answer({ mercenaryStats: MERC, mercenary: INFO })
-      const w = await sheet(WITH_MERC)
-      const body = w.get('.body')
-      expect(body.element.firstElementChild).toBe(block(w).element)
-      expect(body.element.children[1]).toBe(w.get('.layout').element)
-      expect(w.find('.preview .wearers-block').exists()).toBe(false)
-      expect(w.findAll('.wearers-block')).toHaveLength(1)
-    })
-
-    it('montre le personnage : son équipement, puis ses deux colonnes avec le jeu d’armes affiché', async () => {
+    it('Personnage : sa poupée, puis ses deux colonnes avec le jeu d’armes affiché, sans titre repliable', async () => {
       answer()
-      const w = await sheet()
-      expect(text(block(w).get('.group-title').text())).toBe('Equipment and statistics')
-      expect(block(w).get('.group-title').attributes('aria-expanded')).toBe('true')
+      const w = await sheet(CHARACTER, {}, 'Character')
+      expect(tabPanel(w).find('.group-title').exists()).toBe(false)
+      expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
       const own = wearer(w, 'character')
-      expect(own.get('.wearer-title').text()).toBe('Character')
       const doll = layoutPart(w, 'equipment')
       expect(own.get('.wearer-body').element.firstElementChild).toBe(doll.element)
       expect(doll.props()).toMatchObject({ name: 'Azula', items: ITEMS, weaponSet: 0 })
+      expect(layoutPart(w, 'mercenary')).toBeUndefined()
+      expect(layoutPart(w, 'grids')).toBeUndefined()
       expect(columns(w, 'character')).toEqual([['Statistics', 'Resistances'], ['Other']])
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
       expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining55')
@@ -796,27 +888,29 @@ describe('fiche du personnage', () => {
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     })
 
-    it('sans mercenaire, ni bloc du mercenaire ni poupée', async () => {
+    it('le jeu d’armes choisi sur la Vue globale est celui de l’onglet Personnage', async () => {
       answer()
-      const w = await sheet()
-      expect(wearer(w, 'mercenary').exists()).toBe(false)
-      expect(block(w).findAll('.wearer')).toHaveLength(1)
-      expect(layoutPart(w, 'mercenary')).toBeUndefined()
+      const w = await overview()
+      layoutPart(w, 'equipment').vm.$emit('update:weaponSet', 1)
+      await openTab(w, 'Character')
+      expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
+      expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     })
 
-    it('montre le mercenaire : sa carte, son équipement, puis ses statistiques', async () => {
+    it('Mercenaire : sa carte, son équipement, puis ses statistiques', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
-      const w = await sheet(WITH_MERC)
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
       const merc = wearer(w, 'mercenary')
       const children = [...merc.element.children]
-      expect(merc.get('.wearer-title').text()).toBe('Mercenary')
       const card = merc.findComponent({ name: 'MercenaryCard' })
       expect(card.props('mercenary')).toEqual(INFO)
-      expect(children.indexOf(card.element)).toBe(1)
-      expect(children.indexOf(merc.get('.wearer-body').element)).toBe(2)
+      expect(children.indexOf(card.element)).toBe(0)
+      expect(children.indexOf(merc.get('.wearer-body').element)).toBe(1)
       const doll = layoutPart(w, 'mercenary')
       expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
       expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
+      expect(layoutPart(w, 'equipment')).toBeUndefined()
       expect(columns(w, 'mercenary')).toEqual([['Statistics']])
       expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
       // sa défense et ses dégâts entre ses statistiques principales et ses résistances
@@ -826,13 +920,13 @@ describe('fiche du personnage', () => {
         'resistances',
       ])
       expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
-      expect(block(w).findAll('.group-title')).toHaveLength(1)
+      expect(tabPanel(w).find('.group-title').exists()).toBe(false)
     })
 
-    it('montre le bloc du mercenaire dès qu’il a une poupée, des objets, des statistiques ou un nom', async () => {
+    it('montre l’onglet du mercenaire dès qu’il a une poupée, des objets, des statistiques ou un nom', async () => {
       const merc = async (character: CharacterInfo, over: Answer) => {
         answer(over)
-        const w = await sheet(character)
+        const w = await sheet(character, {}, 'Mercenary')
         return {
           doll: layoutPart(w, 'mercenary') !== undefined,
           card: wearer(w, 'mercenary').findComponent({ name: 'MercenaryCard' }).exists(),
@@ -845,89 +939,95 @@ describe('fiche du personnage', () => {
       expect(await merc(CHARACTER, { mercenary: INFO })).toEqual({ doll: true, card: true, stats: 0 })
     })
 
-    it('sélectionne et marque l’objet cliqué dans chaque poupée', async () => {
+    it('sélectionne et marque l’objet cliqué dans chaque poupée de la Vue globale', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
-      const w = await sheet(WITH_MERC)
+      const w = await overview(WITH_MERC)
       layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM)
       await flushPromises()
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
       for (const part of ['equipment', 'mercenary', 'grids'] as const)
         expect(layoutPart(w, part).props('selectedId')).toBe('Insight')
       layoutPart(w, 'equipment').vm.$emit('select', ITEMS[0])
-      await flushPromises()
+      await openTab(w, 'Items')
       expect(w.get('.list .item.sel').text()).toContain('Shako')
+    })
+
+    it('et dans les poupées des onglets Personnage et Mercenaire', async () => {
+      answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM)
+      await flushPromises()
+      expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
+      await openTab(w, 'Character')
+      expect(layoutPart(w, 'equipment').props('selectedId')).toBe('Insight')
+      layoutPart(w, 'equipment').vm.$emit('select', ITEMS[0])
+      await flushPromises()
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Shako' })
     })
 
     it('donne à chaque colonne le détail par source de ses valeurs, celui du jeu d’armes affiché', async () => {
       answer({ mercenaryStats: MERC })
-      const w = await sheet()
+      const w = await sheet(CHARACTER, {}, 'Character')
       const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
-      expect(sources()).toEqual([...Array(3).fill(STATS.equippedSources[0]), MERC.equippedSources])
+      expect(sources()).toEqual(Array(3).fill(STATS.equippedSources[0]))
       layoutPart(w, 'equipment').vm.$emit('update:weaponSet', 1)
       await flushPromises()
-      expect(sources()).toEqual([...Array(3).fill(STATS.equippedSources[1]), MERC.equippedSources])
+      expect(sources()).toEqual(Array(3).fill(STATS.equippedSources[1]))
+      await openTab(w, 'Mercenary')
+      expect(sources()).toEqual([MERC.equippedSources])
     })
 
     it('donne au mercenaire seul sa défense et ses dégâts', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
-      const w = await sheet(WITH_MERC)
-      const panels = w.findAllComponents({ name: 'StatsPanel' })
-      expect(panels.map((p) => [p.props('defense'), p.props('damage')])).toEqual([
-        ...Array(3).fill([undefined, []]),
-        [MERC.defense, MERC.damage],
-      ])
+      const w = await sheet(WITH_MERC, {}, 'Character')
+      const panels = () =>
+        w.findAllComponents({ name: 'StatsPanel' }).map((p) => [p.props('defense'), p.props('damage')])
+      expect(panels()).toEqual(Array(3).fill([undefined, []]))
+      await openTab(w, 'Mercenary')
+      expect(panels()).toEqual([[MERC.defense, MERC.damage]])
       expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(2) td').text()).toBe('5–12')
     })
 
     it('en français', async () => {
       store.status = { language: 'fr' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
-      const w = await sheet(WITH_MERC)
-      expect(text(block(w).get('.group-title').text())).toBe('Équipement et statistiques')
-      expect(block(w).findAll('.wearer-title').map((h) => h.text())).toEqual(['Personnage', 'Mercenaire'])
+      const w = await sheet(WITH_MERC, {}, 'Personnage')
       expect(columns(w, 'character')).toEqual([['Statistiques', 'Résistances'], ['Autres']])
+      await openTab(w, 'Mercenaire')
       expect(columns(w, 'mercenary')).toEqual([['Statistiques']])
     })
 
-    it('replie le bloc entier et retient le choix', async () => {
-      answer({ mercenaryStats: MERC, mercenary: INFO })
-      const w = await sheet(WITH_MERC)
-      await block(w).get('.group-title').trigger('click')
-      expect(block(w).get('.group-title').attributes('aria-expanded')).toBe('false')
-      expect(block(w).find('.wearer').exists()).toBe(false)
-      expect(layoutPart(w, 'equipment')).toBeUndefined()
-      expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'stats'])
-    })
-
-    it('replie le bloc d’une mule par défaut ; déplié, il n’a pas de poupée', async () => {
+    it('pour une mule : ses statistiques et la carte de son mercenaire, sans poupée', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
-      const w = await sheet({ ...WITH_MERC, name: 'MuleA' })
-      expect(block(w).find('.wearer').exists()).toBe(false)
-      await block(w).get('.group-title').trigger('click')
-      expect(block(w).findAll('.wearer')).toHaveLength(2)
+      const w = await sheet({ ...WITH_MERC, name: 'MuleA' }, {}, 'Character')
       expect(columns(w, 'character')).toEqual([['Statistics', 'Resistances'], ['Other']])
+      expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+      await openTab(w, 'Mercenary')
       expect(wearer(w, 'mercenary').findComponent({ name: 'MercenaryCard' }).exists()).toBe(true)
-      expect(block(w).findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+      expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
     })
 
     it('n’en montre aucun pendant la lecture', async () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
-      const w = await sheet()
-      expect(w.find('.wearers-block').exists()).toBe(false)
+      const w = await sheet(CHARACTER, {}, 'Character')
+      expect(tabPanel(w).text()).toBe('Loading…')
+      expect(w.find('.wearer').exists()).toBe(false)
     })
   })
 
   describe('place libre d’une mule', () => {
     it("n'est montrée que pour une mule", async () => {
-      const w = await sheet()
+      const w = await overview()
       expect(w.findComponent({ name: 'FreeSpacePanel' }).exists()).toBe(false)
     })
 
-    it('surligne dans le layout les emplacements survolés', async () => {
+    it('dans la Vue globale, au-dessus des grilles qu’elle surligne aux emplacements survolés', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
-      const w = await sheet({ ...CHARACTER, name: 'MuleA' })
+      const w = await overview({ ...CHARACTER, name: 'MuleA' })
       const panel = w.findComponent({ name: 'FreeSpacePanel' })
+      expect(panel.element.parentElement).toBe(tabPanel(w).element)
+      expect(panel.element.nextElementSibling).toBe(layoutPart(w, 'grids').element)
       expect(panel.props('items')).toEqual(ITEMS)
       const spots = [{ location: 'stash', x: 1, y: 2, width: 2, height: 3 }]
       panel.vm.$emit('highlight', spots)
@@ -936,6 +1036,10 @@ describe('fiche du personnage', () => {
       expect(layout.props('highlight')).toEqual(spots)
       // une mule n'a pas de poupée
       expect(w.findAllComponents({ name: 'CharacterLayout' })).toHaveLength(1)
+      for (const label of ['Character', 'Items']) {
+        await openTab(w, label)
+        expect(w.findComponent({ name: 'FreeSpacePanel' }).exists(), label).toBe(false)
+      }
     })
   })
 
@@ -953,6 +1057,15 @@ describe('fiche du personnage', () => {
       expect(scrolled).toEqual([w.get('.list .item.sel').element])
       w.unmount()
       drawer.remove()
+    })
+
+    it("passe à l'onglet Objets pour le montrer dans la liste", async () => {
+      const w = await overview()
+      await w.setProps({ focus: { itemId: 'Jah', seq: 1 } })
+      await flushPromises()
+      expect(currentTab(w)).toBe('Items')
+      expect(w.get('.list .item.sel').text()).toContain('Jah')
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Jah' })
     })
 
     it("attend la lecture des objets d'un autre personnage pour le sélectionner", async () => {
@@ -1033,9 +1146,11 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     localStorage.clear()
   })
 
+  /** fiche ouverte sur l'onglet Objets, celui de la liste */
   async function sheet(character: CharacterInfo = CHARACTER) {
     const w = mount(CharacterDetail, { props: { character, folders: [] }, global: { stubs: STUBS } })
     await flushPromises()
+    await openTab(w, 'Items')
     return w
   }
   type W = Awaited<ReturnType<typeof sheet>>
@@ -1051,18 +1166,15 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
   })
 
-  it('place la barre de sélection sous les grilles du layout, une seule fois, même layout replié', async () => {
+  it("place la barre de sélection sous la barre d'onglets, une seule fois, dans chaque onglet", async () => {
     const w = await sheet()
     await box(w, 'Épée')!.trigger('click')
-    expect(w.findAll('.move-selection')).toHaveLength(1)
-    const grids = layoutPart(w, 'grids')
-    expect(grids.element.parentElement).toBe(w.get('.layout').element)
-    expect(grids.element.nextElementSibling).toBe(bar(w).element)
-
-    await w.get('.layout .group-title').trigger('click')
-
-    expect(w.get('.layout').findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
-    expect(w.get('.layout .group-title').element.nextElementSibling).toBe(bar(w).element)
+    for (const label of ['Overview', 'Character', 'Items']) {
+      await openTab(w, label)
+      expect(w.findAll('.move-selection'), label).toHaveLength(1)
+      expect(w.get('[role="tablist"]').element.nextElementSibling, label).toBe(bar(w).element)
+      expect(bar(w).element.nextElementSibling, label).toBe(tabPanel(w).element)
+    }
   })
 
   it("offre une case pour chaque objet qu'on peut déplacer, pas pour la ceinture", async () => {
@@ -1124,11 +1236,13 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     await w.setProps({ character: OTHER })
     await flushPromises()
     expect(bar(w).find('.count').text()).toBe('1 item selected')
+    await openTab(w, 'Items')
     await box(w, 'Lance')!.trigger('click')
     expect(bar(w).find('.count').text()).toBe('2 items selected')
 
     await w.setProps({ character: { ...CHARACTER } })
     await flushPromises()
+    await openTab(w, 'Items')
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
     expect(bar(w).find('.count').text()).toBe('2 items selected')
   })
