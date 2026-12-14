@@ -26,7 +26,7 @@ type Props = {
   weaponSet?: number
   items: ItemRecord[]
   hidden?: OccupiedCells[]
-  potions?: ItemRecord[]
+  hiddenItems?: ItemRecord[]
   selectedId?: string | null
   part?: 'equipment' | 'mercenary'
   hasMercenary?: boolean
@@ -171,7 +171,7 @@ describe('disposition des objets du personnage', () => {
     expect(w.findAll('.swap button').map((b) => b.attributes('title'))).toEqual(["Jeu d'armes I", "Jeu d'armes II"])
   })
 
-  it('hachure les potions et surligne les emplacements libres de chaque grille', () => {
+  it('hachure les cases cachées et surligne les emplacements libres de chaque grille', () => {
     const w = layout({
       items: [],
       hidden: [
@@ -207,7 +207,7 @@ describe('disposition des objets du personnage', () => {
     const potions = [potion('p1', 'inventory', 1, 2, 'hp5'), potion('p2', 'stash', 3, 4, 'elx')]
     const w = layout({
       items: [rec('i', 'inventory', 0)],
-      potions,
+      hiddenItems: potions,
       hidden: [
         { location: 'inventory', x: 1, y: 2, width: 1, height: 1 },
         { location: 'stash', x: 3, y: 4, width: 1, height: 1 },
@@ -232,6 +232,27 @@ describe('disposition des objets du personnage', () => {
     expect(stash.findAll('.hidden-cell').map((c) => c.attributes('style'))).toEqual([
       'grid-column: 8 / span 1; grid-row: 8 / span 1;',
     ])
+  })
+
+  it("dessine un objet caché équipé (carquois) sur la poupée, dans son jeu d'armes, sans le compter", async () => {
+    const quiver = (id: string, slot: number) => ({
+      ...rec(id, 'equipped', slot, 0, 'aqv'),
+      item: { ...rec(id, 'equipped', slot, 0, 'aqv').item, name: `Carquois ${id}`, category: 'misc' },
+    })
+    const w = layout({
+      items: [rec('e', 'equipped', 4)],
+      hiddenItems: [quiver('q1', 5), quiver('q2', 12)],
+      unusable: [['q1'], []],
+    })
+    const doll = () => w.findAll('section.panel')[0]
+    expect(doll().get('.panel-title').text()).toMatch(/^Equipment \(1\)/)
+    expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet e', 'Carquois q1'])
+    expect(doll().findAll('.tile.unusable').map((b) => b.attributes('title'))).toEqual(['Carquois q1'])
+    // le carquois du jeu d'armes II rend le choix du jeu d'armes visible
+    await doll().findAll('.swap button')[1].trigger('click')
+    expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Carquois q2'])
+    await doll().findAll('.tile')[0].trigger('click')
+    expect(w.emitted('select')![0][0]).toMatchObject({ id: 'q2' })
   })
 
   it("marque l'objet sélectionné et émet l'objet cliqué, quel que soit son panneau", async () => {
@@ -336,7 +357,7 @@ describe('objets inutilisables (conditions non remplies, fond rouge du jeu)', ()
 })
 
 describe('cube horadrique, sous l’inventaire', () => {
-  it('montre le cube, 3 × 4 cases, avec ses objets et ses potions, quand le personnage en possède un', () => {
+  it('montre le cube, 3 × 4 cases, avec ses objets et ses cases cachées, quand le personnage en possède un', () => {
     const items = [rec('c', 'cube', 2, 3), rec('i', 'inventory', 0), BOX]
     const hidden = [{ location: 'cube', x: 0, y: 1, width: 1, height: 1 }]
     const w = layout({ items, hidden })

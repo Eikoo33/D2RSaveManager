@@ -262,7 +262,7 @@ export interface SetInfo {
   members: SetMember[]
 }
 
-/** cases d'une grille prises par un objet jamais listé (potion) */
+/** cases d'une grille prises par un objet caché (objet divers non listé : potion, tome, clé…) */
 export interface OccupiedCells {
   location: string
   x: number
@@ -302,10 +302,11 @@ export interface CharacterDetail {
   items: ItemRecord[]
   hiddenCells: OccupiedCells[]
   /**
-   * potions de l'inventaire, du coffre personnel et du cube : pour les layouts seulement (dessinées, choisies,
-   * déplacées), jamais listées ni comptées ; leurs cases sont aussi dans `hiddenCells`
+   * objets cachés de l'inventaire, du coffre personnel, du cube et de l'équipement (carquois) : pour les layouts
+   * seulement (dessinés, choisis, déplacés), jamais listés ni comptés ; les cases de ceux des grilles sont aussi dans
+   * `hiddenCells`. Vide quand le réglage `showMiscItems` les liste
    */
-  potions: ItemRecord[]
+  hiddenItems: ItemRecord[]
   inventoryCarryConflicts: CarryConflict[]
   stats: CharacterStats
   /** absent sans mercenaire de type et d'expérience connus */
@@ -523,6 +524,16 @@ export interface ItemPage {
   owners: Facet[]
   /** types de base de la catégorie choisie (petit / grand / géant charme…), vide sans catégorie */
   codes?: Facet[]
+}
+
+/** détail d'un coffre partagé (`GET /api/stash`) */
+export interface StashDetail {
+  /** objets listés */
+  items: ItemRecord[]
+  /** cases des onglets normaux prises par les objets cachés */
+  hiddenCells: OccupiedCells[]
+  /** objets cachés des onglets normaux : pour les layouts seulement, jamais listés ni comptés */
+  hiddenItems: ItemRecord[]
 }
 
 export interface StashInfo {
@@ -771,7 +782,7 @@ export const api = {
     request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
 
   stashes: () => request<StashInfo[]>('GET', '/api/stashes'),
-  stash: (id: string) => request<ItemRecord[]>('GET', `/api/stash?id=${enc(id)}`),
+  stash: (id: string) => request<StashDetail>('GET', `/api/stash?id=${enc(id)}`),
 
   set: (key: string) => request<SetInfo>('GET', `/api/set?key=${enc(key)}`),
 

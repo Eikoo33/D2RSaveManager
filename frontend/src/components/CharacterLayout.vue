@@ -7,14 +7,15 @@ import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll from './EquipmentDoll.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
-import { unservedCells } from '../potions'
+import { unservedCells } from '../hiddenItems'
 
 /**
  * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), équipement du mercenaire,
  * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (10 × 10). Les panneaux
  * sont rangés en trois colonnes : les poupées (le mercenaire sous l'équipement), l'inventaire et le cube, le coffre
  * personnel ; ainsi dans la Vue globale de la fiche et, en glisser-déposer, dans l'onglet Transfert. Un clic sur un
- * objet le sélectionne. Les potions des grilles y sont dessinées comme des objets, hors du compte de leur panneau.
+ * objet le sélectionne. Les objets cachés (objets divers non listés : potions, tomes, carquois…) y sont dessinés
+ * comme des objets, dans leur grille ou sur la poupée, hors du compte de leur panneau.
  * `part` n'en montre qu'une partie : les onglets Personnage et Mercenaire de la fiche y placent la poupée de leur
  * porteur.
  */
@@ -23,8 +24,8 @@ const props = defineProps<{
   name: string
   items: ItemRecord[]
   hidden?: OccupiedCells[]
-  /** potions des grilles : dessinées et déplaçables comme des objets, jamais comptées */
-  potions?: ItemRecord[]
+  /** objets cachés des grilles et de l'équipement : dessinés et déplaçables comme des objets, jamais comptés */
+  hiddenItems?: ItemRecord[]
   selectedId?: string | null
   /** partie seule : poupée du personnage ou poupée du mercenaire ; sans elle, tous les panneaux */
   part?: 'equipment' | 'mercenary'
@@ -94,12 +95,15 @@ const ownUnusable = computed(() => props.unusable?.[weaponSet.value])
 
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))
+const hiddenIn = (loc: string) => (props.hiddenItems ?? []).filter((r) => r.location === loc)
+/** objets de la poupée du personnage, objets cachés équipés (carquois) compris */
+const worn = computed(() => [...equipped.value, ...hiddenIn('equipped')])
 const merc = computed(() => inLocation('mercenary'))
-const potionsIn = (loc: string) => (props.potions ?? []).filter((r) => r.location === loc)
-/** cases cachées de la grille, sauf celles d'une potion dessinée */
-const hiddenIn = (loc: string) => unservedCells(props.hidden ?? [], potionsIn(loc)).filter((c) => c.location === loc)
+/** cases cachées de la grille, sauf celles d'un objet caché dessiné */
+const hiddenCellsIn = (loc: string) =>
+  unservedCells(props.hidden ?? [], hiddenIn(loc)).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
-const hasSwap = computed(() => equipped.value.some((r) => r.x === 11 || r.x === 12))
+const hasSwap = computed(() => worn.value.some((r) => r.x === 11 || r.x === 12))
 
 const showMerc = computed(() => props.hasMercenary || merc.value.length > 0)
 /** objet du mercenaire hors des quatre emplacements habituels : poupée complète */
@@ -164,7 +168,7 @@ const columns = computed(() => {
             </span>
           </div>
           <EquipmentDoll
-            :items="equipped"
+            :items="worn"
             :slots="SLOTS"
             :cols="DOLL_COLS"
             :rows="DOLL_ROWS"
@@ -201,10 +205,10 @@ const columns = computed(() => {
         <template v-else>
           <div class="panel-title">{{ p.title }} <span class="faint">({{ p.list.length }})</span></div>
           <ItemGrid
-            :items="[...p.list, ...potionsIn(p.key)]"
+            :items="[...p.list, ...hiddenIn(p.key)]"
             :cols="p.cols"
             :rows="p.rows"
-            :hidden="hiddenIn(p.key)"
+            :hidden="hiddenCellsIn(p.key)"
             :highlight="highlightIn(p.key)"
             :selected-id="selectedId"
             :unusable="ownUnusable"

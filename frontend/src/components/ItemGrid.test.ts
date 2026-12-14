@@ -76,13 +76,13 @@ describe("grille d'objets", () => {
     expect(w.emitted('select')).toEqual([[RING]])
   })
 
-  it("hachure les cases des potions, avec une infobulle dans la langue de l'interface", () => {
+  it("hachure les cases des objets cachés non servis, avec une infobulle dans la langue de l'interface", () => {
     store.status = { language: 'fr' } as Status
     const hidden = [{ location: 'inventory', x: 9, y: 3, width: 1, height: 1 }]
     const w = mount(ItemGrid, { props: { items: [], cols: 10, rows: 4, hidden } })
     const cell = w.get('.hidden-cell')
     expect(cell.attributes('style')).toBe('grid-column: 10 / span 1; grid-row: 4 / span 1;')
-    expect(cell.attributes('title')).toBe('Potion (non listée)')
+    expect(cell.attributes('title')).toBe('Objet divers (non listé)')
   })
 
   it('montre en vert les emplacements libres demandés', () => {
@@ -271,7 +271,7 @@ describe("empreinte de l'objet glissé, sur la grille", () => {
     expect(footprints(w)).toEqual([['grid-column: 2 / span 2; grid-row: 1 / span 3;', true]])
   })
 
-  it('compte les cases cachées des potions comme prises', async () => {
+  it('compte les cases cachées des objets cachés comme prises', async () => {
     const hidden = [{ location: 'inventory', x: 0, y: 3, width: 1, height: 1 }]
     const w = grid([AXE], { hidden })
     await grab(w, 'Objet a')

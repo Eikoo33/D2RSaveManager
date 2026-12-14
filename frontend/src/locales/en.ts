@@ -278,7 +278,7 @@ const messages = {
   'mule.fitTitle': '{n} more items of {w} × {h} cells (each size counted on its own)',
   'layout.title': 'Layout',
   'layout.equipment': 'Equipment',
-  'layout.hidden': 'Potion (not listed)',
+  'layout.hidden': 'Miscellaneous item (not listed)',
   'layout.inventory': 'Inventory',
   'layout.stash': 'Personal stash',
   'layout.weaponSet': 'Weapon set {n}',

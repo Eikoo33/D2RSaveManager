@@ -70,7 +70,7 @@ function placeFits(occ: boolean[][], w: number, h: number): { x: number; y: numb
   return spots
 }
 
-/** `hidden` : cases prises par des objets non listés (potions), comptées comme occupées */
+/** `hidden` : cases prises par des objets cachés (objets divers non listés), comptées comme occupées */
 export function freeSpace(items: ItemRecord[], hidden: OccupiedCells[] = []): FreeSpace {
   const occs = GRIDS.map((d) => {
     const rects = [

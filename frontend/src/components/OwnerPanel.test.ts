@@ -56,16 +56,22 @@ const sheet = (
   character: CharacterInfo,
   items: ItemRecord[],
   inventoryCarryConflicts: CarryConflict[] = [],
-  potions: ItemRecord[] = [],
+  hiddenItems: ItemRecord[] = [],
 ) =>
   ({
     character,
     items,
-    hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }, ...potions.map(cellOf)],
-    potions,
+    hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }, ...hiddenItems.map(cellOf)],
+    hiddenItems,
     inventoryCarryConflicts,
   }) as Awaited<ReturnType<typeof api.character>>
-/** cases cachées d'une potion, telles que l'API les renvoie aussi */
+/** détail d'un coffre partagé tel que l'API le renvoie : ses objets cachés, et une case cachée de plus */
+const stashDetail = (items: ItemRecord[], hiddenItems: ItemRecord[] = []) => ({
+  items,
+  hiddenCells: hiddenItems.map(cellOf),
+  hiddenItems,
+})
+/** cases cachées d'un objet caché, telles que l'API les renvoie aussi */
 const cellOf = (r: ItemRecord) => ({ location: r.location, x: r.x, y: r.y, width: 1, height: 1 })
 /** potion d'Azula dans son inventaire */
 const POTION = {
@@ -85,7 +91,7 @@ beforeEach(() => {
   characterSheet = vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
     sheet(CHARACTERS.find((c) => c.name === name)!, name === 'Azula' ? AZULA : []),
   )
-  stashItems = vi.spyOn(api, 'stash').mockResolvedValue(SHARED)
+  stashItems = vi.spyOn(api, 'stash').mockResolvedValue(stashDetail(SHARED))
 })
 
 function open() {
@@ -172,7 +178,7 @@ describe("panneau d'un propriétaire : choix", () => {
       ['Objet 3', 'true'],
       ['Objet 4', 'true'],
     ])
-    // potions : cases hachurées
+    // case cachée sans objet servi : hachurée
     expect(w.findAll('.hidden-cell')).toHaveLength(1)
   })
 
@@ -314,12 +320,12 @@ describe("panneau d'un propriétaire : relecture", () => {
   it("garde les onglets du coffre pendant sa relecture, jusqu'à la réponse", async () => {
     const w = open()
     await choose(w, '/Shared.d2i')
-    let answer!: (items: ItemRecord[]) => void
+    let answer!: (detail: ReturnType<typeof stashDetail>) => void
     stashItems.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
     store.revision++
     await flushPromises()
     expect(titles(w)).toEqual(['Tab 1 (1)', 'Tab 2 (0)', 'Tab 3 (1)'])
-    answer([])
+    answer(stashDetail([]))
     await flushPromises()
     expect(titles(w)).toEqual(['Tab 1 (0)', 'Tab 2 (0)', 'Tab 3 (0)'])
   })
@@ -352,7 +358,7 @@ describe("panneau d'un propriétaire : relecture", () => {
     expect(w.emitted('items')).toEqual([[SHARED]])
     // deux relectures du coffre : la première, en échec, répond après la seconde
     stashItems.mockImplementationOnce(() => new Promise((_, reject) => failures.push(reject)))
-    stashItems.mockResolvedValueOnce([SHARED[0]])
+    stashItems.mockResolvedValueOnce(stashDetail([SHARED[0]]))
     store.revision++
     await flushPromises()
     store.revision++
@@ -428,6 +434,30 @@ describe("panneau d'un propriétaire : sélection et glisser-déposer", () => {
     store.revision++
     await flushPromises()
     expect(isPicked(POTION.id)).toBe(true)
+  })
+
+  it("dessine les objets cachés d'un coffre dans leur onglet, les choisit, les saisit et les envoie", async () => {
+    const base = rec('/Shared.d2i', 3, 'stash-tab-2', 4, 4, 'tbk')
+    const tome = { ...base, item: { ...base.item, name: 'Tome of Town Portal', category: 'misc' } } as ItemRecord
+    // une case cachée sans objet servi reste hachurée
+    const unserved = { location: 'stash-tab-3', x: 0, y: 0, width: 1, height: 1 }
+    stashItems.mockResolvedValue({ ...stashDetail(SHARED, [tome]), hiddenCells: [cellOf(tome), unserved] })
+    const w = open()
+    await choose(w, '/Shared.d2i')
+    expect(titles(w)).toEqual(['Tab 1 (1)', 'Tab 2 (0)', 'Tab 3 (1)'])
+    const tabs = w.findAll('.tabs section.panel')
+    expect(tabs[1].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Tome of Town Portal'])
+    expect(tabs.map((t) => t.findAll('.hidden-cell').length)).toEqual([0, 0, 1])
+    expect(w.emitted('items')).toEqual([[[...SHARED, tome]]])
+    const tile = tabs[1].get('.tile')
+    await tile.trigger('click')
+    expect(isPicked(tome.id)).toBe(true)
+    await tile.trigger('dragstart', { dataTransfer: new DataTransfer() })
+    expect(w.emitted('drag')).toEqual([[tome]])
+    // l'objet caché choisi reste choisi à la relecture
+    store.revision++
+    await flushPromises()
+    expect(isPicked(tome.id)).toBe(true)
   })
 
   it("choisit ou retire de la sélection l'objet cliqué, d'un personnage comme d'un coffre", async () => {
