@@ -32,6 +32,12 @@ describe('à propos', () => {
     ).toEqual([
       ['GitHub repository', 'https://github.com/Eikoo33/D2RSaveManager', '_blank', 'noopener'],
       ['Releases', 'https://github.com/Eikoo33/D2RSaveManager/releases', '_blank', 'noopener'],
+      [
+        'Report a problem or ask a question',
+        'https://github.com/Eikoo33/D2RSaveManager/issues',
+        '_blank',
+        'noopener',
+      ],
     ])
     // liens présentés en boutons encadrés compacts, avec une marque de lien externe décorative
     for (const a of w.findAll('a')) {
@@ -75,7 +81,11 @@ describe('à propos', () => {
     const w = open()
     expect(w.get('h3').text()).toBe('À propos')
     expect(w.get('.license').text()).toBe('Licence : Apache-2.0')
-    expect(w.findAll('a').map((a) => a.text())).toEqual(['Dépôt GitHub', 'Versions publiées'])
+    expect(w.findAll('a').map((a) => a.text())).toEqual([
+      'Dépôt GitHub',
+      'Versions publiées',
+      'Signaler un problème ou poser une question',
+    ])
     expect(w.get('.third-party').text()).toBe(
       'Les composants tiers utilisés et leurs licences sont listés dans le dépôt GitHub.',
     )

@@ -10,6 +10,7 @@ const REPOSITORY = 'https://github.com/Eikoo33/D2RSaveManager'
 const LINKS = [
   { href: REPOSITORY, label: 'about.repository' },
   { href: `${REPOSITORY}/releases`, label: 'about.releases' },
+  { href: `${REPOSITORY}/issues`, label: 'about.issues' },
 ] as const
 
 // le focus dans la fenêtre : Échap la ferme aussitôt
@@ -99,6 +100,7 @@ header {
 }
 .links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }

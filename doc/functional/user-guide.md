@@ -281,6 +281,7 @@ Full list and details: [configuration.md](../technical/configuration.md). Storag
 - **A card says "partial".** The save could not be read entirely; the items read are still shown. The detail is in the scan history.
 - **Windows warns at the first launch.** The executables and the installer are not signed: Windows SmartScreen shows a warning, "More info" then "Run anyway" goes on.
 - **A second launch opens a browser tab.** Only one instance runs per data folder: a second launch opens the interface of the running one.
+- **Another problem, or a question.** ⓘ in the header, then **Report a problem or ask a question**: it opens the issues of the GitHub repository, where you can describe it.
 
 ## Known limitations
 

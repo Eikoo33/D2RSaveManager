@@ -20,6 +20,7 @@ const messages = {
   'about.license': 'License: Apache-2.0',
   'about.repository': 'GitHub repository',
   'about.releases': 'Releases',
+  'about.issues': 'Report a problem or ask a question',
   'about.thirdParty': 'The third-party components used and their licenses are listed in the GitHub repository.',
   'settings': 'Settings',
   'userGuide': 'User guide (PDF)',
