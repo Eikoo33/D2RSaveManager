@@ -45,15 +45,16 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Filters and sorting:** filter by class and by name, sort by name, level or date.
 - **Character sheet:** items grouped by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem).
 - **Equipment and statistics, by wearer:** at the top of the sheet, a **Character** block (its equipment doll with both weapon sets, then its statistics) and a **Mercenary** block (its identity card, its equipment, then its statistics), side by side on a wide window, one under the other otherwise.
-- **Mercenary card:** its name, its kind and act (Desert Mercenary · Act 2), its variant and the difficulty it was hired in (Holy Freeze · Hell), a **Dead** badge when it must be resurrected, its level and an experience bar towards the next level.
-- **In-game layout:** 10 × 4 inventory with the Horadric Cube right below it (when the character owns one), and 10 × 10 personal stash. Each item is shown at its real size and position.
+- **Mercenary card:** its name, its kind and act (Desert Mercenary · Act 2), the icon of its variant skill (hover it for its name: Holy Freeze, Prayer…) with the level of that skill counting its equipment (blue when its items raise it, + all skills notably; hover it to see the calculation), the difficulty it was hired in, a **Dead** badge when it must be resurrected, its level and an experience bar towards the next level.
+- **In-game layout:** 10 × 4 inventory with the Horadric Cube right below it (when the character owns one), and 10 × 10 personal stash. Each item is shown at its real size and position; the grids grow with the width of the window.
+- **Item card:** clicking an item shows its card in a column on the right of the sheet, which stays in view while the sheet scrolls.
 - **Statistics:** the character's attributes, life, mana and stamina, unused points, resistances for Normal, Nightmare and Hell, and speeds, magic and gold find and damage reductions, each **base** and **with its items** (the weapon set displayed, set bonuses, runewords and socketed items included); the same for its mercenary. Hovering a value shows where it comes from, item by item.
 - **Mules:** a character whose name matches a configurable pattern (`^(Mule|Toto)` by default) is a mule. It is listed separately, and its sheet shows its free space: the free cells, and how many items of each size (1×1 to 2×4) still fit. The **Room for** filter finds the mules where an item of a given size still fits.
 
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The sheet of a character: its header (class, level, gold), the archive menu, then its equipment and statistics, base and with its items, for the three difficulties; below, its mercenary: name, kind, variant, level and experience, equipment and statistics.*
+*The sheet of a character: its header (class, level, gold), the archive menu, then its equipment and statistics, base and with its items, for the three difficulties; beside it, its mercenary: name, kind, variant skill and its level, experience, equipment and statistics; on the right, the card of the selected item.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
