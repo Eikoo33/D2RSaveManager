@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -76,13 +76,15 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
                   itemCount, files: string[], error?, hasCube, hasMercenary }   // unreadable file: classId -1, className "?", level 0, error set
                   // hasCube: a Horadric Cube (code box) in the inventory or the personal stash, the rule of the
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
-CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], potions: ItemRecord[],
+CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
                   inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, stats: CharacterStats,
                   mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null }
-                  // potions: the potions of the inventory, personal stash and cube (not those of the belt), as full
-                  // records (id, contentHash, location, x / y, item in the item language), for the layouts only:
-                  // never in items, searched, counted (itemCount) nor exported; their cells are also in hiddenCells;
-                  // a potion moves by its id like any item, never to a shared stash nor into the buffer (RG-DEP-18)
+                  // hiddenItems: the hidden items (miscellaneous items while showMiscItems is false) of the
+                  // inventory, personal stash, cube and equipment (not those of the belt, the cursor or stored
+                  // elsewhere), as full records (id, contentHash, location, x / y, item in the item language), for
+                  // the layouts only: never in items, searched nor counted (itemCount); the cells of those of the
+                  // grids are in hiddenCells; empty while showMiscItems is true; a potion moves by its id like any
+                  // item, never to a shared stash nor into the buffer (RG-DEP-18)
                   // inventoryCarryConflicts: always present, empty when the inventory holds at most one unique of
                   // each carry1 group of the game (RG-DEP-02); one entry per group held more than once
                   // experience: its experience and the experience of its level and of the next one (experience.txt),
@@ -179,7 +181,10 @@ SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"
                   // language (itemLanguage); null otherwise. pieces: setBonus only, the active pieces of the set
                   // order: base, quest, the items (worn by slot, then the charms) each followed by its own set bonuses, the
                   // whole sets, then percent / rounding, or rounding / penalty / cap; a part at 0 is left out
-OccupiedCells   { code, location: "inventory"|"stash"|"cube", x, y, width, height }   // cells taken by the unlisted potions; code: base code of the potion (hp5, rvl…), to draw its image
+OccupiedCells   { code, location: "inventory"|"stash"|"cube"|"stash-tab-<n>", x, y, width, height }   // cells taken by a hidden item; code: base code of the item (hp5, tbk, key…), to draw its image
+StashDetail     { items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[] }   // GET /api/stash: the listed items,
+                  // and the hidden items of the normal tabs with their cells (stash-tab-<n>), for the layouts only;
+                  // those of the materials tab are neither listed nor served; empty lists for an unknown stash
 CarryConflict   { itemIds: string[] }   // ItemRecord.id of the items of the inventory sharing a carry1 group (2 or more),
                   // in their order in the save; groups in the order of their first item
                   // (d2r-core placement::limited_charms::inventory_conflicts)

@@ -125,9 +125,9 @@ mod tests {
     use crate::export::table::ExportWriteError;
     use crate::models::export::ExportSheet;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
+    use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::table_writer::FakeTableWriter;
     use crate::time::local_time::DateTime;
@@ -178,13 +178,14 @@ mod tests {
             fingerprint: 0,
             root: PathBuf::from("saves"),
             languages: Languages { ui, items: En },
+            misc_items: MiscItems::Hidden,
             root_exists: true,
             folders: Vec::new(),
             characters: Vec::new(),
             stashes: Vec::new(),
             items: items.iter().cloned().map(IndexedItem::new).collect(),
             hidden_cells: HashMap::new(),
-            potions: HashMap::new(),
+            hidden_items: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
             experiences: HashMap::new(),
             stats: HashMap::new(),

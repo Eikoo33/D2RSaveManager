@@ -19,8 +19,8 @@ use super::{
 };
 use crate::item_move::move_service::{Destination, ItemMoveError, MoveService, SeriesMove, Target};
 use crate::save_store::FileMetadata;
-use crate::scan::Languages;
 use crate::scan::character_scan::scan_character;
+use crate::scan::{Languages, MiscItems, ScanView};
 use crate::testing::save_rewriter::FakeRewriter;
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 use crate::time::timestamp::Timestamp;
@@ -113,17 +113,28 @@ fn a_moved_potion_is_served_at_its_new_place_by_the_next_scan() {
         },
         "",
         &[],
-        Languages {
-            ui: Language::En,
-            items: Language::En,
+        ScanView {
+            languages: Languages {
+                ui: Language::En,
+                items: Language::En,
+            },
+            misc_items: MiscItems::Hidden,
         },
     );
     let places: Vec<_> = detail
-        .potions
+        .hidden_items
         .iter()
         .map(|potion| (potion.id.as_str(), potion.location, potion.x, potion.y))
         .collect();
-    assert_eq!(places, [("/Eikar#11", Location::Stash, 0, 9)]);
+    // the potion, then the two tomes of the inventory
+    assert_eq!(
+        places,
+        [
+            ("/Eikar#11", Location::Stash, 0, 9),
+            ("/Eikar#12", Location::Inventory, 0, 0),
+            ("/Eikar#14", Location::Inventory, 1, 0)
+        ]
+    );
     assert!(detail.items.iter().all(|record| record.id != "/Eikar#11"));
 }
 

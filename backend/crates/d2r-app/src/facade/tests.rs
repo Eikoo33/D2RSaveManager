@@ -247,14 +247,7 @@ impl Fixture {
 
 /// The scan settings of `facade`.
 fn scan_settings(facade: &Facade) -> ScanSettings {
-    let settings = facade.settings();
-    ScanSettings {
-        saves_dir: settings.saves_dir,
-        languages: Languages {
-            ui: settings.language,
-            items: settings.item_language,
-        },
-    }
+    ScanSettings::of(&facade.settings())
 }
 
 fn at(millis: i64) -> Option<Timestamp> {
@@ -533,6 +526,27 @@ fn a_new_scan_interval_reschedules_the_periodic_scan() {
 
     assert_eq!(settings.scan_interval_minutes, 20);
     assert_eq!(facade.next_scan_at(), at(T0 + SECOND + 20 * MINUTE));
+}
+
+#[test]
+fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
+    let facade = with_lydia("en").facade();
+    let hidden = facade.snapshot(&scan_settings(&facade));
+    facade
+        .update_settings(&SettingsUpdate {
+            show_misc_items: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let listed = facade.snapshot(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_ne!(listed.fingerprint, hidden.fingerprint);
+    // her key, her two tomes, her quiver and the twelve potions of her belt
+    assert_eq!(listed.items.len(), hidden.items.len() + 16);
+    assert_eq!(hidden.hidden_items["/Lydia"].len(), 4);
+    assert_eq!(listed.hidden_items["/Lydia"], []);
 }
 
 #[test]

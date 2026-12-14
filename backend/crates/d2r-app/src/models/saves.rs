@@ -102,10 +102,10 @@ pub struct StashInfo {
     pub runewords: u64,
 }
 
-/// Detail of a character. `hidden_cells`: cells of the grids taken by items that are never
-/// listed (potions), so that the free space stays right. `potions`: those potions, the ones of
-/// its inventory, personal stash and cube, served for the layouts only (never listed nor
-/// counted). `inventory_carry_conflicts`: the
+/// Detail of a character. `hidden_items`: its hidden items (miscellaneous items, while the
+/// setting hides them) of its inventory, personal stash, cube and equipment, served for the
+/// layouts only (never listed nor counted). `hidden_cells`: the cells of the grids they take,
+/// so that the free space stays right. `inventory_carry_conflicts`: the
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
 /// `experience`: its experience and the experience of its level and of the next one.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
@@ -117,10 +117,10 @@ pub struct CharacterDetail {
     pub character: CharacterInfo,
     /// Its listed items.
     pub items: Vec<ItemRecord>,
-    /// Cells taken by its hidden items.
+    /// Cells of its grids taken by its hidden items.
     pub hidden_cells: Vec<OccupiedCells>,
-    /// The potions of its inventory, personal stash and cube, for the layouts.
-    pub potions: Vec<ItemRecord>,
+    /// The hidden items of its inventory, personal stash, cube and equipment, for the layouts.
+    pub hidden_items: Vec<ItemRecord>,
     /// Groups of limited uniques held more than than once in its inventory, empty if none.
     pub inventory_carry_conflicts: Vec<CarryConflict>,
     /// Its experience, none when its save could not be read.
@@ -222,7 +222,8 @@ pub struct CarryConflict {
     pub item_ids: Vec<String>,
 }
 
-/// Rectangle of cells taken in a grid (`location`: inventory, stash, cube) by a hidden item.
+/// Rectangle of cells taken in a grid (`location`: inventory, stash, cube of a character; a
+/// normal tab of a shared stash) by a hidden item.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct OccupiedCells {
     /// Code of the base of the item that takes the cells (`hp5`, `rvl`…).
@@ -237,6 +238,20 @@ pub struct OccupiedCells {
     pub width: u32,
     /// Height, in cells.
     pub height: u32,
+}
+
+/// Detail of a shared stash (`GET /api/stash`): its listed items, and the hidden items of its
+/// normal tabs with the cells they take, for the layouts (never listed nor counted). An
+/// unknown stash has three empty lists.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StashDetail<'a> {
+    /// Its listed items.
+    pub items: Vec<&'a ItemRecord>,
+    /// Cells of its normal tabs taken by its hidden items.
+    pub hidden_cells: &'a [OccupiedCells],
+    /// The hidden items of its normal tabs, for the layouts.
+    pub hidden_items: &'a [ItemRecord],
 }
 
 /// A save folder: the root (active characters) or an archive folder.
@@ -333,7 +348,7 @@ mod tests {
             character: info(None),
             items: vec![record],
             hidden_cells: Vec::new(),
-            potions: vec![rune()],
+            hidden_items: vec![rune()],
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Mules/Azula#2".to_owned(), "Mules/Azula#5".to_owned()],
             }],
@@ -349,7 +364,7 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"potions":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null}}"#
             )
         );
     }

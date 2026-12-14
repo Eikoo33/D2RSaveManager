@@ -463,9 +463,9 @@ mod tests {
     use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::move_service::RefusedSource;
     use crate::save_store::{FileMetadata, SaveStoreError};
-    use crate::scan::Languages;
     use crate::scan::character_scan::scan_character;
     use crate::scan::stash_scan::scan_stash;
+    use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::log_capture::captured;
     use crate::testing::move_buffer_store::FakeMoveBufferStore;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
@@ -561,9 +561,12 @@ mod tests {
             modified: Timestamp::from_millis(0),
             size: 0,
         };
-        let languages = Languages {
-            ui: language,
-            items: language,
+        let view = ScanView {
+            languages: Languages {
+                ui: language,
+                items: language,
+            },
+            misc_items: MiscItems::Hidden,
         };
         let records = if name.ends_with(".d2i") {
             scan_stash(
@@ -572,7 +575,7 @@ mod tests {
                 file,
                 metadata,
                 "",
-                languages,
+                view,
             )
             .items
         } else {
@@ -584,7 +587,7 @@ mod tests {
                 metadata,
                 "",
                 &[],
-                languages,
+                view,
             )
             .items
         };

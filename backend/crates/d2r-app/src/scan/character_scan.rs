@@ -23,19 +23,22 @@ use d2r_save::item::Item;
 use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{
     CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
-    OccupiedCells,
 };
 use crate::models::statistics::{
     CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
 };
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
-use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
+use crate::scan::{
+    Languages, MiscItems, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells,
+    position,
+};
 use crate::time::timestamp::Timestamp;
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
 /// characters), as read from its file (`read`: the character and the bytes of the file);
-/// `metadata` are those of the file, `folder_files` all the files of its folder.
+/// `metadata` are those of the file, `folder_files` all the files of its folder; its items
+/// shown as `view` tells.
 pub fn scan_character(
     read: Result<(&Character, &[u8]), SaveError>,
     describer: &ItemDescriber<'_>,
@@ -43,7 +46,7 @@ pub fn scan_character(
     metadata: FileMetadata,
     folder: &str,
     folder_files: &[PathBuf],
-    languages: Languages,
+    view: ScanView,
 ) -> CharacterDetail {
     let name = base_name(&file_name(file)).to_owned();
     let files = folder_files
@@ -63,7 +66,14 @@ pub fn scan_character(
         last_modified: metadata.modified,
     };
     match read {
-        Ok((character, bytes)) => readable(describer, source, character, bytes, languages),
+        Ok((character, bytes)) => readable(
+            describer,
+            source,
+            character,
+            bytes,
+            view.languages,
+            view.misc_items,
+        ),
         Err(error) => unreadable(source, error),
     }
 }
@@ -114,7 +124,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         },
         items: Vec::new(),
         hidden_cells: Vec::new(),
-        potions: Vec::new(),
+        hidden_items: Vec::new(),
         inventory_carry_conflicts: Vec::new(),
         experience: None,
         stats: CharacterStats::default(),
@@ -130,6 +140,7 @@ fn readable(
     character: &Character,
     bytes: &[u8],
     languages: Languages,
+    misc_items: MiscItems,
 ) -> CharacterDetail {
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
     let owner = Owner {
@@ -162,30 +173,22 @@ fn readable(
         })
         .collect();
     let (stats, mercenary_stats, mercenary) = wearers(describer, character, &items, languages);
-    // the potions of the grids are served for the layouts, never listed nor counted
-    let potions: Vec<ItemRecord> = items
+    // the hidden items of the grids and of the equipment are served for the layouts, never
+    // listed nor counted
+    let hidden_items: Vec<ItemRecord> = items
         .iter()
         .filter(|record| {
-            is_hidden(record)
-                && matches!(
-                    record.location,
-                    Location::Inventory | Location::Stash | Location::Cube
-                )
+            is_hidden(record, misc_items)
+                && (is_grid(record.location) || matches!(record.location, Location::Equipped(_)))
         })
         .cloned()
         .collect();
-    let hidden_cells = potions
+    let hidden_cells = hidden_items
         .iter()
-        .map(|record| OccupiedCells {
-            code: record.item.code.clone(),
-            location: record.location,
-            x: record.x,
-            y: record.y,
-            width: record.item.inv_width,
-            height: record.item.inv_height,
-        })
+        .filter(|record| is_grid(record.location))
+        .map(occupied_cells)
         .collect();
-    items.retain(|record| !is_hidden(record));
+    items.retain(|record| !is_hidden(record, misc_items));
     let inventory_carry_conflicts = inventory_conflicts(character)
         .into_iter()
         .map(|indexes| CarryConflict {
@@ -223,7 +226,7 @@ fn readable(
         character: info,
         items,
         hidden_cells,
-        potions,
+        hidden_items,
         inventory_carry_conflicts,
         experience: experience(character),
         stats,
@@ -309,6 +312,14 @@ fn wearers(
     (stats, mercenary_stats, mercenary)
 }
 
+/// Whether `location` is one of the grids of a character: inventory, personal stash, cube.
+fn is_grid(location: Location) -> bool {
+    matches!(
+        location,
+        Location::Inventory | Location::Stash | Location::Cube
+    )
+}
+
 /// The items of a list that all lie at `location`.
 fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Location)> {
     items.iter().map(move |item| (item, location))
@@ -338,7 +349,7 @@ mod tests {
         SourceLine,
     };
     use crate::save_store::{SaveStore, SaveStoreError};
-    use crate::scan::{Languages, SaveError};
+    use crate::scan::{Languages, MiscItems, SaveError, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;
 
@@ -371,7 +382,10 @@ mod tests {
             store.metadata(&path).expect("metadata"),
             folder,
             &folder_files,
-            languages,
+            ScanView {
+                languages,
+                misc_items: MiscItems::Hidden,
+            },
         )
     }
 
@@ -414,7 +428,7 @@ mod tests {
                 },
                 items: Vec::new(),
                 hidden_cells: Vec::new(),
-                potions: Vec::new(),
+                hidden_items: Vec::new(),
                 inventory_carry_conflicts: Vec::new(),
                 experience: None,
                 stats: CharacterStats::default(),
@@ -482,7 +496,7 @@ mod tests {
     fn each_listed_item_carries_the_content_hash_of_its_bytes_in_the_save() {
         let character = read_d2s(EIKAR).expect("reference save");
         let records = eikar("", ENGLISH).items;
-        assert_eq!(records.len(), 31);
+        assert_eq!(records.len(), 29);
         let (hashes, expected): (Vec<_>, Vec<_>) = records
             .iter()
             .map(|record| {
@@ -663,7 +677,7 @@ mod tests {
                 last_modified: Timestamp::from_millis(1_767_225_600_000),
                 gold: 123_191,
                 stash_gold: 2_500_000,
-                item_count: 31,
+                item_count: 29,
                 files: vec!["Eikar.d2s".to_owned()],
                 error: None,
                 has_cube: true,
@@ -777,7 +791,7 @@ mod tests {
     }
 
     #[test]
-    fn each_item_is_numbered_in_its_file_located_and_described_but_the_potions() {
+    fn each_item_is_numbered_in_its_file_located_and_described_but_the_hidden_ones() {
         // like the golden `character-Eikar.json`: the belt potions keep their number
         assert_eq!(
             places(&eikar("", ENGLISH).items),
@@ -871,28 +885,12 @@ mod tests {
                     "Superior Dark Tome"
                 ),
                 (
-                    "/Eikar#12",
-                    Location::Inventory,
-                    "Inventory",
-                    0,
-                    0,
-                    "Tome of Town Portal"
-                ),
-                (
                     "/Eikar#13",
                     Location::Equipped(1),
                     "Equipped — Head",
                     1,
                     0,
                     "Harlequin Crest"
-                ),
-                (
-                    "/Eikar#14",
-                    Location::Inventory,
-                    "Inventory",
-                    1,
-                    0,
-                    "Tome of Identify"
                 ),
                 (
                     "/Eikar#15",
@@ -1109,8 +1107,17 @@ mod tests {
     /// Bytes of the items built by the tests, as if read from their save.
     const ITEM_BYTES: [u8; 8] = [0; 8];
 
-    /// Scans an already read character, `/Azula`, active.
+    /// Scans an already read character, `/Azula`, active, its miscellaneous items hidden.
     fn azula(character: Character, languages: Languages) -> CharacterDetail {
+        azula_with(character, languages, MiscItems::Hidden)
+    }
+
+    /// Scans an already read character, `/Azula`, active, its miscellaneous items `misc_items`.
+    fn azula_with(
+        character: Character,
+        languages: Languages,
+        misc_items: MiscItems,
+    ) -> CharacterDetail {
         let source = Source {
             id: "/Azula".to_owned(),
             name: "Azula".to_owned(),
@@ -1124,6 +1131,7 @@ mod tests {
             &character,
             &ITEM_BYTES,
             languages,
+            misc_items,
         )
     }
 
@@ -1352,7 +1360,7 @@ mod tests {
         let detail = azula(character, french);
         // the potions of the belt, of the cursor and stored elsewhere are not served
         assert_eq!(
-            places(&detail.potions),
+            places(&detail.hidden_items),
             [
                 (
                     "/Azula#0",
@@ -1382,12 +1390,69 @@ mod tests {
         );
         let hash = ContentHash(content_hash(&ITEM_BYTES));
         let kinds: Vec<_> = detail
-            .potions
+            .hidden_items
             .iter()
             .map(|potion| (potion.content_hash, potion.item.category))
             .collect();
         assert_eq!(kinds, [(hash, Category::Potion); 3]);
         assert_eq!(detail.character.item_count, 1);
+    }
+
+    #[test]
+    fn a_hidden_quiver_of_the_equipment_is_served_for_the_layouts_without_cells() {
+        let character = Character {
+            items: vec![
+                item("aqv", Mode::Equipped, 5, 0, 0, None),
+                item("key", Mode::Stored, 0, 3, 1, Some(0)),
+                item("r08", Mode::Stored, 0, 4, 0, Some(0)),
+            ],
+            ..Character::default()
+        };
+        let detail = azula(character, ENGLISH);
+        assert_eq!(
+            places(&detail.hidden_items),
+            [
+                (
+                    "/Azula#0",
+                    Location::Equipped(5),
+                    "Equipped — Left hand",
+                    5,
+                    0,
+                    "Arrows"
+                ),
+                ("/Azula#1", Location::Inventory, "Inventory", 3, 1, "Key"),
+            ]
+        );
+        let cells: Vec<_> = detail
+            .hidden_cells
+            .iter()
+            .map(|cells| (cells.code.as_str(), cells.location))
+            .collect();
+        assert_eq!(cells, [("key", Location::Inventory)]);
+        assert_eq!(detail.character.item_count, 1);
+    }
+
+    #[test]
+    fn with_the_misc_items_listed_nothing_is_hidden() {
+        let character = Character {
+            items: vec![
+                item("hp1", Mode::Stored, 0, 1, 2, Some(0)),
+                item("tbk", Mode::Stored, 0, 0, 0, Some(4)),
+                item("aqv", Mode::Equipped, 5, 0, 0, None),
+                item("r08", Mode::Stored, 0, 4, 0, Some(3)),
+            ],
+            ..Character::default()
+        };
+        let detail = azula_with(character, ENGLISH, MiscItems::Listed);
+        let listed: Vec<_> = detail
+            .items
+            .iter()
+            .map(|record| record.id.as_str())
+            .collect();
+        assert_eq!(listed, ["/Azula#0", "/Azula#1", "/Azula#2", "/Azula#3"]);
+        assert_eq!(detail.character.item_count, 4);
+        assert!(detail.hidden_cells.is_empty());
+        assert!(detail.hidden_items.is_empty());
     }
 
     #[test]

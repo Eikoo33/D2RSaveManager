@@ -21,7 +21,7 @@ use crate::scan::parse_cache::SaveCache;
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
 use crate::scan::stash_scan::scan_stash;
-use crate::scan::{Languages, SaveError};
+use crate::scan::{Languages, MiscItems, SaveError, ScanView};
 use crate::time::clock::Clock;
 use crate::time::millis;
 use crate::time::timestamp::Timestamp;
@@ -37,6 +37,8 @@ pub struct Snapshot {
     pub root: PathBuf,
     /// Languages of the scan.
     pub languages: Languages,
+    /// Whether the miscellaneous items are hidden or listed.
+    pub misc_items: MiscItems,
     /// The save folder exists.
     pub root_exists: bool,
     /// The root, then the archive folders.
@@ -47,11 +49,12 @@ pub struct Snapshot {
     pub stashes: Vec<StashInfo>,
     /// The listed items of all the owners, owner by owner, with their searched text.
     pub items: Vec<IndexedItem>,
-    /// Cells taken by the hidden items (potions) of each character, by its identifier.
-    pub hidden_cells: HashMap<String, Vec<OccupiedCells>>,
-    /// The potions of the grids of each character, served for its layouts only, by its
+    /// Cells of the grids taken by the hidden items of each character and shared stash, by its
     /// identifier.
-    pub potions: HashMap<String, Vec<ItemRecord>>,
+    pub hidden_cells: HashMap<String, Vec<OccupiedCells>>,
+    /// The hidden items of each character (grids and equipment) and shared stash (normal tabs),
+    /// served for its layouts only, by its identifier.
+    pub hidden_items: HashMap<String, Vec<ItemRecord>>,
     /// Limited uniques held more than once in the inventory of each character, by its
     /// identifier.
     pub inventory_carry_conflicts: HashMap<String, Vec<CarryConflict>>,
@@ -81,14 +84,15 @@ pub struct Signature {
 
 /// Scans the save folder `root` through `store`: the root, then its archive folders sorted by
 /// lower case name; in each folder, its `.d2s` (characters) and `.d2i` (shared stashes) regular
-/// files, sorted by path. Only the saves missing from `cache`, or changed since, are
-/// read; the files not seen are forgotten from it.
+/// files, sorted by path, their miscellaneous items `misc_items`. Only the saves missing from
+/// `cache`, or changed since, are read; the files not seen are forgotten from it.
 pub fn scan_saves(
     store: &dyn SaveStore,
     describer: &ItemDescriber<'_>,
     clock: &dyn Clock,
     root: &Path,
     languages: Languages,
+    misc_items: MiscItems,
     cache: &mut SaveCache,
 ) -> Snapshot {
     let start = clock.now();
@@ -101,19 +105,23 @@ pub fn scan_saves(
         },
         cache,
         describer,
-        languages,
+        view: ScanView {
+            languages,
+            misc_items,
+        },
         snapshot: Snapshot {
             scanned_at: start,
             fingerprint: 0,
             root: root.to_path_buf(),
             languages,
+            misc_items,
             root_exists: false,
             folders: Vec::new(),
             characters: Vec::new(),
             stashes: Vec::new(),
             items: Vec::new(),
             hidden_cells: HashMap::new(),
-            potions: HashMap::new(),
+            hidden_items: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
             experiences: HashMap::new(),
             stats: HashMap::new(),
@@ -126,7 +134,7 @@ pub fn scan_saves(
         return walk.snapshot;
     }
     walk.snapshot.root_exists = true;
-    walk.snapshot.fingerprint = root_fingerprint(root, languages);
+    walk.snapshot.fingerprint = root_fingerprint(root, languages, misc_items);
     let dirs = folders(store, root);
     walk.reader.cold = walk.cache.begin_scan();
     for dir in dirs {
@@ -156,7 +164,7 @@ struct Walk<'a> {
     reader: Reader<'a>,
     cache: &'a mut SaveCache,
     describer: &'a ItemDescriber<'a>,
-    languages: Languages,
+    view: ScanView,
     snapshot: Snapshot,
 }
 
@@ -195,7 +203,7 @@ impl Walk<'_> {
             }
         }
         let label = if folder.is_empty() {
-            text(self.languages.ui, "folder.activeCharacters").to_owned()
+            text(self.view.languages.ui, "folder.activeCharacters").to_owned()
         } else {
             folder.clone()
         };
@@ -232,7 +240,7 @@ impl Walk<'_> {
             metadata,
             folder,
             files,
-            self.languages,
+            self.view,
         );
         let snapshot = &mut self.snapshot;
         snapshot.signatures.push(Signature {
@@ -251,8 +259,8 @@ impl Walk<'_> {
             .hidden_cells
             .insert(detail.character.id.clone(), detail.hidden_cells);
         snapshot
-            .potions
-            .insert(detail.character.id.clone(), detail.potions);
+            .hidden_items
+            .insert(detail.character.id.clone(), detail.hidden_items);
         snapshot.inventory_carry_conflicts.insert(
             detail.character.id.clone(),
             detail.inventory_carry_conflicts,
@@ -293,30 +301,42 @@ impl Walk<'_> {
             file,
             metadata,
             folder,
-            self.languages,
+            self.view,
         );
         self.snapshot.signatures.push(Signature {
             owner_id: scanned.stash.id.clone(),
             value: format!("{}:{}", metadata.modified.as_millis(), metadata.size),
         });
-        self.snapshot
+        let snapshot = &mut self.snapshot;
+        snapshot
             .items
             .extend(scanned.items.into_iter().map(IndexedItem::new));
-        self.snapshot.stashes.push(scanned.stash);
+        snapshot
+            .hidden_cells
+            .insert(scanned.stash.id.clone(), scanned.hidden_cells);
+        snapshot
+            .hidden_items
+            .insert(scanned.stash.id.clone(), scanned.hidden_items);
+        snapshot.stashes.push(scanned.stash);
     }
 }
 
 /// The fingerprint that `scan_saves` would give `root` of `store`, computed from the listing
 /// and the metadata of the saves only, without reading them nor logging: -1 if `root` cannot
 /// be listed.
-pub(crate) fn quick_fingerprint(store: &dyn SaveStore, root: &Path, languages: Languages) -> i64 {
+pub(crate) fn quick_fingerprint(
+    store: &dyn SaveStore,
+    root: &Path,
+    languages: Languages,
+    misc_items: MiscItems,
+) -> i64 {
     if !store.is_directory(root) {
         return 0;
     }
     let Ok(entries) = store.list(root) else {
         return -1;
     };
-    let mut fingerprint = root_fingerprint(root, languages);
+    let mut fingerprint = root_fingerprint(root, languages, misc_items);
     for dir in with_archive_folders(store, root, entries) {
         let Ok(mut files) = store.list(&dir) else {
             continue;
@@ -371,9 +391,11 @@ fn save_kind(file: &Path) -> Option<SaveKind> {
     }
 }
 
-/// Fingerprint of the save folder `root` scanned in `languages`, before its files.
-fn root_fingerprint(root: &Path, languages: Languages) -> i64 {
-    (i64::from(path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64
+/// Fingerprint of the save folder `root` scanned in `languages`, its miscellaneous items
+/// `misc_items`, before its files.
+fn root_fingerprint(root: &Path, languages: Languages, misc_items: MiscItems) -> i64 {
+    ((i64::from(path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64) * 31
+        + misc_items as i64
 }
 
 /// `fingerprint` with the path, date and size of the save `file` added, with the overflows
@@ -433,7 +455,7 @@ mod tests {
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::search_index::search_text;
     use crate::scan::stash_scan::scan_stash;
-    use crate::scan::{Languages, SaveError};
+    use crate::scan::{Languages, MiscItems, SaveError, ScanView};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
@@ -442,6 +464,12 @@ mod tests {
     const ENGLISH: Languages = Languages {
         ui: Language::En,
         items: Language::En,
+    };
+
+    /// English, the miscellaneous items hidden.
+    const HIDDEN: ScanView = ScanView {
+        languages: ENGLISH,
+        misc_items: MiscItems::Hidden,
     };
 
     /// Scans `root` of `store` with an empty cache, the clock starting at 1000 and advancing
@@ -457,12 +485,25 @@ mod tests {
         languages: Languages,
         cache: &mut SaveCache,
     ) -> Snapshot {
+        scan_with(store, root, languages, MiscItems::Hidden, cache)
+    }
+
+    /// Scans `root` of `store` with `cache`, its miscellaneous items `misc_items`, the clock
+    /// starting at 1000 and advancing by 25 ms.
+    fn scan_with(
+        store: &FakeStore,
+        root: &Path,
+        languages: Languages,
+        misc_items: MiscItems,
+        cache: &mut SaveCache,
+    ) -> Snapshot {
         scan_saves(
             store,
             &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
             root,
             languages,
+            misc_items,
             cache,
         )
     }
@@ -477,13 +518,14 @@ mod tests {
                 fingerprint: 0,
                 root: saves("Absent"),
                 languages: ENGLISH,
+                misc_items: MiscItems::Hidden,
                 root_exists: false,
                 folders: Vec::new(),
                 characters: Vec::new(),
                 stashes: Vec::new(),
                 items: Vec::new(),
                 hidden_cells: HashMap::new(),
-                potions: HashMap::new(),
+                hidden_items: HashMap::new(),
                 inventory_carry_conflicts: HashMap::new(),
                 experiences: HashMap::new(),
                 stats: HashMap::new(),
@@ -626,7 +668,7 @@ mod tests {
             store.metadata(&file).expect("metadata"),
             "Archive",
             &files,
-            ENGLISH,
+            HIDDEN,
         );
         let file = saves("Shared.d2i");
         let stash = scan_stash(
@@ -635,9 +677,8 @@ mod tests {
             &file,
             store.metadata(&file).expect("metadata"),
             "",
-            ENGLISH,
+            HIDDEN,
         );
-        // no reference save holds a potion: the cells of Eikar are empty, but kept by owner
         assert_ne!(eikar.items, []);
         assert_ne!(stash.items, []);
 
@@ -654,13 +695,21 @@ mod tests {
             .map(|item| (item.search_text, item.record))
             .collect();
         assert_eq!(items, indexed);
+        // the tomes of Eikar are hidden; kept by owner, even when there is none
+        assert_ne!(eikar.hidden_items, []);
         assert_eq!(
             snapshot.hidden_cells,
-            HashMap::from([("Archive/Eikar".to_owned(), eikar.hidden_cells)])
+            HashMap::from([
+                ("Archive/Eikar".to_owned(), eikar.hidden_cells),
+                ("/Shared.d2i".to_owned(), stash.hidden_cells)
+            ])
         );
         assert_eq!(
-            snapshot.potions,
-            HashMap::from([("Archive/Eikar".to_owned(), eikar.potions)])
+            snapshot.hidden_items,
+            HashMap::from([
+                ("Archive/Eikar".to_owned(), eikar.hidden_items),
+                ("/Shared.d2i".to_owned(), stash.hidden_items)
+            ])
         );
         assert_eq!(
             snapshot.inventory_carry_conflicts,
@@ -698,6 +747,26 @@ mod tests {
     }
 
     #[test]
+    fn with_the_misc_items_listed_the_scan_lists_them_and_hides_nothing() {
+        let store = eikar_and_stash();
+        let root = Path::new(SAVES);
+        let hidden = scan(&store, root, ENGLISH);
+        let listed = scan_with(
+            &store,
+            root,
+            ENGLISH,
+            MiscItems::Listed,
+            &mut SaveCache::default(),
+        );
+        assert_eq!(listed.misc_items, MiscItems::Listed);
+        // the two tomes and the seven belt potions of Eikar, the two stacks of rejuvenation
+        // potions of the materials tab of the stash
+        assert_eq!(listed.items.len(), hidden.items.len() + 11);
+        assert!(listed.hidden_items.values().all(Vec::is_empty));
+        assert!(listed.hidden_cells.values().all(Vec::is_empty));
+    }
+
+    #[test]
     fn the_hash_of_a_path_folds_its_bytes() {
         // the bytes of the path, unsigned, with the overflows of an `i32`
         assert_eq!(path_hash(Path::new("saves")), 109_211_286);
@@ -709,7 +778,7 @@ mod tests {
     }
 
     #[test]
-    fn the_fingerprint_of_an_empty_folder_comes_from_its_path_and_its_languages() {
+    fn the_fingerprint_of_an_empty_folder_comes_from_its_path_its_languages_and_its_misc_items() {
         let store = FakeStore::new(&[], &[]);
         let french_items = Languages {
             ui: Language::En,
@@ -722,12 +791,20 @@ mod tests {
         let root = Path::new(SAVES);
         assert_eq!(
             scan(&store, root, french_items).fingerprint,
-            (109_211_286 * 31) * 31 + 1
+            ((109_211_286 * 31) * 31 + 1) * 31
         );
         assert_eq!(
             scan(&store, root, french_ui).fingerprint,
-            (109_211_286 * 31 + 1) * 31
+            ((109_211_286 * 31 + 1) * 31) * 31
         );
+        let listed = scan_with(
+            &store,
+            root,
+            ENGLISH,
+            MiscItems::Listed,
+            &mut SaveCache::default(),
+        );
+        assert_eq!(listed.fingerprint, ((109_211_286 * 31) * 31) * 31 + 1);
     }
 
     #[test]
@@ -765,18 +842,33 @@ mod tests {
         .with_broken("Gone.d2s")
         .with_unlistable("Old");
         let root = Path::new(SAVES);
-        let (quick, logged) = captured(|| quick_fingerprint(&store, root, ENGLISH));
+        let (quick, logged) =
+            captured(|| quick_fingerprint(&store, root, ENGLISH, MiscItems::Hidden));
         assert_eq!(logged, []);
         assert_eq!(quick, scan(&store, root, ENGLISH).fingerprint);
+        let listed = scan_with(
+            &store,
+            root,
+            ENGLISH,
+            MiscItems::Listed,
+            &mut SaveCache::default(),
+        );
+        assert_eq!(
+            quick_fingerprint(&store, root, ENGLISH, MiscItems::Listed),
+            listed.fingerprint
+        );
     }
 
     #[test]
     fn the_quick_fingerprint_of_an_absent_folder_is_zero_and_of_an_unlistable_one_minus_one() {
         let absent = FakeStore::new(&["Absent/Azula.d2s"], &[]);
         let unlistable = FakeStore::new(&["Azula.d2s"], &[]).with_unlistable("");
-        assert_eq!(quick_fingerprint(&absent, &saves("Absent"), ENGLISH), 0);
         assert_eq!(
-            quick_fingerprint(&unlistable, Path::new(SAVES), ENGLISH),
+            quick_fingerprint(&absent, &saves("Absent"), ENGLISH, MiscItems::Hidden),
+            0
+        );
+        assert_eq!(
+            quick_fingerprint(&unlistable, Path::new(SAVES), ENGLISH, MiscItems::Hidden),
             -1
         );
     }
@@ -793,7 +885,7 @@ mod tests {
         assert_eq!(logged[..2], [warning.clone(), warning]);
         assert_eq!(
             (snapshot.root_exists, snapshot.folders, snapshot.fingerprint),
-            (true, Vec::new(), (109_211_286 * 31) * 31)
+            (true, Vec::new(), ((109_211_286 * 31) * 31) * 31)
         );
     }
 

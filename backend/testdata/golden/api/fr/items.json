@@ -9,8 +9,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 472,
-      "entryTotal": 405,
+      "total": 457,
+      "entryTotal": 390,
       "page": 0,
       "size": 100,
       "entries": [
@@ -6122,266 +6122,6 @@
           ]
         },
         {
-          "key": "item:/Ilda#18",
-          "items": [
-            {
-              "id": "/Ilda#18",
-              "item": {
-                "name": "Clé",
-                "baseName": "Clé",
-                "code": "key",
-                "category": "misc",
-                "categoryLabel": "Divers",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 4,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Ilda",
-              "ownerName": "Ilda",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 9,
-              "y": 3,
-              "contentHash": "7d396359f737187f"
-            }
-          ]
-        },
-        {
-          "key": "item:/Ilda#19",
-          "items": [
-            {
-              "id": "/Ilda#19",
-              "item": {
-                "name": "Clé",
-                "baseName": "Clé",
-                "code": "key",
-                "category": "misc",
-                "categoryLabel": "Divers",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 12,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Ilda",
-              "ownerName": "Ilda",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 9,
-              "y": 1,
-              "contentHash": "2515e357805499ff"
-            }
-          ]
-        },
-        {
-          "key": "item:/Ilda#20",
-          "items": [
-            {
-              "id": "/Ilda#20",
-              "item": {
-                "name": "Clé",
-                "baseName": "Clé",
-                "code": "key",
-                "category": "misc",
-                "categoryLabel": "Divers",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 12,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Ilda",
-              "ownerName": "Ilda",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 9,
-              "y": 2,
-              "contentHash": "2515e357805499ff"
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#8",
-          "items": [
-            {
-              "id": "/Lydia#8",
-              "item": {
-                "name": "Clé",
-                "baseName": "Clé",
-                "code": "key",
-                "category": "misc",
-                "categoryLabel": "Divers",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 6,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 8,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 2,
-              "y": 0,
-              "contentHash": "04954ee20695e3cc"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#8",
-          "items": [
-            {
-              "id": "Archive/Lydia#8",
-              "item": {
-                "name": "Clé",
-                "baseName": "Clé",
-                "code": "key",
-                "category": "misc",
-                "categoryLabel": "Divers",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 6,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 8,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 2,
-              "y": 0,
-              "contentHash": "04954ee20695e3cc"
-            }
-          ]
-        },
-        {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#155",
           "items": [
             {
@@ -6484,6 +6224,341 @@
               "contentHash": "a1c85a93e235aa7b"
             }
           ]
+        },
+        {
+          "key": "unique:142",
+          "items": [
+            {
+              "id": "/MuleItemVI#22",
+              "item": {
+                "name": "Clé de la main noire",
+                "baseName": "Baguette de tombeau",
+                "code": "9gw",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 41,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 12,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 en malédictions (Nécromancien uniquement)",
+                  "+2 aux niv. de compétence du Nécromancien",
+                  "Vitesse de sort très rapide : +30%",
+                  "+50 aux points de vie",
+                  "Résistance au Feu : +37%",
+                  "+20% des dégâts subis sont soustraits au mana",
+                  "-2 à la portée lumineuse",
+                  "Niveau 13 Gardien effrayant (6/30 charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 142,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemVI",
+              "ownerName": "MuleItemVI",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 6,
+              "y": 3,
+              "contentHash": "82234c192f24d98d"
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#153",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#153",
+              "item": {
+                "name": "Clé de la Terreur",
+                "baseName": "Clé de la Terreur",
+                "code": "pk1",
+                "category": "misc",
+                "categoryLabel": "Divers",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 82,
+                "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 3,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-materials",
+              "locationLabel": "Matériaux",
+              "x": 0,
+              "y": 0,
+              "contentHash": "b806e74c91e81f36"
+            }
+          ]
+        },
+        {
+          "key": "set:32",
+          "items": [
+            {
+              "id": "/TotoI#10",
+              "item": {
+                "name": "Clous de Tancred",
+                "baseName": "Bottes",
+                "code": "lbt",
+                "category": "boot",
+                "categoryLabel": "Bottes",
+                "quality": "set",
+                "qualityLabel": "Ensemble",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 20,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 2,
+                "durability": 8,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10 à la Dextérité",
+                  "Regain d’endurance augmenté de 25%"
+                ],
+                "setBonuses": [
+                  "+30% à la Marche/Course",
+                  "+10 à la Force"
+                ],
+                "socketed": [],
+                "setKey": "Tancred's Battlegear",
+                "setItemId": 32,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/TotoI",
+              "ownerName": "TotoI",
+              "ownerClass": "Nécromancien",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 3,
+              "contentHash": "0f71256f89574cc6"
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#186",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#186",
+              "item": {
+                "name": "Colère de Madawc",
+                "baseName": "Colère de Madawc",
+                "code": "ua3",
+                "category": "misc",
+                "categoryLabel": "Divers",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": null,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 59,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-materials",
+              "locationLabel": "Matériaux",
+              "x": 0,
+              "y": 0,
+              "contentHash": "bf399cf73eb0b2cf"
+            }
+          ]
+        },
+        {
+          "key": "unique:411",
+          "items": [
+            {
+              "id": "/Eikar#37",
+              "item": {
+                "name": "Colère mesurée",
+                "baseName": "Texte brûlé",
+                "code": "wa6",
+                "category": "shld",
+                "categoryLabel": "Boucliers",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 63,
+                "levelReq": 52,
+                "strengthReq": 38,
+                "dexterityReq": null,
+                "requiredClass": {
+                  "id": 7,
+                  "name": "Démoniste"
+                },
+                "defense": 49,
+                "durability": 19,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "5% de chances de lancer Cercle de feu - niv. 25 quand touché",
+                  "+1 aux compétences de démoniste",
+                  "Vitesse de sort très rapide : +25%",
+                  "+1 à Invocation de corrompu (Démoniste uniquement)",
+                  "+2 à Cercle de feu (Démoniste uniquement)",
+                  "+2 à Vague de flammes (Démoniste uniquement)",
+                  "Défense augmentée de +154%",
+                  "+18 à la Vitalité",
+                  "+41 à toutes les résistances",
+                  "+3 pts de vie après chaque victime"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Diamant parfait",
+                    "baseName": "Diamant parfait",
+                    "code": "gpw",
+                    "category": "gem",
+                    "categoryLabel": "Gemmes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 411,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Eikar",
+              "ownerName": "Eikar",
+              "ownerClass": "Démoniste",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche",
+              "x": 5,
+              "y": 0,
+              "contentHash": "422033ed68ad36f6"
+            }
+          ]
         }
       ],
       "categories": [
@@ -6555,7 +6630,7 @@
         {
           "key": "misc",
           "label": "Divers",
-          "count": 36
+          "count": 21
         }
       ],
       "qualities": [
@@ -6597,7 +6672,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 109
+          "count": 94
         }
       ],
       "owners": [
@@ -6609,17 +6684,12 @@
         {
           "key": "/Lydia",
           "label": "Lydia",
-          "count": 40
+          "count": 36
         },
         {
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
-          "count": 40
-        },
-        {
-          "key": "/Ilda",
-          "label": "Ilda",
-          "count": 33
+          "count": 36
         },
         {
           "key": "/MuleItemV",
@@ -6634,7 +6704,12 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
-          "count": 31
+          "count": 29
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 28
         },
         {
           "key": "/MuleItemIII",

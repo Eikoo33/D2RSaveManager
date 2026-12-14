@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 472,
-      "entryTotal": 405,
+      "total": 457,
+      "entryTotal": 390,
       "page": 0,
       "size": 5,
       "entries": [
@@ -459,7 +459,7 @@
         {
           "key": "misc",
           "label": "Misc",
-          "count": 36
+          "count": 21
         }
       ],
       "qualities": [
@@ -501,7 +501,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 109
+          "count": 94
         }
       ],
       "owners": [
@@ -513,17 +513,12 @@
         {
           "key": "/Lydia",
           "label": "Lydia",
-          "count": 40
+          "count": 36
         },
         {
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
-          "count": 40
-        },
-        {
-          "key": "/Ilda",
-          "label": "Ilda",
-          "count": 33
+          "count": 36
         },
         {
           "key": "/MuleItemV",
@@ -538,7 +533,12 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
-          "count": 31
+          "count": 29
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 28
         },
         {
           "key": "/MuleItemIII",
