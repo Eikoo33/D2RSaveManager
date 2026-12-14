@@ -44,9 +44,14 @@ const emit = defineEmits<{
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
 
-/** taille des cases : les panneaux passent à la ligne plutôt que de descendre sous MIN, et ne grossissent pas au-delà de MAX */
+/**
+ * taille des cases : les panneaux passent à la ligne plutôt que de descendre sous MIN, et ne grossissent pas au-delà
+ * de MAX (poupées, glisser-déposer) ou de GRIDS_MAX (grilles seules : section Layout de la fiche)
+ */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
+const GRIDS_MAX_CELL_PX = 64
+const maxCell = computed(() => (props.part === 'grids' ? GRIDS_MAX_CELL_PX : MAX_CELL_PX))
 /** cadre d'un panneau (marge intérieure et bordure, `--panel-frame` de style.css), ajouté à la largeur de ses cases */
 const FRAME = 'var(--panel-frame)'
 const framed = (px: number) => `calc(${px}px + ${FRAME})`
@@ -63,7 +68,7 @@ const columnStyle = (cols: number) =>
         flexGrow: cols,
         flexBasis: FRAME,
         minWidth: framed(cols * MIN_CELL_PX),
-        maxWidth: framed(cols * MAX_CELL_PX),
+        maxWidth: framed(cols * maxCell.value),
       }
 /** part du panneau dans sa colonne, cadre exclu : `cols` colonnes de cases sur les `first` du premier panneau */
 const panelWidth = (cols: number, first: number) => ({
