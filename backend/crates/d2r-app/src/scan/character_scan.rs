@@ -736,7 +736,7 @@ mod tests {
                 line(SourceKind::Base, None, 47),
                 line(SourceKind::Item, Some("Cimier arlequin"), 2),
                 line(SourceKind::Item, Some("Kaléidoscope de Mara"), 5),
-                line(SourceKind::Item, Some("Chemin des sables"), 14),
+                // not Sandstorm Trek (+14), whose 81 strength he does not have
             ]
         );
         assert_eq!(
@@ -1156,12 +1156,14 @@ mod tests {
 
     #[test]
     fn a_whole_set_is_named_in_the_item_language_with_its_pieces() {
-        // Isenhart's Armory: +10 strength with 2 pieces
+        // Isenhart's Armory: +10 strength with 2 pieces, worn by a character who can use them
         let piece = |code, row, body_location| Item {
             quality: QualityData::Set { row },
             ..item(code, Mode::Equipped, body_location, 0, 0, None)
         };
         let character = Character {
+            level: 99,
+            strength: 50,
             items: vec![piece("fhl", 16, 1), piece("brs", 15, 3)],
             ..Character::default()
         };
@@ -1171,12 +1173,20 @@ mod tests {
         };
         assert_eq!(
             azula(character, languages).stats.equipped_sources[0].strength,
-            [SourceLine {
-                kind: SourceKind::SetBonus,
-                name: Some("Arsenal d’Isenhart".to_owned()),
-                pieces: Some(2),
-                value: 10,
-            }]
+            [
+                SourceLine {
+                    kind: SourceKind::Base,
+                    name: None,
+                    pieces: None,
+                    value: 50,
+                },
+                SourceLine {
+                    kind: SourceKind::SetBonus,
+                    name: Some("Arsenal d’Isenhart".to_owned()),
+                    pieces: Some(2),
+                    value: 10,
+                },
+            ]
         );
     }
 

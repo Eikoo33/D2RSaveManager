@@ -1936,8 +1936,8 @@
             "hitRecovery": 0,
             "runWalk": 0,
             "blockRate": 0,
-            "magicFind": 24,
-            "goldFind": 144,
+            "magicFind": 0,
+            "goldFind": 0,
             "damageReduced": 0,
             "damageReducedPercent": 0,
             "magicDamageReduced": 0
@@ -1983,8 +1983,8 @@
             "hitRecovery": 0,
             "runWalk": 0,
             "blockRate": 0,
-            "magicFind": 24,
-            "goldFind": 144,
+            "magicFind": 0,
+            "goldFind": 0,
             "damageReduced": 0,
             "damageReducedPercent": 0,
             "magicDamageReduced": 0
@@ -2131,22 +2131,8 @@
             "hitRecovery": [],
             "runWalk": [],
             "blockRate": [],
-            "magicFind": [
-              {
-                "kind": "item",
-                "name": "Gheed's Fortune",
-                "pieces": null,
-                "value": 24
-              }
-            ],
-            "goldFind": [
-              {
-                "kind": "item",
-                "name": "Gheed's Fortune",
-                "pieces": null,
-                "value": 144
-              }
-            ],
+            "magicFind": [],
+            "goldFind": [],
             "damageReduced": [],
             "damageReducedPercent": [],
             "magicDamageReduced": []
@@ -2291,22 +2277,8 @@
             "hitRecovery": [],
             "runWalk": [],
             "blockRate": [],
-            "magicFind": [
-              {
-                "kind": "item",
-                "name": "Gheed's Fortune",
-                "pieces": null,
-                "value": 24
-              }
-            ],
-            "goldFind": [
-              {
-                "kind": "item",
-                "name": "Gheed's Fortune",
-                "pieces": null,
-                "value": 144
-              }
-            ],
+            "magicFind": [],
+            "goldFind": [],
             "damageReduced": [],
             "damageReducedPercent": [],
             "magicDamageReduced": []

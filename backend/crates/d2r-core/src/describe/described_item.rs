@@ -131,10 +131,6 @@ impl ItemDescriber<'_> {
             QualityData::Set { row } => (None, self.uniques_and_sets.set_item(row)),
             _ => (None, None),
         };
-        let row_level = unique
-            .map(|unique| unique.level_req)
-            .or(set_item.map(|set_item| set_item.level_req))
-            .unwrap_or(0);
 
         let gems_and_runes = property_stats(self.codec, socketed_properties(self.codec, item));
         let stats: Vec<ItemStat> = stats_of(item).cloned().chain(gems_and_runes).collect();
@@ -150,12 +146,7 @@ impl ItemDescriber<'_> {
             .into_iter()
             .map(|child| self.describe_item(child, character_level, language))
             .collect();
-        let level_req = self.required_level(
-            item,
-            base.level_req,
-            row_level,
-            socketed.iter().filter_map(|child| child.level_req),
-        );
+        let level_req = self.item_required_level(item);
         let RequiredAttributes {
             strength: strength_req,
             dexterity: dexterity_req,

@@ -13,6 +13,14 @@
 //! active, and the whole set its bonuses (`sets.txt`) by the number of active pieces: strength
 //! and dexterity, and their "per character level" variants (in eighths of the level of the
 //! wearer, rounded down).
+//!
+//! An item counts only when its wearer meets its requirements, as in the game: its complete
+//! required level, its class, and its complete required strength and dexterity, compared with
+//! the base values of the wearer raised by the other items that count, never by the item
+//! itself. Every active item counts at first; the items whose requirements are not met are
+//! dropped together, then the others are checked again without them, until none drops. A
+//! dropped item gives nothing: neither its stats nor its sockets, and it is not a worn piece
+//! of its set.
 
 use std::collections::{HashMap, HashSet};
 
@@ -20,8 +28,11 @@ use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
 use crate::codec_tables::{Category, CodecTables};
+use crate::describe::item_describer::ItemDescriber;
+use crate::describe::required_attributes::required_attributes;
 use crate::gems::{Gems, Socketed};
 use crate::mercenaries::Mercenaries;
+use crate::placement::equipment::required_class_id;
 use crate::properties::{Properties, Property};
 use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
 
@@ -110,7 +121,12 @@ pub(crate) fn character_detailed_totals(
         character.items.iter().enumerate().filter(|(_, item)| {
             worn_in_use(item, weapon_set) || charm_of_the_inventory(tables, item)
         });
-    detailed_totals(tables, active, character.level)
+    let wearer = WearerProfile {
+        level: character.level,
+        class_id: Some(character.class_id),
+        base: (character.strength, character.dexterity),
+    };
+    detailed_totals(tables, counted(tables, wearer, active), character.level)
 }
 
 /// The bonuses of the items active on `character` when it uses the weapon set `weapon_set`.
@@ -125,8 +141,8 @@ pub fn character_totals(
 /// The bonuses of the items the mercenary of `character` wears; `None` without a mercenary,
 /// or when its type or its experience is unknown.
 pub fn mercenary_totals(tables: &CodecTables, character: &Character) -> Option<StatTotals> {
-    let (_, level) = mercenary_level(character)?;
-    Some(mercenary_items_totals(tables, character, level))
+    let mercenary = mercenary_level(character)?;
+    Some(mercenary_items_totals(tables, character, mercenary))
 }
 
 /// Strength and dexterity of `character`, with the bonuses of the items active on it (weapon
@@ -139,12 +155,9 @@ pub fn character_attributes(tables: &CodecTables, character: &Character) -> Attr
 /// Strength and dexterity of the mercenary of `character`, with the bonuses of the items it
 /// wears; `None` without a mercenary, or when its type or its experience is unknown.
 pub fn mercenary_attributes(tables: &CodecTables, character: &Character) -> Option<Attributes> {
-    let (mercenary_type, level) = mercenary_level(character)?;
-    let base = Mercenaries::game()
-        .attributes(mercenary_type, level)
-        .expect("a type with a level has attributes");
-    let totals = mercenary_items_totals(tables, character, level);
-    Some(raise((base.strength, base.dexterity), &totals))
+    let mercenary = mercenary_level(character)?;
+    let totals = mercenary_items_totals(tables, character, mercenary);
+    Some(raise(WearerProfile::mercenary(mercenary).base, &totals))
 }
 
 /// Type and level of the mercenary of `character`, `None` without a mercenary, or when its
@@ -155,24 +168,144 @@ pub(crate) fn mercenary_level(character: &Character) -> Option<(u16, u8)> {
     Some((mercenary_type, level))
 }
 
-/// The bonuses of the items the mercenary of `character`, of `level`, wears: the mercenary
-/// only has these items.
+/// The bonuses of the items the mercenary of `character`, of type and level `mercenary` (see
+/// [`mercenary_level`]), wears: the mercenary only has these items.
 pub(crate) fn mercenary_items_totals(
     tables: &CodecTables,
     character: &Character,
-    level: u8,
+    mercenary: (u16, u8),
 ) -> StatTotals {
-    mercenary_items_detailed_totals(tables, character, level).total
+    mercenary_items_detailed_totals(tables, character, mercenary).total
 }
 
-/// The bonuses of the items the mercenary of `character`, of `level`, wears, in total and by
-/// source.
+/// The bonuses of the items the mercenary of `character`, of type and level `mercenary`,
+/// wears, in total and by source.
 pub(crate) fn mercenary_items_detailed_totals(
     tables: &CodecTables,
     character: &Character,
-    level: u8,
+    mercenary: (u16, u8),
 ) -> DetailedTotals {
-    detailed_totals(tables, character.merc_items.iter().enumerate(), level)
+    let (_, level) = mercenary;
+    detailed_totals(
+        tables,
+        mercenary_counted(tables, character, mercenary),
+        level,
+    )
+}
+
+/// The items the mercenary of `character`, of type and level `mercenary`, wears and that
+/// count for it, with their index in `Character.merc_items`.
+pub(crate) fn mercenary_counted<'a>(
+    tables: &CodecTables,
+    character: &'a Character,
+    mercenary: (u16, u8),
+) -> Vec<(usize, &'a Item)> {
+    counted(
+        tables,
+        WearerProfile::mercenary(mercenary),
+        character.merc_items.iter().enumerate(),
+    )
+}
+
+/// What decides whether a wearer can use an item: its level, its class and its base strength
+/// and dexterity.
+#[derive(Clone, Copy)]
+struct WearerProfile {
+    /// Level of the wearer.
+    level: u8,
+    /// Class of the wearer (`Character.class_id`): that of the character, the equivalent
+    /// class of a mercenary (`hireling.txt`), `None` for a mercenary without one.
+    class_id: Option<u8>,
+    /// Base strength and dexterity of the wearer, without its items.
+    base: (u32, u32),
+}
+
+impl WearerProfile {
+    /// The mercenary of type and level `mercenary`: its values of `hireling.txt`. Like the
+    /// move, which refuses it such an item, it can use no item restricted to another class
+    /// than its equivalent one (the rogue: the amazon; the barbarian: the barbarian).
+    fn mercenary((mercenary_type, level): (u16, u8)) -> WearerProfile {
+        let mercenaries = Mercenaries::game();
+        let attributes = mercenaries
+            .attributes(mercenary_type, level)
+            .expect("a type with a level has attributes");
+        WearerProfile {
+            level,
+            class_id: mercenaries
+                .mercenary(mercenary_type)
+                .and_then(|mercenary| mercenary.class_id),
+            base: (attributes.strength, attributes.dexterity),
+        }
+    }
+
+    /// Whether the wearer has the complete level `item` requires and the class it is
+    /// restricted to, its base and its rows read in `describer`; never for an item of an
+    /// unknown base (the reading refuses such an item), whose requirements are unknown.
+    fn has_level_and_class(&self, describer: &ItemDescriber<'_>, item: &Item) -> bool {
+        let Some(base) = describer.codec.item(&item.code) else {
+            return false;
+        };
+        describer
+            .item_required_level(item)
+            .is_none_or(|required| required <= i32::from(self.level))
+            && required_class_id(&base.type_code).is_none_or(|class| Some(class) == self.class_id)
+    }
+
+    /// Whether the wearer, its base values raised by the items `others`, has the complete
+    /// strength and dexterity `item` requires, read in `tables`.
+    fn is_strong_enough<'a>(
+        &self,
+        tables: &CodecTables,
+        item: &Item,
+        others: impl Iterator<Item = (usize, &'a Item)>,
+    ) -> bool {
+        let required = required_attributes(tables, item);
+        if required.strength.or(required.dexterity).is_none() {
+            return true;
+        }
+        let raw = source_stats(tables, others);
+        let totals = resolve(tables, raw.iter().flat_map(|(_, stats)| stats), self.level);
+        let Attributes {
+            strength,
+            dexterity,
+        } = raise(self.base, &totals);
+        let meets = |required: Option<i32>, actual: u32| {
+            required.is_none_or(|r| r.unsigned_abs() <= actual)
+        };
+        meets(required.strength, strength.effective)
+            && meets(required.dexterity, dexterity.effective)
+    }
+}
+
+/// The items of `active` (with their index in the items of their owner) that count for
+/// `wearer`: those of its level and class, then, until none drops, those whose strength and
+/// dexterity it has with the other items still counted, read in `tables`.
+fn counted<'a>(
+    tables: &CodecTables,
+    wearer: WearerProfile,
+    active: impl Iterator<Item = (usize, &'a Item)>,
+) -> Vec<(usize, &'a Item)> {
+    // the required level is read in the tables of the game, as the move reads it
+    let describer = ItemDescriber::game();
+    let mut counted: Vec<(usize, &Item)> = active
+        .filter(|(_, item)| wearer.has_level_and_class(&describer, item))
+        .collect();
+    // each round but the last drops an item: as many rounds as items reach the fixed point
+    for _ in 0..counted.len() {
+        let kept: Vec<(usize, &Item)> = counted
+            .iter()
+            .copied()
+            .filter(|&(index, item)| {
+                let others = counted.iter().copied().filter(|&(other, _)| other != index);
+                wearer.is_strong_enough(tables, item, others)
+            })
+            .collect();
+        if kept.len() == counted.len() {
+            break;
+        }
+        counted = kept;
+    }
+    counted
 }
 
 /// Identifier of the strength stat (`itemstatcost.txt`).
@@ -209,14 +342,11 @@ fn raise((strength, dexterity): (u32, u32), totals: &StatTotals) -> Attributes {
     }
 }
 
-/// The bonuses of `active` items (with their index in the items of their owner) for a wearer
-/// of `level`, in total and by source (see [`source_stats`]), their stats read in `tables`.
-fn detailed_totals<'a>(
-    tables: &CodecTables,
-    active: impl Iterator<Item = (usize, &'a Item)>,
-    level: u8,
-) -> DetailedTotals {
-    let raw = source_stats(tables, active);
+/// The bonuses of the `active` items that count (with their index in the items of their
+/// owner) for a wearer of `level`, in total and by source (see [`source_stats`]), their stats
+/// read in `tables`.
+fn detailed_totals(tables: &CodecTables, active: Vec<(usize, &Item)>, level: u8) -> DetailedTotals {
+    let raw = source_stats(tables, active.into_iter());
     DetailedTotals {
         total: resolve(tables, raw.iter().flat_map(|(_, stats)| stats), level),
         sources: raw
@@ -262,16 +392,21 @@ fn source_stats<'a>(
     raw
 }
 
-/// The stats of the items the mercenary of `character` wears, by source (see
-/// [`source_stats`]).
+/// The stats of the items that count for the mercenary of `character`, of type and level
+/// `mercenary`, by source (see [`source_stats`]).
 pub(crate) fn mercenary_source_stats(
     tables: &CodecTables,
     character: &Character,
+    mercenary: (u16, u8),
 ) -> Vec<(ItemSource, Vec<ItemStat>)> {
-    source_stats(tables, character.merc_items.iter().enumerate())
+    source_stats(
+        tables,
+        mercenary_counted(tables, character, mercenary).into_iter(),
+    )
 }
 
-/// The levels each source of the items the mercenary of `character` wears adds to its skill
+/// The levels each source of the items that count for the mercenary of `character`, of type
+/// and level `mercenary`, adds to its skill
 /// `skill_id` (`skills.txt`): `item_allskills` and `item_nonclassskill` of that skill; the
 /// bonuses of a class (`item_addclassskills`), of a skill tree (`item_addskill_tab`) and of
 /// a skill of a class (`item_singleskill`) give nothing to a mercenary, which has no class
@@ -279,9 +414,10 @@ pub(crate) fn mercenary_source_stats(
 pub(crate) fn mercenary_skill_bonuses(
     tables: &CodecTables,
     character: &Character,
+    mercenary: (u16, u8),
     skill_id: i32,
 ) -> Vec<(ItemSource, i64)> {
-    mercenary_source_stats(tables, character)
+    mercenary_source_stats(tables, character, mercenary)
         .into_iter()
         .map(|(source, stats)| {
             let levels = stats
@@ -494,6 +630,8 @@ mod tests {
     const VITALITY: i32 = 3;
     const STRENGTH_PER_LEVEL: i32 = 220;
     const DEXTERITY_PER_LEVEL: i32 = 221;
+    const REQUIREMENT_PERCENT: i32 = 91;
+    const LEVEL_REQUIREMENT: i32 = 92;
     const LIFE: i32 = 7;
     const ATTACK_RATING: i32 = 19;
     const FIRE_RESISTANCE: i32 = 39;
@@ -935,9 +1073,10 @@ mod tests {
         // (+19 dexterity) and a belt (+15 dexterity) worn; the items of her stash do not count
         let lydia = reference(include_bytes!("../../../../testdata/saves/Lydia.d2s"));
         assert_eq!(of(&lydia), attributes((29, 32), (123, 159)));
-        // Eikar: a helm (+2, +2), an amulet (+5, +5) and boots (+14 strength) worn
+        // Eikar: a helm (+2, +2) and an amulet (+5, +5) count; Ondal's Wisdom (dexterity 37)
+        // and Sandstorm Trek (+14 strength, strength 81) are worn but beyond him
         let eikar = reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"));
-        assert_eq!(of(&eikar), attributes((47, 68), (20, 27)));
+        assert_eq!(of(&eikar), attributes((47, 54), (20, 27)));
         // his mercenary of level 94 wears nothing that raises them
         assert_eq!(
             mercenary_attributes(CodecTables::game(), &eikar),
@@ -976,6 +1115,104 @@ mod tests {
         for character in [character(vec![]), unknown_type, unknown_experience] {
             assert_eq!(mercenary_attributes(CodecTables::game(), &character), None);
         }
+    }
+
+    #[test]
+    fn an_item_above_the_level_of_the_wearer_does_not_count() {
+        // the character is of level 50: a helm and a grand charm that require the level 51
+        let items = vec![
+            worn("cap", 1, &[(LEVEL_REQUIREMENT, 51), (STRENGTH, 5)]),
+            stored("cm3", 0, &[(LEVEL_REQUIREMENT, 51), (DEXTERITY, 5)]),
+            stored("cm1", 0, &[(LEVEL_REQUIREMENT, 50), (DEXTERITY, 1)]),
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 41)));
+    }
+
+    #[test]
+    fn an_item_the_wearer_is_not_strong_or_dexterous_enough_for_does_not_count() {
+        // War Boots require 125 strength, a Kriss 45 dexterity
+        let items = vec![
+            worn("xhb", 9, &[(DEXTERITY, 5)]),
+            worn("kri", 4, &[(STRENGTH, 5)]),
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn the_own_bonus_of_an_item_never_counts_for_its_own_requirement() {
+        let boots = || worn("xhb", 9, &[(STRENGTH, 50)]);
+        assert_eq!(
+            of(&character(vec![boots()])),
+            attributes((82, 82), (40, 40))
+        );
+        // the other items make the 125 strength the boots require
+        let items = vec![boots(), worn("amu", 2, &[(STRENGTH, 43)])];
+        assert_eq!(of(&character(items)), attributes((82, 175), (40, 40)));
+    }
+
+    #[test]
+    fn an_item_of_another_class_does_not_count() {
+        // a barbarian helm on an amazon
+        let items = vec![worn("ba1", 1, &[(STRENGTH, 5)])];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+        let barbarian = Character {
+            class_id: 4,
+            ..character(vec![worn("ba1", 1, &[(STRENGTH, 5)])])
+        };
+        assert_eq!(of(&barbarian), attributes((82, 87), (40, 40)));
+    }
+
+    #[test]
+    fn an_item_of_an_unknown_base_does_not_count() {
+        let items = vec![worn("zzz", 1, &[(STRENGTH, 5)])];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn dropping_an_item_can_make_another_one_drop() {
+        // the helm requires 83 strength (41 + 103 %): without it, the boots miss the 125
+        // strength, then the kriss the 45 dexterity
+        let items = vec![
+            worn("fhl", 1, &[(REQUIREMENT_PERCENT, 103), (STRENGTH, 43)]),
+            worn("xhb", 9, &[(DEXTERITY, 5)]),
+            worn("kri", 4, &[(ENERGY, 1)]),
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
+    }
+
+    #[test]
+    fn a_dropped_set_piece_is_not_a_worn_piece() {
+        // Civerb's Cudgel beyond the level of the character: no full set bonus, and the Ward
+        // only has its list of the Icon
+        let items = vec![
+            set_piece(
+                "lrg",
+                0,
+                5,
+                &[(1, &[(STRENGTH, 3)]), (2, &[(DEXTERITY, 4)])],
+            ),
+            set_piece("amu", 1, 2, &[]),
+            Item {
+                stats: vec![stat(LEVEL_REQUIREMENT, 51)],
+                ..set_piece("gsc", 2, 4, &[])
+            },
+        ];
+        assert_eq!(of(&character(items)), attributes((82, 85), (40, 40)));
+    }
+
+    #[test]
+    fn a_mercenary_counts_only_the_items_it_can_use() {
+        // the desert mercenary of level 94 (strength 206): no class item, nothing above its
+        // level; the War Boots' 125 strength are within its reach
+        let merc_items = vec![
+            worn("ba1", 1, &[(STRENGTH, 5)]),
+            worn("qui", 3, &[(LEVEL_REQUIREMENT, 95), (STRENGTH, 7)]),
+            worn("xhb", 9, &[(DEXTERITY, 3)]),
+        ];
+        assert_eq!(
+            mercenary_attributes(CodecTables::game(), &hiring(merc_items, vec![])),
+            Some(attributes((206, 206), (167, 170)))
+        );
     }
 
     /// Bonus totals of `character` with the weapon set `weapon_set`.

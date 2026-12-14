@@ -25,10 +25,40 @@ const ITEM_NONCLASSSKILL: i32 = 97;
 const ITEM_SINGLESKILL: i32 = 107;
 
 impl ItemDescriber<'_> {
+    /// Complete level required to use `item` (`DescribedItem.level_req`), `None` without
+    /// requirement.
+    ///
+    /// # Panics
+    ///
+    /// If the code of the item or of a socketed item is unknown: the reading refuses such an
+    /// item.
+    pub(crate) fn item_required_level(&self, item: &Item) -> Option<i32> {
+        let base = self.codec.item(&item.code).expect("base of a read item");
+        let row_level = match item.quality {
+            QualityData::Unique { row } => self
+                .uniques_and_sets
+                .unique(row)
+                .map(|unique| unique.level_req),
+            QualityData::Set { row } => self
+                .uniques_and_sets
+                .set_item(row)
+                .map(|set_item| set_item.level_req),
+            _ => None,
+        };
+        self.required_level(
+            item,
+            base.level_req,
+            row_level.unwrap_or(0),
+            item.socketed
+                .iter()
+                .filter_map(|child| self.item_required_level(child)),
+        )
+    }
+
     /// Level required to use `item`, `None` without requirement: `base_level` (its base),
     /// `row_level` (its known unique or set row, 0 otherwise) and `socketed_levels` (those of
     /// its socketed items) already known.
-    pub(super) fn required_level(
+    fn required_level(
         &self,
         item: &Item,
         base_level: i32,

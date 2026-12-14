@@ -67,7 +67,7 @@ pub fn mercenary_defense(
     let mut lines = vec![(Source::Base, base)];
     // the enhanced defense of each armour so far, by its index
     let mut percents: HashMap<usize, i64> = HashMap::new();
-    for (source, stats) in mercenary_source_stats(tables, character) {
+    for (source, stats) in mercenary_source_stats(tables, character, (mercenary_type, level)) {
         let sum = |id: i32| -> i64 {
             stats
                 .iter()

@@ -236,8 +236,8 @@ pub fn character_breakdown(tables: &CodecTables, character: &Character) -> [Brea
 /// The parts of the statistics of the mercenary of `character` with the items it wears;
 /// `None` without a mercenary, or when its type or its experience is unknown.
 pub fn mercenary_breakdown(tables: &CodecTables, character: &Character) -> Option<Breakdown> {
-    let (level, base) = mercenary_base(character)?;
-    let detailed = mercenary_items_detailed_totals(tables, character, level);
+    let (mercenary, base) = mercenary_base(character)?;
+    let detailed = mercenary_items_detailed_totals(tables, character, mercenary);
     Some(base.breakdown(tables, &detailed))
 }
 
@@ -291,11 +291,14 @@ pub fn mercenary_statistics(
     tables: &CodecTables,
     character: &Character,
 ) -> Option<MercenaryStatistics> {
-    let (level, base) = mercenary_base(character)?;
+    let (mercenary, base) = mercenary_base(character)?;
     Some(MercenaryStatistics {
-        level,
+        level: mercenary.1,
         base: base.with(tables, &StatTotals::default()),
-        equipped: base.with(tables, &mercenary_items_totals(tables, character, level)),
+        equipped: base.with(
+            tables,
+            &mercenary_items_totals(tables, character, mercenary),
+        ),
     })
 }
 
@@ -309,9 +312,9 @@ fn anya_resistance(scrolls: [bool; 3]) -> [i64; 3] {
     })
 }
 
-/// The level of the mercenary of `character` and its base values: those of its type at its
-/// level; `None` without a mercenary, or when its type or its experience is unknown.
-fn mercenary_base(character: &Character) -> Option<(u8, Base)> {
+/// The type and level of the mercenary of `character` and its base values: those of its type
+/// at its level; `None` without a mercenary, or when its type or its experience is unknown.
+fn mercenary_base(character: &Character) -> Option<((u16, u8), Base)> {
     let (mercenary_type, level) = mercenary_level(character)?;
     let attributes = Mercenaries::game()
         .attributes(mercenary_type, level)
@@ -329,7 +332,7 @@ fn mercenary_base(character: &Character) -> Option<(u8, Base)> {
         // the vitality and the energy of its items give it nothing
         rates: Rates::default(),
     };
-    Some((level, base))
+    Some(((mercenary_type, level), base))
 }
 
 /// The base values of a wearer, without its items.
@@ -638,7 +641,7 @@ pub fn mercenary_variant_skill_level(
     );
     let lines: Vec<(Source, i64)> = std::iter::once((Source::Base, base))
         .chain(
-            mercenary_skill_bonuses(tables, character, skill.id)
+            mercenary_skill_bonuses(tables, character, (mercenary_type, level), skill.id)
                 .into_iter()
                 .map(|(source, value)| (Source::from(source), value)),
         )
@@ -1215,42 +1218,40 @@ mod tests {
         };
         assert_eq!(statistics.base, base);
         let [first, second] = statistics.equipped;
+        // as the game shows them in Hell with the weapon set I: Ondal's Wisdom (dexterity 37)
+        // and Sandstorm Trek (strength 81) are worn but beyond him, so they give nothing
         assert_eq!(
             first,
             StatValues {
-                strength: 68,
+                strength: 54,
                 dexterity: 27,
-                vitality: Some(513),
-                energy: Some(76),
-                life: 1927,
-                mana: Some(423),
-                // 633 + 35 vitality, its stamina per level not added
-                stamina: Some(668),
-                resistances: resistances([62, 32, -18], [75, 75, 46], [75, 75, 32], [75, 75, 57]),
-                cast_rate: 130,
-                hit_recovery: 20,
-                run_walk: 20,
+                vitality: Some(503),
+                energy: Some(27),
+                life: 1897,
+                mana: Some(325),
+                // 633 + 25 vitality
+                stamina: Some(658),
+                resistances: resistances([62, 32, -18], [75, 75, 46], [75, 75, 32], [75, 60, 10]),
+                cast_rate: 85,
                 magic_find: 111,
                 gold_find: 156,
                 damage_reduced_percent: 10,
-                magic_damage_reduced: 8,
+                magic_damage_reduced: 2,
                 ..base.clone()
             }
         );
         assert_eq!(
             second,
             StatValues {
-                strength: 68,
+                strength: 54,
                 dexterity: 27,
-                vitality: Some(495),
+                vitality: Some(485),
                 energy: Some(27),
-                life: 1873,
+                life: 1843,
                 mana: Some(325),
-                stamina: Some(650),
-                resistances: resistances([21, -9, -59], [75, 55, 5], [71, 41, -9], [75, 66, 16]),
+                stamina: Some(640),
+                resistances: resistances([21, -9, -59], [75, 55, 5], [71, 41, -9], [49, 19, -31]),
                 cast_rate: 60,
-                hit_recovery: 20,
-                run_walk: 20,
                 magic_find: 111,
                 gold_find: 156,
                 damage_reduced_percent: 10,
@@ -1294,31 +1295,18 @@ mod tests {
                 mana: Some(194),
                 stamina: Some(555),
                 resistances: resistances([31, 1, -49], [18, -12, -62], [72, 42, -8], [48, 18, -32]),
-                attack_speed: 60,
-                run_walk: 20,
-                magic_find: 36,
-                gold_find: 385,
-                ..base.clone()
-            }
-        );
-        assert_eq!(
-            second,
-            StatValues {
-                strength: 32,
-                dexterity: 159,
-                energy: Some(25),
-                life: 1450,
-                mana: Some(435),
-                stamina: Some(555),
-                resistances: resistances([75, 75, 26], [75, 63, 13], [75, 75, 67], [75, 75, 43]),
-                attack_speed: 40,
-                cast_rate: 70,
+                // Ice (strength 87, dexterity 187) and the War Gauntlets (strength 110) are
+                // worn but beyond her: neither their attack speed nor the gold find of Ice
+                attack_speed: 20,
                 run_walk: 20,
                 magic_find: 36,
                 gold_find: 92,
-                ..base
+                ..base.clone()
             }
         );
+        // Wizardspike (strength 38) and the Lidless Wall (strength 58) are beyond her too:
+        // the weapon set II gives what the set I does
+        assert_eq!(second, first);
     }
 
     /// Ilda, Sorceress of level 91, as the game shows her in Hell with the weapon set I
