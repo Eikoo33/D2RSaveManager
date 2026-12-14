@@ -113,13 +113,10 @@ describe('disposition des objets du personnage', () => {
     expect(w.find('.doll').exists()).toBe(false)
   })
 
-  it("laisse les grilles grandir jusqu'à des cases de 64 px (les poupées restent à 34 px)", () => {
+  it('donne aux grilles seules les mêmes cases de 18 à 34 px que les autres parties', () => {
     const w = layout({ items: [BOX], part: 'grids' })
-    // pas de case sous 34 px tant que le conteneur le permet : les colonnes passent d'abord à la ligne
-    const grids = (min: number, max: number) =>
-      `flex-grow: 10; flex-basis: var(--panel-frame); min-width: min(calc(${min}px + var(--panel-frame)), 100%); ` +
-      `max-width: calc(${max}px + var(--panel-frame));`
-    expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([grids(340, 640), grids(340, 640)])
+    const grids = growing(10, 180, 340)
+    expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([grids, grids])
     expect(w.findAll('section.panel').map((p) => p.attributes('style'))).toEqual([
       'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
       'width: calc((100% - var(--panel-frame)) * 3 / 10 + var(--panel-frame));',
