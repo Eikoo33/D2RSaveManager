@@ -444,9 +444,9 @@ async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal(
         ),
         (|| ItemMoveError::CubeIntoItself, 409, "CUBE_INTO_ITSELF"),
         (
-            || ItemMoveError::PotionToSharedStash,
+            || ItemMoveError::HiddenItemToSharedStash,
             409,
-            "POTION_TO_SHARED_STASH",
+            "HIDDEN_ITEM_TO_SHARED_STASH",
         ),
         (|| ItemMoveError::NoCube, 409, "NO_CUBE"),
         (

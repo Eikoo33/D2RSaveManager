@@ -34,10 +34,11 @@ use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::save_items::{
-    OwnerFileError, character_items, is_potion, is_stash, owner_file, stash_items,
+    OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
+use crate::scan::MiscItems;
 use crate::scan::save_files::file_name;
 
 /// Where the item goes in its destination character.
@@ -177,10 +178,10 @@ pub enum ItemMoveError {
     /// between the inventory and the personal stash of its character.
     #[error("the Horadric Cube cannot leave its character")]
     CubeLeavesCharacter,
-    /// The item is a potion and the destination is a shared stash, where its potions are not
-    /// shown.
-    #[error("a potion cannot go to a shared stash")]
-    PotionToSharedStash,
+    /// The item is hidden by the settings (a miscellaneous item while they hide them) and the
+    /// destination is a shared stash, where its hidden items are not shown.
+    #[error("a hidden item cannot go to a shared stash")]
+    HiddenItemToSharedStash,
     /// The item is a Horadric Cube and the destination is the cube.
     #[error("the Horadric Cube cannot go into itself")]
     CubeIntoItself,
@@ -249,10 +250,11 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     pub fn preview(
         &self,
         saves_dir: &Path,
+        misc_items: MiscItems,
         item: &ItemId,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {
-        self.plan(saves_dir, item, destination)
+        self.plan(saves_dir, misc_items, item, destination)
             .map(|plan| plan.preview)
     }
 
@@ -261,6 +263,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     fn preview_after(
         &self,
         saves_dir: &Path,
+        misc_items: MiscItems,
         series_move: &SeriesMove,
         destination_file: &Path,
         receiver: &Save,
@@ -270,7 +273,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let (_, moved, version) = source.item(&series_move.item)?;
         let same_save = source_file == destination_file;
         check_cube(&moved, same_save, series_move.target)?;
-        check_potion(&moved, destination_file)?;
+        check_hidden(&moved, misc_items, destination_file)?;
         let mut after = receiver.clone();
         if same_save {
             // inside its file, the item leaves its own cells and slot
@@ -292,6 +295,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     fn plan(
         &self,
         saves_dir: &Path,
+        misc_items: MiscItems,
         item: &ItemId,
         destination: &Destination,
     ) -> Result<Plan, ItemMoveError> {
@@ -304,7 +308,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
         let same_save = destination_file == source_file;
         check_cube(&moved, same_save, destination.target)?;
-        check_potion(&moved, &destination_file)?;
+        check_hidden(&moved, misc_items, &destination_file)?;
         let (destination_bytes, receiver) = if same_save {
             // inside its file, the item leaves its own cells and slot
             let mut receiver = source;
@@ -383,11 +387,12 @@ impl<S: SaveStore, G: GameProbe, R: SaveRewriter, L: Invalidate> MoveService<S, 
     pub fn execute(
         &self,
         saves_dir: &Path,
+        misc_items: MiscItems,
         item: &ItemId,
         item_hash: u64,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {
-        let plan = self.plan(saves_dir, item, destination)?;
+        let plan = self.plan(saves_dir, misc_items, item, destination)?;
         if plan.preview.item_hash != item_hash {
             return Err(ItemMoveError::ItemChanged(item.clone()));
         }
@@ -770,11 +775,15 @@ fn check_cube(moved: &Item, same_save: bool, target: Target) -> Result<(), ItemM
     }
 }
 
-/// Refuses to move `moved`, if it is a potion, to the save `destination_file` if it is a
-/// shared stash: the potions of a shared stash are not shown.
-fn check_potion(moved: &Item, destination_file: &Path) -> Result<(), ItemMoveError> {
-    if is_potion(moved) && is_stash(&file_name(destination_file)) {
-        Err(ItemMoveError::PotionToSharedStash)
+/// Refuses to move `moved` to the save `destination_file` if it is a shared stash and
+/// `misc_items` hide the item: the hidden items of a shared stash are not shown.
+fn check_hidden(
+    moved: &Item,
+    misc_items: MiscItems,
+    destination_file: &Path,
+) -> Result<(), ItemMoveError> {
+    if misc_items.hides(&moved.code) && is_stash(&file_name(destination_file)) {
+        Err(ItemMoveError::HiddenItemToSharedStash)
     } else {
         Ok(())
     }

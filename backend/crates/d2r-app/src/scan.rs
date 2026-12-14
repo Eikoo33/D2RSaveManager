@@ -26,6 +26,7 @@ use serde::{Serialize, Serializer};
 use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 use crate::models::saves::OccupiedCells;
 use crate::save_store::SaveStoreError;
+use crate::settings::Settings;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -44,6 +45,27 @@ pub enum MiscItems {
     Hidden,
     /// Listed like any item.
     Listed,
+}
+
+impl MiscItems {
+    /// The miscellaneous items of `settings`: listed only if they show them.
+    pub fn of(settings: &Settings) -> Self {
+        if settings.show_misc_items {
+            MiscItems::Listed
+        } else {
+            MiscItems::Hidden
+        }
+    }
+
+    /// Whether the item of code `code` is hidden from the item lists: a miscellaneous item
+    /// (`ItemBase.misc_item`) while they are hidden. A hidden item goes neither to a shared
+    /// stash nor into the move buffer.
+    pub(crate) fn hides(self, code: &str) -> bool {
+        self == MiscItems::Hidden
+            && CodecTables::game()
+                .item(code)
+                .is_some_and(|base| base.misc_item)
+    }
 }
 
 /// How a scan shows the items: in which languages, and whether the miscellaneous items are
@@ -80,10 +102,7 @@ impl Serialize for SaveError {
 /// Whether an item is hidden by a scan whose miscellaneous items are `misc_items`: it is then
 /// neither in the detail, nor in the stashes, nor in the search, nor in the counters.
 pub(crate) fn is_hidden(record: &ItemRecord, misc_items: MiscItems) -> bool {
-    misc_items == MiscItems::Hidden
-        && CodecTables::game()
-            .item(&record.item.code)
-            .is_some_and(|base| base.misc_item)
+    misc_items.hides(&record.item.code)
 }
 
 /// The cells of its grid taken by the item `record`.

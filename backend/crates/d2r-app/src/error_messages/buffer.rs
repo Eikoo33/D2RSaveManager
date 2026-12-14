@@ -27,9 +27,9 @@ impl ToErrorReport for BufferError {
             }
             BufferError::NoSuchItem => not_found(message("error.itemMove.itemNotFound")),
             BufferError::NotInBuffer => not_found(message("error.buffer.notInBuffer")),
-            BufferError::PotionNotBufferable => error(
-                ErrorCode::PotionNotBufferable,
-                message("error.buffer.potion"),
+            BufferError::HiddenItemNotBufferable => error(
+                ErrorCode::HiddenItemNotBufferable,
+                message("error.buffer.hiddenItem"),
             ),
             BufferError::SourceNotAllowed(source) => {
                 error(ErrorCode::SourceNotAllowed, message(source_key(*source)))
@@ -149,15 +149,16 @@ mod tests {
     }
 
     #[test]
-    fn a_potion_is_refused_with_its_own_code() {
+    fn a_hidden_item_is_refused_with_its_own_code() {
         assert_eq!(
-            both(&BufferError::PotionNotBufferable),
+            both(&BufferError::HiddenItemNotBufferable),
             expected(
-                ErrorCode::PotionNotBufferable,
-                "A potion does not go into the buffer: move it from the layout of its \
-                 character.",
-                "Une potion ne va pas dans le tampon : déplacez-la depuis la disposition de \
-                 son personnage.",
+                ErrorCode::HiddenItemNotBufferable,
+                "This item does not go into the buffer while the miscellaneous items are hidden \
+                 from the lists (see the settings): move it from the layout of its owner.",
+                "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des \
+                 listes (voir les réglages) : déplacez-le depuis la disposition de son \
+                 propriétaire.",
             )
         );
     }

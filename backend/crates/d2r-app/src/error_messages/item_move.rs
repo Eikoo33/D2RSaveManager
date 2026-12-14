@@ -90,9 +90,9 @@ impl ToErrorReport for ItemMoveError {
                 ErrorCode::CubeIntoItself,
                 message("error.itemMove.cube.intoItself"),
             ),
-            ItemMoveError::PotionToSharedStash => error(
-                ErrorCode::PotionToSharedStash,
-                message("error.itemMove.potion.toSharedStash"),
+            ItemMoveError::HiddenItemToSharedStash => error(
+                ErrorCode::HiddenItemToSharedStash,
+                message("error.itemMove.hiddenItem.toSharedStash"),
             ),
             ItemMoveError::NoCube => error(ErrorCode::NoCube, message("error.itemMove.noCube")),
             ItemMoveError::UniqueCharmAlreadyInInventory(unique) => error(
@@ -482,12 +482,14 @@ mod tests {
                 "Le Cube horadrique ne peut pas être placé dans lui-même.",
             ),
             (
-                ItemMoveError::PotionToSharedStash,
-                ErrorCode::PotionToSharedStash,
-                "A potion cannot go to a shared stash: only to the inventory, the personal stash \
-                 or the cube of a character.",
-                "Une potion ne peut pas aller dans un coffre partagé : seulement dans \
-                 l'inventaire, le coffre personnel ou le cube d'un personnage.",
+                ItemMoveError::HiddenItemToSharedStash,
+                ErrorCode::HiddenItemToSharedStash,
+                "This item cannot go to a shared stash while the miscellaneous items are hidden \
+                 from the lists (see the settings): only to the inventory, the personal stash, \
+                 the cube or the equipment of a character.",
+                "Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers \
+                 sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le \
+                 coffre personnel, le cube ou l'équipement d'un personnage.",
             ),
             (
                 ItemMoveError::NoCube,
