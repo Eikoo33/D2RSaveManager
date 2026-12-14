@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
+import type { DamageKind, DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
 import { formatNumber, formatRange, t } from '../i18n'
 import StatSources from './StatSources.vue'
 
@@ -144,6 +144,15 @@ const damageTotal = computed(() =>
   props.damage.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
 )
 const damageRange = computed(() => formatRange(damageTotal.value.min, damageTotal.value.max))
+/** types élémentaires, dans l'ordre qui départage une égalité (ni les dégâts physiques, ni la magie) */
+const ELEMENTS: DamageKind[] = ['fire', 'cold', 'lightning', 'poison']
+/** couleur de la ligne des dégâts, comme dans le jeu : celle de la part élémentaire de plus grande moyenne (le poison
+ *  pour son total), aucune sans part élémentaire */
+const damageColor = computed(() => {
+  const parts = props.damage.filter((d) => ELEMENTS.includes(d.kind))
+  parts.sort((a, b) => b.min + b.max - (a.min + a.max) || ELEMENTS.indexOf(a.kind) - ELEMENTS.indexOf(b.kind))
+  return parts.length ? ['damage', parts[0].kind] : []
+})
 
 const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
@@ -207,7 +216,13 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
            montre chaque type dans sa couleur, comme dans le jeu -->
       <tr v-if="damage.length">
         <th>{{ t('stats.damage.physical') }}</th>
-        <td colspan="2" class="detailed" @mouseenter="hovered = 'damage'" @mouseleave="hovered = null">
+        <td
+          colspan="2"
+          class="detailed"
+          :class="damageColor"
+          @mouseenter="hovered = 'damage'"
+          @mouseleave="hovered = null"
+        >
           {{ damageRange }}
           <StatSources v-if="hovered === 'damage'" :damage="damage" :total="damageTotal" enhanced="damage" />
         </td>

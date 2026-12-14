@@ -294,3 +294,20 @@ kbd {
 .error-text {
   color: var(--error);
 }
+/* valeur de dégâts d'un type (class="damage <type>") dans la couleur du jeu, les physiques dans celle du texte : titres
+   des types du détail des dégâts (StatSources), ligne des dégâts du mercenaire (StatsPanel) */
+.damage.fire {
+  color: var(--dmg-fire);
+}
+.damage.cold {
+  color: var(--dmg-cold);
+}
+.damage.lightning {
+  color: var(--dmg-lightning);
+}
+.damage.poison {
+  color: var(--dmg-poison);
+}
+.damage.magic {
+  color: var(--dmg-magic);
+}

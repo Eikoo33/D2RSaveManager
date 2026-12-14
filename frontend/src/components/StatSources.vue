@@ -127,22 +127,6 @@ td + td,
 thead th + th + th {
   padding-left: 12px;
 }
-/* titre d'un type de dégâts : valeur dans les couleurs du jeu par type, les physiques dans la couleur du texte */
-.damage.fire {
-  color: var(--dmg-fire);
-}
-.damage.cold {
-  color: var(--dmg-cold);
-}
-.damage.lightning {
-  color: var(--dmg-lightning);
-}
-.damage.poison {
-  color: var(--dmg-poison);
-}
-.damage.magic {
-  color: var(--dmg-magic);
-}
 /* total : sous un filet, en gras */
 .total > * {
   padding-top: 3px;
