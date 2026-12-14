@@ -32,5 +32,5 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 | # | Content | Scope | State |
 |---|---------|-------|-------|
 | T1 | Tab bar and the four tabs on the character sheet (content moved, action bar in Items, collapse toggles of the two blocks removed, default Overview, Mercenary hidden without a mercenary) | `frontend` | **done** (2026-12-14): developer's choices kept: an item asked for by another view (`focus`) opens the Items tab; ↑ / ↓ only in the Items tab; no "Character" / "Mercenary" title inside their tabs; runner green (1001 tests) |
-| T2 | Overview in three columns as the Transfer tab (dolls stacked, inventory + cube, stash) | `frontend` | in progress |
-| T3 | Character tab: doll and main statistics on a first row, resistances and others side by side below | `frontend` | in progress |
+| T2 | Overview in three columns as the Transfer tab (dolls stacked, inventory + cube, stash) | `frontend` | **done** (2026-12-14): one `CharacterLayout` without `part`, whose columns are `[dolls, ...grids]` on the sheet too; runner green (1005 tests) |
+| T3 | Character tab: doll and main statistics on a first row, resistances and others side by side below | `frontend` | **done** (2026-12-14): `STAT_ROW`, `.stats-row`; runner green (1001 tests) |
