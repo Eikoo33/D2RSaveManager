@@ -3555,6 +3555,15 @@
               }
             ]
           }
+        ],
+        "unusableItems": [
+          [
+            "/Eikar#24",
+            "/Eikar#36"
+          ],
+          [
+            "/Eikar#24"
+          ]
         ]
       },
       "mercenaryStats": {
@@ -3923,7 +3932,8 @@
               }
             ]
           }
-        ]
+        ],
+        "unusableItems": []
       },
       "mercenary": {
         "name": "Alhizir",

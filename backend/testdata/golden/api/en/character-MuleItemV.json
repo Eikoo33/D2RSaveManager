@@ -2283,6 +2283,14 @@
             "damageReducedPercent": [],
             "magicDamageReduced": []
           }
+        ],
+        "unusableItems": [
+          [
+            "/MuleItemV#31"
+          ],
+          [
+            "/MuleItemV#31"
+          ]
         ]
       },
       "mercenaryStats": null,

@@ -326,6 +326,7 @@ mod tests {
             equipped_sources: StatBreakdown::default(),
             defense: MercenaryDefense::default(),
             damage: Vec::new(),
+            unusable_items: Vec::new(),
         }
     }
 

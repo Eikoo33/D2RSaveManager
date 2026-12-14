@@ -117,16 +117,39 @@ pub(crate) fn character_detailed_totals(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> DetailedTotals {
-    let active =
-        character.items.iter().enumerate().filter(|(_, item)| {
-            worn_in_use(item, weapon_set) || charm_of_the_inventory(tables, item)
-        });
+    let (_, counted) = character_counted(tables, character, weapon_set);
+    detailed_totals(tables, counted, character.level)
+}
+
+/// The items active on `character` with the weapon set `weapon_set` (worn in use, charms of
+/// the inventory), then those of them that count for it, with their index in
+/// `Character.items`.
+fn character_counted<'a>(
+    tables: &CodecTables,
+    character: &'a Character,
+    weapon_set: WeaponSet,
+) -> (Vec<usize>, Vec<(usize, &'a Item)>) {
+    let active: Vec<(usize, &Item)> = character
+        .items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| worn_in_use(item, weapon_set) || charm_of_the_inventory(tables, item))
+        .collect();
     let wearer = WearerProfile {
         level: character.level,
         class_id: Some(character.class_id),
         base: (character.strength, character.dexterity),
     };
-    detailed_totals(tables, counted(tables, wearer, active), character.level)
+    let indexes = active.iter().map(|&(index, _)| index).collect();
+    (indexes, counted(tables, wearer, active.into_iter()))
+}
+
+/// The indexes of `active` that are not among the items of `counted`.
+fn not_counted(active: impl IntoIterator<Item = usize>, counted: &[(usize, &Item)]) -> Vec<usize> {
+    active
+        .into_iter()
+        .filter(|index| counted.iter().all(|&(kept, _)| kept != *index))
+        .collect()
 }
 
 /// The bonuses of the items active on `character` when it uses the weapon set `weapon_set`.
@@ -205,6 +228,28 @@ pub(crate) fn mercenary_counted<'a>(
         WearerProfile::mercenary(mercenary),
         character.merc_items.iter().enumerate(),
     )
+}
+
+/// The indexes in `Character.items` of the items active on `character` with the weapon set
+/// `weapon_set` that do not count for it, their requirements not met.
+pub fn character_unusable(
+    tables: &CodecTables,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Vec<usize> {
+    let (active, counted) = character_counted(tables, character, weapon_set);
+    not_counted(active, &counted)
+}
+
+/// The indexes in `Character.merc_items` of the items the mercenary of `character` wears that
+/// do not count for it; none without a mercenary, or when its type or its experience is
+/// unknown.
+pub fn mercenary_unusable(tables: &CodecTables, character: &Character) -> Vec<usize> {
+    let Some(mercenary) = mercenary_level(character) else {
+        return Vec::new();
+    };
+    let counted = mercenary_counted(tables, character, mercenary);
+    not_counted(0..character.merc_items.len(), &counted)
 }
 
 /// What decides whether a wearer can use an item: its level, its class and its base strength
@@ -619,8 +664,8 @@ mod tests {
 
     use super::{
         Attribute, Attributes, ItemSource, WeaponSet, character_attributes,
-        character_detailed_totals, character_totals, mercenary_attributes, mercenary_totals,
-        socketed_properties,
+        character_detailed_totals, character_totals, character_unusable, mercenary_attributes,
+        mercenary_totals, mercenary_unusable, socketed_properties,
     };
     use crate::codec_tables::CodecTables;
 
@@ -1213,6 +1258,38 @@ mod tests {
             mercenary_attributes(CodecTables::game(), &hiring(merc_items, vec![])),
             Some(attributes((206, 206), (167, 170)))
         );
+    }
+
+    #[test]
+    fn the_unusable_items_are_the_active_items_that_do_not_count() {
+        // the character is of level 50, with a dexterity of 40: a Kriss requires 45
+        let items = vec![
+            worn("cap", 1, &[(LEVEL_REQUIREMENT, 51)]),
+            worn("amu", 2, &[]),
+            stored("cm3", 0, &[(LEVEL_REQUIREMENT, 51)]),
+            stored("cm3", 4, &[(LEVEL_REQUIREMENT, 51)]),
+            worn("kri", 11, &[]),
+        ];
+        let character = character(items);
+        let unusable = |weapon_set| character_unusable(CodecTables::game(), &character, weapon_set);
+        assert_eq!(unusable(WeaponSet::First), vec![0, 2]);
+        assert_eq!(unusable(WeaponSet::Second), vec![0, 2, 4]);
+    }
+
+    #[test]
+    fn the_unusable_items_of_the_mercenary_are_those_it_wears_that_do_not_count() {
+        let merc_items = vec![
+            worn("ba1", 1, &[]),
+            worn("qui", 3, &[(LEVEL_REQUIREMENT, 95)]),
+            worn("xhb", 9, &[]),
+        ];
+        let items = vec![worn("cap", 1, &[(LEVEL_REQUIREMENT, 51)])];
+        assert_eq!(
+            mercenary_unusable(CodecTables::game(), &hiring(merc_items, items)),
+            vec![0, 1]
+        );
+        let no_mercenary = character(vec![worn("cap", 1, &[(LEVEL_REQUIREMENT, 51)])]);
+        assert!(mercenary_unusable(CodecTables::game(), &no_mercenary).is_empty());
     }
 
     /// Bonus totals of `character` with the weapon set `weapon_set`.
