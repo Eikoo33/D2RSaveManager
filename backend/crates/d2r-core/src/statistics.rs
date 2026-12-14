@@ -15,6 +15,8 @@ use crate::placement::attributes::{
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
+pub mod defense;
+
 /// A value for each element of the resistances.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Elements<T> {

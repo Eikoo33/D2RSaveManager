@@ -2,6 +2,7 @@
 //! and the values with the active items (`d2r_core::statistics`), and the detail of these
 //! values by source.
 
+use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
 use d2r_core::statistics::{
     Breakdown, CharacterStatistics, Contribution, Detail, Elements as CoreElements,
     MercenaryStatistics, Source, StatValues as CoreValues,
@@ -301,17 +302,48 @@ pub struct MercenaryStats {
     pub equipped: StatValues,
     /// Parts of the values with the items it wears.
     pub equipped_sources: StatBreakdown,
+    /// Its defense.
+    pub defense: MercenaryDefense,
 }
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
-    /// items.
-    pub fn new(statistics: MercenaryStatistics, equipped_sources: StatBreakdown) -> Self {
+    /// items and `defense` its defense.
+    pub fn new(
+        statistics: MercenaryStatistics,
+        equipped_sources: StatBreakdown,
+        defense: MercenaryDefense,
+    ) -> Self {
         MercenaryStats {
             level: statistics.level,
             base: statistics.base.into(),
             equipped: statistics.equipped.into(),
             equipped_sources,
+            defense,
+        }
+    }
+}
+
+/// The defense of a mercenary, as the mercenary panel of the game shows it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MercenaryDefense {
+    /// The defense of its type at its level, without the items.
+    pub base: i64,
+    /// The defense with the items it wears.
+    pub with_items: i64,
+    /// Parts of the defense with the items: the base defense, then each item or set bonus
+    /// that adds defense, adding up to it.
+    pub sources: Vec<SourceLine>,
+}
+
+impl MercenaryDefense {
+    /// The defense of the API, its sources named by `names`.
+    pub fn new(defense: CoreDefense, names: &SourceNames<'_>) -> Self {
+        MercenaryDefense {
+            base: defense.base,
+            with_items: defense.with_items,
+            sources: names.lines(defense.detail),
         }
     }
 }
@@ -323,8 +355,11 @@ mod tests {
         Source, StatValues as CoreValues,
     };
 
+    use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
+
     use super::{
-        CharacterStats, MercenaryStats, SourceKind, SourceLine, SourceNames, StatBreakdown,
+        CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, SourceNames,
+        StatBreakdown,
     };
 
     /// A single part of `value`, from the base.
@@ -553,11 +588,29 @@ mod tests {
                 )
                 .replace(r#""mana":6,"stamina":7"#, r#""mana":null,"stamina":null"#)
         };
+        let defense = CoreDefense {
+            base: 1559,
+            with_items: 1659,
+            detail: vec![
+                Contribution {
+                    source: Source::Base,
+                    value: 1559,
+                },
+                Contribution {
+                    source: Source::Item { index: 2 },
+                    value: 100,
+                },
+            ],
+        };
         assert_eq!(
-            serde_json::to_string(&MercenaryStats::new(statistics, sources(3)))
-                .expect("serializable"),
+            serde_json::to_string(&MercenaryStats::new(
+                statistics,
+                sources(3),
+                MercenaryDefense::new(defense, &NAMES)
+            ))
+            .expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{}}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","pieces":null,"value":100}}]}}}}"#,
                 json(206),
                 json(211),
                 sources_json(3)

@@ -262,6 +262,15 @@ fn source_stats<'a>(
     raw
 }
 
+/// The stats of the items the mercenary of `character` wears, by source (see
+/// [`source_stats`]).
+pub(crate) fn mercenary_source_stats(
+    tables: &CodecTables,
+    character: &Character,
+) -> Vec<(ItemSource, Vec<ItemStat>)> {
+    source_stats(tables, character.merc_items.iter().enumerate())
+}
+
 /// The levels each source of the items the mercenary of `character` wears adds to its skill
 /// `skill_id` (`skills.txt`): `item_allskills` and `item_nonclassskill` of that skill; the
 /// bonuses of a class (`item_addclassskills`), of a skill tree (`item_addskill_tab`) and of
@@ -272,7 +281,7 @@ pub(crate) fn mercenary_skill_bonuses(
     character: &Character,
     skill_id: i32,
 ) -> Vec<(ItemSource, i64)> {
-    source_stats(tables, character.merc_items.iter().enumerate())
+    mercenary_source_stats(tables, character)
         .into_iter()
         .map(|(source, stats)| {
             let levels = stats

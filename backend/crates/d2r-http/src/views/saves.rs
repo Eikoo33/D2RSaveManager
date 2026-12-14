@@ -213,7 +213,9 @@ mod tests {
     use d2r_app::models::saves::{
         CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells, StashInfo,
     };
-    use d2r_app::models::statistics::{CharacterStats, MercenaryStats, StatBreakdown, StatValues};
+    use d2r_app::models::statistics::{
+        CharacterStats, MercenaryDefense, MercenaryStats, StatBreakdown, StatValues,
+    };
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
@@ -323,6 +325,7 @@ mod tests {
                 base: StatValues::default(),
                 equipped: StatValues::default(),
                 equipped_sources: StatBreakdown::default(),
+                defense: MercenaryDefense::default(),
             }),
             mercenary: Some(MercenaryInfo {
                 name: "Alhizeer".to_owned(),

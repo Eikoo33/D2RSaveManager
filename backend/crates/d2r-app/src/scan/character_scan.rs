@@ -10,6 +10,7 @@ use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::skills_and_classes::class_name;
+use d2r_core::statistics::defense::mercenary_defense;
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
@@ -21,7 +22,9 @@ use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{
     CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
 };
-use crate::models::statistics::{CharacterStats, MercenaryStats, SourceNames, StatBreakdown};
+use crate::models::statistics::{
+    CharacterStats, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
+};
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
@@ -256,8 +259,13 @@ fn wearers(
     };
     let mercenary_stats = mercenary_statistics(tables, character)
         .zip(mercenary_breakdown(tables, character))
-        .map(|(statistics, breakdown)| {
-            MercenaryStats::new(statistics, StatBreakdown::new(breakdown, &mercenary_names))
+        .zip(mercenary_defense(tables, character))
+        .map(|((statistics, breakdown), defense)| {
+            MercenaryStats::new(
+                statistics,
+                StatBreakdown::new(breakdown, &mercenary_names),
+                MercenaryDefense::new(defense, &mercenary_names),
+            )
         });
     let mercenary = Mercenaries::game()
         .identity(
@@ -297,7 +305,9 @@ mod tests {
     use crate::models::saves::{
         CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
     };
-    use crate::models::statistics::{CharacterStats, MercenaryStats, SourceKind, SourceLine};
+    use crate::models::statistics::{
+        CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine,
+    };
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
     use crate::testing::save_store::{FakeStore, saves};
@@ -496,6 +506,40 @@ mod tests {
     }
 
     #[test]
+    fn the_defense_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let file = "Ilda.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Ilda.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let french_items = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        let defense = scan(&store, file, "", french_items)
+            .mercenary_stats
+            .expect("a known mercenary")
+            .defense;
+        let line = |kind, name: Option<&str>, value| SourceLine {
+            kind,
+            name: name.map(str::to_owned),
+            pieces: None,
+            value,
+        };
+        // its type in Hell at level 90, its Andariel's Visage and its armour of Treachery
+        assert_eq!(
+            defense,
+            MercenaryDefense {
+                base: 1447,
+                with_items: 2527,
+                sources: vec![
+                    line(SourceKind::Base, None, 1447),
+                    line(SourceKind::Item, Some("Visage d’Andarielle"), 359),
+                    line(SourceKind::Item, Some("Traîtrise"), 721),
+                ],
+            }
+        );
+    }
+
+    #[test]
     fn the_variant_skill_level_of_the_mercenary_names_its_sources_in_the_item_language() {
         let file = "Ilda.d2s";
         let bytes = include_bytes!("../../../../testdata/saves/Ilda.d2s").to_vec();
@@ -585,7 +629,8 @@ mod tests {
             mercenary_statistics(tables, &character)
                 .map(|statistics| MercenaryStats::new(
                     statistics,
-                    mercenary.equipped_sources.clone()
+                    mercenary.equipped_sources.clone(),
+                    mercenary.defense.clone()
                 ))
                 .as_ref()
         );

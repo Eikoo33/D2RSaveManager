@@ -223,7 +223,8 @@ mod tests {
     };
     use crate::models::sets_and_uniques::SetOwner;
     use crate::models::statistics::{
-        CharacterStats, MercenaryStats, SourceKind, SourceLine, StatBreakdown, StatValues,
+        CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
+        StatValues,
     };
     use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
@@ -313,6 +314,7 @@ mod tests {
             base: StatValues::default(),
             equipped: StatValues::default(),
             equipped_sources: StatBreakdown::default(),
+            defense: MercenaryDefense::default(),
         }
     }
 
