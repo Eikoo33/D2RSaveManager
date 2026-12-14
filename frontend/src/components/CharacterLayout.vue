@@ -221,15 +221,11 @@ const columns = computed(() => {
   gap: 12px;
   min-width: 0;
 }
+/* titre de panneau (.panel-title de style.css) suivi du choix du jeu d'armes */
 .panel-title {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin-bottom: 5px;
 }
 .swap {
   margin-left: auto;
