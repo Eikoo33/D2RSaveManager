@@ -1338,6 +1338,63 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(w.findAll('.list input[type="checkbox"]').some((b) => (b.element as HTMLInputElement).checked)).toBe(false)
   })
 
+  describe('cases montrées au survol', () => {
+    const list = (w: W) => w.get('.list')
+
+    it('garde chaque case en place et atteignable au clavier, avec les classes du survol', async () => {
+      const w = await sheet()
+      expect(box(w, 'Épée')?.exists()).toBe(true)
+      expect(row(w, 'Épée')!.classes()).toContain('hover-check-host')
+      expect(box(w, 'Épée')!.classes()).toContain('hover-check')
+      expect(box(w, 'Épée')!.attributes('tabindex')).toBeUndefined()
+      expect((box(w, 'Épée')!.element as HTMLInputElement).disabled).toBe(false)
+    })
+
+    it("montre toutes les cases dès qu'un objet de la liste est coché, plus quand aucun ne l'est", async () => {
+      const w = await sheet()
+      expect(list(w).classes()).not.toContain('checking')
+
+      await box(w, 'Épée')!.trigger('click')
+      expect(list(w).classes()).toContain('checking')
+
+      await box(w, 'Épée')!.trigger('click')
+      expect(list(w).classes()).not.toContain('checking')
+    })
+
+    it("ne montre pas les cases pour un objet coché sur la fiche d'un autre personnage", async () => {
+      togglePick(BOB_ITEMS[0])
+      const w = await sheet()
+      expect(list(w).classes()).not.toContain('checking')
+    })
+
+    it("Ctrl+clic sur la ligne coche puis décoche l'objet, sans changer l'objet affiché", async () => {
+      const w = await sheet()
+      await row(w, 'Épée')!.get('button.item').trigger('click', { ctrlKey: true })
+
+      expect(bar(w).find('.count').text()).toBe('1 item selected')
+      expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+      expect(w.find('.item.sel').exists()).toBe(false)
+
+      await row(w, 'Épée')!.get('button.item').trigger('click', { ctrlKey: true })
+      expect(bar(w).exists()).toBe(false)
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("Ctrl+clic sur un objet qu'on ne peut pas déplacer l'affiche, sans le choisir", async () => {
+      const w = await sheet()
+      await row(w, 'potion')!.get('button.item').trigger('click', { ctrlKey: true })
+      expect(bar(w).exists()).toBe(false)
+      expect(w.get('.list .item.sel').text()).toContain('potion')
+    })
+
+    it("un clic simple sur la ligne affiche l'objet, sans le choisir", async () => {
+      const w = await sheet()
+      await row(w, 'Épée')!.get('button.item').trigger('click')
+      expect(bar(w).exists()).toBe(false)
+      expect(w.get('.list .item.sel').text()).toContain('Épée')
+    })
+  })
+
   it("garde la sélection en passant à un autre personnage, et l'y complète", async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)

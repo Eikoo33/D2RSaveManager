@@ -479,6 +479,40 @@ describe('onglet Characters', () => {
       expect(w.get('.selection-bar').classes()).toContain('show')
     })
 
+    it('les cases apparaissent au survol de leur carte, et toutes dès que la sélection est non vide', async () => {
+      const w = await page()
+      const cards = w.findAll('article.card')
+      expect(cards.every((a) => a.classes('hover-check-host'))).toBe(true)
+      expect(cards.every((a) => a.get('label.check').classes('hover-check'))).toBe(true)
+      expect(w.get('.grid-wrap').classes()).not.toContain('checking')
+      await card(w, 'Brutus').get('input[type="checkbox"]').trigger('click')
+      expect(w.get('.grid-wrap').classes()).toContain('checking')
+      await button(w, 'Unselect all').trigger('click')
+      expect(w.get('.grid-wrap').classes()).not.toContain('checking')
+    })
+
+    it('Ctrl-clic sur une carte la coche ou la décoche sans ouvrir sa fiche ; un clic simple ouvre la fiche', async () => {
+      const w = await page()
+      await card(w, 'Brutus').trigger('click', { ctrlKey: true })
+      expect(checked(w)).toEqual(['Brutus'])
+      expect(w.find('.drawer').exists()).toBe(false)
+      await card(w, 'Brutus').trigger('click', { ctrlKey: true })
+      expect(checked(w)).toEqual([])
+      expect(w.find('.drawer').exists()).toBe(false)
+      await card(w, 'Azula').trigger('click')
+      expect(checked(w)).toEqual([])
+      expect(w.find('.drawer').exists()).toBe(true)
+    })
+
+    it('Maj-clic sur le corps de la carte étend la plage comme sur la case, sans ouvrir la fiche', async () => {
+      characters(['A', 'B', 'C', 'D'].map((n) => character(n)))
+      const w = await page()
+      await card(w, 'A').trigger('click', { ctrlKey: true })
+      await card(w, 'C').trigger('click', { shiftKey: true })
+      expect(checked(w)).toEqual(['A', 'B', 'C'])
+      expect(w.find('.drawer').exists()).toBe(false)
+    })
+
     it('la barre de sélection déplace les personnages cochés, puis vide la sélection', async () => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       const w = await page()

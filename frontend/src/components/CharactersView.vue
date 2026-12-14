@@ -259,6 +259,12 @@ function toggle(c: CharacterInfo, e: MouseEvent) {
 }
 let lastClicked: string | null = null
 
+/** clic sur une carte : Ctrl ou Maj coche (plage avec Maj) sans ouvrir la fiche, sinon ouvre la fiche */
+function onCardClick(c: CharacterInfo, e: MouseEvent) {
+  if (e.ctrlKey || e.shiftKey) toggle(c, e)
+  else openCharacter(c)
+}
+
 /** sélectionne toutes les cartes affichées (filtres respectés) */
 function selectAll() {
   selection.value = new Set(ordered.value.map((c) => c.id))
@@ -389,7 +395,7 @@ function onMoved() {
         <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
       </div>
 
-      <div class="grid-wrap scroll">
+      <div class="grid-wrap scroll" :class="{ checking: selection.size > 0 }">
         <div v-if="loading || (spaceSize && spaceLoading)" class="empty">{{ t('loading') }}</div>
         <div v-else-if="ordered.length === 0" class="empty">
           {{
@@ -411,13 +417,13 @@ function onMoved() {
             <article
               v-for="c in sec.items"
               :key="c.id"
-              class="card"
+              class="card hover-check-host"
               :class="{ selected: selection.has(c.id), open: opened?.id === c.id }"
               draggable="true"
               @dragstart="onDragStart(c, $event)"
-              @click="openCharacter(c)"
+              @click="onCardClick(c, $event)"
             >
-              <label class="check" @click.stop>
+              <label class="check hover-check" @click.stop>
                 <input type="checkbox" :checked="selection.has(c.id)" @click="toggle(c, $event)" />
               </label>
               <img
@@ -628,12 +634,6 @@ select.on {
   position: absolute;
   top: 8px;
   right: 8px;
-  opacity: 0.35;
-  transition: opacity 0.12s;
-}
-.card:hover .check,
-.card.selected .check {
-  opacity: 1;
 }
 .check input {
   width: 16px;
