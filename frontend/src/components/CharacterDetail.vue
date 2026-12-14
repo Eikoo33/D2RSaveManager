@@ -97,8 +97,9 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-/** colonnes des statistiques du personnage, dans son bloc */
-const STAT_PARTS = ['main', 'resistances', 'others'] as const
+/** colonnes des statistiques du personnage, dans son bloc : les statistiques puis, dessous, les résistances ; les autres
+ * à côté */
+const STAT_COLUMNS = [['main', 'resistances'], ['others']] as const
 
 /** bloc du mercenaire : le personnage en a un (identité, statistiques, poupée) ou des objets de mercenaire */
 const showMercenary = computed(
@@ -290,15 +291,17 @@ async function restore() {
                 @select="selected = $event"
               />
               <div class="stats-columns">
-                <div v-for="part in STAT_PARTS" :key="part" class="stats-column">
-                  <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
-                  <StatsPanel
-                    :only="part"
-                    :base="stats.base"
-                    :equipped="stats.equipped[weaponSet]"
-                    :sources="stats.equippedSources[weaponSet]"
-                    :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-                  />
+                <div v-for="parts in STAT_COLUMNS" :key="parts[0]" class="stats-column">
+                  <div v-for="part in parts" :key="part" class="stats-part">
+                    <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
+                    <StatsPanel
+                      :only="part"
+                      :base="stats.base"
+                      :equipped="stats.equipped[weaponSet]"
+                      :sources="stats.equippedSources[weaponSet]"
+                      :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -643,7 +646,7 @@ h2 {
   /* conteneur de requête des blocs des porteurs : sa largeur est celle de la colonne de gauche de la fiche */
   container: wearers / inline-size;
 }
-/* blocs des porteurs empilés ; côte à côte dès 1000 px, le personnage (trois colonnes de statistiques) plus large que
+/* blocs des porteurs empilés ; côte à côte dès 1000 px, le personnage (deux colonnes de statistiques) plus large que
    le mercenaire (une seule) */
 .wearers {
   display: grid;
@@ -696,6 +699,11 @@ h2 {
 }
 .stats-column {
   min-width: 0;
+}
+/* parties empilées d'une colonne du personnage (sous-titre et tableau) : séparées comme deux colonnes passées à la
+   ligne (écart vertical de .stats-columns) */
+.stats-part + .stats-part {
+  margin-top: 12px;
 }
 /* sous-titre de colonne : comme le titre d'un groupe, plus petit et plus discret */
 .stats-subtitle {
