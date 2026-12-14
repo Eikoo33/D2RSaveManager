@@ -22,6 +22,8 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 
 - **Variant icon** (user decision, 2026-12-14): the mercenary card shows the icon of its variant skill instead of its name; the name is the tooltip of the icon. Icons (orchestrator choice): the game's skill icons from [diablo2.io](https://diablo2.io/skills/) (`/styles/zulu/theme/images/items/<skill>_icon.png`, 100 × 100 PNG), like the other item images, for the 13 `Skill2` skills of `hireling.txt`, in `frontend/src/assets/skills/`; a skill without an image keeps its name as text. API (orchestrator choice): `MercenaryInfo.variantSkill`, the `skill` column of `skills.txt` (language-independent, e.g. `Holy Freeze`; empty if the row has no `Skill2`), next to `variant` (its name in the interface language).
 
+- **Variant skill level** (user request, 2026-12-14: "the level of the mercenary's skill, counting its equipment, + all skills notably"): the level of its variant skill (`Skill2`), base and with its items. Base (orchestrator choice, deduced from the game, formula of the game's `hireling.txt` columns): `Level2 + floor((mercenary level − Level of its row) × LvlPerLvl2 / 32)`, on the row of its type (`Id`) whose level step holds its level. With items (orchestrator choice): the base plus, over the items it wears (their set bonuses included, as for its statistics, `EF-PERS-09`), `item_allskills` (+ all skills) and `item_nonclassskill` of that skill ("+N to <skill>" usable by any class); class, tree and class-restricted single skill bonuses do not count for a mercenary (it has no class). API: `MercenaryInfo.variantSkillLevel` and `variantSkillLevelWithItems` (0 without `Skill2`). Display: the level next to the icon, in blue when raised by the items, its detail in the tooltip.
+
 ## Increments
 
 | # | Increment | Parts | State |
@@ -31,6 +33,8 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 | M3 | Mercenary card and statistics capped at 460 px (seen at 1440 px: values far from their labels); unused key `stats.mercenary` removed (approved by the user) | `frontend` | **done** (2026-12-13): runner green, 968 tests |
 | M4 | User guide: text and screenshots of the sheet (character-sheet, stat-sources, character-layout, mule-space, move-to), PDF | `doc/` | **done** (2026-12-13) |
 | M5 | Item card in a right-hand column over the whole sheet; Layout grids as wide as the space left, cells up to 64 px | `frontend` | **done** (2026-12-14): split over two developers in parallel: `.body` grid (card column on every row, left column `minmax(0, 1fr)`) and `GRIDS_MAX_CELL_PX` 64 for `part="grids"` of `CharacterLayout`; runner green on both, 969 tests; checked on screenshots at 1440 and 2400 px |
-| M7 | Backend: `MercenaryInfo.variantSkill`; golden files, contract, api.md, data-model.md | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
+| M7 | Backend: `MercenaryInfo.variantSkill`; golden files, contract, api.md, data-model.md | `d2r-core`, `d2r-app`, `d2r-http` | **done** (2026-12-14): `MercenaryIdentity.variant_skill`, 6 golden files, contract; runner GATES OK (2034 tests, 1 ignored), cmp OK |
 | M8 | Front: variant icon on the mercenary card (`assets/skills/`), name as its tooltip | `frontend` | in progress |
+| M9 | Backend: variant skill level, base and with items (`variantSkillLevel`, `variantSkillLevelWithItems`); golden files, contract, api.md, data-model.md, business-rules.md | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
+| M10 | Front: level next to the variant icon, blue when raised, detail in the tooltip | `frontend` | to do (after M8) |
 | M6 | User guide screenshots of the sheet retaken, PDF | `doc/` | to do |
