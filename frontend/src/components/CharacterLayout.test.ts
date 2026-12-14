@@ -113,6 +113,19 @@ describe('disposition des objets du personnage', () => {
     expect(w.find('.doll').exists()).toBe(false)
   })
 
+  it("laisse les grilles grandir jusqu'à des cases de 64 px (les poupées restent à 34 px)", () => {
+    const w = layout({ items: [BOX], part: 'grids' })
+    expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([
+      growing(10, 180, 640),
+      growing(10, 180, 640),
+    ])
+    expect(w.findAll('section.panel').map((p) => p.attributes('style'))).toEqual([
+      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 3 / 10 + var(--panel-frame));',
+      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
+    ])
+  })
+
   it('montre la poupée vide du mercenaire quand le personnage en a un', () => {
     const w = layout({ items: [], hasMercenary: true })
     expect(titles(w)).toEqual(['Equipment (0)', 'Mercenary (0)', 'Inventory (0)', 'Personal stash (0)'])
