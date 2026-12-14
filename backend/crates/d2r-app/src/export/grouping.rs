@@ -7,13 +7,13 @@ use crate::models::export::ExportSheet;
 use crate::models::items::ItemRecord;
 
 /// The sheets of `items`, in the order of [`Sheet::ALL`], each with its items in the order of
-/// `items`; an item that is not exported is dropped, and a sheet without items is absent.
+/// `items`; a sheet without items is absent.
 pub fn group<'a>(
     items: impl IntoIterator<Item = &'a ItemRecord>,
 ) -> Vec<(Sheet, Vec<&'a ItemRecord>)> {
     let sorted: Vec<(Sheet, &ItemRecord)> = items
         .into_iter()
-        .filter_map(|record| Some((Sheet::of(&record.item)?, record)))
+        .map(|record| (Sheet::of(&record.item), record))
         .collect();
     Sheet::ALL
         .into_iter()
@@ -148,7 +148,7 @@ mod tests {
     }
 
     #[test]
-    fn the_items_that_are_not_exported_are_dropped() {
+    fn the_miscellaneous_items_are_grouped_like_the_other_items() {
         // Super Healing Potion, Scroll of Town Portal, Tome of Identify, Arrows, Bolts,
         // Horadric Cube, Key, Hand Axe
         let items = [
@@ -161,12 +161,21 @@ mod tests {
             record("key", "key", NORMAL),
             record("axe", "hax", NORMAL),
         ];
-        assert_eq!(ids(&group(&items)), [(Sheet::Normal, vec!["axe"])]);
+        assert_eq!(
+            ids(&group(&items)),
+            [
+                (Sheet::Magic, vec!["arrows"]),
+                (Sheet::Normal, vec!["potion", "axe"]),
+                (
+                    Sheet::RunesGemsMaterials,
+                    vec!["scroll", "tome", "bolts", "cube", "key"]
+                ),
+            ]
+        );
     }
 
     #[test]
     fn nothing_to_export_gives_no_sheet() {
-        assert_eq!(group(&[record("potion", "hp5", NORMAL)]), []);
         assert_eq!(group(&[]), []);
     }
 

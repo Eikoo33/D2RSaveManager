@@ -106,19 +106,14 @@ fn item(n: usize, code: &str, quality: QualityData) -> IndexedItem {
     })
 }
 
-/// A snapshot of `C:/saves` scanned in `language`, holding an Ort rune, a unique ring and a
-/// potion, which is not exported.
+/// A snapshot of `C:/saves` scanned in `language`, holding an Ort rune and a unique ring.
 fn inventory(language: Language) -> Snapshot {
     let mut snapshot = empty_snapshot(PathBuf::from("C:/saves"));
     snapshot.languages = Languages {
         ui: language,
         items: Language::En,
     };
-    snapshot.items = vec![
-        item(0, "r09", NORMAL),
-        item(1, "rin", UNIQUE),
-        item(2, "hp5", NORMAL),
-    ];
+    snapshot.items = vec![item(0, "r09", NORMAL), item(1, "rin", UNIQUE)];
     snapshot
 }
 
