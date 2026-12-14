@@ -26,6 +26,7 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 - **Overview layout** (user decision 2026-12-14, among three proposals): as the Transfer tab, three columns: the character doll with the mercenary doll right below it, then the inventory with the Horadric Cube below it, then the personal stash; no empty band.
 - **Character tab layout** (user decision 2026-12-14, among three proposals): the doll on the left and the main statistics next to it; below, the resistances and the others side by side across the width.
 - **Mercenary tab layout** (user decision 2026-12-14): kept as it is (card on top, then its doll and its statistics).
+- **Fixed statistics columns** (user remark 2026-12-14: "too stretched, make the column fixed for the stats"): the stat columns of the Character tab no longer stretch to the width: fixed widths (orchestrator choice: Statistics 340 px, Resistances 440 px, Others 340 px), left-aligned, wrapping when the tab is narrower.
 
 ## Increments
 
@@ -34,3 +35,4 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 | T1 | Tab bar and the four tabs on the character sheet (content moved, action bar in Items, collapse toggles of the two blocks removed, default Overview, Mercenary hidden without a mercenary) | `frontend` | **done** (2026-12-14): developer's choices kept: an item asked for by another view (`focus`) opens the Items tab; ↑ / ↓ only in the Items tab; no "Character" / "Mercenary" title inside their tabs; runner green (1001 tests) |
 | T2 | Overview in three columns as the Transfer tab (dolls stacked, inventory + cube, stash) | `frontend` | **done** (2026-12-14): one `CharacterLayout` without `part`, whose columns are `[dolls, ...grids]` on the sheet too; runner green (1005 tests) |
 | T3 | Character tab: doll and main statistics on a first row, resistances and others side by side below | `frontend` | **done** (2026-12-14): `STAT_ROW`, `.stats-row`; runner green (1001 tests) |
+| T4 | Character tab: fixed widths of the stat columns (340 / 440 / 340 px), no stretching | `frontend` | in progress |
