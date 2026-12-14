@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { MercenaryInfo } from '../api'
 import { formatNumber, t } from '../i18n'
 import { skillIcon } from '../skillIcons'
+import StatSources from './StatSources.vue'
 
 /**
  * Carte d'identité du mercenaire, en tête de son bloc sur la fiche du personnage : nom, type et acte, variante
- * (icône de sa compétence, son nom en infobulle ; son nom écrit si la compétence n'a pas d'image) et difficulté
- * d'embauche, pastille « mort », niveau, et barre de progression de l'expérience vers le niveau suivant (pleine au
- * niveau maximum).
+ * (icône de sa compétence, son nom en infobulle ; son nom écrit si la compétence n'a pas d'image), niveau de cette
+ * compétence avec les objets (en bleu s'ils le montent, détail par source au survol, comme les statistiques) et
+ * difficulté d'embauche, pastille « mort », niveau, et barre de progression de l'expérience vers le niveau suivant
+ * (pleine au niveau maximum).
  */
 const props = defineProps<{ mercenary: MercenaryInfo }>()
 
@@ -18,14 +20,14 @@ const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 /** icône de la compétence de variante */
 const icon = computed(() => skillIcon(props.mercenary.variantSkill))
 
-/**
- * difficulté d'embauche, après l'icône de la variante ; sans icône, précédée du nom de la variante (omis s'il est vide)
- */
+/** difficulté d'embauche, précédée d'un séparateur après l'icône de la variante ou son nom (écrit sans icône) */
 const hire = computed(() => {
   const difficulty = t(`stats.${DIFFICULTIES[props.mercenary.difficulty - 1]}`)
-  if (icon.value) return `· ${difficulty}`
-  return [props.mercenary.variant, difficulty].filter(Boolean).join(' · ')
+  return icon.value || props.mercenary.variant ? `· ${difficulty}` : difficulty
 })
+
+/** niveau de la compétence de variante survolé : son détail par source est montré */
+const hovered = ref(false)
 
 /** progression dans le niveau, en pour cent arrondis à l'inférieur ; 100 au niveau maximum */
 const percent = computed(() => {
@@ -58,7 +60,23 @@ const experience = computed(() => {
         :title="mercenary.variant"
         draggable="false"
       />
-      {{ hire }}
+      <span v-else-if="mercenary.variant">{{ mercenary.variant }}</span>{{ ' ' }}
+      <!-- niveau de la compétence avec objets : bleu s'ils le montent, détail au survol comme les statistiques -->
+      <span
+        v-if="mercenary.variantSkillLevelWithItems"
+        class="skill-level detailed"
+        :class="{ raised: mercenary.variantSkillLevelWithItems > mercenary.variantSkillLevel }"
+        @mouseenter="hovered = true"
+        @mouseleave="hovered = false"
+      >
+        {{ t('chars.level', { n: formatNumber(mercenary.variantSkillLevelWithItems) }) }}
+        <StatSources
+          v-if="hovered"
+          :lines="mercenary.variantSkillLevelSources"
+          :total="mercenary.variantSkillLevelWithItems"
+        />
+      </span>
+      {{ ' ' }}<span>{{ hire }}</span>
     </div>
     <div class="merc-level">{{ t('mercenary.level', { n: mercenary.level }) }}</div>
     <div
@@ -102,6 +120,23 @@ const experience = computed(() => {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+/* niveau de la compétence de variante : bleu quand les objets le montent, comme les statistiques ; son détail par
+   source s'ouvre au survol */
+.skill-level {
+  color: var(--text);
+}
+.raised {
+  color: var(--blue);
+}
+.detailed {
+  position: relative;
+  cursor: help;
+}
+/* détail aligné sur le bord gauche du niveau, proche du bord gauche de la carte : il s'étend vers la droite */
+.skill-level :deep(.sources) {
+  right: auto;
+  left: 0;
 }
 /* icône de la compétence de variante : carrée, coins arrondis comme dans le jeu */
 .skill-icon {

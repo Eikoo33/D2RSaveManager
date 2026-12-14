@@ -328,6 +328,15 @@ export interface MercenaryInfo {
    * Holy Freeze, Cold Arrow…), vide si aucune ; donne son icône
    */
   variantSkill: string
+  /** niveau de base de la compétence de variante, sans objets ; 0 sans compétence de variante */
+  variantSkillLevel: number
+  /** niveau de la compétence de variante avec les objets du mercenaire (+ toutes compétences…) ; 0 sans compétence */
+  variantSkillLevelWithItems: number
+  /**
+   * détail par source du niveau avec objets : la base, puis les objets et bonus de sets, dont la somme donne
+   * `variantSkillLevelWithItems` ; [] sans compétence de variante
+   */
+  variantSkillLevelSources: SourceLine[]
   dead: boolean
   level: number
   experience: number
