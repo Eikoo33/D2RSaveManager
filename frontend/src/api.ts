@@ -37,6 +37,8 @@ export interface Settings {
   muleRegex: string
   /** scan en continu pendant que le jeu tourne, en secondes, 0 = désactivé */
   liveScanSeconds: number
+  /** objets divers (potions, tomes, parchemins, clés, munitions, oreilles, objets de quête) listés, cherchés et comptés */
+  showMiscItems: boolean
 }
 
 /** instant écrit en texte par le backend : RFC 3339 UTC à trois décimales (2026-01-01T10:15:30.120Z) */
