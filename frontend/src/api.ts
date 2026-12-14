@@ -323,6 +323,11 @@ export interface MercenaryInfo {
   difficulty: number
   /** variante : nom de sa première compétence (Prayer, Holy Freeze…), vide si aucune */
   variant: string
+  /**
+   * compétence de la variante, identifiant indépendant de la langue (colonne `skill` de skills.txt : Prayer,
+   * Holy Freeze, Cold Arrow…), vide si aucune ; donne son icône
+   */
+  variantSkill: string
   dead: boolean
   level: number
   experience: number
