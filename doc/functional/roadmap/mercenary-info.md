@@ -30,6 +30,8 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 
 - **Character resistances under its statistics** (user decision, 2026-12-14, "to save some room"): in the Character block, the Resistances table goes under the Statistics table, in the same sub-column; Others stays in the next sub-column (two sub-columns instead of three).
 
+- **Defense and damage of the mercenary** (user request, 2026-12-14: "add the defense and the damage of the mercenary; for the damage, as in the game, the text in the colour of the damage type (green for poison for example); a tooltip with more information on the composition of the damage; the same tooltip for the defense"): in the Mercenary block, its defense and its damage, with items, as the game's mercenary panel computes them (formulas from `hireling.txt` `Defense`, `Def/Lvl`, `Dmg-Min`, `Dmg-Max`, `Dmg/Lvl`, the items it wears and its strength / dexterity; each rule with its source or "deduced from the game", to be checked against the game's mercenary panel). One damage line per type (physical, then fire, cold, lightning, poison, magic), "min–max" in the game's colour of the type; hovering the defense or a damage line shows its composition (`StatSources` pattern: one line per source, a total). Orchestrator choices: backend first (M15), then the display (M16).
+
 ## Increments
 
 | # | Increment | Parts | State |
@@ -47,4 +49,6 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 | M12 | Difficulty at the end of the kind line | `frontend` | **done** (2026-12-14): `mercenary.kindLine` `{kind} · Act {act} · {difficulty}`, the line below hidden when empty; runner green, 976 tests |
 | M13 | Layout grids back to 18–34 px per cell (64 px maximum and 34 px minimum of `part="grids"` removed) | `frontend` | **done** (2026-12-14): every part sized from 18 to 34 px again, no CSS rule needed for the Layout columns (the left column has a width of its own); runner green, 975 tests |
 | M14 | Character block: Resistances under Statistics, Others beside them | `frontend` | **done** (2026-12-14): `STAT_COLUMNS`, `div.stats-part` 12 px apart; runner green, 975 tests |
+| M15 | Backend: defense and damage of the mercenary, with their composition by source; golden files, contract, api.md, data-model.md, business-rules.md | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
+| M16 | Front: defense and damage lines in the mercenary statistics, damage in the colour of its type, composition on hover | `frontend` | to do (after M15) |
 | M6 | User guide screenshots of the sheet retaken, PDF | `doc/` | to do |
