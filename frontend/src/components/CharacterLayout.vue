@@ -46,7 +46,9 @@ const emit = defineEmits<{
 
 /**
  * taille des cases : les panneaux passent à la ligne plutôt que de descendre sous MIN, et ne grossissent pas au-delà
- * de MAX (poupées, glisser-déposer) ou de GRIDS_MAX (grilles seules : section Layout de la fiche)
+ * de MAX (poupées, glisser-déposer). Grilles seules (section Layout de la fiche) : pas de case sous MAX tant que le
+ * conteneur peut contenir la colonne (elles passent d'abord à la ligne), puis la colonne rétrécit jusqu'à la largeur
+ * du conteneur, sans déborder ; elles grossissent jusqu'à GRIDS_MAX
  */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
@@ -55,6 +57,9 @@ const maxCell = computed(() => (props.part === 'grids' ? GRIDS_MAX_CELL_PX : MAX
 /** cadre d'un panneau (marge intérieure et bordure, `--panel-frame` de style.css), ajouté à la largeur de ses cases */
 const FRAME = 'var(--panel-frame)'
 const framed = (px: number) => `calc(${px}px + ${FRAME})`
+/** largeur minimale d'une colonne de `cols` colonnes de cases (voir la taille des cases ci-dessus) */
+const minWidth = (cols: number) =>
+  props.part === 'grids' ? `min(${framed(cols * MAX_CELL_PX)}, 100%)` : framed(cols * MIN_CELL_PX)
 /**
  * largeur d'une colonne selon le nombre de colonnes de cases de son premier panneau (les suivants en prennent leur
  * part) : cases de même taille d'un panneau à l'autre. La colonne part de la largeur du cadre et grandit selon ses
@@ -67,7 +72,7 @@ const columnStyle = (cols: number) =>
     : {
         flexGrow: cols,
         flexBasis: FRAME,
-        minWidth: framed(cols * MIN_CELL_PX),
+        minWidth: minWidth(cols),
         maxWidth: framed(cols * maxCell.value),
       }
 /** part du panneau dans sa colonne, cadre exclu : `cols` colonnes de cases sur les `first` du premier panneau */
