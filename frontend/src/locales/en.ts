@@ -66,6 +66,9 @@ const messages = {
   'settings.muleRegex': 'Mule pattern',
   'settings.muleHint': 'Regular expression, case-insensitive, matched against the character name (e.g. ^Mule, ^(Mule|Toto)). Matching active characters are listed under “Mules”. Leave empty to disable.',
   'settings.muleInvalid': 'Invalid mule pattern: {error}',
+  'settings.showMiscItems': 'Show miscellaneous items in the item lists',
+  'settings.showMiscItemsHint':
+    'Potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. Hidden, they stay drawn in the layouts.',
   'settings.save': 'Save',
   'settings.saved': 'Settings saved',
 
