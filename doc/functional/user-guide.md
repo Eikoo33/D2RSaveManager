@@ -4,7 +4,7 @@
 
 What D2R Save Manager does, how to install it, get started and use it, its settings and its limits, for a user of the application. The [README](../../README.md) gives a summary of it.
 
-The screenshots show the application in English, on the reference saves of the project (`backend/testdata/saves/`), version 1.2.
+The screenshots show the application in English, on the reference saves of the project (`backend/testdata/saves/`), version 1.3.
 
 ## Contents
 

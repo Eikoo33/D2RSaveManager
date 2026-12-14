@@ -4,6 +4,21 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.3
+
+- **Mercenary information on the character sheet** ([EF-PERS-09](../functional/functional-specification.md)): identity card (name, kind with its act and hire difficulty, icon and level of its variant skill with the detail of the levels its items add, Dead badge, level and experience bar), equipment and statistics, with its **defense** (base, dexterity, items, set bonuses) and its **damage** (one total in the colour of its largest elemental part; on hover, each type in its colour in Min / Max columns, the physical damage detailed by source). Experience table `experience.txt` taken from d2data.
+- **Character sheet in tabs**: Overview (default: dolls of the character and its mercenary, inventory, cube, personal stash), Character (level and experience, equipment, framed statistics in fixed columns), Mercenary (hidden without one), Items (the "Archive to…" bar, the filter and the grouped list); the item card stays in its column on the right. API: `CharacterDetail.experience`.
+- **Bonuses of socketed gems, runes and jewels** added to the properties of their item, identical stats summed as in the game (runewords show the bonuses of their runes); search and export follow ([EF-OBJ-01](../functional/functional-specification.md), [business-rules.md](../functional/business-rules.md)).
+- **Checkboxes shown on hover** on the character cards and the item rows of the sheets, all visible once one is ticked; Ctrl+click ticks without opening, Shift+click on a card extends the range (EF-PERS-04, EF-DEP-02).
+- **Folder icon** before the archive folder name in every badge that names one.
+- **User guide** in `doc/functional/user-guide.md` with screenshots, and its PDF served by the "?" button of the header (`npm run user-guide:pdf`); README reduced to a summary.
+- **About** window (ⓘ of the header, [EF-ETAT-03](../functional/functional-specification.md)): name, version (new `version` of `GET /api/status`), licence, links to the repository, the releases and the issues.
+- **Installer**: the folder page on every installation; a previous installation, in the chosen folder or another one, is named with its version and replaced only after OK (Cancel ends the setup), then uninstalled, its old folder deleted when it was elsewhere (behind a guard); data and preferences kept; MinGit no longer embedded (Git for Windows needed for the git backups) ([windows-installer.md](../installation/windows-installer.md)).
+- **Fix**: the layout grids wrap before their cells go under 34 px.
+- **Code**: unused `part="grids"` of `CharacterLayout` removed; experience i18n keys renamed `experience.*`.
+- **Working rules**: up to 7 agents in parallel; merged branches deleted everywhere after `main` is pushed; the next beta version set after each release.
+- **Tests**: backend 2,082 Rust tests, front end 1,028 tests.
+
 ## 1.2
 
 - **Moving items between save files.** An item moves from a character or a shared stash to another one, never copied ([§ 4.14 of the functional specification](../functional/functional-specification.md#414-item-move), [business-rules.md](../functional/business-rules.md) "Item move"):
