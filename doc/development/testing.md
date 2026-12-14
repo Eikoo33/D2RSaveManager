@@ -354,6 +354,7 @@ The justifications that start with **`DEBT`** count what is left to do (the inve
 | 2026-12-14 (mercenary information, M10: variant skill level on the card) | +3: `MercenaryCard.test.ts` (blue only when the items raise the level, detail on hover with its lines and Total then closed, no level without a variant skill; existing texts adapted: "lvl 20 · Nightmare", "niv. 20 · Cauchemar"). 975 tests in 48 files, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
 | 2026-12-14 (mercenary information, M11: grids wrap before shrinking) | 0: `CharacterLayout.test.ts`, the 64 px test now expects the minimum width `min(calc(340px + var(--panel-frame)), 100%)` of the grids part. 975 tests in 48 files, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
 | 2026-12-14 (mercenary information, M12: difficulty on the kind line) | +1: `MercenaryCard.test.ts` (each difficulty on the kind line; the line below omitted without variant nor skill level, a skill level alone shown; texts adapted). 976 tests in 48 files, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
+| 2026-12-14 (mercenary information, M13: Layout cells back to 34 px) | 0: `CharacterLayout.test.ts`, the 64 px test rewritten (the grids part has the same 18 to 34 px bounds as the others). 975 tests in 48 files on its branch, 100 % lines and branches, empty ledger; `npm run build` OK (runner) | unchanged |
 
 ### Order of paydown
 
