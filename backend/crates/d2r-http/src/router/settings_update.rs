@@ -20,6 +20,7 @@ struct SettingsBody {
     scan_interval_minutes: Option<i32>,
     mule_regex: Option<String>,
     live_scan_seconds: Option<i32>,
+    show_misc_items: Option<bool>,
 }
 
 /// `PUT /api/settings`: the settings changed by the fields of the body, then served; a refused
@@ -37,6 +38,7 @@ pub(super) fn update_settings(
         scan_interval_minutes: body.scan_interval_minutes,
         mule_regex: body.mule_regex,
         live_scan_seconds: body.live_scan_seconds,
+        show_misc_items: body.show_misc_items,
     };
     let settings = state
         .app
@@ -125,17 +127,18 @@ mod tests {
         app.settings.language = Language::Fr;
         app.settings.scan_interval_minutes = 15;
         app.settings.mule_regex = "12".to_owned();
+        app.settings.show_misc_items = true;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -146,6 +149,7 @@ mod tests {
                 scan_interval_minutes: Some(15),
                 mule_regex: Some("12".to_owned()),
                 live_scan_seconds: None,
+                show_misc_items: Some(true),
             })]
         );
     }

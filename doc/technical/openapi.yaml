@@ -977,7 +977,7 @@ components:
     Settings:
       type: object
       additionalProperties: false
-      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds]
+      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -985,6 +985,7 @@ components:
         scanIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
         muleRegex: { type: string }
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
+        showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
     SettingsUpdate:
       description: absent or null field = unchanged
       type: object
@@ -996,6 +997,7 @@ components:
         scanIntervalMinutes: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 1440 }
         muleRegex: { type: [string, 'null'], description: "regular expression (Rust `regex` syntax: no lookaround nor back-reference), case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
+        showMiscItems: { type: [boolean, 'null'] }
     ScanRun:
       type: object
       additionalProperties: false

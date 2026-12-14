@@ -312,6 +312,7 @@ fn settings_view(settings: Settings) -> SettingsView {
         scan_interval_minutes: settings.scan_interval_minutes,
         mule_regex: settings.mule_regex,
         live_scan_seconds: settings.live_scan_seconds,
+        show_misc_items: settings.show_misc_items,
     }
 }
 

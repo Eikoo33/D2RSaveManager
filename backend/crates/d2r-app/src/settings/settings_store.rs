@@ -21,6 +21,8 @@ pub struct StoredSettings {
     pub live_scan_seconds: Option<i32>,
     /// `muleRegex`.
     pub mule_regex: Option<String>,
+    /// `showMiscItems`.
+    pub show_misc_items: Option<bool>,
     /// `backupEnabled`.
     pub backup_enabled: Option<bool>,
     /// `backupDir`.
