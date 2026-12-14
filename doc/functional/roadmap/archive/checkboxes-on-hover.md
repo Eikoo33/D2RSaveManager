@@ -1,6 +1,8 @@
 # Checkboxes shown on hover
 
-Branch `feature/checkboxes-on-hover`, started on 2026-12-14 (item of [roadmap.md](../roadmap.md)).
+> **Archived** on 2026-12-14: merged into `main` by the commit 8625f15. No longer maintained.
+
+Branch `feature/checkboxes-on-hover`, started on 2026-12-14 (item of [roadmap.md](../../roadmap.md)).
 
 ## Decisions
 
