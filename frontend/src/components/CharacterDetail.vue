@@ -327,6 +327,8 @@ async function restore() {
                     :base="mercenaryStats.base"
                     :equipped="mercenaryStats.equipped"
                     :sources="mercenaryStats.equippedSources"
+                    :defense="mercenaryStats.defense"
+                    :damage="mercenaryStats.damage"
                   />
                 </div>
               </div>
