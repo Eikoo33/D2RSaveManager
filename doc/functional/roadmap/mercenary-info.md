@@ -20,6 +20,8 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 
 - **Item card column** (user decision, 2026-12-14): the item card (with its size, set and unique panels) moves to a column of its own on the right of the whole sheet, from the Equipment and statistics block down to the list; the wearer blocks, the Layout and the list take all the width left. The Layout grids grow with that width, cells up to **64 px** (user choice among 48 px, 64 px and no limit; 34 px before); the equipment dolls keep their size.
 
+- **Variant icon** (user decision, 2026-12-14): the mercenary card shows the icon of its variant skill instead of its name; the name is the tooltip of the icon. Icons (orchestrator choice): the game's skill icons from [diablo2.io](https://diablo2.io/skills/) (`/styles/zulu/theme/images/items/<skill>_icon.png`, 100 × 100 PNG), like the other item images, for the 13 `Skill2` skills of `hireling.txt`, in `frontend/src/assets/skills/`; a skill without an image keeps its name as text. API (orchestrator choice): `MercenaryInfo.variantSkill`, the `skill` column of `skills.txt` (language-independent, e.g. `Holy Freeze`; empty if the row has no `Skill2`), next to `variant` (its name in the interface language).
+
 ## Increments
 
 | # | Increment | Parts | State |
@@ -29,4 +31,6 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 | M3 | Mercenary card and statistics capped at 460 px (seen at 1440 px: values far from their labels); unused key `stats.mercenary` removed (approved by the user) | `frontend` | **done** (2026-12-13): runner green, 968 tests |
 | M4 | User guide: text and screenshots of the sheet (character-sheet, stat-sources, character-layout, mule-space, move-to), PDF | `doc/` | **done** (2026-12-13) |
 | M5 | Item card in a right-hand column over the whole sheet; Layout grids as wide as the space left, cells up to 64 px | `frontend` | in progress |
+| M7 | Backend: `MercenaryInfo.variantSkill`; golden files, contract, api.md, data-model.md | `d2r-core`, `d2r-app`, `d2r-http` | in progress |
+| M8 | Front: variant icon on the mercenary card (`assets/skills/`), name as its tooltip | `frontend` | in progress |
 | M6 | User guide screenshots of the sheet retaken, PDF | `doc/` | to do |
