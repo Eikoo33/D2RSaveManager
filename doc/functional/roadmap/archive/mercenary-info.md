@@ -1,8 +1,10 @@
 # Mercenary information
 
+> **Archived** on 2026-12-14: merged into `main` by the commit db59f24. No longer maintained.
+
 > Working file of the feature (branch `feature/mercenary-info`, created from `main` on 2026-12-13). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-13): in progress.**
+**State (2026-12-14): done, merged into `main`.**
 
 ## Goal
 
