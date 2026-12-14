@@ -258,11 +258,12 @@ async function restore() {
       @highlight="highlight = $event"
     />
 
-    <!-- deux colonnes de haut en bas : layout puis liste à gauche, fiche de l'objet à droite -->
+    <!-- deux colonnes : blocs des porteurs, layout puis liste à gauche ; fiche de l'objet à droite, sur toute la
+         hauteur -->
     <div class="body">
-      <!-- blocs des porteurs, repliables ensemble, sur toute la largeur au-dessus du layout : le personnage (son
-           équipement, ses statistiques) puis le mercenaire s'il en a un (sa carte, son équipement, ses statistiques),
-           côte à côte quand la place le permet -->
+      <!-- blocs des porteurs, repliables ensemble, au-dessus du layout : le personnage (son équipement, ses
+           statistiques) puis le mercenaire s'il en a un (sa carte, son équipement, ses statistiques), côte à côte quand
+           la place le permet -->
       <section v-if="stats" class="wearers-block">
         <button
           type="button"
@@ -493,18 +494,16 @@ h2 {
      dans une fenêtre trop basse, c'est la fiche entière qui défile */
   flex: 1 0 auto;
   display: grid;
-  /* à gauche, la largeur du layout (au moins 600 px si la place le permet, et jamais plus que la place) ;
-     la fiche de l'objet juste à côté, de largeur bornée comme l'aperçu de l'onglet Objets */
-  grid-template-columns:
-    minmax(min(600px, 100% - var(--preview-width) - var(--column-gap)), max-content)
-    var(--preview-width);
+  /* à gauche, les blocs des porteurs, le layout et la liste prennent toute la largeur que laisse la fiche de l'objet ;
+     celle-ci, à droite, de largeur bornée comme l'aperçu de l'onglet Objets */
+  grid-template-columns: minmax(0, 1fr) var(--preview-width);
   grid-template-rows: auto auto minmax(var(--list-min-height), 1fr);
-  justify-content: start;
   column-gap: var(--column-gap);
 }
-/* blocs des porteurs sur toute la largeur de la fiche, au-dessus du layout et de la fiche de l'objet */
+/* à gauche, de haut en bas : blocs des porteurs, layout, liste ; une rangée vide (blocs absents pendant le
+   chargement, layout absent) ne prend aucune hauteur */
 .body > .wearers-block {
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 1;
 }
 .body > .layout {
@@ -515,16 +514,15 @@ h2 {
   grid-column: 1;
   grid-row: 3;
 }
-/* la fiche de l'objet commence au niveau du layout */
+/* la fiche de l'objet occupe toute la hauteur de la fiche, des blocs des porteurs jusqu'au bas de la liste */
 .body > .preview-column {
   grid-column: 2;
-  grid-row: 2 / -1;
+  grid-row: 1 / -1;
 }
-/* largeur idéale du layout : chaque colonne de panneaux à sa largeur maximale (cases de 34 px, plus le cadre du
-   panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc cette largeur ne
-   compte que pour max-content ; sans elle, max-content serait la largeur minimale des colonnes (cases de 18 px).
-   De même pour la poupée de chaque porteur */
-.layout :deep(.column),
+/* largeur idéale de la poupée de chaque porteur : chaque colonne de panneaux à sa largeur maximale (cases de 34 px,
+   plus le cadre du panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc
+   cette largeur ne compte que pour la largeur max-content de la poupée (flex-basis: auto dans .wearer-body) ; sans
+   elle, ce serait la largeur minimale des colonnes (cases de 18 px) */
 .wearer-doll :deep(.column) {
   width: 100vw;
 }
@@ -642,8 +640,7 @@ h2 {
 }
 .wearers-block {
   margin-bottom: 12px;
-  /* sa largeur ne compte pas dans celle des colonnes de la fiche : il prend celle qu'elles lui laissent ; conteneur de
-     requête des blocs des porteurs */
+  /* conteneur de requête des blocs des porteurs : sa largeur est celle de la colonne de gauche de la fiche */
   container: wearers / inline-size;
 }
 /* blocs des porteurs empilés ; côte à côte dès 1000 px, le personnage (trois colonnes de statistiques) plus large que
