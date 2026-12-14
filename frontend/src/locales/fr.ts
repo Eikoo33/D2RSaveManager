@@ -397,7 +397,7 @@ const messages: Record<Key, string> = {
   'stats.source.total': 'Total',
   'wearers.title': 'Équipement et statistiques',
   'wearers.character': 'Personnage',
-  'mercenary.kindLine': '{kind} · Acte {act}',
+  'mercenary.kindLine': '{kind} · Acte {act} · {difficulty}',
   'mercenary.level': 'Niveau {n}',
   'mercenary.experienceBar': 'Expérience vers le niveau suivant',
   'mercenary.experience': 'Expérience : {xp} ({percent})',
