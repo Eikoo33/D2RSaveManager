@@ -233,6 +233,7 @@ impl Mercenaries {
             act: mercenary.act,
             difficulty: mercenary.difficulty,
             variant,
+            variant_skill: mercenary.variant_skill.clone(),
             dead: character.mercenary_dead?,
             level,
             experience,
@@ -281,6 +282,10 @@ pub struct MercenaryIdentity {
     /// Name of the skill that sets its variant apart (Fire Arrow, Holy Freeze, Fire Ball…),
     /// empty if its type has none.
     pub variant: String,
+    /// Language-independent identifier of that skill: its `skill` in `skills.txt`, the
+    /// `Skill2` of its row of `hireling.txt` (Holy Freeze, Fire Arrow, Stun…), empty if its
+    /// type has none.
+    pub variant_skill: String,
     /// It is dead.
     pub dead: bool,
     /// Its level.
@@ -433,6 +438,7 @@ mod tests {
                 act: 2,
                 difficulty: 3,
                 variant: "Immobilisation sacrée".to_owned(),
+                variant_skill: "Holy Freeze".to_owned(),
                 dead: true,
                 level: 3,
                 experience: 5000,
@@ -448,6 +454,7 @@ mod tests {
                 act: 1,
                 difficulty: 1,
                 variant: "Fire Arrow".to_owned(),
+                variant_skill: "Fire Arrow".to_owned(),
                 dead: false,
                 level: 1,
                 experience: 0,
@@ -486,7 +493,7 @@ mod tests {
     }
 
     #[test]
-    fn a_variant_is_the_name_of_its_skill_and_empty_without_one() {
+    fn a_variant_is_its_skill_named_and_identified_and_empty_without_one() {
         let variant = |mercenary_type| {
             identities()
                 .identity(
@@ -495,11 +502,12 @@ mod tests {
                     &identity_skills(),
                     En,
                 )
-                .map(|identity| identity.variant)
+                .map(|identity| (identity.variant, identity.variant_skill))
         };
+        let both = |name: &str, skill: &str| Some((name.to_owned(), skill.to_owned()));
         // Fire Ball has no description: its key, its name in the table, is not in the strings
-        assert_eq!(variant(15).as_deref(), Some("Fire Ball"));
-        assert_eq!(variant(24).as_deref(), Some(""));
+        assert_eq!(variant(15), both("Fire Ball", "Fire Ball"));
+        assert_eq!(variant(24), both("", ""));
     }
 
     #[test]

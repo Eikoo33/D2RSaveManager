@@ -330,6 +330,7 @@ mod tests {
                 act: 2,
                 difficulty: 3,
                 variant: "Holy Freeze".to_owned(),
+                variant_skill: "Holy Freeze".to_owned(),
                 dead: true,
                 level: 94,
                 experience: 110_609_912,

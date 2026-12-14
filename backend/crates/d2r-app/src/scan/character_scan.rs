@@ -466,6 +466,7 @@ mod tests {
                 act: 2,
                 difficulty: 3,
                 variant: "Immobilisation sacrée".to_owned(),
+                variant_skill: "Holy Freeze".to_owned(),
                 dead: false,
                 level: 94,
                 experience: 110_609_912,

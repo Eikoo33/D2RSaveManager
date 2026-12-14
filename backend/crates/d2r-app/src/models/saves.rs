@@ -145,6 +145,9 @@ pub struct MercenaryInfo {
     pub difficulty: u8,
     /// Name of the skill that sets its variant apart, empty if its type has none.
     pub variant: String,
+    /// Language-independent identifier of that skill (its `skill` in `skills.txt`: Holy
+    /// Freeze, Fire Arrow, Stun…), empty if its type has none.
+    pub variant_skill: String,
     /// It is dead.
     pub dead: bool,
     /// Its level.
@@ -165,6 +168,7 @@ impl From<MercenaryIdentity> for MercenaryInfo {
             act: identity.act,
             difficulty: identity.difficulty,
             variant: identity.variant,
+            variant_skill: identity.variant_skill,
             dead: identity.dead,
             level: identity.level,
             experience: identity.experience,
@@ -318,6 +322,7 @@ mod tests {
             act: 2,
             difficulty: 3,
             variant: "Holy Freeze".to_owned(),
+            variant_skill: "Holy Freeze".to_owned(),
             dead: false,
             level: 94,
             experience: 110_609_912,
@@ -326,7 +331,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&mercenary).expect("serializable"),
-            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
+            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
         );
     }
 

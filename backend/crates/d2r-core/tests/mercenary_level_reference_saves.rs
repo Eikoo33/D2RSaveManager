@@ -61,6 +61,8 @@ fn desert(
         act: 2,
         difficulty,
         variant: variant.to_owned(),
+        // in English, the name of a mercenary skill is its identifier
+        variant_skill: variant.to_owned(),
         dead: false,
         level,
         experience,
@@ -111,8 +113,14 @@ fn identity_of_a_mercenary_of_the_reference_characters_in_french() {
         (
             eikar.name.as_str(),
             eikar.kind.as_str(),
-            eikar.variant.as_str()
+            eikar.variant.as_str(),
+            eikar.variant_skill.as_str()
         ),
-        ("Alhizir", "Mercenaire du désert", "Immobilisation sacrée")
+        (
+            "Alhizir",
+            "Mercenaire du désert",
+            "Immobilisation sacrée",
+            "Holy Freeze"
+        )
     );
 }
