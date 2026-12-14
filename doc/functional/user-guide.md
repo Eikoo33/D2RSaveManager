@@ -54,7 +54,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The sheet of a character: its header (class, level, gold), the archive menu, then its equipment and statistics, base and with its items, for the three difficulties; beside it, its mercenary: name, kind, variant skill and its level, experience, equipment and statistics; on the right, the card of the selected item.*
+*The sheet of a character: its header (class, level, gold), the archive menu, then its equipment and statistics, base and with its items, for the three difficulties; below it (beside it on a wide window), its mercenary: name, kind, variant skill and its level, experience, equipment, statistics, defense and damage; on the right, the card of the selected item.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
