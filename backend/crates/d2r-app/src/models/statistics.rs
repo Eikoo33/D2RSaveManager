@@ -371,18 +371,27 @@ pub struct CharacterStats {
     pub equipped: [StatValues; 2],
     /// Parts of the values with the active items, parallel to `equipped`.
     pub equipped_sources: [StatBreakdown; 2],
+    /// Ids (`ItemRecord.id`) of the active items that do not count, their requirements not
+    /// met, parallel to `equipped`.
+    pub unusable_items: [Vec<String>; 2],
 }
 
 impl CharacterStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
-    /// items of each weapon set.
-    pub fn new(statistics: CharacterStatistics, equipped_sources: [StatBreakdown; 2]) -> Self {
+    /// items of each weapon set and `unusable_items` the ids of the active items that do not
+    /// count with each weapon set.
+    pub fn new(
+        statistics: CharacterStatistics,
+        equipped_sources: [StatBreakdown; 2],
+        unusable_items: [Vec<String>; 2],
+    ) -> Self {
         CharacterStats {
             unused_stat_points: statistics.unused_stat_points,
             unused_skill_points: statistics.unused_skill_points,
             base: statistics.base.into(),
             equipped: statistics.equipped.map(StatValues::from),
             equipped_sources,
+            unusable_items,
         }
     }
 }
@@ -404,16 +413,21 @@ pub struct MercenaryStats {
     /// Its damages with the items it wears, the kinds that are not 0: physical, fire, cold,
     /// lightning, poison and magic, in this order.
     pub damage: Vec<DamageLine>,
+    /// Ids (`ItemRecord.id`) of the items it wears that do not count, their requirements not
+    /// met.
+    pub unusable_items: Vec<String>,
 }
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
-    /// items, `defense` its defense and `damage` its damages.
+    /// items, `defense` its defense, `damage` its damages and `unusable_items` the ids of the
+    /// items it wears that do not count.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
         defense: MercenaryDefense,
         damage: Vec<DamageLine>,
+        unusable_items: Vec<String>,
     ) -> Self {
         MercenaryStats {
             level: statistics.level,
@@ -422,6 +436,7 @@ impl MercenaryStats {
             equipped_sources,
             defense,
             damage,
+            unusable_items,
         }
     }
 }
@@ -658,10 +673,14 @@ mod tests {
             equipped: [character_values(101), character_values(201)],
         };
         assert_eq!(
-            serde_json::to_string(&CharacterStats::new(statistics, [sources(1), sources(2)]))
-                .expect("serializable"),
+            serde_json::to_string(&CharacterStats::new(
+                statistics,
+                [sources(1), sources(2)],
+                [vec!["/Azula#3".to_owned()], Vec::new()]
+            ))
+            .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"unusableItems":[["/Azula#3"],[]]}}"#,
                 character_json(1),
                 character_json(101),
                 character_json(201),
@@ -792,11 +811,12 @@ mod tests {
                     max: 74,
                     seconds: None,
                     sources: Vec::new(),
-                }]
+                }],
+                vec!["/Azula#40".to_owned()]
             ))
             .expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}]}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"]}}"#,
                 json(206),
                 json(211),
                 sources_json(3)

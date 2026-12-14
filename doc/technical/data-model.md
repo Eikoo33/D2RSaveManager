@@ -100,12 +100,18 @@ CharacterExperience { experience, levelExperience, nextLevelExperience: number |
                   // (CharacterInfo.level); nextLevelExperience: the one that reaches the next level, null at level 99
                   // (MaxLvl of experience.txt; the same values for every class)
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
-                  equippedSources: StatBreakdown[] }
+                  equippedSources: StatBreakdown[], unusableItems: string[][] }
                   // base: the values of the save, without the items; equipped: two values with the active items
                   // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12);
-                  // equippedSources: the detail by source of each, parallel to equipped
+                  // equippedSources: the detail by source of each, parallel to equipped; unusableItems: parallel to
+                  // equipped, the ids (ItemRecord.id) of the active items (worn items, charms of the inventory)
+                  // that do not count with that weapon set, the character not meeting their requirements
+                  // (RG-PERS-01; d2r-core placement::attributes::character_unusable), [] when everything counts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
-                  defense: MercenaryDefense, damage: DamageLine[] }
+                  defense: MercenaryDefense, damage: DamageLine[], unusableItems: string[] }
+                  // unusableItems: the ids (ItemRecord.id) of the items it wears that do not count, the mercenary
+                  // not meeting their requirements (d2r-core placement::attributes::mercenary_unusable), [] when
+                  // everything counts
 MercenaryDefense { base, withItems, sources: SourceLine[] }
                   // the defense of the mercenary as the mercenary panel of the game shows it: base, that of its
                   // type at its level (hireling.txt Defense, Def/Lvl) plus a quarter of its base dexterity (rounded

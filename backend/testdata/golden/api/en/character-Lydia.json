@@ -3627,6 +3627,17 @@
             "damageReducedPercent": [],
             "magicDamageReduced": []
           }
+        ],
+        "unusableItems": [
+          [
+            "/Lydia#26",
+            "/Lydia#50"
+          ],
+          [
+            "/Lydia#26",
+            "/Lydia#47",
+            "/Lydia#48"
+          ]
         ]
       },
       "mercenaryStats": {
@@ -3995,7 +4006,8 @@
               }
             ]
           }
-        ]
+        ],
+        "unusableItems": []
       },
       "mercenary": {
         "name": "Fazel",
