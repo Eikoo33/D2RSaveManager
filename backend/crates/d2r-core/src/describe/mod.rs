@@ -6,5 +6,5 @@ mod name;
 pub(crate) mod required_attributes;
 mod required_level;
 mod stat;
-mod stats;
+pub(crate) mod stats;
 pub mod text_format;

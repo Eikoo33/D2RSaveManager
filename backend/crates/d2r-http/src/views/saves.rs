@@ -326,6 +326,7 @@ mod tests {
                 equipped: StatValues::default(),
                 equipped_sources: StatBreakdown::default(),
                 defense: MercenaryDefense::default(),
+                damage: Vec::new(),
             }),
             mercenary: Some(MercenaryInfo {
                 name: "Alhizeer".to_owned(),

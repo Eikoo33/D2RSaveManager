@@ -1265,13 +1265,17 @@ components:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped, equippedSources, defense]
+      required: [level, base, equipped, equippedSources, defense, damage]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
         equipped: { $ref: '#/components/schemas/StatValues', description: 'values with the items it wears' }
         equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
         defense: { $ref: '#/components/schemas/MercenaryDefense' }
+        damage:
+          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage'
+          type: array
+          items: { $ref: '#/components/schemas/DamageLine' }
     MercenaryDefense:
       description: 'defense of the mercenary, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included; neither the dexterity, the auras nor the skills'
       type: object
@@ -1284,6 +1288,46 @@ components:
           description: 'parts of withItems: a base line first, then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds defense, adding up to withItems'
           type: array
           items: { $ref: '#/components/schemas/SourceLine' }
+    DamageLine:
+      description: a damage of the mercenary, of a kind, and its detail by source
+      type: object
+      additionalProperties: false
+      required: [kind, min, max, seconds, sources]
+      properties:
+        kind:
+          description: 'kind of the damage; poison: the total damage over its length'
+          type: string
+          enum: [physical, fire, cold, lightning, poison, magic]
+        min: { type: integer, format: int64 }
+        max: { type: integer, format: int64 }
+        seconds:
+          description: 'poison only: its length in seconds (the average of the lengths of its sources); null for the other kinds'
+          type: [integer, 'null']
+          format: int64
+        sources:
+          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength, dexterity, percent and rounding; a part at 0 on both bounds is left out'
+          type: array
+          items: { $ref: '#/components/schemas/DamageSourceLine' }
+    DamageSourceLine:
+      description: a part of a damage, what a source gives to its minimum and its maximum
+      type: object
+      additionalProperties: false
+      required: [kind, name, pieces, min, max]
+      properties:
+        kind:
+          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl); item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength / dexterity: the damage the attribute gives with the weapon (StrBonus / DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
+          type: string
+          enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, rounding]
+        name:
+          description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          type: [string, 'null']
+        pieces:
+          description: 'setBonus only: number of active pieces of the set; null otherwise'
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+        min: { type: integer, format: int64, description: 'the part of the minimum' }
+        max: { type: integer, format: int64, description: 'the part of the maximum' }
     StatValues:
       description: statistics of a wearer; vitality, energy, mana and stamina are null for a mercenary (RG-PERS-02, RG-PERS-04)
       type: object

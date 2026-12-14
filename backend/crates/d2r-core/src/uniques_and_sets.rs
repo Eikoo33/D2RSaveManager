@@ -55,9 +55,9 @@ pub struct SetItemDef {
 #[derive(Debug, Default, PartialEq)]
 pub struct SetBonuses {
     /// Each partial bonus and the number of items it needs: `PCode2a` to `PCode5b`, with
-    /// their `PParam` and `PMin`, from 2 to 5 items.
+    /// their `PParam`, `PMin` and `PMax`, from 2 to 5 items.
     pub partial: Vec<(usize, Property)>,
-    /// The full set bonuses: `FCode1` to `FCode8`, with their `FParam` and `FMin`, when every
+    /// The full set bonuses: `FCode1` to `FCode8`, with their `FParam`, `FMin` and `FMax`, when every
     /// item of the set is worn.
     pub full: Vec<Property>,
 }
@@ -107,33 +107,26 @@ impl UniquesAndSets {
             .collect();
         let set_bonuses = (0..table.size())
             .map(|row| {
-                let property = |code: String, param: String, value: String| {
-                    let code = table.get(row, &code);
+                // the property of the columns `<letter>Code<suffix>`, `<letter>Param<suffix>`,
+                // `<letter>Min<suffix>` and `<letter>Max<suffix>`
+                let property = |letter: &str, suffix: &str| {
+                    let column = |name: &str| format!("{letter}{name}{suffix}");
+                    let code = table.get(row, &column("Code"));
                     (!code.is_empty()).then(|| Property {
                         code: code.to_owned(),
-                        param: table.get_int(row, &param),
-                        value: table.get_int(row, &value),
+                        param: table.get_int(row, &column("Param")),
+                        value: table.get_int(row, &column("Min")),
+                        max: table.get_int(row, &column("Max")),
                     })
                 };
                 let partial = (2..=5)
                     .flat_map(|count| ["a", "b"].map(|side| (count, format!("{count}{side}"))))
                     .filter_map(|(count, suffix)| {
-                        property(
-                            format!("PCode{suffix}"),
-                            format!("PParam{suffix}"),
-                            format!("PMin{suffix}"),
-                        )
-                        .map(|bonus| (count, bonus))
+                        property("P", &suffix).map(|bonus| (count, bonus))
                     })
                     .collect();
                 let full = (1..=8)
-                    .filter_map(|n| {
-                        property(
-                            format!("FCode{n}"),
-                            format!("FParam{n}"),
-                            format!("FMin{n}"),
-                        )
-                    })
+                    .filter_map(|n| property("F", &n.to_string()))
                     .collect();
                 let bonuses = SetBonuses { partial, full };
                 (table.get(row, "index").to_owned(), bonuses)
@@ -339,6 +332,7 @@ mod tests {
             code: code.to_owned(),
             param,
             value,
+            max: value,
         }
     }
 
@@ -350,7 +344,7 @@ mod tests {
             "index\tname\tPCode2a\tPParam2a\tPMin2a\tPMax2a\tPCode2b\tPParam2b\tPMin2b\t\
              PMax2b\tPCode5b\tPParam5b\tPMin5b\tPMax5b\tFCode1\tFParam1\tFMin1\tFMax1\t\
              FCode8\tFParam8\tFMin8\tFMax8\n\
-             Set\tSet\tstr\t\t10\t10\tdex/lvl\t5\t\t\tdex\t\t3\t3\tall-stats\t\t2\t2\t\
+             Set\tSet\tstr\t\t10\t12\tdex/lvl\t5\t\t\tdex\t\t3\t3\tall-stats\t\t2\t4\t\
              state\tfullsetgeneric\t1\t1\n\
              Plain\tPlain\n",
         );
@@ -358,11 +352,23 @@ mod tests {
             tables.set_bonuses("Set"),
             Some(&SetBonuses {
                 partial: vec![
-                    (2, property("str", 0, 10)),
+                    (
+                        2,
+                        Property {
+                            max: 12,
+                            ..property("str", 0, 10)
+                        }
+                    ),
                     (2, property("dex/lvl", 5, 0)),
                     (5, property("dex", 0, 3)),
                 ],
-                full: vec![property("all-stats", 0, 2), property("state", 0, 1)],
+                full: vec![
+                    Property {
+                        max: 4,
+                        ..property("all-stats", 0, 2)
+                    },
+                    property("state", 0, 1)
+                ],
             })
         );
         assert_eq!(tables.set_bonuses("Plain"), Some(&SetBonuses::default()));

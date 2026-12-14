@@ -2,7 +2,8 @@
 //! (the save for the character, `hireling.txt` for its mercenary) and the values with the
 //! bonuses of its active items (`placement::attributes`), and the detail of these values by
 //! source (`Breakdown`): the base value, the scrolls of Anya's quest, each item, each set
-//! bonus, the percent, the rounding, the penalty and the cap, adding up to the value.
+//! bonus, the percent, the rounding, the penalty and the cap, adding up to the value. The
+//! damages of a mercenary are in [`damage`].
 
 use d2r_save::character::Character;
 
@@ -15,6 +16,7 @@ use crate::placement::attributes::{
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
+pub mod damage;
 pub mod defense;
 
 /// A value for each element of the resistances.
@@ -147,8 +149,13 @@ pub enum Source {
         /// Number of its pieces that are active.
         pieces: usize,
     },
-    /// The percent bonuses of the maximum life or mana.
+    /// The percent bonuses of the maximum life or mana, or the enhanced damage of the items
+    /// other than the weapon.
     Percent,
+    /// The damage the strength gives with the weapon (`StrBonus` of `weapons.txt`).
+    Strength,
+    /// The damage the dexterity gives with the weapon (`DexBonus` of `weapons.txt`).
+    Dexterity,
     /// The difference the rounding makes, so the parts add up to the value.
     Rounding,
     /// The penalty of the difficulty of a resistance.

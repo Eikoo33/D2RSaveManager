@@ -2,6 +2,7 @@
 //! and the values with the active items (`d2r_core::statistics`), and the detail of these
 //! values by source.
 
+use d2r_core::statistics::damage::{Damage, DamageKind as CoreDamageKind, DamagePart};
 use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
 use d2r_core::statistics::{
     Breakdown, CharacterStatistics, Contribution, Detail, Elements as CoreElements,
@@ -118,8 +119,13 @@ pub enum SourceKind {
     OwnSetBonus,
     /// The bonuses of a whole set.
     SetBonus,
-    /// The percent bonuses of the maximum life or mana.
+    /// The percent bonuses of the maximum life or mana, or the enhanced damage of the items
+    /// other than the weapon.
     Percent,
+    /// The damage the strength gives with the weapon.
+    Strength,
+    /// The damage the dexterity gives with the weapon.
+    Dexterity,
     /// The difference the rounding makes.
     Rounding,
     /// The penalty of the difficulty of a resistance.
@@ -232,23 +238,7 @@ impl SourceNames<'_> {
         detail
             .into_iter()
             .map(|Contribution { source, value }| {
-                let (kind, name, pieces) = match source {
-                    Source::Base => (SourceKind::Base, None, None),
-                    Source::Quest => (SourceKind::Quest, None, None),
-                    Source::Item { index } => (SourceKind::Item, Some((self.item)(index)), None),
-                    Source::OwnSetBonus { index } => {
-                        (SourceKind::OwnSetBonus, Some((self.item)(index)), None)
-                    }
-                    Source::SetBonus { set_key, pieces } => (
-                        SourceKind::SetBonus,
-                        Some((self.set)(&set_key)),
-                        Some(pieces),
-                    ),
-                    Source::Percent => (SourceKind::Percent, None, None),
-                    Source::Rounding => (SourceKind::Rounding, None, None),
-                    Source::Penalty => (SourceKind::Penalty, None, None),
-                    Source::Cap => (SourceKind::Cap, None, None),
-                };
+                let (kind, name, pieces) = self.name(source);
                 SourceLine {
                     kind,
                     name,
@@ -257,6 +247,112 @@ impl SourceNames<'_> {
                 }
             })
             .collect()
+    }
+
+    /// The kind of `source`, the name of its item or of its set and the number of active
+    /// pieces of its set.
+    fn name(&self, source: Source) -> (SourceKind, Option<String>, Option<usize>) {
+        match source {
+            Source::Base => (SourceKind::Base, None, None),
+            Source::Quest => (SourceKind::Quest, None, None),
+            Source::Item { index } => (SourceKind::Item, Some((self.item)(index)), None),
+            Source::OwnSetBonus { index } => {
+                (SourceKind::OwnSetBonus, Some((self.item)(index)), None)
+            }
+            Source::SetBonus { set_key, pieces } => (
+                SourceKind::SetBonus,
+                Some((self.set)(&set_key)),
+                Some(pieces),
+            ),
+            Source::Percent => (SourceKind::Percent, None, None),
+            Source::Strength => (SourceKind::Strength, None, None),
+            Source::Dexterity => (SourceKind::Dexterity, None, None),
+            Source::Rounding => (SourceKind::Rounding, None, None),
+            Source::Penalty => (SourceKind::Penalty, None, None),
+            Source::Cap => (SourceKind::Cap, None, None),
+        }
+    }
+}
+
+/// A damage of the mercenary of a character, of a kind.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct DamageLine {
+    /// The kind of the damage.
+    pub kind: DamageKind,
+    /// The minimum.
+    pub min: i64,
+    /// The maximum.
+    pub max: i64,
+    /// The length of a poison damage, in seconds; null for the other kinds.
+    pub seconds: Option<i64>,
+    /// The parts of the damage, adding up to its minimum and to its maximum.
+    pub sources: Vec<DamageSourceLine>,
+}
+
+/// The kind of a damage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DamageKind {
+    /// Physical damage.
+    Physical,
+    /// Fire damage.
+    Fire,
+    /// Cold damage.
+    Cold,
+    /// Lightning damage.
+    Lightning,
+    /// Poison damage, in total over its length.
+    Poison,
+    /// Magic damage.
+    Magic,
+}
+
+/// A part of a damage: what a source gives to its minimum and its maximum.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DamageSourceLine {
+    /// The kind of the source.
+    pub kind: SourceKind,
+    /// The name of the item (`item`, `ownSetBonus`) or of the set (`setBonus`), in the item
+    /// language; null otherwise.
+    pub name: Option<String>,
+    /// The number of active pieces of the set (`setBonus` only); null otherwise.
+    pub pieces: Option<usize>,
+    /// The part of the minimum.
+    pub min: i64,
+    /// The part of the maximum.
+    pub max: i64,
+}
+
+impl DamageLine {
+    /// The damage of the API, its sources named by `names`.
+    pub fn new(damage: Damage, names: &SourceNames<'_>) -> Self {
+        DamageLine {
+            kind: match damage.kind {
+                CoreDamageKind::Physical => DamageKind::Physical,
+                CoreDamageKind::Fire => DamageKind::Fire,
+                CoreDamageKind::Cold => DamageKind::Cold,
+                CoreDamageKind::Lightning => DamageKind::Lightning,
+                CoreDamageKind::Poison => DamageKind::Poison,
+                CoreDamageKind::Magic => DamageKind::Magic,
+            },
+            min: damage.min,
+            max: damage.max,
+            seconds: damage.seconds,
+            sources: damage
+                .detail
+                .into_iter()
+                .map(|DamagePart { source, min, max }| {
+                    let (kind, name, pieces) = names.name(source);
+                    DamageSourceLine {
+                        kind,
+                        name,
+                        pieces,
+                        min,
+                        max,
+                    }
+                })
+                .collect(),
+        }
     }
 }
 
@@ -304,15 +400,19 @@ pub struct MercenaryStats {
     pub equipped_sources: StatBreakdown,
     /// Its defense.
     pub defense: MercenaryDefense,
+    /// Its damages with the items it wears, the kinds that are not 0: physical, fire, cold,
+    /// lightning, poison and magic, in this order.
+    pub damage: Vec<DamageLine>,
 }
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
-    /// items and `defense` its defense.
+    /// items, `defense` its defense and `damage` its damages.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
         defense: MercenaryDefense,
+        damage: Vec<DamageLine>,
     ) -> Self {
         MercenaryStats {
             level: statistics.level,
@@ -320,6 +420,7 @@ impl MercenaryStats {
             equipped: statistics.equipped.into(),
             equipped_sources,
             defense,
+            damage,
         }
     }
 }
@@ -350,6 +451,7 @@ impl MercenaryDefense {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
     use d2r_core::statistics::{
         Breakdown, CharacterStatistics, Contribution, Detail, Elements, MercenaryStatistics,
         Source, StatValues as CoreValues,
@@ -358,8 +460,8 @@ mod tests {
     use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
 
     use super::{
-        CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, SourceNames,
-        StatBreakdown,
+        CharacterStats, DamageKind as LineKind, DamageLine, MercenaryDefense, MercenaryStats,
+        SourceKind, SourceLine, SourceNames, StatBreakdown,
     };
 
     /// A single part of `value`, from the base.
@@ -567,6 +669,80 @@ mod tests {
     }
 
     #[test]
+    fn damages_are_written_with_the_names_of_the_api() {
+        let part = |source, min, max| DamagePart { source, min, max };
+        let damage = |kind, seconds, detail| Damage {
+            kind,
+            min: 10,
+            max: 20,
+            seconds,
+            detail,
+        };
+        let damages = [
+            damage(
+                DamageKind::Physical,
+                None,
+                vec![
+                    part(Source::Base, 1, 2),
+                    part(Source::Item { index: 3 }, 3, 4),
+                    part(Source::OwnSetBonus { index: 3 }, 0, 5),
+                    part(
+                        Source::SetBonus {
+                            set_key: "Sigon".to_owned(),
+                            pieces: 2,
+                        },
+                        0,
+                        6,
+                    ),
+                    part(Source::Strength, 7, 8),
+                    part(Source::Dexterity, 9, 10),
+                    part(Source::Percent, 11, 12),
+                    part(Source::Rounding, 0, 1),
+                ],
+            ),
+            damage(DamageKind::Fire, None, Vec::new()),
+            damage(DamageKind::Cold, None, Vec::new()),
+            damage(DamageKind::Lightning, None, Vec::new()),
+            damage(DamageKind::Poison, Some(3), Vec::new()),
+            damage(DamageKind::Magic, None, Vec::new()),
+        ];
+        let lines: Vec<DamageLine> = damages
+            .into_iter()
+            .map(|damage| DamageLine::new(damage, &NAMES))
+            .collect();
+        let line = |kind: &str, name: &str, pieces: &str, min: i64, max: i64| {
+            format!(
+                r#"{{"kind":"{kind}","name":{name},"pieces":{pieces},"min":{min},"max":{max}}}"#
+            )
+        };
+        let sources = [
+            line("base", "null", "null", 1, 2),
+            line("item", r#""Item 3""#, "null", 3, 4),
+            line("ownSetBonus", r#""Item 3""#, "null", 0, 5),
+            line("setBonus", r#""Set Sigon""#, "2", 0, 6),
+            line("strength", "null", "null", 7, 8),
+            line("dexterity", "null", "null", 9, 10),
+            line("percent", "null", "null", 11, 12),
+            line("rounding", "null", "null", 0, 1),
+        ]
+        .join(",");
+        let empty = |kind: &str, seconds: &str| {
+            format!(r#"{{"kind":"{kind}","min":10,"max":20,"seconds":{seconds},"sources":[]}}"#)
+        };
+        assert_eq!(
+            serde_json::to_string(&lines).expect("serializable"),
+            format!(
+                r#"[{{"kind":"physical","min":10,"max":20,"seconds":null,"sources":[{sources}]}},{},{},{},{},{}]"#,
+                empty("fire", "null"),
+                empty("cold", "null"),
+                empty("lightning", "null"),
+                empty("poison", "3"),
+                empty("magic", "null"),
+            )
+        );
+    }
+
+    #[test]
     fn mercenary_statistics_are_written_with_their_level_and_null_attributes() {
         let values = |strength| CoreValues {
             vitality: None,
@@ -606,11 +782,18 @@ mod tests {
             serde_json::to_string(&MercenaryStats::new(
                 statistics,
                 sources(3),
-                MercenaryDefense::new(defense, &NAMES)
+                MercenaryDefense::new(defense, &NAMES),
+                vec![DamageLine {
+                    kind: LineKind::Physical,
+                    min: 67,
+                    max: 74,
+                    seconds: None,
+                    sources: Vec::new(),
+                }]
             ))
             .expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","pieces":null,"value":100}}]}}}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}]}}"#,
                 json(206),
                 json(211),
                 sources_json(3)

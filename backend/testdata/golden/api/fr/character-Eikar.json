@@ -4049,7 +4049,24 @@
               "value": 1559
             }
           ]
-        }
+        },
+        "damage": [
+          {
+            "kind": "physical",
+            "min": 67,
+            "max": 74,
+            "seconds": null,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "pieces": null,
+                "min": 67,
+                "max": 74
+              }
+            ]
+          }
+        ]
       },
       "mercenary": {
         "name": "Alhizir",
