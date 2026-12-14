@@ -76,10 +76,10 @@ french.MissingSaves=Ce dossier n'existe pas :%n%1%n%nContinuer quand même ?
 french.StoppingApp=Arrêt de D2R Save Manager…
 french.UninstallingPrevious=Désinstallation de l'installation précédente…
 french.UninstallFailed=L'installation précédente dans %1 n'a pas pu être désinstallée (code %2). Désinstallez-la depuis les paramètres de Windows, puis relancez cette installation.
-french.PreviousSame=La version %1 de D2R Save Manager est installée dans :%n%2%n%nElle sera désinstallée, puis la version %3 sera installée dans ce même dossier.%n%nVos réglages, historiques et journaux sont conservés. Continuer ?
-french.PreviousSameNoVersion=Une version précédente de D2R Save Manager est installée dans :%n%1%n%nElle sera désinstallée, puis la version %2 sera installée dans ce même dossier.%n%nVos réglages, historiques et journaux sont conservés. Continuer ?
-french.PreviousElsewhere=La version %1 de D2R Save Manager est installée dans un autre dossier :%n%2%n%nElle sera désinstallée et ce dossier supprimé, puis la version %3 sera installée dans :%n%4%n%nVos réglages, historiques et journaux sont conservés. Continuer ?
-french.PreviousElsewhereNoVersion=Une version précédente de D2R Save Manager est installée dans un autre dossier :%n%1%n%nElle sera désinstallée et ce dossier supprimé, puis la version %2 sera installée dans :%n%3%n%nVos réglages, historiques et journaux sont conservés. Continuer ?
+french.PreviousSame=La version %1 de D2R Save Manager est installée dans :%n%2%n%nElle sera désinstallée, puis la version %3 sera installée dans ce même dossier.%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
+french.PreviousSameNoVersion=Une version précédente de D2R Save Manager est installée dans :%n%1%n%nElle sera désinstallée, puis la version %2 sera installée dans ce même dossier.%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
+french.PreviousElsewhere=La version %1 de D2R Save Manager est installée dans un autre dossier :%n%2%n%nElle sera désinstallée et ce dossier supprimé, puis la version %3 sera installée dans :%n%4%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
+french.PreviousElsewhereNoVersion=Une version précédente de D2R Save Manager est installée dans un autre dossier :%n%1%n%nElle sera désinstallée et ce dossier supprimé, puis la version %2 sera installée dans :%n%3%n%nVos données et vos préférences (réglages, historiques, journaux) sont conservées.%n%nOK pour continuer, Annuler pour annuler l'installation.
 french.LaunchNow=Lancer D2R Save Manager maintenant (il se lance aussi à chaque ouverture de session)
 french.ShortcutComment=Ouvre l'interface de D2R Save Manager (et le lance s'il ne tourne pas)
 french.DeleteData=Supprimer aussi les données de l'application (réglages, historiques, journaux) ?%n%1
@@ -107,10 +107,10 @@ english.MissingSaves=This folder does not exist:%n%1%n%nContinue anyway?
 english.StoppingApp=Stopping D2R Save Manager…
 english.UninstallingPrevious=Uninstalling the previous installation…
 english.UninstallFailed=The previous installation in %1 could not be uninstalled (code %2). Uninstall it from Windows settings, then run this setup again.
-english.PreviousSame=Version %1 of D2R Save Manager is installed in:%n%2%n%nIt will be uninstalled, then version %3 will be installed in the same folder.%n%nYour settings, histories and logs are kept. Continue?
-english.PreviousSameNoVersion=A previous version of D2R Save Manager is installed in:%n%1%n%nIt will be uninstalled, then version %2 will be installed in the same folder.%n%nYour settings, histories and logs are kept. Continue?
-english.PreviousElsewhere=Version %1 of D2R Save Manager is installed in another folder:%n%2%n%nIt will be uninstalled and that folder deleted, then version %3 will be installed in:%n%4%n%nYour settings, histories and logs are kept. Continue?
-english.PreviousElsewhereNoVersion=A previous version of D2R Save Manager is installed in another folder:%n%1%n%nIt will be uninstalled and that folder deleted, then version %2 will be installed in:%n%3%n%nYour settings, histories and logs are kept. Continue?
+english.PreviousSame=Version %1 of D2R Save Manager is installed in:%n%2%n%nIt will be uninstalled, then version %3 will be installed in the same folder.%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
+english.PreviousSameNoVersion=A previous version of D2R Save Manager is installed in:%n%1%n%nIt will be uninstalled, then version %2 will be installed in the same folder.%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
+english.PreviousElsewhere=Version %1 of D2R Save Manager is installed in another folder:%n%2%n%nIt will be uninstalled and that folder deleted, then version %3 will be installed in:%n%4%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
+english.PreviousElsewhereNoVersion=A previous version of D2R Save Manager is installed in another folder:%n%1%n%nIt will be uninstalled and that folder deleted, then version %2 will be installed in:%n%3%n%nYour data and preferences (settings, histories, logs) are kept.%n%nOK to continue, Cancel to cancel the installation.
 english.LaunchNow=Start D2R Save Manager now (it also starts each time the session opens)
 english.ShortcutComment=Opens the interface of D2R Save Manager (and starts it if it is not running)
 english.DeleteData=Also delete the application data (settings, histories, logs)?%n%1
@@ -162,6 +162,9 @@ var
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
   NextTop: Integer;
+  // set when the user cancels the installation from the previous-installation box: the wizard closes without
+  // Inno's "Exit Setup?" confirmation (see CancelButtonClick)
+  CancelledByUser: Boolean;
 
 // ------------------------------------------------------------------ values
 
@@ -386,7 +389,9 @@ end;
 
 // confirmation asked on Next of the folder page when a previous installation exists, in the chosen folder or in
 // another one: it is uninstalled (and, in another folder, that folder deleted) by PrepareToInstall. The installed
-// version is DisplayVersion of the uninstall key; without it, the message does not name a version.
+// version is DisplayVersion of the uninstall key; without it, the message does not name a version. There is no
+// going back: OK goes on, Cancel ends the setup at once, before anything is touched (False is returned so that
+// the wizard does not move on while it closes).
 function ConfirmPrevious(Dir: String): Boolean;
 var
   Version, Msg: String;
@@ -404,7 +409,20 @@ begin
     Msg := FmtMessage(CustomMessage('PreviousElsewhere'), [Version, Dir, '{#AppVersion}', ChosenDir()])
   else
     Msg := FmtMessage(CustomMessage('PreviousElsewhereNoVersion'), [Dir, '{#AppVersion}', ChosenDir()]);
-  Result := MsgBox(Msg, mbConfirmation, MB_YESNO) = IDYES;
+  Result := MsgBox(Msg, mbConfirmation, MB_OKCANCEL) = IDOK;
+  if not Result then
+  begin
+    CancelledByUser := True;
+    WizardForm.Close;
+  end;
+end;
+
+// Cancel button or window close: after a Cancel in the previous-installation box, the setup ends without asking
+// again; otherwise Inno's usual "Exit Setup?" confirmation
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if CancelledByUser then
+    Confirm := False;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -413,7 +431,7 @@ var
 begin
   Result := True;
   // a previous installation, in the chosen folder or elsewhere: the user confirms before anything is touched
-  // (No: they stay on the folder page); a silent installation goes on without asking
+  // (OK goes on, Cancel ends the setup); a silent installation goes on without asking
   if (CurPageID = wpSelectDir) and not WizardSilent and PreviousDir(Dir, Uninstaller) then
     Result := ConfirmPrevious(Dir)
   else if CurPageID = AppPage.ID then
