@@ -347,44 +347,19 @@ async function restore() {
         <div v-else-if="loading" class="tab-panel" role="tabpanel">
           <div class="empty">{{ t('loading') }}</div>
         </div>
-        <!-- Vue globale : les poupées côte à côte (aucune pour une mule), la place libre d'une mule, puis les
-             grilles -->
-        <div v-else-if="shownTab === 'overview'" class="tab-panel overview" role="tabpanel">
+        <!-- Vue globale, en trois colonnes comme l'onglet Transfert : les poupées (celle du mercenaire sous celle du
+             personnage, aucune pour une mule), l'inventaire et le cube, le coffre personnel ; la place libre d'une
+             mule au-dessus -->
+        <div v-else-if="shownTab === 'overview'" class="tab-panel" role="tabpanel">
+          <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
           <CharacterLayout
-            v-if="!mule"
-            class="wearer-doll"
-            part="equipment"
-            :name="character.name"
-            :items="items"
-            v-model:weapon-set="weaponSet"
-            :selected-id="selected?.id"
-            @select="selected = $event"
-          />
-          <CharacterLayout
-            v-if="showMercenary && !mule"
-            class="wearer-doll"
-            part="mercenary"
-            :name="character.name"
-            :items="items"
-            :has-mercenary="character.hasMercenary"
-            :selected-id="selected?.id"
-            @select="selected = $event"
-          />
-          <FreeSpacePanel
-            v-if="mule"
-            class="free-space"
-            :items="items"
-            :hidden="hiddenCells"
-            @highlight="highlight = $event"
-          />
-          <CharacterLayout
-            class="grids"
             :name="character.name"
             :items="items"
             :hidden="hiddenCells"
             :potions="potions"
-            part="grids"
+            :has-mercenary="character.hasMercenary"
             :highlight="highlight"
+            v-model:weapon-set="weaponSet"
             :selected-id="selected?.id"
             @select="selected = $event"
           />
@@ -577,18 +552,6 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-width: 0;
-}
-/* vue globale : les poupées côte à côte, puis la place libre d'une mule et les grilles sur toute la largeur */
-.tab-panel.overview {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-.overview > .free-space,
-.overview > .grids {
-  flex: 1 1 100%;
   min-width: 0;
 }
 /* largeur idéale de la poupée de chaque porteur : chaque colonne de panneaux à sa largeur maximale (cases de 34 px,

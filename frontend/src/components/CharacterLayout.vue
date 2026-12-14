@@ -12,10 +12,11 @@ import { unservedCells } from '../potions'
 /**
  * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), équipement du mercenaire,
  * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (10 × 10). Les panneaux
- * sont rangés en colonnes ; en glisser-déposer (onglet Transfert), le mercenaire passe sous l'équipement. Un clic sur
- * un objet le sélectionne. Les potions des grilles y sont dessinées comme des objets, hors du compte de leur panneau.
- * `part` n'en montre qu'une partie : la fiche du personnage place chaque poupée dans le bloc de son porteur et les
- * grilles dans sa section Layout.
+ * sont rangés en trois colonnes : les poupées (le mercenaire sous l'équipement), l'inventaire et le cube, le coffre
+ * personnel ; ainsi dans la Vue globale de la fiche et, en glisser-déposer, dans l'onglet Transfert. Un clic sur un
+ * objet le sélectionne. Les potions des grilles y sont dessinées comme des objets, hors du compte de leur panneau.
+ * `part` n'en montre qu'une partie : les onglets Personnage et Mercenaire de la fiche y placent la poupée de leur
+ * porteur.
  */
 const props = defineProps<{
   /** nom du personnage : jamais de cube pour une mule, ni d'équipement en glisser-déposer */
@@ -113,19 +114,19 @@ const grid = (key: GridKey, title: string, cols: number, rows: number): Panel =>
   list: inLocation(key),
 })
 /**
- * panneaux, colonne par colonne : équipement, mercenaire (sous l'équipement en glisser-déposer, sinon à côté),
- * inventaire puis cube, coffre personnel ; ceux de la partie demandée seulement. En glisser-déposer, une mule n'a ni
- * équipement ni cube où déposer : seul son mercenaire, s'il en a un, reste
+ * panneaux, colonne par colonne : équipement puis mercenaire juste dessous, inventaire puis cube, coffre personnel ;
+ * ceux de la partie demandée seulement. Une mule n'a ni équipement ni cube : sur sa fiche, aucune poupée ; en
+ * glisser-déposer, seul son mercenaire, s'il en a un, reste où déposer
  */
 const columns = computed(() => {
   const equipment: Panel = { key: 'equipped', cols: DOLL_COLS }
   const mercenary: Panel[] = showMerc.value ? [{ key: 'mercenary', cols: mercDoll.value.cols }] : []
-  const dropDolls = isMule(props.name) ? mercenary : [equipment, ...mercenary]
+  const muleDolls = props.movable ? mercenary : []
+  const dolls = isMule(props.name) ? muleDolls : [equipment, ...mercenary]
   const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
   const grids = [[grid('inventory', t('layout.inventory'), 10, 4), ...cube], [grid('stash', t('layout.stash'), 10, 10)]]
   const parts = { equipment: [[equipment]], mercenary: [mercenary], grids }
-  const all = props.movable ? [dropDolls, ...grids] : [[equipment], mercenary, ...grids]
-  return (props.part ? parts[props.part] : all).filter((col) => col.length > 0)
+  return (props.part ? parts[props.part] : [dolls, ...grids]).filter((col) => col.length > 0)
 })
 </script>
 

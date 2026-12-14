@@ -145,6 +145,9 @@ describe("ligne des pastilles d'or", () => {
 /** layout d'une partie de la fiche : poupée du personnage, du mercenaire, ou grilles */
 const layoutPart = (w: VueWrapper, part: 'equipment' | 'mercenary' | 'grids') =>
   w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === part)!
+/** layout entier de la Vue globale : poupées, inventaire et cube, coffre personnel */
+const overviewLayout = (w: VueWrapper) =>
+  w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === undefined)!
 
 /** libellés des onglets de la fiche, dans l'ordre */
 const tabLabels = (w: VueWrapper) => w.findAll('[role="tablist"] [role="tab"]').map((b) => b.text())
@@ -357,28 +360,27 @@ describe('fiche du personnage', () => {
     const MERC_SHEET = { ...EMPTY_SHEET, items: [...ITEMS, full('Insight', 'mercenary')] }
     const WITH_MERC = { ...CHARACTER, hasMercenary: true }
 
-    it('ouvre la fiche sur la Vue globale : poupée du personnage puis grilles, sans liste ni barre d’actions', async () => {
+    it('ouvre la fiche sur la Vue globale : un seul layout entier, sans liste ni barre d’actions', async () => {
       const w = await overview()
       expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Items'])
       expect(currentTab(w)).toBe('Overview')
       expect(w.findAll('[role="tab"]').map((b) => b.attributes('aria-selected'))).toEqual(['true', 'false', 'false'])
       expect(w.findAll('[role="tab"]').map((b) => b.classes('on'))).toEqual([true, false, false])
       const parts = w.findAllComponents({ name: 'CharacterLayout' }).map((c) => c.props('part'))
-      expect(parts).toEqual(['equipment', 'grids'])
-      expect(layoutPart(w, 'grids').props()).toMatchObject({ name: 'Azula', items: ITEMS })
+      expect(parts).toEqual([undefined])
+      expect(overviewLayout(w).props()).toMatchObject({ name: 'Azula', items: ITEMS, hasMercenary: false })
       expect(w.find('.list').exists()).toBe(false)
       expect(w.find('.actions').exists()).toBe(false)
       expect(w.find('input.filter').exists()).toBe(false)
       expect(w.findComponent({ name: 'StatsPanel' }).exists()).toBe(false)
     })
 
-    it('montre aussi la poupée du mercenaire, entre celle du personnage et les grilles, et son onglet', async () => {
+    it('montre aussi la poupée du mercenaire, dans le même layout, et son onglet', async () => {
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
       expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Mercenary', 'Items'])
-      const parts = w.findAllComponents({ name: 'CharacterLayout' }).map((c) => c.props('part'))
-      expect(parts).toEqual(['equipment', 'mercenary', 'grids'])
-      expect(layoutPart(w, 'mercenary').props()).toMatchObject({ items: MERC_SHEET.items, hasMercenary: true })
+      expect(w.findAllComponents({ name: 'CharacterLayout' })).toHaveLength(1)
+      expect(overviewLayout(w).props()).toMatchObject({ items: MERC_SHEET.items, hasMercenary: true })
     })
 
     it('affiche « Loading… » pendant la lecture, sans poupée ni grilles', async () => {
@@ -408,7 +410,7 @@ describe('fiche du personnage', () => {
       await w.findAll('.list .item')[2].trigger('click')
       await openTab(w, 'Overview')
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Anneau' })
-      for (const part of ['equipment', 'grids'] as const) expect(layoutPart(w, part).props('selectedId')).toBe('Anneau')
+      expect(overviewLayout(w).props('selectedId')).toBe('Anneau')
       await openTab(w, 'Items')
       expect(w.get('.list .item.sel').text()).toContain('Anneau')
     })
@@ -432,7 +434,7 @@ describe('fiche du personnage', () => {
       await flushPromises()
       expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Items'])
       expect(currentTab(w)).toBe('Overview')
-      expect(layoutPart(w, 'grids').exists()).toBe(true)
+      expect(overviewLayout(w).exists()).toBe(true)
     })
 
     it('en français', async () => {
@@ -440,6 +442,43 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
       expect(tabLabels(w)).toEqual(['Vue globale', 'Personnage', 'Mercenaire', 'Objets'])
+    })
+
+    describe('Vue globale en trois colonnes, comme l’onglet Transfert', () => {
+      const BOX = full('Horadric Cube', 'inventory', { code: 'box' })
+      /** fiche rendue avec son vrai layout ; titres des panneaux, colonne par colonne */
+      async function columns(character: CharacterInfo, items: ItemRecord[]) {
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+        const w = mount(CharacterDetail, {
+          props: { character, folders: [] },
+          global: { stubs: STUBS.filter((s) => s !== 'CharacterLayout') },
+        })
+        await flushPromises()
+        return tabPanel(w)
+          .findAll('.layout-panels > .column')
+          .map((c) => c.findAll('.panel-title').map((t) => text(t.text())))
+      }
+
+      it('poupée du personnage puis celle du mercenaire dessous, inventaire et cube, coffre personnel', async () => {
+        expect(await columns(WITH_MERC, [...ITEMS, BOX])).toEqual([
+          ['Equipment (1)', 'Mercenary (0)'],
+          ['Inventory (3)', 'Horadric Cube (1)'],
+          ['Personal stash (0)'],
+        ])
+      })
+
+      it('sans mercenaire ni cube, ni poupée du mercenaire ni cube', async () => {
+        expect(await columns(CHARACTER, ITEMS)).toEqual([['Equipment (1)'], ['Inventory (2)'], ['Personal stash (0)']])
+      })
+
+      it('pour une mule, ni poupée ni cube : son inventaire, puis son coffre personnel', async () => {
+        store.status = { language: 'en', muleRegex: '^Mule' } as Status
+        const mule = { ...WITH_MERC, name: 'MuleA' }
+        expect(await columns(mule, [...ITEMS, BOX, full('Insight', 'mercenary')])).toEqual([
+          ['Inventory (3)'],
+          ['Personal stash (0)'],
+        ])
+      })
     })
   })
 
@@ -608,7 +647,7 @@ describe('fiche du personnage', () => {
         mercenaryStats: null,
       } as never)
       const w = await overview()
-      expect(layoutPart(w, 'grids').props('hidden')).toEqual(hidden)
+      expect(overviewLayout(w).props('hidden')).toEqual(hidden)
     })
 
     it('transmet au layout ses potions, sans ligne dans la liste ; une potion cliquée montre sa fiche', async () => {
@@ -622,7 +661,7 @@ describe('fiche du personnage', () => {
       expect(listed(w)).not.toContain('Super Healing Potion')
       expect(groupTitles(w)).toContain('Inventory (2)')
       await openTab(w, 'Overview')
-      const layout = layoutPart(w, 'grids')
+      const layout = overviewLayout(w)
       expect(layout.props('potions')).toEqual([potion])
       layout.vm.$emit('select', potion)
       await flushPromises()
@@ -631,7 +670,7 @@ describe('fiche du personnage', () => {
 
     it('transmet au layout le nom du personnage (jamais de cube horadrique pour une mule)', async () => {
       const w = await overview()
-      expect(layoutPart(w, 'grids').props('name')).toBe('Azula')
+      expect(overviewLayout(w).props('name')).toBe('Azula')
     })
 
     it("affiche l'erreur de lecture, sans statistiques dans l'onglet Personnage", async () => {
@@ -667,7 +706,7 @@ describe('fiche du personnage', () => {
 
     it('ou dans le layout', async () => {
       const w = await overview()
-      layoutPart(w, 'grids').vm.$emit('select', ITEMS[4])
+      overviewLayout(w).vm.$emit('select', ITEMS[4])
       await flushPromises()
       await openTab(w, 'Items')
       expect(w.get('.list .item.sel').text()).toContain('Jah')
@@ -686,7 +725,7 @@ describe('fiche du personnage', () => {
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
-      layoutPart(w, r.location === 'mercenary' ? 'mercenary' : 'equipment').vm.$emit('select', r)
+      overviewLayout(w).vm.$emit('select', r)
       await flushPromises()
     }
     const withMerc = (mercenaryStats: MercenaryStats | null) =>
@@ -700,8 +739,8 @@ describe('fiche du personnage', () => {
       const w = await overview()
       await pick(w, ITEMS[2])
       expect(wearer(w)).toEqual({ level: 80, strength: 100, dexterity: 50, classId: 1 })
-      expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(0)
-      layoutPart(w, 'equipment').vm.$emit('update:weaponSet', 1)
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+      overviewLayout(w).vm.$emit('update:weaponSet', 1)
       await flushPromises()
       expect(wearer(w)).toEqual({ level: 80, strength: 120, dexterity: 60, classId: 1 })
     })
@@ -891,7 +930,7 @@ describe('fiche du personnage', () => {
     it('le jeu d’armes choisi sur la Vue globale est celui de l’onglet Personnage', async () => {
       answer()
       const w = await overview()
-      layoutPart(w, 'equipment').vm.$emit('update:weaponSet', 1)
+      overviewLayout(w).vm.$emit('update:weaponSet', 1)
       await openTab(w, 'Character')
       expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
@@ -942,12 +981,11 @@ describe('fiche du personnage', () => {
     it('sélectionne et marque l’objet cliqué dans chaque poupée de la Vue globale', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
       const w = await overview(WITH_MERC)
-      layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM)
+      overviewLayout(w).vm.$emit('select', MERC_ITEM)
       await flushPromises()
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
-      for (const part of ['equipment', 'mercenary', 'grids'] as const)
-        expect(layoutPart(w, part).props('selectedId')).toBe('Insight')
-      layoutPart(w, 'equipment').vm.$emit('select', ITEMS[0])
+      expect(overviewLayout(w).props('selectedId')).toBe('Insight')
+      overviewLayout(w).vm.$emit('select', ITEMS[0])
       await openTab(w, 'Items')
       expect(w.get('.list .item.sel').text()).toContain('Shako')
     })
@@ -1027,14 +1065,12 @@ describe('fiche du personnage', () => {
       const w = await overview({ ...CHARACTER, name: 'MuleA' })
       const panel = w.findComponent({ name: 'FreeSpacePanel' })
       expect(panel.element.parentElement).toBe(tabPanel(w).element)
-      expect(panel.element.nextElementSibling).toBe(layoutPart(w, 'grids').element)
+      expect(panel.element.nextElementSibling).toBe(overviewLayout(w).element)
       expect(panel.props('items')).toEqual(ITEMS)
       const spots = [{ location: 'stash', x: 1, y: 2, width: 2, height: 3 }]
       panel.vm.$emit('highlight', spots)
       await flushPromises()
-      const layout = layoutPart(w, 'grids')
-      expect(layout.props('highlight')).toEqual(spots)
-      // une mule n'a pas de poupée
+      expect(overviewLayout(w).props('highlight')).toEqual(spots)
       expect(w.findAllComponents({ name: 'CharacterLayout' })).toHaveLength(1)
       for (const label of ['Character', 'Items']) {
         await openTab(w, label)
