@@ -54,15 +54,15 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The sheet of a character: its header (class, level, gold), the archive menu, then its equipment and statistics, base and with its items, for the three difficulties; below it (beside it on a wide window), its mercenary: name, kind, variant skill and its level, experience, equipment, statistics, defense and damage; on the right, the card of the selected item.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character, its equipment doll, then its statistics, base and with its items, for the three difficulties; on the right, the card of the selected item.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
-*Hovering a value with items shows where it comes from: the base, then each item.*
+*In the **Character** tab, hovering a value with items shows where it comes from: the base, then each item.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
-*The equipment above, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item shows its card on the right: a requirement the character does not meet is red.*
+*The **Overview** tab: the equipment of the character and of its mercenary, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item shows its card on the right: a requirement the character does not meet is red.*
 
 ![The sheet of a mule](images/user-guide/mule-space.png)
 
@@ -185,7 +185,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ### Moving items
 
-- **Move to…**: tick the items in the list of a character or shared stash sheet, then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
+- **Move to…**: tick the items in the list of a character sheet (its **Items** tab) or of a shared stash sheet, then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
 - **Transfer tab**: choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
 - **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. **In the buffer only**, in the options of the Items tab, lists what it holds.
 - **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
