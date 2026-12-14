@@ -212,6 +212,26 @@ describe('objets arrivants (aperçu de « Déplacer vers… »)', () => {
   })
 })
 
+describe('objets inutilisables (conditions non remplies, comme le fond rouge du jeu)', () => {
+  it('marque les tuiles des objets inutilisables, et elles seules, sélectionnée comprise', () => {
+    const w = mount(ItemGrid, {
+      props: { items: [AXE, RING, RUNEWORD], cols: 10, rows: 4, unusable: ['r', 'w'], selectedId: 'w' },
+    })
+    expect(w.findAll('button.tile').map((b) => [b.attributes('title'), b.classes('unusable'), b.classes('sel')])).toEqual(
+      [
+        ['Objet a', false, false],
+        ['Objet r', true, false],
+        ['Objet w', true, true],
+      ],
+    )
+  })
+
+  it("sans liste, aucune tuile n'est marquée", () => {
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4 } })
+    expect(w.find('.tile.unusable').exists()).toBe(false)
+  })
+})
+
 describe("empreinte de l'objet glissé, sur la grille", () => {
   afterEach(endItemDrag)
 

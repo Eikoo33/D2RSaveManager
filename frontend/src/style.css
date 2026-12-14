@@ -17,6 +17,8 @@
   --buffer: #4fc3d9;
   /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
   --footprint: #f4f1ea;
+  /* fond d'un objet inutilisable (conditions non remplies), comme le fond rouge du jeu */
+  --unusable-bg: rgba(150, 18, 14, 0.62);
   --blue: #6a8fd8;
   /* dégâts par type, couleurs du jeu (écran du mercenaire, fiches des objets) */
   --dmg-fire: #ff5a4a;
