@@ -376,6 +376,8 @@ async function restore() {
             :highlight="highlight"
             v-model:weapon-set="weaponSet"
             :selected-id="selected?.id"
+            :unusable="stats?.unusableItems"
+            :mercenary-unusable="mercenaryStats?.unusableItems"
             @select="selected = $event"
           />
         </div>
@@ -400,6 +402,7 @@ async function restore() {
                 :items="items"
                 v-model:weapon-set="weaponSet"
                 :selected-id="selected?.id"
+                :unusable="stats.unusableItems"
                 @select="selected = $event"
               />
               <div class="stats-columns">
@@ -442,6 +445,7 @@ async function restore() {
                 :items="items"
                 :has-mercenary="character.hasMercenary"
                 :selected-id="selected?.id"
+                :mercenary-unusable="mercenaryStats?.unusableItems"
                 @select="selected = $event"
               />
               <div v-if="mercenaryStats" class="stats-columns">

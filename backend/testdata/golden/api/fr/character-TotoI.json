@@ -2039,6 +2039,10 @@
             "damageReducedPercent": [],
             "magicDamageReduced": []
           }
+        ],
+        "unusableItems": [
+          [],
+          []
         ]
       },
       "mercenaryStats": null,

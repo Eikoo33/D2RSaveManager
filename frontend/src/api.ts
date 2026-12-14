@@ -392,6 +392,11 @@ export interface CharacterStats {
   equipped: StatValues[]
   /** détail des valeurs avec objets, parallèle à `equipped` */
   equippedSources: StatBreakdown[]
+  /**
+   * objets inutilisables, parallèle à `equipped` : ids (`ItemRecord.id`) des objets portés et des charmes de
+   * l'inventaire non comptés avec ce jeu d'armes, leurs conditions n'étant pas remplies (fond rouge, comme en jeu)
+   */
+  unusableItems: string[][]
 }
 
 /** `level` : pour les conditions de ses objets */
@@ -407,6 +412,8 @@ export interface MercenaryStats {
    * foudre, poison, magie ; [] sans dégâts
    */
   damage: DamageLine[]
+  /** ids (`ItemRecord.id`) des objets du mercenaire non comptés, leurs conditions n'étant pas remplies */
+  unusableItems: string[]
 }
 
 /** type de dégâts, dans l'ordre de l'écran du jeu */

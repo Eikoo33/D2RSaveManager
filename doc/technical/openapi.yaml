@@ -1240,7 +1240,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, unusableItems]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -1255,6 +1255,13 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
+        unusableItems:
+          description: 'ids (ItemRecord.id) of the active items that do not count, the character not meeting their requirements (RG-PERS-01): the worn items and the charms of the inventory, one list per weapon set, parallel to equipped (weapon set I, then II); every list empty when everything counts or when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            type: array
+            items: { type: string }
     MercenaryInfo:
       description: 'the mercenary of a character: name, type (kind, act, difficulty, variant), alive or dead, level and experience (hireling.txt)'
       type: object
@@ -1282,7 +1289,7 @@ components:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped, equippedSources, defense, damage]
+      required: [level, base, equipped, equippedSources, defense, damage, unusableItems]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
@@ -1293,6 +1300,10 @@ components:
           description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage'
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
+        unusableItems:
+          description: 'ids (ItemRecord.id) of the items it wears that do not count, the mercenary not meeting their requirements (RG-PERS-01); empty when everything counts'
+          type: array
+          items: { type: string }
     MercenaryDefense:
       description: 'defense of the mercenary, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills'
       type: object

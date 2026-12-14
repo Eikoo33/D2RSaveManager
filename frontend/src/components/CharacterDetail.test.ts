@@ -725,6 +725,7 @@ describe('fiche du personnage', () => {
       equippedSources: breakdown(),
       defense: { base: 0, withItems: 0, sources: [] },
       damage: [],
+      unusableItems: [],
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
@@ -851,6 +852,7 @@ describe('fiche du personnage', () => {
       base: statValues(),
       equipped: [SET_I, SET_II],
       equippedSources: [breakdown({ strength: [line(45)] }), breakdown({ strength: [line(60)] })],
+      unusableItems: [['Shako'], ['Épée']],
     }
     const MERC: MercenaryStats = {
       level: 72,
@@ -859,6 +861,7 @@ describe('fiche du personnage', () => {
       equippedSources: breakdown({ strength: [line(130)] }),
       defense: { base: 200, withItems: 450, sources: [] },
       damage: [{ kind: 'cold', min: 5, max: 12, seconds: null, sources: [] }],
+      unusableItems: ['Insight'],
     }
     const INFO: MercenaryInfo = {
       name: 'Hazade',
@@ -1087,6 +1090,28 @@ describe('fiche du personnage', () => {
       expect(sources()).toEqual(Array(3).fill(STATS.equippedSources[1]))
       await openTab(w, 'Mercenary')
       expect(sources()).toEqual([MERC.equippedSources])
+    })
+
+    it('donne aux poupées de chaque onglet les objets inutilisables du personnage et du mercenaire', async () => {
+      answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
+      const w = await sheet(WITH_MERC, {}, 'Overview')
+      expect(overviewLayout(w).props('unusable')).toEqual(STATS.unusableItems)
+      expect(overviewLayout(w).props('mercenaryUnusable')).toEqual(['Insight'])
+      await openTab(w, 'Character')
+      expect(layoutPart(w, 'equipment').props('unusable')).toEqual(STATS.unusableItems)
+      await openTab(w, 'Mercenary')
+      expect(layoutPart(w, 'mercenary').props('mercenaryUnusable')).toEqual(['Insight'])
+    })
+
+    it('ne marque aucun objet du mercenaire sans ses statistiques, ni aucun objet sans fiche lue', async () => {
+      answer()
+      const w = await sheet(WITH_MERC, {}, 'Overview')
+      expect(overviewLayout(w).props('mercenaryUnusable')).toBeUndefined()
+      await openTab(w, 'Mercenary')
+      expect(layoutPart(w, 'mercenary').props('mercenaryUnusable')).toBeUndefined()
+      vi.spyOn(api, 'character').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'introuvable'))
+      const failed = await sheet(WITH_MERC, {}, 'Overview')
+      expect(overviewLayout(failed).props('unusable')).toBeUndefined()
     })
 
     it('donne au mercenaire seul sa défense et ses dégâts', async () => {

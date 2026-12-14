@@ -34,6 +34,13 @@ const props = defineProps<{
   highlight?: Spot[]
   /** glisser-déposer (onglet Transfert) : objets déplaçables, cases et emplacements où déposer */
   movable?: boolean
+  /**
+   * ids des objets du personnage inutilisables (conditions non remplies), une liste par jeu d'armes : ceux du jeu
+   * affiché ont le fond rouge du jeu (objets portés, charmes de l'inventaire) ; fiche du personnage seulement
+   */
+  unusable?: string[][]
+  /** ids des objets du mercenaire inutilisables : fond rouge sur sa poupée */
+  mercenaryUnusable?: string[]
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -79,6 +86,11 @@ const panelWidth = (cols: number, first: number) => ({
  * pour le porteur de l'aperçu et les statistiques
  */
 const weaponSet = defineModel<number>('weaponSet', { default: 0 })
+/**
+ * objets inutilisables du jeu d'armes affiché ; donnés aussi aux grilles, où seuls les charmes de l'inventaire
+ * peuvent y figurer
+ */
+const ownUnusable = computed(() => props.unusable?.[weaponSet.value])
 
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))
@@ -158,6 +170,7 @@ const columns = computed(() => {
             :rows="DOLL_ROWS"
             :weapon-set="weaponSet"
             :selected-id="selectedId"
+            :unusable="ownUnusable"
             :movable="movable"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
@@ -177,6 +190,7 @@ const columns = computed(() => {
             :cols="mercDoll.cols"
             :rows="mercDoll.rows"
             :selected-id="selectedId"
+            :unusable="mercenaryUnusable"
             :movable="movable"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
@@ -193,6 +207,7 @@ const columns = computed(() => {
             :hidden="hiddenIn(p.key)"
             :highlight="highlightIn(p.key)"
             :selected-id="selectedId"
+            :unusable="ownUnusable"
             :movable="movable"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"

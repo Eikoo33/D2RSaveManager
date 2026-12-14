@@ -2553,13 +2553,13 @@
               "lightning": 75,
               "poison": 75
             },
-            "attackSpeed": 60,
+            "attackSpeed": 20,
             "castRate": 0,
             "hitRecovery": 0,
             "runWalk": 20,
             "blockRate": 0,
             "magicFind": 36,
-            "goldFind": 385,
+            "goldFind": 92,
             "damageReduced": 0,
             "damageReducedPercent": 0,
             "magicDamageReduced": 0
@@ -2568,30 +2568,30 @@
             "strength": 32,
             "dexterity": 159,
             "vitality": 393,
-            "energy": 25,
+            "energy": 15,
             "life": 1450,
-            "mana": 435,
+            "mana": 194,
             "stamina": 555,
             "resistances": {
               "fire": [
-                75,
-                75,
-                26
+                31,
+                1,
+                -49
               ],
               "cold": [
-                75,
-                63,
-                13
+                18,
+                -12,
+                -62
               ],
               "lightning": [
-                75,
-                75,
-                67
+                72,
+                42,
+                -8
               ],
               "poison": [
-                75,
-                75,
-                43
+                48,
+                18,
+                -32
               ]
             },
             "maxResistances": {
@@ -2600,8 +2600,8 @@
               "lightning": 75,
               "poison": 75
             },
-            "attackSpeed": 40,
-            "castRate": 70,
+            "attackSpeed": 20,
+            "castRate": 0,
             "hitRecovery": 0,
             "runWalk": 20,
             "blockRate": 0,
@@ -3100,18 +3100,6 @@
                 "name": "Courroux du Seigneur",
                 "pieces": null,
                 "value": 20
-              },
-              {
-                "kind": "item",
-                "name": "Glace",
-                "pieces": null,
-                "value": 20
-              },
-              {
-                "kind": "item",
-                "name": "Gantelets de guerre d’archer d’alacrité",
-                "pieces": null,
-                "value": 20
               }
             ],
             "castRate": [],
@@ -3134,12 +3122,6 @@
               }
             ],
             "goldFind": [
-              {
-                "kind": "item",
-                "name": "Glace",
-                "pieces": null,
-                "value": 293
-              },
               {
                 "kind": "item",
                 "name": "Fortune de Gheed",
@@ -3212,12 +3194,6 @@
                 "name": null,
                 "pieces": null,
                 "value": 15
-              },
-              {
-                "kind": "item",
-                "name": "Le Mur vigilant",
-                "pieces": null,
-                "value": 10
               }
             ],
             "life": [
@@ -3252,24 +3228,6 @@
                 "name": "Corbeau gelé",
                 "pieces": null,
                 "value": 40
-              },
-              {
-                "kind": "item",
-                "name": "Dague-sorcière",
-                "pieces": null,
-                "value": 188
-              },
-              {
-                "kind": "item",
-                "name": "Le Mur vigilant",
-                "pieces": null,
-                "value": 15
-              },
-              {
-                "kind": "percent",
-                "name": null,
-                "pieces": null,
-                "value": 38
               }
             ],
             "stamina": [
@@ -3297,12 +3255,6 @@
                   },
                   {
                     "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
-                  },
-                  {
-                    "kind": "item",
                     "name": "Charme mineur rubescent de vita",
                     "pieces": null,
                     "value": 11
@@ -3312,12 +3264,6 @@
                     "name": "Charme mineur rubescent de force",
                     "pieces": null,
                     "value": 10
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -31
                   }
                 ],
                 [
@@ -3326,12 +3272,6 @@
                     "name": null,
                     "pieces": null,
                     "value": 20
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
                   },
                   {
                     "kind": "item",
@@ -3350,12 +3290,6 @@
                     "name": null,
                     "pieces": null,
                     "value": -40
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -1
                   }
                 ],
                 [
@@ -3364,12 +3298,6 @@
                     "name": null,
                     "pieces": null,
                     "value": 30
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
                   },
                   {
                     "kind": "item",
@@ -3407,12 +3335,6 @@
                   },
                   {
                     "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
-                  },
-                  {
-                    "kind": "item",
                     "name": "Charme mineur saphir de vita",
                     "pieces": null,
                     "value": 10
@@ -3440,12 +3362,6 @@
                     "name": "Charme mineur saphir de force",
                     "pieces": null,
                     "value": 11
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -18
                   }
                 ],
                 [
@@ -3460,12 +3376,6 @@
                     "name": "Rôdeur du Corbeau",
                     "pieces": null,
                     "value": 37
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
                   },
                   {
                     "kind": "item",
@@ -3516,12 +3426,6 @@
                     "name": "Rôdeur du Corbeau",
                     "pieces": null,
                     "value": 37
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
                   },
                   {
                     "kind": "item",
@@ -3580,18 +3484,6 @@
                     "name": "Prise de la Mort",
                     "pieces": null,
                     "value": 27
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -72
                   }
                 ],
                 [
@@ -3614,22 +3506,10 @@
                     "value": 27
                   },
                   {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
-                  },
-                  {
                     "kind": "penalty",
                     "name": null,
                     "pieces": null,
                     "value": -40
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -42
                   }
                 ],
                 [
@@ -3650,12 +3530,6 @@
                     "name": "Prise de la Mort",
                     "pieces": null,
                     "value": 27
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
                   },
                   {
                     "kind": "penalty",
@@ -3681,21 +3555,9 @@
                   },
                   {
                     "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
-                  },
-                  {
-                    "kind": "item",
                     "name": "Charme mineur smaragdin des tempêtes",
                     "pieces": null,
                     "value": 10
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -48
                   }
                 ],
                 [
@@ -3713,12 +3575,6 @@
                   },
                   {
                     "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
-                  },
-                  {
-                    "kind": "item",
                     "name": "Charme mineur smaragdin des tempêtes",
                     "pieces": null,
                     "value": 10
@@ -3728,12 +3584,6 @@
                     "name": null,
                     "pieces": null,
                     "value": -40
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -18
                   }
                 ],
                 [
@@ -3748,12 +3598,6 @@
                     "name": "Rôdeur du Corbeau",
                     "pieces": null,
                     "value": 28
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Dague-sorcière",
-                    "pieces": null,
-                    "value": 75
                   },
                   {
                     "kind": "item",
@@ -3776,28 +3620,9 @@
                 "name": "Courroux du Seigneur",
                 "pieces": null,
                 "value": 20
-              },
-              {
-                "kind": "item",
-                "name": "Gantelets de guerre d’archer d’alacrité",
-                "pieces": null,
-                "value": 20
               }
             ],
-            "castRate": [
-              {
-                "kind": "item",
-                "name": "Dague-sorcière",
-                "pieces": null,
-                "value": 50
-              },
-              {
-                "kind": "item",
-                "name": "Le Mur vigilant",
-                "pieces": null,
-                "value": 20
-              }
-            ],
+            "castRate": [],
             "hitRecovery": [],
             "runWalk": [
               {
@@ -3828,6 +3653,17 @@
             "damageReducedPercent": [],
             "magicDamageReduced": []
           }
+        ],
+        "unusableItems": [
+          [
+            "/Lydia#26",
+            "/Lydia#50"
+          ],
+          [
+            "/Lydia#26",
+            "/Lydia#47",
+            "/Lydia#48"
+          ]
         ]
       },
       "mercenaryStats": {
@@ -4196,7 +4032,8 @@
               }
             ]
           }
-        ]
+        ],
+        "unusableItems": []
       },
       "mercenary": {
         "name": "Fazel",

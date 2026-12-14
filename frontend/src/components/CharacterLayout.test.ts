@@ -32,6 +32,8 @@ type Props = {
   hasMercenary?: boolean
   highlight?: Spot[]
   movable?: boolean
+  unusable?: string[][]
+  mercenaryUnusable?: string[]
 }
 const layout = (props: Props) => mount(CharacterLayout, { props: { name: 'Azula', ...props } })
 
@@ -299,6 +301,37 @@ describe('une poupée seule (blocs du personnage et du mercenaire de la fiche)',
     }
     expect(own.emitted('drop')).toEqual([[{ place: 'equipped', slot: 4 }]])
     expect(merc.emitted('drop')).toEqual([[{ place: 'mercenary', slot: 4 }]])
+  })
+})
+
+describe('objets inutilisables (conditions non remplies, fond rouge du jeu)', () => {
+  const items = [
+    rec('e', 'equipped', 1),
+    rec('main', 'equipped', 4),
+    rec('swap', 'equipped', 11),
+    rec('c', 'inventory', 0),
+    rec('s', 'stash', 0),
+    rec('m', 'mercenary', 1),
+  ]
+  /** titres des tuiles marquées inutilisables */
+  const marked = (w: ReturnType<typeof layout>) => w.findAll('.tile.unusable').map((b) => b.attributes('title'))
+
+  it("marque ceux du jeu d'armes affiché, charmes de l'inventaire compris, et suit la bascule I / II", async () => {
+    const w = layout({ items, hasMercenary: true, unusable: [['e', 'c'], ['swap']] })
+    expect(marked(w)).toEqual(['Objet e', 'Objet c'])
+    await w.findAll('.swap button')[1].trigger('click')
+    expect(marked(w)).toEqual(['Objet swap'])
+  })
+
+  it('marque ceux du mercenaire sur sa poupée, seule ou dans la vue entière', () => {
+    const props = { items, hasMercenary: true, mercenaryUnusable: ['m'] }
+    expect(marked(layout(props))).toEqual(['Objet m'])
+    expect(marked(layout({ ...props, part: 'mercenary' }))).toEqual(['Objet m'])
+  })
+
+  it('ne marque rien sans liste ou avec des listes vides', () => {
+    expect(marked(layout({ items, hasMercenary: true }))).toEqual([])
+    expect(marked(layout({ items, hasMercenary: true, unusable: [[], []], mercenaryUnusable: [] }))).toEqual([])
   })
 })
 

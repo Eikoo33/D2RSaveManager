@@ -1812,13 +1812,13 @@
         },
         "equipped": [
           {
-            "strength": 68,
+            "strength": 54,
             "dexterity": 27,
-            "vitality": 513,
-            "energy": 76,
-            "life": 1927,
-            "mana": 423,
-            "stamina": 668,
+            "vitality": 503,
+            "energy": 27,
+            "life": 1897,
+            "mana": 325,
+            "stamina": 658,
             "resistances": {
               "fire": [
                 62,
@@ -1837,8 +1837,8 @@
               ],
               "poison": [
                 75,
-                75,
-                57
+                60,
+                10
               ]
             },
             "maxResistances": {
@@ -1848,24 +1848,24 @@
               "poison": 75
             },
             "attackSpeed": 0,
-            "castRate": 130,
-            "hitRecovery": 20,
-            "runWalk": 20,
+            "castRate": 85,
+            "hitRecovery": 0,
+            "runWalk": 0,
             "blockRate": 0,
             "magicFind": 111,
             "goldFind": 156,
             "damageReduced": 0,
             "damageReducedPercent": 10,
-            "magicDamageReduced": 8
+            "magicDamageReduced": 2
           },
           {
-            "strength": 68,
+            "strength": 54,
             "dexterity": 27,
-            "vitality": 495,
+            "vitality": 485,
             "energy": 27,
-            "life": 1873,
+            "life": 1843,
             "mana": 325,
-            "stamina": 650,
+            "stamina": 640,
             "resistances": {
               "fire": [
                 21,
@@ -1883,9 +1883,9 @@
                 -9
               ],
               "poison": [
-                75,
-                66,
-                16
+                49,
+                19,
+                -31
               ]
             },
             "maxResistances": {
@@ -1896,8 +1896,8 @@
             },
             "attackSpeed": 0,
             "castRate": 60,
-            "hitRecovery": 20,
-            "runWalk": 20,
+            "hitRecovery": 0,
+            "runWalk": 0,
             "blockRate": 0,
             "magicFind": 111,
             "goldFind": 156,
@@ -1926,12 +1926,6 @@
                 "name": "Mara's Kaleidoscope",
                 "pieces": null,
                 "value": 5
-              },
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 14
               }
             ],
             "dexterity": [
@@ -1978,12 +1972,6 @@
                 "name": "Measured Wrath",
                 "pieces": null,
                 "value": 18
-              },
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 10
               }
             ],
             "energy": [
@@ -2004,12 +1992,6 @@
                 "name": "Mara's Kaleidoscope",
                 "pieces": null,
                 "value": 5
-              },
-              {
-                "kind": "item",
-                "name": "Ondal's Wisdom",
-                "pieces": null,
-                "value": 49
               }
             ],
             "life": [
@@ -2039,12 +2021,6 @@
               },
               {
                 "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 30
-              },
-              {
-                "kind": "item",
                 "name": "Ruby Small Charm of Vita",
                 "pieces": null,
                 "value": 18
@@ -2068,12 +2044,6 @@
                 "name": "Mara's Kaleidoscope",
                 "pieces": null,
                 "value": 10
-              },
-              {
-                "kind": "item",
-                "name": "Ondal's Wisdom",
-                "pieces": null,
-                "value": 98
               },
               {
                 "kind": "percent",
@@ -2106,12 +2076,6 @@
                 "name": "Measured Wrath",
                 "pieces": null,
                 "value": 18
-              },
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 10
               }
             ],
             "resistances": {
@@ -2653,12 +2617,6 @@
                   },
                   {
                     "kind": "item",
-                    "name": "Sandstorm Trek",
-                    "pieces": null,
-                    "value": 47
-                  },
-                  {
-                    "kind": "item",
                     "name": "Shimmering Grand Charm",
                     "pieces": null,
                     "value": 14
@@ -2673,7 +2631,7 @@
                     "kind": "cap",
                     "name": null,
                     "pieces": null,
-                    "value": -62
+                    "value": -15
                   }
                 ],
                 [
@@ -2697,12 +2655,6 @@
                   },
                   {
                     "kind": "item",
-                    "name": "Sandstorm Trek",
-                    "pieces": null,
-                    "value": 47
-                  },
-                  {
-                    "kind": "item",
                     "name": "Shimmering Grand Charm",
                     "pieces": null,
                     "value": 14
@@ -2718,12 +2670,6 @@
                     "name": null,
                     "pieces": null,
                     "value": -40
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -32
                   }
                 ],
                 [
@@ -2744,12 +2690,6 @@
                     "name": "Measured Wrath",
                     "pieces": null,
                     "value": 41
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Sandstorm Trek",
-                    "pieces": null,
-                    "value": 47
                   },
                   {
                     "kind": "item",
@@ -2774,12 +2714,6 @@
             },
             "attackSpeed": [],
             "castRate": [
-              {
-                "kind": "item",
-                "name": "Ondal's Wisdom",
-                "pieces": null,
-                "value": 45
-              },
               {
                 "kind": "item",
                 "name": "Measured Wrath",
@@ -2811,22 +2745,8 @@
                 "value": 20
               }
             ],
-            "hitRecovery": [
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 20
-              }
-            ],
-            "runWalk": [
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 20
-              }
-            ],
+            "hitRecovery": [],
+            "runWalk": [],
             "blockRate": [],
             "magicFind": [
               {
@@ -2874,12 +2794,6 @@
             "magicDamageReduced": [
               {
                 "kind": "item",
-                "name": "Ondal's Wisdom",
-                "pieces": null,
-                "value": 6
-              },
-              {
-                "kind": "item",
                 "name": "Doom Turn",
                 "pieces": null,
                 "value": 2
@@ -2905,12 +2819,6 @@
                 "name": "Mara's Kaleidoscope",
                 "pieces": null,
                 "value": 5
-              },
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 14
               }
             ],
             "dexterity": [
@@ -2951,12 +2859,6 @@
                 "name": "Mara's Kaleidoscope",
                 "pieces": null,
                 "value": 5
-              },
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 10
               }
             ],
             "energy": [
@@ -2997,12 +2899,6 @@
                 "name": "Mara's Kaleidoscope",
                 "pieces": null,
                 "value": 15
-              },
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 30
               },
               {
                 "kind": "item",
@@ -3055,12 +2951,6 @@
                 "name": "Mara's Kaleidoscope",
                 "pieces": null,
                 "value": 5
-              },
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 10
               }
             ],
             "resistances": {
@@ -3524,12 +3414,6 @@
                   },
                   {
                     "kind": "item",
-                    "name": "Sandstorm Trek",
-                    "pieces": null,
-                    "value": 47
-                  },
-                  {
-                    "kind": "item",
                     "name": "Shimmering Grand Charm",
                     "pieces": null,
                     "value": 14
@@ -3539,12 +3423,6 @@
                     "name": "Shimmering Small Charm",
                     "pieces": null,
                     "value": 4
-                  },
-                  {
-                    "kind": "cap",
-                    "name": null,
-                    "pieces": null,
-                    "value": -21
                   }
                 ],
                 [
@@ -3559,12 +3437,6 @@
                     "name": "Mara's Kaleidoscope",
                     "pieces": null,
                     "value": 21
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Sandstorm Trek",
-                    "pieces": null,
-                    "value": 47
                   },
                   {
                     "kind": "item",
@@ -3597,12 +3469,6 @@
                     "name": "Mara's Kaleidoscope",
                     "pieces": null,
                     "value": 21
-                  },
-                  {
-                    "kind": "item",
-                    "name": "Sandstorm Trek",
-                    "pieces": null,
-                    "value": 47
                   },
                   {
                     "kind": "item",
@@ -3652,22 +3518,8 @@
                 "value": 20
               }
             ],
-            "hitRecovery": [
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 20
-              }
-            ],
-            "runWalk": [
-              {
-                "kind": "item",
-                "name": "Sandstorm Trek",
-                "pieces": null,
-                "value": 20
-              }
-            ],
+            "hitRecovery": [],
+            "runWalk": [],
             "blockRate": [],
             "magicFind": [
               {
@@ -3721,6 +3573,15 @@
               }
             ]
           }
+        ],
+        "unusableItems": [
+          [
+            "/Eikar#24",
+            "/Eikar#36"
+          ],
+          [
+            "/Eikar#24"
+          ]
         ]
       },
       "mercenaryStats": {
@@ -4089,7 +3950,8 @@
               }
             ]
           }
-        ]
+        ],
+        "unusableItems": []
       },
       "mercenary": {
         "name": "Alhizeer",
