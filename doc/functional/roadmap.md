@@ -4,6 +4,7 @@ List of planned changes (drawn up on 2026-12-08). Tick a box when the idea is de
 
 ## Features
 
+- [ ] **Character sheet in tabs** (user's request, 2026-12-14): the body of the character sheet in four tabs, Overview (every item in all its layouts, dolls included), Character and Mercenary (equipment and statistics), Items (the list by category, with the action bar and the filter); the item card column unchanged. In progress on `feature/character-sheet-tabs` ([roadmap/character-sheet-tabs.md](roadmap/character-sheet-tabs.md)).
 - [ ] **Restore from a backup**: browse a dated backup (`YYYYMMDD`), see its characters and items, restore a character with the safe move of archiving (nothing overwritten, rollback on error).
 - [ ] **History of an item or a character** over the scans: where this item was yesterday, when an item was gained or lost, evolution of gold over the scans. The application keeps no copy of the content of the scans (only their history, in `history/scans.json`, see [storage.md](../technical/storage.md)): the storage of these records is to be decided.
 - [ ] **Configurable cleanup of the histories** (user's idea, 2026-12-09): purge of the scan and backup histories (`history/scans.json`, `history/backups.json`, see [storage.md](../technical/storage.md)) according to settings editable in the interface, for example a retention period or a number of entries per history, instead of today's fixed limits (RG-BD-02 for the scans, `HISTORY` for the backups). Exact settings and default values to be decided with the user.

@@ -1,0 +1,31 @@
+# Character sheet in tabs
+
+> Working file of the feature (branch `feature/character-sheet-tabs`, created from `main` on 2026-12-14). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `roadmap/archive/`.
+
+**State (2026-12-14): in progress.**
+
+## Goal
+
+User request (2026-12-14, with a screenshot): reorganise the character sheet. The item card column on the right (card, size, set and unique panels) stays as it is; the rest of the body (Equipment and statistics, Layout, item list) becomes a set of tabs:
+
+- **Overview**: every item of the character in all its layouts;
+- **Character**: its equipment and its statistics;
+- **Mercenary**: its equipment and its statistics;
+- **Items**: all its items by category, as the list is today.
+
+## Decisions taken
+
+- **Default tab** (user decision, 2026-12-14, changed the same day from "always Character"): a sheet always opens on **Overview**, also when another character is opened; the tab is not remembered.
+- **Overview content** (user decision, 2026-12-14, "yes, everything"): the equipment doll of the character, the doll of the mercenary (when it has one), the inventory, the Horadric Cube and the personal stash: every item visible at once. The Character and Mercenary tabs keep their own doll.
+- **Without a mercenary** (user decision, 2026-12-14): no Mercenary tab (hidden, not disabled); a sheet whose Mercenary tab was shown falls back on Overview when the character opened has none.
+- **Action bar** (user decision, 2026-12-14: "move the whole bar, the archive choice and the search bar, into the tab of all the items"): the bar "Archive to…" / "Move to…" (and "Restore" for an archived character) with the "Filter items" field moves into the **Items** tab, above the list; the filter acts on the list.
+- **Tab labels** (orchestrator choice, 2026-12-14): Overview / Vue globale, Character / Personnage, Mercenary / Mercenaire, Items / Objets.
+- **Collapse toggles** (orchestrator choice, 2026-12-14): the tabs replace the collapsible "Equipment and statistics" and "Layout" blocks, whose fold toggles go away; the categories of the Items tab stay collapsible as today.
+- **Mule** (orchestrator choice, 2026-12-14): the rules of today are kept: no doll for a mule; its free-space panel goes into the Overview tab, above the grids it highlights.
+- **Selection bar of the move** (orchestrator choice, 2026-12-14): `MoveSelectionBar` stays visible whatever the tab, under the tab bar, since items can be checked from the layouts and from the list.
+
+## Increments
+
+| # | Content | Scope | State |
+|---|---------|-------|-------|
+| T1 | Tab bar and the four tabs on the character sheet (content moved, action bar in Items, collapse toggles of the two blocks removed, default Overview, Mercenary hidden without a mercenary) | `frontend` | in progress |
