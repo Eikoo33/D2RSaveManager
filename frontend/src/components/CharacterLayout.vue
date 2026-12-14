@@ -26,8 +26,8 @@ const props = defineProps<{
   /** potions des grilles : dessinées et déplaçables comme des objets, jamais comptées */
   potions?: ItemRecord[]
   selectedId?: string | null
-  /** partie seule : poupée du personnage, poupée du mercenaire, ou grilles (inventaire, cube, coffre personnel) */
-  part?: 'equipment' | 'mercenary' | 'grids'
+  /** partie seule : poupée du personnage ou poupée du mercenaire ; sans elle, tous les panneaux */
+  part?: 'equipment' | 'mercenary'
   /** affiche la poupée du mercenaire, même vide (le personnage a un mercenaire) */
   hasMercenary?: boolean
   /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
@@ -46,7 +46,7 @@ const emit = defineEmits<{
 }>()
 
 /**
- * taille des cases, la même pour toutes les parties (poupées, grilles seules de la section Layout) : les panneaux
+ * taille des cases, la même pour toutes les parties (poupées seules ou layout entier) : les panneaux
  * rétrécissent jusqu'à MIN puis passent à la ligne plutôt que de descendre en dessous, et ne grossissent pas au-delà
  * de MAX (en glisser-déposer, toujours MAX)
  */
@@ -125,7 +125,7 @@ const columns = computed(() => {
   const dolls = isMule(props.name) ? muleDolls : [equipment, ...mercenary]
   const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
   const grids = [[grid('inventory', t('layout.inventory'), 10, 4), ...cube], [grid('stash', t('layout.stash'), 10, 10)]]
-  const parts = { equipment: [[equipment]], mercenary: [mercenary], grids }
+  const parts = { equipment: [[equipment]], mercenary: [mercenary] }
   return (props.part ? parts[props.part] : [dolls, ...grids]).filter((col) => col.length > 0)
 })
 </script>
