@@ -28,4 +28,4 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 
 | # | Content | Scope | State |
 |---|---------|-------|-------|
-| T1 | Tab bar and the four tabs on the character sheet (content moved, action bar in Items, collapse toggles of the two blocks removed, default Overview, Mercenary hidden without a mercenary) | `frontend` | in progress |
+| T1 | Tab bar and the four tabs on the character sheet (content moved, action bar in Items, collapse toggles of the two blocks removed, default Overview, Mercenary hidden without a mercenary) | `frontend` | **done** (2026-12-14): developer's choices kept: an item asked for by another view (`focus`) opens the Items tab; ↑ / ↓ only in the Items tab; no "Character" / "Mercenary" title inside their tabs; runner green (1001 tests) |
