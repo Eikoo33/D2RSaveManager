@@ -23,7 +23,7 @@ Branch `feature/hidden-consumables`, started on 2026-12-14, from the roadmap ite
 
 | Id | Content | Depends on | State |
 |---|---|---|---|
-| H1 | Rust: rule "is a miscellaneous item" in `d2r-core` | | to do |
+| H1 | Rust: rule "is a miscellaneous item" in `d2r-core` | | done (2026-12-14): `ItemBase.misc_item` of `codec_tables`, computed from `MISC_ITEM_TYPES` (descendants of the eight root types) and `REAL_QUEST_ITEMS`; a magic quiver keeps the code `aqv` / `cqv`; 2085 Rust tests, `GATES OK` |
 | H2 | Rust: setting `showMiscItems` (store, settings API, contract, golden files) | | to do |
 | F1 | Front: checkbox of the settings dialog (en / fr) | H2 (contract) | to do |
 | H3 | Rust: the scan hides by the setting; `hiddenItems` / `hiddenCells` for characters (grids, equipment) and shared stashes; search and counters follow | H1, H2 | to do |
