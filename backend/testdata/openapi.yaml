@@ -507,8 +507,8 @@ paths:
       summary: Export of the whole inventory (archived characters included) as a file to download
       description: |
         Every indexed item, whatever the search, sorted into sheets (one per type, in a fixed order, a sheet with no
-        items left out); potions, scrolls, tomes, arrows, bolts and the Horadric Cube are not exported. The sheets
-        and the column headers are labelled in the interface language, the item texts in the item language.
+        items left out); the miscellaneous items (potions, scrolls, tomes, keys, arrows, bolts…) are exported only
+        while the setting `showMiscItems` lists them. The sheets and the column headers are labelled in the interface language, the item texts in the item language.
       parameters:
         - name: format
           in: query
