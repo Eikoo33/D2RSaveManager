@@ -177,7 +177,8 @@ frontend/src/
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
                     MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
-                    ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move)
+                    ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move),
+                    ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab)
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move)
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages)
