@@ -1,6 +1,6 @@
 //! Settings of the application: folder of the saves, language
 //! of the interface and of the items, interval of the scan, continuous scan, pattern of the
-//! mules and copy of the saves. The configured values (environment) are the defaults, the
+//! mules, listing of the miscellaneous items and copy of the saves. The configured values (environment) are the defaults, the
 //! file of the settings (`SettingsStore` port) wins over them, except for the folder of the
 //! saves, where a configured folder wins over the file (`RG-REG-01`).
 //!
@@ -52,6 +52,8 @@ pub struct Settings {
     pub live_scan_seconds: i32,
     /// Regular expression (case insensitive) recognizing a mule by its name, empty = no mules.
     pub mule_regex: String,
+    /// Whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists.
+    pub show_misc_items: bool,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -201,6 +203,7 @@ impl<S: SettingsStore> AppSettings<S> {
             } else {
                 DEFAULT_MULE_REGEX.to_owned()
             },
+            show_misc_items: false,
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -294,6 +297,9 @@ impl<S: SettingsStore> AppSettings<S> {
         }
         if let Some(language) = update.item_language {
             settings.item_language = language;
+        }
+        if let Some(show) = update.show_misc_items {
+            settings.show_misc_items = show;
         }
         self.save(&settings);
         Ok(())
@@ -428,6 +434,8 @@ pub struct SettingsUpdate {
     pub mule_regex: Option<String>,
     /// Continuous scan, 0 to [`MAX_LIVE_SECONDS`] seconds.
     pub live_scan_seconds: Option<i32>,
+    /// Whether the miscellaneous items are listed.
+    pub show_misc_items: Option<bool>,
 }
 
 /// A refused change of the settings. Its `Display` is an English text for the logs.
@@ -529,6 +537,9 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     }
     if let Some(seconds) = stored.live_scan_seconds {
         settings.live_scan_seconds = clamp_live(seconds);
+    }
+    if let Some(show) = stored.show_misc_items {
+        settings.show_misc_items = show;
     }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
@@ -744,6 +755,7 @@ mod tests {
                 scan_interval_minutes: 10,
                 live_scan_seconds: 2,
                 mule_regex: "^(Mule|Toto)".to_owned(),
+                show_misc_items: false,
                 backup: default_backup(),
             }
         );
@@ -801,6 +813,7 @@ mod tests {
                 scan_interval_minutes: MAX_SCAN_INTERVAL,
                 live_scan_seconds: MAX_LIVE_SECONDS,
                 mule_regex: "^Stock".to_owned(),
+                show_misc_items: false,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -858,6 +871,7 @@ mod tests {
             scan_interval_minutes: Some(0),
             live_scan_seconds: Some(30),
             mule_regex: Some(" ^Stock ".to_owned()),
+            show_misc_items: Some(true),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -876,6 +890,7 @@ mod tests {
                 scan_interval_minutes: 0,
                 live_scan_seconds: 30,
                 mule_regex: "^Stock".to_owned(),
+                show_misc_items: true,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1080,6 +1095,7 @@ mod tests {
             scan_interval_minutes: Some(0),
             mule_regex: Some(" ^Stock ".to_owned()),
             live_scan_seconds: Some(30),
+            show_misc_items: Some(true),
         };
         assert_eq!(settings.update(&update), Ok(()));
         let expected = Settings {
@@ -1089,6 +1105,7 @@ mod tests {
             scan_interval_minutes: 0,
             live_scan_seconds: 30,
             mule_regex: "^Stock".to_owned(),
+            show_misc_items: true,
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),

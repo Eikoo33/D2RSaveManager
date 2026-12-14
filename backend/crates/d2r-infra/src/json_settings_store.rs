@@ -54,6 +54,7 @@ impl SettingsStore for JsonSettingsStore {
             scan_interval_minutes: int(&map, "scanIntervalMinutes"),
             live_scan_seconds: int(&map, "liveScanSeconds"),
             mule_regex: string(&map, "muleRegex"),
+            show_misc_items: boolean(&map, "showMiscItems"),
             backup_enabled: boolean(&map, "backupEnabled"),
             backup_dir: string(&map, "backupDir"),
             backup_on_startup: boolean(&map, "backupOnStartup"),
@@ -132,6 +133,7 @@ fn json(settings: &Settings) -> String {
         ),
         ("liveScanSeconds", settings.live_scan_seconds.to_string()),
         ("muleRegex", quoted(&settings.mule_regex)),
+        ("showMiscItems", settings.show_misc_items.to_string()),
         ("backupEnabled", backup.enabled.to_string()),
         ("backupDir", quoted(&backup.dir)),
         ("backupOnStartup", backup.on_startup.to_string()),
@@ -215,6 +217,7 @@ mod tests {
             scan_interval_minutes: 15,
             live_scan_seconds: 2,
             mule_regex: "^(Mulé|Toto)".to_owned(),
+            show_misc_items: true,
             backup: Backup {
                 enabled: true,
                 dir: "D:\\Copies".to_owned(),
@@ -248,6 +251,7 @@ mod tests {
                 "  \"scanIntervalMinutes\" : 15,",
                 "  \"liveScanSeconds\" : 2,",
                 "  \"muleRegex\" : \"^(Mul\\u00E9|Toto)\",",
+                "  \"showMiscItems\" : true,",
                 "  \"backupEnabled\" : true,",
                 "  \"backupDir\" : \"D:\\\\Copies\",",
                 "  \"backupOnStartup\" : false,",
@@ -300,6 +304,7 @@ mod tests {
                 scan_interval_minutes: Some(15),
                 live_scan_seconds: Some(2),
                 mule_regex: Some("^(Mulé|Toto)".to_owned()),
+                show_misc_items: Some(true),
                 backup_enabled: Some(true),
                 backup_dir: Some("D:\\Copies".to_owned()),
                 backup_on_startup: Some(false),
@@ -417,6 +422,7 @@ mod tests {
               "backupGitMessage" : 8,
               "backupGitSshKey" : [],
               "muleRegex" : {},
+              "showMiscItems" : "true",
               "unknown" : true
             }"#,
         );

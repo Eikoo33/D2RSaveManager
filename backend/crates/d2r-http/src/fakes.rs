@@ -112,6 +112,7 @@ impl FakeApp {
                 scan_interval_minutes: 0,
                 live_scan_seconds: 0,
                 mule_regex: "^(Mule|Toto)".to_owned(),
+                show_misc_items: false,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),

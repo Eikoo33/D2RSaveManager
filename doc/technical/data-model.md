@@ -208,7 +208,8 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan, version }   // liveScan: continuous scan active (game running); lastScanTrigger: STARTUP | SCHEDULED | MANUAL | CHANGE | LIVE;
                                         // version: version of the application (1.2.0, the version of the Cargo workspace)
-Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds }
+Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
+                  showMiscItems }   // showMiscItems: the miscellaneous items (potions, tomes, scrolls…) are listed, false by default
 ScanRun         { id, startedAt (RFC 3339 UTC, 3 fraction digits: 2026-01-01T10:15:30.120Z), durationMs, triggerType, savesDir, language, itemLanguage, build, fingerprint,
                   changed, writtenFiles, removedFiles, characterCount, stashCount, itemCount, errorCount,
                   reparsedFiles, cachedFiles,  // saves re-read from disk / taken from the in-memory cache
