@@ -1,0 +1,32 @@
+# Hide consumables and miscellaneous items in the item lists
+
+Branch `feature/hidden-consumables`, started on 2026-12-14, from the roadmap item "Hide consumables and miscellaneous items in the item lists, show them in the layouts" (user's idea, 2026-12-11).
+
+## Decisions
+
+- User decisions (2026-12-14):
+  - **hidden items** ("miscellaneous items"): by default they are not listed, searched nor counted (Items tab, item lists of the characters and stashes, counters), but the layouts draw them as real tiles, with their image;
+  - the hidden categories, by game item type (`itemtypes.txt`, with the types that derive from them through `Equiv1` / `Equiv2`): potions `poti`, tomes `book`, scrolls `scro`, keys `key` (the chest Key and the Black Tower Key), arrows `bowq` and bolts `xboq` (magic quivers `mboq` / `mxbq` included), throwing potions `tpot`, ears `play`, and the **real quest items** of type `ques` only;
+  - the real quest items: Scroll of Inifuss `bks`, Key to the Cairn Stones `bkd`, Potion of Life `xyz`, A Jade Figurine `j34`, The Golden Bird `g34`, Lam Esen's Tome `bbb`, Horadric Scroll `tr1`, Mephisto's Soulstone `mss`, Book of Skill `ass`, Khalim's Eye `qey`, Heart `qhr` and Brain `qbr`, Malah's Potion `ice`, Scroll of Resistance `tr2`. The other `ques` items stay listed: Horadric Cube, keys of Terror / Hate / Destruction, Diablo's Horn, Baal's Eye, Mephisto's Brain, the essences, the Token of Absolution, the Standard of Heroes, the Worldstone shards, the summon and upgrade materials of the Ancients;
+  - the option to show them again is a **setting** of the settings dialog, kept in `settings.json`, off by default; it applies to the Items tab and to the item lists of the characters and stashes;
+  - with the setting on, the potions are listed like the other hidden items (searched, counted, exported);
+  - while the setting hides them, **no hidden item goes to a shared stash nor into the buffer** (the two refusals of the potions, extended to every hidden item); with the setting on, they move like any item. The potions of the belt stay out of reach;
+  - the **export follows the setting**: the hidden items are not exported; with the setting on, everything is exported, potions included. The export's own list of exclusions (potions, scrolls, tomes, arrows, bolts, Horadric Cube, chest Key) goes: the Horadric Cube is exported.
+- Orchestrator's choices (2026-12-14):
+  - setting `showMiscItems` (boolean, `false` by default) in `settings.json` and in the settings API;
+  - the rule "is a miscellaneous item" is a pure function of `d2r-core`, from the game tables; no new field of `ItemRecord`;
+  - the setting is an input of the scan, like the languages: it enters the fingerprint, so changing it rescans (new revision) and the snapshot hides or lists accordingly;
+  - API: `CharacterDetail.potions` becomes `hiddenItems`: every hidden item of its grids (inventory, personal stash, cube) and of its equipment (quivers), for the layouts; the detail of a shared stash gets `hiddenCells` and `hiddenItems` too. The belt, the cursor and the items stored elsewhere stay unserved;
+  - error codes: `POTION_TO_SHARED_STASH` becomes `HIDDEN_ITEM_TO_SHARED_STASH`, `POTION_NOT_BUFFERABLE` becomes `HIDDEN_ITEM_NOT_BUFFERABLE`, raised only while the setting hides the item. A potion is still never worn (RG-DEP-06).
+
+## Increments
+
+| Id | Content | Depends on | State |
+|---|---|---|---|
+| H1 | Rust: rule "is a miscellaneous item" in `d2r-core` | | to do |
+| H2 | Rust: setting `showMiscItems` (store, settings API, contract, golden files) | | to do |
+| F1 | Front: checkbox of the settings dialog (en / fr) | H2 (contract) | to do |
+| H3 | Rust: the scan hides by the setting; `hiddenItems` / `hiddenCells` for characters (grids, equipment) and shared stashes; search and counters follow | H1, H2 | to do |
+| H4 | Rust: move and buffer refusals extended to the hidden items, codes renamed | H3 | to do |
+| H5 | Rust: the export follows the setting | H3 | to do |
+| F2 | Front: layouts draw `hiddenItems` (character grids and doll, shared stash grids and their hidden cells); error codes renamed | H3 | to do |
