@@ -97,9 +97,9 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-/** colonnes des statistiques du personnage, dans son bloc : les statistiques puis, dessous, les résistances ; les autres
- * à côté */
-const STAT_COLUMNS = [['main', 'resistances'], ['others']] as const
+/** seconde rangée de l'onglet Personnage, sous sa poupée et ses statistiques : les résistances et les autres côte à
+ * côte */
+const STAT_ROW = ['resistances', 'others'] as const
 
 /** bloc du mercenaire : le personnage en a un (identité, statistiques, poupée) ou des objets de mercenaire */
 const showMercenary = computed(
@@ -389,7 +389,8 @@ async function restore() {
             @select="selected = $event"
           />
         </div>
-        <!-- Personnage : sa poupée (aucune pour une mule) puis ses colonnes de statistiques -->
+        <!-- Personnage : sa poupée (aucune pour une mule) et ses statistiques, puis dessous ses résistances et les
+             autres côte à côte -->
         <div v-else-if="shownTab === 'character'" class="tab-panel" role="tabpanel">
           <section v-if="stats" class="wearer character">
             <div class="wearer-body">
@@ -404,18 +405,28 @@ async function restore() {
                 @select="selected = $event"
               />
               <div class="stats-columns">
-                <div v-for="parts in STAT_COLUMNS" :key="parts[0]" class="stats-column">
-                  <div v-for="part in parts" :key="part" class="stats-part">
-                    <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
-                    <StatsPanel
-                      :only="part"
-                      :base="stats.base"
-                      :equipped="stats.equipped[weaponSet]"
-                      :sources="stats.equippedSources[weaponSet]"
-                      :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-                    />
-                  </div>
+                <div class="stats-column">
+                  <h4 class="stats-subtitle">{{ t('stats.main') }}</h4>
+                  <StatsPanel
+                    only="main"
+                    :base="stats.base"
+                    :equipped="stats.equipped[weaponSet]"
+                    :sources="stats.equippedSources[weaponSet]"
+                    :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+                  />
                 </div>
+              </div>
+            </div>
+            <div class="stats-columns stats-row">
+              <div v-for="part in STAT_ROW" :key="part" class="stats-column">
+                <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
+                <StatsPanel
+                  :only="part"
+                  :base="stats.base"
+                  :equipped="stats.equipped[weaponSet]"
+                  :sources="stats.equippedSources[weaponSet]"
+                  :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
+                />
               </div>
             </div>
           </section>
@@ -739,9 +750,9 @@ h2 {
 .stats-column {
   min-width: 0;
 }
-/* parties empilées d'une colonne du personnage (sous-titre et tableau) : séparées comme deux colonnes passées à la
-   ligne (écart vertical de .stats-columns) */
-.stats-part + .stats-part {
+/* seconde rangée de l'onglet Personnage (résistances et autres), sur toute sa largeur : séparée de la première comme
+   deux colonnes passées à la ligne (écart vertical de .stats-columns) */
+.stats-row {
   margin-top: 12px;
 }
 /* sous-titre de colonne : comme le titre d'un groupe, plus petit et plus discret */
