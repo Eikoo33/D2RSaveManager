@@ -1737,6 +1737,11 @@
       "hiddenCells": [],
       "potions": [],
       "inventoryCarryConflicts": [],
+      "experience": {
+        "experience": 2494362172,
+        "levelExperience": 2492671933,
+        "nextLevelExperience": 2717422497
+      },
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,

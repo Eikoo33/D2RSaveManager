@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { MercenaryInfo } from '../api'
 import { formatNumber, t } from '../i18n'
 import { skillIcon } from '../skillIcons'
+import ExperienceBar from './ExperienceBar.vue'
 import StatSources from './StatSources.vue'
 
 /**
@@ -10,7 +11,7 @@ import StatSources from './StatSources.vue'
  * d'embauche sur une ligne, puis variante (icône de sa compétence, son nom en infobulle ; son nom écrit si la
  * compétence n'a pas d'image) et niveau de cette compétence avec les objets (en bleu s'ils le montent, détail par
  * source au survol, comme les statistiques), ligne omise s'il n'y a ni l'une ni l'autre ; pastille « mort », niveau,
- * et barre de progression de l'expérience vers le niveau suivant (pleine au niveau maximum).
+ * et barre de progression de l'expérience vers le niveau suivant (pleine au niveau maximum ; `ExperienceBar`).
  */
 const props = defineProps<{ mercenary: MercenaryInfo }>()
 
@@ -28,20 +29,6 @@ const kindLine = computed(() => {
 
 /** niveau de la compétence de variante survolé : son détail par source est montré */
 const hovered = ref(false)
-
-/** progression dans le niveau, en pour cent arrondis à l'inférieur ; 100 au niveau maximum */
-const percent = computed(() => {
-  const { experience, levelExperience, nextLevelExperience } = props.mercenary
-  if (nextLevelExperience === null) return 100
-  return Math.floor(((experience - levelExperience) * 100) / (nextLevelExperience - levelExperience))
-})
-
-const experience = computed(() => {
-  const xp = formatNumber(props.mercenary.experience)
-  return props.mercenary.nextLevelExperience === null
-    ? t('mercenary.experienceMax', { xp })
-    : t('mercenary.experience', { xp, percent: t('stats.percent', { n: formatNumber(percent.value) }) })
-})
 </script>
 
 <template>
@@ -77,18 +64,12 @@ const experience = computed(() => {
         />
       </span>
     </div>
-    <div class="merc-level">{{ t('mercenary.level', { n: mercenary.level }) }}</div>
-    <div
-      class="xp-bar"
-      role="progressbar"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      :aria-valuenow="percent"
-      :aria-label="t('mercenary.experienceBar')"
-    >
-      <div class="xp-fill" :style="{ width: `${percent}%` }" />
-    </div>
-    <div class="xp-text faint">{{ experience }}</div>
+    <ExperienceBar
+      :level="mercenary.level"
+      :experience="mercenary.experience"
+      :level-experience="mercenary.levelExperience"
+      :next-level-experience="mercenary.nextLevelExperience"
+    />
   </div>
 </template>
 
@@ -143,25 +124,5 @@ const experience = computed(() => {
   height: 32px;
   border: 1px solid var(--border);
   border-radius: 4px;
-}
-.merc-level {
-  margin-top: 4px;
-}
-/* barre d'expérience : fond des pastilles, remplie en or-sombre jusqu'à la progression */
-.xp-bar {
-  height: 6px;
-  margin-top: 3px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel-2);
-  overflow: hidden;
-}
-.xp-fill {
-  height: 100%;
-  background: var(--gold-dim);
-}
-.xp-text {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
 }
 </style>

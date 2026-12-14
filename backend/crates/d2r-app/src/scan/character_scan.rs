@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::experience::Experience;
 use d2r_core::mercenaries::Mercenaries;
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
@@ -21,7 +22,8 @@ use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{
-    CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
+    CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
+    OccupiedCells,
 };
 use crate::models::statistics::{
     CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
@@ -114,6 +116,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         hidden_cells: Vec::new(),
         potions: Vec::new(),
         inventory_carry_conflicts: Vec::new(),
+        experience: None,
         stats: CharacterStats::default(),
         mercenary_stats: None,
         mercenary: None,
@@ -222,10 +225,22 @@ fn readable(
         hidden_cells,
         potions,
         inventory_carry_conflicts,
+        experience: experience(character),
         stats,
         mercenary_stats,
         mercenary,
     }
+}
+
+/// The experience of `character` and the experience that reaches its level and the next one;
+/// none if `experience.txt` does not hold its level.
+fn experience(character: &Character) -> Option<CharacterExperience> {
+    let level = Experience::game().level(character.level)?;
+    Some(CharacterExperience {
+        experience: character.experience,
+        level_experience: level.level_experience,
+        next_level_experience: level.next_level_experience,
+    })
 }
 
 /// The statistics of `character` and of its mercenary, and its mercenary, their sources named
@@ -315,7 +330,8 @@ mod tests {
     use super::{Source, readable, scan_character};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{
-        CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
+        OccupiedCells,
     };
     use crate::models::statistics::{
         CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense, MercenaryStats, SourceKind,
@@ -400,6 +416,7 @@ mod tests {
                 hidden_cells: Vec::new(),
                 potions: Vec::new(),
                 inventory_carry_conflicts: Vec::new(),
+                experience: None,
                 stats: CharacterStats::default(),
                 mercenary_stats: None,
                 mercenary: None,
@@ -679,6 +696,21 @@ mod tests {
                     mercenary.damage.clone()
                 ))
                 .as_ref()
+        );
+    }
+
+    #[test]
+    fn a_readable_save_gives_the_experience_of_the_character_and_of_its_level() {
+        let character = read_d2s(EIKAR).expect("reference save");
+        assert_eq!(character.level, 95);
+        // `experience.txt`: the rows of levels 94 and 95 reach levels 95 and 96
+        assert_eq!(
+            eikar("", ENGLISH).experience,
+            Some(CharacterExperience {
+                experience: character.experience,
+                level_experience: 2_492_671_933,
+                next_level_experience: Some(2_717_422_497),
+            })
         );
     }
 
@@ -1093,6 +1125,19 @@ mod tests {
             &ITEM_BYTES,
             languages,
         )
+    }
+
+    #[test]
+    fn a_level_outside_the_experience_table_gives_no_experience() {
+        // a save of level 0 or above 99 is not one the game writes
+        for level in [0, 100] {
+            let character = Character {
+                level,
+                experience: 1000,
+                ..Character::default()
+            };
+            assert_eq!(azula(character, ENGLISH).experience, None, "level {level}");
+        }
     }
 
     /// Item `code` in `mode`, body slot, column, row and store page.

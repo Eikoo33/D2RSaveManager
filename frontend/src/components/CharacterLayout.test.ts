@@ -127,8 +127,9 @@ describe('disposition des objets du personnage', () => {
   it('montre la poupée vide du mercenaire quand le personnage en a un', () => {
     const w = layout({ items: [], hasMercenary: true })
     expect(titles(w)).toEqual(['Equipment (0)', 'Mercenary (0)', 'Inventory (0)', 'Personal stash (0)'])
-    expect(w.findAll('.column')[1].attributes('style')).toBe(growing(6, 108, 204))
     const merc = w.findAll('section.panel')[1]
+    // sous l'équipement : ses cases de la même taille, 6 colonnes sur les 8 de la poupée du personnage
+    expect(merc.attributes('style')).toBe('width: calc((100% - var(--panel-frame)) * 6 / 8 + var(--panel-frame));')
     expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 6; --rows: 5;')
     expect(merc.findAll('.slot').map((s) => s.attributes('title'))).toEqual([
       'Right hand',
@@ -140,8 +141,8 @@ describe('disposition des objets du personnage', () => {
 
   it("passe à la poupée complète quand un objet du mercenaire est hors de ses quatre emplacements", () => {
     const w = layout({ items: [rec('a', 'mercenary', 4), rec('b', 'mercenary', 2)] })
-    expect(w.findAll('.column')[1].attributes('style')).toBe(growing(8, 144, 272))
     const merc = w.findAll('section.panel')[1]
+    expect(merc.attributes('style')).toBe('width: calc((100% - var(--panel-frame)) * 8 / 8 + var(--panel-frame));')
     expect(merc.get('.grid.doll').attributes('style')).toBe('--cols: 8; --rows: 7;')
     expect(merc.findAll('.slot')).toHaveLength(10)
     expect(merc.findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet a', 'Objet b'])
@@ -357,14 +358,25 @@ describe('cube horadrique, sous l’inventaire', () => {
     expect(titles(layout({ name: 'Azula', items: [BOX] }))).toContain('Horadric Cube (0)')
   })
 
-  it('sur la fiche, garde le mercenaire dans sa propre colonne, après l’équipement', () => {
+  it('sur la fiche (Vue globale), place aussi le mercenaire sous l’équipement, le cube sous l’inventaire', () => {
     const w = layout({ items: [BOX], hasMercenary: true })
     expect(columns(w)).toEqual([
-      ['Equipment (0)'],
-      ['Mercenary (0)'],
+      ['Equipment (0)', 'Mercenary (0)'],
       ['Inventory (1)', 'Horadric Cube (0)'],
       ['Personal stash (0)'],
     ])
+    expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([
+      growing(8, 144, 272),
+      growing(10, 180, 340),
+      growing(10, 180, 340),
+    ])
+  })
+
+  it('sur la fiche, ne montre aucune poupée pour une mule, même avec un mercenaire', () => {
+    store.status = { language: 'en', muleRegex: '^Mule' } as Status
+    const w = layout({ name: 'MuleBox', items: [rec('e', 'equipped', 1), rec('m', 'mercenary', 1)], hasMercenary: true })
+    expect(columns(w)).toEqual([['Inventory (0)'], ['Personal stash (0)']])
+    expect(w.find('.doll').exists()).toBe(false)
   })
 })
 

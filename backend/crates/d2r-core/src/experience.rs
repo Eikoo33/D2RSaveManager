@@ -1,0 +1,134 @@
+//! Experience of the characters (`experience.txt`): the experience that reaches each level, the
+//! same for every class.
+
+use std::collections::HashMap;
+use std::sync::LazyLock;
+
+use d2r_save::txt_table::TxtTable;
+
+/// Table of the game, parsed on first use.
+static GAME_TABLE: LazyLock<Experience> =
+    LazyLock::new(|| Experience::parse(include_str!("../donnees/excel/experience.txt")));
+
+/// The experience that reaches each level of a character.
+pub struct Experience {
+    /// Experience that reaches the level after the one of the row, by `Level`.
+    by_level: HashMap<u8, u64>,
+    /// Highest level (`Amazon` of the row `MaxLvl`).
+    max_level: u8,
+}
+
+/// The experience that reaches a level of a character and the one that reaches the next.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LevelExperience {
+    /// Experience that reaches the level.
+    pub level_experience: u64,
+    /// Experience that reaches the next level, `None` at the highest level.
+    pub next_level_experience: Option<u64>,
+}
+
+impl Experience {
+    /// Table of the game, parsed on first use.
+    pub fn game() -> &'static Experience {
+        &GAME_TABLE
+    }
+
+    /// Parses the text of `experience.txt`: the row `MaxLvl` gives the highest level, each
+    /// other row `Level` the experience that reaches the level `Level + 1`. Every class has the
+    /// same values, so only the column `Amazon` is read.
+    pub fn parse(experience: &str) -> Experience {
+        let table = TxtTable::parse(experience);
+        let mut by_level = HashMap::new();
+        let mut max_level = 0;
+        for row in 0..table.size() {
+            match table.get(row, "Level") {
+                "MaxLvl" => max_level = table.get_number(row, "Amazon"),
+                level => {
+                    by_level.insert(
+                        level.parse().unwrap_or_default(),
+                        table.get_number(row, "Amazon"),
+                    );
+                }
+            }
+        }
+        Experience {
+            by_level,
+            max_level,
+        }
+    }
+
+    /// The experience that reaches `level` and the one that reaches the next level (`None` at
+    /// the highest level); `None` for a level the table does not hold.
+    pub fn level(&self, level: u8) -> Option<LevelExperience> {
+        Some(LevelExperience {
+            level_experience: self.reaching(level)?,
+            next_level_experience: self.reaching(level + 1),
+        })
+    }
+
+    /// Experience that reaches `level`: the value of the row of the level before; `None` for
+    /// level 0 and above the highest level.
+    fn reaching(&self, level: u8) -> Option<u64> {
+        if level == 0 || level > self.max_level {
+            return None;
+        }
+        self.by_level.get(&(level - 1)).copied()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Experience, LevelExperience};
+
+    #[test]
+    fn the_game_gives_the_experience_of_a_level_and_of_the_next_one() {
+        let experience = Experience::game();
+        assert_eq!(
+            experience.level(1),
+            Some(LevelExperience {
+                level_experience: 0,
+                next_level_experience: Some(500),
+            })
+        );
+        assert_eq!(
+            experience.level(2),
+            Some(LevelExperience {
+                level_experience: 500,
+                next_level_experience: Some(1500),
+            })
+        );
+        assert_eq!(
+            experience.level(98),
+            Some(LevelExperience {
+                level_experience: 3_229_426_756,
+                next_level_experience: Some(3_520_485_254),
+            })
+        );
+        // the highest level of the table (`MaxLvl`) has no next level
+        assert_eq!(
+            experience.level(99),
+            Some(LevelExperience {
+                level_experience: 3_520_485_254,
+                next_level_experience: None,
+            })
+        );
+    }
+
+    #[test]
+    fn a_level_the_table_does_not_hold_has_no_experience() {
+        let experience = Experience::game();
+        assert_eq!(experience.level(0), None);
+        assert_eq!(experience.level(100), None);
+        assert_eq!(experience.level(u8::MAX), None);
+    }
+
+    #[test]
+    fn every_class_needs_the_same_experience() {
+        // only the column `Amazon` is read: the other classes have the same values
+        let text = include_str!("../donnees/excel/experience.txt");
+        for line in text.lines().skip(1) {
+            let cells: Vec<&str> = line.split('\t').collect();
+            assert!(cells[2..9].iter().all(|cell| *cell == cells[1]), "{line}");
+        }
+    }
+}

@@ -53,7 +53,7 @@ describe('carte du mercenaire', () => {
     expect(icon.attributes('alt')).toBe('Prayer')
     expect(icon.attributes('title')).toBe('Prayer')
     expect(text(w, '.merc-hire')).toBe('lvl 20')
-    expect(text(w, '.merc-level')).toBe('Level 94')
+    expect(text(w, '.xp-level')).toBe('Level 94')
     expect(w.find('.badge').exists()).toBe(false)
   })
 
@@ -135,7 +135,7 @@ describe('carte du mercenaire', () => {
     expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Acte 2 · Cauchemar')
     expect(text(w, '.merc-hire')).toBe('niv. 20')
     expect(w.get('.skill-icon').attributes('title')).toBe('Prayer')
-    expect(text(w, '.merc-level')).toBe('Niveau 94')
+    expect(text(w, '.xp-level')).toBe('Niveau 94')
     expect(w.get('.badge').text()).toBe('Mort')
     expect(bar(w).attributes('aria-label')).toBe('Expérience vers le niveau suivant')
     expect(text(w, '.xp-text')).toBe('Expérience : 1 250 000 (50 %)')

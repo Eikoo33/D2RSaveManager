@@ -230,11 +230,4 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
 .tabs .panel {
   flex: 0 0 calc(340px + var(--panel-frame));
 }
-.panel-title {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin-bottom: 5px;
-}
 </style>

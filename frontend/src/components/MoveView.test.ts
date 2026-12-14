@@ -138,6 +138,7 @@ beforeEach(() => {
       stats: characterStats(),
       mercenaryStats: null,
       mercenary: null,
+      experience: null,
     })
   stashItems = vi.spyOn(api, 'stash').mockResolvedValue([])
   previewMove = vi.spyOn(api, 'previewItemMove').mockResolvedValue(preview())

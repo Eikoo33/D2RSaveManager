@@ -5,6 +5,7 @@
 pub mod affixes;
 pub mod codec_tables;
 pub mod describe;
+pub mod experience;
 pub mod gems;
 pub mod language;
 pub mod mercenaries;
