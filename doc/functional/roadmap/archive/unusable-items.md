@@ -1,6 +1,8 @@
 # Unusable items give no stats
 
-Branch `feature/unusable-items`, started on 2026-12-14, from the in-game check of the open points of the character statistics (item "To confirm in the game" of [roadmap.md](../roadmap.md)).
+> **Archived** on 2026-12-14: merged into `main` by the commit 3413d47. No longer maintained.
+
+Branch `feature/unusable-items`, started on 2026-12-14, from the in-game check of the open points of the character statistics (item "To confirm in the game" of [roadmap.md](../../roadmap.md)).
 
 ## Finding (2026-12-14)
 
