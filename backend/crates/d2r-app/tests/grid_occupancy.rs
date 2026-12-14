@@ -1,12 +1,12 @@
 //! The cells taken in the grids of the reference characters, as the move of an item sees them
 //! (`d2r_core::placement::occupancy`), are those the application shows: the cells of the
-//! listed items plus the hidden cells (potions) of the scan.
+//! listed items plus the hidden cells (miscellaneous items) of the scan.
 
 use std::path::{Path, PathBuf};
 
 use d2r_app::save_store::FileMetadata;
-use d2r_app::scan::Languages;
 use d2r_app::scan::character_scan::scan_character;
+use d2r_app::scan::{Languages, MiscItems, ScanView};
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -59,7 +59,10 @@ fn the_cells_taken_in_the_grids_of_the_reference_characters_are_those_the_applic
             },
             "",
             &[],
-            languages,
+            ScanView {
+                languages,
+                misc_items: MiscItems::Hidden,
+            },
         );
         for location in [Location::Inventory, Location::Stash, Location::Cube] {
             let shown = detail

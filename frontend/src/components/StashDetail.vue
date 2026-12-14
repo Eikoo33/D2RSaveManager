@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { itemIcon } from '../itemIcons'
 import { computed, nextTick, ref, watch } from 'vue'
-import { api, type ItemRecord, type StashInfo } from '../api'
+import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api'
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
 import ItemTooltip from './ItemTooltip.vue'
@@ -11,6 +11,7 @@ import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 import ItemGrid from './ItemGrid.vue'
+import { unservedCells } from '../hiddenItems'
 import { useCollapsedGroups } from '../collapsedGroups'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { isPicked, prunePicks, togglePick } from '../selection'
@@ -27,6 +28,10 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
+/** objets cachés des onglets normaux : dans le layout seulement, jamais dans la liste ni les comptes */
+const hiddenItems = ref<ItemRecord[]>([])
+/** cases des onglets normaux prises par les objets cachés */
+const hiddenCells = ref<OccupiedCells[]>([])
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
 const filter = ref('')
@@ -53,9 +58,13 @@ function selectTab(key: string) {
 async function load() {
   loading.value = true
   try {
-    items.value = await api.stash(props.stash.id)
-    prunePicks(props.stash.id, items.value)
-    if (selected.value && !items.value.some((r) => r.id === selected.value!.id)) selected.value = null
+    const res = await api.stash(props.stash.id)
+    items.value = res.items
+    hiddenItems.value = res.hiddenItems
+    hiddenCells.value = res.hiddenCells
+    const all = [...res.items, ...res.hiddenItems]
+    prunePicks(props.stash.id, all)
+    if (selected.value && !all.some((r) => r.id === selected.value!.id)) selected.value = null
   } catch (e) {
     toastError(e)
   } finally {
@@ -126,7 +135,15 @@ const singleTabLayout = computed(() => layoutTabs.value.length === 1)
 const layoutTabs = computed(() =>
   tabs.value
     .filter((g) => !isSpecial(g.key) && (!tab.value || g.key === tab.value))
-    .map((g) => ({ ...g, items: items.value.filter((r) => r.location === g.key) })),
+    .map((g) => {
+      const inTab = (r: { location: string }) => r.location === g.key
+      return {
+        ...g,
+        items: items.value.filter(inTab),
+        hiddenItems: hiddenItems.value.filter(inTab),
+        hidden: unservedCells(hiddenCells.value, hiddenItems.value).filter(inTab),
+      }
+    }),
 )
 
 // ordre du jeu : runes r01 (El) → r33 (Zod) ; gemmes par type puis qualité (ébréchée → parfaite)
@@ -288,9 +305,10 @@ const groups = computed(() => {
               {{ g.label }} <span class="faint">({{ g.items.length }})</span>
             </button>
             <ItemGrid
-              :items="g.items"
+              :items="[...g.items, ...g.hiddenItems]"
               :cols="STASH_COLS"
               :rows="STASH_ROWS"
+              :hidden="g.hidden"
               :selected-id="selected?.id"
               @select="selected = $event"
             />

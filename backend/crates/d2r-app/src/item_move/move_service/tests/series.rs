@@ -18,6 +18,7 @@ use crate::item_move::move_service::{
     ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview, Target,
 };
 use crate::save_store::SaveStoreError;
+use crate::scan::MiscItems;
 use crate::testing::save_rewriter::FakeRewriter;
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 
@@ -30,6 +31,7 @@ fn series(
 ) -> Result<SeriesPreview, ItemMoveError> {
     MoveService::new(store, Game(false), FakeRewriter::default(), ()).preview_series(
         Path::new(SAVES),
+        MiscItems::Hidden,
         owner,
         moves,
     )
@@ -420,7 +422,12 @@ fn a_series_is_refused_as_a_whole_while_the_game_runs() {
     let service = MoveService::new(store(&[]), Game(true), FakeRewriter::default(), ());
     let moves = [to_grid(item("Eikar", 0), StoragePage::Inventory, None)];
     assert_eq!(
-        service.preview_series(Path::new(SAVES), &character("Lydia"), &moves),
+        service.preview_series(
+            Path::new(SAVES),
+            MiscItems::Hidden,
+            &character("Lydia"),
+            &moves
+        ),
         Err(ItemMoveError::GameRunning)
     );
 }

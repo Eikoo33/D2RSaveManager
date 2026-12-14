@@ -9,6 +9,7 @@ const savesDir = ref('')
 const language = ref<Lang>(lang.value)
 const itemLanguage = ref<Lang>(itemLang.value)
 const muleRegex = ref('^(Mule|Toto)')
+const showMiscItems = ref(false)
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
 const muleError = computed(() => {
   try {
@@ -28,6 +29,7 @@ onMounted(async () => {
     language.value = s.language
     itemLanguage.value = s.itemLanguage
     muleRegex.value = s.muleRegex
+    showMiscItems.value = s.showMiscItems
   } catch (e) {
     toastError(e)
   }
@@ -45,6 +47,7 @@ async function save() {
       language: language.value,
       itemLanguage: itemLanguage.value,
       muleRegex: muleRegex.value.trim(),
+      showMiscItems: showMiscItems.value,
     })
     await refreshStatus()
     toast(t('settings.saved'))
@@ -90,6 +93,13 @@ async function save() {
         <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
         <small v-else class="faint">{{ t('settings.muleHint') }}</small>
       </label>
+      <div class="field">
+        <label class="check">
+          <input v-model="showMiscItems" type="checkbox" />
+          <span>{{ t('settings.showMiscItems') }}</span>
+        </label>
+        <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
+      </div>
       <div class="actions">
         <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
         <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
@@ -125,6 +135,22 @@ label {
 }
 label > span {
   color: var(--muted);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.check input {
+  accent-color: var(--gold);
+  width: 15px;
+  height: 15px;
 }
 code {
   font-size: 11.5px;

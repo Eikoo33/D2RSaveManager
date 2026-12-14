@@ -10,5 +10,5 @@ mod state;
 
 pub(crate) use archive::Moved;
 pub(crate) use history::{BackupRunRow, ScanRun};
-pub(crate) use of_snapshot::{CharacterDetailBody, Characters, Folders, OwnerItems, Stashes};
+pub(crate) use of_snapshot::{CharacterDetailBody, Characters, Folders, StashDetailBody, Stashes};
 pub(crate) use state::{BackupOverview, SettingsView, Status};

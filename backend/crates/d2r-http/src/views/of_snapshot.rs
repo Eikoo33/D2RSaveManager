@@ -73,17 +73,18 @@ impl Serialize for Stashes {
     }
 }
 
-/// The items of an owner in a snapshot (`GET /api/stash`), none if it is unknown.
-pub(crate) struct OwnerItems {
+/// The detail of a shared stash in a snapshot (`GET /api/stash`): its listed items and its
+/// hidden ones, all empty if it is unknown.
+pub(crate) struct StashDetailBody {
     /// The snapshot read.
     pub snapshot: Arc<Snapshot>,
-    /// Identifier of the owner.
-    pub owner: String,
+    /// Identifier of the stash.
+    pub stash: String,
 }
 
-impl Serialize for OwnerItems {
+impl Serialize for StashDetailBody {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        read_queries::owner_items(&self.snapshot, &self.owner).serialize(serializer)
+        read_queries::stash(&self.snapshot, &self.stash).serialize(serializer)
     }
 }
 
@@ -108,7 +109,7 @@ mod tests {
     use d2r_save::item::Item;
     use serde::Serialize;
 
-    use super::{CharacterDetailBody, Characters, Folders, OwnerItems, Stashes};
+    use super::{CharacterDetailBody, Characters, Folders, StashDetailBody, Stashes};
     use crate::fakes::empty_snapshot;
     use crate::views::saves::{CharacterDetailView, CharacterView, StashView};
 
@@ -226,7 +227,7 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
-            potions: Vec::new(),
+            hidden_items: Vec::new(),
             inventory_carry_conflicts: Vec::new(),
             experience: None,
             stats: CharacterStats::default(),
@@ -280,14 +281,33 @@ mod tests {
     }
 
     #[test]
-    fn the_items_of_an_owner_are_those_of_the_snapshot_it_owns() {
+    fn the_detail_of_a_stash_is_its_items_and_its_hidden_ones_in_the_snapshot_it_owns() {
         let mut snapshot = snapshot();
-        let (mine, other) = (item("/A.d2i", 1), item("/B.d2i", 2));
-        let expected = text(&[&mine]);
+        let (mine, other, hidden) = (item("/A.d2i", 1), item("/A.d2i", 2), item("/A.d2i", 3));
+        let cells = OccupiedCells {
+            code: "hp5".to_owned(),
+            location: Location::StashTab(2),
+            x: 1,
+            y: 2,
+            width: 1,
+            height: 1,
+        };
+        let expected = format!(
+            r#"{{"items":{},"hiddenCells":[{{"code":"hp5","location":"stash-tab-2","x":1,"y":2,"width":1,"height":1}}],"hiddenItems":{}}}"#,
+            text(&[&mine]),
+            text(&[&hidden])
+        );
         snapshot.items = vec![IndexedItem::new(mine), IndexedItem::new(other)];
-        let body = OwnerItems {
+        snapshot.items[1].record.owner_id = "/B.d2i".to_owned();
+        snapshot
+            .hidden_cells
+            .insert("/A.d2i".to_owned(), vec![cells]);
+        snapshot
+            .hidden_items
+            .insert("/A.d2i".to_owned(), vec![hidden]);
+        let body = StashDetailBody {
             snapshot: Arc::new(snapshot),
-            owner: "/A.d2i".to_owned(),
+            stash: "/A.d2i".to_owned(),
         };
         assert_eq!(text(&body), expected);
     }

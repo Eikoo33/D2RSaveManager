@@ -64,6 +64,9 @@ const messages: Record<Key, string> = {
   'settings.muleRegex': 'Motif des mules',
   'settings.muleHint': 'Expression régulière, insensible à la casse, appliquée au nom du personnage (ex. ^Mule, ^(Mule|Toto)). Les personnages actifs qui correspondent sont rangés sous « Mules ». Laisser vide pour désactiver.',
   'settings.muleInvalid': 'Motif des mules invalide : {error}',
+  'settings.showMiscItems': "Afficher les objets divers dans les listes d'objets",
+  'settings.showMiscItemsHint':
+    'Potions, tomes, parchemins, clés, flèches et carreaux, potions de lancer, oreilles et objets de quête. Masqués, ils restent dessinés dans les dispositions.',
   'settings.save': 'Enregistrer',
   'settings.saved': 'Réglages enregistrés',
 
@@ -274,7 +277,7 @@ const messages: Record<Key, string> = {
   'mule.fitTitle': "{n} objets de plus de {w} × {h} cases (chaque taille comptée seule)",
   'layout.title': 'Disposition',
   'layout.equipment': 'Équipement',
-  'layout.hidden': 'Potion (non listée)',
+  'layout.hidden': 'Objet divers (non listé)',
   'layout.inventory': 'Inventaire',
   'layout.stash': 'Coffre personnel',
   'layout.weaponSet': "Jeu d'armes {n}",

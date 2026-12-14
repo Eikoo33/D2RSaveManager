@@ -9,10 +9,10 @@ use axum::http::Request;
 use axum::http::header::{ALLOW, CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::export::inventory::tables;
 use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
-use d2r_app::scan::Languages;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::search_index::IndexedItem;
 use d2r_app::scan::snapshot::Snapshot;
+use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::testing::log_capture::captured;
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -106,19 +106,14 @@ fn item(n: usize, code: &str, quality: QualityData) -> IndexedItem {
     })
 }
 
-/// A snapshot of `C:/saves` scanned in `language`, holding an Ort rune, a unique ring and a
-/// potion, which is not exported.
+/// A snapshot of `C:/saves` scanned in `language`, holding an Ort rune and a unique ring.
 fn inventory(language: Language) -> Snapshot {
     let mut snapshot = empty_snapshot(PathBuf::from("C:/saves"));
     snapshot.languages = Languages {
         ui: language,
         items: Language::En,
     };
-    snapshot.items = vec![
-        item(0, "r09", NORMAL),
-        item(1, "rin", UNIQUE),
-        item(2, "hp5", NORMAL),
-    ];
+    snapshot.items = vec![item(0, "r09", NORMAL), item(1, "rin", UNIQUE)];
     snapshot
 }
 
@@ -163,6 +158,7 @@ async fn the_csv_export_is_the_zip_of_the_tables_of_the_inventory_as_an_attachme
                 ui: Language::En,
                 items: Language::En,
             },
+            misc_items: MiscItems::Hidden,
         }]
     );
 }

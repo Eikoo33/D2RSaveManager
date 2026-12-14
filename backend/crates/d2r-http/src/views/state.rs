@@ -62,6 +62,8 @@ pub(crate) struct SettingsView {
     pub mule_regex: String,
     /// Continuous scan while the game runs, in seconds.
     pub live_scan_seconds: i32,
+    /// Whether the miscellaneous items are listed.
+    pub show_misc_items: bool,
 }
 
 /// Settings and state of the copy of the saves (`GET /api/backup`).
@@ -145,10 +147,11 @@ mod tests {
             scan_interval_minutes: 5,
             mule_regex: "^Mule".to_owned(),
             live_scan_seconds: 2,
+            show_misc_items: true,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true}"#
         );
     }
 

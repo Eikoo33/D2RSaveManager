@@ -7,7 +7,7 @@ use crate::models::export::ExportSheet;
 use crate::models::items::ItemRecord;
 
 /// The sheets of `items`, in the order of [`Sheet::ALL`], each with its items in the order of
-/// `items`; an item that is not exported is dropped, and a sheet without items is absent.
+/// `items`; a sheet without items is absent.
 pub fn group<'a>(
     items: impl IntoIterator<Item = &'a ItemRecord>,
 ) -> Vec<(Sheet, Vec<&'a ItemRecord>)> {
@@ -148,9 +148,9 @@ mod tests {
     }
 
     #[test]
-    fn the_items_that_are_not_exported_are_dropped() {
+    fn the_miscellaneous_items_but_the_potions_are_grouped_like_the_other_items() {
         // Super Healing Potion, Scroll of Town Portal, Tome of Identify, Arrows, Bolts,
-        // Horadric Cube, Key, Hand Axe
+        // Horadric Cube, Key, Hand Axe, Oil Potion
         let items = [
             record("potion", "hp5", NORMAL),
             record("scroll", "tsc", NORMAL),
@@ -160,8 +160,19 @@ mod tests {
             record("cube", "box", NORMAL),
             record("key", "key", NORMAL),
             record("axe", "hax", NORMAL),
+            record("throwing potion", "ops", NORMAL),
         ];
-        assert_eq!(ids(&group(&items)), [(Sheet::Normal, vec!["axe"])]);
+        assert_eq!(
+            ids(&group(&items)),
+            [
+                (Sheet::Magic, vec!["arrows"]),
+                (Sheet::Normal, vec!["axe"]),
+                (
+                    Sheet::RunesGemsMaterials,
+                    vec!["scroll", "tome", "bolts", "cube", "key"]
+                ),
+            ]
+        );
     }
 
     #[test]

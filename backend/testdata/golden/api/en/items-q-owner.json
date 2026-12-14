@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 31,
-      "entryTotal": 31,
+      "total": 29,
+      "entryTotal": 29,
       "page": 0,
       "size": 100,
       "entries": [
@@ -1643,110 +1643,6 @@
           ]
         },
         {
-          "key": "item:/Eikar#14",
-          "items": [
-            {
-              "id": "/Eikar#14",
-              "item": {
-                "name": "Tome of Identify",
-                "baseName": "Tome of Identify",
-                "code": "ibk",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 10,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 20,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 1,
-              "y": 0,
-              "contentHash": "a6fb07a5bdcca63a"
-            }
-          ]
-        },
-        {
-          "key": "item:/Eikar#12",
-          "items": [
-            {
-              "id": "/Eikar#12",
-              "item": {
-                "name": "Tome of Town Portal",
-                "baseName": "Tome of Town Portal",
-                "code": "tbk",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 10,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 20,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 0,
-              "y": 0,
-              "contentHash": "8c6ee40b7f833938"
-            }
-          ]
-        },
-        {
           "key": "item:/Eikar#16",
           "items": [
             {
@@ -1916,7 +1812,7 @@
         {
           "key": "misc",
           "label": "Misc",
-          "count": 3
+          "count": 1
         }
       ],
       "qualities": [
@@ -1948,14 +1844,14 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 3
+          "count": 1
         }
       ],
       "owners": [
         {
           "key": "/Eikar",
           "label": "Eikar",
-          "count": 31
+          "count": 29
         }
       ],
       "codes": []

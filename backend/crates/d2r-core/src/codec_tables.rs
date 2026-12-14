@@ -206,10 +206,12 @@ pub struct ItemBase {
     pub dexterity_bonus: u32,
     /// Type descending from `char`.
     pub charm: bool,
-    /// Type descending from `scro` or from `book`.
-    pub scroll_or_book: bool,
-    /// Type descending from `misl`: arrows and bolts.
-    pub missile: bool,
+    /// Type descending from `tpot`: gas and oil potions.
+    pub throwing_potion: bool,
+    /// Miscellaneous item, hidden from the item lists by default: type descending from
+    /// `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`, or one of the real
+    /// quest items (`REAL_QUEST_ITEMS`).
+    pub misc_item: bool,
     /// Width in the inventory (`invwidth`), 0 if negative or invalid.
     pub inv_width: u32,
     /// Height in the inventory (`invheight`), 0 if negative or invalid.
@@ -307,12 +309,28 @@ fn parse_stats(itemstatcost: &str) -> Stats {
     (stats, desc_groups)
 }
 
+/// Root item types whose descendants are miscellaneous items: potions, tomes, scrolls, keys,
+/// arrows, bolts, throwing potions and ears.
+const MISC_ITEM_TYPES: [&str; 8] = [
+    "poti", "book", "scro", "key", "bowq", "xboq", "tpot", "play",
+];
+
+/// Codes of the real quest items, miscellaneous items unlike the other items of type `ques`
+/// (Horadric Cube, keys of Terror / Hate / Destruction, essences, Uber materials…).
+const REAL_QUEST_ITEMS: [&str; 14] = [
+    "bks", "bkd", "xyz", "j34", "g34", "bbb", "tr1", "mss", "ass", "qey", "qhr", "qbr", "ice",
+    "tr2",
+];
+
 /// Items of `weapons`, `armor` then `misc`: the first code wins, rows without a code are
 /// ignored. The families come from the descendants of the root types.
 fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
     let types = ItemTypes::parse(sources.itemtypes);
-    let [charms, scrolls, books, missiles] =
-        ["char", "scro", "book", "misl"].map(|root| types.descendants(root));
+    let [charms, throwing_potions] = ["char", "tpot"].map(|root| types.descendants(root));
+    let misc_types: Vec<_> = MISC_ITEM_TYPES
+        .iter()
+        .map(|root| types.descendants(root))
+        .collect();
     let categories =
         Category::PRIORITY.map(|category| (category, types.descendants(category.code())));
     let mut items = HashMap::new();
@@ -347,8 +365,9 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 strength_bonus: number("StrBonus"),
                 dexterity_bonus: number("DexBonus"),
                 charm: charms.contains(item_type),
-                scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
-                missile: missiles.contains(item_type),
+                throwing_potion: throwing_potions.contains(item_type),
+                misc_item: REAL_QUEST_ITEMS.contains(&code)
+                    || misc_types.iter().any(|types| types.contains(item_type)),
                 inv_width: table.get_number(row, "invwidth"),
                 inv_height: table.get_number(row, "invheight"),
             });
@@ -466,8 +485,8 @@ mod tests {
             strength_bonus: 0,
             dexterity_bonus: 0,
             charm: false,
-            scroll_or_book: false,
-            missile: false,
+            throwing_potion: false,
+            misc_item: false,
             inv_width: 0,
             inv_height: 0,
         }
@@ -586,8 +605,7 @@ mod tests {
         let item = tables.item(code).unwrap();
         [
             ("charm", item.charm),
-            ("scroll_or_book", item.scroll_or_book),
-            ("missile", item.missile),
+            ("throwing_potion", item.throwing_potion),
         ]
         .into_iter()
         .filter_map(|(name, set)| set.then_some(name))
@@ -598,22 +616,113 @@ mod tests {
     fn the_families_come_from_the_descendants_of_their_root_types() {
         let types = "Code\tEquiv1\tEquiv2\n\
                      scha\tchar\t\n\
-                     tome\tbook\t\n\
-                     bowq\tmisl\tseco\n";
+                     thro\tweap\t\n\
+                     tpot\tthro\t\n\
+                     poti\tmisc\t\n\
+                     gas\ttpot\t\n";
         let tables = items(
             types,
-            "code\ttype\nc\tmisc\n",
+            "code\ttype\nc\tmisc\nk\tthro\nl\ttpot\n",
             NO_ITEMS,
-            "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\nl\tbowq\nm\tmisl\n",
+            "code\ttype\ne\t\nf\tscha\nm\tgas\np\tpoti\n",
         );
         let none: [&str; 0] = [];
         assert_eq!(families(&tables, "c"), none);
         assert_eq!(families(&tables, "e"), none);
         assert_eq!(families(&tables, "f"), ["charm"]);
-        assert_eq!(families(&tables, "g"), ["scroll_or_book"]);
-        assert_eq!(families(&tables, "h"), ["scroll_or_book"]);
-        assert_eq!(families(&tables, "l"), ["missile"]);
-        assert_eq!(families(&tables, "m"), ["missile"]);
+        assert_eq!(families(&tables, "k"), none);
+        assert_eq!(families(&tables, "l"), ["throwing_potion"]);
+        assert_eq!(families(&tables, "m"), ["throwing_potion"]);
+        assert_eq!(families(&tables, "p"), none);
+    }
+
+    #[test]
+    fn a_misc_item_has_a_type_descending_from_a_hidden_root_type() {
+        let types = "Code\tEquiv1\tEquiv2\n\
+                     misc\t\t\n\
+                     poti\tmisc\t\n\
+                     hpot\tpoti\t\n\
+                     mpot\tpoti\t\n\
+                     rpot\thpot\tmpot\n\
+                     book\tmisc\t\n\
+                     scro\tmisc\t\n\
+                     key\tmisc\t\n\
+                     misl\tmisc\t\n\
+                     bowq\tmisl\tseco\n\
+                     xboq\tmisl\tseco\n\
+                     mboq\tbowq\t\n\
+                     mxbq\txboq\t\n\
+                     thro\tweap\t\n\
+                     tpot\tthro\t\n\
+                     jave\tthro\t\n\
+                     play\tmisc\t\n\
+                     torc\tmisc\t\n\
+                     elix\tmisc\t\n\
+                     body\tmisc\t\n\
+                     ques\t\t\n\
+                     weap\t\t\n";
+        let hidden = [
+            "poti", "hpot", "rpot", "book", "scro", "key", "bowq", "xboq", "mboq", "mxbq", "tpot",
+            "play",
+        ];
+        let shown = [
+            "misc", "misl", "thro", "jave", "torc", "elix", "body", "ques", "weap", "zzz", "",
+        ];
+        let misc: String = hidden
+            .iter()
+            .chain(&shown)
+            .map(|item_type| format!("i{item_type}\t{item_type}\n"))
+            .collect();
+        let tables = items(types, NO_ITEMS, NO_ITEMS, &format!("code\ttype\n{misc}"));
+        let misc_item = |item_type: &str| tables.item(&format!("i{item_type}")).unwrap().misc_item;
+        for item_type in hidden {
+            assert!(misc_item(item_type), "{item_type}");
+        }
+        for item_type in shown {
+            assert!(!misc_item(item_type), "{item_type}");
+        }
+    }
+
+    #[test]
+    fn only_the_real_quest_items_are_misc_items() {
+        let game = CodecTables::game();
+        let misc_item = |code| game.item(code).unwrap().misc_item;
+        let real = [
+            "bks", "bkd", "xyz", "j34", "g34", "bbb", "tr1", "mss", "ass", "qey", "qhr", "qbr",
+            "ice", "tr2",
+        ];
+        for code in real {
+            assert_eq!(game.item(code).unwrap().type_code, "ques", "{code}");
+            assert!(misc_item(code), "{code}");
+        }
+        let others = [
+            "box", "pk1", "pk2", "pk3", "dhn", "bey", "mbr", "toa", "tes", "ceh", "bet", "fed",
+            "std", "xa1", "xa2", "xa3", "xa4", "xa5", "ua1", "ua2", "ua3", "ua4", "ua5", "um1",
+            "um2", "um3", "um4", "um5", "um6",
+        ];
+        for code in others {
+            assert_eq!(game.item(code).unwrap().type_code, "ques", "{code}");
+            assert!(!misc_item(code), "{code}");
+        }
+    }
+
+    #[test]
+    fn the_misc_items_of_the_game_tables() {
+        let game = CodecTables::game();
+        let misc_item = |code| game.item(code).unwrap().misc_item;
+        // potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears
+        for code in [
+            "hp1", "hpf", "mp5", "mpf", "rvs", "rvl", "vps", "yps", "wms", "tbk", "ibk", "tsc",
+            "isc", "0sc", "key", "luv", "aqv", "cqv", "gps", "opl", "ear",
+        ] {
+            assert!(misc_item(code), "{code}");
+        }
+        // torch, elixir, herb, body parts, rune, gem, jewel, charm, javelin, weapon, armour
+        for code in [
+            "tch", "elx", "hrb", "hrt", "eyz", "r01", "gcv", "jew", "cm1", "jav", "hax", "uap",
+        ] {
+            assert!(!misc_item(code), "{code}");
+        }
     }
 
     #[test]

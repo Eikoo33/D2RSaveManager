@@ -1,5 +1,5 @@
-//! What the scans of the characters and of the shared stashes share: their languages, the
-//! error of a save, and the records of the items of an owner.
+//! What the scans of the characters and of the shared stashes share: their languages and
+//! miscellaneous items, the error of a save, and the records of the items of an owner.
 
 pub(crate) mod cached_read;
 pub mod character_scan;
@@ -14,7 +14,7 @@ pub mod search_index;
 pub mod snapshot;
 pub mod stash_scan;
 
-use d2r_core::codec_tables::Category;
+use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
@@ -24,7 +24,9 @@ use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
 use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+use crate::models::saves::OccupiedCells;
 use crate::save_store::SaveStoreError;
+use crate::settings::Settings;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -33,6 +35,47 @@ pub struct Languages {
     pub ui: Language,
     /// Language of the item descriptions.
     pub items: Language,
+}
+
+/// Whether the miscellaneous items (potions, tomes, scrolls, keys, arrows…) of a scan are
+/// hidden from the item lists, or listed like any item: the `show_misc_items` setting.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MiscItems {
+    /// Not listed, searched nor counted; served only for the layouts.
+    Hidden,
+    /// Listed like any item.
+    Listed,
+}
+
+impl MiscItems {
+    /// The miscellaneous items of `settings`: listed only if they show them.
+    pub fn of(settings: &Settings) -> Self {
+        if settings.show_misc_items {
+            MiscItems::Listed
+        } else {
+            MiscItems::Hidden
+        }
+    }
+
+    /// Whether the item of code `code` is hidden from the item lists: a miscellaneous item
+    /// (`ItemBase.misc_item`) while they are hidden. A hidden item goes neither to a shared
+    /// stash nor into the move buffer.
+    pub(crate) fn hides(self, code: &str) -> bool {
+        self == MiscItems::Hidden
+            && CodecTables::game()
+                .item(code)
+                .is_some_and(|base| base.misc_item)
+    }
+}
+
+/// How a scan shows the items: in which languages, and whether the miscellaneous items are
+/// hidden.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ScanView {
+    /// Languages of the interface and of the items.
+    pub languages: Languages,
+    /// Whether the miscellaneous items are hidden or listed.
+    pub misc_items: MiscItems,
 }
 
 /// Why a save (character or shared stash), or its items, could not be read.
@@ -56,10 +99,22 @@ impl Serialize for SaveError {
     }
 }
 
-/// Whether an item is never listed (a potion): it is neither in the detail, nor in the stashes,
-/// nor in the search, nor in the counters.
-pub(crate) fn is_hidden(record: &ItemRecord) -> bool {
-    record.item.category == Category::Potion
+/// Whether an item is hidden by a scan whose miscellaneous items are `misc_items`: it is then
+/// neither in the detail, nor in the stashes, nor in the search, nor in the counters.
+pub(crate) fn is_hidden(record: &ItemRecord, misc_items: MiscItems) -> bool {
+    misc_items.hides(&record.item.code)
+}
+
+/// The cells of its grid taken by the item `record`.
+pub(crate) fn occupied_cells(record: &ItemRecord) -> OccupiedCells {
+    OccupiedCells {
+        code: record.item.code.clone(),
+        location: record.location,
+        x: record.x,
+        y: record.y,
+        width: record.item.inv_width,
+        height: record.item.inv_height,
+    }
 }
 
 /// Owner of items, as written in their records.
@@ -122,5 +177,57 @@ pub(crate) fn position(item: &Item) -> (u16, u16) {
         (u16::from(item.body_location), 0)
     } else {
         (item.x, item.y)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+    use d2r_core::scan_labels::Location;
+    use d2r_save::item::Item;
+
+    use super::{MiscItems, Owner, is_hidden};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+
+    /// Record of an item of base `code`, in the inventory of a character.
+    fn record(code: &str) -> ItemRecord {
+        let owner = Owner {
+            kind: OwnerKind::Character,
+            id: "/Lydia",
+            name: "Lydia",
+            class_name: None,
+            folder: "",
+        };
+        let item = Item {
+            code: code.to_owned(),
+            ..Item::new(0)
+        };
+        let described = ItemDescriber::game().describe_item(&item, 1, Language::En);
+        owner.record(
+            0,
+            described,
+            Location::Inventory,
+            (0, 0),
+            ContentHash(0),
+            Language::En,
+        )
+    }
+
+    #[test]
+    fn the_misc_items_are_hidden_only_while_the_setting_hides_them() {
+        // a potion, a tome, a scroll, a key, arrows, a quest item, a rune and a sword
+        let codes = ["hp1", "tbk", "isc", "key", "aqv", "bks", "r01", "lsd"];
+        let hidden = |misc_items| {
+            codes
+                .into_iter()
+                .filter(|code| is_hidden(&record(code), misc_items))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            hidden(MiscItems::Hidden),
+            ["hp1", "tbk", "isc", "key", "aqv", "bks"]
+        );
+        assert!(hidden(MiscItems::Listed).is_empty());
     }
 }

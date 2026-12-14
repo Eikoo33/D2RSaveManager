@@ -8,7 +8,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::search::normalize;
 
 use crate::models::items::ItemRecord;
-use crate::models::saves::{CharacterDetail, CharacterInfo};
+use crate::models::saves::{CharacterDetail, CharacterInfo, StashDetail};
 use crate::models::sets_and_uniques::{SetInfo, SetMember, SetOwner, UniqueInfo};
 use crate::scan::save_files::eq_ignore_case;
 use crate::scan::snapshot::Snapshot;
@@ -44,7 +44,7 @@ pub fn characters<'a>(snapshot: &'a Snapshot, folder: Option<&str>) -> Vec<&'a C
 }
 
 /// The character `name` of `folder` (the root if empty), the identifier compared regardless
-/// of case, with its items, the cells of its hidden items, its potions and its carry conflicts.
+/// of case, with its items, its hidden items and the cells they take, and its carry conflicts.
 pub fn character(
     snapshot: &Snapshot,
     folder: &str,
@@ -69,7 +69,11 @@ pub fn character(
             .get(&info.id)
             .cloned()
             .unwrap_or_default(),
-        potions: snapshot.potions.get(&info.id).cloned().unwrap_or_default(),
+        hidden_items: snapshot
+            .hidden_items
+            .get(&info.id)
+            .cloned()
+            .unwrap_or_default(),
         inventory_carry_conflicts: snapshot
             .inventory_carry_conflicts
             .get(&info.id)
@@ -80,6 +84,15 @@ pub fn character(
         mercenary_stats: snapshot.mercenary_stats.get(&info.id).cloned(),
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
     })
+}
+
+/// The shared stash `id`: its listed items and its hidden ones, all empty if it is unknown.
+pub fn stash<'a>(snapshot: &'a Snapshot, id: &str) -> StashDetail<'a> {
+    StashDetail {
+        items: owner_items(snapshot, id),
+        hidden_cells: snapshot.hidden_cells.get(id).map_or(&[], Vec::as_slice),
+        hidden_items: snapshot.hidden_items.get(id).map_or(&[], Vec::as_slice),
+    }
 }
 
 /// The items of the owner (character or stash) `owner_id`, none if it is unknown.
@@ -216,21 +229,21 @@ mod tests {
 
     use super::{
         NotFound, SnapshotStatus, character, characters, owner_items, set_info, snapshot_status,
-        unique_info,
+        stash, unique_info,
     };
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
-        OccupiedCells,
+        OccupiedCells, StashDetail,
     };
     use crate::models::sets_and_uniques::SetOwner;
     use crate::models::statistics::{
         CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
         StatValues,
     };
-    use crate::scan::Languages;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
+    use crate::scan::{Languages, MiscItems};
     use crate::time::timestamp::Timestamp;
 
     /// The character `name` of `folder`.
@@ -376,13 +389,14 @@ mod tests {
                 ui: Language::En,
                 items: Language::En,
             },
+            misc_items: MiscItems::Hidden,
             root_exists: true,
             folders: Vec::new(),
             characters,
             stashes: Vec::new(),
             items,
             hidden_cells: HashMap::from([("/Azula".to_owned(), vec![cells(3)])]),
-            potions: HashMap::from([("/Azula".to_owned(), vec![plain("/Azula", 2).record])]),
+            hidden_items: HashMap::from([("/Azula".to_owned(), vec![plain("/Azula", 2).record])]),
             inventory_carry_conflicts: HashMap::from([("/Azula".to_owned(), vec![conflict()])]),
             experiences: HashMap::from([("/Azula".to_owned(), experience())]),
             stats: HashMap::from([("/Azula".to_owned(), stats())]),
@@ -483,6 +497,34 @@ mod tests {
     }
 
     #[test]
+    fn a_stash_holds_its_items_and_its_hidden_ones_and_an_unknown_one_nothing() {
+        let mut library = library();
+        let shared = "/Shared.d2i".to_owned();
+        library.hidden_cells.insert(shared.clone(), vec![cells(4)]);
+        let hidden = plain("/Shared.d2i", 1).record;
+        library
+            .hidden_items
+            .insert(shared.clone(), vec![hidden.clone()]);
+        let item = plain("/Shared.d2i", 0).record;
+        assert_eq!(
+            stash(&library, &shared),
+            StashDetail {
+                items: vec![&item],
+                hidden_cells: &[cells(4)],
+                hidden_items: &[hidden],
+            }
+        );
+        assert_eq!(
+            stash(&library, "/shared.d2i"),
+            StashDetail {
+                items: Vec::new(),
+                hidden_cells: &[],
+                hidden_items: &[],
+            }
+        );
+    }
+
+    #[test]
     fn a_character_is_found_regardless_of_case_with_its_items_cells_conflicts_and_statistics() {
         let library = library();
         let azula = character(&library, "", "AZULA").expect("found");
@@ -492,7 +534,7 @@ mod tests {
                 character: info("", "Azula"),
                 items: vec![plain("/Azula", 0).record, plain("/Azula", 1).record],
                 hidden_cells: vec![cells(3)],
-                potions: vec![plain("/Azula", 2).record],
+                hidden_items: vec![plain("/Azula", 2).record],
                 inventory_carry_conflicts: vec![conflict()],
                 experience: Some(experience()),
                 stats: stats(),
@@ -504,7 +546,7 @@ mod tests {
         assert_eq!(lydia.character.id, "Mules/Lydia");
         assert_eq!(lydia.items.len(), 1);
         assert!(lydia.hidden_cells.is_empty());
-        assert!(lydia.potions.is_empty());
+        assert!(lydia.hidden_items.is_empty());
         assert!(lydia.inventory_carry_conflicts.is_empty());
         assert_eq!(
             (

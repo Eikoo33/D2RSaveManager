@@ -78,37 +78,24 @@ impl Sheet {
         translations::text(language, key)
     }
 
-    /// Sheet of `item`, `None` for an item that is not exported: potions, scrolls and tomes
-    /// (item types descending from `scro` or `book` in the tables of the game), arrows and
-    /// bolts whatever their quality (types descending from `misl`), the Horadric Cube (`box`)
-    /// and the Key that opens the chests (`key`). A runeword is in the runewords whatever the
-    /// quality of its base, and a charm in the charms whatever its quality; runes, gems and
-    /// the normal misc items (keys of the Pandemonium, essences, tokens, organs, worldstone
-    /// shards…) are materials; any other item is in the sheet of its quality, the superior,
-    /// inferior and unknown qualities with the normal one.
-    ///
-    /// # Panics
-    ///
-    /// If the code of `item` is unknown: the describer refuses such an item.
+    /// Sheet of `item`, `None` for a potion or a throwing potion, never exported. The other
+    /// miscellaneous items have one (the scan leaves them out of the snapshot while they are
+    /// hidden). A runeword is in the runewords whatever the quality of its base, and a charm
+    /// in the charms whatever its quality; runes, gems and the normal misc items (scrolls,
+    /// tomes, keys, arrows and bolts, the Horadric Cube, ears, quest items, essences, tokens,
+    /// organs, worldstone shards…) are materials; any other item is in the sheet of its
+    /// quality, the superior, inferior and unknown qualities with the normal one.
     pub fn of(item: &DescribedItem) -> Option<Sheet> {
-        let base = CodecTables::game()
+        let throwing_potion = CodecTables::game()
             .item(&item.code)
-            .expect("base of a described item");
-        // excluded by code: the Horadric Cube has no type of its own (`ques`, like the
-        // essences, tokens and keys of the Pandemonium that are exported), and the type `key`
-        // of the Key also holds The Black Tower Key (`luv`)
-        if item.category == Category::Potion
-            || base.scroll_or_book
-            || base.missile
-            || item.code == "box"
-            || item.code == "key"
-        {
+            .is_some_and(|base| base.throwing_potion);
+        if item.category == Category::Potion || throwing_potion {
             return None;
         }
         if item.runeword {
             return Some(Sheet::Runewords);
         }
-        let sheet = match (item.category, item.quality) {
+        Some(match (item.category, item.quality) {
             (Category::Charm, _) => Sheet::Charms,
             (Category::Rune | Category::Gem, _) | (Category::Misc, "normal") => {
                 Sheet::RunesGemsMaterials
@@ -120,8 +107,7 @@ impl Sheet {
             (_, "crafted") => Sheet::Crafted,
             (_, "magic") => Sheet::Magic,
             _ => Sheet::Normal,
-        };
-        Some(sheet)
+        })
     }
 }
 
@@ -265,21 +251,50 @@ mod tests {
     }
 
     #[test]
-    fn potions_scrolls_and_tomes_are_not_exported() {
-        // Super Healing Potion, Scroll of Town Portal, Scroll of Identify, Scroll of
-        // Knowledge, Tome of Town Portal, Tome of Identify
-        for code in ["hp5", "tsc", "isc", "0sc", "tbk", "ibk"] {
-            assert_eq!(sheet(code, NORMAL), None, "{code}");
+    fn the_miscellaneous_items_that_are_normal_misc_items_are_materials() {
+        // Scroll of Town Portal, Scroll of Identify, Scroll of Knowledge, Tome of Town Portal,
+        // Tome of Identify, Key, The Black Tower Key, Arrows, Bolts, Horadric Cube, Ear,
+        // Scroll of Inifuss, Horadric Scroll, Mephisto's Soulstone
+        for code in [
+            "tsc", "isc", "0sc", "tbk", "ibk", "key", "luv", "aqv", "cqv", "box", "ear", "bks",
+            "tr1", "mss",
+        ] {
+            assert_eq!(
+                sheet(code, NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
         }
     }
 
     #[test]
-    fn arrows_bolts_the_horadric_cube_and_the_key_are_not_exported_whatever_their_quality() {
-        // Arrows, Bolts, Horadric Cube, Key (opens the chests)
-        for code in ["aqv", "cqv", "box", "key"] {
-            for quality in [NORMAL, MAGIC, RARE] {
+    fn potions_and_throwing_potions_are_never_exported() {
+        // Super Healing Potion, Full Rejuvenation Potion, Stamina Potion, Antidote Potion,
+        // Thawing Potion, Rancid Gas Potion, Oil Potion, Choking Gas Potion
+        for code in ["hp5", "rvl", "vps", "yps", "wms", "gps", "ops", "gpm"] {
+            for quality in [NORMAL, MAGIC] {
                 assert_eq!(sheet(code, quality), None, "{code} {quality:?}");
             }
+        }
+    }
+
+    #[test]
+    fn the_quest_potions_and_the_elixirs_are_materials() {
+        // Potion of Life, Malah's Potion, Elixir
+        for code in ["xyz", "ice", "elx"] {
+            assert_eq!(
+                sheet(code, NORMAL),
+                Some(Sheet::RunesGemsMaterials),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn magic_and_rare_quivers_are_in_the_sheet_of_their_quality() {
+        for code in ["aqv", "cqv"] {
+            assert_eq!(sheet(code, MAGIC), Some(Sheet::Magic), "{code}");
+            assert_eq!(sheet(code, RARE), Some(Sheet::Rares), "{code}");
         }
     }
 
@@ -390,12 +405,16 @@ mod tests {
             (&stash, "Hellfire Torch", Some(Sheet::Charms)),
             (&eikar, "Small Charm of Good Luck", Some(Sheet::Charms)),
             (&stash, "Key of Terror", Some(Sheet::RunesGemsMaterials)),
-            (&lydia, "Key", None),
-            (&lydia, "Arrows", None),
-            (&lydia, "Horadric Cube", None),
-            (&eikar, "Horadric Cube", None),
-            (&lydia, "Tome of Town Portal", None),
-            (&eikar, "Tome of Identify", None),
+            (&lydia, "Key", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Arrows", Some(Sheet::RunesGemsMaterials)),
+            (&lydia, "Horadric Cube", Some(Sheet::RunesGemsMaterials)),
+            (&eikar, "Horadric Cube", Some(Sheet::RunesGemsMaterials)),
+            (
+                &lydia,
+                "Tome of Town Portal",
+                Some(Sheet::RunesGemsMaterials),
+            ),
+            (&eikar, "Tome of Identify", Some(Sheet::RunesGemsMaterials)),
             (&lydia, "Super Healing Potion", None),
             (&eikar, "Full Rejuvenation Potion", None),
         ];

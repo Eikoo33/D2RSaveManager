@@ -12,9 +12,9 @@ use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::history_store::{RunPage, page_of};
 use d2r_app::history::scan_history::ScanRecord;
 use d2r_app::inbound::Application;
-use d2r_app::scan::Languages;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
+use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::{Backup, Settings, TimeOfDay};
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::table_writer::FakeTableWriter;
@@ -112,6 +112,7 @@ impl FakeApp {
                 scan_interval_minutes: 0,
                 live_scan_seconds: 0,
                 mule_regex: "^(Mule|Toto)".to_owned(),
+                show_misc_items: false,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),
@@ -176,13 +177,14 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
             ui: Language::En,
             items: Language::En,
         },
+        misc_items: MiscItems::Hidden,
         root_exists: true,
         folders: Vec::new(),
         characters: Vec::new(),
         stashes: Vec::new(),
         items: Vec::new(),
         hidden_cells: Default::default(),
-        potions: Default::default(),
+        hidden_items: Default::default(),
         inventory_carry_conflicts: Default::default(),
         experiences: Default::default(),
         stats: Default::default(),

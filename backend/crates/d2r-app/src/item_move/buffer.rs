@@ -25,9 +25,10 @@ use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::RefusedSource;
 use crate::item_move::save_items::{
-    NumberedItem, OwnerFileError, character_items, is_potion, is_stash, owner_file, stash_items,
+    NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
 use crate::save_store::{SaveStore, SaveStoreError};
+use crate::scan::MiscItems;
 use crate::scan::character_scan::description_level;
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::stash_scan::STASH_LEVEL;
@@ -62,9 +63,10 @@ pub enum BufferError {
     /// The item lies where the move would not take it from.
     #[error("the item cannot be moved from where it lies: {0:?}")]
     SourceNotAllowed(RefusedSource),
-    /// The item is a potion, which is moved only from the layouts of its character.
-    #[error("a potion does not go into the buffer")]
-    PotionNotBufferable,
+    /// The item is hidden by the settings (a miscellaneous item while they hide them): it is
+    /// moved only from the layouts of its owner.
+    #[error("a hidden item does not go into the buffer")]
+    HiddenItemNotBufferable,
 }
 
 /// Where the item of a reference lies now, as the scan lists it (`ItemRecord`).
@@ -157,11 +159,13 @@ pub struct BufferService<'a> {
     pub buffer: &'a dyn MoveBufferStore,
     /// The saves folder.
     pub saves_dir: &'a Path,
+    /// Whether the miscellaneous items are hidden or listed.
+    pub misc_items: MiscItems,
 }
 
 impl BufferService<'_> {
     /// Adds the item named `item` by the API, read from its file, named in `language`;
-    /// refused if the move would not take it from where it lies, if it is a potion, or if the
+    /// refused if the move would not take it from where it lies, if the settings hide it, or if the
     /// buffer already holds it. An unreadable buffer is logged and starts empty.
     pub fn add_item(
         &self,
@@ -183,8 +187,8 @@ impl BufferService<'_> {
         let numbered = save.numbered();
         let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
         found.movable().map_err(BufferError::SourceNotAllowed)?;
-        if is_potion(found.item) {
-            return Err(BufferError::PotionNotBufferable);
+        if self.misc_items.hides(&found.item.code) {
+            return Err(BufferError::HiddenItemNotBufferable);
         }
         let list = found.origin.list().expect("a movable item lies in a list");
         // the name of an item does not depend on the level of its owner
@@ -463,9 +467,9 @@ mod tests {
     use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::move_service::RefusedSource;
     use crate::save_store::{FileMetadata, SaveStoreError};
-    use crate::scan::Languages;
     use crate::scan::character_scan::scan_character;
     use crate::scan::stash_scan::scan_stash;
+    use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::log_capture::captured;
     use crate::testing::move_buffer_store::FakeMoveBufferStore;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
@@ -521,11 +525,22 @@ mod tests {
         )
     }
 
+    /// The buffer over `saves`, the miscellaneous items hidden, as by default.
     fn service<'a>(saves: &'a FakeStore, buffer: &'a FakeMoveBufferStore) -> BufferService<'a> {
+        service_with(MiscItems::Hidden, saves, buffer)
+    }
+
+    /// The buffer over `saves`, the miscellaneous items `misc_items`.
+    fn service_with<'a>(
+        misc_items: MiscItems,
+        saves: &'a FakeStore,
+        buffer: &'a FakeMoveBufferStore,
+    ) -> BufferService<'a> {
         BufferService {
             saves,
             buffer,
             saves_dir: Path::new(SAVES),
+            misc_items,
         }
     }
 
@@ -561,9 +576,12 @@ mod tests {
             modified: Timestamp::from_millis(0),
             size: 0,
         };
-        let languages = Languages {
-            ui: language,
-            items: language,
+        let view = ScanView {
+            languages: Languages {
+                ui: language,
+                items: language,
+            },
+            misc_items: MiscItems::Hidden,
         };
         let records = if name.ends_with(".d2i") {
             scan_stash(
@@ -572,7 +590,7 @@ mod tests {
                 file,
                 metadata,
                 "",
-                languages,
+                view,
             )
             .items
         } else {
@@ -584,7 +602,7 @@ mod tests {
                 metadata,
                 "",
                 &[],
-                languages,
+                view,
             )
             .items
         };
@@ -725,7 +743,8 @@ mod tests {
     fn the_last_item_of_a_save_can_be_added() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
         let buffer = FakeMoveBufferStore::default();
-        let service = service(&saves, &buffer);
+        // Lydia's last item is her quiver, a miscellaneous item: listed, it is taken
+        let service = service_with(MiscItems::Listed, &saves, &buffer);
         let lydia = service.add_item(&item_id("/Lydia#51"), Language::En);
         assert_eq!(
             lydia.map(|added| (added.place.list, added.name)),
@@ -831,9 +850,9 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
-    #[test]
-    fn a_potion_of_a_grid_is_refused_from_the_buffer() {
-        // Lydia's item 21, a potion of her belt, moved to a free cell of her personal stash
+    /// Lydia's save, the potion of her belt (item 21) moved to a free cell of her personal
+    /// stash: it keeps its number.
+    fn lydia_with_a_potion_in_the_stash() -> Vec<u8> {
         let potion = read_d2s(LYDIA).expect("character").items[21]
             .byte_range
             .clone();
@@ -842,14 +861,64 @@ mod tests {
             x: 5,
             y: 5,
         };
-        let lydia = move_item(LYDIA, ListKind::Character, potion, placement).expect("moved");
+        move_item(LYDIA, ListKind::Character, potion, placement).expect("moved")
+    }
+
+    /// Lydia's hidden items that the move takes: the potion of her personal stash, her key
+    /// (item 8), her Tome of Town Portal (item 33) and her quiver, equipped (item 51).
+    const LYDIA_HIDDEN: [&str; 4] = ["/Lydia#21", "/Lydia#8", "/Lydia#33", "/Lydia#51"];
+
+    #[test]
+    fn a_hidden_item_is_refused_from_the_buffer() {
+        let lydia = lydia_with_a_potion_in_the_stash();
         let saves = store(&[], &[("Lydia.d2s", &lydia)]);
         let buffer = FakeMoveBufferStore::default();
-        assert_eq!(
-            service(&saves, &buffer).add_item(&item_id("/Lydia#21"), Language::En),
-            Err(BufferError::PotionNotBufferable)
-        );
+        for id in LYDIA_HIDDEN {
+            assert_eq!(
+                service(&saves, &buffer).add_item(&item_id(id), Language::En),
+                Err(BufferError::HiddenItemNotBufferable),
+                "{id}"
+            );
+        }
         assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn with_the_misc_items_listed_a_hidden_item_goes_into_the_buffer() {
+        let lydia = lydia_with_a_potion_in_the_stash();
+        let saves = store(&[], &[("Lydia.d2s", &lydia)]);
+        let buffer = FakeMoveBufferStore::default();
+        let listed = service_with(MiscItems::Listed, &saves, &buffer);
+        for id in LYDIA_HIDDEN {
+            assert!(listed.add_item(&item_id(id), Language::En).is_ok(), "{id}");
+        }
+        assert_eq!(buffer.references().map(|added| added.len()), Some(4));
+    }
+
+    #[test]
+    fn a_hidden_item_added_while_listed_stays_in_the_buffer_once_hidden() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default();
+        let tome = service_with(MiscItems::Listed, &saves, &buffer)
+            .add_item(&item_id("/Lydia#33"), Language::En)
+            .expect("added");
+
+        let listing = service(&saves, &buffer).list(Language::En);
+
+        assert_eq!(
+            listing
+                .entries
+                .iter()
+                .map(|entry| (
+                    &entry.reference,
+                    entry.item.id.to_string(),
+                    entry.item.location
+                ))
+                .collect::<Vec<_>>(),
+            [(&tome, "/Lydia#33".to_owned(), Location::Inventory)]
+        );
+        assert_eq!(listing.removed, []);
+        assert_eq!(listing.entries[0].item.item.code, "tbk");
     }
 
     #[test]
@@ -1397,8 +1466,8 @@ mod tests {
                 "the item cannot be moved from where it lies: Corpse",
             ),
             (
-                BufferError::PotionNotBufferable,
-                "a potion does not go into the buffer",
+                BufferError::HiddenItemNotBufferable,
+                "a hidden item does not go into the buffer",
             ),
         ];
         for (error, text) in texts {

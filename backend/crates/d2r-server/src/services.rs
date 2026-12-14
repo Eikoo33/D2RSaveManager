@@ -84,7 +84,6 @@ mod tests {
         Application, ArchiveCommands, BackupCommands, BufferCommands, TrayFacade,
     };
     use d2r_app::item_move::item_id::{ItemId, OwnerId};
-    use d2r_app::scan::Languages;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::time::clock::Clock;
@@ -191,14 +190,7 @@ mod tests {
 
     /// The scan settings of `services`.
     fn scan_settings(services: &Services) -> ScanSettings {
-        let settings = services.settings();
-        ScanSettings {
-            saves_dir: settings.saves_dir,
-            languages: Languages {
-                ui: settings.language,
-                items: settings.item_language,
-            },
-        }
+        ScanSettings::of(&services.settings())
     }
 
     #[test]

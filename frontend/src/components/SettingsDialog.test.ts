@@ -12,6 +12,7 @@ const SETTINGS: Settings = {
   scanIntervalMinutes: 5,
   muleRegex: '^Mule',
   liveScanSeconds: 0,
+  showMiscItems: false,
 }
 
 /** dialogue ouvert, réglages lus */
@@ -61,11 +62,16 @@ describe('réglages', () => {
       'Interface language',
       'Item language',
       'Mule pattern',
+      'Show miscellaneous items in the item lists',
     ])
     expect(w.findAll('code').map((c) => c.text())).toEqual([
       'C:\\Users\\<you>\\Saved Games\\Diablo II Resurrected',
       '/mnt/c/Users/<you>/Saved Games/Diablo II Resurrected',
     ])
+    expect(w.text()).toContain(
+      'Potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. ' +
+        'Hidden, they stay drawn in the layouts.',
+    )
     expect(w.text()).toContain('Scan settings are in the “Scans” tab, backup settings in the “Backups” tab.')
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
     // bouton à texte : encadré, pas « ghost »
@@ -78,6 +84,11 @@ describe('réglages', () => {
     expect(w.get('h3').text()).toBe('Réglages')
     expect(w.findAll('code')[0].text()).toBe('C:\\Users\\<vous>\\Saved Games\\Diablo II Resurrected')
     expect(w.text()).toContain('Motif des mules')
+    expect(w.text()).toContain("Afficher les objets divers dans les listes d'objets")
+    expect(w.text()).toContain(
+      'Potions, tomes, parchemins, clés, flèches et carreaux, potions de lancer, oreilles et objets de quête. ' +
+        'Masqués, ils restent dessinés dans les dispositions.',
+    )
   })
 
   it('remplit le formulaire avec les réglages du backend', async () => {
@@ -88,11 +99,18 @@ describe('réglages', () => {
     expect(w.find('.error-text').exists()).toBe(false)
   })
 
+  it('coche la case des objets divers quand le backend les affiche', async () => {
+    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, showMiscItems: true })
+    const w = await open()
+    expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
+  })
+
   it("part de la langue courante et du motif par défaut tant que les réglages n'ont pas été lus", () => {
     vi.spyOn(api, 'settings').mockReturnValue(new Promise(() => {}))
     const w = mount(SettingsDialog)
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['en', 'fr'])
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^(Mule|Toto)')
+    expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(false)
   })
 
   it("affiche l'erreur si les réglages ne peuvent pas être lus", async () => {
@@ -130,10 +148,17 @@ describe('réglages', () => {
     await language.setValue('en')
     await itemLanguage.setValue('fr')
     await w.get('input[placeholder="^(Mule|Toto)"]').setValue('  ^Toto  ')
+    await w.get('input[type="checkbox"]').setValue(true)
     await w.get('form').trigger('submit')
     expect(w.get('button.primary').attributes('disabled')).toBeDefined()
     await flushPromises()
-    expect(save).toHaveBeenCalledWith({ savesDir: 'F:\\Saves', language: 'en', itemLanguage: 'fr', muleRegex: '^Toto' })
+    expect(save).toHaveBeenCalledWith({
+      savesDir: 'F:\\Saves',
+      language: 'en',
+      itemLanguage: 'fr',
+      muleRegex: '^Toto',
+      showMiscItems: true,
+    })
     expect(api.status).toHaveBeenCalled()
     // le message suit la langue que le backend vient de confirmer
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Réglages enregistrés']])

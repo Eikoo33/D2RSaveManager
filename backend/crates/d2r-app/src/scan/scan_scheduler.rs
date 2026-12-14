@@ -241,9 +241,9 @@ mod tests {
 
     use super::{LibraryScans, ScanScheduler, Scans, update_settings};
     use crate::backup::game_process::GameProbe;
-    use crate::scan::Languages;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::recorded_scans::RecordedScans;
+    use crate::scan::{Languages, MiscItems};
     use crate::settings::{AppSettings, ConfiguredSettings, SettingsError, SettingsUpdate};
     use crate::testing::clock::FakeClock;
     use crate::testing::history_store::FakeHistoryStore;
@@ -643,6 +643,7 @@ mod tests {
                 ui: Language::Fr,
                 items: Language::En,
             },
+            misc_items: MiscItems::Hidden,
         };
         // the root and its archive folder
         assert_eq!(library.current(&english).characters.len(), 2);
@@ -661,6 +662,7 @@ mod tests {
                 ui: Language::Fr,
                 items: Language::Fr,
             },
+            misc_items: MiscItems::Hidden,
         });
         assert_eq!(
             snapshot

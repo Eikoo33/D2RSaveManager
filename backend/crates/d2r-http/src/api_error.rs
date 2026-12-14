@@ -112,7 +112,7 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::UnknownSize
         | ErrorCode::CubeLeavesCharacter
         | ErrorCode::CubeIntoItself
-        | ErrorCode::PotionToSharedStash
+        | ErrorCode::HiddenItemToSharedStash
         | ErrorCode::NoCube
         | ErrorCode::UniqueCharmAlreadyInInventory
         | ErrorCode::NoRoom
@@ -120,7 +120,7 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::EquipRefused
         | ErrorCode::ItemChanged
         | ErrorCode::AlreadyInBuffer
-        | ErrorCode::PotionNotBufferable => StatusCode::CONFLICT,
+        | ErrorCode::HiddenItemNotBufferable => StatusCode::CONFLICT,
     }
 }
 
@@ -157,7 +157,7 @@ mod tests {
         (ErrorCode::UnknownSize, 409),
         (ErrorCode::CubeLeavesCharacter, 409),
         (ErrorCode::CubeIntoItself, 409),
-        (ErrorCode::PotionToSharedStash, 409),
+        (ErrorCode::HiddenItemToSharedStash, 409),
         (ErrorCode::NoCube, 409),
         (ErrorCode::UniqueCharmAlreadyInInventory, 409),
         (ErrorCode::NoRoom, 409),
@@ -165,7 +165,7 @@ mod tests {
         (ErrorCode::EquipRefused, 409),
         (ErrorCode::ItemChanged, 409),
         (ErrorCode::AlreadyInBuffer, 409),
-        (ErrorCode::PotionNotBufferable, 409),
+        (ErrorCode::HiddenItemNotBufferable, 409),
         (ErrorCode::MoveFailed, 500),
     ];
 

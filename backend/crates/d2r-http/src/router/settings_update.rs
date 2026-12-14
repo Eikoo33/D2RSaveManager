@@ -1,11 +1,12 @@
 //! The routes that change the settings or scan again: `PUT /api/settings` and
 //! `POST /api/rescan`.
 
+use d2r_app::scan::library::ScanSettings;
 use d2r_app::settings::{SettingsUpdate, language_update};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
-use super::{Failure, app_error, scan_settings, settings_view, status};
+use super::{Failure, app_error, settings_view, status};
 use crate::ports::ApiState;
 use crate::views::{SettingsView, Status};
 
@@ -20,6 +21,7 @@ struct SettingsBody {
     scan_interval_minutes: Option<i32>,
     mule_regex: Option<String>,
     live_scan_seconds: Option<i32>,
+    show_misc_items: Option<bool>,
 }
 
 /// `PUT /api/settings`: the settings changed by the fields of the body, then served; a refused
@@ -37,6 +39,7 @@ pub(super) fn update_settings(
         scan_interval_minutes: body.scan_interval_minutes,
         mule_regex: body.mule_regex,
         live_scan_seconds: body.live_scan_seconds,
+        show_misc_items: body.show_misc_items,
     };
     let settings = state
         .app
@@ -47,7 +50,7 @@ pub(super) fn update_settings(
 
 /// `POST /api/rescan`: a manual scan, then the status.
 pub(super) fn rescan(state: &ApiState, (): ()) -> Result<Status, Failure> {
-    state.app.rescan(&scan_settings(&state.app.settings()));
+    state.app.rescan(&ScanSettings::of(&state.app.settings()));
     status(state, ())
 }
 
@@ -59,8 +62,8 @@ mod tests {
     use axum::body::{Body, Bytes, to_bytes};
     use axum::http::header::{ACCEPT, CONTENT_TYPE};
     use axum::http::{HeaderName, Request};
-    use d2r_app::scan::Languages;
     use d2r_app::scan::library::{ScanSettings, ScanTrigger};
+    use d2r_app::scan::{Languages, MiscItems};
     use d2r_app::settings::{SettingsError, SettingsUpdate};
     use d2r_core::language::Language;
     use tower::ServiceExt;
@@ -125,17 +128,18 @@ mod tests {
         app.settings.language = Language::Fr;
         app.settings.scan_interval_minutes = 15;
         app.settings.mule_regex = "12".to_owned();
+        app.settings.show_misc_items = true;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -146,6 +150,7 @@ mod tests {
                 scan_interval_minutes: Some(15),
                 mule_regex: Some("12".to_owned()),
                 live_scan_seconds: None,
+                show_misc_items: Some(true),
             })]
         );
     }
@@ -169,6 +174,7 @@ mod tests {
     async fn a_rescan_scans_the_saves_of_the_settings_then_serves_the_status() {
         let mut app = FakeApp::new();
         app.settings.language = Language::Fr;
+        app.settings.show_misc_items = true;
         app.last_trigger = Some(ScanTrigger::Manual);
         let app = Arc::new(app);
         let answer = send(&app, "POST", "/api/rescan", None, "").await;
@@ -188,6 +194,7 @@ mod tests {
                 ui: Language::Fr,
                 items: Language::En,
             },
+            misc_items: MiscItems::Listed,
         };
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),

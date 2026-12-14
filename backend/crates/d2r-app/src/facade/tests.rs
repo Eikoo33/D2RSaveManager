@@ -50,6 +50,7 @@ const SAVES: &str = "C:\\D2R\\saves";
 const COPIES: &str = "C:\\D2R\\copies";
 const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
 const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+const STASH: &[u8] = include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
 /// The game, running or not as the test says; its clones share it.
 #[derive(Clone, Default)]
@@ -247,14 +248,7 @@ impl Fixture {
 
 /// The scan settings of `facade`.
 fn scan_settings(facade: &Facade) -> ScanSettings {
-    let settings = facade.settings();
-    ScanSettings {
-        saves_dir: settings.saves_dir,
-        languages: Languages {
-            ui: settings.language,
-            items: settings.item_language,
-        },
-    }
+    ScanSettings::of(&facade.settings())
 }
 
 fn at(millis: i64) -> Option<Timestamp> {
@@ -533,6 +527,27 @@ fn a_new_scan_interval_reschedules_the_periodic_scan() {
 
     assert_eq!(settings.scan_interval_minutes, 20);
     assert_eq!(facade.next_scan_at(), at(T0 + SECOND + 20 * MINUTE));
+}
+
+#[test]
+fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
+    let facade = with_lydia("en").facade();
+    let hidden = facade.snapshot(&scan_settings(&facade));
+    facade
+        .update_settings(&SettingsUpdate {
+            show_misc_items: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let listed = facade.snapshot(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_ne!(listed.fingerprint, hidden.fingerprint);
+    // her key, her two tomes, her quiver and the twelve potions of her belt
+    assert_eq!(listed.items.len(), hidden.items.len() + 16);
+    assert_eq!(hidden.hidden_items["/Lydia"].len(), 4);
+    assert_eq!(listed.hidden_items["/Lydia"], []);
 }
 
 #[test]
@@ -1114,4 +1129,94 @@ fn the_lock_of_the_writes_is_held_during_each_rewrite_of_a_move() {
     // two safety copies, then two temporary writes
     assert_eq!(*seen.lock().expect("seen"), [true; 4]);
     assert!(!facade.writes.is_held());
+}
+
+/// Lydia's Tome of Town Portal, item 33 of her inventory: a miscellaneous item.
+fn lydia_tome() -> ItemId {
+    ItemId {
+        owner: OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        },
+        number: 33,
+    }
+}
+
+/// The top left cell of the empty fourth tab of the shared stash `Shared.d2i`.
+fn shared_stash() -> Destination {
+    Destination {
+        owner: OwnerId {
+            folder: String::new(),
+            name: "Shared.d2i".to_owned(),
+        },
+        target: Target::StashTab {
+            tab: 4,
+            cell: Some(Cell { x: 0, y: 0 }),
+        },
+    }
+}
+
+#[test]
+fn the_move_and_the_buffer_take_a_misc_item_to_a_shared_stash_only_once_the_settings_list_them() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+    let facade = fixture.facade();
+    let tome_hash = {
+        let tome = read_d2s(LYDIA).unwrap().items[33].byte_range.clone();
+        content_hash(&LYDIA[tome])
+    };
+    let series = [SeriesMove {
+        item: lydia_tome(),
+        target: shared_stash().target,
+    }];
+    let hidden = || Err(ItemMoveError::HiddenItemToSharedStash);
+    assert_eq!(
+        facade.preview_move(&lydia_tome(), &shared_stash()),
+        hidden()
+    );
+    assert_eq!(
+        facade.preview_move_series(&shared_stash().owner, &series),
+        Ok(vec![hidden()])
+    );
+    assert_eq!(
+        facade.execute_move(&lydia_tome(), tome_hash, &shared_stash()),
+        hidden()
+    );
+    assert_eq!(
+        facade.add_to_buffer(&lydia_tome()),
+        Err(BufferError::HiddenItemNotBufferable)
+    );
+
+    facade
+        .update_settings(&SettingsUpdate {
+            show_misc_items: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let in_the_tab = MovePreview {
+        placement: Placement::Stored {
+            page: StoragePage::Stash,
+            x: 0,
+            y: 0,
+        },
+        warnings: Vec::new(),
+        item_hash: tome_hash,
+    };
+    assert_eq!(
+        facade.preview_move(&lydia_tome(), &shared_stash()),
+        Ok(in_the_tab.clone())
+    );
+    assert_eq!(
+        facade.preview_move_series(&shared_stash().owner, &series),
+        Ok(vec![Ok(in_the_tab.clone())])
+    );
+    assert!(facade.add_to_buffer(&lydia_tome()).is_ok());
+    assert_eq!(
+        facade.execute_move(&lydia_tome(), tome_hash, &shared_stash()),
+        Ok(in_the_tab)
+    );
 }

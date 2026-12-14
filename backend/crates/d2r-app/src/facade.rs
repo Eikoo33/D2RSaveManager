@@ -36,6 +36,7 @@ use crate::item_move::move_service::{
 use crate::models::archive::MoveResult;
 use crate::save_store::{SaveRewriter, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
+use crate::scan::MiscItems;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
 use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
@@ -257,12 +258,14 @@ impl<P: Ports> AppFacade<P> {
         self.copy_schedule.start();
     }
 
-    /// The buffer over the saves folder `saves_dir`.
-    fn buffer<'a>(&'a self, saves_dir: &'a Path) -> BufferService<'a> {
+    /// The buffer over the saves folder of `settings`, its miscellaneous items hidden or
+    /// listed as they say.
+    fn buffer<'a>(&'a self, settings: &'a Settings) -> BufferService<'a> {
         BufferService {
             saves: &self.saves,
             buffer: &self.move_buffer,
-            saves_dir,
+            saves_dir: &settings.saves_dir,
+            misc_items: MiscItems::of(settings),
         }
     }
 }
@@ -350,23 +353,21 @@ impl<P: Ports> ArchiveCommands for AppFacade<P> {
 impl<P: Ports> BufferCommands for AppFacade<P> {
     fn add_to_buffer(&self, item: &ItemId) -> Result<ItemReference, BufferError> {
         let settings = self.settings.current();
-        self.buffer(&settings.saves_dir)
+        self.buffer(&settings)
             .add_item(item, settings.item_language)
     }
 
     fn list_buffer(&self) -> BufferListing {
         let settings = self.settings.current();
-        self.buffer(&settings.saves_dir)
-            .list(settings.item_language)
+        self.buffer(&settings).list(settings.item_language)
     }
 
     fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
-        self.buffer(&self.settings.current().saves_dir)
-            .remove(reference)
+        self.buffer(&self.settings.current()).remove(reference)
     }
 
     fn clear_buffer(&self) -> Result<(), BufferError> {
-        self.buffer(&self.settings.current().saves_dir).clear()
+        self.buffer(&self.settings.current()).clear()
     }
 }
 
@@ -376,8 +377,13 @@ impl<P: Ports> MoveCommands for AppFacade<P> {
         item: &ItemId,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {
-        self.moves
-            .preview(&self.settings.current().saves_dir, item, destination)
+        let settings = self.settings.current();
+        self.moves.preview(
+            &settings.saves_dir,
+            MiscItems::of(&settings),
+            item,
+            destination,
+        )
     }
 
     fn preview_move_series(
@@ -385,8 +391,9 @@ impl<P: Ports> MoveCommands for AppFacade<P> {
         owner: &OwnerId,
         moves: &[SeriesMove],
     ) -> Result<SeriesPreview, ItemMoveError> {
+        let settings = self.settings.current();
         self.moves
-            .preview_series(&self.settings.current().saves_dir, owner, moves)
+            .preview_series(&settings.saves_dir, MiscItems::of(&settings), owner, moves)
     }
 
     /// Holds the lock of the writes during the whole move, from its checks to its rewrite, so
@@ -397,9 +404,15 @@ impl<P: Ports> MoveCommands for AppFacade<P> {
         item_hash: u64,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {
-        let saves_dir = self.settings.current().saves_dir;
+        let settings = self.settings.current();
         let _writes = self.writes.hold();
-        self.moves.execute(&saves_dir, item, item_hash, destination)
+        self.moves.execute(
+            &settings.saves_dir,
+            MiscItems::of(&settings),
+            item,
+            item_hash,
+            destination,
+        )
     }
 }
 

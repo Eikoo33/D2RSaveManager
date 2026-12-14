@@ -102,10 +102,10 @@ pub(super) struct CharacterDetailView<'a> {
     pub character: CharacterView<'a>,
     /// Its listed items.
     pub items: &'a [ItemRecord],
-    /// Cells taken by its hidden items.
+    /// Cells of its grids taken by its hidden items.
     pub hidden_cells: &'a [OccupiedCells],
-    /// The potions of its grids, for the layouts.
-    pub potions: &'a [ItemRecord],
+    /// Its hidden items, for the layouts.
+    pub hidden_items: &'a [ItemRecord],
     /// Limited uniques held more than once in its inventory.
     pub inventory_carry_conflicts: &'a [CarryConflict],
     /// Its experience, if its save could be read.
@@ -125,7 +125,7 @@ impl<'a> CharacterDetailView<'a> {
             character: CharacterView::of(&detail.character, language),
             items: &detail.items,
             hidden_cells: &detail.hidden_cells,
-            potions: &detail.potions,
+            hidden_items: &detail.hidden_items,
             inventory_carry_conflicts: &detail.inventory_carry_conflicts,
             experience: detail.experience.as_ref(),
             stats: &detail.stats,
@@ -317,7 +317,7 @@ mod tests {
                 width: 1,
                 height: 3,
             }],
-            potions: vec![potion()],
+            hidden_items: vec![potion()],
             inventory_carry_conflicts: vec![CarryConflict {
                 item_ids: vec!["Old/Eikar#0".to_owned(), "Old/Eikar#4".to_owned()],
             }],
@@ -361,9 +361,9 @@ mod tests {
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"potions":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
-                serde_json::to_string(&detail.potions).expect("serializable"),
+                serde_json::to_string(&detail.hidden_items).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),
                 serde_json::to_string(&detail.mercenary_stats).expect("serializable"),
                 serde_json::to_string(&detail.mercenary).expect("serializable")

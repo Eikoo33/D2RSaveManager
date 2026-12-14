@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 40,
-      "entryTotal": 40,
+      "total": 36,
+      "entryTotal": 36,
       "page": 0,
       "size": 100,
       "entries": [
@@ -70,63 +70,6 @@
               "x": 10,
               "y": 0,
               "contentHash": "8f96a197e48b2027"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#51",
-          "items": [
-            {
-              "id": "Archive/Lydia#51",
-              "item": {
-                "name": "Arrows",
-                "baseName": "Arrows",
-                "code": "aqv",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 421,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left hand",
-              "x": 5,
-              "y": 0,
-              "contentHash": "0edbebfb5879a61f"
             }
           ]
         },
@@ -1127,58 +1070,6 @@
               "x": 4,
               "y": 0,
               "contentHash": "cb954c11efd742a7"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#8",
-          "items": [
-            {
-              "id": "Archive/Lydia#8",
-              "item": {
-                "name": "Key",
-                "baseName": "Key",
-                "code": "key",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 6,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 8,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 2,
-              "y": 0,
-              "contentHash": "04954ee20695e3cc"
             }
           ]
         },
@@ -2380,110 +2271,6 @@
           ]
         },
         {
-          "key": "item:Archive/Lydia#32",
-          "items": [
-            {
-              "id": "Archive/Lydia#32",
-              "item": {
-                "name": "Tome of Identify",
-                "baseName": "Tome of Identify",
-                "code": "ibk",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 6,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 20,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 1,
-              "y": 2,
-              "contentHash": "8947baa45f91155c"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#33",
-          "items": [
-            {
-              "id": "Archive/Lydia#33",
-              "item": {
-                "name": "Tome of Town Portal",
-                "baseName": "Tome of Town Portal",
-                "code": "tbk",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 6,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 20,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 0,
-              "y": 2,
-              "contentHash": "d19024316b0e69d6"
-            }
-          ]
-        },
-        {
           "key": "unique:232",
           "items": [
             {
@@ -2664,7 +2451,7 @@
         {
           "key": "misc",
           "label": "Misc",
-          "count": 5
+          "count": 1
         }
       ],
       "qualities": [
@@ -2696,14 +2483,14 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 5
+          "count": 1
         }
       ],
       "owners": [
         {
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
-          "count": 40
+          "count": 36
         }
       ],
       "codes": []

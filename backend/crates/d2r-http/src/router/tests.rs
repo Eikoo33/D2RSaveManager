@@ -26,7 +26,7 @@ use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::search_index::{IndexedItem, ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
-use d2r_app::scan::{Languages, SaveError};
+use d2r_app::scan::{Languages, MiscItems, SaveError};
 use d2r_app::settings::TimeOfDay;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
@@ -245,6 +245,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
                 ui: Language::Fr,
                 items: Language::En,
             },
+            misc_items: MiscItems::Hidden,
         }]
     );
 }
@@ -272,12 +273,13 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.item_language = Language::Fr;
     app.settings.scan_interval_minutes = 5;
     app.settings.live_scan_seconds = 2;
+    app.settings.show_misc_items = true;
     let answer = get(&Arc::new(app), "/api/settings").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true}"#
     );
 }
 
@@ -447,18 +449,26 @@ async fn the_stashes_are_those_of_the_snapshot_their_errors_written_as_text() {
 }
 
 #[tokio::test]
-async fn the_items_of_a_stash_are_listed_none_for_an_unknown_one() {
+async fn the_items_of_a_stash_and_its_hidden_ones_are_served_none_for_an_unknown_one() {
     let mut snapshot = snapshot_in(Language::En);
     snapshot.items = vec![item("/Shared.d2i", 0), item("/Lydia", 0)];
+    snapshot.hidden_items.insert(
+        "/Shared.d2i".to_owned(),
+        vec![item("/Shared.d2i", 1).record],
+    );
     let app = app_with(Language::En, snapshot);
     let answer = get(&app, "/api/stash?id=/Shared.d2i").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
-    let items = answer.body.as_array().unwrap();
+    let items = answer.body["items"].as_array().unwrap();
     assert_eq!(items.len(), 1);
     assert_eq!(items[0]["id"], "/Shared.d2i#0");
+    assert_eq!(answer.body["hiddenItems"][0]["id"], "/Shared.d2i#1");
     // golden `api/en/stash-unknown.json`
-    assert_eq!(get(&app, "/api/stash?id=/Nope.d2i").await.text(), "[]");
+    assert_eq!(
+        get(&app, "/api/stash?id=/Nope.d2i").await.text(),
+        r#"{"items":[],"hiddenCells":[],"hiddenItems":[]}"#
+    );
     let missing = get(&app, "/api/stash").await;
     assert_eq!(missing.status, 400);
     assert_eq!(missing.body, missing_parameter("id"));

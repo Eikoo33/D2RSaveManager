@@ -18,6 +18,7 @@ use super::{ItemMoveError, MoveService, Save, SeriesMove, SeriesPreview, Target,
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::save_store::SaveStore;
+use crate::scan::MiscItems;
 
 impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     /// Whether each move of `moves` to the save of `owner`, in the saves folder `saves_dir`,
@@ -29,6 +30,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     pub fn preview_series(
         &self,
         saves_dir: &Path,
+        misc_items: MiscItems,
         owner: &OwnerId,
         moves: &[SeriesMove],
     ) -> Result<SeriesPreview, ItemMoveError> {
@@ -39,6 +41,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let (_, receiver) = self.read(&destination)?;
         let series = Series {
             saves_dir,
+            misc_items,
             moves,
             destination: &destination,
             receiver: &receiver,
@@ -96,6 +99,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
                 };
                 let (preview, after) = self.preview_after(
                     series.saves_dir,
+                    series.misc_items,
                     &series_move,
                     series.destination,
                     &receiver,
@@ -185,6 +189,8 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
 struct Series<'a> {
     /// The saves folder.
     saves_dir: &'a Path,
+    /// Whether the miscellaneous items are hidden or listed.
+    misc_items: MiscItems,
     /// The moves.
     moves: &'a [SeriesMove],
     /// The save file of the destination.

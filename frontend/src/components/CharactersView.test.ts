@@ -665,7 +665,7 @@ describe('onglet Characters', () => {
         character: character(name),
         items: [],
         hiddenCells: fullBut(HOLES[name]),
-        potions: [],
+        hiddenItems: [],
         inventoryCarryConflicts: [],
         stats: characterStats(),
         mercenaryStats: null,

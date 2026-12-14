@@ -11,10 +11,13 @@ use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
 use crate::models::items::{ItemRecord, OwnerKind};
-use crate::models::saves::StashInfo;
+use crate::models::saves::{OccupiedCells, StashInfo};
 use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::save_files::file_name;
-use crate::scan::{Languages, Owner, SaveError, is_hidden, item_hash, position};
+use crate::scan::{
+    Languages, MiscItems, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells,
+    position,
+};
 use crate::time::timestamp::Timestamp;
 
 /// A scanned shared stash.
@@ -24,6 +27,10 @@ pub struct ScannedStash {
     pub stash: StashInfo,
     /// Its listed items.
     pub items: Vec<ItemRecord>,
+    /// Cells of its normal tabs taken by its hidden items.
+    pub hidden_cells: Vec<OccupiedCells>,
+    /// The hidden items of its normal tabs, for the layouts.
+    pub hidden_items: Vec<ItemRecord>,
 }
 
 /// Scans the shared stash saved in `file`, of the archive `folder` (empty for the active
@@ -35,8 +42,12 @@ pub fn scan_stash(
     file: &Path,
     metadata: FileMetadata,
     folder: &str,
-    languages: Languages,
+    view: ScanView,
 ) -> ScannedStash {
+    let ScanView {
+        languages,
+        misc_items,
+    } = view;
     let file_name = file_name(file);
     let source = Source {
         id: format!("{folder}/{file_name}"),
@@ -46,7 +57,7 @@ pub fn scan_stash(
         last_modified: metadata.modified,
     };
     match read {
-        Ok((tabs, bytes)) => readable(describer, source, tabs, bytes, languages),
+        Ok((tabs, bytes)) => readable(describer, source, tabs, bytes, languages, misc_items),
         Err(error) => unreadable(source, SaveError::Store(error)),
     }
 }
@@ -58,6 +69,7 @@ fn readable(
     tabs: &[StashTab],
     bytes: &[u8],
     languages: Languages,
+    misc_items: MiscItems,
 ) -> ScannedStash {
     let owner = Owner {
         kind: OwnerKind::Stash,
@@ -110,7 +122,16 @@ fn readable(
             error = Some(tab_error.clone());
         }
     }
-    items.retain(|record| !is_hidden(record));
+    // the hidden items of the normal tabs are served for the layouts, never listed nor counted
+    let hidden_items: Vec<ItemRecord> = items
+        .iter()
+        .filter(|record| {
+            is_hidden(record, misc_items) && matches!(record.location, Location::StashTab(_))
+        })
+        .cloned()
+        .collect();
+    let hidden_cells = hidden_items.iter().map(occupied_cells).collect();
+    items.retain(|record| !is_hidden(record, misc_items));
     let count = |filter: fn(&ItemRecord) -> bool| -> u64 {
         items
             .iter()
@@ -155,6 +176,8 @@ fn readable(
             runewords,
         },
         items,
+        hidden_cells,
+        hidden_items,
     }
 }
 
@@ -234,6 +257,8 @@ fn unreadable(source: Source, error: SaveError) -> ScannedStash {
             runewords: 0,
         },
         items: Vec::new(),
+        hidden_cells: Vec::new(),
+        hidden_items: Vec::new(),
     }
 }
 
@@ -250,9 +275,9 @@ mod tests {
 
     use super::{ScannedStash, Source, readable, scan_stash};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::saves::StashInfo;
+    use crate::models::saves::{OccupiedCells, StashInfo};
     use crate::save_store::{SaveStore, SaveStoreError};
-    use crate::scan::{Languages, SaveError};
+    use crate::scan::{Languages, MiscItems, SaveError, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;
 
@@ -273,7 +298,10 @@ mod tests {
             &path,
             store.metadata(&path).expect("metadata"),
             folder,
-            languages,
+            ScanView {
+                languages,
+                misc_items: MiscItems::Hidden,
+            },
         )
     }
 
@@ -311,6 +339,8 @@ mod tests {
                     runewords: 0,
                 },
                 items: Vec::new(),
+                hidden_cells: Vec::new(),
+                hidden_items: Vec::new(),
             }
         );
     }
@@ -318,8 +348,19 @@ mod tests {
     /// Bytes of the items built by the tests, as if read from their file.
     const ITEM_BYTES: [u8; 8] = [0; 8];
 
-    /// Scans already read tabs of the stash `/SharedStashSoftCoreV2.d2i`, active.
+    /// Scans already read tabs of the stash `/SharedStashSoftCoreV2.d2i`, active, its
+    /// miscellaneous items hidden.
     fn stash(tabs: Vec<StashTab>, languages: Languages) -> ScannedStash {
+        stash_with(tabs, languages, MiscItems::Hidden)
+    }
+
+    /// Scans already read tabs of the stash `/SharedStashSoftCoreV2.d2i`, active, its
+    /// miscellaneous items `misc_items`.
+    fn stash_with(
+        tabs: Vec<StashTab>,
+        languages: Languages,
+        misc_items: MiscItems,
+    ) -> ScannedStash {
         let source = Source {
             id: "/SharedStashSoftCoreV2.d2i".to_owned(),
             name: "Shared stash SC (legacy)".to_owned(),
@@ -333,6 +374,7 @@ mod tests {
             &tabs,
             &ITEM_BYTES,
             languages,
+            misc_items,
         )
     }
 
@@ -593,6 +635,91 @@ mod tests {
             (9, 6, 8, 3, 1, 1, 1)
         );
         assert!(scanned.items.iter().all(|r| r.item.code != "hp1"));
+    }
+
+    /// Tabs holding hidden items: a key and a potion in the first normal tab, a key in the
+    /// materials tab, a scroll in the second normal tab, besides runes.
+    fn with_hidden_items() -> Vec<StashTab> {
+        vec![
+            tab(
+                TabKind::Normal,
+                0,
+                vec![item("r08", 0, 0), item("key", 2, 3), item("hp1", 4, 5)],
+            ),
+            tab(
+                TabKind::Materials,
+                0,
+                vec![stack("r10", Some(5), None), stack("key", Some(2), None)],
+            ),
+            tab(TabKind::Normal, 0, vec![item("isc", 1, 1)]),
+        ]
+    }
+
+    #[test]
+    fn the_hidden_items_of_the_normal_tabs_are_served_with_their_cells_but_not_counted() {
+        let scanned = stash(with_hidden_items(), ENGLISH);
+        let listed: Vec<_> = scanned.items.iter().map(|r| r.item.code.as_str()).collect();
+        assert_eq!(listed, ["r08", "r10"]);
+        assert_eq!((scanned.stash.item_count, scanned.stash.runes), (2, 6));
+        // the key of the materials tab is neither listed nor served
+        assert_eq!(
+            places(&scanned.hidden_items),
+            [
+                (
+                    "/SharedStashSoftCoreV2.d2i#1",
+                    Location::StashTab(1),
+                    "Tab 1",
+                    2,
+                    3,
+                    "Key",
+                    None
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#2",
+                    Location::StashTab(1),
+                    "Tab 1",
+                    4,
+                    5,
+                    "Minor Healing Potion",
+                    None
+                ),
+                (
+                    "/SharedStashSoftCoreV2.d2i#5",
+                    Location::StashTab(2),
+                    "Tab 2",
+                    1,
+                    1,
+                    "Scroll of Identify",
+                    None
+                ),
+            ]
+        );
+        let cells = |code: &str, location, x, y| OccupiedCells {
+            code: code.to_owned(),
+            location,
+            x,
+            y,
+            width: 1,
+            height: 1,
+        };
+        assert_eq!(
+            scanned.hidden_cells,
+            [
+                cells("key", Location::StashTab(1), 2, 3),
+                cells("hp1", Location::StashTab(1), 4, 5),
+                cells("isc", Location::StashTab(2), 1, 1),
+            ]
+        );
+    }
+
+    #[test]
+    fn with_the_misc_items_listed_nothing_of_the_stash_is_hidden() {
+        let scanned = stash_with(with_hidden_items(), ENGLISH, MiscItems::Listed);
+        let listed: Vec<_> = scanned.items.iter().map(|r| r.item.code.as_str()).collect();
+        assert_eq!(listed, ["r08", "key", "hp1", "r10", "key", "isc"]);
+        assert_eq!(scanned.stash.item_count, 6);
+        assert!(scanned.hidden_cells.is_empty());
+        assert!(scanned.hidden_items.is_empty());
     }
 
     /// Tab of type `kind` whose item list stopped at `bit`, after its `items`.

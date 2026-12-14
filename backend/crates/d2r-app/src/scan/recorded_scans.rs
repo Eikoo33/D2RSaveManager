@@ -92,8 +92,8 @@ mod tests {
 
     use super::RecordedScans;
     use crate::save_store::SaveStore;
-    use crate::scan::Languages;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
@@ -108,6 +108,7 @@ mod tests {
         ScanSettings {
             saves_dir: Path::new(SAVES).to_path_buf(),
             languages: ENGLISH,
+            misc_items: MiscItems::Hidden,
         }
     }
 

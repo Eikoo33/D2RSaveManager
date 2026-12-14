@@ -110,25 +110,30 @@ pub fn file_name(format: ExportFormat, language: Language, day: DateTime) -> Str
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
-    use std::path::PathBuf;
+    use std::collections::{BTreeSet, HashMap};
+    use std::path::{Path, PathBuf};
+
+    use d2r_core::codec_tables::CodecTables;
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{self, En, Fr};
     use d2r_core::scan_labels::Location;
     use d2r_save::item::{Item, QualityData};
 
-    use super::{ExportContent, ExportFile, InventoryExport, file_name, tables};
+    use super::{ExportContent, ExportFile, InventoryExport, file_name, groups, tables};
     use crate::export::format::ExportFormat;
     use crate::export::rows::{headers, row};
+    use crate::export::sheet::Sheet;
     use crate::export::table::ExportTable;
     use crate::export::table::ExportWriteError;
     use crate::models::export::ExportSheet;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::scan::Languages;
+    use crate::scan::parse_cache::SaveCache;
     use crate::scan::search_index::IndexedItem;
-    use crate::scan::snapshot::Snapshot;
+    use crate::scan::snapshot::{Snapshot, scan_saves};
+    use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
+    use crate::testing::save_store::{FakeStore, SAVES};
     use crate::testing::table_writer::FakeTableWriter;
     use crate::time::local_time::DateTime;
     use crate::time::timestamp::Timestamp;
@@ -178,13 +183,14 @@ mod tests {
             fingerprint: 0,
             root: PathBuf::from("saves"),
             languages: Languages { ui, items: En },
+            misc_items: MiscItems::Hidden,
             root_exists: true,
             folders: Vec::new(),
             characters: Vec::new(),
             stashes: Vec::new(),
             items: items.iter().cloned().map(IndexedItem::new).collect(),
             hidden_cells: HashMap::new(),
-            potions: HashMap::new(),
+            hidden_items: HashMap::new(),
             inventory_carry_conflicts: HashMap::new(),
             experiences: HashMap::new(),
             stats: HashMap::new(),
@@ -194,13 +200,12 @@ mod tests {
         }
     }
 
-    /// Items of three sheets, an archived one among them, and a potion, which is not exported.
-    fn inventory() -> [ItemRecord; 5] {
-        // Hand Axe, El rune, Super Healing Potion
+    /// Items of three sheets, an archived one among them.
+    fn inventory() -> [ItemRecord; 4] {
+        // Hand Axe, El rune
         [
             record("magic axe", "hax", MAGIC, ""),
             record("rune", "r01", NORMAL, ""),
-            record("potion", "hp5", NORMAL, ""),
             record("archived unique axe", "hax", UNIQUE, "Mules"),
             record("unique axe", "hax", UNIQUE, ""),
         ]
@@ -217,7 +222,7 @@ mod tests {
         assert_eq!(
             tables(&snapshot(&items, Fr)),
             [
-                table("Uniques", &[&items[3], &items[4]]),
+                table("Uniques", &[&items[2], &items[3]]),
                 table("Magiques", &[&items[0]]),
                 table("Runes, gemmes et matériaux", &[&items[1]]),
             ]
@@ -231,13 +236,77 @@ mod tests {
         assert_eq!(english[0].name, "Uniques");
         assert_eq!(english[1].name, "Magic");
         assert_eq!(english[0].headers, headers(En));
-        assert_eq!(english[0].rows[1], row(&items[4], En));
+        assert_eq!(english[0].rows[1], row(&items[3], En));
     }
 
     #[test]
     fn nothing_to_export_gives_no_table() {
-        let potion = record("potion", "hp5", NORMAL, "");
-        assert_eq!(tables(&snapshot(&[potion], En)), []);
+        assert_eq!(tables(&snapshot(&[], En)), []);
+    }
+
+    /// Reference saves of a warlock and of an amazon, and a shared stash.
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+    const STASH: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+
+    /// The reference saves scanned in English, their miscellaneous items `misc_items`.
+    fn scanned(misc_items: MiscItems) -> Snapshot {
+        let store = FakeStore::new(&[], &[])
+            .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1)
+            .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 2)
+            .with_file("Shared.d2i", Ok(STASH.to_vec()), 3);
+        scan_saves(
+            &store,
+            &ItemDescriber::game(),
+            &FakeClock::new(0, 0),
+            Path::new(SAVES),
+            Languages { ui: En, items: En },
+            misc_items,
+            &mut SaveCache::default(),
+        )
+    }
+
+    /// The names of the bases of the exported miscellaneous items of `snapshot`, sorted, each
+    /// once.
+    fn exported_misc_items(snapshot: &Snapshot) -> Vec<String> {
+        let names: BTreeSet<String> = groups(snapshot)
+            .into_iter()
+            .flat_map(|(_, items)| items)
+            .filter(|record| {
+                CodecTables::game()
+                    .item(&record.item.code)
+                    .expect("a known base")
+                    .misc_item
+            })
+            .map(|record| record.item.base_name.clone())
+            .collect();
+        names.into_iter().collect()
+    }
+
+    #[test]
+    fn while_the_miscellaneous_items_are_hidden_none_is_exported() {
+        let snapshot = scanned(MiscItems::Hidden);
+        assert_eq!(exported_misc_items(&snapshot), Vec::<String>::new());
+        // the Horadric Cube is no miscellaneous item: exported with the materials
+        let materials = groups(&snapshot)
+            .into_iter()
+            .find(|(sheet, _)| *sheet == Sheet::RunesGemsMaterials)
+            .expect("materials")
+            .1;
+        assert!(
+            materials
+                .iter()
+                .any(|record| record.item.name == "Horadric Cube")
+        );
+    }
+
+    #[test]
+    fn with_the_miscellaneous_items_listed_they_are_all_exported_but_the_potions() {
+        assert_eq!(
+            exported_misc_items(&scanned(MiscItems::Listed)),
+            ["Arrows", "Key", "Tome of Identify", "Tome of Town Portal",]
+        );
     }
 
     /// Midnight of `year`-`month`-`day`.
@@ -353,7 +422,7 @@ mod tests {
                     ExportSheet {
                         sheet: "uniques",
                         label: "Uniques",
-                        items: items(&[3, 4]),
+                        items: items(&[2, 3]),
                     },
                     ExportSheet {
                         sheet: "magic",

@@ -405,8 +405,8 @@ mod tests {
     use crate::models::archive::MoveResult;
     use crate::save_store::SaveStoreError;
     use crate::saves_write_lock::SavesWriteLock;
-    use crate::scan::Languages;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::disk::FakeDisk;
 
@@ -1202,6 +1202,7 @@ mod tests {
                 ui: Language::En,
                 items: Language::En,
             },
+            misc_items: MiscItems::Hidden,
         };
         let folders = |library: &SaveLibrary<FakeDisk, FakeClock>| {
             let snapshot = library.current(&settings);
