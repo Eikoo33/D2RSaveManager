@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { MercenaryInfo, Status } from '../api'
+import type { MercenaryInfo, SourceLine, Status } from '../api'
 import { store } from '../store'
 import prayer from '../assets/skills/prayer.png'
 import MercenaryCard from './MercenaryCard.vue'
@@ -13,12 +13,25 @@ const MERC: MercenaryInfo = {
   difficulty: 2,
   variant: 'Prayer',
   variantSkill: 'Prayer',
+  variantSkillLevel: 20,
+  variantSkillLevelWithItems: 20,
+  variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, value: 20 }],
   dead: false,
   level: 94,
   experience: 1_250_000,
   levelExperience: 1_000_000,
   nextLevelExperience: 1_500_000,
 }
+
+/** mercenaire sans compétence de variante : niveau 0, sans détail */
+const NO_SKILL_LEVEL = { variantSkillLevel: 0, variantSkillLevelWithItems: 0, variantSkillLevelSources: [] }
+/** niveau 20 monté à 24 par les objets : deux objets et un bonus de set */
+const RAISED: SourceLine[] = [
+  { kind: 'base', name: null, pieces: null, value: 20 },
+  { kind: 'item', name: 'Insight', pieces: null, value: 1 },
+  { kind: 'item', name: 'Treachery', pieces: null, value: 2 },
+  { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 2, value: 1 },
+]
 
 const card = (over: Partial<MercenaryInfo> = {}) => mount(MercenaryCard, { props: { mercenary: { ...MERC, ...over } } })
 type W = ReturnType<typeof card>
@@ -39,23 +52,53 @@ describe('carte du mercenaire', () => {
     expect(icon.attributes('src')).toBe(prayer)
     expect(icon.attributes('alt')).toBe('Prayer')
     expect(icon.attributes('title')).toBe('Prayer')
-    expect(text(w, '.merc-hire')).toBe('· Nightmare')
+    expect(text(w, '.merc-hire')).toBe('lvl 20 · Nightmare')
     expect(text(w, '.merc-level')).toBe('Level 94')
     expect(w.find('.badge').exists()).toBe(false)
   })
 
   it('omet une variante vide, et nomme chaque difficulté', () => {
-    const w = card({ variant: '', variantSkill: '', difficulty: 1 })
+    const none = { variant: '', variantSkill: '', ...NO_SKILL_LEVEL }
+    const w = card({ ...none, difficulty: 1 })
     expect(text(w, '.merc-hire')).toBe('Normal')
     expect(w.find('.skill-icon').exists()).toBe(false)
-    expect(text(card({ variant: '', variantSkill: '', difficulty: 3 }), '.merc-hire')).toBe('Hell')
+    expect(text(card({ ...none, difficulty: 3 }), '.merc-hire')).toBe('Hell')
   })
 
   it("écrit le nom de la variante quand sa compétence n'a pas d'icône", () => {
     const w = card({ variant: 'Jab', variantSkill: 'Jab' })
-    expect(text(w, '.merc-hire')).toBe('Jab · Nightmare')
+    expect(text(w, '.merc-hire')).toBe('Jab lvl 20 · Nightmare')
     expect(w.find('.skill-icon').exists()).toBe(false)
-    expect(text(card({ variantSkill: '' }), '.merc-hire')).toBe('Prayer · Nightmare')
+    expect(text(card({ variantSkill: '', ...NO_SKILL_LEVEL }), '.merc-hire')).toBe('Prayer · Nightmare')
+  })
+
+  it('montre le niveau de la compétence de variante, en bleu quand les objets le montent', () => {
+    const level = card().get('.skill-level')
+    expect(level.classes()).not.toContain('raised')
+    expect(level.classes()).toContain('detailed')
+    const raised = card({ variantSkillLevelWithItems: 24, variantSkillLevelSources: RAISED }).get('.skill-level')
+    expect(raised.text()).toBe('lvl 24')
+    expect(raised.classes()).toContain('raised')
+  })
+
+  it('détaille au survol le niveau de la compétence par source, total compris', async () => {
+    const w = card({ variantSkillLevelWithItems: 24, variantSkillLevelSources: RAISED })
+    expect(w.find('[role="tooltip"]').exists()).toBe(false)
+    await w.get('.skill-level').trigger('mouseenter')
+    const rows = w.findAll('[role="tooltip"] tr').map((r) => r.findAll('th, td').map((c) => c.text()))
+    expect(rows).toEqual([
+      ['Base', '20'],
+      ['Insight', '+1'],
+      ['Treachery', '+2'],
+      ['Tal Rasha’s Wrappings (2 pieces)', '+1'],
+      ['Total', '24'],
+    ])
+    await w.get('.skill-level').trigger('mouseleave')
+    expect(w.find('[role="tooltip"]').exists()).toBe(false)
+  })
+
+  it("ne montre aucun niveau sans compétence de variante", () => {
+    expect(card({ variantSkill: '', ...NO_SKILL_LEVEL }).find('.skill-level').exists()).toBe(false)
   })
 
   it('signale un mercenaire mort', () => {
@@ -86,7 +129,7 @@ describe('carte du mercenaire', () => {
     store.status = { language: 'fr' } as Status
     const w = card({ dead: true })
     expect(text(w, '.merc-kind')).toBe('Desert Mercenary · Acte 2')
-    expect(text(w, '.merc-hire')).toBe('· Cauchemar')
+    expect(text(w, '.merc-hire')).toBe('niv. 20 · Cauchemar')
     expect(w.get('.skill-icon').attributes('title')).toBe('Prayer')
     expect(text(w, '.merc-level')).toBe('Niveau 94')
     expect(w.get('.badge').text()).toBe('Mort')
