@@ -1,5 +1,7 @@
 # Hide consumables and miscellaneous items in the item lists
 
+> **Archived** on 2026-12-15: merged into `main` by the commit ab6affa. No longer maintained.
+
 Branch `feature/hidden-consumables`, started on 2026-12-14, from the roadmap item "Hide consumables and miscellaneous items in the item lists, show them in the layouts" (user's idea, 2026-12-11).
 
 ## Decisions
