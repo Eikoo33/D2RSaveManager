@@ -2,21 +2,30 @@
 import { computed } from 'vue'
 import type { MercenaryInfo } from '../api'
 import { formatNumber, t } from '../i18n'
+import { skillIcon } from '../skillIcons'
 
 /**
- * Carte d'identité du mercenaire, en tête de son bloc sur la fiche du personnage : nom, type et acte, variante et
- * difficulté d'embauche, pastille « mort », niveau, et barre de progression de l'expérience vers le niveau suivant
- * (pleine au niveau maximum).
+ * Carte d'identité du mercenaire, en tête de son bloc sur la fiche du personnage : nom, type et acte, variante
+ * (icône de sa compétence, son nom en infobulle ; son nom écrit si la compétence n'a pas d'image) et difficulté
+ * d'embauche, pastille « mort », niveau, et barre de progression de l'expérience vers le niveau suivant (pleine au
+ * niveau maximum).
  */
 const props = defineProps<{ mercenary: MercenaryInfo }>()
 
 /** noms des difficultés (ceux des colonnes de résistances), dans l'ordre du jeu : 1 normal, 2 cauchemar, 3 enfer */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 
-/** variante (omise si vide) et difficulté d'embauche */
-const hire = computed(() =>
-  [props.mercenary.variant, t(`stats.${DIFFICULTIES[props.mercenary.difficulty - 1]}`)].filter(Boolean).join(' · '),
-)
+/** icône de la compétence de variante */
+const icon = computed(() => skillIcon(props.mercenary.variantSkill))
+
+/**
+ * difficulté d'embauche, après l'icône de la variante ; sans icône, précédée du nom de la variante (omis s'il est vide)
+ */
+const hire = computed(() => {
+  const difficulty = t(`stats.${DIFFICULTIES[props.mercenary.difficulty - 1]}`)
+  if (icon.value) return `· ${difficulty}`
+  return [props.mercenary.variant, difficulty].filter(Boolean).join(' · ')
+})
 
 /** progression dans le niveau, en pour cent arrondis à l'inférieur ; 100 au niveau maximum */
 const percent = computed(() => {
@@ -40,7 +49,17 @@ const experience = computed(() => {
       <span v-if="mercenary.dead" class="badge dead">{{ t('dead') }}</span>
     </div>
     <div class="merc-kind muted">{{ t('mercenary.kindLine', { kind: mercenary.kind, act: mercenary.act }) }}</div>
-    <div class="merc-hire muted">{{ hire }}</div>
+    <div class="merc-hire muted">
+      <img
+        v-if="icon"
+        class="skill-icon"
+        :src="icon"
+        :alt="mercenary.variant"
+        :title="mercenary.variant"
+        draggable="false"
+      />
+      {{ hire }}
+    </div>
     <div class="merc-level">{{ t('mercenary.level', { n: mercenary.level }) }}</div>
     <div
       class="xp-bar"
@@ -77,6 +96,19 @@ const experience = computed(() => {
   margin: 0;
   font-size: 17px;
   color: var(--gold);
+}
+/* ligne d'embauche : icône de la variante, puis la difficulté, alignées au centre */
+.merc-hire {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* icône de la compétence de variante : carrée, coins arrondis comme dans le jeu */
+.skill-icon {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }
 .merc-level {
   margin-top: 4px;

@@ -718,6 +718,7 @@ describe('fiche du personnage', () => {
       act: 2,
       difficulty: 2,
       variant: 'Prayer',
+      variantSkill: 'Prayer',
       dead: false,
       level: 72,
       experience: 150,
