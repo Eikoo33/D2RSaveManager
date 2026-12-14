@@ -4045,6 +4045,7 @@
         "act": 2,
         "difficulty": 3,
         "variant": "Holy Freeze",
+        "variantSkill": "Holy Freeze",
         "dead": false,
         "level": 94,
         "experience": 110609912,

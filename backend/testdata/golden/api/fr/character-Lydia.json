@@ -4138,6 +4138,7 @@
         "act": 2,
         "difficulty": 2,
         "variant": "Puissance",
+        "variantSkill": "Might",
         "dead": false,
         "level": 94,
         "experience": 100734770,
