@@ -1,7 +1,8 @@
 //! Codec tables of the current game version (105), on the description side: stats with
 //! their description fields and description groups, base items with their name, types,
-//! category, tier, required level and inventory size. The game files are those of `d2r-save`,
-//! read with its `TxtTable` and its tree of item types (`ItemTypes`).
+//! category, tier, required level, inventory size and, for a weapon, its damage and attribute
+//! bonuses. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
+//! item types (`ItemTypes`).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -191,6 +192,18 @@ pub struct ItemBase {
     pub two_handed: bool,
     /// Two-handed weapon a barbarian holds in one hand (`1or2handed`).
     pub one_or_two_handed: bool,
+    /// Minimum and maximum damage of a weapon held in one hand (`mindam`, `maxdam`), 0 if
+    /// empty.
+    pub one_hand_damage: (u32, u32),
+    /// Minimum and maximum damage of a weapon held in both hands (`2handmindam`,
+    /// `2handmaxdam`), 0 if empty.
+    pub two_hand_damage: (u32, u32),
+    /// Damage percent a point of strength gives with this weapon, in hundredths (`StrBonus`),
+    /// 0 if empty.
+    pub strength_bonus: u32,
+    /// Damage percent a point of dexterity gives with this weapon, in hundredths (`DexBonus`),
+    /// 0 if empty.
+    pub dexterity_bonus: u32,
     /// Type descending from `char`.
     pub charm: bool,
     /// Type descending from `scro` or from `book`.
@@ -317,6 +330,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 .map_or(Category::Misc, |&(category, _)| category);
             let text = |column| table.get(row, column).to_owned();
             let int = |column| table.get_int(row, column);
+            let number = |column| table.get_number(row, column);
             items.entry(code.to_owned()).or_insert_with(|| ItemBase {
                 code: code.to_owned(),
                 name_key: text("namestr"),
@@ -328,6 +342,10 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 required_dexterity: table.get_number(row, "reqdex"),
                 two_handed: int("2handed") != 0,
                 one_or_two_handed: int("1or2handed") != 0,
+                one_hand_damage: (number("mindam"), number("maxdam")),
+                two_hand_damage: (number("2handmindam"), number("2handmaxdam")),
+                strength_bonus: number("StrBonus"),
+                dexterity_bonus: number("DexBonus"),
                 charm: charms.contains(item_type),
                 scroll_or_book: scrolls.contains(item_type) || books.contains(item_type),
                 missile: missiles.contains(item_type),
@@ -443,6 +461,10 @@ mod tests {
             required_dexterity: 0,
             two_handed: false,
             one_or_two_handed: false,
+            one_hand_damage: (0, 0),
+            two_hand_damage: (0, 0),
+            strength_bonus: 0,
+            dexterity_bonus: 0,
             charm: false,
             scroll_or_book: false,
             missile: false,
@@ -504,8 +526,9 @@ mod tests {
             TYPES,
             NO_ITEMS,
             NO_ITEMS,
-            "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\n\
-             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\n",
+            "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\t\
+             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -517,6 +540,10 @@ mod tests {
                 required_dexterity: 27,
                 two_handed: true,
                 one_or_two_handed: true,
+                one_hand_damage: (2, 9),
+                two_hand_damage: (8, 17),
+                strength_bonus: 100,
+                dexterity_bonus: 50,
                 inv_width: 2,
                 inv_height: 3,
                 ..item("abc")

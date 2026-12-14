@@ -48,6 +48,7 @@ impl Gems {
                             code: table.get(row, &format!("{column}Code")).to_owned(),
                             param: table.get_int(row, &format!("{column}Param")),
                             value: table.get_int(row, &format!("{column}Min")),
+                            max: table.get_int(row, &format!("{column}Max")),
                         })
                         .collect()
                 };
@@ -86,6 +87,7 @@ mod tests {
             code: code.to_owned(),
             param,
             value,
+            max: value,
         }
     }
 
@@ -100,7 +102,13 @@ mod tests {
         );
         assert_eq!(
             gems.properties("r99", InWeapon),
-            [property("str", 0, 10), property("dex/lvl", 4, 0)]
+            [
+                Property {
+                    max: 12,
+                    ..property("str", 0, 10)
+                },
+                property("dex/lvl", 4, 0)
+            ]
         );
         assert_eq!(gems.properties("r99", InArmor), [property("dex", 0, 7)]);
         assert_eq!(
@@ -119,5 +127,17 @@ mod tests {
         }
         // a perfect topaz: magic find, gold found, lightning damage or resistance
         assert_eq!(game.properties("gpy", InArmor), [property("mag%", 0, 24)]);
+    }
+
+    #[test]
+    fn a_property_keeps_the_maximum_of_its_row() {
+        // Ral in a weapon: 5 to 30 fire damage
+        assert_eq!(
+            Gems::game().properties("r08", InWeapon),
+            [Property {
+                max: 30,
+                ..property("dmg-fire", 0, 5)
+            }]
+        );
     }
 }

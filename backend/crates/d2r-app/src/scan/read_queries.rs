@@ -313,6 +313,7 @@ mod tests {
             base: StatValues::default(),
             equipped: StatValues::default(),
             equipped_sources: StatBreakdown::default(),
+            damage: Vec::new(),
         }
     }
 

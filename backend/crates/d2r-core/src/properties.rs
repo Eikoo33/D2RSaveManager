@@ -17,6 +17,23 @@ static GAME_TABLE: LazyLock<Properties> =
 /// parameter of the property (`str/lvl`, `dex/lvl`…).
 const PER_LEVEL: i32 = 17;
 
+/// The stats the function `function` of a property gives without naming them in its row: the
+/// minimum damage of every hand and of a throw (5, `dmg-min`), their maximum damage (6,
+/// `dmg-max`) and the enhanced maximum and minimum damage (7, `dmg%`), as the game stores them
+/// in an item; none for the other functions.
+fn implied_stats(function: i32) -> &'static [&'static str] {
+    match function {
+        5 => &["mindamage", "secondary_mindamage", "item_throw_mindamage"],
+        6 => &["maxdamage", "secondary_maxdamage", "item_throw_maxdamage"],
+        7 => &["item_maxdamage_percent", "item_mindamage_percent"],
+        _ => &[],
+    }
+}
+
+/// Function of a property whose stat is a maximum damage, valued by the maximum of the
+/// property (`dmg-fire`, `dmg-norm`…).
+const MAX_DAMAGE: i32 = 16;
+
 /// A property of a row of a table: its code, its parameter and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Property {
@@ -25,8 +42,11 @@ pub struct Property {
     /// Its parameter, 0 if empty or not a number.
     pub param: i32,
     /// Its value: the minimum of the row (the tables read give a fixed value, minimum and
-    /// maximum alike).
+    /// maximum alike, but for a range of damage).
     pub value: i32,
+    /// The maximum of the row, the value of a maximum damage (function 16: the fire damage of
+    /// the Ral rune, 5 to 30).
+    pub max: i32,
 }
 
 /// The stats of each property code.
@@ -60,20 +80,29 @@ impl Properties {
         Properties { by_code }
     }
 
-    /// The stats `property` gives, their identifiers from `tables`: each stat of its code,
-    /// valued `param` by the function 17 (a value per character level) and `value` otherwise;
-    /// none for an unknown code, a stat without name or unknown.
+    /// The stats `property` gives, their identifiers from `tables`: each stat of its code and
+    /// the stats its functions imply (see [`implied_stats`]), valued `param` by the function 17
+    /// (a value per character level), `max` by the function 16 (a maximum damage) and `value`
+    /// otherwise; none for an unknown code, a stat
+    /// without name or unknown.
     pub fn stats(&self, tables: &CodecTables, property: &Property) -> Vec<ItemStat> {
         self.by_code
             .get(&property.code)
             .into_iter()
             .flatten()
+            .flat_map(|(function, stat)| {
+                implied_stats(*function)
+                    .iter()
+                    .copied()
+                    .chain([stat.as_str()])
+                    .map(move |stat| (function, stat))
+            })
             .filter_map(|(function, stat)| {
                 let id = tables.stat_id(stat)?;
-                let value = if *function == PER_LEVEL {
-                    property.param
-                } else {
-                    property.value
+                let value = match *function {
+                    PER_LEVEL => property.param,
+                    MAX_DAMAGE => property.max,
+                    _ => property.value,
                 };
                 Some(ItemStat {
                     id,
@@ -99,6 +128,7 @@ mod tests {
             code: code.to_owned(),
             param,
             value,
+            max: value,
         };
         properties
             .stats(CodecTables::game(), &property)
@@ -153,5 +183,31 @@ mod tests {
         );
         assert_eq!(stats(game, "str/lvl", 4, 0), [(220, 4)]);
         assert_eq!(stats(game, "dex/lvl", 4, 0), [(221, 4)]);
+    }
+
+    #[test]
+    fn the_damage_properties_give_the_stats_the_game_gives_them() {
+        // the functions 5, 6 and 7 name no stat: the game gives the damage of every hand and
+        // of a throw, and the enhanced damage on both bounds
+        let game = Properties::game();
+        assert_eq!(stats(game, "dmg-min", 0, 9), [(21, 9), (23, 9), (159, 9)]);
+        assert_eq!(stats(game, "dmg-max", 0, 7), [(22, 7), (24, 7), (160, 7)]);
+        assert_eq!(stats(game, "dmg%", 0, 50), [(17, 50), (18, 50)]);
+    }
+
+    #[test]
+    fn a_range_of_damage_gives_its_minimum_and_its_maximum() {
+        let property = Property {
+            code: "dmg-fire".to_owned(),
+            param: 0,
+            value: 5,
+            max: 30,
+        };
+        let stats: Vec<(i32, i32)> = Properties::game()
+            .stats(CodecTables::game(), &property)
+            .into_iter()
+            .map(|ItemStat { id, value, .. }| (id, value))
+            .collect();
+        assert_eq!(stats, [(48, 5), (49, 30)]);
     }
 }

@@ -105,6 +105,9 @@ struct LevelStep {
     /// Level of the variant skill at the level of the row (`Level2`) and gained per level, in
     /// thirty-seconds (`LvlPerLvl2`).
     variant_skill_level: (u32, u32),
+    /// Minimum and maximum damage at the level of the row (`Dmg-Min`, `Dmg-Max`) and their gain
+    /// per level, in eighths (`Dmg/Lvl`).
+    damage: (u32, u32, u32),
 }
 
 impl LevelStep {
@@ -179,6 +182,11 @@ impl Mercenaries {
                     table.get_number(row, "Level2"),
                     table.get_number(row, "LvlPerLvl2"),
                 ),
+                damage: (
+                    table.get_number(row, "Dmg-Min"),
+                    table.get_number(row, "Dmg-Max"),
+                    table.get_number(row, "Dmg/Lvl"),
+                ),
             });
         }
         Mercenaries { by_id, steps_by_id }
@@ -249,9 +257,9 @@ impl Mercenaries {
         })
     }
 
-    /// Base strength, dexterity, life, resistances and variant skill level of a mercenary of
-    /// type `mercenary_type` (`Character.mercenary_type`) at `level`, without the bonuses of
-    /// its items, `None` if the type is unknown.
+    /// Base strength, dexterity, life, resistances, variant skill level and damage of a
+    /// mercenary of type `mercenary_type` (`Character.mercenary_type`) at `level`, without the
+    /// bonuses of its items, `None` if the type is unknown.
     ///
     /// As in the game, the row of `level` (the last row whose `Level` is at most `level`,
     /// otherwise the first one) gives `Str` and `Dex` at its level, raised by `Str/Lvl` and
@@ -260,7 +268,10 @@ impl Mercenaries {
     /// level, rounded down (the rows of the table follow from each other so: the desert
     /// mercenary has 86 at level 43, 18 + 8 × 34 / 4); the level of its variant skill
     /// `Level2`, raised by `LvlPerLvl2` thirty-seconds per level, rounded down (deduced from
-    /// the game); below its first row, a mercenary has the values of that row.
+    /// the game); its damage `Dmg-Min` and `Dmg-Max`, both raised by `Dmg/Lvl` eighths per
+    /// level, rounded down (the rows of the table follow from each other so: the desert
+    /// mercenary has 24–31 at level 43, 7–14 + 4 × 34 / 8); below its first row, a mercenary
+    /// has the values of that row.
     pub fn attributes(&self, mercenary_type: u16, level: u8) -> Option<MercenaryAttributes> {
         let steps = self.steps_by_id.get(&i32::from(mercenary_type))?;
         let step = LevelStep::at(steps, level);
@@ -274,6 +285,11 @@ impl Mercenaries {
                 .map(|(resistance, per_level)| resistance + per_level * levels / 4),
             variant_skill_level: step.variant_skill_level.0
                 + step.variant_skill_level.1 * levels / 32,
+            damage: {
+                let (min, max, per_level) = step.damage;
+                let gain = per_level * levels / 8;
+                (min + gain, max + gain)
+            },
         })
     }
 }
@@ -308,7 +324,7 @@ pub struct MercenaryIdentity {
     pub next_level_experience: Option<u64>,
 }
 
-/// Base strength, dexterity, life, resistances and variant skill level of a mercenary.
+/// Base strength, dexterity, life, resistances, variant skill level and damage of a mercenary.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MercenaryAttributes {
     /// Base strength.
@@ -321,6 +337,8 @@ pub struct MercenaryAttributes {
     pub resistances: Elements<u32>,
     /// Base level of its variant skill (`Skill2`).
     pub variant_skill_level: u32,
+    /// Base minimum and maximum damage, without a weapon.
+    pub damage: (u32, u32),
 }
 
 /// Highest level of a mercenary: the highest level of a character (99) minus one.
@@ -915,6 +933,28 @@ mod tests {
         assert_eq!(rogue.attributes(0, 46), attributes(89, 131));
     }
 
+    /// Base damage of a mercenary of type 0 at `level`, from a row of level 3 (1–3, + 2/8 per
+    /// level) and a row of level 36 (9–11, + 4/8 per level), like the first rogue of the game.
+    fn damage(level: u8) -> Option<(u32, u32)> {
+        Mercenaries::parse(
+            "Hireling\tVersion\tId\tClass\tLevel\tDmg-Min\tDmg-Max\tDmg/Lvl\n\
+             Rogue Scout\t100\t0\t271\t3\t1\t3\t2\n\
+             Rogue Scout\t100\t0\t271\t36\t9\t11\t4\n",
+        )
+        .attributes(0, level)
+        .map(|base| base.damage)
+    }
+
+    #[test]
+    fn the_damage_grows_by_eighths_from_the_row() {
+        // the level of the row gives its values
+        assert_eq!(damage(3), Some((1, 3)));
+        // 1 + 2 × 7 / 8 = 2.75, 3 + 2 × 7 / 8 = 4.75, rounded down
+        assert_eq!(damage(10), Some((2, 4)));
+        // the last row at or below the level: 9 + 4 × 10 / 8 = 14, 11 + 5
+        assert_eq!(damage(46), Some((14, 16)));
+    }
+
     /// Base level of the variant skill of a mercenary of the game of type `mercenary_type` at
     /// `level`.
     fn variant_skill_level(mercenary_type: u16, level: u8) -> Option<u32> {
@@ -964,6 +1004,7 @@ mod tests {
                 life: 2190,
                 resistances: elements(161, 161, 161, 161),
                 variant_skill_level,
+                damage: (67, 74),
             })
         };
         assert_eq!(game.attributes(34, 94), expected(16));
