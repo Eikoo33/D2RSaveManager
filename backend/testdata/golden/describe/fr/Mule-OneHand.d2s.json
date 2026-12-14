@@ -164,8 +164,11 @@
         "Défense de la cible : -50%",
         "Ajoute 150 à 210 pts de dégâts de Feu",
         "Ajoute 130 à 180 pts de dégâts de Froid",
+        "7% de vie volée à chaque coup",
         "Les monstres tués reposent en paix",
-        "+200 de défense contre les projectiles"
+        "+200 de défense contre les projectiles",
+        "+10 à la Dextérité",
+        "75% d’or suppl. sur les monstres"
       ],
       "quality": "normal",
       "qualityLabel": "Mot runique",
@@ -307,10 +310,13 @@
       "properties": [
         "7% de chances de lancer Champ électrostatique - niv. 13 en touchant",
         "10% de chances de lancer Chaîne d’éclairs - niv. 17 en touchant",
+        "+20% à la vitesse d’attaque",
         "+210% de dégâts supplémentaires",
         "Ignore les défenses de l’adversaire",
         "-35% à la résistance à la Foudre de l’ennemi",
+        "+25% de chances de blessures ouvertes",
         "+11 à l’absorption de la Magie",
+        "+2 de mana après chaque victime",
         "Niveau 18 Invoquer un esprit du loup (30/30 charges)"
       ],
       "quality": "normal",
@@ -1252,7 +1258,7 @@
         "+20 à l’Énergie",
         "+20 à toutes les résistances",
         "+5 de mana après chaque victime",
-        "50% de chances suppl. d’obtenir des objets magiques"
+        "80% de chances suppl. d’obtenir des objets magiques"
       ],
       "quality": "unique",
       "qualityLabel": "Unique",

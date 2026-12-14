@@ -26,7 +26,7 @@ The saves folder is found automatically; the languages (interface and items), th
 
 ## Known limitations
 
-Windows only; `.d2s` saves of versions 97 to 105 and `.d2i` shared stashes; the bonuses of socketed gems and runes are not added to the parent item; the statistics leave out passive skills and auras. Full list: [user guide](doc/functional/user-guide.md#known-limitations).
+Windows only; `.d2s` saves of versions 97 to 105 and `.d2i` shared stashes; the statistics leave out passive skills and auras. Full list: [user guide](doc/functional/user-guide.md#known-limitations).
 
 ## Development
 

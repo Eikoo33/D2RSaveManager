@@ -1072,6 +1072,7 @@
                   "+376 à la défense (Selon niv. du perso.)",
                   "+350 à la défense",
                   "Dégâts magiques réduits de 6",
+                  "24% de chances suppl. d’obtenir des objets magiques",
                   "Conditions requises : -30%"
                 ],
                 "setBonuses": [
@@ -1467,9 +1468,13 @@
                   "100% de chances de lancer Blizzard - niv. 40 quand vous montez de niveau",
                   "Aura de niveau 18 pour Immobilisation sacrée quand équipé",
                   "+3 à l’arc et à l’arbalète (Amazone uniquement)",
+                  "+20% à la vitesse d’attaque",
                   "+192% de dégâts supplémentaires",
+                  "Ignore les défenses de l’adversaire",
                   "+28% aux dégâts de Froid",
                   "-20% à la résistance au Froid de l’ennemi",
+                  "7% de vie volée à chaque coup",
+                  "+20% de chances de coup mortel",
                   "293% d’or suppl. sur les monstres (Selon niv. du perso.)"
                 ],
                 "setBonuses": [],
@@ -1725,7 +1730,7 @@
                 "quantity": null,
                 "sockets": 1,
                 "properties": [
-                  "+40% à la vitesse d’attaque",
+                  "+60% à la vitesse d’attaque",
                   "Envoie des flèches magiques",
                   "+188% de dégâts supplémentaires",
                   "+50 au score d’attaque"
@@ -2537,7 +2542,8 @@
                   "+30% à la vitesse d’attaque",
                   "+150 à la défense",
                   "Rend +10 PV",
-                  "+25 au Mana"
+                  "+25 au Mana",
+                  "24% de chances suppl. d’obtenir des objets magiques"
                 ],
                 "setBonuses": [
                   "+1 à toutes les compétences",
