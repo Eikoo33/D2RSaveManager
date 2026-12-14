@@ -873,10 +873,10 @@ describe('fiche du personnage', () => {
       const w = await sheet(WITH_MERC)
       const panels = w.findAllComponents({ name: 'StatsPanel' })
       expect(panels.map((p) => [p.props('defense'), p.props('damage')])).toEqual([
-        ...Array(3).fill([undefined, undefined]),
+        ...Array(3).fill([undefined, []]),
         [MERC.defense, MERC.damage],
       ])
-      expect(wearer(w, 'mercenary').get('td.damage.cold').text()).toBe('5–12')
+      expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(2) td').text()).toBe('5–12')
     })
 
     it('en français', async () => {
