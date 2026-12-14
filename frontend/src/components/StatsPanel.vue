@@ -215,7 +215,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       <!-- dégâts : une seule ligne, sans base, la valeur (somme de tous les types) prend les deux colonnes ; son détail
            montre chaque type dans sa couleur, comme dans le jeu -->
       <tr v-if="damage.length">
-        <th>{{ t('stats.damage.physical') }}</th>
+        <th>{{ t('stats.damage.total') }}</th>
         <td
           colspan="2"
           class="detailed"
