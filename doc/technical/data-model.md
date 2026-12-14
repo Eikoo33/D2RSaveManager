@@ -101,10 +101,12 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
                   defense: MercenaryDefense, damage: DamageLine[] }
 MercenaryDefense { base, withItems, sources: SourceLine[] }
                   // the defense of the mercenary as the mercenary panel of the game shows it: base, that of its
-                  // type at its level (hireling.txt Defense, Def/Lvl); withItems, with the items it wears (each
-                  // armour with its own enhanced defense, the defense and defense per level of every item and set
-                  // bonus; neither the dexterity, the auras nor the skills); sources: its detail, a base line then
-                  // item / ownSetBonus / setBonus lines (a line at 0 left out), adding up to withItems (rules:
+                  // type at its level (hireling.txt Defense, Def/Lvl) plus a quarter of its base dexterity (rounded
+                  // down, M19); withItems, with the items it wears (each armour with its own enhanced defense, the
+                  // defense and defense per level of every item and set bonus) and a quarter of its dexterity with
+                  // them; neither the auras nor the skills; sources: its detail, a base line (= base) then item /
+                  // ownSetBonus / setBonus lines, then a dexterity line (what the dexterity of the items adds), a
+                  // line at 0 left out, adding up to withItems (rules:
                   // business-rules.md, "Defense of the mercenary"; d2r-core statistics::defense)
 MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSkillLevel,
                   variantSkillLevelWithItems, variantSkillLevelSources: SourceLine[], dead, level, experience,
