@@ -28,7 +28,7 @@ type Props = {
   hidden?: OccupiedCells[]
   potions?: ItemRecord[]
   selectedId?: string | null
-  part?: 'equipment' | 'mercenary' | 'grids'
+  part?: 'equipment' | 'mercenary'
   hasMercenary?: boolean
   highlight?: Spot[]
   movable?: boolean
@@ -105,23 +105,6 @@ describe('disposition des objets du personnage', () => {
     store.status = { language: 'fr' } as Status
     const w = layout({ items: [rec('m', 'mercenary', 1)] })
     expect(titles(w)).toEqual(['Équipement (0)', 'Mercenaire (1)', 'Inventaire (0)', 'Coffre personnel (0)'])
-  })
-
-  it('ne montre que les grilles, sans poupée même avec un mercenaire (section Layout de la fiche)', () => {
-    const w = layout({ items: [rec('m', 'mercenary', 1), BOX], part: 'grids', hasMercenary: true })
-    expect(columns(w)).toEqual([['Inventory (1)', 'Horadric Cube (0)'], ['Personal stash (0)']])
-    expect(w.find('.doll').exists()).toBe(false)
-  })
-
-  it('donne aux grilles seules les mêmes cases de 18 à 34 px que les autres parties', () => {
-    const w = layout({ items: [BOX], part: 'grids' })
-    const grids = growing(10, 180, 340)
-    expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([grids, grids])
-    expect(w.findAll('section.panel').map((p) => p.attributes('style'))).toEqual([
-      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
-      'width: calc((100% - var(--panel-frame)) * 3 / 10 + var(--panel-frame));',
-      'width: calc((100% - var(--panel-frame)) * 10 / 10 + var(--panel-frame));',
-    ])
   })
 
   it('montre la poupée vide du mercenaire quand le personnage en a un', () => {
@@ -347,7 +330,7 @@ describe('cube horadrique, sous l’inventaire', () => {
 
   it("ne montre jamais de cube pour une mule, en glisser-déposer (ni équipement) comme sur sa fiche", () => {
     store.status = { language: 'en', muleRegex: '^Mule' } as Status
-    expect(titles(layout({ name: 'MuleBox', items: [BOX], part: 'grids' }))).toEqual([
+    expect(titles(layout({ name: 'MuleBox', items: [BOX] }))).toEqual([
       'Inventory (1)',
       'Personal stash (0)',
     ])

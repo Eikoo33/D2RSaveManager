@@ -25,20 +25,20 @@ const percent = computed(() => {
 const text = computed(() => {
   const xp = formatNumber(props.experience)
   return props.nextLevelExperience === null
-    ? t('mercenary.experienceMax', { xp })
-    : t('mercenary.experience', { xp, percent: t('stats.percent', { n: formatNumber(percent.value) }) })
+    ? t('experience.max', { xp })
+    : t('experience.text', { xp, percent: t('stats.percent', { n: formatNumber(percent.value) }) })
 })
 </script>
 
 <template>
-  <div class="xp-level">{{ t('mercenary.level', { n: level }) }}</div>
+  <div class="xp-level">{{ t('experience.level', { n: level }) }}</div>
   <div
     class="xp-bar"
     role="progressbar"
     aria-valuemin="0"
     aria-valuemax="100"
     :aria-valuenow="percent"
-    :aria-label="t('mercenary.experienceBar')"
+    :aria-label="t('experience.bar')"
   >
     <div class="xp-fill" :style="{ width: `${percent}%` }" />
   </div>
