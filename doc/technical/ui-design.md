@@ -90,7 +90,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 
 ## 6. Badges
 
-Pills `.badge` (11.5 px, `--panel-2` background, `--border` border, muted text), with variants: `hc` (light red), `dead` (white on dark red), `archived` (light gold), `mule` (light blue), `warn` (yellow). Gold pills for gold amounts (sheets, stash cards). Stash cards carry quality-coloured pills (Runes, Gems, Materials, Uniques, Sets, Runewords, Gold), each only when non-zero. Numbers go through `formatNumber` (separators of the interface language).
+Pills `.badge` (11.5 px, `--panel-2` background, `--border` border, muted text), with variants: `hc` (light red), `dead` (white on dark red), `archived` (light gold; a badge that names an archive folder starts with the folder pictogram of the folder sidebar, 1em high, in the colour of its text, 4 px before the text: `FolderBadge`), `mule` (light blue), `warn` (yellow). Gold pills for gold amounts (sheets, stash cards). Stash cards carry quality-coloured pills (Runes, Gems, Materials, Uniques, Sets, Runewords, Gold), each only when non-zero. Numbers go through `formatNumber` (separators of the interface language).
 
 ## 7. Screen layout
 

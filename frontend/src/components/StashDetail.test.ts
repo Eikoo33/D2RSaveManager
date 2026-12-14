@@ -4,6 +4,7 @@ import { api, ApiError, type BufferedItem, type BufferView, type ItemRecord, typ
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks } from '../selection'
+import FolderBadge from './FolderBadge.vue'
 import StashDetail from './StashDetail.vue'
 
 const STASH: StashInfo = {
@@ -156,6 +157,7 @@ describe('fiche du coffre partagé', () => {
     it("signale un coffre archivé et une lecture partielle", async () => {
       const w = await sheet({ ...MODERN, archived: true, folder: 'old', error: 'fin de fichier' })
       expect(badges(w)[0]).toBe('Archived: old')
+      expect(w.get('header .badges').getComponent(FolderBadge).text()).toBe('Archived: old')
       expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
     })
 

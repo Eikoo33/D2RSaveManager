@@ -2,6 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type DescribedItem, type SetInfo, type SetMember, type SetOwner, type Status } from '../api'
 import { store } from '../store'
+import FolderBadge from './FolderBadge.vue'
 import SetPanel from './SetPanel.vue'
 
 const item = (setKey: string | null, setItemId: number | null = null) =>
@@ -92,7 +93,7 @@ describe("objets d'un set", () => {
       ['Azula · Inventory', []],
       ['MuleSet · Tab 2Mules', ['self']],
     ])
-    expect(owners[1].get('.badge.archived').text()).toBe('Mules')
+    expect(owners[1].getComponent(FolderBadge).text()).toBe('Mules')
     expect(owners[0].find('.badge').exists()).toBe(false)
     expect(members[1].find('.owners').exists()).toBe(false)
     expect(members[1].get('.none').text()).toBe('Not owned')

@@ -18,6 +18,7 @@ import { store } from '../store'
 import { clearPicks, togglePick } from '../selection'
 import { CLASS_IMAGE } from '../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
+import FolderBadge from './FolderBadge.vue'
 
 const CHARACTER = {
   id: '/Azula',
@@ -125,7 +126,7 @@ describe("ligne des pastilles d'or", () => {
     expect(rows).toHaveLength(2)
     expect(rows[0].classes()).not.toContain('gold')
     expect(rows[0].text()).toContain('Mule')
-    expect(rows[0].text()).toContain('old')
+    expect(rows[0].getComponent(FolderBadge).text()).toBe('Archived: old')
     expect(rows[0].text()).not.toContain('Gold')
     expect(rows[1].classes()).toContain('gold')
     expect(rows[1].findAll('.badge').map((b) => b.text())).toEqual([

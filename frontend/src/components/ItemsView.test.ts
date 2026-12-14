@@ -4,6 +4,7 @@ import { api, type BufferedItem, type BufferView, type DescribedItem, type ItemP
 import { LANGUAGES } from '../i18n'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
+import FolderBadge from './FolderBadge.vue'
 import ItemsView from './ItemsView.vue'
 
 const EMPTY: ItemPage = {
@@ -457,7 +458,7 @@ describe('recherche', () => {
       ])
       expect(owner(r[2])).toBe('Shared | Tab 1')
       expect(owner(r[3])).toBe('Lydia old | Inventory')
-      expect(r[3].get('.badge.archived').text()).toBe('old')
+      expect(r[3].getComponent(FolderBadge).text()).toBe('old')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
       expect(text(w.get('.toolbar > div').text())).toBe('5 item(s)')
@@ -491,6 +492,7 @@ describe('recherche', () => {
 
       await r[1].trigger('click')
       expect(preview(w)).toEqual(['Owner: Lydia', 'Location: Cube', 'Inventory size: 1 × 1 cells', 'Archived in “old”'])
+      expect(w.get('.preview .where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
     })
 
     it("garde l'objet sélectionné après une nouvelle recherche s'il est toujours trouvé, sinon le retire", async () => {
