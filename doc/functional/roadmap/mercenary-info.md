@@ -18,6 +18,8 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 - **API** (orchestrator choice, 2026-12-13): `CharacterDetail.mercenary: MercenaryInfo | null` (null without a mercenary or with a type unknown to `hireling.txt`):
   `MercenaryInfo { name, kind, act, difficulty, variant, dead, level, experience, levelExperience, nextLevelExperience }` (`name`, `kind`, `variant`: strings, `variant` empty if the row has no `Skill2`; `name` `?` for a number outside the list; `act`: 1–5; `difficulty`: 1–3; `dead`: boolean; `nextLevelExperience`: number or null).
 
+- **Item card column** (user decision, 2026-12-14): the item card (with its size, set and unique panels) moves to a column of its own on the right of the whole sheet, from the Equipment and statistics block down to the list; the wearer blocks, the Layout and the list take all the width left. The Layout grids grow with that width, cells up to **64 px** (user choice among 48 px, 64 px and no limit; 34 px before); the equipment dolls keep their size.
+
 ## Increments
 
 | # | Increment | Parts | State |
@@ -26,3 +28,5 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 | M2 | Front: sheet grouped by wearer (Character block, Mercenary block with its identity card: name, kind, act, difficulty, variant, dead badge, level, experience bar); Layout keeps inventory, stash and cube; en / fr | `frontend` | **done** (2026-12-13): the Statistics block became "Equipment and statistics" (`wearers.*`), Character and Mercenary blocks (3 fr / 2 fr from 1000 px, `@container`), `MercenaryCard`, `CharacterLayout` `part` (replaces `hideEquipment`); 968 tests; the key `stats.mercenary` became unused (removed in M3) |
 | M3 | Mercenary card and statistics capped at 460 px (seen at 1440 px: values far from their labels); unused key `stats.mercenary` removed (approved by the user) | `frontend` | **done** (2026-12-13): runner green, 968 tests |
 | M4 | User guide: text and screenshots of the sheet (character-sheet, stat-sources, character-layout, mule-space, move-to), PDF | `doc/` | **done** (2026-12-13) |
+| M5 | Item card in a right-hand column over the whole sheet; Layout grids as wide as the space left, cells up to 64 px | `frontend` | in progress |
+| M6 | User guide screenshots of the sheet retaken, PDF | `doc/` | to do |
