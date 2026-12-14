@@ -18,6 +18,12 @@
   /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
   --footprint: #f4f1ea;
   --blue: #6a8fd8;
+  /* dégâts par type, couleurs du jeu (écran du mercenaire, fiches des objets) */
+  --dmg-fire: #ff5a4a;
+  --dmg-cold: #6f8cff;
+  --dmg-lightning: #ffef5a;
+  --dmg-poison: #3ee63e;
+  --dmg-magic: #ffa83a;
 
   --q-unique: #c8b07a;
   --q-set: #4fd04f;

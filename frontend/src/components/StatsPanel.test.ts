@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { SourceKind, Status } from '../api'
+import type { DamageKind, DamageLine, DamageSourceKind, SourceKind, SourceLine, Status } from '../api'
 import { breakdown, statValues } from '../statValues.fixture'
 import { store } from '../store'
 import StatsPanel from './StatsPanel.vue'
@@ -347,6 +347,201 @@ describe('statistiques d’un porteur', () => {
         'Plafond',
         'Total',
       ])
+    })
+  })
+
+  describe('défense et dégâts du mercenaire', () => {
+    const DEFENSE = { base: 120, withItems: 380, sources: [] }
+
+    it('montre la défense, base et avec objets, dans un tableau entre les statistiques et les résistances', () => {
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: [] } })
+      expect(w.findAll('table').map((t) => t.classes().join(' '))).toEqual([
+        'stats',
+        'stats combat',
+        'resistances',
+        'stats',
+      ])
+      expect(w.findAll('table.combat tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+        ['Defense', '120', '380'],
+      ])
+      expect(row(w, 'Defense').get('td.equipped').classes()).toContain('raised')
+    })
+
+    it('détaille la défense au survol : la part de la dextérité et le pourcentage de défense améliorée', async () => {
+      const sources: SourceLine[] = [
+        { kind: 'base', name: null, pieces: null, value: 120 },
+        { kind: 'item', name: 'Shako', pieces: null, value: 200 },
+        { kind: 'percent', name: null, pieces: null, value: 50 },
+        { kind: 'dexterity', name: null, pieces: null, value: 10 },
+      ]
+      const defense = { ...DEFENSE, sources }
+      const hover = async () => {
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense, damage: [] } })
+        expect(w.find('.sources').exists()).toBe(false)
+        const cell = w.get('table.combat td.equipped.detailed')
+        await cell.trigger('mouseenter')
+        const lines = w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+        await cell.trigger('mouseleave')
+        expect(w.find('.sources').exists()).toBe(false)
+        return lines
+      }
+      expect(await hover()).toEqual([
+        ['Base', '120'],
+        ['Shako', '+200'],
+        ['Enhanced defense', '+50'],
+        ['Dexterity', '+10'],
+        ['Total', '380'],
+      ])
+      store.status = { language: 'fr' } as Status
+      expect((await hover()).map((r) => r[0])).toEqual(['Base', 'Shako', 'Défense améliorée', 'Dextérité', 'Total'])
+    })
+
+    const damage = (kind: DamageKind, min: number, max: number, seconds: number | null = null): DamageLine => ({
+      kind,
+      min,
+      max,
+      seconds,
+      sources: [],
+    })
+    const DAMAGE = [
+      damage('physical', 12, 1530),
+      damage('fire', 5, 15),
+      damage('cold', 1, 3),
+      damage('lightning', 1, 40),
+      damage('poison', 30, 60, 3),
+      damage('magic', 2, 4),
+    ]
+    /** lignes des dégâts : [libellé, valeur, classes de la valeur] */
+    const damageRows = (w: ReturnType<typeof mount>) =>
+      w
+        .findAll('table.combat tbody tr')
+        .slice(1)
+        .map((tr) => [tr.get('th').text(), tr.get('td').text(), tr.get('td').classes().join(' ')])
+
+    it('montre sous la défense une ligne par type de dégâts, dans la couleur de son type', () => {
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: DAMAGE } })
+      expect(damageRows(w)).toEqual([
+        ['Damage', '12–1,530', 'damage physical'],
+        ['Fire damage', '5–15', 'damage fire'],
+        ['Cold damage', '1–3', 'damage cold'],
+        ['Lightning damage', '1–40', 'damage lightning'],
+        ['Poison damage', '30–60 over 3 s', 'damage poison'],
+        ['Magic damage', '2–4', 'damage magic'],
+      ])
+      // la valeur prend les deux colonnes : les dégâts n'ont pas de base
+      expect(w.get('table.combat tbody tr:nth-child(2) td').attributes('colspan')).toBe('2')
+    })
+
+    it('ne montre aucune ligne de dégâts sans dégâts', () => {
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: [] } })
+      expect(w.findAll('table.combat tbody tr')).toHaveLength(1)
+    })
+
+    it('nomme les dégâts en français', () => {
+      store.status = { language: 'fr' } as Status
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: DAMAGE } })
+      expect(damageRows(w).map((r) => r.slice(0, 2))).toEqual([
+        ['Dégâts', '12–1\u202f530'],
+        ['Dégâts de feu', '5–15'],
+        ['Dégâts de froid', '1–3'],
+        ['Dégâts de foudre', '1–40'],
+        ['Dégâts de poison', '30–60 en 3 s'],
+        ['Dégâts magiques', '2–4'],
+      ])
+    })
+
+    describe('détail des dégâts au survol', () => {
+      const part = (
+        kind: DamageSourceKind,
+        min: number,
+        max: number,
+        name: string | null = null,
+        pieces: number | null = null,
+      ) => ({
+        kind,
+        name,
+        pieces,
+        min,
+        max,
+      })
+      const PHYSICAL: DamageLine = {
+        ...damage('physical', 60, 151),
+        sources: [
+          part('base', 10, 20),
+          part('item', 15, 45, 'Insight'),
+          part('ownSetBonus', 2, 2, 'Sigon’s Gage'),
+          part('setBonus', 3, 3, 'Sigon’s Complete Steel', 4),
+          part('percent', 20, 50),
+          part('strength', 6, 18),
+          part('dexterity', 4, 12),
+          part('rounding', 0, 1),
+        ],
+      }
+      /** lignes de l'infobulle montrée : [libellé, minimum, maximum] */
+      const tip = (w: ReturnType<typeof mount>) =>
+        w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+      const hover = async () => {
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: [PHYSICAL] } })
+        expect(w.find('.sources').exists()).toBe(false)
+        const cell = w.get('td.damage')
+        expect(cell.classes()).toContain('detailed')
+        await cell.trigger('mouseenter')
+        return { w, cell }
+      }
+
+      it('montre une colonne pour le minimum et une pour le maximum, chaque source puis le total', async () => {
+        const { w, cell } = await hover()
+        expect(tip(w)).toEqual([
+          ['', 'Min', 'Max'],
+          ['Base', '10', '20'],
+          ['Insight', '+15', '+45'],
+          ['Sigon’s Gage (set bonus)', '+2', '+2'],
+          ['Sigon’s Complete Steel (4 pieces)', '+3', '+3'],
+          ['Enhanced damage', '+20', '+50'],
+          ['Strength', '+6', '+18'],
+          ['Dexterity', '+4', '+12'],
+          ['Rounding', '0', '+1'],
+          ['Total', '60', '151'],
+        ])
+        expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
+          [],
+          [],
+          ['q-set'],
+          ['q-set'],
+          [],
+          [],
+          [],
+          [],
+          ['total'],
+        ])
+        await cell.trigger('mouseleave')
+        expect(w.find('.sources').exists()).toBe(false)
+      })
+
+      it('en français', async () => {
+        store.status = { language: 'fr' } as Status
+        const { w } = await hover()
+        expect(tip(w).map((r) => r[0])).toEqual([
+          '',
+          'Base',
+          'Insight',
+          'Sigon’s Gage (bonus de set)',
+          'Sigon’s Complete Steel (4 pièces)',
+          'Dégâts améliorés',
+          'Force',
+          'Dextérité',
+          'Arrondi',
+          'Total',
+        ])
+      })
+
+      it('ne détaille pas des dégâts sans source', async () => {
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: DAMAGE } })
+        const cell = w.get('td.damage')
+        expect(cell.classes()).not.toContain('detailed')
+        await cell.trigger('mouseenter')
+        expect(w.find('.sources').exists()).toBe(false)
+      })
     })
   })
 

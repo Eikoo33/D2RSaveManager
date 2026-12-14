@@ -3,6 +3,7 @@
 //! values by source.
 
 use d2r_core::statistics::damage::{Damage, DamageKind as CoreDamageKind, DamagePart};
+use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
 use d2r_core::statistics::{
     Breakdown, CharacterStatistics, Contribution, Detail, Elements as CoreElements,
     MercenaryStatistics, Source, StatValues as CoreValues,
@@ -397,6 +398,8 @@ pub struct MercenaryStats {
     pub equipped: StatValues,
     /// Parts of the values with the items it wears.
     pub equipped_sources: StatBreakdown,
+    /// Its defense.
+    pub defense: MercenaryDefense,
     /// Its damages with the items it wears, the kinds that are not 0: physical, fire, cold,
     /// lightning, poison and magic, in this order.
     pub damage: Vec<DamageLine>,
@@ -404,10 +407,11 @@ pub struct MercenaryStats {
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
-    /// items and `damage` its damages.
+    /// items, `defense` its defense and `damage` its damages.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
+        defense: MercenaryDefense,
         damage: Vec<DamageLine>,
     ) -> Self {
         MercenaryStats {
@@ -415,7 +419,32 @@ impl MercenaryStats {
             base: statistics.base.into(),
             equipped: statistics.equipped.into(),
             equipped_sources,
+            defense,
             damage,
+        }
+    }
+}
+
+/// The defense of a mercenary, as the mercenary panel of the game shows it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MercenaryDefense {
+    /// The defense of its type at its level, without the items.
+    pub base: i64,
+    /// The defense with the items it wears.
+    pub with_items: i64,
+    /// Parts of the defense with the items: the base defense, then each item or set bonus
+    /// that adds defense, adding up to it.
+    pub sources: Vec<SourceLine>,
+}
+
+impl MercenaryDefense {
+    /// The defense of the API, its sources named by `names`.
+    pub fn new(defense: CoreDefense, names: &SourceNames<'_>) -> Self {
+        MercenaryDefense {
+            base: defense.base,
+            with_items: defense.with_items,
+            sources: names.lines(defense.detail),
         }
     }
 }
@@ -428,9 +457,11 @@ mod tests {
         Source, StatValues as CoreValues,
     };
 
+    use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
+
     use super::{
-        CharacterStats, DamageKind as LineKind, DamageLine, MercenaryStats, SourceKind, SourceLine,
-        SourceNames, StatBreakdown,
+        CharacterStats, DamageKind as LineKind, DamageLine, MercenaryDefense, MercenaryStats,
+        SourceKind, SourceLine, SourceNames, StatBreakdown,
     };
 
     /// A single part of `value`, from the base.
@@ -733,10 +764,25 @@ mod tests {
                 )
                 .replace(r#""mana":6,"stamina":7"#, r#""mana":null,"stamina":null"#)
         };
+        let defense = CoreDefense {
+            base: 1559,
+            with_items: 1659,
+            detail: vec![
+                Contribution {
+                    source: Source::Base,
+                    value: 1559,
+                },
+                Contribution {
+                    source: Source::Item { index: 2 },
+                    value: 100,
+                },
+            ],
+        };
         assert_eq!(
             serde_json::to_string(&MercenaryStats::new(
                 statistics,
                 sources(3),
+                MercenaryDefense::new(defense, &NAMES),
                 vec![DamageLine {
                     kind: LineKind::Physical,
                     min: 67,
@@ -747,7 +793,7 @@ mod tests {
             ))
             .expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}]}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}]}}"#,
                 json(206),
                 json(211),
                 sources_json(3)

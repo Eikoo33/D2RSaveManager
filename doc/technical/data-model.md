@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values, the breakdowns and the damages of `d2r_core::statistics`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -98,7 +98,14 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
                   // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12);
                   // equippedSources: the detail by source of each, parallel to equipped
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
-                  damage: DamageLine[] }
+                  defense: MercenaryDefense, damage: DamageLine[] }
+MercenaryDefense { base, withItems, sources: SourceLine[] }
+                  // the defense of the mercenary as the mercenary panel of the game shows it: base, that of its
+                  // type at its level (hireling.txt Defense, Def/Lvl); withItems, with the items it wears (each
+                  // armour with its own enhanced defense, the defense and defense per level of every item and set
+                  // bonus; neither the dexterity, the auras nor the skills); sources: its detail, a base line then
+                  // item / ownSetBonus / setBonus lines (a line at 0 left out), adding up to withItems (rules:
+                  // business-rules.md, "Defense of the mercenary"; d2r-core statistics::defense)
 MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSkillLevel,
                   variantSkillLevelWithItems, variantSkillLevelSources: SourceLine[], dead, level, experience,
                   levelExperience, nextLevelExperience }

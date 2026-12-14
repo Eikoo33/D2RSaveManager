@@ -1265,16 +1265,29 @@ components:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped, equippedSources, damage]
+      required: [level, base, equipped, equippedSources, defense, damage]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
         equipped: { $ref: '#/components/schemas/StatValues', description: 'values with the items it wears' }
         equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
+        defense: { $ref: '#/components/schemas/MercenaryDefense' }
         damage:
           description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage'
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
+    MercenaryDefense:
+      description: 'defense of the mercenary, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included; neither the dexterity, the auras nor the skills'
+      type: object
+      additionalProperties: false
+      required: [base, withItems, sources]
+      properties:
+        base: { type: integer, format: int64, description: 'defense of its type at its level, without the items' }
+        withItems: { type: integer, format: int64, description: 'defense with the items it wears' }
+        sources:
+          description: 'parts of withItems: a base line first, then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds defense, adding up to withItems'
+          type: array
+          items: { $ref: '#/components/schemas/SourceLine' }
     DamageLine:
       description: a damage of the mercenary, of a kind, and its detail by source
       type: object

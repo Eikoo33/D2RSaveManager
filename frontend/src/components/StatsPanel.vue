@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { SourceLine, StatBreakdown, StatValues } from '../api'
+import type { DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
 import { formatNumber, t } from '../i18n'
 import StatSources from './StatSources.vue'
 
@@ -21,6 +21,10 @@ const props = defineProps<{
   only?: 'main' | 'resistances' | 'others'
   /** détail par source des valeurs avec objets, montré au survol d'une valeur */
   sources?: StatBreakdown
+  /** défense du mercenaire, dans un tableau entre les statistiques principales et les résistances */
+  defense?: MercenaryStats['defense']
+  /** dégâts du mercenaire, sous sa défense */
+  damage?: DamageLine[]
 }>()
 
 /** valeur survolée, dont le détail est montré */
@@ -104,6 +108,20 @@ const head = computed(() => [
   ...simple('life'),
   ...simple('mana'),
 ])
+/** défense du mercenaire, comme une statistique principale */
+const defense = computed((): Row[] =>
+  props.defense
+    ? [
+        {
+          key: 'defense',
+          label: t('stats.defense'),
+          base: props.defense.base,
+          equipped: props.defense.withItems,
+          sources: props.defense.sources,
+        },
+      ]
+    : [],
+)
 const resistances = computed(() => (['fire', 'cold', 'lightning', 'poison'] as const).map(resistance))
 const bonuses = computed(() => [
   ...bonus('attackSpeed', true),
@@ -117,6 +135,14 @@ const bonuses = computed(() => [
   ...bonus('damageReducedPercent', true),
   ...bonus('magicDamageReduced', false),
 ])
+
+/** dégâts d'un type : « min–max », la durée du poison en plus, comme la fiche d'un objet */
+const range = (d: DamageLine) => {
+  const n = { min: formatNumber(d.min), max: formatNumber(d.max) }
+  return d.seconds === null
+    ? t('stats.damage.range', n)
+    : t('stats.damage.poisonRange', { ...n, seconds: formatNumber(d.seconds) })
+}
 
 const show = (r: Row, n: number) => (r.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const change = (r: Values) => ({ raised: r.equipped > r.base, lowered: r.equipped < r.base })
@@ -150,6 +176,48 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
             :lines="r.sources"
             :total="r.equipped"
             :percent="r.percent"
+          />
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <!-- défense et dégâts du mercenaire : mêmes colonnes que les statistiques principales, sans en-tête -->
+  <table v-if="defense.length" class="stats combat">
+    <tbody>
+      <tr v-for="r in defense" :key="r.key">
+        <th>{{ r.label }}</th>
+        <td class="base">{{ show(r, r.base) }}</td>
+        <td
+          class="equipped"
+          :class="[change(r), { detailed: r.sources.length }]"
+          @mouseenter="hovered = r.key"
+          @mouseleave="hovered = null"
+        >
+          {{ show(r, r.equipped) }}
+          <StatSources
+            v-if="hovered === r.key && r.sources.length"
+            :lines="r.sources"
+            :total="r.equipped"
+            enhanced="defense"
+          />
+        </td>
+      </tr>
+      <!-- dégâts : pas de base, la valeur prend les deux colonnes, dans la couleur de son type comme dans le jeu -->
+      <tr v-for="d in damage" :key="d.kind">
+        <th>{{ t(`stats.damage.${d.kind}`) }}</th>
+        <td
+          colspan="2"
+          class="damage"
+          :class="[d.kind, { detailed: d.sources.length }]"
+          @mouseenter="hovered = `damage.${d.kind}`"
+          @mouseleave="hovered = null"
+        >
+          {{ range(d) }}
+          <StatSources
+            v-if="hovered === `damage.${d.kind}` && d.sources.length"
+            :lines="d.sources"
+            :total="d"
+            enhanced="damage"
           />
         </td>
       </tr>
@@ -277,6 +345,22 @@ td {
 }
 .lowered {
   color: var(--red);
+}
+/* dégâts : couleurs du jeu par type ; les physiques dans la couleur du texte */
+.damage.fire {
+  color: var(--dmg-fire);
+}
+.damage.cold {
+  color: var(--dmg-cold);
+}
+.damage.lightning {
+  color: var(--dmg-lightning);
+}
+.damage.poison {
+  color: var(--dmg-poison);
+}
+.damage.magic {
+  color: var(--dmg-magic);
 }
 /* valeur dont le détail par source s'ouvre au survol */
 .detailed {

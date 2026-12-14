@@ -4038,6 +4038,18 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         },
+        "defense": {
+          "base": 1559,
+          "withItems": 1559,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "pieces": null,
+              "value": 1559
+            }
+          ]
+        },
         "damage": [
           {
             "kind": "physical",

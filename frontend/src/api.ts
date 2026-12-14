@@ -387,6 +387,49 @@ export interface MercenaryStats {
   base: StatValues
   equipped: StatValues
   equippedSources: StatBreakdown
+  /** défense, sans et avec objets ; `sources` s'additionnent en `withItems` */
+  defense: { base: number; withItems: number; sources: SourceLine[] }
+  /**
+   * dégâts avec objets, un type par ligne et seulement ceux qui ne sont pas nuls, dans l'ordre physique, feu, froid,
+   * foudre, poison, magie ; [] sans dégâts
+   */
+  damage: DamageLine[]
+}
+
+/** type de dégâts, dans l'ordre de l'écran du jeu */
+export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
+
+/** dégâts d'un type : minimum, maximum et leur détail par source */
+export interface DamageLine {
+  kind: DamageKind
+  min: number
+  max: number
+  /** poison seulement : durée en secondes ; null sinon */
+  seconds: number | null
+  /** lignes dont les `min` et les `max` s'additionnent en `min` et `max` */
+  sources: DamageSourceLine[]
+}
+
+/** nature d'une ligne du détail des dégâts */
+export type DamageSourceKind =
+  | 'base'
+  | 'item'
+  | 'ownSetBonus'
+  | 'setBonus'
+  | 'percent'
+  | 'strength'
+  | 'dexterity'
+  | 'rounding'
+
+/** part d'une source dans les dégâts d'un type : son minimum et son maximum */
+export interface DamageSourceLine {
+  kind: DamageSourceKind
+  /** nom de l'objet (item, ownSetBonus) ou du set (setBonus), dans la langue des objets ; null sinon */
+  name: string | null
+  /** setBonus seulement : nombre de pièces portées */
+  pieces: number | null
+  min: number
+  max: number
 }
 
 /** nature d'une ligne du détail d'une valeur */
@@ -397,6 +440,7 @@ export type SourceKind =
   | 'ownSetBonus'
   | 'setBonus'
   | 'percent'
+  | 'dexterity'
   | 'rounding'
   | 'penalty'
   | 'cap'

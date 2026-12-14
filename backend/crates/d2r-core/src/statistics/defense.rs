@@ -1,0 +1,312 @@
+//! Defense of a mercenary, as the mercenary panel of the game shows it: the defense of its
+//! type at its level (`hireling.txt` `Defense` and `Def/Lvl`), then what each source of the
+//! items it wears adds (`placement::attributes`: an item with its runeword and its sockets,
+//! its own set bonuses, a whole set):
+//!
+//! - an armour (an item with a defense of its own, the ethereal bonus already in the save)
+//!   gives its defense raised by its enhanced defense (`item_armor_percent`, `op` 13: a
+//!   percent of the defense of the item itself), rounded down, as its card in the game shows
+//!   it; its own set bonuses give what their enhanced defense adds to it;
+//! - every source adds its defense (`armorclass`) and its defense per level
+//!   (`item_armor_perlevel`, `op` 4: the value × the level of the mercenary / 2^`op param`,
+//!   rounded down);
+//! - the enhanced defense of an item without a defense of its own (a weapon, a ring, a whole
+//!   set) gives nothing: `op` 13 only enhances the item that carries it.
+//!
+//! Not counted: the dexterity (the game adds a quarter of it to the defense of a character,
+//! not to that of a mercenary, deduced from the game), the defense against melee or missiles
+//! (`armorclass_vs_hth`, `armorclass_vs_missile`), the auras and the skills.
+
+use std::collections::HashMap;
+
+use d2r_save::character::Character;
+
+use super::{Detail, Source, detail};
+use crate::codec_tables::CodecTables;
+use crate::mercenaries::Mercenaries;
+use crate::placement::attributes::{ItemSource, mercenary_level, mercenary_source_stats};
+
+/// The defense of a mercenary: its base defense and its defense with the items it wears, and
+/// the parts of the latter.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MercenaryDefense {
+    /// The defense of its type at its level (`hireling.txt`), without the items.
+    pub base: i64,
+    /// The defense with the items it wears.
+    pub with_items: i64,
+    /// The parts of the defense with the items: the base defense, then each source that
+    /// adds defense, adding up to it.
+    pub detail: Detail,
+}
+
+/// The defense of the mercenary of `character`; `None` without a mercenary, or when its type
+/// or its experience is unknown.
+pub fn mercenary_defense(tables: &CodecTables, character: &Character) -> Option<MercenaryDefense> {
+    let (mercenary_type, level) = mercenary_level(character)?;
+    let base = i64::from(
+        Mercenaries::game()
+            .attributes(mercenary_type, level)
+            .expect("a type with a level has attributes")
+            .defense,
+    );
+    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+    let (flat, percent) = (id("armorclass"), id("item_armor_percent"));
+    let per_level = id("item_armor_perlevel");
+    let shift = tables.stat(per_level).expect("a stat of the game").op_param;
+    let mut lines = vec![(Source::Base, base)];
+    // the enhanced defense of each armour so far, by its index
+    let mut percents: HashMap<usize, i64> = HashMap::new();
+    for (source, stats) in mercenary_source_stats(tables, character) {
+        let sum = |id: i32| -> i64 {
+            stats
+                .iter()
+                .filter(|stat| stat.id == id)
+                .map(|stat| i64::from(stat.value))
+                .sum()
+        };
+        // what the enhanced defense of the source adds to the defense of its armour
+        let enhanced = match source {
+            ItemSource::Item { index } | ItemSource::OwnSetBonus { index } => {
+                let defense = i64::from(character.merc_items[index].defense.unwrap_or(0));
+                let enhance = |percent: i64| (defense * (100 + percent)).div_euclid(100);
+                // the item comes before its own set bonuses
+                let before = percents.get(&index).copied();
+                let after = before.unwrap_or(0) + sum(percent);
+                percents.insert(index, after);
+                enhance(after) - before.map_or(0, enhance)
+            }
+            ItemSource::SetBonus { .. } => 0,
+        };
+        let leveled = (sum(per_level) * i64::from(level)).div_euclid(1 << shift);
+        lines.push((Source::from(source), sum(flat) + leveled + enhanced));
+    }
+    Some(MercenaryDefense {
+        base,
+        with_items: lines.iter().map(|(_, value)| value).sum(),
+        detail: detail(lines),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_save::character::Character;
+    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+
+    use super::{MercenaryDefense, mercenary_defense};
+    use crate::codec_tables::CodecTables;
+    use crate::statistics::{Contribution, Source};
+
+    const ENHANCED_DEFENSE: i32 = 16;
+    const DEFENSE: i32 = 31;
+    const DEFENSE_PER_LEVEL: i32 = 214;
+
+    /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
+    #[test]
+    fn the_stats_of_the_tests_are_those_of_the_game() {
+        let tables = CodecTables::game();
+        for (id, name) in [
+            (ENHANCED_DEFENSE, "item_armor_percent"),
+            (DEFENSE, "armorclass"),
+            (DEFENSE_PER_LEVEL, "item_armor_perlevel"),
+        ] {
+            assert_eq!(tables.stat_id(name), Some(id), "{name}");
+        }
+    }
+
+    /// Stats of identifiers and values `stats`.
+    fn stats(stats: &[(i32, i32)]) -> Vec<ItemStat> {
+        stats
+            .iter()
+            .map(|&(id, value)| ItemStat {
+                id,
+                layer: 0,
+                value,
+            })
+            .collect()
+    }
+
+    /// Item of base `code` and of base defense `defense`, worn on `slot`, with `stats`.
+    fn worn(code: &str, slot: u8, defense: Option<i32>, stats: &[(i32, i32)]) -> Item {
+        Item {
+            code: code.to_owned(),
+            defense,
+            stats: self::stats(stats),
+            mode: Mode::Equipped,
+            body_location: slot,
+            ..Item::new(0)
+        }
+    }
+
+    /// A desert mercenary of act 2 in Hell (type 34) of level 94 wearing `merc_items`: base
+    /// defense 1027 + 28 × 19 = 1559 (`hireling.txt`, row of level 75).
+    fn hiring(merc_items: Vec<d2r_save::item::Item>) -> Character {
+        Character {
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            merc_items,
+            ..Character::default()
+        }
+    }
+
+    /// The defense of the mercenary of `character`.
+    fn defense(character: &Character) -> Option<MercenaryDefense> {
+        mercenary_defense(CodecTables::game(), character)
+    }
+
+    /// The parts `lines`.
+    fn detail(lines: &[(Source, i64)]) -> Vec<Contribution> {
+        lines
+            .iter()
+            .map(|(source, value)| Contribution {
+                source: source.clone(),
+                value: *value,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_naked_mercenary_has_the_defense_of_its_type_and_level() {
+        assert_eq!(
+            defense(&hiring(vec![])),
+            Some(MercenaryDefense {
+                base: 1559,
+                with_items: 1559,
+                detail: detail(&[(Source::Base, 1559)]),
+            })
+        );
+    }
+
+    #[test]
+    fn a_mercenary_without_a_known_type_has_no_defense() {
+        assert_eq!(defense(&Character::default()), None);
+    }
+
+    #[test]
+    fn an_armour_gives_its_defense_with_its_enhanced_defense_and_any_item_its_defense() {
+        let merc_items = vec![
+            // 101 + 33 %, rounded down, + 20
+            worn(
+                "chn",
+                3,
+                Some(101),
+                &[(ENHANCED_DEFENSE, 33), (DEFENSE, 20)],
+            ),
+            // the enhanced defense of an item without defense gives nothing
+            worn("rin", 6, None, &[(ENHANCED_DEFENSE, 50), (DEFENSE, 10)]),
+        ];
+        assert_eq!(
+            defense(&hiring(merc_items)),
+            Some(MercenaryDefense {
+                base: 1559,
+                with_items: 1723,
+                detail: detail(&[
+                    (Source::Base, 1559),
+                    (Source::Item { index: 0 }, 154),
+                    (Source::Item { index: 1 }, 10),
+                ]),
+            })
+        );
+    }
+
+    #[test]
+    fn the_defense_per_level_counts_eighths_of_the_level_of_the_mercenary_on_any_item() {
+        let merc_items = vec![
+            // 1 + 3 × 94 / 8 = 35.25, rounded down
+            worn("chn", 3, Some(1), &[(DEFENSE_PER_LEVEL, 3)]),
+            // 8 × 94 / 8
+            worn("rin", 6, None, &[(DEFENSE_PER_LEVEL, 8)]),
+        ];
+        assert_eq!(
+            defense(&hiring(merc_items)).map(|defense| defense.detail),
+            Some(detail(&[
+                (Source::Base, 1559),
+                (Source::Item { index: 0 }, 36),
+                (Source::Item { index: 1 }, 94),
+            ]))
+        );
+    }
+
+    /// Set item of row `row` of `setitems.txt`, of base `code` and of base defense `defense`,
+    /// worn on `slot`, with `stats` and `own` in its own set bonus list 1.
+    fn set_piece(
+        (code, row): (&str, u16),
+        slot: u8,
+        defense: Option<i32>,
+        stats: &[(i32, i32)],
+        own: &[(i32, i32)],
+    ) -> Item {
+        Item {
+            quality: QualityData::Set { row },
+            set_bonus_mask: u8::from(!own.is_empty()),
+            set_bonus_stats: vec![self::stats(own)],
+            ..worn(code, slot, defense, stats)
+        }
+    }
+
+    #[test]
+    fn the_own_set_bonuses_enhance_their_piece_and_the_whole_sets_add_their_defense() {
+        let merc_items = vec![
+            // Cathan's Mesh: 101 + 33 %; its own bonuses, with Cathan's Seal, raise the
+            // enhanced defense to 83 %: 184, 50 more, and add 10
+            set_piece(
+                ("chn", 26),
+                3,
+                Some(101),
+                &[(ENHANCED_DEFENSE, 33)],
+                &[(ENHANCED_DEFENSE, 50), (DEFENSE, 10)],
+            ),
+            set_piece(("rin", 29), 6, None, &[], &[]),
+            // Cleglaw's Claw and Cleglaw's Pincers: 50 with 2 pieces of Cleglaw's Brace
+            set_piece(("sml", 7), 5, Some(20), &[], &[]),
+            set_piece(("mgl", 8), 10, Some(3), &[], &[]),
+        ];
+        assert_eq!(
+            defense(&hiring(merc_items)).map(|defense| defense.detail),
+            Some(detail(&[
+                (Source::Base, 1559),
+                (Source::Item { index: 0 }, 134),
+                (Source::OwnSetBonus { index: 0 }, 60),
+                (Source::Item { index: 2 }, 20),
+                (Source::Item { index: 3 }, 3),
+                (
+                    Source::SetBonus {
+                        set_key: "Cleglaw's Brace".to_owned(),
+                        pieces: 2
+                    },
+                    50
+                ),
+            ]))
+        );
+    }
+
+    /// The mercenary of the reference character `bytes` (`backend/testdata/saves/`).
+    fn reference(bytes: &[u8]) -> Option<MercenaryDefense> {
+        defense(&d2r_save::character::read_d2s(bytes).expect("a reference save"))
+    }
+
+    /// Ilda's mercenary, a desert mercenary of act 2 in Hell (type 12) of level 90:
+    /// 1027 + 28 × 15 (row of level 75), its Andariel's Visage (Demonhead of 155, + 132 %:
+    /// 359.6, rounded down) and its ethereal Loricated Mail of Treachery (721, the ethereal
+    /// bonus already in the save); Eikar's, naked, has its base defense alone.
+    #[test]
+    fn defense_of_the_reference_mercenaries() {
+        assert_eq!(
+            reference(include_bytes!("../../../../testdata/saves/Ilda.d2s")),
+            Some(MercenaryDefense {
+                base: 1447,
+                with_items: 2527,
+                detail: detail(&[
+                    (Source::Base, 1447),
+                    (Source::Item { index: 0 }, 359),
+                    (Source::Item { index: 1 }, 721),
+                ]),
+            })
+        );
+        assert_eq!(
+            reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"))
+                .map(|defense| defense.with_items),
+            Some(1559)
+        );
+    }
+}

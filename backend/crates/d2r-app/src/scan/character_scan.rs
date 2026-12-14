@@ -11,6 +11,7 @@ use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::skills_and_classes::class_name;
 use d2r_core::statistics::damage::mercenary_damage;
+use d2r_core::statistics::defense::mercenary_defense;
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
@@ -23,7 +24,7 @@ use crate::models::saves::{
     CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
 };
 use crate::models::statistics::{
-    CharacterStats, DamageLine, MercenaryStats, SourceNames, StatBreakdown,
+    CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
 };
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
@@ -259,11 +260,13 @@ fn wearers(
     };
     let mercenary_stats = mercenary_statistics(tables, character)
         .zip(mercenary_breakdown(tables, character))
+        .zip(mercenary_defense(tables, character))
         .zip(mercenary_damage(tables, character))
-        .map(|((statistics, breakdown), damage)| {
+        .map(|(((statistics, breakdown), defense), damage)| {
             MercenaryStats::new(
                 statistics,
                 StatBreakdown::new(breakdown, &mercenary_names),
+                MercenaryDefense::new(defense, &mercenary_names),
                 damage
                     .into_iter()
                     .map(|damage| DamageLine::new(damage, &mercenary_names))
@@ -309,7 +312,8 @@ mod tests {
         CarryConflict, CharacterDetail, CharacterInfo, MercenaryInfo, OccupiedCells,
     };
     use crate::models::statistics::{
-        CharacterStats, DamageKind, DamageSourceLine, MercenaryStats, SourceKind, SourceLine,
+        CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense, MercenaryStats, SourceKind,
+        SourceLine,
     };
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::scan::{Languages, SaveError};
@@ -508,8 +512,8 @@ mod tests {
         );
     }
 
-    #[test]
-    fn the_damage_of_the_mercenary_names_its_sources_in_the_item_language() {
+    /// The statistics of Ilda's mercenary, its items named in French.
+    fn ilda_mercenary_in_french() -> MercenaryStats {
         let file = "Ilda.d2s";
         let bytes = include_bytes!("../../../../testdata/saves/Ilda.d2s").to_vec();
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
@@ -517,10 +521,37 @@ mod tests {
             ui: Language::En,
             items: Language::Fr,
         };
-        let damage = scan(&store, file, "", french_items)
+        scan(&store, file, "", french_items)
             .mercenary_stats
             .expect("a known mercenary")
-            .damage;
+    }
+
+    #[test]
+    fn the_defense_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let line = |kind, name: Option<&str>, value| SourceLine {
+            kind,
+            name: name.map(str::to_owned),
+            pieces: None,
+            value,
+        };
+        // its type in Hell at level 90, its Andariel's Visage and its armour of Treachery
+        assert_eq!(
+            ilda_mercenary_in_french().defense,
+            MercenaryDefense {
+                base: 1447,
+                with_items: 2527,
+                sources: vec![
+                    line(SourceKind::Base, None, 1447),
+                    line(SourceKind::Item, Some("Visage d’Andarielle"), 359),
+                    line(SourceKind::Item, Some("Traîtrise"), 721),
+                ],
+            }
+        );
+    }
+
+    #[test]
+    fn the_damage_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let damage = ilda_mercenary_in_french().damage;
         // the physical, fire and poison damages of its Insight voulge
         assert_eq!(
             damage
@@ -636,6 +667,7 @@ mod tests {
                 .map(|statistics| MercenaryStats::new(
                     statistics,
                     mercenary.equipped_sources.clone(),
+                    mercenary.defense.clone(),
                     mercenary.damage.clone()
                 ))
                 .as_ref()
