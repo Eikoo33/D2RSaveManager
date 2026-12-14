@@ -26,6 +26,8 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 
 - **Difficulty on the kind line** (user decision, 2026-12-14): the hire difficulty moves to the end of the kind line, "Desert Mercenary · Act 2 · Hell" / "Mercenaire du désert · Acte 2 · Enfer"; the line below keeps the variant icon (or its name) and the skill level.
 
+- **Layout cells back to 34 px** (user decision, 2026-12-14, after trying 64 px on their sheet: "far too big, the item list below is hard to reach"): the Layout grids are sized like before M5 (18 to 34 px per cell, side by side, shrinking rather than wrapping); the item card column over the whole sheet stays. Replaces the 64 px choice and M11.
+
 ## Increments
 
 | # | Increment | Parts | State |
@@ -41,4 +43,5 @@ The roadmap item "Mercenary information on the character sheet" (user's idea, 20
 | M10 | Front: level next to the variant icon, blue when raised, detail by source on hover (`StatSources`) | `frontend` | **done** (2026-12-14): `chars.level` reused ("lvl 20" / "niv. 20"), `raised` blue, `StatSources` on hover (opened to the right); runner green, 975 tests; checked on a screenshot (Ilda: Prayer, lvl 20, Base 18 + Andariel's Visage 2) |
 | M11 | Layout grids never smaller than 34 px per cell while they fit the column (seen at 1440 px: inventory and stash side by side at ~20 px cells in the narrower left column): they wrap one under the other first | `frontend` | **done** (2026-12-14): `min-width: min(cols × 34 px + frame, 100%)` for `part="grids"`; runner green, 975 tests; checked at 1440 px (cells ~44 px, inventory, cube and stash stacked) |
 | M12 | Difficulty at the end of the kind line | `frontend` | in progress |
+| M13 | Layout grids back to 18–34 px per cell (64 px maximum and 34 px minimum of `part="grids"` removed) | `frontend` | in progress |
 | M6 | User guide screenshots of the sheet retaken, PDF | `doc/` | to do |
