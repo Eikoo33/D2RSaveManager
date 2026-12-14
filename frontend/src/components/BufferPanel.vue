@@ -175,11 +175,9 @@ function dragEnd() {
   justify-content: space-between;
   gap: 12px;
 }
+/* titre de panneau (.panel-title de style.css) dans la ligne d'en-tête, sans marge sous lui */
 .panel-title {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  margin: 0;
 }
 p {
   margin: 0;

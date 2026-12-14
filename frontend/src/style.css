@@ -192,13 +192,24 @@ input::placeholder {
   color: var(--faint);
 }
 
-/* panneau encadré : tampon, fiche de l'onglet Transfert, panneaux d'équipement, de grilles et d'onglets du coffre
-   partagé ; une largeur fixée sur son contenu y ajoute --panel-frame */
+/* panneau encadré : tampon, fiche de l'onglet Transfert, panneaux d'équipement, de statistiques, de grilles et
+   d'onglets du coffre partagé ; une largeur fixée sur son contenu y ajoute --panel-frame */
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 10px 12px;
+}
+
+/* titre d'un panneau encadré (« Équipement (10) », « Statistiques ») : marges et graisse remises à zéro pour un titre
+   h4 */
+.panel-title {
+  margin: 0 0 5px;
+  font-size: 11.5px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
 .badge {

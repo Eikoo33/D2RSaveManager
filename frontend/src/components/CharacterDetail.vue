@@ -380,8 +380,8 @@ async function restore() {
                 @select="selected = $event"
               />
               <div class="stats-columns">
-                <div class="stats-column stats-main">
-                  <h4 class="stats-subtitle">{{ t('stats.main') }}</h4>
+                <div class="stats-column panel stats-main">
+                  <h4 class="panel-title">{{ t('stats.main') }}</h4>
                   <StatsPanel
                     only="main"
                     :base="stats.base"
@@ -393,8 +393,8 @@ async function restore() {
               </div>
             </div>
             <div class="stats-columns stats-row">
-              <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', `stats-${part}`]">
-                <h4 class="stats-subtitle">{{ t(`stats.${part}`) }}</h4>
+              <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
+                <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
                 <StatsPanel
                   :only="part"
                   :base="stats.base"
@@ -422,8 +422,8 @@ async function restore() {
                 @select="selected = $event"
               />
               <div v-if="mercenaryStats" class="stats-columns">
-                <div class="stats-column">
-                  <h4 class="stats-subtitle">{{ t('stats.main') }}</h4>
+                <div class="stats-column panel">
+                  <h4 class="panel-title">{{ t('stats.main') }}</h4>
                   <StatsPanel
                     :base="mercenaryStats.base"
                     :equipped="mercenaryStats.equipped"
@@ -734,15 +734,6 @@ h2 {
    deux colonnes passées à la ligne (écart vertical de .stats-columns) */
 .stats-row {
   margin-top: 12px;
-}
-/* sous-titre de colonne : comme le titre d'un groupe, plus petit et plus discret */
-.stats-subtitle {
-  margin: 0 0 4px;
-  font-size: 10.5px;
-  font-weight: normal;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--faint);
 }
 @media (max-width: 1200px) {
   .body {

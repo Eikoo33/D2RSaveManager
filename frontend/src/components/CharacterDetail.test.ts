@@ -890,7 +890,7 @@ describe('fiche du personnage', () => {
     const columns = (w: W, who: 'character' | 'mercenary') =>
       wearer(w, who)
         .findAll('.stats-column')
-        .map((c) => c.findAll('.stats-subtitle').map((h) => h.text()))
+        .map((c) => c.findAll('.panel-title').map((h) => h.text()))
     /** rangées de l'onglet Personnage, chacune la suite de ses cases : la poupée (« doll ») ou les sous-titres d'une
      * colonne de statistiques */
     const rows = (w: W) =>
@@ -898,14 +898,14 @@ describe('fiche du personnage', () => {
         [...row.querySelectorAll('.wearer-doll, .stats-column')].map((c) =>
           c.classList.contains('wearer-doll')
             ? 'doll'
-            : [...c.querySelectorAll('.stats-subtitle')].map((h) => h.textContent).join(' + '),
+            : [...c.querySelectorAll('.panel-title')].map((h) => h.textContent).join(' + '),
         ),
       )
     /** partie des statistiques sous un sous-titre : le sous-titre et son tableau */
     const column = (w: W, who: 'character' | 'mercenary', title: string) =>
       new DOMWrapper(
         wearer(w, who)
-          .findAll('.stats-subtitle')
+          .findAll('.panel-title')
           .find((h) => h.text() === title)!.element.parentElement!,
       )
     /** force de base et avec objets d'une colonne */
@@ -946,10 +946,30 @@ describe('fiche du personnage', () => {
       const parts = (who: 'character' | 'mercenary') =>
         wearer(w, who)
           .findAll('.stats-column')
-          .map((c) => c.classes().filter((k) => k !== 'stats-column'))
+          .map((c) => c.classes().filter((k) => k !== 'stats-column' && k !== 'panel'))
       expect(parts('character')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
       await openTab(w, 'Mercenary')
       expect(parts('mercenary')).toEqual([[]])
+    })
+
+    it('Personnage et Mercenaire : chaque colonne de statistiques est un panneau, titre à l’intérieur', async () => {
+      answer({ mercenaryStats: MERC, mercenary: INFO })
+      const w = await sheet(WITH_MERC, {}, 'Character')
+      /** titre de chaque colonne de statistiques, lu dans le premier enfant de son panneau */
+      const panels = (who: 'character' | 'mercenary') =>
+        wearer(w, who)
+          .findAll('.stats-column')
+          .map((c) => {
+            const title = c.element.firstElementChild!
+            return [c.classes('panel'), title.className, title.textContent]
+          })
+      expect(panels('character')).toEqual([
+        [true, 'panel-title', 'Statistics'],
+        [true, 'panel-title', 'Resistances'],
+        [true, 'panel-title', 'Other'],
+      ])
+      await openTab(w, 'Mercenary')
+      expect(panels('mercenary')).toEqual([[true, 'panel-title', 'Statistics']])
     })
 
     it('le jeu d’armes choisi sur la Vue globale est celui de l’onglet Personnage', async () => {
