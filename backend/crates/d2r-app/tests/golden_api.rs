@@ -13,12 +13,12 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError};
-use d2r_app::scan::Languages;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings};
-use d2r_app::scan::read_queries::{character, characters, owner_items, set_info, unique_info};
+use d2r_app::scan::read_queries::{character, characters, set_info, stash, unique_info};
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
+use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -384,7 +384,7 @@ fn answer(snapshot: &Snapshot, describer: &ItemDescriber<'_>, request: &Request)
             .unwrap(),
         ),
         "/api/stashes" => golden_text(request, &snapshot.stashes),
-        "/api/stash" => golden_text(request, owner_items(snapshot, &param("id"))),
+        "/api/stash" => golden_text(request, stash(snapshot, &param("id"))),
         "/api/unique" => golden_text(
             request,
             unique_info(snapshot, param("id").parse().unwrap()).unwrap(),
@@ -434,6 +434,7 @@ fn check(language: Language, folder: &str) {
             ui: language,
             items: language,
         },
+        misc_items: MiscItems::Hidden,
     });
     let describer = ItemDescriber::game();
     let golden = testdata().join("golden/api").join(folder);

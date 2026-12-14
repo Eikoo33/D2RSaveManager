@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 472,
-      "entryTotal": 405,
+      "total": 457,
+      "entryTotal": 390,
       "page": 1,
       "size": 10,
       "entries": [
@@ -372,120 +372,6 @@
           ]
         },
         {
-          "key": "item:/Lydia#51",
-          "items": [
-            {
-              "id": "/Lydia#51",
-              "item": {
-                "name": "Arrows",
-                "baseName": "Arrows",
-                "code": "aqv",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 421,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left hand",
-              "x": 5,
-              "y": 0,
-              "contentHash": "0edbebfb5879a61f"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#51",
-          "items": [
-            {
-              "id": "Archive/Lydia#51",
-              "item": {
-                "name": "Arrows",
-                "baseName": "Arrows",
-                "code": "aqv",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 421,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left hand",
-              "x": 5,
-              "y": 0,
-              "contentHash": "0edbebfb5879a61f"
-            }
-          ]
-        },
-        {
           "key": "unique:380",
           "items": [
             {
@@ -612,6 +498,134 @@
               "contentHash": "da2f26c478ef6401"
             }
           ]
+        },
+        {
+          "key": "unique:5",
+          "items": [
+            {
+              "id": "/MuleItemIII#5",
+              "item": {
+                "name": "Axe of Fechmar",
+                "baseName": "Large Axe",
+                "code": "lax",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 8,
+                "strengthReq": 35,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 24,
+                "maxDurability": 30,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+80% Enhanced Damage",
+                  "Freezes target +3",
+                  "Cold Resist +50%",
+                  "+2 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 5,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/MuleItemIII",
+              "ownerName": "MuleItemIII",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 0,
+              "contentHash": "b6f13bab622fca0b"
+            }
+          ]
+        },
+        {
+          "key": "unique:301",
+          "items": [
+            {
+              "id": "/Mule-OneHand#6",
+              "item": {
+                "name": "Azurewrath",
+                "baseName": "Phase Blade",
+                "code": "7cr",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 85,
+                "strengthReq": 25,
+                "dexterityReq": 136,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": 0,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Level 11 Sanctuary Aura When Equipped",
+                  "+1 to All Skills",
+                  "+30% Increased Attack Speed",
+                  "+256% Enhanced Damage",
+                  "Adds 250-500 magic damage",
+                  "Adds 250-500 cold damage",
+                  "+7 to all Attributes",
+                  "+3 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 301,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Mule-OneHand",
+              "ownerName": "Mule-OneHand",
+              "ownerClass": "Sorceress",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 7,
+              "contentHash": "b9fa60667f9afdf6"
+            }
+          ]
         }
       ],
       "categories": [
@@ -683,7 +697,7 @@
         {
           "key": "misc",
           "label": "Misc",
-          "count": 36
+          "count": 21
         }
       ],
       "qualities": [
@@ -725,7 +739,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 109
+          "count": 94
         }
       ],
       "owners": [
@@ -737,17 +751,12 @@
         {
           "key": "/Lydia",
           "label": "Lydia",
-          "count": 40
+          "count": 36
         },
         {
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
-          "count": 40
-        },
-        {
-          "key": "/Ilda",
-          "label": "Ilda",
-          "count": 33
+          "count": 36
         },
         {
           "key": "/MuleItemV",
@@ -762,7 +771,12 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
-          "count": 31
+          "count": 29
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 28
         },
         {
           "key": "/MuleItemIII",

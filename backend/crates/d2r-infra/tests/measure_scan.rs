@@ -6,8 +6,8 @@ use std::fmt::Debug;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use d2r_app::scan::Languages;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use d2r_app::scan::{Languages, MiscItems};
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_infra::fs_save_store::FsSaveStore;
@@ -68,6 +68,7 @@ fn measure_a_cold_then_a_warm_scan() {
                 ui: Language::En,
                 items: Language::En,
             },
+            misc_items: MiscItems::Hidden,
         };
         let start = Instant::now();
         let cold = library.current(&settings);

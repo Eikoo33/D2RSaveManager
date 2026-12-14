@@ -294,7 +294,7 @@ paths:
     get:
       operationId: getCharacter
       tags: [characters]
-      summary: Detail of a character (items, cells taken by the potions)
+      summary: Detail of a character (items, hidden items and the cells they take)
       parameters:
         - name: folder
           in: query
@@ -367,7 +367,7 @@ paths:
     get:
       operationId: getStashItems
       tags: [stashes]
-      summary: Items of a shared stash (empty list for an unknown stash)
+      summary: Detail of a shared stash (items, hidden items and the cells they take; empty lists for an unknown stash)
       parameters:
         - name: id
           in: query
@@ -376,12 +376,10 @@ paths:
           schema: { type: string }
       responses:
         '200':
-          description: Items of the stash
+          description: Detail of the stash
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/ItemRecord' }
+              schema: { $ref: '#/components/schemas/StashDetail' }
         '400': { $ref: '#/components/responses/BadRequestQuery' }
 
   # ---------------------------------------------------------------- items
@@ -545,7 +543,7 @@ paths:
       description: |
         Refused while the game is running, with no way to force it. The saves are read again: the answer does not
         depend on the last scan. The warnings (class, level, strength, dexterity) do not block the move.
-        A potion of a grid of a character (`CharacterDetail.potions`) moves like any item to the inventory, the
+        A potion of a grid of a character (`CharacterDetail.hiddenItems`) moves like any item to the inventory, the
         personal stash or the cube of a character; a shared stash refuses it (`POTION_TO_SHARED_STASH`).
       requestBody:
         required: true
@@ -899,7 +897,7 @@ components:
       type: string
       enum: [en, fr]
     Category:
-      description: item category (potions, `poti`, are never returned)
+      description: item category (potions, `poti`, are only returned while the miscellaneous items are listed, `showMiscItems`)
       type: string
       enum: [rune, gem, jewl, char, ring, amul, helm, tors, shld, glov, boot, belt, weap, misc]
     Quality:
@@ -1195,13 +1193,16 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, potions, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
-        hiddenCells: { type: array, items: { $ref: '#/components/schemas/OccupiedCells' } }
-        potions:
-          description: 'the potions of the inventory, personal stash and cube of the character, as items, for the layouts only: selectable and movable there, never listed in items, searched, counted nor exported (their cells are also in hiddenCells); those of the belt are not served'
+        hiddenCells:
+          description: cells of the inventory, personal stash and cube taken by the hidden items
+          type: array
+          items: { $ref: '#/components/schemas/OccupiedCells' }
+        hiddenItems:
+          description: 'the hidden items (miscellaneous items while showMiscItems is false: potions, tomes, scrolls, keys, arrows, bolts, throwing potions, ears, real quest items) of the inventory, personal stash, cube and equipment of the character, as items, for the layouts only: never listed in items, searched nor counted (the cells of those of the grids are also in hiddenCells); those of the belt, of the cursor and stored elsewhere are not served; empty while showMiscItems is true'
           type: array
           items: { $ref: '#/components/schemas/ItemRecord' }
         inventoryCarryConflicts:
@@ -1469,13 +1470,18 @@ components:
           minItems: 2
           items: { type: string }
     OccupiedCells:
-      description: rectangle of cells taken by an item that is never listed (potion)
+      description: rectangle of cells taken by a hidden item (miscellaneous item while showMiscItems is false)
       type: object
       additionalProperties: false
       required: [code, location, x, y, width, height]
       properties:
-        code: { type: string, description: 'code of the base of the potion (hp5, rvl…), to draw its image' }
-        location: { type: string, enum: [inventory, stash, cube] }
+        code: { type: string, description: 'code of the base of the item (hp5, tbk, key…), to draw its image' }
+        location:
+          description: 'the grid: inventory, stash (personal stash), cube of a character; stash-tab-<n> (normal tab, from 1) of a shared stash'
+          type: string
+          anyOf:
+            - enum: [inventory, stash, cube]
+            - pattern: '^stash-tab-[1-9][0-9]*$'
         x: { type: integer, format: int32, minimum: 0 }
         y: { type: integer, format: int32, minimum: 0 }
         width: { type: integer, format: int32, minimum: 1 }
@@ -1513,6 +1519,21 @@ components:
         files: { type: array, items: { type: string }, description: "files moved" }
 
     # ---------------------------------------------------------------- shared stashes
+    StashDetail:
+      description: detail of a shared stash
+      type: object
+      additionalProperties: false
+      required: [items, hiddenCells, hiddenItems]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
+        hiddenCells:
+          description: cells of the normal tabs taken by the hidden items
+          type: array
+          items: { $ref: '#/components/schemas/OccupiedCells' }
+        hiddenItems:
+          description: 'the hidden items of the normal tabs of the stash, as items, for the layouts only: never listed in items, searched nor counted (their cells are also in hiddenCells); those of the materials tab are not served; empty while showMiscItems is true'
+          type: array
+          items: { $ref: '#/components/schemas/ItemRecord' }
     StashInfo:
       type: object
       additionalProperties: false

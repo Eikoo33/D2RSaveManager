@@ -19,7 +19,6 @@ use d2r_app::error_messages::ToErrorReport;
 use d2r_app::history::history_store::RunPage;
 use d2r_app::models::items::ItemPage;
 use d2r_app::models::sets_and_uniques::{SetInfo, UniqueInfo};
-use d2r_app::scan::Languages;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
@@ -35,8 +34,8 @@ use crate::json_time::rfc3339_millis;
 use crate::params::{Query, boolean, missing_text, number, required_number};
 use crate::ports::ApiState;
 use crate::views::{
-    BackupOverview, BackupRunRow, CharacterDetailBody, Characters, Folders, OwnerItems, ScanRun,
-    SettingsView, Stashes, Status,
+    BackupOverview, BackupRunRow, CharacterDetailBody, Characters, Folders, ScanRun, SettingsView,
+    StashDetailBody, Stashes, Status,
 };
 use backup_writes::{run_backup, update_backup};
 use body::{BodyError, RequestBody};
@@ -452,15 +451,15 @@ struct StashParams {
     id: String,
 }
 
-/// `GET /api/stash?id=`: the items of a stash, none if it is unknown.
+/// `GET /api/stash?id=`: the items of a stash and its hidden ones, none if it is unknown.
 fn stash(
     state: &ApiState,
     Query(StashParams { id }): Query<StashParams>,
-) -> Result<OwnerItems, Failure> {
+) -> Result<StashDetailBody, Failure> {
     let snapshot = current_snapshot(state);
-    Ok(OwnerItems {
+    Ok(StashDetailBody {
         snapshot,
-        owner: id,
+        stash: id,
     })
 }
 
@@ -562,18 +561,7 @@ fn app_error(error: &impl ToErrorReport, settings: &Settings) -> Failure {
 
 /// The snapshot of the saves for `settings`.
 fn snapshot(state: &ApiState, settings: &Settings) -> Arc<Snapshot> {
-    state.app.snapshot(&scan_settings(settings))
-}
-
-/// What a scan depends on in `settings`.
-fn scan_settings(settings: &Settings) -> ScanSettings {
-    ScanSettings {
-        saves_dir: settings.saves_dir.clone(),
-        languages: Languages {
-            ui: settings.language,
-            items: settings.item_language,
-        },
-    }
+    state.app.snapshot(&ScanSettings::of(settings))
 }
 
 /// A path that no route serves.

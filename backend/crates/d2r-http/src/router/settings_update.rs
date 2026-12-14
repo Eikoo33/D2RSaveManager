@@ -1,11 +1,12 @@
 //! The routes that change the settings or scan again: `PUT /api/settings` and
 //! `POST /api/rescan`.
 
+use d2r_app::scan::library::ScanSettings;
 use d2r_app::settings::{SettingsUpdate, language_update};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
-use super::{Failure, app_error, scan_settings, settings_view, status};
+use super::{Failure, app_error, settings_view, status};
 use crate::ports::ApiState;
 use crate::views::{SettingsView, Status};
 
@@ -49,7 +50,7 @@ pub(super) fn update_settings(
 
 /// `POST /api/rescan`: a manual scan, then the status.
 pub(super) fn rescan(state: &ApiState, (): ()) -> Result<Status, Failure> {
-    state.app.rescan(&scan_settings(&state.app.settings()));
+    state.app.rescan(&ScanSettings::of(&state.app.settings()));
     status(state, ())
 }
 
@@ -61,8 +62,8 @@ mod tests {
     use axum::body::{Body, Bytes, to_bytes};
     use axum::http::header::{ACCEPT, CONTENT_TYPE};
     use axum::http::{HeaderName, Request};
-    use d2r_app::scan::Languages;
     use d2r_app::scan::library::{ScanSettings, ScanTrigger};
+    use d2r_app::scan::{Languages, MiscItems};
     use d2r_app::settings::{SettingsError, SettingsUpdate};
     use d2r_core::language::Language;
     use tower::ServiceExt;
@@ -173,6 +174,7 @@ mod tests {
     async fn a_rescan_scans_the_saves_of_the_settings_then_serves_the_status() {
         let mut app = FakeApp::new();
         app.settings.language = Language::Fr;
+        app.settings.show_misc_items = true;
         app.last_trigger = Some(ScanTrigger::Manual);
         let app = Arc::new(app);
         let answer = send(&app, "POST", "/api/rescan", None, "").await;
@@ -192,6 +194,7 @@ mod tests {
                 ui: Language::Fr,
                 items: Language::En,
             },
+            misc_items: MiscItems::Listed,
         };
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),

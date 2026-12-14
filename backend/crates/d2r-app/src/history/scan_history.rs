@@ -271,7 +271,7 @@ mod tests {
     use crate::scan::library::{ScanRun, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::snapshot::{Snapshot, scan_saves};
-    use crate::scan::{Languages, SaveError};
+    use crate::scan::{Languages, MiscItems, SaveError};
     use crate::testing::clock::FakeClock;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
@@ -297,6 +297,7 @@ mod tests {
             &FakeClock::new(1000, 25),
             root,
             languages,
+            MiscItems::Hidden,
             &mut SaveCache::default(),
         ))
     }

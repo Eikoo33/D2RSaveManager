@@ -9,8 +9,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 472,
-      "entryTotal": 405,
+      "total": 457,
+      "entryTotal": 390,
       "page": 0,
       "size": 100,
       "entries": [
@@ -1006,120 +1006,6 @@
               "x": 6,
               "y": 0,
               "contentHash": "de3726fa9f7e37d6"
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#51",
-          "items": [
-            {
-              "id": "/Lydia#51",
-              "item": {
-                "name": "Arrows",
-                "baseName": "Arrows",
-                "code": "aqv",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 421,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left hand",
-              "x": 5,
-              "y": 0,
-              "contentHash": "0edbebfb5879a61f"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#51",
-          "items": [
-            {
-              "id": "Archive/Lydia#51",
-              "item": {
-                "name": "Arrows",
-                "baseName": "Arrows",
-                "code": "aqv",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 421,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left hand",
-              "x": 5,
-              "y": 0,
-              "contentHash": "0edbebfb5879a61f"
             }
           ]
         },
@@ -6362,6 +6248,226 @@
               "contentHash": "840dabe42bee0436"
             }
           ]
+        },
+        {
+          "key": "runeword:edge",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#49",
+              "item": {
+                "name": "Edge",
+                "baseName": "Short Battle Bow",
+                "code": "sbb",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "normal",
+                "qualityLabel": "Runeword",
+                "tier": "normal",
+                "runeword": true,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 25,
+                "strengthReq": 30,
+                "dexterityReq": 40,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 25,
+                "maxDurability": 40,
+                "quantity": null,
+                "sockets": 3,
+                "properties": [
+                  "Level 15 Thorns Aura When Equipped",
+                  "+35% Increased Attack Speed",
+                  "+357% Damage to Demons",
+                  "+280% Damage to Undead",
+                  "+75 poison damage over 5 seconds",
+                  "7% Life stolen per hit",
+                  "Prevent Monster Heal",
+                  "+9 to all Attributes",
+                  "+2 to Mana after each Kill",
+                  "Reduces all Vendor Prices 15%"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Tir Rune",
+                    "baseName": "Tir Rune",
+                    "code": "r03",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 13,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Tal Rune",
+                    "baseName": "Tal Rune",
+                    "code": "r07",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 17,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Amn Rune",
+                    "baseName": "Amn Rune",
+                    "code": "r11",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 25,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-2",
+              "locationLabel": "Tab 2",
+              "x": 0,
+              "y": 0,
+              "contentHash": "367ea58580c94ff5"
+            }
+          ]
+        },
+        {
+          "key": "item:/ModernSharedStashSoftCoreV2.d2i#141",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#141",
+              "item": {
+                "name": "El Rune",
+                "baseName": "El Rune",
+                "code": "r01",
+                "category": "rune",
+                "categoryLabel": "Runes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 11,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": 51,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-runes",
+              "locationLabel": "Runes",
+              "x": 0,
+              "y": 0,
+              "contentHash": "1a6b7e1c12c548ad"
+            }
+          ]
         }
       ],
       "categories": [
@@ -6433,7 +6539,7 @@
         {
           "key": "misc",
           "label": "Misc",
-          "count": 36
+          "count": 21
         }
       ],
       "qualities": [
@@ -6475,7 +6581,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 109
+          "count": 94
         }
       ],
       "owners": [
@@ -6487,17 +6593,12 @@
         {
           "key": "/Lydia",
           "label": "Lydia",
-          "count": 40
+          "count": 36
         },
         {
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
-          "count": 40
-        },
-        {
-          "key": "/Ilda",
-          "label": "Ilda",
-          "count": 33
+          "count": 36
         },
         {
           "key": "/MuleItemV",
@@ -6512,7 +6613,12 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
-          "count": 31
+          "count": 29
+        },
+        {
+          "key": "/Ilda",
+          "label": "Ilda",
+          "count": 28
         },
         {
           "key": "/MuleItemIII",

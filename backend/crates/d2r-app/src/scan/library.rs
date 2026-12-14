@@ -8,9 +8,9 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use serde::{Deserialize, Serialize};
 
 use crate::save_store::SaveStore;
-use crate::scan::Languages;
 use crate::scan::parse_cache::{CacheStats, SaveCache};
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::scan::{Languages, MiscItems};
 use crate::settings::Settings;
 use crate::time::clock::Clock;
 use crate::time::millis;
@@ -52,16 +52,23 @@ pub struct ScanSettings {
     pub saves_dir: PathBuf,
     /// Languages of the interface and of the items.
     pub languages: Languages,
+    /// Whether the miscellaneous items are hidden or listed.
+    pub misc_items: MiscItems,
 }
 
 impl ScanSettings {
-    /// Folder of the saves and languages of `settings`.
-    pub(crate) fn of(settings: &Settings) -> Self {
+    /// Folder of the saves, languages and miscellaneous items of `settings`.
+    pub fn of(settings: &Settings) -> Self {
         ScanSettings {
             saves_dir: settings.saves_dir.clone(),
             languages: Languages {
                 ui: settings.language,
                 items: settings.item_language,
+            },
+            misc_items: if settings.show_misc_items {
+                MiscItems::Listed
+            } else {
+                MiscItems::Hidden
             },
         }
     }
@@ -162,8 +169,12 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
     ) -> Option<ScanRun> {
         let mut cache = self.scanning();
         if let Some(snapshot) = self.fresh(settings)
-            && quick_fingerprint(&self.store, &settings.saves_dir, settings.languages)
-                == snapshot.fingerprint
+            && quick_fingerprint(
+                &self.store,
+                &settings.saves_dir,
+                settings.languages,
+                settings.misc_items,
+            ) == snapshot.fingerprint
         {
             return None;
         }
@@ -218,6 +229,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             &self.clock,
             &settings.saves_dir,
             settings.languages,
+            settings.misc_items,
             cache,
         ));
         let stats = cache.take_stats();
@@ -246,7 +258,9 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
 
 /// Whether `snapshot` was taken with `settings`.
 fn is_fresh(snapshot: &Snapshot, settings: &ScanSettings) -> bool {
-    snapshot.root == settings.saves_dir && snapshot.languages == settings.languages
+    snapshot.root == settings.saves_dir
+        && snapshot.languages == settings.languages
+        && snapshot.misc_items == settings.misc_items
 }
 
 #[cfg(test)]
@@ -262,11 +276,13 @@ mod tests {
 
     use super::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
     use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
-    use crate::scan::Languages;
     use crate::scan::parse_cache::CacheStats;
+    use crate::scan::{Languages, MiscItems};
+    use crate::settings::{AppSettings, ConfiguredSettings, Settings};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, GatedStore, SAVES, WAIT, saves};
+    use crate::testing::settings_store::FakeSettingsStore;
     use crate::time::timestamp::Timestamp;
 
     const ENGLISH: Languages = Languages {
@@ -281,7 +297,35 @@ mod tests {
         ScanSettings {
             saves_dir: Path::new(SAVES).to_path_buf(),
             languages: ENGLISH,
+            misc_items: MiscItems::Hidden,
         }
+    }
+
+    #[test]
+    fn the_scan_settings_hide_the_misc_items_unless_the_settings_show_them() {
+        // French interface, English items by default
+        let configured = ConfiguredSettings {
+            saves_dir: "C:/saves".to_owned(),
+            ..ConfiguredSettings::default()
+        };
+        let settings =
+            AppSettings::new(&configured, FakeSettingsStore::empty(), PathBuf::new).current();
+        assert_eq!(
+            ScanSettings::of(&settings),
+            ScanSettings {
+                saves_dir: PathBuf::from("C:/saves"),
+                languages: Languages {
+                    ui: Language::Fr,
+                    items: Language::En,
+                },
+                misc_items: MiscItems::Hidden,
+            }
+        );
+        let shown = Settings {
+            show_misc_items: true,
+            ..settings
+        };
+        assert_eq!(ScanSettings::of(&shown).misc_items, MiscItems::Listed);
     }
 
     /// Library of `store`, the clock starting at 1000 and advancing by 25 ms.
@@ -310,32 +354,39 @@ mod tests {
     fn a_snapshot_taken_with_other_settings_is_scanned_again_after_a_change() {
         let library = library(FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]));
         let first = library.current(&settings());
+        let mules = ScanSettings {
+            saves_dir: saves("Mules"),
+            ..settings()
+        };
+        let french = Languages {
+            ui: Language::Fr,
+            items: Language::Fr,
+        };
         let others = [
+            mules.clone(),
             ScanSettings {
-                saves_dir: saves("Mules"),
-                languages: ENGLISH,
-            },
-            ScanSettings {
-                saves_dir: saves("Mules"),
                 languages: Languages {
                     ui: Language::Fr,
                     items: Language::En,
                 },
+                ..mules.clone()
             },
             ScanSettings {
-                saves_dir: saves("Mules"),
-                languages: Languages {
-                    ui: Language::Fr,
-                    items: Language::Fr,
-                },
+                languages: french,
+                ..mules.clone()
+            },
+            ScanSettings {
+                languages: french,
+                misc_items: MiscItems::Listed,
+                ..mules
             },
         ];
         let mut previous = first;
         for other in others {
             let next = library.current(&other);
             assert_eq!(
-                (next.root.as_path(), next.languages),
-                (other.saves_dir.as_path(), other.languages)
+                (next.root.as_path(), next.languages, next.misc_items),
+                (other.saves_dir.as_path(), other.languages, other.misc_items)
             );
             assert!(next.scanned_at > previous.scanned_at);
             assert!(Arc::ptr_eq(&next, &library.current(&other)));
@@ -546,7 +597,7 @@ mod tests {
         library.current(&settings());
         let mules = ScanSettings {
             saves_dir: saves("Mules"),
-            languages: ENGLISH,
+            ..settings()
         };
         assert!(
             library
@@ -562,6 +613,7 @@ mod tests {
                 ui,
                 items: Language::En,
             },
+            misc_items: MiscItems::Hidden,
         };
         library.refresh(&absent(Language::En), ScanTrigger::Manual);
         assert!(
