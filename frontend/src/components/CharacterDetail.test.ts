@@ -1,4 +1,4 @@
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
@@ -742,15 +742,18 @@ describe('fiche du personnage', () => {
       } as never)
     const block = (w: W) => w.get('.wearers-block')
     const wearer = (w: W, who: 'character' | 'mercenary') => block(w).find(`.wearer.${who}`)
-    /** sous-titres des colonnes de statistiques d'un porteur */
+    /** sous-titres des colonnes de statistiques d'un porteur, colonne par colonne */
     const columns = (w: W, who: 'character' | 'mercenary') =>
       wearer(w, who)
         .findAll('.stats-column')
-        .map((c) => c.get('.stats-subtitle').text())
+        .map((c) => c.findAll('.stats-subtitle').map((h) => h.text()))
+    /** partie des statistiques sous un sous-titre : le sous-titre et son tableau */
     const column = (w: W, who: 'character' | 'mercenary', title: string) =>
-      wearer(w, who)
-        .findAll('.stats-column')
-        .find((c) => c.get('.stats-subtitle').text() === title)!
+      new DOMWrapper(
+        wearer(w, who)
+          .findAll('.stats-subtitle')
+          .find((h) => h.text() === title)!.element.parentElement!,
+      )
     /** force de base et avec objets d'une colonne */
     const strength = (w: W, who: 'character' | 'mercenary', title: string) =>
       column(w, who, title)
@@ -768,7 +771,7 @@ describe('fiche du personnage', () => {
       expect(w.findAll('.wearers-block')).toHaveLength(1)
     })
 
-    it('montre le personnage : son équipement, puis ses trois colonnes avec le jeu d’armes affiché', async () => {
+    it('montre le personnage : son équipement, puis ses deux colonnes avec le jeu d’armes affiché', async () => {
       answer()
       const w = await sheet()
       expect(text(block(w).get('.group-title').text())).toBe('Equipment and statistics')
@@ -778,7 +781,7 @@ describe('fiche du personnage', () => {
       const doll = layoutPart(w, 'equipment')
       expect(own.get('.wearer-body').element.firstElementChild).toBe(doll.element)
       expect(doll.props()).toMatchObject({ name: 'Azula', items: ITEMS, weaponSet: 0 })
-      expect(columns(w, 'character')).toEqual(['Statistics', 'Resistances', 'Other'])
+      expect(columns(w, 'character')).toEqual([['Statistics', 'Resistances'], ['Other']])
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '45'])
       expect(column(w, 'character', 'Statistics').text()).toContain('Stat points remaining55')
       expect(column(w, 'character', 'Resistances').findAll('table.resistances tbody tr')).toHaveLength(4)
@@ -810,7 +813,7 @@ describe('fiche du personnage', () => {
       const doll = layoutPart(w, 'mercenary')
       expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
       expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
-      expect(columns(w, 'mercenary')).toEqual(['Statistics'])
+      expect(columns(w, 'mercenary')).toEqual([['Statistics']])
       expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
       expect(column(w, 'mercenary', 'Statistics').findAll('table').map((t) => t.classes()[0])).toEqual([
         'stats',
@@ -865,8 +868,8 @@ describe('fiche du personnage', () => {
       const w = await sheet(WITH_MERC)
       expect(text(block(w).get('.group-title').text())).toBe('Équipement et statistiques')
       expect(block(w).findAll('.wearer-title').map((h) => h.text())).toEqual(['Personnage', 'Mercenaire'])
-      expect(columns(w, 'character')).toEqual(['Statistiques', 'Résistances', 'Autres'])
-      expect(columns(w, 'mercenary')).toEqual(['Statistiques'])
+      expect(columns(w, 'character')).toEqual([['Statistiques', 'Résistances'], ['Autres']])
+      expect(columns(w, 'mercenary')).toEqual([['Statistiques']])
     })
 
     it('replie le bloc entier et retient le choix', async () => {
@@ -886,7 +889,7 @@ describe('fiche du personnage', () => {
       expect(block(w).find('.wearer').exists()).toBe(false)
       await block(w).get('.group-title').trigger('click')
       expect(block(w).findAll('.wearer')).toHaveLength(2)
-      expect(columns(w, 'character')).toEqual(['Statistics', 'Resistances', 'Other'])
+      expect(columns(w, 'character')).toEqual([['Statistics', 'Resistances'], ['Other']])
       expect(wearer(w, 'mercenary').findComponent({ name: 'MercenaryCard' }).exists()).toBe(true)
       expect(block(w).findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
     })

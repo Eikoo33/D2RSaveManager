@@ -8,7 +8,7 @@ import StatSources from './StatSources.vue'
  * Statistiques d'un porteur (personnage ou mercenaire), dans l'ordre de l'écran du jeu : base (sauvegarde, sans
  * objets) et avec ses objets. Une valeur montée par les objets ressort en bleu, baissée en rouge, comme dans le jeu ;
  * une résistance à son maximum en or. Les résistances, dans leur propre tableau, montrent les trois difficultés côte à
- * côte : « avec objets (base) ». `only` ne montre qu'une des trois parties (une colonne du bloc des statistiques de la
+ * côte : « avec objets (base) ». `only` ne montre qu'une des trois parties (un sous-titre du bloc des statistiques de la
  * fiche) ; sans lui, les trois tableaux s'empilent (mercenaire). Seules, les autres statistiques n'ont pas de colonne
  * de base, toujours 0.
  */
