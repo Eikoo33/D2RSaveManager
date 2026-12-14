@@ -145,8 +145,8 @@ describe("ligne des pastilles d'or", () => {
   })
 })
 
-/** layout d'une partie de la fiche : poupée du personnage, du mercenaire, ou grilles */
-const layoutPart = (w: VueWrapper, part: 'equipment' | 'mercenary' | 'grids') =>
+/** layout d'une partie de la fiche : poupée du personnage ou du mercenaire */
+const layoutPart = (w: VueWrapper, part: 'equipment' | 'mercenary') =>
   w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === part)!
 /** layout entier de la Vue globale : poupées, inventaire et cube, coffre personnel */
 const overviewLayout = (w: VueWrapper) =>
@@ -933,7 +933,6 @@ describe('fiche du personnage', () => {
       expect(own.get('.wearer-body').element.firstElementChild).toBe(doll.element)
       expect(doll.props()).toMatchObject({ name: 'Azula', items: ITEMS, weaponSet: 0 })
       expect(layoutPart(w, 'mercenary')).toBeUndefined()
-      expect(layoutPart(w, 'grids')).toBeUndefined()
       expect(rows(w)).toEqual([
         ['doll', 'Statistics'],
         ['Resistances', 'Other'],
