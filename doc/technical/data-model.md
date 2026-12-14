@@ -98,12 +98,19 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
                   // (RG-PERS-01), with the weapon set I (slots 4 / 5) then the weapon set II (slots 11 / 12);
                   // equippedSources: the detail by source of each, parallel to equipped
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown }
-MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, dead, level, experience,
+MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSkillLevel,
+                  variantSkillLevelWithItems, variantSkillLevelSources: SourceLine[], dead, level, experience,
                   levelExperience, nextLevelExperience }
                   // name, kind, variant in the interface language; name "?" for a name number outside its list;
                   // variant "" when the row has no Skill2; variantSkill: the same skill, language-independent
                   // (its skill column of skills.txt, e.g. "Holy Freeze", "Fire Arrow", "Stun"), "" without Skill2; act 1–5; difficulty 1–3 (hired in Normal, Nightmare, Hell);
                   // levelExperience / nextLevelExperience: experience of the current / next level, next null at 98
+                  // variantSkillLevel: base level of the variant skill (hireling.txt Level2, LvlPerLvl2);
+                  // variantSkillLevelWithItems: with the +all skills and +that skill of the items it wears and
+                  // of the set bonuses they make active; variantSkillLevelSources: its detail by source (base line,
+                  // then item / ownSetBonus / setBonus lines, a line at 0 left out), adding up to it; 0, 0 and []
+                  // without Skill2 (rules: business-rules.md, "Mercenary identity"; d2r-core
+                  // statistics::mercenary_variant_skill_level)
                   // level: from its experience (hireling.txt), for the requirements of its items; base: the values of
                   // its type at its level; equipped: with the items it wears (no weapon swap); equippedSources: its
                   // detail by source

@@ -2,10 +2,11 @@
 
 use d2r_core::mercenaries::MercenaryIdentity;
 use d2r_core::scan_labels::Location;
+use d2r_core::statistics::SkillLevel;
 use serde::Serialize;
 
 use crate::models::items::ItemRecord;
-use crate::models::statistics::{CharacterStats, MercenaryStats};
+use crate::models::statistics::{CharacterStats, MercenaryStats, SourceLine, SourceNames};
 use crate::scan::SaveError;
 use crate::time::timestamp::Timestamp;
 
@@ -148,6 +149,14 @@ pub struct MercenaryInfo {
     /// Language-independent identifier of that skill (its `skill` in `skills.txt`: Holy
     /// Freeze, Fire Arrow, Stun…), empty if its type has none.
     pub variant_skill: String,
+    /// Base level of that skill, from its type at its level; 0 if its type has none.
+    pub variant_skill_level: i64,
+    /// Level of that skill with the items it wears (+ all skills, + that skill); 0 if its
+    /// type has none.
+    pub variant_skill_level_with_items: i64,
+    /// Parts of the level with the items: the base level, then each item or set bonus that
+    /// raises it, adding up to it; empty if its type has none.
+    pub variant_skill_level_sources: Vec<SourceLine>,
     /// It is dead.
     pub dead: bool,
     /// Its level.
@@ -160,8 +169,15 @@ pub struct MercenaryInfo {
     pub next_level_experience: Option<u64>,
 }
 
-impl From<MercenaryIdentity> for MercenaryInfo {
-    fn from(identity: MercenaryIdentity) -> Self {
+impl MercenaryInfo {
+    /// The mercenary of the API: its identity `identity` and the level `skill_level` of its
+    /// variant skill (the default level, 0 without parts, if its type has none), its sources
+    /// named by `names`.
+    pub fn new(
+        identity: MercenaryIdentity,
+        skill_level: SkillLevel,
+        names: &SourceNames<'_>,
+    ) -> Self {
         MercenaryInfo {
             name: identity.name,
             kind: identity.kind,
@@ -169,6 +185,9 @@ impl From<MercenaryIdentity> for MercenaryInfo {
             difficulty: identity.difficulty,
             variant: identity.variant,
             variant_skill: identity.variant_skill,
+            variant_skill_level: skill_level.base,
+            variant_skill_level_with_items: skill_level.with_items,
+            variant_skill_level_sources: names.lines(skill_level.detail),
             dead: identity.dead,
             level: identity.level,
             experience: identity.experience,
@@ -230,7 +249,7 @@ mod tests {
         StashInfo,
     };
     use crate::models::items::tests::rune;
-    use crate::models::statistics::CharacterStats;
+    use crate::models::statistics::{CharacterStats, SourceKind, SourceLine};
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
     use crate::time::timestamp::Timestamp;
@@ -323,6 +342,14 @@ mod tests {
             difficulty: 3,
             variant: "Holy Freeze".to_owned(),
             variant_skill: "Holy Freeze".to_owned(),
+            variant_skill_level: 16,
+            variant_skill_level_with_items: 16,
+            variant_skill_level_sources: vec![SourceLine {
+                kind: SourceKind::Base,
+                name: None,
+                pieces: None,
+                value: 16,
+            }],
             dead: false,
             level: 94,
             experience: 110_609_912,
@@ -331,7 +358,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&mercenary).expect("serializable"),
-            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
+            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"pieces":null,"value":16}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
         );
     }
 

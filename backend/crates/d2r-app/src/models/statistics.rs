@@ -227,7 +227,7 @@ impl StatBreakdown {
 
 impl SourceNames<'_> {
     /// The lines of the parts of a statistic.
-    fn lines(&self, detail: Detail) -> Vec<SourceLine> {
+    pub(crate) fn lines(&self, detail: Detail) -> Vec<SourceLine> {
         detail
             .into_iter()
             .map(|Contribution { source, value }| {
