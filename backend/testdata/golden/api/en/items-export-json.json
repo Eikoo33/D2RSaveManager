@@ -101,7 +101,7 @@
                 "+142 to Life (Based on Character Level)",
                 "+142 to Mana (Based on Character Level)",
                 "Physical Damage Received Reduced by 10%",
-                "50% Better Chance of Getting Magic Items"
+                "74% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [],
               "socketed": [
@@ -482,7 +482,7 @@
                 "+2 to Flame Wave (Warlock Only)",
                 "+154% Enhanced Defense",
                 "+18 to Vitality",
-                "All Resistances +22",
+                "All Resistances +41",
                 "+3 Life after each Kill"
               ],
               "setBonuses": [],
@@ -2283,6 +2283,7 @@
                 "+2 to all Attributes",
                 "+148 to Life (Based on Character Level)",
                 "+148 to Mana (Based on Character Level)",
+                "All Resistances +15",
                 "Physical Damage Received Reduced by 10%",
                 "50% Better Chance of Getting Magic Items"
               ],
@@ -4459,7 +4460,7 @@
                 "+20 to Energy",
                 "All Resistances +20",
                 "+5 to Mana after each Kill",
-                "50% Better Chance of Getting Magic Items"
+                "80% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [],
               "socketed": [
@@ -9499,7 +9500,7 @@
                 "Lightning Resist +40%",
                 "Fire Resist +40%",
                 "Magic Damage Reduced by 15",
-                "88% Better Chance of Getting Magic Items",
+                "112% Better Chance of Getting Magic Items",
                 "Requirements -60%"
               ],
               "setBonuses": [
@@ -9717,7 +9718,8 @@
                 "+30% Increased Attack Speed",
                 "+150 Defense",
                 "Replenish Life +10",
-                "+25 to Mana"
+                "+25 to Mana",
+                "24% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [
                 "+1 to All Skills",
@@ -9922,6 +9924,7 @@
                 "+376 Defense (Based on Character Level)",
                 "+350 Defense",
                 "Magic Damage Reduced by 6",
+                "24% Better Chance of Getting Magic Items",
                 "Requirements -30%"
               ],
               "setBonuses": [
@@ -10012,7 +10015,7 @@
               "quantity": null,
               "sockets": 1,
               "properties": [
-                "+40% Increased Attack Speed",
+                "+60% Increased Attack Speed",
                 "Fires Magic Arrows",
                 "+188% Enhanced Damage",
                 "+50 to Attack Rating"
@@ -12575,7 +12578,8 @@
                 "+30% Increased Attack Speed",
                 "+150 Defense",
                 "Replenish Life +10",
-                "+25 to Mana"
+                "+25 to Mana",
+                "24% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [
                 "+1 to All Skills",
@@ -12780,6 +12784,7 @@
                 "+376 Defense (Based on Character Level)",
                 "+350 Defense",
                 "Magic Damage Reduced by 6",
+                "24% Better Chance of Getting Magic Items",
                 "Requirements -30%"
               ],
               "setBonuses": [
@@ -12870,7 +12875,7 @@
               "quantity": null,
               "sockets": 1,
               "properties": [
-                "+40% Increased Attack Speed",
+                "+60% Increased Attack Speed",
                 "Fires Magic Arrows",
                 "+188% Enhanced Damage",
                 "+50 to Attack Rating"
@@ -12977,7 +12982,11 @@
                 "+250 Defense vs. Missile",
                 "+22 to Vitality",
                 "+106 to Mana",
-                "+6 Magic Absorb"
+                "Cold Resist +35%",
+                "Lightning Resist +35%",
+                "Poison Resist +35%",
+                "+6 Magic Absorb",
+                "Attacker Takes Damage of 14"
               ],
               "setBonuses": [],
               "socketed": [
@@ -13167,7 +13176,10 @@
                 "25% Chance to cast level 15 Venom on striking",
                 "5% Chance to cast level 15 Fade when struck",
                 "+2 to Assassin Skill Levels",
-                "+45% Increased Attack Speed"
+                "+45% Increased Attack Speed",
+                "+20% Faster Hit Recovery",
+                "Cold Resist +30%",
+                "50% Extra Gold from Monsters"
               ],
               "setBonuses": [],
               "socketed": [
@@ -13321,9 +13333,13 @@
                 "Level 12 Meditation Aura When Equipped",
                 "+35% Faster Cast Rate",
                 "+233% Enhanced Damage",
+                "+9 to Minimum Damage",
                 "182% Bonus to Attack Rating",
+                "Adds 5-30 fire damage",
+                "+75 poison damage over 5 seconds",
                 "+2 to Critical Strike",
                 "+5 to all Attributes",
+                "+2 to Mana after each Kill",
                 "23% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [],
@@ -13518,9 +13534,13 @@
                 "100% Chance to cast level 40 Blizzard when you Level-Up",
                 "Level 18 Holy Freeze Aura When Equipped",
                 "+3 to Bow and Crossbow Skills (Amazon Only)",
+                "+20% Increased Attack Speed",
                 "+192% Enhanced Damage",
+                "Ignore Target's Defense",
                 "+28% to Cold Skill Damage",
                 "-20% to Enemy Cold Resistance",
+                "7% Life stolen per hit",
+                "+20% Deadly Strike",
                 "293% Extra Gold from Monsters (Based on Character Level)"
               ],
               "setBonuses": [],
@@ -13711,7 +13731,10 @@
                 "Level 5 Resist Fire Aura When Equipped",
                 "+3 to Fire Skills",
                 "-15% to Enemy Fire Resistance",
+                "+30% Enhanced Defense",
+                "+30 Defense vs. Missile",
                 "+66 to Mana",
+                "+5% to Maximum Fire Resist",
                 "Half Freeze Duration",
                 "Poison Length Reduced by 50%"
               ],
@@ -13868,8 +13891,10 @@
                 "+1 to All Skills",
                 "+20% Faster Cast Rate",
                 "+46% Enhanced Defense",
+                "+10 to Vitality",
+                "Fire Resist +30%",
                 "+4 Life after each Kill",
-                "12% Better Chance of Getting Magic Items"
+                "37% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [],
               "socketed": [
@@ -14026,7 +14051,11 @@
                 "+250 Defense vs. Missile",
                 "+22 to Vitality",
                 "+109 to Mana",
-                "+5 Magic Absorb"
+                "Cold Resist +35%",
+                "Lightning Resist +35%",
+                "Poison Resist +35%",
+                "+5 Magic Absorb",
+                "Attacker Takes Damage of 14"
               ],
               "setBonuses": [],
               "socketed": [
@@ -14216,9 +14245,13 @@
                 "Level 15 Meditation Aura When Equipped",
                 "+35% Faster Cast Rate",
                 "+240% Enhanced Damage",
+                "+9 to Minimum Damage",
                 "208% Bonus to Attack Rating",
+                "Adds 5-30 fire damage",
+                "+75 poison damage over 5 seconds",
                 "+4 to Critical Strike",
                 "+5 to all Attributes",
+                "+2 to Mana after each Kill",
                 "23% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [],
@@ -14410,8 +14443,11 @@
                 "+35% Increased Attack Speed",
                 "+357% Damage to Demons",
                 "+280% Damage to Undead",
+                "+75 poison damage over 5 seconds",
+                "7% Life stolen per hit",
                 "Prevent Monster Heal",
                 "+9 to all Attributes",
+                "+2 to Mana after each Kill",
                 "Reduces all Vendor Prices 15%"
               ],
               "setBonuses": [],
@@ -14569,7 +14605,10 @@
                 "25% Chance to cast level 15 Venom on striking",
                 "5% Chance to cast level 15 Fade when struck",
                 "+2 to Assassin Skill Levels",
-                "+45% Increased Attack Speed"
+                "+45% Increased Attack Speed",
+                "+20% Faster Hit Recovery",
+                "Cold Resist +30%",
+                "50% Extra Gold from Monsters"
               ],
               "setBonuses": [],
               "socketed": [
@@ -14723,9 +14762,13 @@
                 "Level 13 Meditation Aura When Equipped",
                 "+35% Faster Cast Rate",
                 "+223% Enhanced Damage",
+                "+9 to Minimum Damage",
                 "206% Bonus to Attack Rating",
+                "Adds 5-30 fire damage",
+                "+75 poison damage over 5 seconds",
                 "+3 to Critical Strike",
                 "+5 to all Attributes",
+                "+2 to Mana after each Kill",
                 "23% Better Chance of Getting Magic Items"
               ],
               "setBonuses": [],
@@ -14918,8 +14961,11 @@
                 "-50% Target Defense",
                 "Adds 150-210 fire damage",
                 "Adds 130-180 cold damage",
+                "7% Life stolen per hit",
                 "Slain Monsters Rest in Peace",
-                "+200 Defense vs. Missile"
+                "+200 Defense vs. Missile",
+                "+10 to Dexterity",
+                "75% Extra Gold from Monsters"
               ],
               "setBonuses": [],
               "socketed": [
@@ -15075,10 +15121,13 @@
               "properties": [
                 "7% Chance to cast level 13 Static Field on striking",
                 "10% Chance to cast level 17 Chain Lightning on striking",
+                "+20% Increased Attack Speed",
                 "+210% Enhanced Damage",
                 "Ignore Target's Defense",
                 "-35% to Enemy Lightning Resistance",
+                "+25% Chance of Open Wounds",
                 "+11 Magic Absorb",
+                "+2 to Mana after each Kill",
                 "Level 18 Summon Spirit Wolf (30/30 Charges)"
               ],
               "setBonuses": [],
@@ -15240,9 +15289,13 @@
                 "100% Chance to cast level 40 Blizzard when you Level-Up",
                 "Level 18 Holy Freeze Aura When Equipped",
                 "+3 to Bow and Crossbow Skills (Amazon Only)",
+                "+20% Increased Attack Speed",
                 "+192% Enhanced Damage",
+                "Ignore Target's Defense",
                 "+28% to Cold Skill Damage",
                 "-20% to Enemy Cold Resistance",
+                "7% Life stolen per hit",
+                "+20% Deadly Strike",
                 "293% Extra Gold from Monsters (Based on Character Level)"
               ],
               "setBonuses": [],

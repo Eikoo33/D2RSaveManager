@@ -503,7 +503,7 @@
         "+142 aux points de vie (Selon niv. du perso.)",
         "+142 au Mana (Selon niv. du perso.)",
         "Dégâts physiques subis réduits de 10 %",
-        "50% de chances suppl. d’obtenir des objets magiques"
+        "74% de chances suppl. d’obtenir des objets magiques"
       ],
       "quality": "unique",
       "qualityLabel": "Unique",
@@ -1441,7 +1441,7 @@
         "+2 à Vague de flammes (Démoniste uniquement)",
         "Défense augmentée de +154%",
         "+18 à la Vitalité",
-        "+22 à toutes les résistances",
+        "+41 à toutes les résistances",
         "+3 pts de vie après chaque victime"
       ],
       "quality": "unique",

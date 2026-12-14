@@ -528,9 +528,13 @@
                   "Level 12 Meditation Aura When Equipped",
                   "+35% Faster Cast Rate",
                   "+233% Enhanced Damage",
+                  "+9 to Minimum Damage",
                   "182% Bonus to Attack Rating",
+                  "Adds 5-30 fire damage",
+                  "+75 poison damage over 5 seconds",
                   "+2 to Critical Strike",
                   "+5 to all Attributes",
+                  "+2 to Mana after each Kill",
                   "23% Better Chance of Getting Magic Items"
                 ],
                 "setBonuses": [],
@@ -721,9 +725,13 @@
                   "Level 15 Meditation Aura When Equipped",
                   "+35% Faster Cast Rate",
                   "+240% Enhanced Damage",
+                  "+9 to Minimum Damage",
                   "208% Bonus to Attack Rating",
+                  "Adds 5-30 fire damage",
+                  "+75 poison damage over 5 seconds",
                   "+4 to Critical Strike",
                   "+5 to all Attributes",
+                  "+2 to Mana after each Kill",
                   "23% Better Chance of Getting Magic Items"
                 ],
                 "setBonuses": [],
@@ -1178,7 +1186,10 @@
                   "25% Chance to cast level 15 Venom on striking",
                   "5% Chance to cast level 15 Fade when struck",
                   "+2 to Assassin Skill Levels",
-                  "+45% Increased Attack Speed"
+                  "+45% Increased Attack Speed",
+                  "+20% Faster Hit Recovery",
+                  "Cold Resist +30%",
+                  "50% Extra Gold from Monsters"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1332,7 +1343,10 @@
                   "25% Chance to cast level 15 Venom on striking",
                   "5% Chance to cast level 15 Fade when struck",
                   "+2 to Assassin Skill Levels",
-                  "+45% Increased Attack Speed"
+                  "+45% Increased Attack Speed",
+                  "+20% Faster Hit Recovery",
+                  "Cold Resist +30%",
+                  "50% Extra Gold from Monsters"
                 ],
                 "setBonuses": [],
                 "socketed": [

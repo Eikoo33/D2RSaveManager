@@ -297,7 +297,7 @@ pub(crate) fn mercenary_skill_bonuses(
 }
 
 /// The stats `properties` give, read in `tables`.
-fn property_stats<'a>(
+pub(crate) fn property_stats<'a>(
     tables: &'a CodecTables,
     properties: impl IntoIterator<Item = &'static Property> + 'a,
 ) -> impl Iterator<Item = ItemStat> + 'a {
@@ -336,7 +336,7 @@ fn resolve<'a>(
 
 /// The properties the runes and gems in the sockets of `item` give it (`gems.txt`), by the
 /// kind of `item`: a weapon, a shield, otherwise an armour.
-fn socketed_properties<'a>(
+pub(crate) fn socketed_properties<'a>(
     tables: &CodecTables,
     item: &'a Item,
 ) -> impl Iterator<Item = &'static Property> + 'a {
@@ -446,7 +446,7 @@ fn own_set_bonuses<'a>(
 
 /// The stats an active `item` gives: its own, those of its runeword and those of the items
 /// in its sockets.
-fn stats_of(item: &Item) -> impl Iterator<Item = &ItemStat> {
+pub(crate) fn stats_of(item: &Item) -> impl Iterator<Item = &ItemStat> {
     item.stats
         .iter()
         .chain(&item.runeword_stats)

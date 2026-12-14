@@ -116,7 +116,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   - name according to quality: inferior, normal, superior, magic, rare, set, unique, crafted, tempered (*Reign of the Warlock*), runeword;
   - base type and tier (normal, exceptional, elite);
   - defence, durability, quantity, required level (`RG-OBJ-02`);
-  - properties, set bonuses;
+  - properties (with those of the gems, runes and jewels in its sockets, identical properties summed, as in the game), set bonuses;
   - socketed items (with the runes of a runeword in socket order), ethereal, number of sockets.
 - **RG-OBJ-02** The the required level is the game's own: magic, the highest of its prefix, suffix and automagic affix; rare, of its affixes and its automagic affix; crafted, its highest affix + 10 + 3 per affix, at most 98; unique and set, the level of their row; then the highest with the base, each socketed item (same rule) and each skill carried (its level; +6 for a skill of any class), plus the stat "required level +x", at least 0. An affix counts its general level, never the lower level of its own class. Identification and ethereal change nothing; an unknown affix is ignored.
 - **RG-OBJ-03** The required strength and dexterity are the game's: the requirement of the base, changed by the "Requirements ±x%" of the item, of its runeword and of the jewels in its sockets (truncated toward 0), then 10 less for an ethereal item, at least 0, then the highest with its socketed items; no requirement when 0. The required class is the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language. The API describes them with each item (`DescribedItem.strengthReq`, `dexterityReq`, `requiredClass`); the card of the item shows them (`EF-OBJ-05`).
@@ -233,7 +233,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   | Runes, gems and materials / Runes, gemmes et matériaux | runes, gems and the miscellaneous items without a real quality (keys of the Pandemonium, essences, tokens, organs…) |
 
   A runeword is recognised first, then a charm, then the quality.
-- **RG-EXP-03** The CSV files and the workbook have the same 14 columns: name, quality, base type, category; owner, folder, archived, location; item level, required level, defense, sockets, ethereal; properties. A value the item does not have gives an empty cell (no required level, no defense, no socket); archived and ethereal read yes / no. The Properties cell joins with ` | ` the properties of the item (those of its runeword included), then its set bonuses, then its socketed gems and jewels (not the runes of a runeword): `<name>: <properties joined by ", ">`, or the name alone for a gem, which has no property line of its own.
+- **RG-EXP-03** The CSV files and the workbook have the same 14 columns: name, quality, base type, category; owner, folder, archived, location; item level, required level, defense, sockets, ethereal; properties. A value the item does not have gives an empty cell (no required level, no defense, no socket); archived and ethereal read yes / no. The Properties cell joins with ` | ` the properties of the item (those of its runeword and the bonuses of its socketed gems, runes and jewels included, `EF-OBJ-01`), then its set bonuses, then its socketed gems and jewels (not the runes of a runeword): `<name>: <properties joined by ", ">`, or the name alone for a gem, which has no property line of its own.
 - **RG-EXP-04** The names of the sheets, the column headers, the yes / no and the location are in the interface language; the texts of the items (name, base, quality, category, properties) are in the item language (RG-LANG-01).
 - **EF-EXP-02** The CSV files follow RFC 4180 (separator `,`, `\r\n`), in UTF-8 with a BOM so that Excel reads the accents. In the workbook, the headers are in bold, a cell holding only digits is a number, and the creation date is the instant of the export.
 - **EF-EXP-03** The JSON file is an array of sheets `{ sheet, label, items }`, holding the complete items as the search returns them.
@@ -310,7 +310,6 @@ The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per pag
 
 ## 7. Known limitations
 
-- The bonuses of socketed gems and runes are not added to the properties shown for the parent item (they do count in the strength and dexterity of the requirement warnings, `RG-DEP-08`).
 - The statistics of a character and of its mercenary leave out passive skills and auras (`RG-PERS-03`).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items; another one would display as `#<index>`.
 - The backend runs while the user's session is open; when the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).

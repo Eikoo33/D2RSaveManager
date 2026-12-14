@@ -68,8 +68,11 @@
               "-50% Target Defense",
               "Adds 150-210 fire damage",
               "Adds 130-180 cold damage",
+              "7% Life stolen per hit",
               "Slain Monsters Rest in Peace",
-              "+200 Defense vs. Missile"
+              "+200 Defense vs. Missile",
+              "+10 to Dexterity",
+              "75% Extra Gold from Monsters"
             ],
             "setBonuses": [],
             "socketed": [
@@ -225,10 +228,13 @@
             "properties": [
               "7% Chance to cast level 13 Static Field on striking",
               "10% Chance to cast level 17 Chain Lightning on striking",
+              "+20% Increased Attack Speed",
               "+210% Enhanced Damage",
               "Ignore Target's Defense",
               "-35% to Enemy Lightning Resistance",
+              "+25% Chance of Open Wounds",
               "+11 Magic Absorb",
+              "+2 to Mana after each Kill",
               "Level 18 Summon Spirit Wolf (30/30 Charges)"
             ],
             "setBonuses": [],
@@ -1425,7 +1431,7 @@
               "+20 to Energy",
               "All Resistances +20",
               "+5 to Mana after each Kill",
-              "50% Better Chance of Getting Magic Items"
+              "80% Better Chance of Getting Magic Items"
             ],
             "setBonuses": [],
             "socketed": [

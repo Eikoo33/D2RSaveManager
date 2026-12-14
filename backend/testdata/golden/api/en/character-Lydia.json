@@ -358,7 +358,8 @@
               "+30% Increased Attack Speed",
               "+150 Defense",
               "Replenish Life +10",
-              "+25 to Mana"
+              "+25 to Mana",
+              "24% Better Chance of Getting Magic Items"
             ],
             "setBonuses": [
               "+1 to All Skills",
@@ -815,6 +816,7 @@
               "+376 Defense (Based on Character Level)",
               "+350 Defense",
               "Magic Damage Reduced by 6",
+              "24% Better Chance of Getting Magic Items",
               "Requirements -30%"
             ],
             "setBonuses": [
@@ -1729,7 +1731,7 @@
             "quantity": null,
             "sockets": 1,
             "properties": [
-              "+40% Increased Attack Speed",
+              "+60% Increased Attack Speed",
               "Fires Magic Arrows",
               "+188% Enhanced Damage",
               "+50 to Attack Rating"
@@ -2208,9 +2210,13 @@
               "100% Chance to cast level 40 Blizzard when you Level-Up",
               "Level 18 Holy Freeze Aura When Equipped",
               "+3 to Bow and Crossbow Skills (Amazon Only)",
+              "+20% Increased Attack Speed",
               "+192% Enhanced Damage",
+              "Ignore Target's Defense",
               "+28% to Cold Skill Damage",
               "-20% to Enemy Cold Resistance",
+              "7% Life stolen per hit",
+              "+20% Deadly Strike",
               "293% Extra Gold from Monsters (Based on Character Level)"
             ],
             "setBonuses": [],

@@ -366,7 +366,10 @@
             "Level 5 Resist Fire Aura When Equipped",
             "+3 to Fire Skills",
             "-15% to Enemy Fire Resistance",
+            "+30% Enhanced Defense",
+            "+30 Defense vs. Missile",
             "+66 to Mana",
+            "+5% to Maximum Fire Resist",
             "Half Freeze Duration",
             "Poison Length Reduced by 50%"
           ],
@@ -640,8 +643,10 @@
             "+1 to All Skills",
             "+20% Faster Cast Rate",
             "+46% Enhanced Defense",
+            "+10 to Vitality",
+            "Fire Resist +30%",
             "+4 Life after each Kill",
-            "12% Better Chance of Getting Magic Items"
+            "37% Better Chance of Getting Magic Items"
           ],
           "quality": "normal",
           "qualityLabel": "Runeword",
@@ -830,7 +835,11 @@
             "+250 Defense vs. Missile",
             "+22 to Vitality",
             "+109 to Mana",
-            "+5 Magic Absorb"
+            "Cold Resist +35%",
+            "Lightning Resist +35%",
+            "Poison Resist +35%",
+            "+5 Magic Absorb",
+            "Attacker Takes Damage of 14"
           ],
           "quality": "normal",
           "qualityLabel": "Runeword",
@@ -1336,6 +1345,7 @@
             "+2 to all Attributes",
             "+148 to Life (Based on Character Level)",
             "+148 to Mana (Based on Character Level)",
+            "All Resistances +15",
             "Physical Damage Received Reduced by 10%",
             "50% Better Chance of Getting Magic Items"
           ],
@@ -1702,9 +1712,13 @@
             "Level 15 Meditation Aura When Equipped",
             "+35% Faster Cast Rate",
             "+240% Enhanced Damage",
+            "+9 to Minimum Damage",
             "208% Bonus to Attack Rating",
+            "Adds 5-30 fire damage",
+            "+75 poison damage over 5 seconds",
             "+4 to Critical Strike",
             "+5 to all Attributes",
+            "+2 to Mana after each Kill",
             "23% Better Chance of Getting Magic Items"
           ],
           "quality": "normal",
@@ -2559,8 +2573,11 @@
             "+35% Increased Attack Speed",
             "+357% Damage to Demons",
             "+280% Damage to Undead",
+            "+75 poison damage over 5 seconds",
+            "7% Life stolen per hit",
             "Prevent Monster Heal",
             "+9 to all Attributes",
+            "+2 to Mana after each Kill",
             "Reduces all Vendor Prices 15%"
           ],
           "quality": "normal",
@@ -2701,7 +2718,10 @@
             "25% Chance to cast level 15 Venom on striking",
             "5% Chance to cast level 15 Fade when struck",
             "+2 to Assassin Skill Levels",
-            "+45% Increased Attack Speed"
+            "+45% Increased Attack Speed",
+            "+20% Faster Hit Recovery",
+            "Cold Resist +30%",
+            "50% Extra Gold from Monsters"
           ],
           "quality": "normal",
           "qualityLabel": "Runeword",
@@ -2844,9 +2864,13 @@
             "Level 13 Meditation Aura When Equipped",
             "+35% Faster Cast Rate",
             "+223% Enhanced Damage",
+            "+9 to Minimum Damage",
             "206% Bonus to Attack Rating",
+            "Adds 5-30 fire damage",
+            "+75 poison damage over 5 seconds",
             "+3 to Critical Strike",
             "+5 to all Attributes",
+            "+2 to Mana after each Kill",
             "23% Better Chance of Getting Magic Items"
           ],
           "quality": "normal",
