@@ -23,9 +23,14 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 - **Collapse toggles** (orchestrator choice, 2026-12-14): the tabs replace the collapsible "Equipment and statistics" and "Layout" blocks, whose fold toggles go away; the categories of the Items tab stay collapsible as today.
 - **Mule** (orchestrator choice, 2026-12-14): the rules of today are kept: no doll for a mule; its free-space panel goes into the Overview tab, above the grids it highlights.
 - **Selection bar of the move** (orchestrator choice, 2026-12-14): `MoveSelectionBar` stays visible whatever the tab, under the tab bar, since items can be checked from the layouts and from the list.
+- **Overview layout** (user decision 2026-12-14, among three proposals): as the Transfer tab, three columns: the character doll with the mercenary doll right below it, then the inventory with the Horadric Cube below it, then the personal stash; no empty band.
+- **Character tab layout** (user decision 2026-12-14, among three proposals): the doll on the left and the main statistics next to it; below, the resistances and the others side by side across the width.
+- **Mercenary tab layout** (user decision 2026-12-14): kept as it is (card on top, then its doll and its statistics).
 
 ## Increments
 
 | # | Content | Scope | State |
 |---|---------|-------|-------|
 | T1 | Tab bar and the four tabs on the character sheet (content moved, action bar in Items, collapse toggles of the two blocks removed, default Overview, Mercenary hidden without a mercenary) | `frontend` | **done** (2026-12-14): developer's choices kept: an item asked for by another view (`focus`) opens the Items tab; ↑ / ↓ only in the Items tab; no "Character" / "Mercenary" title inside their tabs; runner green (1001 tests) |
+| T2 | Overview in three columns as the Transfer tab (dolls stacked, inventory + cube, stash) | `frontend` | in progress |
+| T3 | Character tab: doll and main statistics on a first row, resistances and others side by side below | `frontend` | in progress |
