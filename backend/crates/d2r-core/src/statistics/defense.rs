@@ -1,7 +1,9 @@
 //! Defense of a mercenary, as the mercenary panel of the game shows it: the defense of its
-//! type at its level (`hireling.txt` `Defense` and `Def/Lvl`), then what each source of the
-//! items it wears adds (`placement::attributes`: an item with its runeword and its sockets,
-//! its own set bonuses, a whole set):
+//! type at its level (`hireling.txt` `Defense` and `Def/Lvl`) and a quarter of its dexterity
+//! without items, rounded down, then what each source of the items it wears adds
+//! (`placement::attributes`: an item with its runeword and its sockets, its own set bonuses, a
+//! whole set), then what the dexterity the items add brings to that quarter (a quarter of the
+//! dexterity with the items, rounded down, verified in the game: Ilda's mercenary, 2,568):
 //!
 //! - an armour (an item with a defense of its own, the ethereal bonus already in the save)
 //!   gives its defense raised by its enhanced defense (`item_armor_percent`, `op` 13: a
@@ -13,9 +15,8 @@
 //! - the enhanced defense of an item without a defense of its own (a weapon, a ring, a whole
 //!   set) gives nothing: `op` 13 only enhances the item that carries it.
 //!
-//! Not counted: the dexterity (the game adds a quarter of it to the defense of a character,
-//! not to that of a mercenary, deduced from the game), the defense against melee or missiles
-//! (`armorclass_vs_hth`, `armorclass_vs_missile`), the auras and the skills.
+//! Not counted: the defense against melee or missiles (`armorclass_vs_hth`,
+//! `armorclass_vs_missile`), the auras and the skills.
 
 use std::collections::HashMap;
 
@@ -30,25 +31,35 @@ use crate::placement::attributes::{ItemSource, mercenary_level, mercenary_source
 /// the parts of the latter.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MercenaryDefense {
-    /// The defense of its type at its level (`hireling.txt`), without the items.
+    /// The defense of its type at its level (`hireling.txt`) and a quarter of its dexterity
+    /// without the items, rounded down.
     pub base: i64,
-    /// The defense with the items it wears.
+    /// The defense with the items it wears and a quarter of its dexterity with them, rounded
+    /// down.
     pub with_items: i64,
     /// The parts of the defense with the items: the base defense, then each source that
-    /// adds defense, adding up to it.
+    /// adds defense, then the dexterity (what the dexterity of the items adds to the quarter
+    /// of the base, left out when nothing), adding up to it.
     pub detail: Detail,
 }
 
-/// The defense of the mercenary of `character`; `None` without a mercenary, or when its type
-/// or its experience is unknown.
-pub fn mercenary_defense(tables: &CodecTables, character: &Character) -> Option<MercenaryDefense> {
+/// The defense of the mercenary of `character`, of dexterity `base_dexterity` without its
+/// items and `dexterity` with them; `None` without a mercenary, or when its type or its
+/// experience is unknown.
+pub fn mercenary_defense(
+    tables: &CodecTables,
+    character: &Character,
+    base_dexterity: i64,
+    dexterity: i64,
+) -> Option<MercenaryDefense> {
     let (mercenary_type, level) = mercenary_level(character)?;
+    let quarter = |dexterity: i64| dexterity.div_euclid(4);
     let base = i64::from(
         Mercenaries::game()
             .attributes(mercenary_type, level)
             .expect("a type with a level has attributes")
             .defense,
-    );
+    ) + quarter(base_dexterity);
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (flat, percent) = (id("armorclass"), id("item_armor_percent"));
     let per_level = id("item_armor_perlevel");
@@ -80,6 +91,10 @@ pub fn mercenary_defense(tables: &CodecTables, character: &Character) -> Option<
         let leveled = (sum(per_level) * i64::from(level)).div_euclid(1 << shift);
         lines.push((Source::from(source), sum(flat) + leveled + enhanced));
     }
+    let items_dexterity = quarter(dexterity) - quarter(base_dexterity);
+    if items_dexterity != 0 {
+        lines.push((Source::Dexterity, items_dexterity));
+    }
     Some(MercenaryDefense {
         base,
         with_items: lines.iter().map(|(_, value)| value).sum(),
@@ -94,7 +109,7 @@ mod tests {
 
     use super::{MercenaryDefense, mercenary_defense};
     use crate::codec_tables::CodecTables;
-    use crate::statistics::{Contribution, Source};
+    use crate::statistics::{Contribution, Source, mercenary_statistics};
 
     const ENHANCED_DEFENSE: i32 = 16;
     const DEFENSE: i32 = 31;
@@ -149,9 +164,9 @@ mod tests {
         }
     }
 
-    /// The defense of the mercenary of `character`.
+    /// The defense of the mercenary of `character`, without dexterity.
     fn defense(character: &Character) -> Option<MercenaryDefense> {
-        mercenary_defense(CodecTables::game(), character)
+        mercenary_defense(CodecTables::game(), character, 0, 0)
     }
 
     /// The parts `lines`.
@@ -173,6 +188,37 @@ mod tests {
                 base: 1559,
                 with_items: 1559,
                 detail: detail(&[(Source::Base, 1559)]),
+            })
+        );
+    }
+
+    #[test]
+    fn a_quarter_of_the_dexterity_rounded_down_adds_to_the_base_and_to_the_defense_with_items() {
+        // 101 / 4 = 25.25 and 110 / 4 = 27.5, rounded down: 25 in the base, 2 more with items
+        let merc_items = vec![worn("rin", 6, None, &[(DEFENSE, 10)])];
+        assert_eq!(
+            mercenary_defense(CodecTables::game(), &hiring(merc_items), 101, 110),
+            Some(MercenaryDefense {
+                base: 1584,
+                with_items: 1596,
+                detail: detail(&[
+                    (Source::Base, 1584),
+                    (Source::Item { index: 0 }, 10),
+                    (Source::Dexterity, 2),
+                ]),
+            })
+        );
+    }
+
+    #[test]
+    fn the_dexterity_line_is_left_out_when_the_items_add_no_quarter_of_dexterity() {
+        // 100 / 4 and 103 / 4 both give 25
+        assert_eq!(
+            mercenary_defense(CodecTables::game(), &hiring(vec![]), 100, 103),
+            Some(MercenaryDefense {
+                base: 1584,
+                with_items: 1584,
+                detail: detail(&[(Source::Base, 1584)]),
             })
         );
     }
@@ -280,33 +326,45 @@ mod tests {
         );
     }
 
-    /// The mercenary of the reference character `bytes` (`backend/testdata/saves/`).
+    /// The mercenary of the reference character `bytes` (`backend/testdata/saves/`), with its
+    /// dexterity without and with its items.
     fn reference(bytes: &[u8]) -> Option<MercenaryDefense> {
-        defense(&d2r_save::character::read_d2s(bytes).expect("a reference save"))
+        let character = d2r_save::character::read_d2s(bytes).expect("a reference save");
+        let tables = CodecTables::game();
+        let statistics = mercenary_statistics(tables, &character).expect("a mercenary");
+        mercenary_defense(
+            tables,
+            &character,
+            statistics.base.dexterity,
+            statistics.equipped.dexterity,
+        )
     }
 
-    /// Ilda's mercenary, a desert mercenary of act 2 in Hell (type 12) of level 90:
-    /// 1027 + 28 × 15 (row of level 75), its Andariel's Visage (Demonhead of 155, + 132 %:
-    /// 359.6, rounded down) and its ethereal Loricated Mail of Treachery (721, the ethereal
-    /// bonus already in the save); Eikar's, naked, has its base defense alone.
+    /// Ilda's mercenary, a desert mercenary of act 2 in Hell (type 12) of level 90, 2,568 in
+    /// the game: 1027 + 28 × 15 (row of level 75) and a quarter of its dexterity without items
+    /// (40), its Andariel's Visage (Demonhead of 155, + 132 %: 359.6, rounded down), its
+    /// ethereal Loricated Mail of Treachery (721, the ethereal bonus already in the save) and
+    /// the quarter of its dexterity with them (166 / 4: 41, one more); Eikar's, naked, has its
+    /// base defense alone (1559 and a quarter of its dexterity).
     #[test]
     fn defense_of_the_reference_mercenaries() {
         assert_eq!(
             reference(include_bytes!("../../../../testdata/saves/Ilda.d2s")),
             Some(MercenaryDefense {
-                base: 1447,
-                with_items: 2527,
+                base: 1487,
+                with_items: 2568,
                 detail: detail(&[
-                    (Source::Base, 1447),
+                    (Source::Base, 1487),
                     (Source::Item { index: 0 }, 359),
                     (Source::Item { index: 1 }, 721),
+                    (Source::Dexterity, 1),
                 ]),
             })
         );
         assert_eq!(
             reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"))
                 .map(|defense| defense.with_items),
-            Some(1559)
+            Some(1600)
         );
     }
 }

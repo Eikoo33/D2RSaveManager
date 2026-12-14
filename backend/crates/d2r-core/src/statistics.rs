@@ -154,7 +154,8 @@ pub enum Source {
     Percent,
     /// The damage the strength gives with the weapon (`StrBonus` of `weapons.txt`).
     Strength,
-    /// The damage the dexterity gives with the weapon (`DexBonus` of `weapons.txt`).
+    /// The damage the dexterity gives with the weapon (`DexBonus` of `weapons.txt`), or what
+    /// the dexterity of the items adds to the defense of a mercenary.
     Dexterity,
     /// The difference the rounding makes, so the parts add up to the value.
     Rounding,

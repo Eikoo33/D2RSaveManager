@@ -4132,14 +4132,14 @@
           "magicDamageReduced": []
         },
         "defense": {
-          "base": 1559,
-          "withItems": 1559,
+          "base": 1600,
+          "withItems": 1600,
           "sources": [
             {
               "kind": "base",
               "name": null,
               "pieces": null,
-              "value": 1559
+              "value": 1600
             }
           ]
         },
