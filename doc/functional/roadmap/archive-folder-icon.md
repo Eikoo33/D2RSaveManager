@@ -17,4 +17,4 @@ User request (2026-12-14, with a screenshot of the "MuleToto" badge of a copy li
 
 | # | Content | Scope | State |
 |---|---------|-------|-------|
-| F1 | Folder icon in every archive badge (shared component, the sidebar's folder pictogram) | `frontend` | in progress |
+| F1 | Folder icon in every archive badge (shared component, the sidebar's folder pictogram) | `frontend` | **done** (2026-12-14): `FolderIcon`, `FolderBadge`; runner green (996 tests) |
