@@ -44,7 +44,7 @@ Other variables read:
 ## Settings editable in the interface (`settings.json`)
 
 Stored in `settings.json` of the data folder:
-- ⚙ Settings: `savesDir`, `language`, `itemLanguage`, `muleRegex`, `showMiscItems` (`false` by default, no property: whether the miscellaneous items, potions, tomes, scrolls…, are listed in the item lists; stored and served for now, the scan does not use it yet, see [hidden-consumables.md](../functional/roadmap/hidden-consumables.md));
+- ⚙ Settings: `savesDir`, `language`, `itemLanguage`, `muleRegex`, `showMiscItems` (`false` by default, no property: whether the miscellaneous items, potions, tomes, scrolls…, are listed in the item lists; an input of the scan: changing it scans the saves again, `RG-OBJ-01`);
 - **Scans** tab: `scanIntervalMinutes`, `liveScanSeconds`;
 - **Backups** tab: `backupEnabled`, `backupDir`, `backupOnStartup`, `backupGameIntervalMinutes`, `backupDailyTime` (a valid time of the file is normalized to `HH:mm`, an invalid one is ignored), `backupGit`, `backupGitMessage`, `backupGitSshKey` (SSH private key for the push, path used as typed; empty = the machine's ssh; no property).
 

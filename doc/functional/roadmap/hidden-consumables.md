@@ -26,7 +26,7 @@ Branch `feature/hidden-consumables`, started on 2026-12-14, from the roadmap ite
 | H1 | Rust: rule "is a miscellaneous item" in `d2r-core` | | done (2026-12-14): `ItemBase.misc_item` of `codec_tables`, computed from `MISC_ITEM_TYPES` (descendants of the eight root types) and `REAL_QUEST_ITEMS`; a magic quiver keeps the code `aqv` / `cqv`; 2085 Rust tests, `GATES OK` |
 | H2 | Rust: setting `showMiscItems` (store, settings API, contract, golden files) | | done (2026-12-14): stored and served, no effect on the scan yet; 2082 Rust tests, `GATES OK` |
 | F1 | Front: checkbox of the settings dialog (en / fr) | H2 (contract) | done (2026-12-14): checkbox and hint after the mule pattern, `Settings.showMiscItems` in `api.ts`; 1029 front tests, 100 % lines and branches, build OK |
-| H3 | Rust: the scan hides by the setting; `hiddenItems` / `hiddenCells` for characters (grids, equipment) and shared stashes; search and counters follow | H1, H2 | to do |
+| H3 | Rust: the scan hides by the setting; `hiddenItems` / `hiddenCells` for characters (grids, equipment) and shared stashes; search and counters follow | H1, H2 | done (2026-12-14): `scan::MiscItems` in `ScanSettings`, the fingerprint and the freshness check; `/api/stash` returns `StashDetail`; the hidden stacks of the materials tab are not served; the export already leaves the hidden items out (it reads the snapshot); the front stays broken on this branch until F2; 2094 Rust tests, `GATES OK` |
 | H4 | Rust: move and buffer refusals extended to the hidden items, codes renamed | H3 | to do |
 | H5 | Rust: the export follows the setting | H3 | to do |
 | F2 | Front: layouts draw `hiddenItems` (character grids and doll, shared stash grids and their hidden cells); error codes renamed | H3 | to do |
