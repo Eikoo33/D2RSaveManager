@@ -220,6 +220,15 @@ const wearer = computed<Wearer | undefined>(() => {
   }
 })
 
+/** vrai si un objet de cette liste est choisi : toutes ses cases restent alors visibles */
+const checking = computed(() => items.value.some((r) => isPicked(r.id)))
+
+/** Ctrl+clic sur un objet qu'on peut déplacer : le choisit ou le retire, sans l'afficher ; sinon, l'affiche */
+function clickItem(e: MouseEvent, r: ItemRecord) {
+  if (e.ctrlKey && isPickable(r)) togglePick(r)
+  else selected.value = r
+}
+
 const refs = computed(() => [{ folder: props.character.folder, name: props.character.name }])
 
 async function restore() {
@@ -300,7 +309,7 @@ async function restore() {
             />
             <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
           </div>
-          <div ref="listEl" class="list scroll">
+          <div ref="listEl" class="list scroll" :class="{ checking }">
             <div v-if="loading" class="empty">{{ t('loading') }}</div>
             <div v-if="!loading && groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
             <div v-for="g in groups" :key="g.key" class="group">
@@ -317,20 +326,20 @@ async function restore() {
               <div
                 v-for="r in isCollapsed(g.key) ? [] : g.items"
                 :key="r.id"
-                class="row"
+                class="row hover-check-host"
                 :class="{ picked: isPicked(r.id) }"
               >
                 <input
                   v-if="isPickable(r)"
                   type="checkbox"
-                  class="pick"
+                  class="pick hover-check"
                   :checked="isPicked(r.id)"
                   :aria-label="t('pick.toggle')"
                   :title="t('pick.toggle')"
                   @click="togglePick(r)"
                 />
                 <span v-else class="pick" />
-                <button class="item" :class="{ sel: selected?.id === r.id }" @click="selected = r">
+                <button class="item" :class="{ sel: selected?.id === r.id }" @click="clickItem($event, r)">
                   <ItemTypeIcon :item="r.item" small />
                   <span class="item-text">
                     <span :class="qualityClass(r.item.quality, r.item.runeword)"

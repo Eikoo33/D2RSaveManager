@@ -322,3 +322,16 @@ kbd {
 .damage.magic {
   color: var(--dmg-magic);
 }
+/* cases à cocher montrées au survol (modèle Gmail / Google Photos) : une case .hover-check (ou son label) est
+   transparente au repos mais garde sa place et reste atteignable au clavier (jamais display: none) ; elle apparaît
+   quand son hôte .hover-check-host (ligne, carte) est survolé ou contient le focus, et toutes les cases d'une liste
+   restent visibles tant que celle-ci porte .checking (au moins une de ses cases est cochée) */
+.hover-check {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.hover-check-host:hover .hover-check,
+.hover-check-host:focus-within .hover-check,
+.checking .hover-check {
+  opacity: 1;
+}

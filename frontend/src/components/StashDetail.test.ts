@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type BufferedItem, type BufferView, type ItemRecord, type StashInfo, type Status } from '../api'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
-import { clearPicks } from '../selection'
+import { clearPicks, togglePick } from '../selection'
 import FolderBadge from './FolderBadge.vue'
 import StashDetail from './StashDetail.vue'
 
@@ -594,6 +594,56 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect(row(w, 'Shako')!.classes()).toContain('picked')
     expect(row(w, 'Épée')!.classes()).not.toContain('picked')
     expect(w.find('.item.sel').exists()).toBe(false)
+  })
+
+  describe('cases montrées au survol', () => {
+    const list = (w: W) => w.get('.list')
+
+    it('garde chaque case en place et atteignable au clavier, avec les classes du survol', async () => {
+      const w = await sheet()
+      expect(box(w, 'Shako')?.exists()).toBe(true)
+      expect(row(w, 'Shako')!.classes()).toContain('hover-check-host')
+      expect(box(w, 'Shako')!.classes()).toContain('hover-check')
+      expect(box(w, 'Shako')!.attributes('tabindex')).toBeUndefined()
+      expect((box(w, 'Shako')!.element as HTMLInputElement).disabled).toBe(false)
+    })
+
+    it("montre toutes les cases dès qu'un objet de la liste est coché, plus quand aucun ne l'est", async () => {
+      const w = await sheet()
+      expect(list(w).classes()).not.toContain('checking')
+
+      await box(w, 'Shako')!.trigger('click')
+      expect(list(w).classes()).toContain('checking')
+
+      await box(w, 'Shako')!.trigger('click')
+      expect(list(w).classes()).not.toContain('checking')
+    })
+
+    it("ne montre pas les cases pour un objet coché ailleurs que dans ce coffre", async () => {
+      togglePick({ ...STASH_ITEMS[0], id: '/Other#1', ownerId: '/Other' })
+      const w = await sheet()
+      expect(list(w).classes()).not.toContain('checking')
+    })
+
+    it("Ctrl+clic sur la ligne coche puis décoche l'objet, sans changer l'objet affiché", async () => {
+      const w = await sheet()
+      await row(w, 'Shako')!.get('button.item').trigger('click', { ctrlKey: true })
+
+      expect(bar(w).find('.count').text()).toBe('1 item selected')
+      expect((box(w, 'Shako')!.element as HTMLInputElement).checked).toBe(true)
+      expect(w.find('.item.sel').exists()).toBe(false)
+
+      await row(w, 'Shako')!.get('button.item').trigger('click', { ctrlKey: true })
+      expect(bar(w).exists()).toBe(false)
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("un clic simple sur la ligne affiche l'objet, sans le choisir", async () => {
+      const w = await sheet()
+      await row(w, 'Shako')!.get('button.item').trigger('click')
+      expect(bar(w).exists()).toBe(false)
+      expect(w.get('.list .item.sel').text()).toContain('Shako')
+    })
   })
 
   it("garde la sélection en changeant d'onglet", async () => {
