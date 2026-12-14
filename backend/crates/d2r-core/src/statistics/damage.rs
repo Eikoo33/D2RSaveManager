@@ -8,7 +8,7 @@ use crate::codec_tables::{Category, CodecTables, ItemBase};
 use crate::describe::stats;
 use crate::mercenaries::{Mercenaries, MercenaryAttributes};
 use crate::placement::attributes::{
-    DetailedTotals, ItemSource, mercenary_items_detailed_totals, mercenary_level,
+    DetailedTotals, ItemSource, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
 };
 
 /// The kind of a damage.
@@ -61,12 +61,12 @@ pub fn mercenary_damage(tables: &CodecTables, character: &Character) -> Option<V
     let attributes = Mercenaries::game()
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
-    let detailed = mercenary_items_detailed_totals(tables, character, level);
+    let detailed = mercenary_items_detailed_totals(tables, character, (mercenary_type, level));
     let mut damages = vec![physical(
         tables,
         (level, attributes),
         &detailed,
-        weapon(tables, character),
+        weapon(tables, character, (mercenary_type, level)),
     )];
     let [fire, cold, lightning, magic] =
         ELEMENTS.map(|(kind, min, max)| elemental(tables, &detailed, kind, (min, max)));
@@ -146,13 +146,16 @@ impl Weapon<'_> {
     }
 }
 
-/// The weapon the mercenary of `character` holds: a weapon on a hand (slot 4 or 5; a
-/// mercenary only has worn items), `None` if it holds none.
-fn weapon<'a>(tables: &'a CodecTables, character: &Character) -> Option<Weapon<'a>> {
-    character
-        .merc_items
-        .iter()
-        .enumerate()
+/// The weapon the mercenary of `character`, of type and level `mercenary`, holds: a weapon on
+/// a hand (slot 4 or 5; a mercenary only has worn items) that counts for it (see
+/// [`mercenary_counted`]), `None` if it holds none.
+fn weapon<'a>(
+    tables: &'a CodecTables,
+    character: &Character,
+    mercenary: (u16, u8),
+) -> Option<Weapon<'a>> {
+    mercenary_counted(tables, character, mercenary)
+        .into_iter()
         .filter(|(_, item)| HANDS.contains(&item.body_location))
         .find_map(|(index, item)| {
             tables
@@ -354,6 +357,7 @@ mod tests {
 
     /// `itemstatcost.txt`
     const STRENGTH: i32 = 0;
+    const LEVEL_REQUIREMENT: i32 = 92;
     const ENHANCED_MAX_DAMAGE: i32 = 17;
     const ENHANCED_MIN_DAMAGE: i32 = 18;
     const MAX_DAMAGE: i32 = 22;
@@ -378,6 +382,7 @@ mod tests {
         let tables = CodecTables::game();
         for (id, name) in [
             (STRENGTH, "strength"),
+            (LEVEL_REQUIREMENT, "item_levelreq"),
             (ENHANCED_MAX_DAMAGE, "item_maxdamage_percent"),
             (ENHANCED_MIN_DAMAGE, "item_mindamage_percent"),
             (MAX_DAMAGE, "maxdamage"),
@@ -454,6 +459,13 @@ mod tests {
                 detail: vec![part(Source::Base, 67, 74)],
             }]
         );
+    }
+
+    #[test]
+    fn a_weapon_the_mercenary_cannot_use_gives_no_damage() {
+        // a spear that requires the level 95, beyond the mercenary of level 94
+        let spear = worn("spr", 4, &[(LEVEL_REQUIREMENT, 95)]);
+        assert_eq!(damages(&hiring(vec![spear])), damages(&hiring(Vec::new())));
     }
 
     #[test]
