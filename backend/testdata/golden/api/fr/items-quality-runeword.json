@@ -48,8 +48,11 @@
                   "+35% à la vitesse d’attaque",
                   "Dégâts contre les démons : +357%",
                   "Dégâts contre les Morts-vivants : +280%",
+                  "+75 pts de dégâts de Poison en 5 s",
+                  "7% de vie volée à chaque coup",
                   "Empêche les monstres de guérir",
                   "+9 à toutes les caractéristiques",
+                  "+2 de mana après chaque victime",
                   "Réduit les prix des marchands de 15%"
                 ],
                 "setBonuses": [],
@@ -213,8 +216,10 @@
                   "+1 à toutes les compétences",
                   "Vitesse de sort très rapide : +20%",
                   "Défense augmentée de +46%",
+                  "+10 à la Vitalité",
+                  "Résistance au Feu : +30%",
                   "+4 pts de vie après chaque victime",
-                  "12% de chances suppl. d’obtenir des objets magiques"
+                  "37% de chances suppl. d’obtenir des objets magiques"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -372,10 +377,13 @@
                 "properties": [
                   "7% de chances de lancer Champ électrostatique - niv. 13 en touchant",
                   "10% de chances de lancer Chaîne d’éclairs - niv. 17 en touchant",
+                  "+20% à la vitesse d’attaque",
                   "+210% de dégâts supplémentaires",
                   "Ignore les défenses de l’adversaire",
                   "-35% à la résistance à la Foudre de l’ennemi",
+                  "+25% de chances de blessures ouvertes",
                   "+11 à l’absorption de la Magie",
+                  "+2 de mana après chaque victime",
                   "Niveau 18 Invoquer un esprit du loup (30/30 charges)"
                 ],
                 "setBonuses": [],
@@ -541,7 +549,11 @@
                   "+250 de défense contre les projectiles",
                   "+22 à la Vitalité",
                   "+109 au Mana",
-                  "+5 à l’absorption de la Magie"
+                  "Résistance au Froid : +35%",
+                  "Résistance à la Foudre : +35%",
+                  "Résistance au Poison : +35%",
+                  "+5 à l’absorption de la Magie",
+                  "L’adversaire subit des dégâts de 14"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -734,7 +746,11 @@
                   "+250 de défense contre les projectiles",
                   "+22 à la Vitalité",
                   "+106 au Mana",
-                  "+6 à l’absorption de la Magie"
+                  "Résistance au Froid : +35%",
+                  "Résistance à la Foudre : +35%",
+                  "Résistance au Poison : +35%",
+                  "+6 à l’absorption de la Magie",
+                  "L’adversaire subit des dégâts de 14"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -929,7 +945,10 @@
                   "Aura de niveau 5 pour Résistance au Feu quand équipé",
                   "+3 aux compétences de Feu",
                   "-15% à la résistance au Feu de l’ennemi",
+                  "Défense augmentée de +30%",
+                  "+30 de défense contre les projectiles",
                   "+66 au Mana",
+                  "+5% au max. de résistance au Feu",
                   "Diminue de moitié la durée d’Immobilisation",
                   "Effet du poison réduit de 50%"
                 ],
@@ -1094,9 +1113,13 @@
                   "100% de chances de lancer Blizzard - niv. 40 quand vous montez de niveau",
                   "Aura de niveau 18 pour Immobilisation sacrée quand équipé",
                   "+3 à l’arc et à l’arbalète (Amazone uniquement)",
+                  "+20% à la vitesse d’attaque",
                   "+192% de dégâts supplémentaires",
+                  "Ignore les défenses de l’adversaire",
                   "+28% aux dégâts de Froid",
                   "-20% à la résistance au Froid de l’ennemi",
+                  "7% de vie volée à chaque coup",
+                  "+20% de chances de coup mortel",
                   "293% d’or suppl. sur les monstres (Selon niv. du perso.)"
                 ],
                 "setBonuses": [],
@@ -1291,9 +1314,13 @@
                   "100% de chances de lancer Blizzard - niv. 40 quand vous montez de niveau",
                   "Aura de niveau 18 pour Immobilisation sacrée quand équipé",
                   "+3 à l’arc et à l’arbalète (Amazone uniquement)",
+                  "+20% à la vitesse d’attaque",
                   "+192% de dégâts supplémentaires",
+                  "Ignore les défenses de l’adversaire",
                   "+28% aux dégâts de Froid",
                   "-20% à la résistance au Froid de l’ennemi",
+                  "7% de vie volée à chaque coup",
+                  "+20% de chances de coup mortel",
                   "293% d’or suppl. sur les monstres (Selon niv. du perso.)"
                 ],
                 "setBonuses": [],
@@ -1491,8 +1518,11 @@
                   "Défense de la cible : -50%",
                   "Ajoute 150 à 210 pts de dégâts de Feu",
                   "Ajoute 130 à 180 pts de dégâts de Froid",
+                  "7% de vie volée à chaque coup",
                   "Les monstres tués reposent en paix",
-                  "+200 de défense contre les projectiles"
+                  "+200 de défense contre les projectiles",
+                  "+10 à la Dextérité",
+                  "75% d’or suppl. sur les monstres"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1654,9 +1684,13 @@
                   "Aura de niveau 15 pour Méditation quand équipé",
                   "Vitesse de sort très rapide : +35%",
                   "+240% de dégâts supplémentaires",
+                  "+9 aux dégâts min.",
                   "208% de bonus au score d’attaque",
+                  "Ajoute 5 à 30 pts de dégâts de Feu",
+                  "+75 pts de dégâts de Poison en 5 s",
                   "+4 à Coup critique",
                   "+5 à toutes les caractéristiques",
+                  "+2 de mana après chaque victime",
                   "23% de chances suppl. d’obtenir des objets magiques"
                 ],
                 "setBonuses": [],
@@ -1847,9 +1881,13 @@
                   "Aura de niveau 13 pour Méditation quand équipé",
                   "Vitesse de sort très rapide : +35%",
                   "+223% de dégâts supplémentaires",
+                  "+9 aux dégâts min.",
                   "206% de bonus au score d’attaque",
+                  "Ajoute 5 à 30 pts de dégâts de Feu",
+                  "+75 pts de dégâts de Poison en 5 s",
                   "+3 à Coup critique",
                   "+5 à toutes les caractéristiques",
+                  "+2 de mana après chaque victime",
                   "23% de chances suppl. d’obtenir des objets magiques"
                 ],
                 "setBonuses": [],
@@ -2040,9 +2078,13 @@
                   "Aura de niveau 12 pour Méditation quand équipé",
                   "Vitesse de sort très rapide : +35%",
                   "+233% de dégâts supplémentaires",
+                  "+9 aux dégâts min.",
                   "182% de bonus au score d’attaque",
+                  "Ajoute 5 à 30 pts de dégâts de Feu",
+                  "+75 pts de dégâts de Poison en 5 s",
                   "+2 à Coup critique",
                   "+5 à toutes les caractéristiques",
+                  "+2 de mana après chaque victime",
                   "23% de chances suppl. d’obtenir des objets magiques"
                 ],
                 "setBonuses": [],
@@ -2238,7 +2280,10 @@
                   "25% de chances de lancer Venin - niv. 15 en touchant",
                   "5% de chances de lancer Transparence - niv. 15 quand touché",
                   "+2 aux niv. de compétence d’Assassin",
-                  "+45% à la vitesse d’attaque"
+                  "+45% à la vitesse d’attaque",
+                  "Récupération très rapide après un coup : +20%",
+                  "Résistance au Froid : +30%",
+                  "50% d’or suppl. sur les monstres"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -2392,7 +2437,10 @@
                   "25% de chances de lancer Venin - niv. 15 en touchant",
                   "5% de chances de lancer Transparence - niv. 15 quand touché",
                   "+2 aux niv. de compétence d’Assassin",
-                  "+45% à la vitesse d’attaque"
+                  "+45% à la vitesse d’attaque",
+                  "Récupération très rapide après un coup : +20%",
+                  "Résistance au Froid : +30%",
+                  "50% d’or suppl. sur les monstres"
                 ],
                 "setBonuses": [],
                 "socketed": [

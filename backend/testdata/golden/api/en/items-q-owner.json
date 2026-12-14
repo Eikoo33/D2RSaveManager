@@ -444,7 +444,7 @@
                   "+142 to Life (Based on Character Level)",
                   "+142 to Mana (Based on Character Level)",
                   "Physical Damage Received Reduced by 10%",
-                  "50% Better Chance of Getting Magic Items"
+                  "74% Better Chance of Getting Magic Items"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -770,7 +770,7 @@
                   "+2 to Flame Wave (Warlock Only)",
                   "+154% Enhanced Defense",
                   "+18 to Vitality",
-                  "All Resistances +22",
+                  "All Resistances +41",
                   "+3 Life after each Kill"
                 ],
                 "setBonuses": [],

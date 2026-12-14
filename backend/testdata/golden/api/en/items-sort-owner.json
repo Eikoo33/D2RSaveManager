@@ -649,7 +649,7 @@
                   "+142 to Life (Based on Character Level)",
                   "+142 to Mana (Based on Character Level)",
                   "Physical Damage Received Reduced by 10%",
-                  "50% Better Chance of Getting Magic Items"
+                  "74% Better Chance of Getting Magic Items"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -738,6 +738,7 @@
                   "+2 to all Attributes",
                   "+148 to Life (Based on Character Level)",
                   "+148 to Mana (Based on Character Level)",
+                  "All Resistances +15",
                   "Physical Damage Received Reduced by 10%",
                   "50% Better Chance of Getting Magic Items"
                 ],

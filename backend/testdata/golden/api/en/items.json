@@ -4528,8 +4528,10 @@
                   "+1 to All Skills",
                   "+20% Faster Cast Rate",
                   "+46% Enhanced Defense",
+                  "+10 to Vitality",
+                  "Fire Resist +30%",
                   "+4 Life after each Kill",
-                  "12% Better Chance of Getting Magic Items"
+                  "37% Better Chance of Getting Magic Items"
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -4807,10 +4809,13 @@
                 "properties": [
                   "7% Chance to cast level 13 Static Field on striking",
                   "10% Chance to cast level 17 Chain Lightning on striking",
+                  "+20% Increased Attack Speed",
                   "+210% Enhanced Damage",
                   "Ignore Target's Defense",
                   "-35% to Enemy Lightning Resistance",
+                  "+25% Chance of Open Wounds",
                   "+11 Magic Absorb",
+                  "+2 to Mana after each Kill",
                   "Level 18 Summon Spirit Wolf (30/30 Charges)"
                 ],
                 "setBonuses": [],

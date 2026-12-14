@@ -48,6 +48,7 @@
                   "+2 à toutes les caractéristiques",
                   "+148 aux points de vie (Selon niv. du perso.)",
                   "+148 au Mana (Selon niv. du perso.)",
+                  "+15 à toutes les résistances",
                   "Dégâts physiques subis réduits de 10 %",
                   "50% de chances suppl. d’obtenir des objets magiques"
                 ],
@@ -195,7 +196,7 @@
                   "+142 aux points de vie (Selon niv. du perso.)",
                   "+142 au Mana (Selon niv. du perso.)",
                   "Dégâts physiques subis réduits de 10 %",
-                  "50% de chances suppl. d’obtenir des objets magiques"
+                  "74% de chances suppl. d’obtenir des objets magiques"
                 ],
                 "setBonuses": [],
                 "socketed": [

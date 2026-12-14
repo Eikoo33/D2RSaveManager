@@ -10,6 +10,7 @@ use super::required_attributes::{RequiredAttributes, required_attributes};
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
+use crate::placement::attributes::{property_stats, socketed_properties, stats_of};
 use crate::placement::equipment::{accepted_slot_numbers, required_class_id};
 use crate::skills_and_classes::class_name;
 use crate::translations;
@@ -60,7 +61,9 @@ pub struct DescribedItem {
     pub quantity: Option<u16>,
     /// Number of sockets.
     pub sockets: u32,
-    /// Properties, the runeword ones included.
+    /// Properties: its own, those of its runeword, the stats of the items in its sockets and
+    /// the properties of the runes and gems there (`gems.txt`, by the kind of the item),
+    /// identical stats summed.
     pub properties: Vec<String>,
     /// Bonuses of the set.
     pub set_bonuses: Vec<String>,
@@ -133,12 +136,8 @@ impl ItemDescriber<'_> {
             .or(set_item.map(|set_item| set_item.level_req))
             .unwrap_or(0);
 
-        let stats: Vec<ItemStat> = item
-            .stats
-            .iter()
-            .chain(&item.runeword_stats)
-            .cloned()
-            .collect();
+        let gems_and_runes = property_stats(self.codec, socketed_properties(self.codec, item));
+        let stats: Vec<ItemStat> = stats_of(item).cloned().chain(gems_and_runes).collect();
         let set_bonuses = item
             .set_bonus_stats
             .iter()
@@ -271,6 +270,7 @@ mod tests {
     const DEXTERITY: i32 = 2;
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
     const ITEM_LEVELREQ: i32 = 92;
+    const ITEM_MAGICBONUS: i32 = 80;
     const ITEM_REQ_PERCENT: i32 = 91;
     const ITEM_NONCLASSSKILL: i32 = 97;
     const ITEM_SINGLESKILL: i32 = 107;
@@ -1020,6 +1020,76 @@ mod tests {
         assert_eq!(
             socketed[1].properties,
             texts(&["+30 à la défense (Selon niv. du perso.)"])
+        );
+    }
+
+    #[test]
+    fn a_socketed_gem_adds_its_properties_to_those_of_its_holder() {
+        // the Harlequin Crest of the golden `character-Eikar.json`: 50% + the 24% of a
+        // Perfect Topaz in a helm
+        let crest = socketed(
+            Item {
+                stats: vec![stat(ITEM_MAGICBONUS, 50)],
+                ..unique("uap", HARLEQUIN_CREST)
+            },
+            vec![item("gpy", NORMAL)],
+        );
+        let (en, fr) = both(&crest);
+        assert_eq!(
+            (en.properties, fr.properties),
+            (
+                texts(&["74% Better Chance of Getting Magic Items"]),
+                texts(&["74% de chances suppl. d’obtenir des objets magiques"])
+            )
+        );
+        assert_eq!(en.socketed.len(), 1);
+    }
+
+    #[test]
+    fn a_socketed_rune_adds_its_properties_by_the_kind_of_its_holder() {
+        // Ral: 5-30 fire damage in a weapon, 30% fire resistance in a shield or an armour
+        let sword = socketed(item("crs", NORMAL), vec![item("r08", NORMAL)]);
+        let shield = socketed(item("lrg", NORMAL), vec![item("r08", NORMAL)]);
+        assert_eq!(
+            (english(&sword).properties, english(&shield).properties),
+            (
+                texts(&["Adds 5-30 fire damage"]),
+                texts(&["Fire Resist +35%"])
+            )
+        );
+    }
+
+    #[test]
+    fn a_runeword_adds_the_properties_of_its_runes() {
+        let sword = Item {
+            flags: ItemFlags::new(FLAG_IDENTIFIED | FLAG_RUNEWORD),
+            runeword_stats: vec![stat(STRENGTH, 5)],
+            ..socketed(item("crs", NORMAL), vec![item("r08", NORMAL)])
+        };
+        assert_eq!(
+            english(&sword).properties,
+            texts(&["Adds 5-30 fire damage", "+5 to Strength"])
+        );
+    }
+
+    #[test]
+    fn a_socketed_jewel_adds_its_stats_to_its_holder_and_keeps_its_own() {
+        let jewel = Item {
+            stats: vec![stat(STRENGTH, 10)],
+            ..item("jew", MAGIC)
+        };
+        let cap = socketed(
+            Item {
+                stats: vec![stat(STRENGTH, 5)],
+                ..item("cap", NORMAL)
+            },
+            vec![jewel],
+        );
+        let described = english(&cap);
+        assert_eq!(described.properties, texts(&["+15 to Strength"]));
+        assert_eq!(
+            described.socketed[0].properties,
+            texts(&["+10 to Strength"])
         );
     }
 

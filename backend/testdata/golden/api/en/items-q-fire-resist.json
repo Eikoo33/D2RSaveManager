@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 50,
-      "entryTotal": 46,
+      "total": 51,
+      "entryTotal": 47,
       "page": 0,
       "size": 100,
       "entries": [
@@ -645,6 +645,169 @@
           ]
         },
         {
+          "key": "runeword:coven",
+          "items": [
+            {
+              "id": "/ModernSharedStashSoftCoreV2.d2i#12",
+              "item": {
+                "name": "Coven",
+                "baseName": "Demonhead",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "normal",
+                "qualityLabel": "Runeword",
+                "tier": "elite",
+                "runeword": true,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 55,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 130,
+                "durability": 4,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 3,
+                "properties": [
+                  "5% Chance to cast level 10 Sigil: Lethargy when struck",
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "+46% Enhanced Defense",
+                  "+10 to Vitality",
+                  "Fire Resist +30%",
+                  "+4 Life after each Kill",
+                  "37% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Ist Rune",
+                    "baseName": "Ist Rune",
+                    "code": "r24",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 51,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Ral Rune",
+                    "baseName": "Ral Rune",
+                    "code": "r08",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 19,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Io Rune",
+                    "baseName": "Io Rune",
+                    "code": "r16",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 35,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Shared stash SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Tab 1",
+              "x": 0,
+              "y": 0,
+              "contentHash": "a5040cfcbcf9159b"
+            }
+          ]
+        },
+        {
           "key": "unique:83",
           "items": [
             {
@@ -982,7 +1145,10 @@
                   "Level 5 Resist Fire Aura When Equipped",
                   "+3 to Fire Skills",
                   "-15% to Enemy Fire Resistance",
+                  "+30% Enhanced Defense",
+                  "+30 Defense vs. Missile",
                   "+66 to Mana",
+                  "+5% to Maximum Fire Resist",
                   "Half Freeze Duration",
                   "Poison Length Reduced by 50%"
                 ],
@@ -1853,7 +2019,7 @@
                   "+2 to Flame Wave (Warlock Only)",
                   "+154% Enhanced Defense",
                   "+18 to Vitality",
-                  "All Resistances +22",
+                  "All Resistances +41",
                   "+3 Life after each Kill"
                 ],
                 "setBonuses": [],
@@ -2814,7 +2980,7 @@
                   "Lightning Resist +40%",
                   "Fire Resist +40%",
                   "Magic Damage Reduced by 15",
-                  "88% Better Chance of Getting Magic Items",
+                  "112% Better Chance of Getting Magic Items",
                   "Requirements -60%"
                 ],
                 "setBonuses": [
@@ -3228,7 +3394,7 @@
         {
           "key": "helm",
           "label": "Helms",
-          "count": 2
+          "count": 3
         },
         {
           "key": "tors",
@@ -3275,7 +3441,7 @@
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 1
+          "count": 2
         },
         {
           "key": "rare",
@@ -3297,7 +3463,7 @@
         {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
-          "count": 12
+          "count": 13
         },
         {
           "key": "/Eikar",

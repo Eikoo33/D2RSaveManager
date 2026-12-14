@@ -366,7 +366,10 @@
             "Aura de niveau 5 pour Résistance au Feu quand équipé",
             "+3 aux compétences de Feu",
             "-15% à la résistance au Feu de l’ennemi",
+            "Défense augmentée de +30%",
+            "+30 de défense contre les projectiles",
             "+66 au Mana",
+            "+5% au max. de résistance au Feu",
             "Diminue de moitié la durée d’Immobilisation",
             "Effet du poison réduit de 50%"
           ],
@@ -640,8 +643,10 @@
             "+1 à toutes les compétences",
             "Vitesse de sort très rapide : +20%",
             "Défense augmentée de +46%",
+            "+10 à la Vitalité",
+            "Résistance au Feu : +30%",
             "+4 pts de vie après chaque victime",
-            "12% de chances suppl. d’obtenir des objets magiques"
+            "37% de chances suppl. d’obtenir des objets magiques"
           ],
           "quality": "normal",
           "qualityLabel": "Mot runique",
@@ -830,7 +835,11 @@
             "+250 de défense contre les projectiles",
             "+22 à la Vitalité",
             "+109 au Mana",
-            "+5 à l’absorption de la Magie"
+            "Résistance au Froid : +35%",
+            "Résistance à la Foudre : +35%",
+            "Résistance au Poison : +35%",
+            "+5 à l’absorption de la Magie",
+            "L’adversaire subit des dégâts de 14"
           ],
           "quality": "normal",
           "qualityLabel": "Mot runique",
@@ -1336,6 +1345,7 @@
             "+2 à toutes les caractéristiques",
             "+148 aux points de vie (Selon niv. du perso.)",
             "+148 au Mana (Selon niv. du perso.)",
+            "+15 à toutes les résistances",
             "Dégâts physiques subis réduits de 10 %",
             "50% de chances suppl. d’obtenir des objets magiques"
           ],
@@ -1702,9 +1712,13 @@
             "Aura de niveau 15 pour Méditation quand équipé",
             "Vitesse de sort très rapide : +35%",
             "+240% de dégâts supplémentaires",
+            "+9 aux dégâts min.",
             "208% de bonus au score d’attaque",
+            "Ajoute 5 à 30 pts de dégâts de Feu",
+            "+75 pts de dégâts de Poison en 5 s",
             "+4 à Coup critique",
             "+5 à toutes les caractéristiques",
+            "+2 de mana après chaque victime",
             "23% de chances suppl. d’obtenir des objets magiques"
           ],
           "quality": "normal",
@@ -2559,8 +2573,11 @@
             "+35% à la vitesse d’attaque",
             "Dégâts contre les démons : +357%",
             "Dégâts contre les Morts-vivants : +280%",
+            "+75 pts de dégâts de Poison en 5 s",
+            "7% de vie volée à chaque coup",
             "Empêche les monstres de guérir",
             "+9 à toutes les caractéristiques",
+            "+2 de mana après chaque victime",
             "Réduit les prix des marchands de 15%"
           ],
           "quality": "normal",
@@ -2701,7 +2718,10 @@
             "25% de chances de lancer Venin - niv. 15 en touchant",
             "5% de chances de lancer Transparence - niv. 15 quand touché",
             "+2 aux niv. de compétence d’Assassin",
-            "+45% à la vitesse d’attaque"
+            "+45% à la vitesse d’attaque",
+            "Récupération très rapide après un coup : +20%",
+            "Résistance au Froid : +30%",
+            "50% d’or suppl. sur les monstres"
           ],
           "quality": "normal",
           "qualityLabel": "Mot runique",
@@ -2844,9 +2864,13 @@
             "Aura de niveau 13 pour Méditation quand équipé",
             "Vitesse de sort très rapide : +35%",
             "+223% de dégâts supplémentaires",
+            "+9 aux dégâts min.",
             "206% de bonus au score d’attaque",
+            "Ajoute 5 à 30 pts de dégâts de Feu",
+            "+75 pts de dégâts de Poison en 5 s",
             "+3 à Coup critique",
             "+5 à toutes les caractéristiques",
+            "+2 de mana après chaque victime",
             "23% de chances suppl. d’obtenir des objets magiques"
           ],
           "quality": "normal",

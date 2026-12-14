@@ -23,7 +23,7 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   defense?: number,
   durability?: number, maxDurability?: number, quantity?: number,
   sockets: number,
-  properties: string[],        // lines as displayed in the game
+  properties: string[],        // lines as displayed in the game: the item's, its runeword's and its socketed items' (gems, runes, jewels) stats merged
   setBonuses: string[],
   socketed: DescribedItem[],   // socketed items, sorted in socket order
   setKey?: string, setItemId?: number,   // set item

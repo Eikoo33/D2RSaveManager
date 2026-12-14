@@ -82,7 +82,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Description as in the game:**
   - name, base type and tier;
   - defence, durability, quantity, and the requirements as the game computes them: class, dexterity, strength and level (on a character's sheet, in red when the character or its mercenary does not meet them);
-  - properties and set bonuses;
+  - properties, with the bonuses of the gems, runes and jewels in its sockets added as in the game (a Harlequin Crest at 50 % magic find with a Perfect Topaz shows 74 %), and set bonuses;
   - socketed items, ethereal, sockets;
   - runes of a runeword;
   - inventory size.
@@ -285,7 +285,6 @@ Full list and details: [configuration.md](../technical/configuration.md). Storag
 ## Known limitations
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
-- The bonuses of socketed gems and runes are not added to the parent item's properties. Socketed items are listed separately, and runewords do show their own properties.
 - The statistics of a character and of its mercenary leave out passive skills and auras.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.
