@@ -40,5 +40,5 @@ User request (2026-12-14, with a screenshot): reorganise the character sheet. Th
 | T3 | Character tab: doll and main statistics on a first row, resistances and others side by side below | `frontend` | **done** (2026-12-14): `STAT_ROW`, `.stats-row`; runner green (1001 tests) |
 | T4 | Character tab: fixed widths of the stat columns (340 / 440 / 340 px), no stretching | `frontend` | **done** (2026-12-14): runner green (1006 tests) |
 | T5 | Character and Mercenary tabs: the stat columns framed like the Equipment panel | `frontend` | **done** (2026-12-14): global `.panel-title` rule (copies of `CharacterLayout`, `OwnerPanel`, `BufferPanel` trimmed); runner green (1007 tests) |
-| X1 | Backend: `experience.txt` (d2data) embedded, `CharacterDetail.experience`; golden files, contract, docs | `d2r-core`, `d2r-app` | in progress |
-| X2 | Front end: level and experience bar at the top of the Character tab, shared with the mercenary card | `frontend` | in progress |
+| X1 | Backend: `experience.txt` (d2data) embedded, `CharacterDetail.experience`; golden files, contract, docs | `d2r-core`, `d2r-app` | **done** (2026-12-14): d2data commit 85b25c06 `experience.json` as `experience.txt`; Eikar 95 (2,494,362,172), Lydia 94; mutations of the diff: 24 mutants, none missed; runner GATES OK |
+| X2 | Front end: level and experience bar at the top of the Character tab, shared with the mercenary card | `frontend` | **done** (2026-12-14): `ExperienceBar`, keys `mercenary.*` reused; runner green (1013 tests) |
