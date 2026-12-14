@@ -26,6 +26,6 @@ Ilda in the game (2026-12-14, weapon set I): strength 167, dexterity 45, vitalit
 
 | Id | Content | State |
 |---|---|---|
-| U1 | Backend rule in `placement::attributes`, golden files | in progress |
-| U2 | API: `unusableItems` of the character (per weapon set) and of the mercenary, contract and golden files | to do (after U1) |
-| U3 | Front: red background of the unusable items in the layouts of the character sheet | in progress (parallel, API mocked) |
+| U1 | Backend rule in `placement::attributes`, golden files | done (2026-12-14): 2092 Rust tests, `GATES OK`, mutations of the diff 38 caught, 20 unviable, 0 missed; Eikar weapon set I equals the game, Ilda unchanged |
+| U2 | API: `unusableItems` of the character (per weapon set) and of the mercenary, contract and golden files | in progress |
+| U3 | Front: red background of the unusable items in the layouts of the character sheet | done (2026-12-14): 1037 front tests, 100 % lines and branches, build OK |
