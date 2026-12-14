@@ -563,6 +563,8 @@ describe('fiche du personnage', () => {
       base: statValues(),
       equipped: statValues({ strength: 90, dexterity: 40 }),
       equippedSources: breakdown(),
+      defense: { base: 0, withItems: 0, sources: [] },
+      damage: [],
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
@@ -711,6 +713,8 @@ describe('fiche du personnage', () => {
       base: statValues({ strength: 100 }),
       equipped: statValues({ strength: 130 }),
       equippedSources: breakdown({ strength: [line(130)] }),
+      defense: { base: 200, withItems: 450, sources: [] },
+      damage: [{ kind: 'cold', min: 5, max: 12, seconds: null, sources: [] }],
     }
     const INFO: MercenaryInfo = {
       name: 'Hazade',
@@ -815,8 +819,10 @@ describe('fiche du personnage', () => {
       expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
       expect(columns(w, 'mercenary')).toEqual([['Statistics']])
       expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
-      expect(column(w, 'mercenary', 'Statistics').findAll('table').map((t) => t.classes()[0])).toEqual([
+      // sa défense et ses dégâts entre ses statistiques principales et ses résistances
+      expect(column(w, 'mercenary', 'Statistics').findAll('table').map((t) => t.classes().join(' '))).toEqual([
         'stats',
+        'stats combat',
         'resistances',
       ])
       expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
@@ -860,6 +866,17 @@ describe('fiche du personnage', () => {
       layoutPart(w, 'equipment').vm.$emit('update:weaponSet', 1)
       await flushPromises()
       expect(sources()).toEqual([...Array(3).fill(STATS.equippedSources[1]), MERC.equippedSources])
+    })
+
+    it('donne au mercenaire seul sa défense et ses dégâts', async () => {
+      answer({ mercenaryStats: MERC, mercenary: INFO })
+      const w = await sheet(WITH_MERC)
+      const panels = w.findAllComponents({ name: 'StatsPanel' })
+      expect(panels.map((p) => [p.props('defense'), p.props('damage')])).toEqual([
+        ...Array(3).fill([undefined, undefined]),
+        [MERC.defense, MERC.damage],
+      ])
+      expect(wearer(w, 'mercenary').get('td.damage.cold').text()).toBe('5–12')
     })
 
     it('en français', async () => {
