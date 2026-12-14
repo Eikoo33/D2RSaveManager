@@ -78,7 +78,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 *A shared stash: its tabs as in the game, and the Runes, Gems and Materials tabs of Reign of the Warlock with the quantity of each stack.*
 
 **Items**
-- **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. Potions are never listed or counted. Those of the inventory, personal stash and cube are drawn with their image in the layouts, show their card when selected and can be moved like any item (never to a shared stash nor into the buffer); those of the belt stay hatched cells.
+- **Index:** every item of every save, active and archived characters, mercenaries and shared stashes included. By default, the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items) are neither listed, searched nor counted; the Horadric Cube, the keys of Terror, Hate and Destruction, the organs, essences and the other uber materials stay listed. The layouts still draw them with their image (in the grids, on the doll for a quiver, in the shared stash tabs): select one to see its card, and move it like any item, but not to a shared stash nor into the buffer while they are hidden. The setting "Show miscellaneous items in the item lists" of ⚙ Settings lists them like any item; then they also go to a shared stash and into the buffer. The items of the belt stay hatched cells.
 - **Description as in the game:**
   - name, base type and tier;
   - defence, durability, quantity, and the requirements as the game computes them: class, dexterity, strength and level (on a character's sheet, in red when the character or its mercenary does not meet them);
@@ -145,11 +145,12 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 1. **Saves folder.** It is found automatically (`%USERPROFILE%\Saved Games\Diablo II Resurrected`). Otherwise, choose it in ⚙ Settings.
 2. **Languages.** Also in ⚙ Settings: interface language and item language. Search uses the item language: search for `"all resistances"` in English, `"toutes les résistances"` in French.
 3. **Mules.** If your mules are named neither "Mule…" nor "Toto…", adjust the mule pattern in ⚙ Settings. An empty pattern turns the separation off.
-4. **Backups.** In the **Backups** tab, enable backups and choose a backup folder **outside** the saves folder.
+4. **Miscellaneous items.** Potions, tomes, scrolls, keys, arrows, bolts, throwing potions, ears and quest items are hidden from the item lists and the search, and only drawn in the layouts. To list them, tick "Show miscellaneous items in the item lists" in ⚙ Settings.
+5. **Backups.** In the **Backups** tab, enable backups and choose a backup folder **outside** the saves folder.
 
 ![The Settings window](images/user-guide/settings.png)
 
-*The ⚙ Settings window: saves folder, interface and item languages, mule pattern.*
+*The ⚙ Settings window: saves folder, interface and item languages, mule pattern, miscellaneous items.*
 
 ## Usage
 
@@ -177,7 +178,7 @@ The facets, on the left, narrow the result and give the number of items for each
 
 ### Exporting the inventory
 
-In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters: choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. Potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out.
+In the Items tab, **Full export** downloads the whole inventory, whatever the search and the filters: choose CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`). The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials. Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item. The miscellaneous items hidden from the lists (see ⚙ Settings) are left out; once listed, they are exported with the materials, except the potions and the throwing potions, which are never exported.
 
 ![The Full export menu](images/user-guide/export.png)
 

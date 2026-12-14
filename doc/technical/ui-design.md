@@ -65,8 +65,8 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 | Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background; hover lightens the background | `ItemGrid`, `EquipmentDoll` |
 | Item shown (selected, its card displayed) | in a layout: **red** 2 px outline of its tile (`.sel`), dark red background; in a list: warm background `#2a2118` over the whole line, buffer button included, with a gold-dim border (sheets) or a gold bar on the left (Items tab) | sheets, layouts, Items tab |
 | Ethereal item | tile at 70 % opacity | layouts |
-| Potion of a character's grid (not listed, not counted) | a tile like any item, with the image of the potion (pictogram for the Elixir), selectable, draggable and pickable; no buffer button (potions have no row) | layouts |
-| Cells taken by a potion that is not served (no record) | hatched cells, dashed border (`.hidden-cell`) | layouts |
+| Hidden item (`RG-OBJ-01`: potion, tome, scroll, key, quiver…, not listed, not counted) of a grid, of the equipment or of a shared stash tab | a tile like any item, with its image (pictogram of its category without a game image), selectable, draggable and pickable; no buffer button (hidden items have no row) | layouts |
+| Cells taken by a hidden item that is not served (no record) | hatched cells, dashed border (`.hidden-cell`), tooltip "Miscellaneous item (not listed)" | layouts |
 | Free spots of a size (mule room) | dark green dotted cells (`.spot`), shown while a size is hovered | character sheet of a mule |
 | *(item move)* Item picked for a move | **gold** inset outline (`.picked`); gold border of its row | lists, layouts |
 | *(item move)* Item in the buffer | **cyan** inbox mark in the top right corner of its image (`BufferMark`), and on its banner (`×N` for a group of copies) | lists, layouts, Items tab |
