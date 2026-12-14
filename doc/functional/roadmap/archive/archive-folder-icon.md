@@ -1,8 +1,10 @@
 # Folder icon in the archive badges
 
+> **Archived** on 2026-12-14: merged into `main` by the commit 921057a. No longer maintained.
+
 > Working file of the feature (branch `feature/archive-folder-icon`, created from `main` on 2026-12-14). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `roadmap/archive/`.
 
-**State (2026-12-14): in progress.**
+**State (2026-12-14): done, merged into `main`.**
 
 ## Goal
 
