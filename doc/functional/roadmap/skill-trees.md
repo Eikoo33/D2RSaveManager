@@ -55,4 +55,4 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S6h | backend: `itemId` of the item in `SourceLine`, `DamageSourceLine` and `SkillBonus` | done (runner: GATES OK, openapi copies identical) |
 | S6i | front end: item names clickable in the right column of the Skills tab (`button.link`, one `showItem` path shared with the `focus` prop) | done (runner: 1132 tests, 57 files, 100% lines and branches, build OK) |
 | S6d | backend: names of the trees and skills in the item language | done (runner: GATES OK, openapi copies identical, golden files unchanged) |
-| S7 | user guide (text, screenshot, PDF), documents of their category, final check | last |
+| S7 | user guide (text, screenshot, PDF), documents of their category, final check | started: user guide (Skills section, `skills.png` and `skills-summary.png`, PDF), `RG-SKL-01` to `RG-SKL-03` written; final runners pending |
