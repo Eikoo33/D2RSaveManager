@@ -1,5 +1,7 @@
 # Quests and waypoints
 
+> **Archived** on 2026-12-15: merged into `main` by the commit 419daf9. No longer maintained.
+
 > Working file of the feature (branch `feature/quests`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
 **State (2026-12-15): Q1 to Q9 done and merged into `feature/quests`; final check of the merged branch green (backend `GATES OK`, 2148 tests; front end 1054 tests, 100% lines and branches, build OK). Left: the in-game checks of the open questions, the user guide (screenshots), then the merge into `main` when the user says the feature is finished.**
