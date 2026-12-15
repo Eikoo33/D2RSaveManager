@@ -9,7 +9,8 @@ import StatSources from './StatSources.vue'
  * Onglet Compétences de la fiche : les trois arbres de la classe côte à côte (passant à la ligne quand l'onglet est
  * étroit), chacun dans sa grille de 6 lignes × 3 colonnes comme dans le jeu, une flèche de chaque prérequis vers la
  * compétence, le choix du jeu d'armes au-dessus de leur bord droit ; sous chaque compétence son niveau pour le jeu
- * d'armes affiché (rien à 0, en bleu quand les objets le montent), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
+ * d'armes affiché (rien à 0, en bleu quand les objets le montent, dans un carré en pointillés quand il ne vient que
+ * des objets), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
  * compétences données par les objets hors de la classe. Les textes de l'onglet suivent la langue des objets (`tItem`,
  * compositions comprises), sauf le choix du jeu d'armes, de l'interface. L'icône d'une compétence (avec son nom
  * dans la liste des objets) est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche
@@ -42,7 +43,8 @@ const centerY = (row: number) => (row - 1) * ROW + ICON_TOP + ICON / 2
  * flèches d'un arbre : du centre de l'icône de chaque prérequis (le trait passe sous les icônes, il semble en sortir)
  * jusqu'au bord de celle de la compétence, là où le segment entre les deux centres entre dans son carré : sa pointe
  * reste visible. Le segment est ramené vers le centre d'arrivée dans le rapport demi-côté / plus grand écart. Une
- * flèche vers une compétence sans niveau pour le jeu d'armes affiché est grisée (`inactive`, trait et pointe)
+ * flèche vers une compétence sans point investi est grisée (`inactive`, trait et pointe), même si les objets lui
+ * donnent un niveau : sa couleur ne dépend pas du jeu d'armes affiché
  */
 const arrows = (tree: SkillTree) =>
   tree.skills.flatMap((s) =>
@@ -50,7 +52,7 @@ const arrows = (tree: SkillTree) =>
       const from = tree.skills.find((p) => p.id === id)!
       const [x1, y1, x2, y2] = [centerX(from.column), centerY(from.row), centerX(s.column), centerY(s.row)]
       const ratio = ICON / 2 / Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2))
-      const inactive = !level(s)
+      const inactive = !s.base
       return { key: `${id}-${s.id}`, x1, y1, x2: x2 + (x1 - x2) * ratio, y2: y2 + (y1 - y2) * ratio, inactive }
     }),
   )
@@ -121,7 +123,7 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
               v-for="s in tree.skills"
               :key="s.id"
               class="skill"
-              :class="{ unlearned: !level(s), selected: s.id === selectedId }"
+              :class="{ unlearned: !level(s), 'from-items': !s.base && level(s), selected: s.id === selectedId }"
               :style="{ gridArea: `${s.row} / ${s.column}` }"
             >
               <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
@@ -332,6 +334,11 @@ marker.inactive path {
 .unlearned .skill-icon {
   filter: grayscale(0.7) brightness(0.45);
 }
+/* niveau venu des seuls objets, sans point investi (décision de l'utilisateur, 2026-12-15) : icône à demi estompée,
+   entre l'icône normale et celle d'une compétence de niveau 0, et carré du niveau en pointillés */
+.from-items .skill-icon {
+  filter: grayscale(0.35) brightness(0.72);
+}
 /* niveau : couleur du texte, bleu quand les objets le montent (comme les statistiques) ; composition au survol */
 .level {
   position: relative;
@@ -358,6 +365,9 @@ marker.inactive path {
   background: var(--panel-3);
   font-size: 11px;
   line-height: 1;
+}
+.from-items .level {
+  border-style: dashed;
 }
 /* composition centrée sous le niveau ; ancrée à gauche dans la première colonne, à droite dans la dernière, pour
    rester dans l'onglet (sa colonne défile, elle couperait ce qui en dépasse) */

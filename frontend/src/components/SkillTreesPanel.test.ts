@@ -116,17 +116,20 @@ describe('arbres de compétences', () => {
     expect(w.findAll('.tree')[1].findAll('line.arrow')).toHaveLength(0)
   })
 
-  it('grise la flèche (trait et pointe) vers une compétence sans niveau pour le jeu d’armes affiché', async () => {
-    // Meteor : niveau 1 avec le jeu d'armes I, 0 avec le II
-    const meteor = cell({ ...METEOR, requires: [36], levels: [1, 0] })
-    const trees = [{ name: 'Fire Spells', skills: [FIRE_BOLT, meteor] }, ...SKILLS.trees.slice(1)]
+  it('grise la flèche (trait et pointe) vers une compétence sans point, même montée par les objets', async () => {
+    // Meteor : aucun point investi, niveau 1 par les objets avec les deux jeux d'armes ; Fire Ball : 20 points
+    const meteor = cell({ ...METEOR, requires: [36], levels: [1, 1] })
+    const trees = [{ name: 'Fire Spells', skills: [FIRE_BOLT, FIRE_BALL, meteor] }, ...SKILLS.trees.slice(1)]
     const w = panel({ ...SKILLS, trees })
-    const arrow = () => w.get('.tree line.arrow')
-    expect(arrow().classes()).not.toContain('inactive')
-    expect(arrow().attributes('marker-end')).toBe('url(#skill-arrow-0)')
-    await w.setProps({ weaponSet: 1 })
-    expect(arrow().classes()).toContain('inactive')
-    expect(arrow().attributes('marker-end')).toBe('url(#skill-arrow-0-inactive)')
+    const arrows = () => w.findAll('.tree')[0].findAll('line.arrow')
+    for (const weaponSet of [0, 1]) {
+      await w.setProps({ weaponSet })
+      const [toFireBall, toMeteor] = arrows()
+      expect(toFireBall.classes()).not.toContain('inactive')
+      expect(toFireBall.attributes('marker-end')).toBe('url(#skill-arrow-0)')
+      expect(toMeteor.classes()).toContain('inactive')
+      expect(toMeteor.attributes('marker-end')).toBe('url(#skill-arrow-0-inactive)')
+    }
     expect(w.find('marker#skill-arrow-0-inactive').exists()).toBe(true)
   })
 
@@ -153,6 +156,22 @@ describe('arbres de compétences', () => {
     const ball = skill(w, 'Fire Ball').get('.level')
     expect(ball.text()).toBe('23')
     expect(ball.classes()).toContain('raised')
+  })
+
+  it('marque une compétence au niveau venu des seuls objets : carré en pointillés, icône à demi estompée', async () => {
+    // Meteor : aucun point investi, niveau 1 par les objets avec le jeu d'armes I, 0 avec le II
+    const meteor = cell({ ...METEOR, levels: [1, 0], sources: [[item('Spirit', 1)], []] })
+    const trees = [{ name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, FIRE_BALL, meteor] }, ...SKILLS.trees.slice(1)]
+    const w = panel({ ...SKILLS, trees })
+    expect(skill(w, 'Meteor').classes()).toContain('from-items')
+    expect(skill(w, 'Meteor').classes()).not.toContain('unlearned')
+    expect(skill(w, 'Meteor').get('.level').classes()).toContain('raised')
+    for (const name of ['Fire Bolt', 'Fire Ball', 'Warmth']) {
+      expect(skill(w, name).classes()).not.toContain('from-items')
+    }
+    await w.setProps({ weaponSet: 1 })
+    expect(skill(w, 'Meteor').classes()).not.toContain('from-items')
+    expect(skill(w, 'Meteor').classes()).toContain('unlearned')
   })
 
   it('suit le jeu d’armes affiché', () => {
@@ -204,7 +223,7 @@ describe('arbres de compétences', () => {
     expect(level.find('button').exists()).toBe(false)
   })
 
-  it('ancre la composition au bord intérieur de l’arbre pour les colonnes du bord, pour qu’elle ne soit pas coupée', () => {
+  it('ancre la composition au bord intérieur de l’arbre dans les colonnes du bord : elle n’est pas coupée', () => {
     const at = (column: number) => cell({ id: 70 + column, name: `Column ${column}`, column, levels: [1, 1] })
     const w = panel({ ...SKILLS, trees: [{ name: 'Edges', skills: [at(1), at(2), at(3)] }, ...SKILLS.trees.slice(1)] })
     const anchors = [1, 2, 3].map((c) => skill(w, `Column ${c}`).get('.level').classes())
