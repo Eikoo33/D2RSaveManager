@@ -4,6 +4,18 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.4
+
+- **Skills tab** of the character sheet ([RG-SKL-01 to RG-SKL-03](../functional/functional-specification.md), [business-rules.md](../functional/business-rules.md)): the three trees of the class from `skills.txt` / `skilldesc.txt` with the prerequisite arrows (grey towards a skill without base points), the level of each skill per weapon set and its composition by source (points, all skills, class, tab, element `item_elemskill`, named skill, set bonuses by worn pieces; a skill without points needs an item that names it, its level in a dashed square), out-of-class skills and item auras (`item_aura`, highest level kept, mercenary items excluded) in a frame below the trees, the damage element of each skill (`EType`), the summary of item skill bonuses, coloured sources (charms, Hellfire Torch, Annihilus, whole set bonus in the game's gold); labels in the interface language, game texts in the item language. API: `CharacterDetail.skills`, `SkillCell.element`, `ItemSkillLine.aura`.
+- **Quests and Waypoints tab** (not for mules): state of the 27 quests in the three difficulties, rewards not collected (Charsi, Larzuk, Anya's personalisation, resistance scroll), waypoints by act, with the quest icons. API: `CharacterDetail.quests`.
+- **Miscellaneous items hidden** (potions, tomes, scrolls, keys, quivers, throwing potions, ears, real quest items; RG-OBJ-01): not listed, searched, counted nor exported by default, still drawn in the layouts (`hiddenItems`, `hiddenCells`) and movable; setting `showMiscItems`; potions never exported; error codes `HIDDEN_ITEM_TO_SHARED_STASH` and `HIDDEN_ITEM_NOT_BUFFERABLE`.
+- **New version banner** ([EF-ETAT-04](../functional/functional-specification.md)): the browser reads the latest GitHub release (`releases/latest`) once per page load; a turquoise banner when it is newer than the running version, ✕ ignores that version; never in a beta version, nothing without internet access.
+- **Fix**: an equipped item whose requirements are not met (level, strength, dexterity, class) gives no stats, its runeword, sockets and set bonuses included, and is drawn on a red background (`CharacterStats.unusableItems`, `MercenaryStats.unusableItems`).
+- **Reference save** Valhara (Amazon, Eternity and Mania) added to the tests.
+- **Code**: duplicates reported by `groma lint` shared (history mechanics of the backend, search normalisation, owner label, item drag, polling, paged history and drop-down composables of the front end).
+- **Tooling and documentation**: `release.sh` runs the mechanical steps of a release; manual procedures in `doc/procedures/` (D2R patch); Groma architecture map; README gallery of the user guide screenshots.
+- **Tests**: backend 2,204 Rust tests, front end 1,193 tests.
+
 ## 1.3
 
 - **Mercenary information on the character sheet** ([EF-PERS-09](../functional/functional-specification.md)): identity card (name, kind with its act and hire difficulty, icon and level of its variant skill with the detail of the levels its items add, Dead badge, level and experience bar), equipment and statistics, with its **defense** (base, dexterity, items, set bonuses) and its **damage** (one total in the colour of its largest elemental part; on hover, each type in its colour in Min / Max columns, the physical damage detailed by source). Experience table `experience.txt` taken from d2data.

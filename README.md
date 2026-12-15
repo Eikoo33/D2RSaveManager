@@ -1,10 +1,10 @@
-# D2R Save Manager — v1.3
+# D2R Save Manager — v1.4
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
 It reads your characters and your shared stashes, and lets you:
 - find any item in a few keystrokes, described as in the game, with its real image;
-- see each character's sheet: its layout as in the game, its statistics and those of its mercenary;
+- see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
 - move items between your characters and shared stashes;
 - put away the characters you no longer play, with no risk to your saves;
 - back up your saves automatically, with an optional push to a git repository;
@@ -80,6 +80,24 @@ Start with [llm.md](llm.md), the index of the documentation: [overview](doc/tech
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.4
+
+**New features**
+
+- **Skills tab on the character sheet.** The three skill trees of the class, as in the game, with the arrows of the prerequisites and the level of each skill for the weapon set shown.
+  - A level raised by items is blue; hover it, or click the skill, to see where each point comes from: points invested, +all skills, +class skills, +skill tab, +fire / cold / lightning… skills, the skill named on an item, set bonuses by the number of pieces worn.
+  - A skill without points gets a level only when an item names it; its level is then drawn in a dotted square, and the arrows towards it stay grey.
+  - Skills from outside the class (Teleport on Enigma…) and the **auras** your items give when equipped (Fanaticism on Mania…) are listed in a frame below the trees.
+  - The detail of a skill shows its damage type (fire, cold, lightning, poison, magic), its required level, its prerequisites and its level on each weapon set.
+  - A summary on the right lists every skill bonus of your items. Charms are in dark blue, the Hellfire Torch in orange, Annihilus in yellow and the whole set bonuses in the gold of the game.
+- **Quests and Waypoints tab** on the sheet of a character (not of a mule): the state of every quest in Normal, Nightmare and Hell, the rewards you have not collected yet (Charsi's imbue, Larzuk's socket, Anya's personalisation, the resistance scroll), and the waypoints of each act.
+- **Potions, tomes, scrolls, keys, arrows, ears and quest items are hidden from the item lists**, the search and the counters by default; they are still drawn in the layouts and can be moved there. A setting shows them again. Potions are never exported.
+- **New version banner.** When a newer version is published on GitHub, a turquoise banner under the header says so, with a link to download it; ✕ ignores that version.
+
+**Bug fixes**
+
+- An equipped item whose requirements the character does not meet (level, strength, dexterity, class) no longer counts in its statistics, as in the game, and is drawn on a red background.
+
 ### 1.3
 
 **New features**
@@ -124,15 +142,6 @@ The last three versions. The full history is in [version-history.md](doc/version
 - Every screen can now be scrolled in a small window, and the item list of a sheet no longer shrinks to nothing.
 - The shared stash sheet is laid out like the character sheet.
 - The interface holds on a narrow window.
-
-### 1.1
-
-**New features**
-
-- **Inventory export.** In the Items tab, the new **Full export** button downloads your whole inventory, whatever the search and the filters, as CSV (a zip with one file per sheet), JSON or Excel (`.xlsx`).
-  - The items are sorted into sheets: uniques, sets, runewords, rares, tempered, crafted, magic, normal, charms, then runes, gems and materials.
-  - Each row gives the name, quality, base type, category, owner, folder, location, levels, defense, sockets and properties of an item, with its socketed gems and jewels.
-  - Potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out.
 
 ## Sources and licences
 
