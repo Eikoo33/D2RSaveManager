@@ -11,6 +11,7 @@ import ScansView from './components/ScansView.vue'
 import MoveView from './components/MoveView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
+import UpdateBanner from './components/UpdateBanner.vue'
 // même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
 import favicon from '/favicon.svg'
 
@@ -50,6 +51,7 @@ async function open() {
         SettingsDialog: true,
         AboutDialog: true,
         DialogHost: true,
+        UpdateBanner: true,
       },
     },
   })
@@ -344,6 +346,14 @@ describe('bandeaux et réglages', () => {
     expect(w.findComponent(SettingsDialog).exists()).toBe(false)
     await banner.get('button.small').trigger('click')
     expect(w.findComponent(SettingsDialog).exists()).toBe(true)
+  })
+
+  it('place le bandeau de nouvelle version après les bandeaux rouge et jaune, avant le contenu', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ savesDirExists: false }))
+    const w = await open()
+    const banner = w.findComponent(UpdateBanner).element
+    expect(banner.previousElementSibling).toBe(w.get('.banner.warn').element)
+    expect(banner.nextElementSibling).toBe(w.get('.content').element)
   })
 
   it("n'affiche aucun bandeau quand tout va bien", async () => {

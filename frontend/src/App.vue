@@ -11,6 +11,7 @@ import MoveView from './components/MoveView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import DialogHost from './components/DialogHost.vue'
+import UpdateBanner from './components/UpdateBanner.vue'
 
 type Tab = 'characters' | 'items' | 'transfer' | 'backup' | 'scans'
 const TABS: Tab[] = ['characters', 'items', 'transfer', 'backup', 'scans']
@@ -129,6 +130,7 @@ onUnmounted(() => clearTimeout(poll))
       {{ t('banner.noSaves') }} <code>{{ store.status.savesDir }}</code>
       <button class="small" @click="showSettings = true">{{ t('change') }}</button>
     </div>
+    <UpdateBanner />
 
     <div class="content">
       <KeepAlive>
