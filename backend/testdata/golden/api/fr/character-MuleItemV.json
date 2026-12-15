@@ -3129,7 +3129,605 @@
             }
           ]
         }
-      ]
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Compétences de combat",
+            "skills": [
+              {
+                "id": 126,
+                "name": "Raclée",
+                "icon": "bash",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 132,
+                "name": "Bond",
+                "icon": "leap",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 133,
+                "name": "À deux mains",
+                "icon": "doubleswing",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [
+                  126
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 139,
+                "name": "Étourdir",
+                "icon": "stun",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  126
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 140,
+                "name": "Double lancer",
+                "icon": "doublethrow",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  133
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 143,
+                "name": "Saut d’attaque",
+                "icon": "leapattack",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  132
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 144,
+                "name": "Concentration",
+                "icon": "concentrate",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  139
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 147,
+                "name": "Frénésie",
+                "icon": "frenzy",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  140
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 151,
+                "name": "Trombe",
+                "icon": "whirlwind",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  143,
+                  144
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 152,
+                "name": "Berserk",
+                "icon": "berserk",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  144
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Maîtrises de combat",
+            "skills": [
+              {
+                "id": 127,
+                "name": "Maîtrise de l'épée",
+                "icon": "blademastery",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 128,
+                "name": "Maîtrise de la hache",
+                "icon": "axemastery",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 129,
+                "name": "Maîtrise de la masse",
+                "icon": "macemastery",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 134,
+                "name": "Maîtrise des armes d’hast",
+                "icon": "polearmmastery",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 135,
+                "name": "Maîtrise du lancer",
+                "icon": "throwingmastery",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 136,
+                "name": "Maîtrise de la lance",
+                "icon": "spearmastery",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 141,
+                "name": "Bonus d’endurance",
+                "icon": "increasedstamina",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 145,
+                "name": "Galvanisation",
+                "icon": "ironskin",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 148,
+                "name": "Vitesse accrue",
+                "icon": "increasedspeed",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  141
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 153,
+                "name": "Résistance naturelle",
+                "icon": "naturalresistance",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  145
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Cris de guerre",
+            "skills": [
+              {
+                "id": 130,
+                "name": "Hurlement",
+                "icon": "howl",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 131,
+                "name": "Trouver une potion",
+                "icon": "findpotion",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 137,
+                "name": "Provocation",
+                "icon": "taunt",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [
+                  130
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 138,
+                "name": "Cri",
+                "icon": "shout",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  130
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 142,
+                "name": "Trouver des objets",
+                "icon": "finditem",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  131
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 146,
+                "name": "Cri de bataille",
+                "icon": "battlecry",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  137
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 149,
+                "name": "Ordres de combat",
+                "icon": "battleorders",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  138
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 150,
+                "name": "Gardien effrayant",
+                "icon": "grimward",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  142
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 154,
+                "name": "Cri de guerre",
+                "icon": "warcry",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  146,
+                  149
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 155,
+                "name": "Commande de bataille",
+                "icon": "battlecommand",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  149
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": []
+      }
     }
   }
 }

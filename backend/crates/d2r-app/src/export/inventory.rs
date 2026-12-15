@@ -197,6 +197,7 @@ mod tests {
             mercenary_stats: HashMap::new(),
             mercenaries: HashMap::new(),
             quests: HashMap::new(),
+            skills: HashMap::new(),
             signatures: Vec::new(),
         }
     }

@@ -4892,7 +4892,1393 @@
             }
           ]
         }
-      ]
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Arc et arbalète",
+            "skills": [
+              {
+                "id": 6,
+                "name": "Flèche magique",
+                "icon": "magicarrow",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 7,
+                "name": "Flèche de Feu",
+                "icon": "firearrow",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 11,
+                "name": "Flèche de Froid",
+                "icon": "coldarrow",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 12,
+                "name": "Tirs multiples",
+                "icon": "multipleshot",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  6
+                ],
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 16,
+                "name": "Flèche explosive",
+                "icon": "explodingarrow",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  7,
+                  12
+                ],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 21,
+                "name": "Flèche de glace",
+                "icon": "icearrow",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  11
+                ],
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 22,
+                "name": "Trait intelligent",
+                "icon": "guidedarrow",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  11,
+                  12
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 26,
+                "name": "Rafale",
+                "icon": "strafe",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  22
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 27,
+                "name": "Trait d’immolation",
+                "icon": "immolationarrow",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  16
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 31,
+                "name": "Flèche paralysante",
+                "icon": "freezingarrow",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  21
+                ],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher d’amputation",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur de Fletcher",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Passives et magiques",
+            "skills": [
+              {
+                "id": 8,
+                "name": "Vision intérieure",
+                "icon": "innersight",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 9,
+                "name": "Coup critique",
+                "icon": "criticalstrike",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 13,
+                "name": "Esquive",
+                "icon": "dodge",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 17,
+                "name": "Ralentir les projectiles",
+                "icon": "slowmissiles",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  8
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 18,
+                "name": "Éviter",
+                "icon": "avoid",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  13
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 23,
+                "name": "Pénétrer",
+                "icon": "penetrate",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  9
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 28,
+                "name": "Leurre",
+                "icon": "dopplezon",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  17
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 29,
+                "name": "Feinte",
+                "icon": "evade",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  18
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  28,
+                  29
+                ],
+                "base": 12,
+                "levels": [
+                  13,
+                  13
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 12
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 12
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 33,
+                "name": "Percer",
+                "icon": "pierce",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  23
+                ],
+                "base": 2,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Javelot et Lance",
+            "skills": [
+              {
+                "id": 10,
+                "name": "Coup",
+                "icon": "jab",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 14,
+                "name": "Coup foudroyant",
+                "icon": "powerstrike",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  10
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 15,
+                "name": "Javelot empoisonné",
+                "icon": "poisonjavelin",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 19,
+                "name": "Empaler",
+                "icon": "impale",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  10
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 20,
+                "name": "Feu foudroyant",
+                "icon": "lightningbolt",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  15
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 24,
+                "name": "Boule de Foudre",
+                "icon": "chargedstrike",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  14,
+                  20
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 25,
+                "name": "Javelot du fléau",
+                "icon": "plaguejavelin",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  20
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 30,
+                "name": "Repousser",
+                "icon": "fend",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  19
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 34,
+                "name": "Frappe de foudre",
+                "icon": "lightningstrike",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  24
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 35,
+                "name": "Éclairs en furie",
+                "icon": "lightningfury",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  25
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": []
+      }
     }
   }
 }

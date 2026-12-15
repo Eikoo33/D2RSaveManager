@@ -4810,7 +4810,1458 @@
             }
           ]
         }
-      ]
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Demon",
+            "skills": [
+              {
+                "id": 373,
+                "name": "Summon Goatman",
+                "icon": "summongoatman",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 374,
+                "name": "Demonic Mastery",
+                "icon": "demonicmastery",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [
+                  373
+                ],
+                "base": 10,
+                "levels": [
+                  16,
+                  15
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 375,
+                "name": "Death Mark",
+                "icon": "deathmark",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  373
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 376,
+                "name": "Summon Tainted",
+                "icon": "summontainted",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  373
+                ],
+                "base": 1,
+                "levels": [
+                  8,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 377,
+                "name": "Summon Defiler",
+                "icon": "summondefiler",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  376
+                ],
+                "base": 16,
+                "levels": [
+                  22,
+                  21
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 378,
+                "name": "Blood Oath",
+                "icon": "bloodoath",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [
+                  374
+                ],
+                "base": 11,
+                "levels": [
+                  17,
+                  16
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 379,
+                "name": "Engorge",
+                "icon": "engorge",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  380
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 380,
+                "name": "Blood Boil",
+                "icon": "bloodboil",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  375
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 381,
+                "name": "Consume",
+                "icon": "consume",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  378
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 382,
+                "name": "Bind Demon",
+                "icon": "binddemon",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  379,
+                  377
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Eldritch",
+            "skills": [
+              {
+                "id": 383,
+                "name": "Levitation Mastery",
+                "icon": "levitate",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 384,
+                "name": "Eldritch Blast",
+                "icon": "eldritchblast",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  387
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 385,
+                "name": "Hex: Bane",
+                "icon": "hexbane",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 386,
+                "name": "Hex: Siphon",
+                "icon": "hexsiphon",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  389
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 387,
+                "name": "Psychic Ward",
+                "icon": "psychicward",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  391
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 388,
+                "name": "Echoing Strike",
+                "icon": "echoingstrike",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  383
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 389,
+                "name": "Hex: Purge",
+                "icon": "hexpurge",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  385
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 390,
+                "name": "Blade Warp",
+                "icon": "bladewarp",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  388
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 391,
+                "name": "Cleave",
+                "icon": "cleave",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  383
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 392,
+                "name": "Mirrored Blades",
+                "icon": "mirroredblades",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  390,
+                  384
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Chaos",
+            "skills": [
+              {
+                "id": 393,
+                "name": "Sigil: Lethargy",
+                "icon": "sigillethargy",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 394,
+                "name": "Ring of Fire",
+                "icon": "ringoffire",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 20,
+                "levels": [
+                  28,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 3
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 395,
+                "name": "Miasma Bolt",
+                "icon": "miasmabolt",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 396,
+                "name": "Sigil: Rancor",
+                "icon": "sigilrancor",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  393
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 397,
+                "name": "Enhanced Entropy",
+                "icon": "enhancedentropy",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  399
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 398,
+                "name": "Flame Wave",
+                "icon": "flamewave",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  394
+                ],
+                "base": 20,
+                "levels": [
+                  28,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 3
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 399,
+                "name": "Miasma Chain",
+                "icon": "miasmachains",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  395
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 400,
+                "name": "Sigil: Death",
+                "icon": "sigildeath",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  396
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 401,
+                "name": "Apocalypse",
+                "icon": "apocalypse",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  398,
+                  400
+                ],
+                "base": 20,
+                "levels": [
+                  26,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Measured Wrath",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Harlequin Crest",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mara's Kaleidoscope",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Arachnid Mesh",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 402,
+                "name": "Abyss",
+                "icon": "abyss",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  397
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": []
+      }
     }
   }
 }
