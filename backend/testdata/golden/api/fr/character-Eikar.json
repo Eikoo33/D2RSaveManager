@@ -6212,8 +6212,8 @@
                 "element": "fire",
                 "base": 20,
                 "levels": [
-                  28,
-                  25
+                  29,
+                  26
                 ],
                 "sources": [
                   [
@@ -6251,6 +6251,13 @@
                       "itemId": "/Eikar#27",
                       "pieces": null,
                       "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Poings du mage",
+                      "itemId": "/Eikar#9",
+                      "pieces": null,
+                      "value": 1
                     }
                   ],
                   [
@@ -6279,6 +6286,13 @@
                       "kind": "item",
                       "name": "Maillon de l’araignée",
                       "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Poings du mage",
+                      "itemId": "/Eikar#9",
                       "pieces": null,
                       "value": 1
                     }
@@ -6424,8 +6438,8 @@
                 "element": "fire",
                 "base": 20,
                 "levels": [
-                  28,
-                  25
+                  29,
+                  26
                 ],
                 "sources": [
                   [
@@ -6463,6 +6477,13 @@
                       "itemId": "/Eikar#27",
                       "pieces": null,
                       "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Poings du mage",
+                      "itemId": "/Eikar#9",
+                      "pieces": null,
+                      "value": 1
                     }
                   ],
                   [
@@ -6491,6 +6512,13 @@
                       "kind": "item",
                       "name": "Maillon de l’araignée",
                       "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Poings du mage",
+                      "itemId": "/Eikar#9",
                       "pieces": null,
                       "value": 1
                     }
@@ -6618,8 +6646,8 @@
                 "element": "fire",
                 "base": 20,
                 "levels": [
-                  26,
-                  25
+                  27,
+                  26
                 ],
                 "sources": [
                   [
@@ -6657,6 +6685,13 @@
                       "itemId": "/Eikar#27",
                       "pieces": null,
                       "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Poings du mage",
+                      "itemId": "/Eikar#9",
+                      "pieces": null,
+                      "value": 1
                     }
                   ],
                   [
@@ -6685,6 +6720,13 @@
                       "kind": "item",
                       "name": "Maillon de l’araignée",
                       "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Poings du mage",
+                      "itemId": "/Eikar#9",
                       "pieces": null,
                       "value": 1
                     }
@@ -6755,6 +6797,15 @@
               "pieces": null
             },
             {
+              "kind": "elementSkills",
+              "value": 1,
+              "target": "aux compétences de Feu",
+              "source": "item",
+              "name": "Poings du mage",
+              "itemId": "/Eikar#9",
+              "pieces": null
+            },
+            {
               "kind": "skill",
               "value": 2,
               "target": "Cercle de feu",
@@ -6808,6 +6859,15 @@
               "source": "item",
               "name": "Maillon de l’araignée",
               "itemId": "/Eikar#27",
+              "pieces": null
+            },
+            {
+              "kind": "elementSkills",
+              "value": 1,
+              "target": "aux compétences de Feu",
+              "source": "item",
+              "name": "Poings du mage",
+              "itemId": "/Eikar#9",
               "pieces": null
             }
           ]
