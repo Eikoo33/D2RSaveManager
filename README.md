@@ -49,6 +49,11 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/scans.png"><img src="doc/functional/images/user-guide/scans.png" alt="The Scans tab"></a><br><sub>The Scans tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/settings.png"><img src="doc/functional/images/user-guide/settings.png" alt="The Settings window"></a><br><sub>The Settings window</sub></td>
   </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/new-version.png"><img src="doc/functional/images/user-guide/new-version.png" alt="The new version banner"></a><br><sub>The new version banner</sub></td>
+    <td width="33%"></td>
+    <td width="33%"></td>
+  </tr>
 </table>
 
 ## Installation

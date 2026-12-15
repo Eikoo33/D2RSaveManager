@@ -27,7 +27,8 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 
 - **Header:**
   - the five tabs: **Characters**, **Items**, **Transfer**, **Backups** and **Scans**;
-  - on the right, the counters (active characters, archived characters, items), the ⟳ button, which rereads the saves at once, and ⚙, the settings.
+  - on the right, the counters (active characters, archived characters, items), the ⟳ button, which rereads the saves at once, and ⚙, the settings;
+  - under it, a banner when needed: red when the application cannot be reached, yellow when the saves folder is missing, turquoise when a new version is published.
 - **Characters tab:**
   - on the left, the locations: active characters (played characters, mules, shared stashes) and the archive folders;
   - in the middle, the cards, with the filters and the sorting;
@@ -35,6 +36,14 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 - **Items tab:** the search, its facets on the left, the results in the middle, the card of the selected item on the right.
 - **Transfer tab:** the move buffer, and two owners side by side, to drag items from one to the other.
 - **Backups and Scans tabs:** their settings and their history.
+
+### New version
+
+When a newer version of the application is published on GitHub, a turquoise banner under the header says so when the page opens: **Download** opens its release page, where the installer is. ✕ ignores that version: the banner no longer shows for it, and comes back for the next one. The check needs internet access; without it, nothing is shown. A development (beta) version never checks.
+
+![The new version banner](images/user-guide/new-version.png)
+
+*The turquoise banner of a new version, under the header.*
 
 ## What the application does
 
