@@ -49,7 +49,7 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S6b | front end: arrows from the centre of the icons, level in a small square in the interface colours (`--panel-3`, `--gold-dim` border), tooltip not cut at the edges, rows of 96 px so that the arrow between two rows stays visible (user feedback) | done (runner: 1098 tests, 55 files, 100% lines and branches, build OK) |
 | S6c | front end: detail of a clicked skill in the right column; rows of 84 px (72 too tight, 96 too stretched); composition box fitted to its text; own hint in the empty column; texts in the item language | done (runner: 1120 tests, 56 files, 100% lines and branches, build OK) |
 | S6e | front end: weapon set toggle above the right edge of the trees (container queries) | done (runner: 1121 tests, 56 files, 100% lines and branches, build OK) |
-| S6f | backend: skill bonuses of the items per weapon set (`SkillTrees.bonuses`) | started |
-| S6g | front end: skills summary in the right column by default | after S6f |
+| S6f | backend: skill bonuses of the items per weapon set (`SkillTrees.bonuses`); bonuses listed even when no point is invested in the skills they would raise (developer's choice, to confirm with the user) | done (runner: GATES OK, 2181 tests, openapi copies identical) |
+| S6g | front end: skills summary in the right column by default | started |
 | S6d | backend: names of the trees and skills in the item language | done (runner: GATES OK, openapi copies identical, golden files unchanged) |
 | S7 | user guide (text, screenshot, PDF), documents of their category, final check | last |
