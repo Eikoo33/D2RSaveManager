@@ -76,20 +76,8 @@ fn skill_levels_of_the_reference_warlock() {
     assert_eq!(level(&first, 394), (20, 28, ring_of_fire(&worn)));
     // Summon Goatman, 1 point: no bonus of its own
     assert_eq!(level(&first, 373).1, 7);
-    // Abyss, no point: every bonus of the class all the same
-    assert_eq!(
-        level(&first, 402),
-        (
-            0,
-            6,
-            detail(&[
-                (Source::Item { index: 13 }, 2),
-                (Source::Item { index: 19 }, 2),
-                (Source::Item { index: 37 }, 1),
-                (Source::Item { index: 27 }, 1),
-            ])
-        )
-    );
+    // Abyss, no point, no item naming it: the +all skills and +Warlock skills do not count
+    assert_eq!(level(&first, 402), (0, 0, vec![]));
     // the weapon set II has no Measured Wrath
     let second = skills(&eikar, WeaponSet::Second);
     let without_wrath = [(13, 2), (19, 2), (27, 1)];
@@ -127,21 +115,8 @@ fn skill_levels_of_the_reference_amazon() {
             detail(&[(Source::Base, 12), (Source::Item { index: 44 }, 1)])
         )
     );
-    // Guided Arrow, tree 1, no point: the amulet and the charms all the same
-    assert_eq!(
-        level(&lydia, 22),
-        (
-            0,
-            5,
-            detail(&[
-                (Source::Item { index: 44 }, 1),
-                (Source::Item { index: 14 }, 1),
-                (Source::Item { index: 15 }, 1),
-                (Source::Item { index: 16 }, 1),
-                (Source::Item { index: 19 }, 1),
-            ])
-        )
-    );
+    // Guided Arrow, tree 1, no point, no item naming it: neither the amulet nor the charms
+    assert_eq!(level(&lydia, 22), (0, 0, vec![]));
     assert_eq!(lydia.items, vec![]);
 }
 
@@ -168,8 +143,8 @@ fn skill_levels_of_the_reference_sorceress() {
             ])
         )
     );
-    // Fire Mastery and Cold Mastery, no point: raised by the +2 of the Lidless Eye and the
-    // other skill bonuses all the same
+    // Fire Mastery and Cold Mastery, no point: named by the +2 of the Lidless Eye, so raised
+    // by the other skill bonuses too
     let mastery = (
         0,
         7,
