@@ -103,7 +103,7 @@ check_version_files() {
     known=0
     for f in "${VERSION_FILES[@]}"; do [ "$file" = "$f" ] && { known=1; break; }; done
     [ "$known" = 1 ] || bad+=("$file")
-  done < <(git grep -l -I -F "$v" -- . ':!doc/versions' ':!README.md' || true)
+  done < <(git grep -l -I -F "$v" -- . ':!doc/versions' ':!doc/archive' ':!doc/functional/roadmap/archive' ':!README.md' || true)
   [ "${#bad[@]}" = 0 ] || die "version $v also found in ${bad[*]}: release.sh does not update it; add it to VERSION_FILES and set_version, and to step 2 of doc/development/release.md"
 }
 

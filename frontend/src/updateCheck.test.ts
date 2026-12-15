@@ -56,7 +56,7 @@ describe('dernière version publiée', () => {
 
   it('une version bêta ne demande rien', async () => {
     const fetch = answer({ tag_name: '1.3', html_url: 'https://github.com/x' })
-    expect(await latestRelease('1.4.0-beta')).toBeNull()
+    expect(await latestRelease('0.9.0-beta')).toBeNull()
     expect(fetch).not.toHaveBeenCalled()
   })
 

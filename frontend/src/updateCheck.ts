@@ -1,4 +1,4 @@
-/** version faite de nombres séparés par des points (1.3, 1.2.0) ; une pré-version (1.4.0-beta) n'en est pas une */
+/** version faite de nombres séparés par des points (1.3, 1.2.0) ; une pré-version (0.9.0-beta) n'en est pas une */
 const NUMERIC = /^\d+(\.\d+)*$/
 
 /** vrai si `latest` est strictement plus grande que `current`, nombre par nombre, les nombres absents valant 0 */
