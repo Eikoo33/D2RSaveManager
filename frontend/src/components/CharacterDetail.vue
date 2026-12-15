@@ -11,6 +11,7 @@ import {
   type MercenaryInfo,
   type MercenaryStats,
   type OccupiedCells,
+  type QuestAct,
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
@@ -33,6 +34,7 @@ import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
+import QuestsPanel from './QuestsPanel.vue'
 import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
@@ -63,6 +65,8 @@ const mercenaryStats = ref<MercenaryStats | null>(null)
 const mercenary = ref<MercenaryInfo | null>(null)
 /** expérience du personnage : son niveau et sa barre en tête de l'onglet Personnage */
 const experience = ref<CharacterExperience | null>(null)
+/** quêtes et points de passage, par acte : l'onglet Quêtes */
+const quests = ref<QuestAct[]>([])
 /** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
 const weaponSet = ref(0)
 const loading = ref(false)
@@ -88,6 +92,7 @@ async function load() {
     mercenaryStats.value = res.mercenaryStats
     mercenary.value = res.mercenary
     experience.value = res.experience
+    quests.value = res.quests
     selected.value = null
     prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
   } catch (e) {
@@ -116,17 +121,21 @@ const showMercenary = computed(
     items.value.some((r) => r.location === 'mercenary'),
 )
 
-type Tab = 'overview' | 'character' | 'mercenary' | 'items'
+type Tab = 'overview' | 'character' | 'mercenary' | 'quests' | 'items'
 /** onglet choisi : la vue globale à l'ouverture de la fiche et à chaque changement de personnage (non retenu) */
 const tab = ref<Tab>('overview')
-/** onglets proposés : celui du mercenaire seulement quand il a un bloc */
+/** onglets proposés : celui du mercenaire seulement quand il a un bloc, celui des quêtes sauf pour une mule */
 const tabs = computed<Tab[]>(() => [
   'overview',
   'character',
   ...(showMercenary.value ? ['mercenary' as const] : []),
+  ...(mule.value ? [] : ['quests' as const]),
   'items',
 ])
-/** onglet affiché : la vue globale à la place de celui du mercenaire quand le personnage n'en a plus */
+/**
+ * onglet affiché : la vue globale à la place d'un onglet qui n'est plus proposé (mercenaire disparu, personnage devenu
+ * une mule)
+ */
 const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'overview'))
 
 // groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
@@ -432,6 +441,10 @@ async function restore() {
               </div>
             </div>
           </section>
+        </div>
+        <!-- Quêtes : la grille des quêtes par acte, puis celle des points de passage -->
+        <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
+          <QuestsPanel :quests="quests" />
         </div>
         <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques -->
         <div v-else class="tab-panel" role="tabpanel">

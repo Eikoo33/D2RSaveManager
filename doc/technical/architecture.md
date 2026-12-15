@@ -174,6 +174,7 @@ frontend/src/
   classIcons.ts     images, tints, abbreviations of the classes; classIndexFromName() recognises a class by its name (en / fr)
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card
+  questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search; shared by CharacterDetail and StashDetail
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
@@ -181,7 +182,8 @@ frontend/src/
                     ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
                     MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
                     ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move),
-                    ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab)
+                    ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab),
+                    QuestsPanel (quests and waypoints grids of the Quests tab)
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move)
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages)
