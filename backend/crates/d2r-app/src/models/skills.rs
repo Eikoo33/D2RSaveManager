@@ -406,6 +406,28 @@ mod tests {
     }
 
     #[test]
+    fn a_whole_set_raising_a_skill_is_named_with_its_pieces() {
+        let mut raised = barbarian(None, Vec::new());
+        raised.class[0].level.detail.push(Contribution {
+            source: Source::SetBonus {
+                set_key: "Bul-Kathos' Children".to_owned(),
+                pieces: 2,
+            },
+            value: 2,
+        });
+        let trees = trees_of(4, [raised, barbarian(None, Vec::new())], Language::En);
+        assert_eq!(
+            trees.trees[0].skills[0].sources[0].last(),
+            Some(&SourceLine {
+                kind: SourceKind::SetBonus,
+                name: Some("set Bul-Kathos' Children".to_owned()),
+                pieces: Some(2),
+                value: 2,
+            })
+        );
+    }
+
+    #[test]
     fn the_skills_from_items_are_those_of_either_weapon_set_sorted_by_identifier() {
         let trees = trees_of(
             4,

@@ -1390,6 +1390,47 @@ mod tests {
     }
 
     #[test]
+    fn a_whole_set_raising_a_skill_is_named_in_the_item_language_with_its_pieces() {
+        // Bul-Kathos' Children: +2 to all skills with its 2 pieces, in the hands of a Barbarian
+        // with a point in Bash (126, the first skill of the class)
+        let piece = |code, row, body_location| Item {
+            quality: QualityData::Set { row },
+            ..item(code, Mode::Equipped, body_location, 0, 0, None)
+        };
+        let mut skills = [0; 30];
+        skills[0] = 1;
+        let character = Character {
+            class_id: 4,
+            level: 99,
+            strength: 250,
+            dexterity: 200,
+            skills,
+            items: vec![piece("7gd", 115, 4), piece("7wd", 116, 5)],
+            ..Character::default()
+        };
+        let languages = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        let skills = azula(character, languages).skills;
+        let bash = skills
+            .trees
+            .iter()
+            .flat_map(|tree| &tree.skills)
+            .find(|cell| cell.id == 126)
+            .expect("a skill of the Barbarian");
+        assert_eq!(
+            bash.sources[0].last(),
+            Some(&SourceLine {
+                kind: SourceKind::SetBonus,
+                name: Some("Enfants de Bul-Kathos".to_owned()),
+                pieces: Some(2),
+                value: 2,
+            })
+        );
+    }
+
+    #[test]
     fn the_sources_of_the_mercenary_are_its_own_items() {
         // `*ID` of the strength in `itemstatcost.txt`.
         const STRENGTH: i32 = 0;
