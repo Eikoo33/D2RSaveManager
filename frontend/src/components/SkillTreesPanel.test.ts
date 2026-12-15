@@ -94,19 +94,34 @@ describe('arbres de compétences', () => {
     expect(skill(w, 'Fire Bolt').get('.skill-icon.no-image').text()).toBe('Fire Bolt')
   })
 
-  it('trace une flèche de chaque prérequis vers la compétence, du bas de son icône au haut de l’autre', () => {
+  it('donne à la grille 6 lignes de 96 px, assez pour que la flèche vers la ligne suivante se voie', () => {
+    const grid = panel().get('.tree .grid')
+    expect(grid.attributes('style')).toContain('height: 576px')
+    expect(grid.attributes('style')).toContain('--row: 96px')
+    expect(grid.get('svg.arrows').attributes('height')).toBe('576')
+  })
+
+  it('trace une flèche du centre de l’icône de chaque prérequis jusqu’au bord de celle de la compétence', () => {
     const w = panel()
     const arrows = w.findAll('.tree')[0].findAll('line.arrow').map((l) => {
       const a = l.attributes()
       return [a.x1, a.y1, a.x2, a.y2].map(Number)
     })
-    // colonnes de 64 px (centre à 32 + 64 × (colonne - 1)), lignes de 72 px, icône de 40 px à 4 px du haut
-    expect(arrows).toEqual([
-      [96, 44, 96, 148],
-      [96, 188, 160, 292],
-      [160, 116, 160, 292],
-    ])
+    // colonnes de 64 px (centre à 32 + 64 × (colonne - 1)), lignes de 96 px, icône de 40 px à 4 px du haut : le
+    // centre d'une icône est à 24 + 96 × (ligne - 1) ; la pointe s'arrête là où le trait entre dans l'icône
+    expect(arrows[0]).toEqual([96, 24, 96, 196])
+    expect(arrows[1].slice(0, 3)).toEqual([96, 216, 160 - (64 * 20) / 192])
+    expect(arrows[1][3]).toBe(388)
+    expect(arrows[2]).toEqual([160, 120, 160, 388])
     expect(w.findAll('.tree')[1].findAll('line.arrow')).toHaveLength(0)
+  })
+
+  it('trace une flèche horizontale vers une compétence de la même ligne', () => {
+    const goatman = cell({ id: 60, name: 'Summon Goatman', row: 1, column: 1 })
+    const mastery = cell({ id: 61, name: 'Demonic Mastery', row: 1, column: 2, requires: [60] })
+    const w = panel({ ...SKILLS, trees: [{ name: 'Demon', skills: [goatman, mastery] }, ...SKILLS.trees.slice(1)] })
+    const a = w.get('.tree line.arrow').attributes()
+    expect([a.x1, a.y1, a.x2, a.y2].map(Number)).toEqual([32, 24, 76, 24])
   })
 
   it('n’écrit aucun niveau pour une compétence sans point ni bonus, estompée comme dans le jeu', () => {
@@ -156,6 +171,17 @@ describe('arbres de compétences', () => {
     expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
   })
 
+  it('ancre la composition au bord intérieur de l’arbre pour les colonnes du bord, pour qu’elle ne soit pas coupée', () => {
+    const at = (column: number) => cell({ id: 70 + column, name: `Column ${column}`, column, levels: [1, 1] })
+    const w = panel({ ...SKILLS, trees: [{ name: 'Edges', skills: [at(1), at(2), at(3)] }, ...SKILLS.trees.slice(1)] })
+    const anchors = [1, 2, 3].map((c) => skill(w, `Column ${c}`).get('.level').classes())
+    expect(anchors.map((c) => [c.includes('anchor-left'), c.includes('anchor-right')])).toEqual([
+      [true, false],
+      [false, false],
+      [false, true],
+    ])
+  })
+
   it('montre aussi la composition au focus du clavier, une seule à la fois', async () => {
     const w = panel()
     const bolt = skill(w, 'Fire Bolt').get('.level')
@@ -188,7 +214,8 @@ describe('compétences des objets', () => {
   it('montre son icône, avec son nom en infobulle', () => {
     const w = panel({ ...SKILLS, itemSkills: [{ ...TELEPORT, icon: 'fireball', name: 'Fire Ball' }] })
     expect(list(w).get('img.skill-icon').attributes()).toMatchObject({ src: fireBall, alt: 'Fire Ball' })
-    expect(panel(WITH_ITEMS).find('.item-skills img').exists()).toBe(false)
+    const unknown = { ...TELEPORT, icon: 'nosuchskill' }
+    expect(panel({ ...SKILLS, itemSkills: [unknown] }).find('.item-skills img').exists()).toBe(false)
   })
 
   it('suit le jeu d’armes : aucun niveau là où les objets n’en donnent pas', () => {
