@@ -1,0 +1,43 @@
+# Quests and waypoints
+
+> Working file of the feature (branch `feature/quests`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
+
+**State (2026-12-15): in progress.**
+
+## Goal
+
+User's request (2026-12-15): the state of the quests of a character, in a new tab of its sheet.
+
+## Decisions taken
+
+- **Detail** (user decision, 2026-12-15, among "state + rewards", "state only", "done or not"): for each quest of each difficulty, its state (done, started, not started) and the rewards not collected yet.
+- **Layout** (user decision, 2026-12-15, among a three-column grid and a difficulty selector): a new **Quests** tab of the character sheet, one row per quest grouped by act, one column per difficulty (Normal, Nightmare, Hell).
+- **Waypoints** (user decision, 2026-12-15): shown too, in the same tab, under the quests, with the same grid (one row per waypoint grouped by act, one column per difficulty).
+- **No signal outside the sheet** (user decision, 2026-12-15): the information is only in the new tab (no marker in the character list nor in the overview).
+- **Save format** (orchestrator choice, 2026-12-15; source: [dschu012/d2s](https://github.com/dschu012/d2s) `src/d2/versions/default_header.ts` and `types.ts`, [krisives/d2s-format](https://github.com/krisives/d2s-format); checked on the reference saves):
+  - quests section `Woo!`: marker, 6 bytes (version, size), then 96 bytes per difficulty (Normal, Nightmare, Hell). In a difficulty block, one little-endian 16-bit word per quest, at the byte offsets: act I 2, 4, 6, 8, 10, 12; act II 18 … 28; act III 34 … 44; act IV 50, 52, 54; act V 70, 72, 74, 76, 78, 80 (order of the game: act IV is The Fallen Angel, Terror's End, Hell's Forge);
+  - bits of a quest word: 0 completed (reward received), 1 requirements met (reward not collected yet), 2 quest received, 12 closed, 13 done in the current game; bit 7 of Prison of Ice: Anya's scroll read (already used by the statistics);
+  - waypoints section `WS`: marker, 6 bytes, then 24 bytes per difficulty: 2 bytes, then a 39-bit field read from the least significant bit of the first byte (bit 0 Rogue Encampment … bit 38 Worldstone Keep Level 2, order of the d2s library).
+- **Quest state** (orchestrator choice, 2026-12-15, to be confirmed in the game): `done` if bit 0 or bit 1 is set; `started` if the word is not 0 otherwise; `notStarted` if the word is 0.
+- **Rewards** (orchestrator choice, 2026-12-15, to be confirmed in the game): a quest whose bit 1 is set and bit 0 is clear has a reward to collect: `imbue` for Tools of the Trade (Charsi), `socket` for Siege on Harrogath (Larzuk), `pending` for the others; Prison of Ice done (bit 0) with bit 7 clear: `scroll` (Anya's scroll of resistance not read). Akara's respecialisation: not decided (no source; see the open questions).
+- **Names** (orchestrator choice, 2026-12-15): from the game's string tables `quests.json` (quest titles, keys `qstsa<act>q<n>`) and `levels.json` (area names, matched on their `enUS` value, the key differing for some areas: `Kurast Docktown`, `Rigid Highlands`…) of D2ItemToolkit (`data/d2r/strings/`, MIT, like the other string tables), reduced to the 27 quests and 39 areas used, `enUS` / `frFR`, in the interface language (`ui`), surrounding spaces trimmed.
+- **Quest icons** (user request, 2026-12-15: "show the quest icons too"): each quest row shows the icon of its quest log. Images (orchestrator choice): the game's quest icons from [diablo2.io](https://diablo2.io/quests/) (`/styles/zulu/theme/images/items/<file>_graphic.png`, 100 × 100 PNG), like the skill icons of the mercenary, in `frontend/src/assets/quests/<id>.png` named after the quest `id` of the API. The site numbers them in the order of the game's quest log, not of the save: the file of each quest is taken from its quest page (`a1q3` Tools of the Trade ← `act1q5`, `a1q4` ← `act1q3`, `a1q5` ← `act1q4`; `a3q1` Lam Esen's Tome ← `act3q4`, `a3q2` ← `act3q3`, `a3q3` ← `act3q2`, `a3q4` ← `act3q1`; `a4q2` Terror's End ← `act4q3`, `a4q3` Hell's Forge ← `act4q2`; act V `act5-<n>`; the others under the same number).
+- **API** (orchestrator choice, 2026-12-15): `CharacterDetail.quests: QuestAct[]` (5 acts, empty for a save whose sections were not read):
+  - `QuestAct { act: 1–5, quests: QuestLine[], waypoints: WaypointLine[] }`;
+  - `QuestLine { id, name, difficulties: QuestStatus[3] }`, `id` the stable key `a<act>q<n>` (`a1q1` … `a5q6`);
+  - `QuestStatus { state: 'done' | 'started' | 'notStarted', reward: 'pending' | 'imbue' | 'socket' | 'scroll' | null }`;
+  - `WaypointLine { name, active: boolean[3] }`.
+
+## Open questions
+
+- Meaning of the other bits (for example Eikar, Nightmare, Den of Evil `0x000C`: bits 2 and 3 without bit 0, although the character finished Hell), and Akara's respecialisation: to check with the user in the game.
+
+## Increments
+
+| # | Increment | Owner | State |
+|---|---|---|---|
+| Q1 | `d2r-save`: read the 27 quest words of each difficulty and the 39 waypoint bits (`Character.quests`, `Character.waypoints`), `anya_scrolls` derived from them | rust-developer | to do |
+| Q2 | `d2r-core`: string tables `quests.json` / `levels.json` (reduced) and quest / waypoint names by language | rust-developer | to do |
+| Q3 | `d2r-core`: state and reward of a quest from its word (rules above) | rust-developer | to do |
+| Q4 | `d2r-app` / `d2r-http`: `CharacterDetail.quests`, golden files, `openapi.yaml` | rust-developer | to do |
+| Q5 | Front end: Quests tab (grid by act, three difficulty columns, quests with their icon then waypoints), i18n | frontend-developer | to do |
