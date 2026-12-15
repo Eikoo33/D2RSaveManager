@@ -117,7 +117,7 @@ Rules of the quests of a character, taken from the save format (feature "Quests 
 
 ## Skills
 
-Rules of the skills of a character, taken from the game data (feature "Skill trees", working file [roadmap/skill-trees.md](roadmap/skill-trees.md)).
+Rules of the skills of a character, taken from the game data (feature "Skill trees", archived working file [roadmap/archive/skill-trees.md](roadmap/archive/skill-trees.md)).
 
 - **Layout of the skill trees** (`skilldesc.txt` `SkillPage`, `SkillRow`, `SkillColumn`, through the `skilldesc` column of `skills.txt`; `skills.txt` `reqskill1` to `reqskill3` and `reqlevel`; `d2r-core` `skills_and_classes::class_skill_tree`, `SkillTreeCell`): each class (`charclass` of `skills.txt`, the 8 classes of `CLASS_CODES`, Warlock included) has 30 skills, each in one of its 3 trees (`SkillPage` 1 to 3), on a grid of 6 rows (`SkillRow`) × 3 columns (`SkillColumn`), one skill per cell; its prerequisites are the skills named (`skill` column) in `reqskill1` to `reqskill3`, in that order, always in the same tree, on a row above or on the same row (Skeleton Mastery after Raise Skeleton, Demonic Mastery after Summon Goatman); a name the table does not know is left out; the level required to learn it is `reqlevel`.
 - **Order of the skills in a save** (save format, `d2r-core` `skills_and_classes::class_skill_ids`): the 30 skills of a class sorted by identifier (`*Id` of `skills.txt`), the order of the 30 bytes of the skills section of a `.d2s`; the identifiers of each class are consecutive (Amazon 6 to 35, Sorceress 36 to 65, Necromancer 66 to 95, Paladin 96 to 125, Barbarian 126 to 155, Druid 221 to 250, Assassin 251 to 280, Warlock 373 to 402).

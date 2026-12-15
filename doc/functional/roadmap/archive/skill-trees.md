@@ -1,8 +1,10 @@
 # Skill trees
 
+> **Archived** on 2026-12-15: merged into `main` by the commit fd20140. No longer maintained.
+
 > Working file of the feature (branch `feature/skill-trees`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): S1 to S7 done; the feature waits for the user to declare it finished (merge into `main`).**
+**State (2026-12-15): S1 to S8 done; merged into `main` (fd20140).**
 
 ## Goal
 
