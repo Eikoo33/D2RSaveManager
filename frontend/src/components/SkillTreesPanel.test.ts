@@ -7,8 +7,8 @@ import SkillTreesPanel from './SkillTreesPanel.vue'
 
 type W = VueWrapper<InstanceType<typeof SkillTreesPanel>>
 
-const base = (value: number): SourceLine => ({ kind: 'base', name: null, pieces: null, value })
-const item = (name: string, value: number): SourceLine => ({ kind: 'item', name, pieces: null, value })
+const base = (value: number): SourceLine => ({ kind: 'base', name: null, pieces: null, itemId: null, value })
+const item = (name: string, value: number): SourceLine => ({ kind: 'item', name, pieces: null, itemId: null, value })
 
 /** compétence d'un arbre ; `over` remplace les champs donnés */
 const cell = (over: Partial<SkillCell> = {}): SkillCell => ({
@@ -179,6 +179,17 @@ describe('arbres de compétences', () => {
     expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
   })
 
+  it('l’infobulle reste du texte : aucun nom d’objet cliquable', async () => {
+    const shako: SourceLine = { ...item('Harlequin Crest', 2), itemId: 'shako' }
+    const ball = { ...FIRE_BALL, sources: [[base(20), shako], []] as [SourceLine[], SourceLine[]] }
+    const fire = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, ball, METEOR] }
+    const w = panel({ ...SKILLS, trees: [fire, ...SKILLS.trees.slice(1)] })
+    const level = skill(w, 'Fire Ball').get('.level')
+    await level.trigger('mouseenter')
+    expect(level.text()).toContain('Harlequin Crest')
+    expect(level.find('button').exists()).toBe(false)
+  })
+
   it('ancre la composition au bord intérieur de l’arbre pour les colonnes du bord, pour qu’elle ne soit pas coupée', () => {
     const at = (column: number) => cell({ id: 70 + column, name: `Column ${column}`, column, levels: [1, 1] })
     const w = panel({ ...SKILLS, trees: [{ name: 'Edges', skills: [at(1), at(2), at(3)] }, ...SKILLS.trees.slice(1)] })
@@ -280,7 +291,7 @@ describe('compétences des objets', () => {
 
   it('ses textes suivent la langue des objets, le choix du jeu d’armes celle de l’interface', async () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
-    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, value: 1 }
+    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
     const ball = { ...FIRE_BALL, sources: [[base(20), tal], []] as [SourceLine[], SourceLine[]] }
     const fire = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, ball, METEOR] }
     const w = panel({

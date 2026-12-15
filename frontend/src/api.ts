@@ -346,6 +346,8 @@ export interface SkillBonus {
   name: string
   /** setBonus seulement : nombre de pièces portées */
   pieces: number | null
+  /** `ItemRecord.id` de l'objet (item, ownSetBonus) ; null pour un set complet */
+  itemId: string | null
 }
 
 /** un arbre de compétences : son nom (langue de l'interface) et ses compétences, placées dans sa grille de 6 × 3 */
@@ -570,6 +572,8 @@ export interface SourceLine {
   name: string | null
   /** setBonus seulement : nombre de pièces portées */
   pieces: number | null
+  /** `ItemRecord.id` de l'objet (item, ownSetBonus) ; null sinon */
+  itemId: string | null
   value: number
 }
 

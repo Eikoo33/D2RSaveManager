@@ -189,19 +189,28 @@ watch(
   },
 )
 
-/** sélectionne l'objet demandé, affiche l'onglet de la liste, déplie son groupe et l'amène à l'écran */
-let appliedFocus = 0
-function applyFocus() {
-  const f = props.focus
-  if (!f || f.seq === appliedFocus || loading.value) return
-  const r = items.value.find((x) => x.id === f.itemId)
-  if (!r) return
-  appliedFocus = f.seq
+/**
+ * montre un objet de la fiche : le sélectionne, affiche l'onglet de la liste, déplie son groupe et l'amène à l'écran ;
+ * faux s'il n'est pas (encore) dans la liste. Chemin commun de l'objet demandé par un autre écran (`focus`) et de
+ * celui cliqué dans la colonne de l'onglet Compétences
+ */
+function showItem(itemId: string) {
+  const r = items.value.find((x) => x.id === itemId)
+  if (!r) return false
   filter.value = ''
   tab.value = 'items'
   forceOpen(r.location)
   selected.value = r
   void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
+  return true
+}
+
+/** montre l'objet demandé par un autre écran, une seule fois par demande, une fois les objets lus */
+let appliedFocus = 0
+function applyFocus() {
+  const f = props.focus
+  if (!f || f.seq === appliedFocus || loading.value) return
+  if (showItem(f.itemId)) appliedFocus = f.seq
 }
 watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
@@ -540,12 +549,14 @@ async function restore() {
             :tree="chosenSkill.tree"
             :weapon-set="weaponSet"
             @back="selectedSkill = null"
+            @pick="showItem"
           />
           <SkillsSummary
             v-else-if="shownTab === 'skills'"
             :skills="skills"
             :weapon-set="weaponSet"
             :class-id="character.classId"
+            @pick="showItem"
           />
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />

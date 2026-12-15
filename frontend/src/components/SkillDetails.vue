@@ -10,11 +10,12 @@ import StatSources from './StatSources.vue'
  * objets », `tree` nul), puis, pour une compétence d'arbre, son niveau requis, ses prérequis et ses points investis,
  * enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau (`StatSources`,
  * comme l'infobulle de l'arbre, ici dans la colonne). Ses textes suivent la langue des objets (`tItem`), sauf
- * « Fermer », de l'interface.
+ * « Fermer », de l'interface. Le nom d'un objet de la composition est cliquable : `pick` demande à montrer l'objet
+ * dans la fiche.
  */
 const props = defineProps<{ skill: SkillCell | ItemSkillLine; tree: SkillTree | null; weaponSet: number }>()
-/** retour au résumé des compétences */
-const emit = defineEmits<{ back: [] }>()
+/** retour au résumé des compétences ; objet à montrer (son `ItemRecord.id`) */
+const emit = defineEmits<{ back: []; pick: [itemId: string] }>()
 
 const SETS = ['I', 'II']
 
@@ -63,7 +64,13 @@ const treeRows = computed(() => {
     </table>
     <div v-if="level" class="composition">
       <h5>{{ tItem('skills.detail.composition', { set: SETS[weaponSet] }) }}</h5>
-      <StatSources :lines="skill.sources[weaponSet]" :total="level" item-texts />
+      <StatSources
+        :lines="skill.sources[weaponSet]"
+        :total="level"
+        item-texts
+        pickable
+        @pick="emit('pick', $event)"
+      />
     </div>
   </section>
 </template>
@@ -131,7 +138,8 @@ table.facts {
   box-shadow: inset 2px 0 0 var(--gold);
 }
 /* composition : sous un petit titre or, le bloc de l'infobulle posé dans la colonne (ni flottant ni ombré), à la
-   largeur de son texte, aligné à gauche (retour de l'utilisateur, 2026-12-15 : il prenait toute la colonne) */
+   largeur de son texte, aligné à gauche (retour de l'utilisateur, 2026-12-15 : il prenait toute la colonne) ; il
+   capte la souris, pour ses noms d'objets cliquables */
 h5 {
   margin: 12px 0 4px;
   font-family: Georgia, serif;
@@ -144,5 +152,6 @@ h5 {
   width: fit-content;
   margin: 0;
   box-shadow: none;
+  pointer-events: auto;
 }
 </style>

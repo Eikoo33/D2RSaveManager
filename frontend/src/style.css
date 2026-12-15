@@ -172,6 +172,34 @@ a.button.small {
   font-size: 12.5px;
 }
 
+/* bouton présenté en lien (nom d'un objet cliquable dans la colonne de l'onglet Compétences) : le texte seul, dans
+   sa couleur, or et souligné au survol et au focus, comme un nom de propriétaire (OwnerLink) */
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  transition:
+    color 0.15s,
+    text-decoration-color 0.15s;
+}
+
+button.link:hover:not(:disabled),
+button.link:focus-visible {
+  border: none;
+  background: none;
+  color: var(--gold);
+  text-decoration-color: currentColor;
+}
+
+button.link:focus-visible {
+  outline: none;
+}
+
 input[type='text'],
 input[type='search'],
 input[type='number'],

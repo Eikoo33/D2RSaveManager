@@ -7,8 +7,8 @@ import SkillDetails from './SkillDetails.vue'
 
 type W = VueWrapper<InstanceType<typeof SkillDetails>>
 
-const base = (value: number): SourceLine => ({ kind: 'base', name: null, pieces: null, value })
-const item = (name: string, value: number): SourceLine => ({ kind: 'item', name, pieces: null, value })
+const base = (value: number): SourceLine => ({ kind: 'base', name: null, pieces: null, itemId: null, value })
+const item = (name: string, value: number): SourceLine => ({ kind: 'item', name, pieces: null, itemId: null, value })
 
 /** compétence d'un arbre ; `over` remplace les champs donnés */
 const cell = (over: Partial<SkillCell> = {}): SkillCell => ({
@@ -122,6 +122,21 @@ describe('détail d’une compétence', () => {
     expect(w.emitted('back')).toEqual([[]])
   })
 
+  it('composition : nom d’objet en bouton qui demande à montrer l’objet ; base et set complet en texte', async () => {
+    const shako: SourceLine = { ...item('Harlequin Crest', 2), itemId: 'shako' }
+    const tal: SourceLine = { ...item('Tal Rasha’s Adjudication', 1), kind: 'ownSetBonus', itemId: 'amu' }
+    const set: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
+    const w = details({ ...FIRE_BALL, levels: [24, 21], sources: [[base(20), shako, tal, set], []] })
+    const links = w.findAll('.composition button.link')
+    expect(links.map((b) => [b.text(), b.attributes('type')])).toEqual([
+      ['Harlequin Crest', 'button'],
+      ['Tal Rasha’s Adjudication (set bonus)', 'button'],
+    ])
+    await links[1].trigger('click')
+    await links[0].trigger('click')
+    expect(w.emitted('pick')).toEqual([['amu'], ['shako']])
+  })
+
   it('en français', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = details()
@@ -138,7 +153,7 @@ describe('détail d’une compétence', () => {
   })
   it('ses textes suivent la langue des objets, « Fermer » celle de l’interface', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
-    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, value: 1 }
+    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
     const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
     expect(w.get('button.close').text()).toBe('Fermer')
     expect(rows(w).map((r) => r[0])).toEqual([
