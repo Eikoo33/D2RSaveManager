@@ -6,7 +6,7 @@ use std::cmp::Reverse;
 use std::collections::BTreeSet;
 
 use d2r_core::language::Language;
-use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
+use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses, tree_name};
 use d2r_core::statistics::skills::{
     CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
 };
@@ -97,6 +97,8 @@ pub struct SkillCell {
     pub required_level: i32,
     /// Identifiers of its prerequisites, skills of the same tree.
     pub requires: Vec<i32>,
+    /// Its damage element (`EType` of `skills.txt`), null without one.
+    pub element: Option<SkillElement>,
     /// Points invested in it.
     pub base: i64,
     /// Its level with the items of weapon set I, then II.
@@ -115,6 +117,9 @@ pub struct ItemSkillLine {
     pub name: String,
     /// Key of its icon (`frontend/src/assets/skills/`), empty for an unknown skill.
     pub icon: String,
+    /// Its damage element (`EType` of `skills.txt`), null without one or for an unknown
+    /// skill.
+    pub element: Option<SkillElement>,
     /// Its level with the items of weapon set I, then II.
     pub levels: [i64; 2],
     /// The parts of these levels, adding up to them.
@@ -153,6 +158,7 @@ impl SkillTrees {
                     column: cell.column,
                     required_level: cell.required_level,
                     requires: cell.requires,
+                    element: names.skills.skill_element(cell.skill_id),
                     base: first.level.base,
                     levels,
                     sources,
@@ -187,6 +193,7 @@ impl SkillTrees {
                     id,
                     name: names.skill(id),
                     icon: names.skills.skill_icon(id),
+                    element: names.skills.skill_element(id),
                     levels,
                     sources,
                 }
@@ -273,7 +280,7 @@ impl SkillNames<'_> {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language;
-    use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
+    use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses, tree_name};
     use d2r_core::statistics::skills::{
         CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
     };
@@ -309,6 +316,7 @@ mod tests {
                     column: 2,
                     required_level: 6,
                     requires: vec![126],
+                    element: None,
                     base: 1,
                     levels: [1, 2],
                     sources: [
@@ -321,9 +329,10 @@ mod tests {
                 }],
             }],
             item_skills: vec![ItemSkillLine {
-                id: 54,
-                name: "Teleport".to_owned(),
-                icon: "teleport".to_owned(),
+                id: 36,
+                name: "Fire Bolt".to_owned(),
+                icon: "firebolt".to_owned(),
+                element: Some(SkillElement::Fire),
                 levels: [0, 1],
                 sources: [
                     Vec::new(),
@@ -346,9 +355,9 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&trees).expect("serializable"),
             concat!(
-                r#"{"trees":[{"name":"Combat Skills","skills":[{"id":139,"name":"Stun","icon":"stun","row":2,"column":2,"requiredLevel":6,"requires":[126],"base":1,"levels":[1,2],"#,
+                r#"{"trees":[{"name":"Combat Skills","skills":[{"id":139,"name":"Stun","icon":"stun","row":2,"column":2,"requiredLevel":6,"requires":[126],"element":null,"base":1,"levels":[1,2],"#,
                 r#""sources":[[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1}],[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1},{"kind":"item","name":"Arreat's Face","itemId":"/Azula#1","pieces":null,"value":1}]]}]}],"#,
-                r#""itemSkills":[{"id":54,"name":"Teleport","icon":"teleport","levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","itemId":"/Azula#2","pieces":null,"value":1}]]}],"#,
+                r#""itemSkills":[{"id":36,"name":"Fire Bolt","icon":"firebolt","element":"fire","levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","itemId":"/Azula#2","pieces":null,"value":1}]]}],"#,
                 r#""bonuses":[[],[{"kind":"otherSkill","value":1,"target":"Teleport","source":"item","name":"Enigma","itemId":"/Azula#2","pieces":null}]]}"#
             )
         );
@@ -465,6 +474,7 @@ mod tests {
                 column: place.column,
                 required_level: 12,
                 requires: place.requires.clone(),
+                element: None,
                 base: 1,
                 levels: [1, 1],
                 sources: [
@@ -473,6 +483,13 @@ mod tests {
                 ],
             }
         );
+        let frenzy = trees
+            .trees
+            .iter()
+            .flat_map(|tree| &tree.skills)
+            .find(|cell| cell.id == 147)
+            .expect("Frenzy");
+        assert_eq!(frenzy.element, Some(SkillElement::Magic));
         assert_eq!(trees.item_skills, []);
     }
 
@@ -573,6 +590,7 @@ mod tests {
                     id: 36,
                     name: "Fire Bolt".to_owned(),
                     icon: "firebolt".to_owned(),
+                    element: Some(SkillElement::Fire),
                     levels: [1, 0],
                     sources: [
                         vec![line(SourceKind::Item, Some(("item 5", "#5")), 1)],
@@ -583,6 +601,7 @@ mod tests {
                     id: 54,
                     name: "Teleport".to_owned(),
                     icon: "teleport".to_owned(),
+                    element: None,
                     levels: [1, 2],
                     sources: [
                         vec![line(SourceKind::Item, Some(("item 7", "#7")), 1)],
