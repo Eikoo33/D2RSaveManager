@@ -10,11 +10,11 @@ import StatSources from './StatSources.vue'
  * étroit), chacun dans sa grille de 6 lignes × 3 colonnes comme dans le jeu, une flèche de chaque prérequis vers la
  * compétence, le choix du jeu d'armes au-dessus de leur bord droit ; sous chaque compétence son niveau pour le jeu
  * d'armes affiché (rien à 0, en bleu quand les objets le montent, dans un carré en pointillés quand il ne vient que
- * des objets), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
- * compétences données par les objets hors de la classe. Les textes de l'onglet suivent la langue des objets (`tItem`,
- * compositions comprises), sauf le choix du jeu d'armes, de l'interface. L'icône d'une compétence (avec son nom
- * dans la liste des objets) est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche
- * (`SkillDetails`).
+ * des objets), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, dans
+ * un cadre comme le leur, les compétences données par les objets hors de la classe, chacune comme dans un arbre et son
+ * nom dessous. Les textes de l'onglet suivent la langue des objets (`tItem`, compositions comprises), sauf le choix du
+ * jeu d'armes, de l'interface. L'icône d'une compétence est un bouton : il la choisit, détaillée dans la colonne de
+ * droite de la fiche (`SkillDetails`).
  */
 const props = defineProps<{ skills: SkillTrees; selectedId?: number | null }>()
 /** compétence choisie ; null quand on choisit de nouveau celle qui l'est déjà */
@@ -61,9 +61,14 @@ const arrows = (tree: SkillTree) =>
 const shown = ref<string | null>(null)
 const hide = () => (shown.value = null)
 
-/** niveau du jeu d'armes affiché, et vrai si les objets le montent au-dessus des points investis */
+/**
+ * niveau du jeu d'armes affiché, vrai si les objets le montent au-dessus des points investis, et vrai s'il ne vient
+ * que des objets (aucun point investi ; jamais pour une compétence hors de la classe)
+ */
 const level = (s: SkillCell | ItemSkillLine) => s.levels[weaponSet.value]
-const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.base : 0)
+const points = (s: SkillCell | ItemSkillLine) => ('base' in s ? s.base : 0)
+const raised = (s: SkillCell | ItemSkillLine) => level(s) > points(s)
+const fromItems = (s: SkillCell | ItemSkillLine) => !points(s) && raised(s)
 </script>
 
 <template>
@@ -123,7 +128,7 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
               v-for="s in tree.skills"
               :key="s.id"
               class="skill"
-              :class="{ unlearned: !level(s), 'from-items': !s.base && level(s), selected: s.id === selectedId }"
+              :class="{ unlearned: !level(s), 'from-items': fromItems(s), selected: s.id === selectedId }"
               :style="{ gridArea: `${s.row} / ${s.column}` }"
             >
               <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
@@ -159,41 +164,51 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
           </div>
         </section>
       </div>
+      <!-- compétences données par les objets hors de la classe : un cadre comme un arbre, chacune comme dans un arbre
+           (icône, carré du niveau), son nom écrit dessous faute de place dans un arbre pour la reconnaître -->
+      <section v-if="skills.itemSkills.length" class="item-skills panel">
+        <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
+        <div class="cells">
+          <div
+            v-for="s in skills.itemSkills"
+            :key="s.id"
+            class="skill item-skill"
+            :class="{ unlearned: !level(s), 'from-items': fromItems(s), selected: s.id === selectedId }"
+          >
+            <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
+              <img
+                v-if="skillIcon(s.icon)"
+                class="skill-icon"
+                :src="skillIcon(s.icon)"
+                :alt="s.name"
+                :title="s.name"
+                draggable="false"
+              />
+              <span v-else class="skill-icon no-image">{{ s.name }}</span>
+            </button>
+            <span
+              v-if="level(s)"
+              class="level"
+              :class="{ raised: raised(s) }"
+              tabindex="0"
+              @mouseenter="shown = `item-${s.id}`"
+              @focus="shown = `item-${s.id}`"
+              @mouseleave="hide"
+              @blur="hide"
+            >
+              {{ level(s) }}
+              <StatSources
+                v-if="shown === `item-${s.id}`"
+                :lines="s.sources[weaponSet]"
+                :total="level(s)"
+                item-texts
+              />
+            </span>
+            <span class="name">{{ s.name }}</span>
+          </div>
+        </div>
+      </section>
     </div>
-    <section v-if="skills.itemSkills.length" class="item-skills panel">
-      <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
-      <div v-for="s in skills.itemSkills" :key="s.id" class="item-skill" :class="{ selected: s.id === selectedId }">
-        <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
-          <img
-            v-if="skillIcon(s.icon)"
-            class="skill-icon"
-            :src="skillIcon(s.icon)"
-            :alt="s.name"
-            :title="s.name"
-            draggable="false"
-          />
-          <span class="name">{{ s.name }}</span>
-        </button>
-        <span
-          v-if="level(s)"
-          class="level"
-          :class="{ raised: raised(s) }"
-          tabindex="0"
-          @mouseenter="shown = `item-${s.id}`"
-          @focus="shown = `item-${s.id}`"
-          @mouseleave="hide"
-          @blur="hide"
-        >
-          {{ level(s) }}
-          <StatSources
-            v-if="shown === `item-${s.id}`"
-            :lines="s.sources[weaponSet]"
-            :total="level(s)"
-            item-texts
-          />
-        </span>
-      </div>
-    </section>
   </div>
 </template>
 
@@ -307,17 +322,14 @@ marker.inactive path {
   text-align: center;
   color: var(--muted);
 }
-/* icône (et nom dans la liste des objets) cliquable : un bouton sans cadre ni fond, l'icône faisant le visuel ;
+/* icône cliquable : un bouton sans cadre ni fond, l'icône faisant le visuel ;
    survolée, son cadre passe à l'or terni ; choisie (détaillée à droite), cadre d'or et halo, comme une quête choisie */
 .pick {
   display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 0;
   border: 0;
   border-radius: 4px;
   background: none;
-  text-align: left;
 }
 .pick:hover:not(:disabled) {
   background: none;
@@ -385,31 +397,66 @@ marker.inactive path {
   right: 0;
   transform: none;
 }
-/* compétences des objets : une ligne par compétence, icône, nom puis niveau */
-.item-skills {
-  align-self: flex-start;
-  min-width: 240px;
+/* compétences des objets hors de la classe : un cadre comme un arbre, à la largeur du bloc des arbres, ses cases de
+   la taille de celles d'un arbre en rangées de 10, 6 ou 3 (la largeur d'une, deux ou trois rangées d'arbres). La
+   composition est ancrée à gauche dans la première case d'une rangée, à droite dans la dernière, comme dans un arbre */
+.item-skills .panel-title {
+  text-align: center;
 }
-.item-skill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 0;
-  font-size: 13px;
+.cells {
+  display: grid;
+  grid-template-columns: repeat(10, 64px);
+  row-gap: 8px;
 }
-.item-skill .skill-icon {
-  width: 32px;
-  height: 32px;
+@container skill-trees (width >= 686px) {
+  .item-skill:nth-child(10n + 1) .level :deep(.sources) {
+    left: 0;
+    transform: none;
+  }
+  .item-skill:nth-child(10n) .level :deep(.sources) {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
 }
-.item-skill .pick {
-  flex: 1;
+@container skill-trees (452px <= width < 686px) {
+  .cells {
+    grid-template-columns: repeat(6, 64px);
+  }
+  .item-skill:nth-child(6n + 1) .level :deep(.sources) {
+    left: 0;
+    transform: none;
+  }
+  .item-skill:nth-child(6n) .level :deep(.sources) {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
+@container skill-trees (width < 452px) {
+  .cells {
+    grid-template-columns: repeat(3, 64px);
+  }
+  .item-skill:nth-child(3n + 1) .level :deep(.sources) {
+    left: 0;
+    transform: none;
+  }
+  .item-skill:nth-child(3n) .level :deep(.sources) {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
+/* nom sous le carré du niveau, petit, à la largeur de la case */
+.item-skill .name {
+  max-width: 64px;
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 .item-skill.selected .name {
   color: var(--gold);
-}
-.item-skill .level :deep(.sources) {
-  left: auto;
-  right: 0;
-  transform: none;
 }
 </style>
