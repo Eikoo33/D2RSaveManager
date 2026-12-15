@@ -144,16 +144,33 @@ pub struct SourceLine {
     /// The name of the item (`item`, `ownSetBonus`) or of the set (`setBonus`), in the item
     /// language; null otherwise.
     pub name: Option<String>,
+    /// The id (`ItemRecord.id`) of the item (`item`, `ownSetBonus`); null otherwise.
+    pub item_id: Option<String>,
     /// The number of active pieces of the set (`setBonus` only); null otherwise.
     pub pieces: Option<usize>,
     /// The part, the lines of a statistic adding up to its value.
     pub value: i64,
 }
 
+/// A source named: its kind, the name of its item or of its set, the id of its item and the
+/// number of active pieces of its set.
+pub(crate) struct NamedSource {
+    /// The kind of the source.
+    pub(crate) kind: SourceKind,
+    /// The name of its item (`item`, `ownSetBonus`) or of its set (`setBonus`).
+    pub(crate) name: Option<String>,
+    /// The id (`ItemRecord.id`) of its item (`item`, `ownSetBonus`).
+    pub(crate) item_id: Option<String>,
+    /// The number of active pieces of its set (`setBonus`).
+    pub(crate) pieces: Option<usize>,
+}
+
 /// The names of the sources of a breakdown, in the item language.
 pub struct SourceNames<'a> {
     /// Name of the item at an index in the items of the wearer.
     pub item: &'a dyn Fn(usize) -> String,
+    /// Id (`ItemRecord.id`) of the item at an index in the items of the wearer.
+    pub item_id: &'a dyn Fn(usize) -> String,
     /// Name of a set (index in `sets.txt`).
     pub set: &'a dyn Fn(&str) -> String,
 }
@@ -239,10 +256,16 @@ impl SourceNames<'_> {
         detail
             .into_iter()
             .map(|Contribution { source, value }| {
-                let (kind, name, pieces) = self.name(source);
+                let NamedSource {
+                    kind,
+                    name,
+                    item_id,
+                    pieces,
+                } = self.name(source);
                 SourceLine {
                     kind,
                     name,
+                    item_id,
                     pieces,
                     value,
                 }
@@ -250,27 +273,38 @@ impl SourceNames<'_> {
             .collect()
     }
 
-    /// The kind of `source`, the name of its item or of its set and the number of active
-    /// pieces of its set.
-    pub(crate) fn name(&self, source: Source) -> (SourceKind, Option<String>, Option<usize>) {
+    /// `source` named: its kind, the name and the id of its item or the name of its set and
+    /// the number of its active pieces.
+    pub(crate) fn name(&self, source: Source) -> NamedSource {
+        let item = |kind, index| NamedSource {
+            kind,
+            name: Some((self.item)(index)),
+            item_id: Some((self.item_id)(index)),
+            pieces: None,
+        };
+        let unnamed = |kind| NamedSource {
+            kind,
+            name: None,
+            item_id: None,
+            pieces: None,
+        };
         match source {
-            Source::Base => (SourceKind::Base, None, None),
-            Source::Quest => (SourceKind::Quest, None, None),
-            Source::Item { index } => (SourceKind::Item, Some((self.item)(index)), None),
-            Source::OwnSetBonus { index } => {
-                (SourceKind::OwnSetBonus, Some((self.item)(index)), None)
-            }
-            Source::SetBonus { set_key, pieces } => (
-                SourceKind::SetBonus,
-                Some((self.set)(&set_key)),
-                Some(pieces),
-            ),
-            Source::Percent => (SourceKind::Percent, None, None),
-            Source::Strength => (SourceKind::Strength, None, None),
-            Source::Dexterity => (SourceKind::Dexterity, None, None),
-            Source::Rounding => (SourceKind::Rounding, None, None),
-            Source::Penalty => (SourceKind::Penalty, None, None),
-            Source::Cap => (SourceKind::Cap, None, None),
+            Source::Base => unnamed(SourceKind::Base),
+            Source::Quest => unnamed(SourceKind::Quest),
+            Source::Item { index } => item(SourceKind::Item, index),
+            Source::OwnSetBonus { index } => item(SourceKind::OwnSetBonus, index),
+            Source::SetBonus { set_key, pieces } => NamedSource {
+                kind: SourceKind::SetBonus,
+                name: Some((self.set)(&set_key)),
+                item_id: None,
+                pieces: Some(pieces),
+            },
+            Source::Percent => unnamed(SourceKind::Percent),
+            Source::Strength => unnamed(SourceKind::Strength),
+            Source::Dexterity => unnamed(SourceKind::Dexterity),
+            Source::Rounding => unnamed(SourceKind::Rounding),
+            Source::Penalty => unnamed(SourceKind::Penalty),
+            Source::Cap => unnamed(SourceKind::Cap),
         }
     }
 }
@@ -310,12 +344,15 @@ pub enum DamageKind {
 
 /// A part of a damage: what a source gives to its minimum and its maximum.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DamageSourceLine {
     /// The kind of the source.
     pub kind: SourceKind,
     /// The name of the item (`item`, `ownSetBonus`) or of the set (`setBonus`), in the item
     /// language; null otherwise.
     pub name: Option<String>,
+    /// The id (`ItemRecord.id`) of the item (`item`, `ownSetBonus`); null otherwise.
+    pub item_id: Option<String>,
     /// The number of active pieces of the set (`setBonus` only); null otherwise.
     pub pieces: Option<usize>,
     /// The part of the minimum.
@@ -343,10 +380,16 @@ impl DamageLine {
                 .detail
                 .into_iter()
                 .map(|DamagePart { source, min, max }| {
-                    let (kind, name, pieces) = names.name(source);
+                    let NamedSource {
+                        kind,
+                        name,
+                        item_id,
+                        pieces,
+                    } = names.name(source);
                     DamageSourceLine {
                         kind,
                         name,
+                        item_id,
                         pieces,
                         min,
                         max,
@@ -492,12 +535,13 @@ mod tests {
 
     /// [`base`] in JSON.
     fn base_json(value: i64) -> String {
-        format!(r#"[{{"kind":"base","name":null,"pieces":null,"value":{value}}}]"#)
+        format!(r#"[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":{value}}}]"#)
     }
 
     /// Names of the items and of the sets, from their index.
     const NAMES: SourceNames<'static> = SourceNames {
         item: &|index| format!("Item {index}"),
+        item_id: &|index| format!("/Owner#{index}"),
         set: &|set_key| format!("Set {set_key}"),
     };
 
@@ -559,7 +603,14 @@ mod tests {
             magic_damage_reduced: base(29),
         };
         let line = |kind: &str, name: &str, pieces: &str, value: i64| {
-            format!(r#"{{"kind":"{kind}","name":{name},"pieces":{pieces},"value":{value}}}"#)
+            let item_id = match name {
+                r#""Item 3""# => r#""/Owner#3""#,
+                r#""Item 0""# => r#""/Owner#0""#,
+                _ => "null",
+            };
+            format!(
+                r#"{{"kind":"{kind}","name":{name},"itemId":{item_id},"pieces":{pieces},"value":{value}}}"#
+            )
         };
         let expected = format!(
             r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
@@ -652,6 +703,7 @@ mod tests {
             strength: vec![SourceLine {
                 kind: SourceKind::Base,
                 name: None,
+                item_id: None,
                 pieces: None,
                 value: strength,
             }],
@@ -733,8 +785,13 @@ mod tests {
             .map(|damage| DamageLine::new(damage, &NAMES))
             .collect();
         let line = |kind: &str, name: &str, pieces: &str, min: i64, max: i64| {
+            let item_id = if name == r#""Item 3""# {
+                r#""/Owner#3""#
+            } else {
+                "null"
+            };
             format!(
-                r#"{{"kind":"{kind}","name":{name},"pieces":{pieces},"min":{min},"max":{max}}}"#
+                r#"{{"kind":"{kind}","name":{name},"itemId":{item_id},"pieces":{pieces},"min":{min},"max":{max}}}"#
             )
         };
         let sources = [
@@ -816,7 +873,7 @@ mod tests {
             ))
             .expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"]}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"]}}"#,
                 json(206),
                 json(211),
                 sources_json(3)

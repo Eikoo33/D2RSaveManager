@@ -395,6 +395,7 @@ mod tests {
             variant_skill_level_sources: vec![SourceLine {
                 kind: SourceKind::Base,
                 name: None,
+                item_id: None,
                 pieces: None,
                 value: 16,
             }],
@@ -406,7 +407,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&mercenary).expect("serializable"),
-            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"pieces":null,"value":16}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
+            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":16}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
         );
     }
 

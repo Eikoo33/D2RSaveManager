@@ -272,8 +272,10 @@ fn wearers(
     let set = |set_key: &str| describer.set_name(set_key, languages.items);
     let character_records = &records[..character.items.len()];
     let character_item = |index: usize| character_records[index].item.name.clone();
+    let character_item_id = |index: usize| character_records[index].id.clone();
     let character_names = SourceNames {
         item: &character_item,
+        item_id: &character_item_id,
         set: &set,
     };
     let stats = CharacterStats::new(
@@ -287,9 +289,12 @@ fn wearers(
             )
         }),
     );
-    let mercenary_item = |index: usize| records[character.items.len() + index].item.name.clone();
+    let mercenary_records = &records[character.items.len()..];
+    let mercenary_item = |index: usize| mercenary_records[index].item.name.clone();
+    let mercenary_item_id = |index: usize| mercenary_records[index].id.clone();
     let mercenary_names = SourceNames {
         item: &mercenary_item,
+        item_id: &mercenary_item_id,
         set: &set,
     };
     let mercenary_stats = mercenary_statistics(tables, character)
@@ -311,10 +316,7 @@ fn wearers(
                     .into_iter()
                     .map(|damage| DamageLine::new(damage, &mercenary_names))
                     .collect(),
-                ids(
-                    mercenary_unusable(tables, character),
-                    &records[character.items.len()..],
-                ),
+                ids(mercenary_unusable(tables, character), mercenary_records),
             )
         });
     let mercenary = Mercenaries::game()
@@ -341,6 +343,7 @@ fn skill_trees(
     languages: Languages,
 ) -> SkillTrees {
     let item = |index: usize| records[index].item.name.clone();
+    let item_id = |index: usize| records[index].id.clone();
     let set = |set_key: &str| describer.set_name(set_key, languages.items);
     let levels = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         character_skills(
@@ -359,6 +362,7 @@ fn skill_trees(
             language: languages.items,
             sources: &SourceNames {
                 item: &item,
+                item_id: &item_id,
                 set: &set,
             },
         },
@@ -428,6 +432,17 @@ mod tests {
         ui: Language::En,
         items: Language::En,
     };
+
+    /// The id of the listed item of `detail` named `name`.
+    fn id_of(detail: &CharacterDetail, name: &str) -> String {
+        detail
+            .items
+            .iter()
+            .find(|record| record.item.name == name)
+            .expect("a listed item")
+            .id
+            .clone()
+    }
 
     /// Scans the character `file` of the fake store, its folder being `folder`.
     fn scan(store: &FakeStore, file: &str, folder: &str, languages: Languages) -> CharacterDetail {
@@ -613,7 +628,8 @@ mod tests {
             ui: Language::Fr,
             items: Language::En,
         };
-        let skills = eikar("", french_interface).skills;
+        let detail = eikar("", french_interface);
+        let skills = &detail.skills;
         let strings = StringTable::game();
         assert_eq!(
             skills
@@ -635,6 +651,7 @@ mod tests {
         let item = |name: &str, value| SourceLine {
             kind: SourceKind::Item,
             name: Some(name.to_owned()),
+            item_id: Some(id_of(&detail, name)),
             pieces: None,
             value,
         };
@@ -653,6 +670,7 @@ mod tests {
                     SourceLine {
                         kind: SourceKind::Base,
                         name: None,
+                        item_id: None,
                         pieces: None,
                         value: 20,
                     },
@@ -669,6 +687,7 @@ mod tests {
             target: target.map(str::to_owned),
             source: SourceKind::Item,
             name: Some(name.to_owned()),
+            item_id: Some(id_of(&detail, name)),
             pieces: None,
         };
         let all_skills = [
@@ -716,6 +735,7 @@ mod tests {
                 variant_skill_level_sources: vec![SourceLine {
                     kind: SourceKind::Base,
                     name: None,
+                    item_id: None,
                     pieces: None,
                     value: 16,
                 }],
@@ -728,8 +748,8 @@ mod tests {
         );
     }
 
-    /// The statistics of Ilda's mercenary, its items named in French.
-    fn ilda_mercenary_in_french() -> MercenaryStats {
+    /// The detail of Ilda, its items named in French.
+    fn ilda_in_french() -> CharacterDetail {
         let file = "Ilda.d2s";
         let bytes = include_bytes!("../../../../testdata/saves/Ilda.d2s").to_vec();
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
@@ -738,22 +758,26 @@ mod tests {
             items: Language::Fr,
         };
         scan(&store, file, "", french_items)
-            .mercenary_stats
-            .expect("a known mercenary")
     }
 
     #[test]
     fn the_defense_of_the_mercenary_names_its_sources_in_the_item_language() {
+        let detail = ilda_in_french();
         let line = |kind, name: Option<&str>, value| SourceLine {
             kind,
             name: name.map(str::to_owned),
+            item_id: name.map(|name| id_of(&detail, name)),
             pieces: None,
             value,
         };
         // its type in Hell at level 90 and a quarter of its dexterity, its Andariel's Visage,
         // its armour of Treachery and the quarter of the dexterity they add: 2,568 in the game
         assert_eq!(
-            ilda_mercenary_in_french().defense,
+            detail
+                .mercenary_stats
+                .as_ref()
+                .expect("a known mercenary")
+                .defense,
             MercenaryDefense {
                 base: 1487,
                 with_items: 2568,
@@ -769,7 +793,12 @@ mod tests {
 
     #[test]
     fn the_damage_of_the_mercenary_names_its_sources_in_the_item_language() {
-        let damage = ilda_mercenary_in_french().damage;
+        let detail = ilda_in_french();
+        let damage = &detail
+            .mercenary_stats
+            .as_ref()
+            .expect("a known mercenary")
+            .damage;
         // the physical, fire and poison damages of its Insight voulge
         assert_eq!(
             damage
@@ -787,6 +816,7 @@ mod tests {
             [DamageSourceLine {
                 kind: SourceKind::Item,
                 name: Some("Spiritualité".to_owned()),
+                item_id: Some(id_of(&detail, "Spiritualité")),
                 pieces: None,
                 min: 5,
                 max: 30,
@@ -803,9 +833,8 @@ mod tests {
             ui: Language::En,
             items: Language::Fr,
         };
-        let mercenary = scan(&store, file, "", french_items)
-            .mercenary
-            .expect("a known mercenary");
+        let detail = scan(&store, file, "", french_items);
+        let mercenary = detail.mercenary.clone().expect("a known mercenary");
         // Prayer in Hell at level 90, and +2 to all skills on Andariel's Visage
         assert_eq!(
             (
@@ -820,12 +849,14 @@ mod tests {
                     SourceLine {
                         kind: SourceKind::Base,
                         name: None,
+                        item_id: None,
                         pieces: None,
                         value: 18,
                     },
                     SourceLine {
                         kind: SourceKind::Item,
                         name: Some("Visage d’Andarielle".to_owned()),
+                        item_id: Some(id_of(&detail, "Visage d’Andarielle")),
                         pieces: None,
                         value: 2,
                     },
@@ -921,6 +952,7 @@ mod tests {
         let line = |kind, name: Option<&str>, value| SourceLine {
             kind,
             name: name.map(str::to_owned),
+            item_id: name.map(|name| id_of(&detail, name)),
             pieces: None,
             value,
         };
@@ -1407,12 +1439,14 @@ mod tests {
                 SourceLine {
                     kind: SourceKind::Base,
                     name: None,
+                    item_id: None,
                     pieces: None,
                     value: 50,
                 },
                 SourceLine {
                     kind: SourceKind::SetBonus,
                     name: Some("Arsenal d’Isenhart".to_owned()),
+                    item_id: None,
                     pieces: Some(2),
                     value: 10,
                 },
@@ -1455,6 +1489,7 @@ mod tests {
             Some(&SourceLine {
                 kind: SourceKind::SetBonus,
                 name: Some("Enfants de Bul-Kathos".to_owned()),
+                item_id: None,
                 pieces: Some(2),
                 value: 2,
             })
@@ -1485,15 +1520,19 @@ mod tests {
         let mercenary = azula(character, ENGLISH)
             .mercenary_stats
             .expect("a known mercenary");
-        let item = |name: &str, value| SourceLine {
+        let item = |name: &str, id: &str, value| SourceLine {
             kind: SourceKind::Item,
             name: Some(name.to_owned()),
+            item_id: Some(id.to_owned()),
             pieces: None,
             value,
         };
         assert_eq!(
             mercenary.equipped_sources.strength[1..],
-            [item("Cap", 5), item("Breast Plate", 7)]
+            [
+                item("Cap", "/Azula#1", 5),
+                item("Breast Plate", "/Azula#2", 7)
+            ]
         );
     }
 

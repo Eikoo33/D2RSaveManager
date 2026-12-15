@@ -1349,7 +1349,7 @@ components:
       description: a part of a damage, what a source gives to its minimum and its maximum
       type: object
       additionalProperties: false
-      required: [kind, name, pieces, min, max]
+      required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
           description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl); item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength / dexterity: the damage the attribute gives with the weapon (StrBonus / DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
@@ -1357,6 +1357,9 @@ components:
           enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, rounding]
         name:
           description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          type: [string, 'null']
+        itemId:
+          description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of its wearer; null otherwise'
           type: [string, 'null']
         pieces:
           description: 'setBonus only: number of active pieces of the set; null otherwise'
@@ -1463,7 +1466,7 @@ components:
       description: a part of a statistic, what a source gives to it
       type: object
       additionalProperties: false
-      required: [kind, name, pieces, value]
+      required: [kind, name, itemId, pieces, value]
       properties:
         kind:
           description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; dexterity: what the dexterity of the items adds to the defense of a mercenary; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
@@ -1471,6 +1474,9 @@ components:
           enum: [base, quest, item, ownSetBonus, setBonus, percent, dexterity, rounding, penalty, cap]
         name:
           description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          type: [string, 'null']
+        itemId:
+          description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of its wearer; null otherwise'
           type: [string, 'null']
         pieces:
           description: 'setBonus only: number of active pieces of the set; null otherwise'
@@ -1503,7 +1509,7 @@ components:
       description: 'a skill bonus an active item, its own set bonuses or a whole set give to a character, only those that count for its class; one line per source, kind and target, the stats of a same source summed, never 0'
       type: object
       additionalProperties: false
-      required: [kind, value, target, source, name, pieces]
+      required: [kind, value, target, source, name, itemId, pieces]
       properties:
         kind:
           description: 'allSkills: +N to all skills (item_allskills); classSkills: +N to the skills of its class (item_addclassskills of its class); tree: +N to a tree of its class (item_addskill_tab); skill: +N to a skill of its class (item_singleskill); otherSkill: +N to a skill of any class (item_nonclassskill, oskill)'
@@ -1518,6 +1524,9 @@ components:
           type: string
           enum: [item, ownSetBonus, setBonus]
         name: { type: string, description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language, as SourceLine.name' }
+        itemId:
+          description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of the character and SourceLine.itemId; null for a whole set (setBonus)'
+          type: [string, 'null']
         pieces:
           description: 'setBonus only: number of active pieces of the set; null otherwise'
           type: [integer, 'null']
