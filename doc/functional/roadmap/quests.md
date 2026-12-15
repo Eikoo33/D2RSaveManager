@@ -47,9 +47,9 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 | Q1 | `d2r-save`: read the 27 quest words of each difficulty and the 39 waypoint bits (`Character.quests`, `Character.waypoints`), `anya_scrolls` derived from them | rust-developer | done (fa81c77, runner: GATES OK, 104 mutants of `character.rs`, none missed) |
 | Q2 | `d2r-core`: string tables `quests.json` / `levels.json` (reduced) and quest / waypoint names by language, `quest_names` module | rust-developer | done (8a91435, ab24764; runner: GATES OK, 2122 tests; mutants of `quest_names.rs`: none missed) |
 | Q3 | `d2r-core`: state and reward of a quest from its word (rules above), `quest_status` module, `RG-QUE-01` | rust-developer | done (d9e07c2, runner: GATES OK, 2130 tests, mutants: none missed) |
-| Q4 | `d2r-app` / `d2r-http`: `CharacterDetail.quests`, golden files, `openapi.yaml` | rust-developer | to do |
+| Q4 | `d2r-app` / `d2r-http`: `CharacterDetail.quests` (`models/quests.rs`, `Snapshot.quests`), golden files, `openapi.yaml` | rust-developer | done (2ab9c9f; runner: GATES OK, 2148 tests; mutants of the diff: 6 caught, 7 unviable, none missed) |
 | Q5 | Front end: Quests tab (grid by act, three difficulty columns, quests with their icon then waypoints), i18n, not for mules; `QuestsPanel`, `questIcons.ts` | frontend-developer | done (59d81fc; runner: 1054 tests, 100% lines and branches, build OK) |
 | Q6 | `d2r-core` `quest_status`: reward `personalize` for Betrayal of Harrogath | rust-developer | done (37d7d4c; runner: GATES OK, 2142 tests; mutants of `quest_status.rs`: none missed) |
 | Q7 | Front end: label of `personalize`, quests and waypoints side by side on a wide window | frontend-developer | done (1359954; runner: 1054 tests, 100% lines and branches, build OK) |
-| Q8 | Golden files and `openapi.yaml` (enum `personalize`), after Q4 and Q6 | rust-developer | to do |
+| Q8 | Golden files and `openapi.yaml` (enum `personalize`), after Q4 and Q6 | rust-developer | done (17aa273: `a5q4` of Eikar, Lydia and Archive-Lydia `personalize`; checked with Q4) |
 | Q9 | Front end: tab renamed "Quests and Waypoints" / "Quêtes et points de passage" | frontend-developer | to do |
