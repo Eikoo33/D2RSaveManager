@@ -503,7 +503,7 @@ describe('fiche du personnage', () => {
         levels: [1, 1],
         sources: [[], []],
       }
-      const TELEPORT = { id: 54, name: 'Teleport', icon: 'teleport', levels: [1, 0], sources: [[], []] }
+      const TELEPORT = { id: 54, name: 'Teleport', icon: 'teleport', aura: false, levels: [1, 0], sources: [[], []] }
       const FIRE = { name: 'Fire Spells', skills: [BOLT] }
       const WITH_SKILLS = { trees: [FIRE], itemSkills: [TELEPORT], bonuses: [[], []] }
       const withSkills = async (skills: unknown = WITH_SKILLS) => {
@@ -511,8 +511,8 @@ describe('fiche du personnage', () => {
         return sheet(CHARACTER, {}, 'Skills')
       }
       /** compétence choisie dans les arbres */
-      const choose = async (w: W, id: number | null) => {
-        skillsPanel(w).vm.$emit('select', id)
+      const choose = async (w: W, key: string | null) => {
+        skillsPanel(w).vm.$emit('select', key)
         await flushPromises()
       }
       const detail = (w: W) => w.get('.preview').findComponent({ name: 'SkillDetails' })
@@ -544,8 +544,8 @@ describe('fiche du personnage', () => {
 
       it('une compétence choisie est détaillée à droite avec son arbre et le jeu d’armes affiché', async () => {
         const w = await withSkills()
-        await choose(w, 36)
-        expect(skillsPanel(w).props('selectedId')).toBe(36)
+        await choose(w, 'tree-36')
+        expect(skillsPanel(w).props('selectedId')).toBe('tree-36')
         expect(detail(w).props()).toEqual({ skill: BOLT, tree: FIRE, weaponSet: 0 })
         expect(w.get('.preview').findComponent({ name: 'SkillsSummary' }).exists()).toBe(false)
         skillsPanel(w).vm.$emit('update:weaponSet', 1)
@@ -555,8 +555,20 @@ describe('fiche du personnage', () => {
 
       it('une compétence des objets est détaillée sans arbre', async () => {
         const w = await withSkills()
-        await choose(w, 54)
+        await choose(w, 'item-54')
         expect(detail(w).props()).toMatchObject({ skill: TELEPORT, tree: null })
+      })
+
+      it("une compétence et l'aura d'un objet de même id sont détaillées chacune à part", async () => {
+        const bolt = { ...TELEPORT, id: 36, name: 'Fire Bolt' }
+        const aura = { ...bolt, aura: true }
+        const w = await withSkills({ ...WITH_SKILLS, itemSkills: [bolt, aura] })
+        await choose(w, 'aura-36')
+        expect(detail(w).props()).toMatchObject({ skill: aura, tree: null })
+        await choose(w, 'item-36')
+        expect(detail(w).props()).toMatchObject({ skill: bolt, tree: null })
+        await choose(w, 'tree-36')
+        expect(detail(w).props()).toMatchObject({ skill: BOLT, tree: FIRE })
       })
 
       it("un bonus venu d'un charme de la fiche est coloré dans le résumé", async () => {
@@ -583,11 +595,11 @@ describe('fiche du personnage', () => {
 
       it('la choisir de nouveau ou « Fermer » revient au résumé', async () => {
         const w = await withSkills()
-        await choose(w, 36)
+        await choose(w, 'tree-36')
         await choose(w, null)
         expect(detail(w).exists()).toBe(false)
         expect(summary(w).exists()).toBe(true)
-        await choose(w, 36)
+        await choose(w, 'tree-36')
         detail(w).vm.$emit('back')
         await flushPromises()
         expect(detail(w).exists()).toBe(false)
@@ -597,11 +609,11 @@ describe('fiche du personnage', () => {
 
       it('le choix est oublié quand on change d’onglet ou de personnage', async () => {
         const w = await withSkills()
-        await choose(w, 36)
+        await choose(w, 'tree-36')
         await openTab(w, 'Items')
         await openTab(w, 'Skills')
         expect(skillsPanel(w).props('selectedId')).toBeNull()
-        await choose(w, 36)
+        await choose(w, 'tree-36')
         await w.setProps({ character: { ...CHARACTER, id: 'other', name: 'Other' } })
         await flushPromises()
         await openTab(w, 'Skills')
@@ -610,7 +622,7 @@ describe('fiche du personnage', () => {
 
       it('suit la fiche relue ; une compétence disparue revient au résumé', async () => {
         const w = await withSkills()
-        await choose(w, 36)
+        await choose(w, 'tree-36')
         const raised = { ...BOLT, levels: [3, 3] }
         vi.spyOn(api, 'character').mockResolvedValue({
           ...EMPTY_SHEET,
@@ -635,7 +647,7 @@ describe('fiche du personnage', () => {
         expect(w.get('.list .item.sel').text()).toContain('potion')
         expect(tooltipItem(w).props('item')).toMatchObject({ name: 'potion' })
         await openTab(w, 'Skills')
-        await choose(w, 36)
+        await choose(w, 'tree-36')
         detail(w).vm.$emit('pick', 'Jah')
         await flushPromises()
         expect(currentTab(w)).toBe('Items')

@@ -49,6 +49,7 @@ const TELEPORT: ItemSkillLine = {
   id: 54,
   name: 'Teleport',
   icon: 'teleport',
+  aura: false,
   levels: [1, 0],
   sources: [[item('Enigma', 1)], []],
   element: null,
@@ -115,6 +116,20 @@ describe('détail d’une compétence', () => {
       ['Level, weapon set I', '1'],
       ['Level, weapon set II', '0'],
     ])
+  })
+
+  it("aura d'un objet : le dit à la place de l'arbre, dans la langue de l'interface, sans points investis", () => {
+    const aura: ItemSkillLine = { ...TELEPORT, aura: true, levels: [3, 0], sources: [[item('Faith', 3)], []] }
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    const w = details(aura, null)
+    expect(w.get('.origin').text()).toBe('Aura given by an item')
+    expect(rows(w)).toEqual([
+      ['Level, weapon set I', '3'],
+      ['Level, weapon set II', '0'],
+    ])
+    expect(w.get('.composition').getComponent({ name: 'StatSources' }).props('lines')).toEqual(aura.sources[0])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(details(aura, null).get('.origin').text()).toBe('Aura donnée par un objet')
   })
 
   it('distingue la ligne du jeu d’armes affiché', () => {

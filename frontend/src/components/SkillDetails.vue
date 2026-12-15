@@ -7,10 +7,10 @@ import StatSources from './StatSources.vue'
 
 /**
  * colonne de droite de l'onglet Compétences : le détail de la compétence choisie, son arbre (ou « donnée par les
- * objets », `tree` nul), puis son type (l'élément de ses dégâts, dans sa couleur du jeu, s'il en a un), pour une
- * compétence d'arbre, son niveau requis, ses prérequis et ses points investis, enfin son niveau avec chaque jeu
- * d'armes, celui affiché distingué, et la composition de ce niveau (`StatSources`, comme l'infobulle de l'arbre, ici
- * dans la colonne). Ses libellés (« Fermer », « Type », « Niveau requis »…, le titre de la composition) suivent la
+ * objets », `tree` nul, ou « aura donnée par un objet » pour une aura d'un objet), puis son type (l'élément de ses
+ * dégâts, dans sa couleur du jeu, s'il en a un), pour une compétence d'arbre, son niveau requis, ses prérequis et ses
+ * points investis, enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau
+ * (`StatSources`, comme l'infobulle de l'arbre, ici dans la colonne). Ses libellés (« Fermer », « Type », « Niveau requis »…, le titre de la composition) suivent la
  * langue de l'interface (`t`, demande de l'utilisateur, 2026-12-15) ; ce qui vient du jeu suit celle des objets : noms
  * de la compétence, de son arbre et de ses prérequis (du serveur), valeur de l'élément (`tItem`) et lignes de la
  * composition (`item-texts`). Le nom d'un objet de la composition est cliquable : `pick` demande à montrer l'objet
@@ -24,6 +24,13 @@ const SETS = ['I', 'II']
 
 /** niveau du jeu d'armes affiché : sa composition n'est montrée que s'il n'est pas nul */
 const level = computed(() => props.skill.levels[props.weaponSet])
+
+/** origine sous le nom : l'arbre d'une compétence d'arbre, sinon compétence ou aura des objets */
+const origin = computed(() => {
+  const s = props.skill
+  if ('base' in s) return props.tree!.name
+  return t(s.aura ? 'skills.detail.aura' : 'skills.detail.fromItems')
+})
 
 /** compétence d'un arbre : ses lignes propres (prérequis seulement s'il y en a) ; aucune pour celle des objets */
 const treeRows = computed(() => {
@@ -52,7 +59,7 @@ const treeRows = computed(() => {
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
       <div>
         <h4>{{ skill.name }}</h4>
-        <div class="origin muted">{{ tree ? tree.name : t('skills.detail.fromItems') }}</div>
+        <div class="origin muted">{{ origin }}</div>
       </div>
     </div>
     <table class="facts">

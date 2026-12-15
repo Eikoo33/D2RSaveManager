@@ -48,6 +48,7 @@ const TELEPORT: ItemSkillLine = {
   id: 54,
   name: 'Teleport',
   icon: 'teleport',
+  aura: false,
   levels: [1, 0],
   sources: [[item('Enigma', 1)], []],
   element: null,
@@ -62,7 +63,7 @@ const SKILLS: SkillTrees = {
   itemSkills: [],  bonuses: [[], []],
 }
 
-const panel = (skills: SkillTrees = SKILLS, weaponSet = 0, selectedId: number | null = null): W =>
+const panel = (skills: SkillTrees = SKILLS, weaponSet = 0, selectedId: string | null = null): W =>
   mount(SkillTreesPanel, { props: { skills, weaponSet, selectedId } })
 /** cellule de la compétence nommée (nom écrit, ou texte de remplacement de son icône) */
 const skill = (w: W, name: string) =>
@@ -253,11 +254,11 @@ describe('choix d’une compétence, détaillée dans la colonne de droite', () 
     expect(button.attributes('type')).toBe('button')
     await button.trigger('click')
     await skill(w, 'Warmth').get('button.pick').trigger('click')
-    expect(w.emitted('select')).toEqual([[47], [37]])
+    expect(w.emitted('select')).toEqual([['tree-47'], ['tree-37']])
   })
 
   it('distingue la compétence choisie ; la choisir de nouveau émet null', async () => {
-    const w = panel(SKILLS, 0, 47)
+    const w = panel(SKILLS, 0, 'tree-47')
     const pressed = (name: string) => skill(w, name).get('button.pick').attributes('aria-pressed')
     expect(skill(w, 'Fire Ball').classes()).toContain('selected')
     expect(skill(w, 'Fire Bolt').classes()).not.toContain('selected')
@@ -267,7 +268,7 @@ describe('choix d’une compétence, détaillée dans la colonne de droite', () 
   })
 
   it('une compétence des objets se choisit de même par son icône', async () => {
-    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] }, 0, 54)
+    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] }, 0, 'item-54')
     const teleport = w.get('.item-skill')
     expect(teleport.classes()).toContain('selected')
     expect(teleport.get('button.pick').attributes('aria-pressed')).toBe('true')
@@ -337,6 +338,41 @@ describe('compétences des objets', () => {
   it('en français', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     expect(list(panel(WITH_ITEMS)).get('.panel-title').text()).toBe('Compétences des objets')
+  })
+
+  describe("aura d'un objet", () => {
+    const AURA: ItemSkillLine = { ...TELEPORT, aura: true, levels: [3, 0], sources: [[item('Faith', 3)], []] }
+    const BOTH = { ...SKILLS, itemSkills: [TELEPORT, AURA] }
+    const cells = (w: W) => list(w).findAll('.item-skill')
+
+    it('montrée après la compétence de même id, avec son niveau et la mention « Aura » sous son nom', () => {
+      const [skill, aura] = cells(panel(BOTH))
+      expect(skill.find('.aura').exists()).toBe(false)
+      expect(aura.classes()).toContain('item-aura')
+      expect([...aura.element.children].map((c) => c.classList[0])).toEqual(['pick', 'level', 'name', 'aura'])
+      expect(aura.get('.level').text()).toBe('3')
+      expect(aura.get('.aura').text()).toBe('Aura')
+    })
+
+    it('se choisit à part de la compétence de même id', async () => {
+      const w = panel(BOTH, 0, 'aura-54')
+      expect(cells(w).map((c) => c.classes().includes('selected'))).toEqual([false, true])
+      await cells(w)[0].get('button.pick').trigger('click')
+      await cells(w)[1].get('button.pick').trigger('click')
+      expect(w.emitted('select')).toEqual([['item-54'], [null]])
+    })
+
+    it('sa composition au survol, à part de celle de la compétence de même id', async () => {
+      const w = panel(BOTH)
+      await cells(w)[1].get('.level').trigger('mouseenter')
+      expect(list(w).findAllComponents({ name: 'StatSources' })).toHaveLength(1)
+      expect(cells(w)[1].getComponent({ name: 'StatSources' }).props('lines')).toEqual(AURA.sources[0])
+    })
+
+    it('la mention suit la langue de l’interface', () => {
+      store.status = { language: 'fr', itemLanguage: 'en' } as Status
+      expect(cells(panel(BOTH))[1].get('.aura').text()).toBe('Aura')
+    })
   })
 
   it('ses textes suivent la langue des objets, le choix du jeu d’armes celle de l’interface', async () => {
