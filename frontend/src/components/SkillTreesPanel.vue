@@ -16,9 +16,12 @@ defineProps<{ skills: SkillTrees }>()
 /** jeu d'armes affiché (0 = I, 1 = II), partagé avec les autres onglets de la fiche */
 const weaponSet = defineModel<number>('weaponSet', { required: true })
 
-/** grille d'un arbre, en pixels : colonnes de 64, lignes de 72, icône de 40 à 4 du haut de sa case */
+/**
+ * grille d'un arbre, en pixels : colonnes de 64, lignes de 96, icône de 40 à 4 du haut de sa case. Une case occupe
+ * 58 px (icône, écart de 2, carré du niveau de 16) : les 38 restants laissent voir la flèche vers la ligne suivante
+ */
 const COLUMN = 64
-const ROW = 72
+const ROW = 96
 const ICON = 40
 const ICON_TOP = 4
 const WIDTH = 3 * COLUMN
@@ -70,7 +73,7 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
     <div class="trees">
       <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
         <h4 class="panel-title">{{ tree.name }}</h4>
-        <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px` }">
+        <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px`, '--row': `${ROW}px` }">
           <!-- les flèches d'abord : les cases des compétences, positionnées, sont peintes par-dessus -->
           <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
             <defs>
@@ -200,7 +203,7 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 64px);
-  grid-template-rows: repeat(6, 72px);
+  grid-template-rows: repeat(6, var(--row)); /* hauteur de ligne donnée par ROW */
 }
 .arrows {
   position: absolute;
