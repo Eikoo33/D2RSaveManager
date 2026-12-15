@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
-import { t } from '../i18n'
+import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import StatSources from './StatSources.vue'
 
@@ -10,18 +10,25 @@ import StatSources from './StatSources.vue'
  * étroit), chacun dans sa grille de 6 lignes × 3 colonnes comme dans le jeu, une flèche de chaque prérequis vers la
  * compétence ; sous chaque compétence son niveau pour le jeu d'armes affiché (rien à 0, en bleu quand les objets le
  * montent), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
- * compétences données par les objets hors de la classe.
+ * compétences données par les objets hors de la classe. Les textes de l'onglet suivent la langue des objets (`tItem`,
+ * compositions comprises), sauf le choix du jeu d'armes, de l'interface. L'icône d'une compétence (avec son nom
+ * dans la liste des objets) est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche
+ * (`SkillDetails`).
  */
-defineProps<{ skills: SkillTrees }>()
+const props = defineProps<{ skills: SkillTrees; selectedId?: number | null }>()
+/** compétence choisie ; null quand on choisit de nouveau celle qui l'est déjà */
+const emit = defineEmits<{ select: [id: number | null] }>()
+const choose = (id: number) => emit('select', id === props.selectedId ? null : id)
 /** jeu d'armes affiché (0 = I, 1 = II), partagé avec les autres onglets de la fiche */
 const weaponSet = defineModel<number>('weaponSet', { required: true })
 
 /**
- * grille d'un arbre, en pixels : colonnes de 64, lignes de 96, icône de 40 à 4 du haut de sa case. Une case occupe
- * 58 px (icône, écart de 2, carré du niveau de 16) : les 38 restants laissent voir la flèche vers la ligne suivante
+ * grille d'un arbre, en pixels : colonnes de 64, lignes de 84, icône de 40 à 4 du haut de sa case. Une case occupe
+ * 58 px (icône, écart de 2, carré du niveau de 16) : les 26 restants laissent voir la flèche vers la ligne suivante
+ * (retour de l'utilisateur, 2026-12-15 : 72 trop serré, 96 trop étiré)
  */
 const COLUMN = 64
-const ROW = 96
+const ROW = 84
 const ICON = 40
 const ICON_TOP = 4
 const WIDTH = 3 * COLUMN
@@ -105,18 +112,20 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
             v-for="s in tree.skills"
             :key="s.id"
             class="skill"
-            :class="{ unlearned: !level(s) }"
+            :class="{ unlearned: !level(s), selected: s.id === selectedId }"
             :style="{ gridArea: `${s.row} / ${s.column}` }"
           >
-            <img
-              v-if="skillIcon(s.icon)"
-              class="skill-icon"
-              :src="skillIcon(s.icon)"
-              :alt="s.name"
-              :title="s.name"
-              draggable="false"
-            />
-            <span v-else class="skill-icon no-image">{{ s.name }}</span>
+            <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
+              <img
+                v-if="skillIcon(s.icon)"
+                class="skill-icon"
+                :src="skillIcon(s.icon)"
+                :alt="s.name"
+                :title="s.name"
+                draggable="false"
+              />
+              <span v-else class="skill-icon no-image">{{ s.name }}</span>
+            </button>
             <span
               v-if="level(s)"
               class="level"
@@ -128,24 +137,31 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
               @blur="hide"
             >
               {{ level(s) }}
-              <StatSources v-if="shown === `${k}-${s.id}`" :lines="s.sources[weaponSet]" :total="level(s)" />
+              <StatSources
+                v-if="shown === `${k}-${s.id}`"
+                :lines="s.sources[weaponSet]"
+                :total="level(s)"
+                item-texts
+              />
             </span>
           </div>
         </div>
       </section>
     </div>
     <section v-if="skills.itemSkills.length" class="item-skills panel">
-      <h4 class="panel-title">{{ t('skills.fromItems') }}</h4>
-      <div v-for="s in skills.itemSkills" :key="s.id" class="item-skill">
-        <img
-          v-if="skillIcon(s.icon)"
-          class="skill-icon"
-          :src="skillIcon(s.icon)"
-          :alt="s.name"
-          :title="s.name"
-          draggable="false"
-        />
-        <span class="name">{{ s.name }}</span>
+      <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
+      <div v-for="s in skills.itemSkills" :key="s.id" class="item-skill" :class="{ selected: s.id === selectedId }">
+        <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
+          <img
+            v-if="skillIcon(s.icon)"
+            class="skill-icon"
+            :src="skillIcon(s.icon)"
+            :alt="s.name"
+            :title="s.name"
+            draggable="false"
+          />
+          <span class="name">{{ s.name }}</span>
+        </button>
         <span
           v-if="level(s)"
           class="level"
@@ -157,7 +173,12 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
           @blur="hide"
         >
           {{ level(s) }}
-          <StatSources v-if="shown === `item-${s.id}`" :lines="s.sources[weaponSet]" :total="level(s)" />
+          <StatSources
+            v-if="shown === `item-${s.id}`"
+            :lines="s.sources[weaponSet]"
+            :total="level(s)"
+            item-texts
+          />
         </span>
       </div>
     </section>
@@ -244,6 +265,28 @@ marker path {
   text-align: center;
   color: var(--muted);
 }
+/* icône (et nom dans la liste des objets) cliquable : un bouton sans cadre ni fond, l'icône faisant le visuel ;
+   survolée, son cadre passe à l'or terni ; choisie (détaillée à droite), cadre d'or et halo, comme une quête choisie */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+}
+.pick:hover:not(:disabled) {
+  background: none;
+}
+.pick:hover .skill-icon {
+  border-color: var(--gold-dim);
+}
+.selected .skill-icon {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
 /* compétence sans niveau : estompée, comme dans le jeu, assombrie plutôt que transparente pour que les flèches
    restent cachées dessous */
 .unlearned .skill-icon {
@@ -308,8 +351,11 @@ marker path {
   width: 32px;
   height: 32px;
 }
-.item-skill .name {
+.item-skill .pick {
   flex: 1;
+}
+.item-skill.selected .name {
+  color: var(--gold);
 }
 .item-skill .level :deep(.sources) {
   left: auto;

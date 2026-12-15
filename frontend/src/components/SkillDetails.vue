@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { ItemSkillLine, SkillCell, SkillTree } from '../api'
+import { t, tItem } from '../i18n'
+import { skillIcon } from '../skillIcons'
+import StatSources from './StatSources.vue'
+
+/**
+ * colonne de droite de l'onglet Compétences : le détail de la compétence choisie, son arbre (ou « donnée par les
+ * objets », `tree` nul), puis, pour une compétence d'arbre, son niveau requis, ses prérequis et ses points investis,
+ * enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau (`StatSources`,
+ * comme l'infobulle de l'arbre, ici dans la colonne). Ses textes suivent la langue des objets (`tItem`), sauf
+ * « Fermer », de l'interface.
+ */
+const props = defineProps<{ skill: SkillCell | ItemSkillLine; tree: SkillTree | null; weaponSet: number }>()
+/** retour à la fiche de l'objet */
+const emit = defineEmits<{ back: [] }>()
+
+const SETS = ['I', 'II']
+
+/** niveau du jeu d'armes affiché : sa composition n'est montrée que s'il n'est pas nul */
+const level = computed(() => props.skill.levels[props.weaponSet])
+
+/** compétence d'un arbre : ses lignes propres (prérequis seulement s'il y en a) ; aucune pour celle des objets */
+const treeRows = computed(() => {
+  const s = props.skill
+  if (!('base' in s)) return []
+  const names = s.requires.map((id) => props.tree!.skills.find((c) => c.id === id)!.name)
+  return [
+    { label: tItem('skills.detail.requiredLevel'), value: String(s.requiredLevel) },
+    ...(names.length ? [{ label: tItem('skills.detail.requires'), value: names.join(', ') }] : []),
+    { label: tItem('skills.detail.base'), value: String(s.base) },
+  ]
+})
+</script>
+
+<template>
+  <section class="skill-detail panel">
+    <button type="button" class="small close" @click="emit('back')">{{ t('skills.detail.close') }}</button>
+    <div class="skill-title">
+      <img
+        v-if="skillIcon(skill.icon)"
+        class="skill-icon"
+        :src="skillIcon(skill.icon)"
+        :alt="skill.name"
+        draggable="false"
+      />
+      <span v-else class="skill-icon no-image">{{ skill.name }}</span>
+      <div>
+        <h4>{{ skill.name }}</h4>
+        <div class="origin muted">{{ tree ? tree.name : tItem('skills.detail.fromItems') }}</div>
+      </div>
+    </div>
+    <table class="facts">
+      <tr v-for="r in treeRows" :key="r.label">
+        <th>{{ r.label }}</th>
+        <td>{{ r.value }}</td>
+      </tr>
+      <tr v-for="(n, i) in skill.levels" :key="i" class="level" :class="{ shown: i === weaponSet }">
+        <th>{{ tItem('skills.detail.level', { set: SETS[i] }) }}</th>
+        <td>{{ n }}</td>
+      </tr>
+    </table>
+    <div v-if="level" class="composition">
+      <h5>{{ tItem('skills.detail.composition', { set: SETS[weaponSet] }) }}</h5>
+      <StatSources :lines="skill.sources[weaponSet]" :total="level" item-texts />
+    </div>
+  </section>
+</template>
+
+<style scoped>
+/* comme le détail d'une quête : « Fermer », l'icône agrandie à côté du nom et de l'arbre, puis un tableau de lignes
+   sous un filet ; le jeu d'armes affiché distingué comme une quête choisie (fond, filet d'or à gauche) */
+.close {
+  margin-bottom: 10px;
+}
+.skill-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.skill-icon {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+.no-image {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--muted);
+}
+.skill-title h4 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: normal;
+  color: var(--gold);
+}
+table.facts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.facts th,
+.facts td {
+  padding: 3px 4px;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+}
+.facts th {
+  width: 55%;
+  font-weight: normal;
+  color: var(--muted);
+}
+.facts td {
+  font-variant-numeric: tabular-nums;
+}
+.facts tr.shown {
+  background: var(--panel-3);
+}
+.facts tr.shown > :first-child {
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+/* composition : sous un petit titre or, le bloc de l'infobulle posé dans la colonne (ni flottant ni ombré), à la
+   largeur de son texte, aligné à gauche (retour de l'utilisateur, 2026-12-15 : il prenait toute la colonne) */
+h5 {
+  margin: 12px 0 4px;
+  font-family: Georgia, serif;
+  font-size: 12.5px;
+  font-weight: normal;
+  color: var(--gold);
+}
+.composition :deep(.sources) {
+  position: static;
+  width: fit-content;
+  margin: 0;
+  box-shadow: none;
+}
+</style>

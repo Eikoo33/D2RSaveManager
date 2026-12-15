@@ -60,8 +60,8 @@ const SKILLS: SkillTrees = {
   itemSkills: [],
 }
 
-const panel = (skills: SkillTrees = SKILLS, weaponSet = 0): W =>
-  mount(SkillTreesPanel, { props: { skills, weaponSet } })
+const panel = (skills: SkillTrees = SKILLS, weaponSet = 0, selectedId: number | null = null): W =>
+  mount(SkillTreesPanel, { props: { skills, weaponSet, selectedId } })
 /** cellule de la compétence nommée (nom écrit, ou texte de remplacement de son icône) */
 const skill = (w: W, name: string) =>
   w.findAll('.skill').find((c) => c.text().includes(name) || c.find(`img[alt="${name}"]`).exists())!
@@ -94,11 +94,11 @@ describe('arbres de compétences', () => {
     expect(skill(w, 'Fire Bolt').get('.skill-icon.no-image').text()).toBe('Fire Bolt')
   })
 
-  it('donne à la grille 6 lignes de 96 px, assez pour que la flèche vers la ligne suivante se voie', () => {
+  it('donne à la grille 6 lignes de 84 px, assez pour que la flèche vers la ligne suivante se voie', () => {
     const grid = panel().get('.tree .grid')
-    expect(grid.attributes('style')).toContain('height: 576px')
-    expect(grid.attributes('style')).toContain('--row: 96px')
-    expect(grid.get('svg.arrows').attributes('height')).toBe('576')
+    expect(grid.attributes('style')).toContain('height: 504px')
+    expect(grid.attributes('style')).toContain('--row: 84px')
+    expect(grid.get('svg.arrows').attributes('height')).toBe('504')
   })
 
   it('trace une flèche du centre de l’icône de chaque prérequis jusqu’au bord de celle de la compétence', () => {
@@ -107,12 +107,12 @@ describe('arbres de compétences', () => {
       const a = l.attributes()
       return [a.x1, a.y1, a.x2, a.y2].map(Number)
     })
-    // colonnes de 64 px (centre à 32 + 64 × (colonne - 1)), lignes de 96 px, icône de 40 px à 4 px du haut : le
-    // centre d'une icône est à 24 + 96 × (ligne - 1) ; la pointe s'arrête là où le trait entre dans l'icône
-    expect(arrows[0]).toEqual([96, 24, 96, 196])
-    expect(arrows[1].slice(0, 3)).toEqual([96, 216, 160 - (64 * 20) / 192])
-    expect(arrows[1][3]).toBe(388)
-    expect(arrows[2]).toEqual([160, 120, 160, 388])
+    // colonnes de 64 px (centre à 32 + 64 × (colonne - 1)), lignes de 84 px, icône de 40 px à 4 px du haut : le
+    // centre d'une icône est à 24 + 84 × (ligne - 1) ; la pointe s'arrête là où le trait entre dans l'icône
+    expect(arrows[0]).toEqual([96, 24, 96, 172])
+    expect(arrows[1].slice(0, 3)).toEqual([96, 192, 160 - (64 * 20) / 168])
+    expect(arrows[1][3]).toBe(340)
+    expect(arrows[2]).toEqual([160, 108, 160, 340])
     expect(w.findAll('.tree')[1].findAll('line.arrow')).toHaveLength(0)
   })
 
@@ -195,6 +195,36 @@ describe('arbres de compétences', () => {
   })
 })
 
+describe('choix d’une compétence, détaillée dans la colonne de droite', () => {
+  it('l’icône est un bouton : un clic émet la compétence choisie, même sans niveau', async () => {
+    const w = panel()
+    const button = skill(w, 'Fire Ball').get('button.pick')
+    expect(button.attributes('type')).toBe('button')
+    await button.trigger('click')
+    await skill(w, 'Warmth').get('button.pick').trigger('click')
+    expect(w.emitted('select')).toEqual([[47], [37]])
+  })
+
+  it('distingue la compétence choisie ; la choisir de nouveau émet null', async () => {
+    const w = panel(SKILLS, 0, 47)
+    const pressed = (name: string) => skill(w, name).get('button.pick').attributes('aria-pressed')
+    expect(skill(w, 'Fire Ball').classes()).toContain('selected')
+    expect(skill(w, 'Fire Bolt').classes()).not.toContain('selected')
+    expect([pressed('Fire Ball'), pressed('Fire Bolt')]).toEqual(['true', 'false'])
+    await skill(w, 'Fire Ball').get('button.pick').trigger('click')
+    expect(w.emitted('select')).toEqual([[null]])
+  })
+
+  it('une compétence des objets se choisit de même par son icône et son nom', async () => {
+    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] }, 0, 54)
+    const line = w.get('.item-skill')
+    expect(line.classes()).toContain('selected')
+    expect(line.get('button.pick').text()).toContain('Teleport')
+    await line.get('button.pick').trigger('click')
+    expect(w.emitted('select')).toEqual([[null]])
+  })
+})
+
 describe('compétences des objets', () => {
   const WITH_ITEMS = { ...SKILLS, itemSkills: [TELEPORT] }
   const list = (w: W) => w.get('.item-skills')
@@ -236,7 +266,21 @@ describe('compétences des objets', () => {
   })
 
   it('en français', () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     expect(list(panel(WITH_ITEMS)).get('.panel-title').text()).toBe('Compétences des objets')
+  })
+
+  it('ses textes suivent la langue des objets, le choix du jeu d’armes celle de l’interface', async () => {
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, value: 1 }
+    const ball = { ...FIRE_BALL, sources: [[base(20), tal], []] as [SourceLine[], SourceLine[]] }
+    const fire = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, ball, METEOR] }
+    const w = panel({ trees: [fire, ...SKILLS.trees.slice(1)], itemSkills: [{ ...TELEPORT, sources: [[tal], []] }] })
+    expect(list(w).get('.panel-title').text()).toBe('Skills from items')
+    expect(w.get('.swap button').attributes('title')).toBe("Jeu d'armes I")
+    await list(w).get('.level').trigger('mouseenter')
+    expect(list(w).text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
+    await skill(w, 'Fire Ball').get('.level').trigger('mouseenter')
+    expect(skill(w, 'Fire Ball').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
   })
 })

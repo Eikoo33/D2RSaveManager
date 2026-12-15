@@ -1,0 +1,155 @@
+import { mount, type VueWrapper } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { ItemSkillLine, SkillCell, SkillTree, SourceLine, Status } from '../api'
+import { store } from '../store'
+import fireBall from '../assets/skills/fireball.png'
+import SkillDetails from './SkillDetails.vue'
+
+type W = VueWrapper<InstanceType<typeof SkillDetails>>
+
+const base = (value: number): SourceLine => ({ kind: 'base', name: null, pieces: null, value })
+const item = (name: string, value: number): SourceLine => ({ kind: 'item', name, pieces: null, value })
+
+/** compétence d'un arbre ; `over` remplace les champs donnés */
+const cell = (over: Partial<SkillCell> = {}): SkillCell => ({
+  id: 36,
+  name: 'Fire Bolt',
+  icon: 'nosuchskill',
+  row: 1,
+  column: 2,
+  requiredLevel: 1,
+  requires: [],
+  base: 0,
+  levels: [0, 0],
+  sources: [[], []],
+  ...over,
+})
+
+const FIRE_BOLT = cell({ base: 20, levels: [20, 20], sources: [[base(20)], [base(20)]] })
+const WARMTH = cell({ id: 37, name: 'Warmth', row: 2, column: 3, requiredLevel: 6 })
+const FIRE_BALL = cell({
+  id: 47,
+  name: 'Fire Ball',
+  icon: 'fireball',
+  row: 3,
+  column: 2,
+  requiredLevel: 12,
+  requires: [36, 37],
+  base: 20,
+  levels: [23, 21],
+  sources: [
+    [base(20), item('Harlequin Crest', 2), item('Spirit', 1)],
+    [base(20), item('Harlequin Crest', 1)],
+  ],
+})
+const FIRE: SkillTree = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, FIRE_BALL] }
+const TELEPORT: ItemSkillLine = {
+  id: 54,
+  name: 'Teleport',
+  icon: 'teleport',
+  levels: [1, 0],
+  sources: [[item('Enigma', 1)], []],
+}
+
+const details = (skill: SkillCell | ItemSkillLine = FIRE_BALL, tree: SkillTree | null = FIRE, weaponSet = 0): W =>
+  mount(SkillDetails, { props: { skill, tree, weaponSet } })
+/** lignes du tableau : libellé puis valeur */
+const rows = (w: W) => w.findAll('table.facts tr').map((r) => [r.get('th').text(), r.get('td').text()])
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+})
+
+describe('détail d’une compétence', () => {
+  it('montre l’icône agrandie, le nom de la compétence et son arbre', () => {
+    const w = details()
+    expect(w.get('img.skill-icon').attributes()).toMatchObject({ src: fireBall, alt: 'Fire Ball' })
+    expect(w.get('h4').text()).toBe('Fire Ball')
+    expect(w.get('.origin').text()).toBe('Fire Spells')
+  })
+  it('sans image, écrit le nom dans le cadre de l’icône', () => {
+    const w = details(FIRE_BOLT)
+    expect(w.find('img').exists()).toBe(false)
+    expect(w.get('.skill-icon.no-image').text()).toBe('Fire Bolt')
+  })
+
+  it('d’un arbre : niveau requis, prérequis, points investis puis niveau de chaque jeu d’armes', () => {
+    expect(rows(details())).toEqual([
+      ['Required level', '12'],
+      ['Prerequisites', 'Fire Bolt, Warmth'],
+      ['Points invested', '20'],
+      ['Level, weapon set I', '23'],
+      ['Level, weapon set II', '21'],
+    ])
+  })
+
+  it('sans prérequis, n’en écrit aucune ligne', () => {
+    expect(rows(details(FIRE_BOLT)).map((r) => r[0])).not.toContain('Prerequisites')
+  })
+
+  it('donnée par les objets : le dit à la place de l’arbre, avec seulement ses niveaux', () => {
+    const w = details(TELEPORT, null)
+    expect(w.get('.origin').text()).toBe('Given by items')
+    expect(rows(w)).toEqual([
+      ['Level, weapon set I', '1'],
+      ['Level, weapon set II', '0'],
+    ])
+  })
+
+  it('distingue la ligne du jeu d’armes affiché', () => {
+    const shown = (w: W) => w.findAll('table.facts tr.level').map((r) => r.classes().includes('shown'))
+    expect(shown(details())).toEqual([true, false])
+    expect(shown(details(FIRE_BALL, FIRE, 1))).toEqual([false, true])
+  })
+  it('détaille la composition du niveau du jeu d’armes affiché, comme l’infobulle de l’arbre', () => {
+    const w = details(FIRE_BALL, FIRE, 1)
+    expect(w.get('.composition h5').text()).toBe('Level composition, weapon set II')
+    expect(w.get('.composition').getComponent({ name: 'StatSources' }).props()).toMatchObject({
+      lines: FIRE_BALL.sources[1],
+      total: 21,
+    })
+    expect(w.get('.composition').text()).toContain('Harlequin Crest')
+  })
+
+  it('sans niveau dans le jeu d’armes affiché, aucune composition', () => {
+    expect(details(TELEPORT, null, 1).find('.composition').exists()).toBe(false)
+    expect(details(WARMTH).find('.composition').exists()).toBe(false)
+  })
+
+  it('« Fermer » rend la colonne à la fiche de l’objet', async () => {
+    const w = details()
+    await w.get('button.close').trigger('click')
+    expect(w.emitted('back')).toEqual([[]])
+  })
+
+  it('en français', () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const w = details()
+    expect(w.get('button.close').text()).toBe('Fermer')
+    expect(rows(w).map((r) => r[0])).toEqual([
+      'Niveau requis',
+      'Prérequis',
+      'Points investis',
+      "Niveau, jeu d'armes I",
+      "Niveau, jeu d'armes II",
+    ])
+    expect(w.get('.composition h5').text()).toBe("Composition du niveau, jeu d'armes I")
+    expect(details(TELEPORT, null).get('.origin').text()).toBe('Donnée par les objets')
+  })
+  it('ses textes suivent la langue des objets, « Fermer » celle de l’interface', () => {
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, value: 1 }
+    const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
+    expect(w.get('button.close').text()).toBe('Fermer')
+    expect(rows(w).map((r) => r[0])).toEqual([
+      'Required level',
+      'Prerequisites',
+      'Points invested',
+      'Level, weapon set I',
+      'Level, weapon set II',
+    ])
+    expect(w.get('.composition h5').text()).toBe('Level composition, weapon set I')
+    expect(w.get('.composition').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
+    expect(details(TELEPORT, null).get('.origin').text()).toBe('Given by items')
+  })
+})
