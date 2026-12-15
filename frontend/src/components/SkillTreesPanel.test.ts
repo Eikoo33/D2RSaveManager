@@ -157,6 +157,14 @@ describe('arbres de compétences', () => {
     expect(w.emitted('update:weaponSet')).toEqual([[1]])
   })
 
+  it('pose le choix du jeu d’armes au-dessus des arbres, dans un bloc à leur largeur', () => {
+    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] })
+    const block = w.get('.trees-block')
+    expect(block.element.children[0].classList).toContain('swap')
+    expect(block.element.children[1].classList).toContain('trees')
+    expect(block.find('.item-skills').exists()).toBe(false)
+  })
+
   it('montre la composition du niveau au survol, pour le jeu d’armes affiché', async () => {
     const w = panel(SKILLS, 1)
     const level = skill(w, 'Fire Ball').get('.level')

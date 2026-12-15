@@ -8,8 +8,8 @@ import StatSources from './StatSources.vue'
 /**
  * Onglet Compétences de la fiche : les trois arbres de la classe côte à côte (passant à la ligne quand l'onglet est
  * étroit), chacun dans sa grille de 6 lignes × 3 colonnes comme dans le jeu, une flèche de chaque prérequis vers la
- * compétence ; sous chaque compétence son niveau pour le jeu d'armes affiché (rien à 0, en bleu quand les objets le
- * montent), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
+ * compétence, le choix du jeu d'armes au-dessus de leur bord droit ; sous chaque compétence son niveau pour le jeu
+ * d'armes affiché (rien à 0, en bleu quand les objets le montent), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
  * compétences données par les objets hors de la classe. Les textes de l'onglet suivent la langue des objets (`tItem`,
  * compositions comprises), sauf le choix du jeu d'armes, de l'interface. L'icône d'une compétence (avec son nom
  * dans la liste des objets) est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche
@@ -64,89 +64,93 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
 
 <template>
   <div class="skill-trees">
-    <div class="swap">
-      <button
-        v-for="(label, i) in ['I', 'II']"
-        :key="label"
-        type="button"
-        class="ghost small"
-        :class="{ on: weaponSet === i }"
-        :title="t('layout.weaponSet', { n: label })"
-        @click="weaponSet = i"
-      >
-        {{ label }}
-      </button>
-    </div>
-    <div class="trees">
-      <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
-        <h4 class="panel-title">{{ tree.name }}</h4>
-        <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px`, '--row': `${ROW}px` }">
-          <!-- les flèches d'abord : les cases des compétences, positionnées, sont peintes par-dessus -->
-          <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
-            <defs>
-              <!-- pointe de flèche, une par arbre (identifiant unique dans la page) -->
-              <marker
-                :id="`skill-arrow-${k}`"
-                viewBox="0 0 8 8"
-                refX="8"
-                refY="4"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto"
-              >
-                <path d="M0,0 L8,4 L0,8 z" />
-              </marker>
-            </defs>
-            <line
-              v-for="a in arrows(tree)"
-              :key="a.key"
-              class="arrow"
-              :x1="a.x1"
-              :y1="a.y1"
-              :x2="a.x2"
-              :y2="a.y2"
-              :marker-end="`url(#skill-arrow-${k})`"
-            />
-          </svg>
-          <div
-            v-for="s in tree.skills"
-            :key="s.id"
-            class="skill"
-            :class="{ unlearned: !level(s), selected: s.id === selectedId }"
-            :style="{ gridArea: `${s.row} / ${s.column}` }"
-          >
-            <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
-              <img
-                v-if="skillIcon(s.icon)"
-                class="skill-icon"
-                :src="skillIcon(s.icon)"
-                :alt="s.name"
-                :title="s.name"
-                draggable="false"
+    <!-- le choix du jeu d'armes et les arbres dans un bloc à la largeur des arbres : le choix reste au-dessus du bord
+         droit des arbres de la première ligne, quelle que soit la largeur de l'onglet -->
+    <div class="trees-block">
+      <div class="swap">
+        <button
+          v-for="(label, i) in ['I', 'II']"
+          :key="label"
+          type="button"
+          class="ghost small"
+          :class="{ on: weaponSet === i }"
+          :title="t('layout.weaponSet', { n: label })"
+          @click="weaponSet = i"
+        >
+          {{ label }}
+        </button>
+      </div>
+      <div class="trees">
+        <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
+          <h4 class="panel-title">{{ tree.name }}</h4>
+          <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px`, '--row': `${ROW}px` }">
+            <!-- les flèches d'abord : les cases des compétences, positionnées, sont peintes par-dessus -->
+            <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
+              <defs>
+                <!-- pointe de flèche, une par arbre (identifiant unique dans la page) -->
+                <marker
+                  :id="`skill-arrow-${k}`"
+                  viewBox="0 0 8 8"
+                  refX="8"
+                  refY="4"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path d="M0,0 L8,4 L0,8 z" />
+                </marker>
+              </defs>
+              <line
+                v-for="a in arrows(tree)"
+                :key="a.key"
+                class="arrow"
+                :x1="a.x1"
+                :y1="a.y1"
+                :x2="a.x2"
+                :y2="a.y2"
+                :marker-end="`url(#skill-arrow-${k})`"
               />
-              <span v-else class="skill-icon no-image">{{ s.name }}</span>
-            </button>
-            <span
-              v-if="level(s)"
-              class="level"
-              :class="{ raised: raised(s), 'anchor-left': s.column === 1, 'anchor-right': s.column === 3 }"
-              tabindex="0"
-              @mouseenter="shown = `${k}-${s.id}`"
-              @focus="shown = `${k}-${s.id}`"
-              @mouseleave="hide"
-              @blur="hide"
+            </svg>
+            <div
+              v-for="s in tree.skills"
+              :key="s.id"
+              class="skill"
+              :class="{ unlearned: !level(s), selected: s.id === selectedId }"
+              :style="{ gridArea: `${s.row} / ${s.column}` }"
             >
-              {{ level(s) }}
-              <StatSources
-                v-if="shown === `${k}-${s.id}`"
-                :lines="s.sources[weaponSet]"
-                :total="level(s)"
-                item-texts
-              />
-            </span>
+              <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
+                <img
+                  v-if="skillIcon(s.icon)"
+                  class="skill-icon"
+                  :src="skillIcon(s.icon)"
+                  :alt="s.name"
+                  :title="s.name"
+                  draggable="false"
+                />
+                <span v-else class="skill-icon no-image">{{ s.name }}</span>
+              </button>
+              <span
+                v-if="level(s)"
+                class="level"
+                :class="{ raised: raised(s), 'anchor-left': s.column === 1, 'anchor-right': s.column === 3 }"
+                tabindex="0"
+                @mouseenter="shown = `${k}-${s.id}`"
+                @focus="shown = `${k}-${s.id}`"
+                @mouseleave="hide"
+                @blur="hide"
+              >
+                {{ level(s) }}
+                <StatSources
+                  v-if="shown === `${k}-${s.id}`"
+                  :lines="s.sources[weaponSet]"
+                  :total="level(s)"
+                  item-texts
+                />
+              </span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
     <section v-if="skills.itemSkills.length" class="item-skills panel">
       <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
@@ -187,9 +191,30 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
 
 <style scoped>
 .skill-trees {
+  container: skill-trees / inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+/* bloc du choix du jeu d'armes et des arbres, à la largeur des arbres (retour de l'utilisateur, 2026-12-15 : le choix,
+   au bord droit de l'onglet, était loin des arbres). Un bloc dont les arbres passent à la ligne prendrait toute la
+   largeur de l'onglet : sa largeur est bornée à celle des arbres qui tiennent sur une ligne (arbre de 218 px : grille
+   de 192, marges et cadre du panneau ; écart de 16) */
+.trees-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: fit-content;
+}
+@container skill-trees (width < 686px) {
+  .trees-block {
+    max-width: 452px;
+  }
+}
+@container skill-trees (width < 452px) {
+  .trees-block {
+    max-width: 218px;
+  }
 }
 /* choix du jeu d'armes, comme sur la poupée de l'onglet Personnage, aligné à droite au-dessus des arbres */
 .swap {
@@ -212,8 +237,10 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
   align-items: flex-start;
   gap: 16px;
 }
+/* largeur de la grille (un titre plus long passe à la ligne) : celle que suppose la borne du bloc */
 .tree {
   flex: none;
+  width: min-content;
 }
 .tree .panel-title {
   text-align: center;
