@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/skill-trees`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): S1 to S6b done and merged; S6c (skill detail on click) next, then S7 (user guide, final check) left.**
+**State (2026-12-15): S1 to S6d done and merged; S7 (user guide, final check) left.**
 
 ## Goal
 
@@ -46,6 +46,6 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S5 | front end: the skill icons from diablo2.io (`…/styles/zulu/theme/images/items/<image>_graphic.png`, image names matched by displayed skill name), 240 files saved under the backend icon key (8 classes × 30, Warlock included, 112×112 for it, 100×100 for the others); `skillIcons.ts` unchanged | done (runner: 1076 tests, 100% lines and branches, build OK) |
 | S6 | front end: Skills tab (`SkillTreesPanel`): three trees (grid 6×3, 64×72 px cells), SVG arrows from each prerequisite, level hidden at 0, normal when equal to `base`, blue when raised, `StatSources` tooltip on hover / focus, weapon set I / II toggle always shown, "Skills from items" list, hidden for mules, i18n `detail.tab.skills`, `skills.fromItems`; a skill at level 0 is dimmed like an unlearned skill in the game (developer's choice, to confirm with the user) | done (runner: 1094 tests, 55 files, 100% lines and branches, build OK) |
 | S6b | front end: arrows from the centre of the icons, level in a small square in the interface colours (`--panel-3`, `--gold-dim` border), tooltip not cut at the edges, rows of 96 px so that the arrow between two rows stays visible (user feedback) | done (runner: 1098 tests, 55 files, 100% lines and branches, build OK) |
-| S6c | front end: detail of a clicked skill in the right column; rows of 84 px (72 too tight, 96 too stretched); composition box fitted to its text; own hint in the empty column; texts in the item language | started |
+| S6c | front end: detail of a clicked skill in the right column; rows of 84 px (72 too tight, 96 too stretched); composition box fitted to its text; own hint in the empty column; texts in the item language | done (runner: 1120 tests, 56 files, 100% lines and branches, build OK) |
 | S6d | backend: names of the trees and skills in the item language | done (runner: GATES OK, openapi copies identical, golden files unchanged) |
 | S7 | user guide (text, screenshot, PDF), documents of their category, final check | last |
