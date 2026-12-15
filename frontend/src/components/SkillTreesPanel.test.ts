@@ -116,6 +116,20 @@ describe('arbres de compétences', () => {
     expect(w.findAll('.tree')[1].findAll('line.arrow')).toHaveLength(0)
   })
 
+  it('grise la flèche (trait et pointe) vers une compétence sans niveau pour le jeu d’armes affiché', async () => {
+    // Meteor : niveau 1 avec le jeu d'armes I, 0 avec le II
+    const meteor = cell({ ...METEOR, requires: [36], levels: [1, 0] })
+    const trees = [{ name: 'Fire Spells', skills: [FIRE_BOLT, meteor] }, ...SKILLS.trees.slice(1)]
+    const w = panel({ ...SKILLS, trees })
+    const arrow = () => w.get('.tree line.arrow')
+    expect(arrow().classes()).not.toContain('inactive')
+    expect(arrow().attributes('marker-end')).toBe('url(#skill-arrow-0)')
+    await w.setProps({ weaponSet: 1 })
+    expect(arrow().classes()).toContain('inactive')
+    expect(arrow().attributes('marker-end')).toBe('url(#skill-arrow-0-inactive)')
+    expect(w.find('marker#skill-arrow-0-inactive').exists()).toBe(true)
+  })
+
   it('trace une flèche horizontale vers une compétence de la même ligne', () => {
     const goatman = cell({ id: 60, name: 'Summon Goatman', row: 1, column: 1 })
     const mastery = cell({ id: 61, name: 'Demonic Mastery', row: 1, column: 2, requires: [60] })
