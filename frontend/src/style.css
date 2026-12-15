@@ -20,6 +20,9 @@
   /* fond d'un objet inutilisable (conditions non remplies), comme le fond rouge du jeu */
   --unusable-bg: rgba(150, 18, 14, 0.62);
   --blue: #6a8fd8;
+  /* source charme des compositions (statistiques, compétences) : bleu foncé, distinct de --blue (niveau monté par les
+     objets) et de --q-magic ; contraste 4,2:1 sur le fond des infobulles, 3,9:1 sur --panel, 3,6:1 sur --panel-2 */
+  --charm: #4a6fc4;
   /* dégâts par type, couleurs du jeu (écran du mercenaire, fiches des objets) */
   --dmg-fire: #ff5a4a;
   --dmg-cold: #6f8cff;
@@ -279,6 +282,18 @@ input::placeholder {
 .badge.warn {
   color: #ffcc66;
   border-color: #6b5320;
+}
+
+/* ligne d'une source charme dans une composition (charmTones.ts) : charme en bleu foncé, Torche de l'Enfer en orange
+   (comme un objet artisanal), Annihilus en jaune (comme un objet rare) */
+.tone-charm {
+  color: var(--charm);
+}
+.tone-torch {
+  color: var(--q-crafted);
+}
+.tone-annihilus {
+  color: var(--q-rare);
 }
 
 .q-unique {

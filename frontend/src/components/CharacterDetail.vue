@@ -44,6 +44,7 @@ import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
+import { provideSourceTones } from '../charmTones'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -54,6 +55,8 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
+/** sources charmes colorées dans les compositions des onglets (statistiques, compétences), d'après ces objets */
+provideSourceTones(items)
 /** cases des grilles prises par des objets cachés (objets divers non listés) */
 const hiddenCells = ref<OccupiedCells[]>([])
 /** objets cachés des grilles et de l'équipement : dans les layouts seulement, jamais dans la liste */

@@ -559,6 +559,28 @@ describe('fiche du personnage', () => {
         expect(detail(w).props()).toMatchObject({ skill: TELEPORT, tree: null })
       })
 
+      it("un bonus venu d'un charme de la fiche est coloré dans le résumé", async () => {
+        const torch = full('Torch', 'inventory', { category: 'char', uniqueId: 400 })
+        const source = (name: string, itemId: string) => ({
+          kind: 'allSkills',
+          value: 1,
+          target: null,
+          source: 'item',
+          name,
+          pieces: null,
+          itemId,
+        })
+        const bonuses = [[source('Torch', 'Torch'), source('Shako', 'Shako')], []]
+        vi.spyOn(api, 'character').mockResolvedValue({
+          ...EMPTY_SHEET,
+          items: [...ITEMS, torch],
+          skills: { ...WITH_SKILLS, bonuses },
+        } as never)
+        const w = await sheet(CHARACTER, {}, 'Skills')
+        const rows = summary(w).findAll('table.bonuses tr')
+        expect(rows.map((r) => r.classes('tone-torch'))).toEqual([true, false])
+      })
+
       it('la choisir de nouveau ou « Fermer » revient au résumé', async () => {
         const w = await withSkills()
         await choose(w, 36)

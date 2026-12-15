@@ -2,13 +2,15 @@
 import { computed } from 'vue'
 import type { SkillBonus, SkillTrees } from '../api'
 import { t, tItem, type Key } from '../i18n'
+import { useSourceTone } from '../charmTones'
 
 /**
  * colonne de droite de l'onglet Compétences sans compétence choisie : le résumé, comme celui des quêtes. Les points
  * investis par arbre puis leur total, enfin les bonus de compétences des objets du jeu d'armes affiché, chacun avec sa
  * source (objet, bonus de set), nommée comme les lignes du détail d'une statistique. Ses textes suivent la langue des
  * objets (`tItem`), sauf l'invitation à choisir une compétence, du site. Le nom d'un objet source est cliquable :
- * `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte.
+ * `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte. La ligne entière d'un bonus venu
+ * d'un charme prend sa couleur (`useSourceTone`, comme dans le détail d'une statistique).
  */
 const props = defineProps<{ skills: SkillTrees; weaponSet: number; classId: number }>()
 /** objet à montrer (son `ItemRecord.id`) */
@@ -35,6 +37,8 @@ const bonusText = (b: SkillBonus) => {
 }
 /** source d'un bonus, avec les libellés du détail d'une statistique */
 const sourceText = (b: SkillBonus) => tItem(`stats.source.${b.source}`, { name: b.name, pieces: b.pieces })
+/** couleur d'un bonus venu d'un charme */
+const tone = useSourceTone()
 </script>
 
 <template>
@@ -59,7 +63,7 @@ const sourceText = (b: SkillBonus) => tItem(`stats.source.${b.source}`, { name: 
       <h4 class="panel-title">{{ tItem('skills.summary.bonuses', { set: SETS[weaponSet] }) }}</h4>
       <table v-if="bonuses.length" class="bonuses">
         <tbody>
-          <tr v-for="(b, i) in bonuses" :key="i" :class="{ 'q-set': b.source !== 'item' }">
+          <tr v-for="(b, i) in bonuses" :key="i" :class="[{ 'q-set': b.source !== 'item' }, tone(b.itemId)]">
             <th>{{ bonusText(b) }}</th>
             <td>
               <button v-if="b.itemId" type="button" class="link" @click="emit('pick', b.itemId)">
@@ -108,11 +112,13 @@ td {
 .total > * {
   font-weight: 600;
 }
-/* bonus : le bonus au texte, sa source estompée ; un bonus de set en vert de set, comme dans le détail */
+/* bonus : le bonus au texte, sa source estompée ; un bonus de set en vert de set, celui d'un charme dans sa couleur
+   (ligne entière), comme dans le détail */
 .bonuses td {
   color: var(--muted);
 }
-.bonuses .q-set > * {
+.bonuses .q-set > *,
+.bonuses [class*='tone-'] > * {
   color: inherit;
 }
 </style>
