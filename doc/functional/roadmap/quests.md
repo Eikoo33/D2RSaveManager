@@ -31,7 +31,7 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 
 ## Open questions
 
-- Meaning of the other bits (for example Eikar, Nightmare, Den of Evil `0x000C`: bits 2 and 3 without bit 0, although the character finished Hell; bit 15 set on many words of the reference saves: Tools of the Trade `0x804A`, Siege on Harrogath `0x9021`), and Akara's respecialisation: to check with the user in the game.
+- Meaning of the other bits (for example Eikar, Nightmare, Sisters' Burial Grounds `0x000C`: bits 2 and 3 without bit 0 nor 1, shown as started; most likely a quest started then skipped, as Blood Raven can be; bit 15 set on many words of the reference saves: Tools of the Trade `0x804A`, Siege on Harrogath `0x9021`), and Akara's respecialisation: to check with the user in the game.
 
 - **Display** (frontend developer's choices, 2026-12-15, recorded in `ui-design.md`): two stacked tables in the style of the statistics, quests then waypoints, acts as gold Georgia headings; quest row: 24 px icon and name, then one centred cell per difficulty: ✔ done, ◐ started (muted), empty not started, a ★ next to the state for a reward to collect, in the warning yellow `#ffcc66` (`--gold` meaning selected / active); state and reward in words in the `title` / `aria-label` only; waypoints ✔ when active; no quests read: "Quêtes illisibles pour ce personnage" / "Quests unreadable for this character".
 
