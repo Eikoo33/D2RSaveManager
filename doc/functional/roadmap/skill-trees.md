@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/skill-trees`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): S1 to S6i done and merged; S7 (user guide, final check) left.**
+**State (2026-12-15): S1 to S7 done; the feature waits for the user to declare it finished (merge into `main`).**
 
 ## Goal
 
@@ -55,4 +55,4 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S6h | backend: `itemId` of the item in `SourceLine`, `DamageSourceLine` and `SkillBonus` | done (runner: GATES OK, openapi copies identical) |
 | S6i | front end: item names clickable in the right column of the Skills tab (`button.link`, one `showItem` path shared with the `focus` prop) | done (runner: 1132 tests, 57 files, 100% lines and branches, build OK) |
 | S6d | backend: names of the trees and skills in the item language | done (runner: GATES OK, openapi copies identical, golden files unchanged) |
-| S7 | user guide (text, screenshot, PDF), documents of their category, final check | started: user guide (Skills section, `skills.png` and `skills-summary.png`, PDF), `RG-SKL-01` to `RG-SKL-03` written; final runners pending |
+| S7 | user guide (text, screenshot, PDF), documents of their category, final check | done: user guide (Skills section, `skills.png` and `skills-summary.png`, PDF), `RG-SKL-01` to `RG-SKL-03` written; final runners green (Rust GATES OK, 2181 tests; front 1132 tests, 57 files, 100% lines and branches, build OK) |
