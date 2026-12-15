@@ -32,6 +32,8 @@
 
   --q-unique: #c8b07a;
   --q-set: #4fd04f;
+  /* bonus d'un set complet (selon le nombre de pièces portées) : or du jeu, son code couleur ÿc4 = rgb(199, 179, 119) */
+  --q-set-bonus: #c7b377;
   --q-rare: #f2e35a;
   --q-magic: #8484ff;
   --q-crafted: #ffa53a;
@@ -301,6 +303,9 @@ input::placeholder {
 }
 .q-set {
   color: var(--q-set);
+}
+.q-set-bonus {
+  color: var(--q-set-bonus);
 }
 .q-rare {
   color: var(--q-rare);

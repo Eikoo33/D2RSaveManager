@@ -63,8 +63,11 @@ const totals = computed(() => (typeof props.total === 'number' ? [props.total] :
 const signed = (l: SourceLine | DamageSourceLine, n: number) => (l.kind !== 'base' && n > 0 ? '+' : '') + show(n)
 /** objet d'une ligne cliquable ; null hors de `pickable` ou sans objet */
 const pickId = (l: SourceLine | DamageSourceLine) => (props.pickable ? (l as SourceLine).itemId : null)
-/** bonus d'un set (propre à un objet ou d'un set complet) : en vert de set */
-const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSetBonus' || l.kind === 'setBonus' })
+/** bonus d'un set : le bonus propre d'un objet en vert de set, celui d'un set complet en or du jeu (ÿc4) */
+const set = (l: SourceLine | DamageSourceLine) => ({
+  'q-set': l.kind === 'ownSetBonus',
+  'q-set-bonus': l.kind === 'setBonus',
+})
 /** couleur d'une source charme ; une part de dégâts n'a pas d'objet */
 const sourceTone = useSourceTone()
 const tone = (l: SourceLine | DamageSourceLine) => sourceTone((l as SourceLine).itemId)
@@ -154,14 +157,14 @@ thead th + th + th {
   padding-left: 12px;
 }
 /* dégâts : titre de chaque type en demi-gras ; les sources du physique en retrait sous lui, libellé estompé (un
-   bonus de set garde son vert) */
+   bonus de set garde sa couleur, vert ou or) */
 .section > th {
   font-weight: 600;
 }
 .sub > th {
   padding-left: 14px;
 }
-.sub:not(.q-set) > th {
+.sub:not(.q-set, .q-set-bonus) > th {
   color: var(--muted);
 }
 /* total : sous un filet, en gras */
